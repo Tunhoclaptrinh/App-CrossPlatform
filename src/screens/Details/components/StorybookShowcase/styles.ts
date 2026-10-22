@@ -9,20 +9,7 @@ export const createStorybookStyles = (
   isDark: boolean
 ) =>
   StyleSheet.create({
-    screenLayoutPreview: {
-      height: Spacing.massive * 4,
-      overflow: 'hidden',
-      borderRadius: BorderRadius.lg,
-      borderWidth: StyleSheet.hairlineWidth,
-      borderColor: colors.border,
-    },
-    screenLayoutSlot: {
-      padding: Spacing.md,
-      backgroundColor: colors.card,
-    },
-    screenLayoutBody: {
-      padding: Spacing.base,
-    },
+    screenLayoutPreview: { height: Spacing.massive * 6, overflow: 'hidden', borderRadius: BorderRadius.lg, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
     container: {
       gap: 14,
       marginBottom: 32,

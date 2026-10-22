@@ -178,14 +178,20 @@ Biến thể `variant="glass"` trên `AppButton` và các bề mặt `GlassCard`
    - **Form Lab**: Thử nghiệm mật khẩu che giấu, chọn giá trị qua Cupertino Sheet, trạng thái lỗi (`error`), và khóa thao tác (`disabled`).
    - **Kiểm Thử Huy Hiệu & Công Tắc**: Badges, Switches, Checkboxes và Thẻ Kính Apple Glass.
 
-## EveSense task configuration screens
-
-EveSenseHome, TemplateLibrary, TemplateDetails, QuickTaskEditor và EveSenseSettings tái sử dụng AppHeader/AppBottomNav/AppButton/AppInput/AppSwitch/AppBadge/ConfirmDialog trong ScreenWrapper. Thẻ nội dung dùng bề mặt phẳng theo semantic Colors. Mỗi màn có `styles.ts`, dùng chung nhịp bố cục trong `eveSenseStyles.ts` với Spacing/BorderRadius/Typography và semantic theme; không bổ sung base component hay kích thước control riêng. Các nút chỉ có icon phải có nhãn trợ năng; trạng thái lỗi dùng alert, các cụm nút cho phép xuống dòng. Capability chưa triển khai phải được diễn đạt bằng nội dung trạng thái, không dùng màu sắc làm tín hiệu duy nhất.
 
 
-### Fixed screen chrome and tab navigation
 
-- ScreenWrapper supports header/footer slots outside AppScrollView; the body flexes between them. KeyboardAvoidingView uses padding on iOS and height on Android to keep footer actions above the keyboard. AppHeader owns the top safe area, the tab bar or pushed screen owns the bottom. Do not nest a second top inset around AppHeader.
-- EveSense uses three real bottom tabs through React Navigation and the existing AppBottomNav. Detail/editor routes cover the tabs and expose Back; primary save/customize actions remain visible in the footer while the body scrolls.
-- Use quiet flat Colors.light/dark surfaces, semantic accent/text colors and the shared Spacing/BorderRadius rhythm. Do not reset stored preferences to obtain the product layout. Show concise configuration status and explain pending execution in details/settings.
-- StorybookShowcase includes a bounded ScreenWrapper header/body/footer preview. components.test.tsx verifies slot placement; navigation tests cover the real tab/root hierarchy and saved configuration flows.
+## Shared screen composition and product branches
+
+Prefer the base UI before building product UI: AppScreenLayout/ScreenWrapper, AppHeader, AppNavigationTabBar/AppBottomNav, AppCard, AppListItem/AppListGroup, AppDivider, EmptyState and the existing form controls. Product screens own business data, translated labels and navigation destinations.
+
+- AppScreenLayout composes ScreenWrapper + AppHeader, standard content spacing and a fixed footer. It owns the top safe area through AppHeader; set bottomInset=false when a tab bar handles the bottom inset. ScreenWrapper header/footer stay outside the scrolling body; keyboard avoidance uses padding on iOS and height on Android.
+- AppNavigationTabBar connects AppBottomNav to React Navigation bottom-tabs v7. Item keys are route names; selection comes from navigator state, tabPress can be prevented, long press is emitted and the bar hides for the keyboard. Render it as a React element in a stable tabBar callback. Applications supply labels/icons and their own typed route lists.
+- Use surface="solid" on AppScreenLayout, AppCard and AppListGroup for opaque semantic surfaces without resetting the saved glass theme or accent. The default surface="theme" preserves existing behavior. AppCard accepts token-based gap and forwards accessibility/test/disabled props. AppListItem preserves disabled button semantics and respects the global haptics preference.
+- Storybook's shared layout preview uses a real independent tab navigator. Base component tests cover safe area composition, accessible disabled actions and navigation events.
+- Develop generic improvements on main (or a dedicated base branch), update README/CONVENTIONS/SKILL/Storybook/tests, run lint + tsc + tests, then commit the base change. Merge main into product branches before using the new API. Keep branding, domain types/store data and product routes out of base commits. Synchronize shared changes through Git; do not maintain copied components in each app.
+
+## EveSense UI composition
+
+EveSense adopts the shared AppScreenLayout/AppNavigationTabBar and base cards, rows, dividers and empty states. Product styles cover only task-specific content layout. The feature branch owns domain data, labels, validation and its three tab destinations. Keep pending execution status explicit in details/settings.
+

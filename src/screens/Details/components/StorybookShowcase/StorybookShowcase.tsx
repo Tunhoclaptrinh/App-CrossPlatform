@@ -1,13 +1,12 @@
 import React, { useState, useMemo, useCallback } from 'react';
 import { View } from 'react-native';
-import { useTranslation } from 'react-i18next';
 import {
   BookOpen,
   CheckCircle2,
   Layers,
   SearchX,
 } from 'lucide-react-native';
-import { AppText, AppCard, AppButton, ScreenWrapper } from '@/components';
+import { AppText, AppCard, AppButton } from '@/components';
 import { createStorybookStyles } from './styles';
 import type { StorybookShowcaseProps, StoryCategory, ComponentId } from './types';
 import { COMPONENTS_CATALOG } from './data/componentsCatalog';
@@ -21,6 +20,7 @@ import {
   LayoutLabView,
 } from './components';
 import { haptics } from '@/utils';
+import { BaseLayoutPreview } from './components/BaseLayoutPreview';
 
 export const StorybookShowcase: React.FC<StorybookShowcaseProps> = React.memo(({
   themeColors,
@@ -32,7 +32,6 @@ export const StorybookShowcase: React.FC<StorybookShowcaseProps> = React.memo(({
   onExternalSearchQueryChange,
   onOpenLayoutLabScreen,
 }) => {
-  const { t } = useTranslation();
   const styles = useMemo(
     () => createStorybookStyles(themeColors, radiusTokens, isDark),
     [themeColors, radiusTokens, isDark]
@@ -216,19 +215,7 @@ export const StorybookShowcase: React.FC<StorybookShowcaseProps> = React.memo(({
         isDark={isDark}
       />
 
-      <View style={styles.screenLayoutPreview}>
-        <ScreenWrapper
-          scrollable
-          disableMeshBackground
-          edges={[]}
-          header={<View style={styles.screenLayoutSlot}><AppText variant="subtitle">{t('evesense.layoutDemo.title')}</AppText></View>}
-          footer={<View style={styles.screenLayoutSlot}><AppButton title={t('evesense.layoutDemo.footer')} variant="tonal" /></View>}
-        >
-          <View style={styles.screenLayoutBody}>
-            <AppText>{t('evesense.layoutDemo.body')}</AppText>
-          </View>
-        </ScreenWrapper>
-      </View>
+      <BaseLayoutPreview styles={styles} />
 
       {/* Category Filter Chips */}
       <CategoryFilterChips

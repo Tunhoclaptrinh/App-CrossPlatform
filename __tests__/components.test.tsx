@@ -118,6 +118,8 @@ describe('Design System Sizing Standards & Controls', () => {
     expect(Organisms.AppleGlassCard).toBeDefined();
 
     expect(Templates.ScreenWrapper).toBeDefined();
+    expect(Templates.AppScreenLayout).toBeDefined();
+    expect(Organisms.AppNavigationTabBar).toBeDefined();
   });
 });
 
