@@ -4,3 +4,7 @@ export * from './Details';
 export * from './LayoutLab';
 export * from './Auth';
 export * from './SecuritySettings';
+export * from './EveSenseHome';
+export * from './TemplateLibrary';
+export * from './TemplateDetails';
+export * from './QuickTaskEditor';

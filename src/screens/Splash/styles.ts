@@ -1,4 +1,4 @@
-import { StyleSheet } from 'react-native';
+import { Animated, StyleSheet } from 'react-native';
 import { Spacing, BorderRadius } from '@/constants/theme';
 
 export const createSplashStyles = (colors: {
@@ -47,4 +47,9 @@ export const createSplashStyles = (colors: {
       color: colors.textSecondary,
       marginTop: Spacing.sm,
     },
+  });
+
+export const createSplashMotionStyles = (scale: Animated.Value, opacity: Animated.Value) =>
+  ({
+    content: { transform: [{ scale }], opacity },
   });

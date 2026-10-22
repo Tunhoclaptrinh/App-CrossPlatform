@@ -1,8 +1,18 @@
 import { create } from 'zustand';
+import type { StateCreator } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { changeLanguage } from '@/i18n';
 import type { User } from '@/types';
+import type { QuickTask, SaveQuickTaskInput } from '@/types/evesense';
+import { getEveSenseTemplate } from '@/constants/evesenseTemplates';
+import { generateId } from '@/utils/id';
+import {
+  QuickTaskError,
+  moveQuickTask as reorderQuickTask,
+  parseStoredQuickTasks,
+  quickTaskSchema,
+} from '@/utils/evesense';
 import type { AccentColor } from '@/constants/colors';
 import type { RadiusPreset, ControlSizeKey } from '@/constants/theme';
 import type {
@@ -38,6 +48,13 @@ export const DEFAULT_SECURITY_CONFIG: SecurityConfig = {
 };
 
 export interface AppStoreState {
+  storeHydrationStatus: 'loading' | 'ready' | 'error';
+  quickTasks: QuickTask[];
+  saveQuickTask: (input: SaveQuickTaskInput) => Promise<string>;
+  setQuickTaskPinned: (id: string, pinned: boolean) => Promise<void>;
+  moveQuickTask: (id: string, direction: -1 | 1) => Promise<void>;
+  removeQuickTask: (id: string) => Promise<void>;
+
   // Theme & Appearance
   themeMode: ThemeMode;
   setThemeMode: (mode: ThemeMode) => void;
@@ -123,9 +140,83 @@ export interface AppStoreState {
   setLatestCryptoPacket: (pkt: CryptoPacket | null) => void;
 }
 
-export const useAppStore = create<AppStoreState>()(
-  persist(
+const initializeAppStore: StateCreator<
+  AppStoreState,
+  [],
+  [['zustand/persist', Partial<AppStoreState>]]
+> = (setStore, getStore, api) => {
+  // Serialize task mutations so failed writes cannot roll back a newer edit.
+  let taskWrites: Promise<unknown> = Promise.resolve();
+  const mutateTasks = <T,>(
+    mutation: (tasks: QuickTask[]) => { tasks: QuickTask[]; result: T },
+  ): Promise<T> => {
+    const operation = taskWrites.then(async () => {
+      if (getStore().storeHydrationStatus !== 'ready') {
+        throw new QuickTaskError('storageUnavailable');
+      }
+      const previous = getStore().quickTasks;
+      const next = mutation(previous);
+      try {
+        // Zustand persist returns the storage promise from setState.
+        await api.setState({ quickTasks: next.tasks });
+      } catch {
+        try {
+          await api.setState({ quickTasks: previous });
+        } catch {
+          // In-memory rollback already happened; report the original write failure.
+        }
+        throw new QuickTaskError('storageUnavailable');
+      }
+      return next.result;
+    });
+    taskWrites = operation.catch(() => undefined);
+    return operation;
+  };
+
+  return persist<AppStoreState, [], [], Partial<AppStoreState>>(
     (set, get) => ({
+      storeHydrationStatus: 'loading',
+      quickTasks: [],
+      saveQuickTask: input => mutateTasks(tasks => {
+        const template = getEveSenseTemplate(input.templateId);
+        const existing = input.taskId ? tasks.find(task => task.id === input.taskId) : undefined;
+        if (!template || (input.taskId && (!existing || existing.templateId !== template.id))) {
+          throw new QuickTaskError('notFound');
+        }
+        const now = new Date().toISOString();
+        const parsed = quickTaskSchema.safeParse({
+          ...input.settings,
+          id: existing?.id ?? generateId('task'),
+          templateId: template.id,
+          templateVersion: existing?.templateVersion ?? template.version,
+          createdAt: existing?.createdAt ?? now,
+          updatedAt: now,
+        });
+        if (!parsed.success) throw new QuickTaskError('invalidSettings');
+        return {
+          tasks: existing
+            ? tasks.map(task => task.id === existing.id ? parsed.data : task)
+            : [...tasks, parsed.data],
+          result: parsed.data.id,
+        };
+      }),
+      setQuickTaskPinned: (id, pinned) => mutateTasks(tasks => {
+        if (!tasks.some(task => task.id === id)) throw new QuickTaskError('notFound');
+        return {
+          tasks: tasks.map(task => task.id === id
+            ? { ...task, pinned, updatedAt: new Date().toISOString() }
+            : task),
+          result: undefined,
+        };
+      }),
+      moveQuickTask: (id, direction) => mutateTasks(tasks => ({
+        tasks: reorderQuickTask(tasks, id, direction),
+        result: undefined,
+      })),
+      removeQuickTask: id => mutateTasks(tasks => {
+        if (!tasks.some(task => task.id === id)) throw new QuickTaskError('notFound');
+        return { tasks: tasks.filter(task => task.id !== id), result: undefined };
+      }),
       themeMode: 'light',
       setThemeMode: (mode: ThemeMode) => set({ themeMode: mode }),
       toggleTheme: () => {
@@ -250,8 +341,27 @@ export const useAppStore = create<AppStoreState>()(
     }),
     {
       name: '@app/unified_store',
+      version: 1,
       storage: createJSONStorage(() => AsyncStorage),
+      migrate: (persistedState, version) => {
+        if (version > 1) throw new QuickTaskError('storageUnavailable');
+        return persistedState as Partial<AppStoreState>;
+      },
+      merge: (persistedState, currentState) => {
+        if (persistedState === undefined) return currentState;
+        if (!persistedState || typeof persistedState !== 'object' || Array.isArray(persistedState)) {
+          throw new QuickTaskError('storageUnavailable');
+        }
+        const stored = persistedState as Partial<AppStoreState>;
+        return {
+          ...currentState,
+          ...stored,
+          quickTasks: parseStoredQuickTasks(stored.quickTasks),
+          storeHydrationStatus: currentState.storeHydrationStatus,
+        };
+      },
       partialize: (state) => ({
+        quickTasks: state.quickTasks,
         themeMode: state.themeMode,
         themeStyle: state.themeStyle,
         meshVariant: state.meshVariant,
@@ -277,11 +387,16 @@ export const useAppStore = create<AppStoreState>()(
         counter: state.counter,
         securityConfig: state.securityConfig,
       }),
-      onRehydrateStorage: () => (state) => {
-        if (state?.language) {
-          changeLanguage(state.language);
-        }
+      onRehydrateStorage: () => {
+        if (getStore()) setStore({ storeHydrationStatus: 'loading' });
+        return (state, error) => {
+          // Ephemeral hydration status must not overwrite storage after a read error.
+          setStore({ storeHydrationStatus: error ? 'error' : 'ready' });
+          if (state?.language) changeLanguage(state.language);
+        };
       },
     }
-  )
-);
+  )(setStore, getStore, api);
+};
+
+export const useAppStore = create<AppStoreState>()(initializeAppStore);

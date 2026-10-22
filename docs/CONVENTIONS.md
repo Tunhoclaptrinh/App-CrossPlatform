@@ -1,5 +1,21 @@
 # Quy Chuẩn Lập Trình & Bảo Trì (Code Conventions & Maintenance Rules)
 
+## Phân nhánh base và sản phẩm
+
+- `main` là React Native base dùng chung. Bắt đầu công việc phát triển sản phẩm trên nhánh riêng; EveSense dùng `feat/evesense`.
+- Lưu các thay đổi sản phẩm thành commit trên nhánh tương ứng trước khi chuyển về base để working tree sạch. Không đưa toàn bộ tính năng/branding/domain EveSense vào `main`; các cải tiến base dùng lại được cần tách phạm vi, review và chạy đủ quality gates.
+- Mọi nhánh sản phẩm vẫn tuân thủ các quy tắc base: `useAppStore`, `ScreenWrapper`, styles/token, i18n, đồng bộ README/CONVENTIONS/SKILL và kiểm tra lint/TypeScript/test.
+
+## EveSense: cấu hình tác vụ và lưu bền
+
+- Domain ở `src/types/evesense.ts`, catalog ở `src/constants/evesenseTemplates.ts`, schema/validation ở `src/utils/evesense.ts`. Template có phiên bản; mỗi lần cài tạo một `QuickTask` độc lập. ID cấu hình cục bộ không được tái sử dụng làm secret hay token giao thức.
+- `useAppStore` là nơi duy nhất quản lý state và actions dùng chung. Store persist v1 giữ cấu hình không nhạy cảm; migrate từ v0 bảo toàn theme/ngôn ngữ/counter. Hydration lỗi hoặc schema tác vụ không tương thích phải báo lỗi và chặn chỉnh sửa; không âm thầm xóa dữ liệu hỏng.
+- Actions `saveQuickTask`, `setQuickTaskPinned`, `moveQuickTask`, `removeQuickTask` trả Promise sau khi middleware persist ghi thành công. Mutation tác vụ được xếp tuần tự; ghi lỗi khôi phục mảng cấu hình trước đó và trả lỗi cho UI. Hydration status cập nhật bằng setter gốc, không ghi đè storage khi đọc thất bại.
+- Thứ tự là vị trí trong `quickTasks`; thao tác lên/xuống chỉ đổi trong nhóm có cùng trạng thái ghim. Editor giữ draft cục bộ và chỉ commit qua action. `usePreventRemove` bảo vệ thay đổi chưa lưu; xóa cấu hình cần xác nhận và không được mô tả là xóa dữ liệu bên ngoài.
+- Các màn hình EveSense dùng `ScreenWrapper`, styles ở file đi kèm, design tokens, `useThemeMode` và namespace `evesense` vi/en. Chỉ hiện khả năng đã có: giai đoạn này quản lý cấu hình, chưa thực hiện camera/calendar/Gateway/E2EE.
+- Điều hướng mở `EveSenseHome` sau Splash; giữ `Home` làm showcase base. Các route mẫu nhận ID có kiểu và vẫn kiểm tra lại lúc chạy để xử lý deep link không hợp lệ. Test hành vi nằm ở `evesense-store.test.ts` và `evesense-navigation.test.tsx`.
+- Vòng lặp development Android: giữ `pnpm start` chạy ở một terminal, dùng `pnpm android` ở terminal khác. Fast Refresh xử lý thay đổi JS/TS; thay đổi native vẫn cần build lại. Khi app báo `Unable to load script`, kiểm tra Metro 8081, kết nối ADB reverse và trạng thái Fast Refresh trước khi kết luận lỗi build/cache. Đã kiểm chứng cập nhật component tự động trên emulator với Metro đang chạy.
+
 Tài liệu này định nghĩa toàn bộ quy chuẩn lập trình, đặt tên file, cấu trúc mã nguồn, quản lý state tập trung, xử lý hiệu năng, validation và quy tắc bảo trì bắt buộc áp dụng cho dự án React Native này.
 
 ---
@@ -72,7 +88,7 @@ Toàn bộ phản hồi từ server hoặc AI model phải được định ki�
 ## 5. Khả Năng Chống Sập & Ngoại Tuyến (Crash & Offline Resilience)
 
 * **`ErrorBoundary` (`src/components/common/ErrorBoundary/`)**: Bọc ngoài cùng toàn bộ cây component trong `App.tsx`. Khi có lỗi crash JavaScript runtime, thay vì sập app ra màn hình chính, hệ thống sẽ hiện giao diện thông báo lỗi lịch sự kèm nút "Thử Lại".
-* **`useDoubleBackExit` (`src/hooks/useDoubleBackExit.ts`)**: Gắn tại `HomeScreen` để chặn người dùng vô tình bấm phím Back thoát app đột ngột (yêu cầu bấm 2 lần trong 2 giây).
+* **`useDoubleBackExit` (`src/hooks/useDoubleBackExit.ts`)**: Hook tùy chọn cho luồng cần chặn thoát nhầm. `HomeScreen` hiện là showcase nằm dưới hub EveSense, dùng Back thông thường; không gắn handler thoát app vào màn hình con hoặc handler còn hoạt động khi màn hình mất focus.
 * **`OfflineBanner` & `useNetworkStatus`**: Tự động phát hiện khi mất kết nối mạng và hiển thị cảnh báo mỏng, hỗ trợ chạm để thử kết nối lại.
 
 ---

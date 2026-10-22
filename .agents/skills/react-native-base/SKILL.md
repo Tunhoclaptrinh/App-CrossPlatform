@@ -101,6 +101,11 @@ This skill documents the conventions, directory structure, state protocols, and 
 
 ## 2. Mandatory Maintenance & Refactoring Rules
 
+### Branch ownership
+- `main` contains the shared React Native base. Develop EveSense on `feat/evesense`, and other products on their own branches.
+- Commit product changes on their branch before returning to the base so uncommitted work does not follow a checkout. Keep product branding/domain/navigation out of `main`; promote reusable base improvements separately with review and the full quality gates.
+- Product branches must continue following all base architecture, styling, i18n, documentation and verification rules below.
+
 1. **Documentation Synchronization**:
    - Whenever you add, modify, or refactor code:
      - **MUST update** this file: `.agents/skills/react-native-base/SKILL.md`
@@ -368,3 +373,12 @@ import { Save, Share2, Bell } from 'lucide-react-native';
 
 ### Multiline inputs and compact choices
 - Multiline AppInput defaults to radiusTokens.card, preserving explicit radius overrides; pill controls must not turn textareas into ovals. Left-aligned AppHeader collapses empty leading space, preserving back/actions. AppSegmentedControl exposes tablist/tab selected/disabled accessibility and respects global hapticsEnabled.
+
+### EveSense task configuration foundation
+- Splash opens `EveSenseHome`; `Home` remains the base showcase, linked from the hub in development, using normal Back navigation rather than the former root exit handler. Product display name is EveSense. New stack routes: TemplateLibrary, TemplateDetails, QuickTaskEditor.
+- Domain: `src/types/evesense.ts`; versioned catalog: `src/constants/evesenseTemplates.ts`; validation: `src/utils/evesense.ts`. Expense/inventory need a future Gateway; calendar uses a future native editor. These screens currently manage configuration only. Do not claim capture, execution, connection, or E2EE support until integrated.
+- Shared tasks live exclusively in `useAppStore.quickTasks`. Promise-returning save/pin/move/remove actions serialize mutations, await the Zustand persist write, roll back task state on failure, and report errors. Do not replace these with fire-and-forget writes or add a separate task store/storage listener.
+- Persist version 1 migrates the base v0 state while preserving preferences. Task schemas validate hydration, including IDs/versions and required calendar review. Hydration status uses the original setter without writing storage after a read failure; task mutations are blocked until ready. Do not silently drop malformed or unsupported saved tasks.
+- Store non-sensitive configuration only: no media, transcript, credentials, or claimed transport security. Local configuration IDs are not security tokens. Reorder within the same pinned group. Editor drafts remain local until committed; usePreventRemove protects unsaved edits and deletion requires confirmation.
+- All EveSense screens use ScreenWrapper, companion token-based styles, useThemeMode and vi/en `evesense` strings. Behavioral coverage: `__tests__/evesense-store.test.ts`, `__tests__/evesense-navigation.test.tsx`.
+- Android development requires a running Metro server: `pnpm start` in one terminal, `pnpm android` in another. JS/TS edits use Fast Refresh; native changes require rebuilding. Diagnose `Unable to load script` by checking Metro port 8081, device connectivity/ADB reverse, and the Dev Menu toggle (`Disable Fast Refresh` means enabled). Native Gradle `up-to-date` tasks do not indicate stale JS. Component edits and restoration have been verified to refresh automatically on the emulator.

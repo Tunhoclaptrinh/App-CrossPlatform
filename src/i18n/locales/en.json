@@ -1,4 +1,103 @@
 {
+  "evesense": {
+    "brand": "EveSense",
+    "hubTitle": "My quick tasks",
+    "hubHeadline": "Start with what you want to do",
+    "hubSubtitle": "Choose a template, make it yours, and organize your tasks. This version prepares your configuration before connections and execution are available.",
+    "addTask": "Add a task from a template",
+    "templatesTitle": "Template library",
+    "libraryIntro": "Check the inputs, processing destination, and expected result before adding a template. You can create several tasks from the same template.",
+    "seeTemplate": "View template details",
+    "templateDetails": "Template details",
+    "installTemplate": "Customize this template",
+    "templateVersion": "Version {{version}}",
+    "newTask": "Add a task",
+    "editTask": "Edit task",
+    "pinnedTasks": "Pinned · {{count}}",
+    "otherTasks": "Other tasks · {{count}}",
+    "emptyTitle": "Your first quick task",
+    "emptyDescription": "Start with expenses, remembering items, or appointments. Configuration stays on your phone.",
+    "requiresConnection": "Self-hosted Gateway required",
+    "deviceOnly": "On your device",
+    "configurationOnly": "Configuration stage",
+    "inputsTitle": "Information to capture",
+    "optionalNote": "Additional note (optional)",
+    "nameLabel": "Task name",
+    "nameError": "Enter 1–{{max}} characters, including something other than whitespace.",
+    "pinLabel": "Pin to the top of home",
+    "pinDescription": "Keep this task in the easiest group to find.",
+    "reviewLabel": "Review before running",
+    "reviewDescription": "Check your inputs before sending them to the connected system.",
+    "reviewRequired": "Appointments always require reviewing the date and time before opening the editor.",
+    "noteLabel": "Add a text note",
+    "noteDescription": "Allow extra context when running the task.",
+    "feedbackLabel": "Haptic feedback",
+    "feedbackDescription": "Request vibration during execution, respecting the app-wide haptics setting.",
+    "previewTitle": "Configuration preview",
+    "previewReviewOn": "Includes an input review step.",
+    "previewReviewOff": "Send after all required inputs are captured; system confirmation requests still apply.",
+    "saveTask": "Save task on this device",
+    "saveChanges": "Save changes",
+    "resetDefaults": "Restore template defaults",
+    "pin": "Pin",
+    "unpin": "Unpin",
+    "moveUp": "Move {{name}} earlier",
+    "moveDown": "Move {{name}} later",
+    "toggleTheme": "Switch light / dark",
+    "changeLanguage": "Tiếng Việt",
+    "baseShowcase": "Base UI showcase",
+    "loadError": "Could not read saved configuration. Reload it before editing.",
+    "retryLoad": "Reload configuration",
+    "storageError": "Changes could not be saved. Check device storage and try again.",
+    "notFound": "The task or a compatible template version was not found. Return to the template library.",
+    "deleteTask": "Delete task configuration",
+    "deleteTitle": "Delete this configuration?",
+    "deleteMessage": "Only removes the task configuration on this phone. Data in external systems is not deleted.",
+    "discardTitle": "Discard unsaved changes?",
+    "discardMessage": "Your latest edits will not be saved. Previously saved configuration is kept.",
+    "discard": "Discard changes",
+    "keepEditing": "Keep editing",
+    "sections": {
+      "output": "Expected result",
+      "destination": "Processing and storage",
+      "requirements": "Before you start",
+      "costs": "Costs and access"
+    },
+    "inputs": {
+      "photo": "One photo that you actively capture",
+      "itemDetails": "Item name and a specific storage location",
+      "calendarForm": "Title, start/end date and time, and time zone"
+    },
+    "templates": {
+      "expense": {
+        "title": "Receipts / expenses",
+        "summary": "Prepare an expense from a receipt photo and the context you provide.",
+        "output": "An expense summary, any confirmation requests, and a record link when the integration completes.",
+        "destination": "Phone → your Gateway → workflow → Sheets/Drive or another approved destination.",
+        "requirements": "A running Gateway and workflow, with destination accounts connected by the person configuring them. Camera access is requested when capture starts.",
+        "costs": "You provide the connected systems. Hosting, automation, and optional AI costs are separate.",
+        "pending": "You can save configuration now. Photo capture and Gateway connections are not available in this version."
+      },
+      "inventory": {
+        "title": "Remember an item",
+        "summary": "Record an item and its storage location, with a way to find it in your personal collection.",
+        "output": "A confirmation card and a record link for finding the item in the connected collection.",
+        "destination": "Phone → your Gateway → workflow → Notion or another approved personal collection.",
+        "requirements": "A ready Gateway, workflow, and destination. Item name and storage location are required; GPS is not needed.",
+        "costs": "Storage, automation, and optional AI are provided by you or your organization.",
+        "pending": "You can save configuration now. Photo capture and collection connections are not available in this version."
+      },
+      "calendar": {
+        "title": "Add an appointment",
+        "summary": "Prepare an appointment with explicit dates and times, reviewing it before saving.",
+        "output": "Open the calendar editor so you can review and save. Opening the editor does not confirm an event was created.",
+        "destination": "Your chosen calendar app on this device. The basic form flow needs no Gateway or AI.",
+        "requirements": "A compatible calendar editor, complete date/time fields, and a reviewed time zone.",
+        "costs": "The basic form flow does not call external AI or automation services.",
+        "pending": "You can save configuration now. Opening the calendar editor is not available in this version."
+      }
+    }
+  },
   "common": {
     "welcome": "Welcome to Universal Base App",
     "save": "Save",
@@ -94,7 +193,7 @@
     "reset": "Reset"
   },
   "splash": {
-    "subtitle": "Universal Production Template",
+    "subtitle": "Your tasks, connected your way",
     "initializing": "Initializing application..."
   },
   "crypto": {

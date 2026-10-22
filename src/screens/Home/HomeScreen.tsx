@@ -30,7 +30,7 @@ import {
   EmptyState,
   ThemeStudioModal,
 } from '@/components';
-import { useAppStore, useThemeMode, useDoubleBackExit } from '@/hooks';
+import { useAppStore, useThemeMode } from '@/hooks';
 import { removeVietnameseTones, haptics } from '@/utils';
 import type { ThemeColors } from '@/constants/colors';
 import type { HomeScreenProps } from '@/navigation/types';
@@ -115,9 +115,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
     [themeColors, radiusTokens, isDark]
   );
   const [isStudioOpen, setIsStudioOpen] = useState(false);
-
-  // Bảo vệ không bị vô tình thoát app khi nhấn Back ở màn hình chính
-  useDoubleBackExit();
 
   const { t } = useTranslation();
   const {

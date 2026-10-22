@@ -178,3 +178,7 @@ Biến thể `variant="glass"` trên `AppButton` và các bề mặt `GlassCard`
    - **Form Lab**: Thử nghiệm mật khẩu che giấu, chọn giá trị qua Cupertino Sheet, trạng thái lỗi (`error`), và khóa thao tác (`disabled`).
    - **Kiểm Thử Huy Hiệu & Công Tắc**: Badges, Switches, Checkboxes và Thẻ Kính Apple Glass.
 
+## EveSense task configuration screens
+
+EveSenseHome, TemplateLibrary, TemplateDetails và QuickTaskEditor tái sử dụng AppHeader/AppCard/AppButton/AppInput/AppSwitch/AppBadge/ConfirmDialog trong ScreenWrapper. Styles chỉ nằm trong file `styles.ts` đi kèm, dùng Spacing/BorderRadius/Typography và semantic theme; không bổ sung base component hay kích thước control riêng. Các nút chỉ có icon phải có nhãn trợ năng; trạng thái lỗi dùng alert, các cụm nút cho phép xuống dòng. Capability chưa triển khai phải được diễn đạt bằng nội dung trạng thái, không dùng màu sắc làm tín hiệu duy nhất.
+

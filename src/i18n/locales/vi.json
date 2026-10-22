@@ -1,4 +1,103 @@
 {
+  "evesense": {
+    "brand": "EveSense",
+    "hubTitle": "Tác vụ của tôi",
+    "hubHeadline": "Bắt đầu từ việc bạn muốn làm",
+    "hubSubtitle": "Chọn một mẫu, cá nhân hóa và sắp xếp tác vụ của bạn. Bản hiện tại giúp bạn chuẩn bị cấu hình trước khi kết nối và thực hiện.",
+    "addTask": "Thêm tác vụ từ mẫu",
+    "templatesTitle": "Thư viện mẫu",
+    "libraryIntro": "Xem thông tin cần thu nhận, nơi xử lý và kết quả trước khi thêm mẫu. Bạn có thể tạo nhiều tác vụ từ cùng một mẫu.",
+    "seeTemplate": "Xem chi tiết mẫu",
+    "templateDetails": "Chi tiết mẫu",
+    "installTemplate": "Tùy chỉnh mẫu này",
+    "templateVersion": "Phiên bản {{version}}",
+    "newTask": "Thêm tác vụ",
+    "editTask": "Chỉnh tác vụ",
+    "pinnedTasks": "Đã ghim · {{count}}",
+    "otherTasks": "Tác vụ khác · {{count}}",
+    "emptyTitle": "Tác vụ đầu tiên của bạn",
+    "emptyDescription": "Bắt đầu với hóa đơn, ghi nhớ đồ hoặc lịch hẹn. Cấu hình được lưu trên điện thoại của bạn.",
+    "requiresConnection": "Cần Gateway tự host",
+    "deviceOnly": "Trên thiết bị",
+    "configurationOnly": "Đang ở bước cấu hình",
+    "inputsTitle": "Thông tin cần thu nhận",
+    "optionalNote": "Ghi chú bổ sung (tùy chọn)",
+    "nameLabel": "Tên tác vụ",
+    "nameError": "Nhập tên từ 1 đến {{max}} ký tự, không chỉ có khoảng trắng.",
+    "pinLabel": "Ghim lên đầu trang chủ",
+    "pinDescription": "Đặt tác vụ trong nhóm dễ tìm nhất.",
+    "reviewLabel": "Xem lại trước khi thực hiện",
+    "reviewDescription": "Kiểm tra đầu vào trước khi gửi đến hệ thống đã kết nối.",
+    "reviewRequired": "Lịch hẹn luôn cần kiểm tra ngày giờ trước khi mở trình soạn.",
+    "noteLabel": "Thêm ghi chú bằng chữ",
+    "noteDescription": "Cho phép nhập thêm ngữ cảnh khi thực hiện tác vụ.",
+    "feedbackLabel": "Phản hồi rung",
+    "feedbackDescription": "Đề xuất rung khi thực hiện; vẫn tôn trọng cài đặt rung chung của ứng dụng.",
+    "previewTitle": "Xem trước cấu hình",
+    "previewReviewOn": "Có bước xem lại đầu vào.",
+    "previewReviewOff": "Gửi sau khi thu nhận đủ đầu vào; các yêu cầu xác nhận của hệ thống vẫn được giữ.",
+    "saveTask": "Lưu tác vụ trên máy",
+    "saveChanges": "Lưu thay đổi",
+    "resetDefaults": "Khôi phục cấu hình mẫu",
+    "pin": "Ghim",
+    "unpin": "Bỏ ghim",
+    "moveUp": "Đưa {{name}} lên trước",
+    "moveDown": "Đưa {{name}} xuống sau",
+    "toggleTheme": "Đổi sáng / tối",
+    "changeLanguage": "English",
+    "baseShowcase": "Bộ UI của base",
+    "loadError": "Không thể đọc cấu hình đã lưu. Hãy tải lại trước khi chỉnh sửa.",
+    "retryLoad": "Tải lại cấu hình",
+    "storageError": "Chưa lưu được thay đổi. Kiểm tra dung lượng lưu trữ và thử lại.",
+    "notFound": "Không tìm thấy tác vụ hoặc phiên bản mẫu tương thích. Hãy quay lại thư viện mẫu.",
+    "deleteTask": "Xóa cấu hình tác vụ",
+    "deleteTitle": "Xóa cấu hình này?",
+    "deleteMessage": "Chỉ xóa cấu hình tác vụ trên điện thoại. Thao tác này không xóa dữ liệu ở hệ thống bên ngoài.",
+    "discardTitle": "Bỏ thay đổi chưa lưu?",
+    "discardMessage": "Những thay đổi vừa nhập sẽ không được lưu. Cấu hình đã lưu trước đó vẫn được giữ.",
+    "discard": "Bỏ thay đổi",
+    "keepEditing": "Tiếp tục chỉnh sửa",
+    "sections": {
+      "output": "Kết quả mong muốn",
+      "destination": "Nơi xử lý và lưu",
+      "requirements": "Chuẩn bị trước khi dùng",
+      "costs": "Chi phí và quyền truy cập"
+    },
+    "inputs": {
+      "photo": "Một ảnh do bạn chủ động chụp",
+      "itemDetails": "Tên đồ vật và nơi cất cụ thể",
+      "calendarForm": "Tiêu đề, ngày giờ bắt đầu/kết thúc và múi giờ"
+    },
+    "templates": {
+      "expense": {
+        "title": "Hóa đơn / chi tiêu",
+        "summary": "Chuẩn bị một khoản chi từ ảnh hóa đơn và ngữ cảnh bạn cung cấp.",
+        "output": "Tóm tắt khoản chi, thông tin cần xác nhận và liên kết bản ghi khi tích hợp hoàn tất.",
+        "destination": "Điện thoại → Gateway của bạn → workflow → Sheets/Drive hoặc đích được bạn cho phép.",
+        "requirements": "Gateway và workflow đang hoạt động; tài khoản đích được người cấu hình kết nối. Chỉ xin quyền camera khi bắt đầu chụp.",
+        "costs": "Bạn tự cung cấp hệ thống đích. Phí máy chủ, automation và AI nếu sử dụng là các khoản riêng.",
+        "pending": "Hiện có thể lưu cấu hình. Chụp ảnh và kết nối Gateway chưa khả dụng trong bản này."
+      },
+      "inventory": {
+        "title": "Ghi nhớ đồ",
+        "summary": "Ghi lại đồ vật và nơi cất để có đường tìm lại trong kho cá nhân.",
+        "output": "Thẻ xác nhận cùng liên kết bản ghi để mở và tìm lại tại kho đã kết nối.",
+        "destination": "Điện thoại → Gateway của bạn → workflow → Notion hoặc kho cá nhân được cho phép.",
+        "requirements": "Gateway, workflow và kho đích đã sẵn sàng. Tên đồ và nơi cất là bắt buộc; không cần GPS.",
+        "costs": "Dịch vụ lưu trữ, automation và AI nếu bật do bạn hoặc tổ chức của bạn cung cấp.",
+        "pending": "Hiện có thể lưu cấu hình. Chụp ảnh và kết nối kho đích chưa khả dụng trong bản này."
+      },
+      "calendar": {
+        "title": "Thêm lịch hẹn",
+        "summary": "Chuẩn bị lịch hẹn bằng form ngày giờ rõ ràng và kiểm tra trước khi lưu.",
+        "output": "Mở trình soạn lịch để bạn kiểm tra và chủ động lưu; mở trình soạn chưa có nghĩa sự kiện đã được tạo.",
+        "destination": "Ứng dụng lịch bạn chọn trên thiết bị. Không cần Gateway hoặc AI cho luồng form cơ bản.",
+        "requirements": "Thiết bị có trình soạn lịch tương thích; điền đủ ngày giờ và kiểm tra múi giờ.",
+        "costs": "Luồng form cơ bản không gọi dịch vụ AI hoặc automation bên ngoài.",
+        "pending": "Hiện có thể lưu cấu hình. Mở trình soạn lịch chưa khả dụng trong bản này."
+      }
+    }
+  },
   "common": {
     "welcome": "Chào mừng đến với Universal Base App",
     "save": "Lưu",
@@ -94,7 +193,7 @@
     "reset": "Đặt lại"
   },
   "splash": {
-    "subtitle": "Bộ khung hoàn chỉnh chuẩn Production",
+    "subtitle": "Tác vụ của bạn, kết nối theo cách của bạn",
     "initializing": "Đang khởi tạo ứng dụng..."
   },
   "crypto": {

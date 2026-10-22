@@ -1,4 +1,16 @@
-# React Native Universal Base App (Starter Template)
+# EveSense — React Native
+
+`main` giữ React Native base dùng chung; phần sản phẩm EveSense phát triển trên `feat/evesense`. Giữ commit tính năng trên nhánh sản phẩm trước khi chuyển về base. Các cải tiến base có thể tái sử dụng cần được tách và kiểm tra riêng trước khi đưa về `main`.
+
+EveSense hiện có hub **Tác vụ của tôi**, thư viện ba mẫu (hóa đơn, ghi nhớ đồ, lịch hẹn), thông tin input/đích/chi phí và màn hình cài/chỉnh tác vụ. Có thể tạo nhiều tác vụ từ cùng mẫu, đổi tên, ghim, sắp xếp trong từng nhóm, khôi phục mặc định và xóa cấu hình có xác nhận.
+
+Cấu hình được lưu cục bộ qua `useAppStore` và AsyncStorage; chỉ rời màn hình lưu sau khi ghi thành công. Hỗ trợ migration từ store base v0, báo lỗi đọc/ghi, bảo vệ thay đổi chưa lưu và giao diện Việt/Anh, sáng/tối. Dữ liệu cấu hình không chứa ảnh, transcript hoặc credential.
+
+**Phạm vi hiện tại là quản lý cấu hình.** Camera/STT, mở editor lịch, Gateway, mã hóa hai đầu, gửi workflow và lịch sử thực hiện chưa được tích hợp. Mỗi mẫu hiển thị rõ trạng thái này; thao tác lưu cấu hình không tạo dữ liệu nghiệp vụ hoặc xác nhận kết nối.
+
+Chạy app như hướng dẫn bên dưới; sau Splash sẽ vào hub EveSense. Nút **Bộ UI của base** ở hub chỉ hiện trong development, dùng để mở showcase cũ. Tài liệu: [kế hoạch triển khai](docs/eveSense/evesense_implementation_plan_v0_1.md), [phân tích self-host/doanh nghiệp](docs/eveSense/evesense_self_hosted_enterprise_analysis_v0_1.md).
+
+Phần dưới mô tả các khả năng có sẵn của React Native base mà EveSense kế thừa.
 
 > Bộ khung ứng dụng di động đa nền tảng (React Native 0.87+ New Architecture & TypeScript) chuẩn công nghiệp, sẵn sàng cho mọi thể loại đồ án và dự án thực tế: **App Local Offline**, **App Kết nối Server REST API**, hoặc **App Trợ lý AI**.
 
@@ -13,7 +25,7 @@
   * `types.ts`: Toàn bộ TypeScript interfaces & props tách biệt.
   * `constants.ts`: Các hằng số, giá trị mặc định của component (nếu có).
   * `index.ts`: Re-export sạch sẽ, hỗ trợ import tiện lợi.
-* **Crash Resilience & Error Boundary:** Tích hợp sẵn `ErrorBoundary` chống văng app khi gặp lỗi JavaScript runtime và `useDoubleBackExit` chống thoát nhầm trên Android.
+* **Crash Resilience & Error Boundary:** Tích hợp sẵn `ErrorBoundary` chống văng app khi gặp lỗi JavaScript runtime. Hook `useDoubleBackExit` có sẵn cho luồng cần bảo vệ thoát; showcase hiện dùng Back thông thường để trở về hub EveSense.
 * **Design System Toàn Cầu:** Bảng màu Semantic Palette (50–950), Thang Bo góc (`none` đến `pill`), Khoảng cách (`Spacing`), Kiểu chữ (`Typography`) và Đổ bóng Cross-platform (`Shadows`).
 * **Bộ UI Components Chuẩn Hóa:**
   * `AppButton`: Nút bấm đa năng chuẩn Agency/Apple-tier: 7 biến thể (`primary`, `secondary`, `outline`, `tonal`, `danger`, `ghost`, `glass`), 3 kích thước (`sm`, `md`, `lg`), tích hợp icon SVG Lucide (tránh lỗi ô vuông `[ ]`), và tự động phản hồi rung xúc giác (Haptics).
@@ -108,10 +120,20 @@ pnpm install
 ```
 
 ### 2. Chạy máy ảo Android:
+
+Giữ Metro chạy trong terminal thứ nhất để app debug tải JavaScript và nhận Fast Refresh:
+
 ```bash
-# Bật máy ảo trong Android Studio trước, sau đó chạy:
+pnpm start
+```
+
+Mở terminal thứ hai tại cùng thư mục, bật máy ảo rồi cài/mở app:
+
+```bash
 pnpm android
 ```
+
+Khi sửa giao diện/logic JS hoặc TS, lưu file để app cập nhật qua Fast Refresh. Đổi cấu hình native hoặc thêm thư viện native cần build lại. Trong Dev Menu của emulator (`Ctrl+M`), mục **Disable Fast Refresh** nghĩa là Fast Refresh đang bật. Nếu gặp **Unable to load script**, kiểm tra Metro ở cổng 8081 và kết nối emulator trước; dòng Gradle `up-to-date` chỉ phản ánh các task native đã được cache.
 
 ### 3. Kiểm định chất lượng code (Pre-flight Quality Check):
 ```bash
@@ -156,7 +178,7 @@ src/
 ├── hooks/              # useAppStore (ThemeStyle), useGestures (Swipe & Shake), useDebounce...
 ├── i18n/               # vi.json, en.json, cấu hình i18next
 ├── navigation/         # React Navigation v7 Native Stack & deep linking
-├── screens/            # Splash, Home, Details (mỗi screen có styles.ts riêng)
+├── screens/            # EveSenseHome, TemplateLibrary, TemplateDetails, QuickTaskEditor; Splash và showcase base
 ├── services/           # ApiClient, realtime (WebSocket), SQLite, fileService, biometricService, storage
 ├── types/              # Định nghĩa types toàn cục (api.ts, models.ts, index.ts)
 └── utils/              # id, crypto (AESP256), image, file, clipboard, browser, haptics, permissions, schemas
