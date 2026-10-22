@@ -2,13 +2,13 @@
 
 `main` giữ React Native base dùng chung; phần sản phẩm EveSense phát triển trên `feat/evesense`. Giữ commit tính năng trên nhánh sản phẩm trước khi chuyển về base. Các cải tiến base có thể tái sử dụng cần được tách và kiểm tra riêng trước khi đưa về `main`.
 
-EveSense hiện có hub **Tác vụ của tôi**, thư viện ba mẫu (hóa đơn, ghi nhớ đồ, lịch hẹn), thông tin input/đích/chi phí và màn hình cài/chỉnh tác vụ. Có thể tạo nhiều tác vụ từ cùng mẫu, đổi tên, ghim, sắp xếp trong từng nhóm, khôi phục mặc định và xóa cấu hình có xác nhận.
+EveSense mở thẳng vào ba tab **Tác vụ · Thư viện · Cài đặt**, dùng AppHeader/AppBottomNav của base. Thư viện có ba mẫu (hóa đơn, ghi nhớ đồ, lịch hẹn), thông tin input/đích/chi phí và màn hình cài/chỉnh tác vụ. Có thể tạo nhiều tác vụ từ cùng mẫu, đổi tên, ghim, sắp xếp trong từng nhóm, khôi phục mặc định và xóa cấu hình có xác nhận.
 
 Cấu hình được lưu cục bộ qua `useAppStore` và AsyncStorage; chỉ rời màn hình lưu sau khi ghi thành công. Hỗ trợ migration từ store base v0, báo lỗi đọc/ghi, bảo vệ thay đổi chưa lưu và giao diện Việt/Anh, sáng/tối. Dữ liệu cấu hình không chứa ảnh, transcript hoặc credential.
 
 **Phạm vi hiện tại là quản lý cấu hình.** Camera/STT, mở editor lịch, Gateway, mã hóa hai đầu, gửi workflow và lịch sử thực hiện chưa được tích hợp. Mỗi mẫu hiển thị rõ trạng thái này; thao tác lưu cấu hình không tạo dữ liệu nghiệp vụ hoặc xác nhận kết nối.
 
-Chạy app như hướng dẫn bên dưới; sau Splash sẽ vào hub EveSense. Nút **Bộ UI của base** ở hub chỉ hiện trong development, dùng để mở showcase cũ. Tài liệu: [kế hoạch triển khai](docs/eveSense/evesense_implementation_plan_v0_1.md), [phân tích self-host/doanh nghiệp](docs/eveSense/evesense_self_hosted_enterprise_analysis_v0_1.md).
+Chạy app như hướng dẫn bên dưới; app vào ngay **Tác vụ**, không có màn giới thiệu. Header đứng yên khi cuộn, các màn chi tiết/chỉnh sửa nằm trên root stack và có nút hành động cố định ở đáy. **Sắp xếp** mở các thao tác ghim/đổi thứ tự; Cài đặt chứa sáng/tối/hệ thống, ngôn ngữ, rung và giảm chuyển động. Nút **Bộ UI của base** trong Cài đặt chỉ hiện ở development. Tài liệu: [kế hoạch triển khai](docs/eveSense/evesense_implementation_plan_v0_1.md), [phân tích self-host/doanh nghiệp](docs/eveSense/evesense_self_hosted_enterprise_analysis_v0_1.md).
 
 Phần dưới mô tả các khả năng có sẵn của React Native base mà EveSense kế thừa.
 
@@ -35,7 +35,7 @@ Phần dưới mô tả các khả năng có sẵn của React Native base mà E
   * `OfflineBanner`: Thanh thông báo ngoại tuyến tự động xuất hiện khi mất mạng kèm nút chạm để thử lại.
   * `AppSearchBar`: Thanh tìm kiếm thời gian thực, tích hợp sẵn debounce, nút xóa nhanh và nút bộ lọc.
   * `OptimizedList`: Danh sách hiệu năng cao tối ưu số node render, tích hợp sẵn EmptyState, Loading và Pull-to-refresh.
-  * `ScreenWrapper`: Tự xử lý SafeArea chống tai thỏ, Dark Mode & ẩn bàn phím tự động.
+  * `ScreenWrapper`: SafeArea, Dark Mode, bàn phím và slot `header`/`footer` cố định ngoài nội dung cuộn; tránh bàn phím bằng padding trên iOS và height trên Android.
   * `AppHeader`: Thanh tiêu đề tùy biến (Title, Subtitle, Back, Action buttons).
   * `AppLogo`: Logo vector đa sắc thái Gradient.
   * `AppInput`: Ô nhập chuẩn kèm Icon, ẩn/hiện mật khẩu, báo lỗi đỏ.
@@ -178,7 +178,7 @@ src/
 ├── hooks/              # useAppStore (ThemeStyle), useGestures (Swipe & Shake), useDebounce...
 ├── i18n/               # vi.json, en.json, cấu hình i18next
 ├── navigation/         # React Navigation v7 Native Stack & deep linking
-├── screens/            # EveSenseHome, TemplateLibrary, TemplateDetails, QuickTaskEditor; Splash và showcase base
+├── screens/            # EveSenseHome, TemplateLibrary, TemplateDetails, QuickTaskEditor, EveSenseSettings; showcase base chỉ development
 ├── services/           # ApiClient, realtime (WebSocket), SQLite, fileService, biometricService, storage
 ├── types/              # Định nghĩa types toàn cục (api.ts, models.ts, index.ts)
 └── utils/              # id, crypto (AESP256), image, file, clipboard, browser, haptics, permissions, schemas

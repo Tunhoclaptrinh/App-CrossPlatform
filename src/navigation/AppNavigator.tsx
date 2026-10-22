@@ -6,86 +6,40 @@ import { DetailsScreen } from '@/screens/Details';
 import { LayoutLabScreen } from '@/screens/LayoutLab';
 import { AuthScreen } from '@/screens/Auth';
 import { SecuritySettingsScreen } from '@/screens/SecuritySettings';
-import { EveSenseHomeScreen } from '@/screens/EveSenseHome';
-import { TemplateLibraryScreen } from '@/screens/TemplateLibrary';
 import { TemplateDetailsScreen } from '@/screens/TemplateDetails';
 import { QuickTaskEditorScreen } from '@/screens/QuickTaskEditor';
 import { useThemeMode } from '@/hooks';
-import { RootStackParamList } from './types';
+import { MainTabs } from './MainTabs';
+import type { RootStackParamList } from './types';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
 export const AppNavigator: React.FC = () => {
-  const { theme: themeColors } = useThemeMode();
-
+  const { reduceMotion } = useThemeMode();
   return (
     <Stack.Navigator
-      initialRouteName="Splash"
+      initialRouteName="MainTabs"
       screenOptions={{
-        headerStyle: {
-          backgroundColor: themeColors.background,
-        },
-        headerShadowVisible: false,
-        headerTintColor: themeColors.text,
-        headerTitleStyle: {
-          fontWeight: '700',
-          fontSize: 17,
-        },
-        contentStyle: {
-          backgroundColor: themeColors.background,
-        },
+        headerShown: false,
+        animation: reduceMotion ? 'none' : 'slide_from_right',
       }}
     >
-      <Stack.Screen
-        name="Splash"
-        component={SplashScreen}
-        options={{
-          headerShown: false,
-        }}
-      />
-      <Stack.Screen
-        name="EveSenseHome"
-        component={EveSenseHomeScreen}
-        options={{ headerShown: false }}
-      />
-      <Stack.Screen name="TemplateLibrary" component={TemplateLibraryScreen} options={{ headerShown: false }} />
-      <Stack.Screen name="TemplateDetails" component={TemplateDetailsScreen} options={{ headerShown: false }} />
-      <Stack.Screen name="QuickTaskEditor" component={QuickTaskEditorScreen} options={{ headerShown: false }} />
-      <Stack.Screen
-        name="Home"
-        component={HomeScreen}
-        options={{
-          headerShown: false,
-        }}
-      />
-      <Stack.Screen
-        name="Details"
-        component={DetailsScreen}
-        options={{
-          headerShown: false,
-        }}
-      />
-      <Stack.Screen
-        name="LayoutLab"
-        component={LayoutLabScreen}
-        options={{
-          headerShown: false,
-        }}
-      />
-      <Stack.Screen
-        name="Auth"
-        component={AuthScreen}
-        options={{
-          headerShown: false,
-        }}
-      />
-      <Stack.Screen
-        name="SecuritySettings"
-        component={SecuritySettingsScreen}
-        options={{
-          headerShown: false,
-        }}
-      />
+      <Stack.Screen name="MainTabs" component={MainTabs} />
+      <Stack.Screen name="TemplateDetails" component={TemplateDetailsScreen} />
+      <Stack.Screen name="QuickTaskEditor" component={QuickTaskEditorScreen} />
+      {__DEV__ && (
+        <Stack.Group>
+          <Stack.Screen name="Splash" component={SplashScreen} />
+          <Stack.Screen name="Home" component={HomeScreen} />
+          <Stack.Screen name="Details" component={DetailsScreen} />
+          <Stack.Screen name="LayoutLab" component={LayoutLabScreen} />
+          <Stack.Screen name="Auth" component={AuthScreen} />
+          <Stack.Screen
+            name="SecuritySettings"
+            component={SecuritySettingsScreen}
+          />
+        </Stack.Group>
+      )}
     </Stack.Navigator>
   );
 };

@@ -14,6 +14,8 @@
 
 > **Đợt code đầu tiên 22/10/2026:** Đã triển khai nền cấu hình của P2: hub, ba mẫu có mô tả, xem chi tiết, cài/sửa/ghim/sắp xếp/xóa cấu hình, persist v1 và migration từ store base. Luồng đã có kiểm thử hành vi điều hướng và storage. P0/P1 về native/Gateway vẫn cần kiểm chứng; các màn hình hiện ghi rõ khả năng thực hiện chưa được tích hợp. P3–P7 và bộ server chưa được coi là hoàn thành.
 
+**Cập nhật giao diện 22/10/2026:** đã chuyển sang MainTabs (Tác vụ, Thư viện, Cài đặt), bỏ Splash khỏi luồng mở app, dùng header/footer cố định và AppBottomNav của base. Ghim/đổi thứ tự nằm trong chế độ Sắp xếp. Các màn demo chỉ còn trong development. Phạm vi chức năng vẫn là cấu hình cục bộ; chưa có capture, thực thi hay Gateway.
+
 ## 1. Kết quả cần đạt
 
 EveSense bắt đầu bằng hub **“Tác vụ của tôi”**. Người dùng chọn mẫu, hiểu input và nơi lưu, cấu hình, chạy, xem kết quả và xử lý việc cần xác nhận. Dữ liệu nghiệp vụ chính nằm ở hệ thống đích; lịch sử trên điện thoại phục vụ vận hành và phục hồi.

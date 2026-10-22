@@ -40,7 +40,7 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ navigation }) => {
       await database.initTables();
       if (!active) return;
       timer = setTimeout(() => {
-        navigation.replace('EveSenseHome');
+        navigation.replace('MainTabs');
       }, 500);
     };
 

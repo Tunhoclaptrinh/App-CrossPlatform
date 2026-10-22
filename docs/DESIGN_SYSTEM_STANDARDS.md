@@ -170,7 +170,7 @@ Biến thể `variant="glass"` trên `AppButton` và các bề mặt `GlassCard`
 ## 8. Truy Cập Storybook Trong Ứng Dụng
 
 Ứng dụng tích hợp Storybook trực tiếp vào runtime để kiểm thử tức thời trên cả máy thật và máy ảo Android/iOS:
-1. **Từ Màn Hình Chính (Home)**: Nhấn vào card module **"Storybook & Component Catalog"** (danh mục Giao diện & UI).
+1. **Từ EveSense development**: mở Cài đặt → Bộ UI của base. **Trong Home của base**: Nhấn vào card module **"Storybook & Component Catalog"** (danh mục Giao diện & UI).
 2. **Từ Màn Hình Chi Tiết (Details)**: Cuộn thanh tab ngang và chọn tab **"Storybook UI"**.
 3. **Các tính năng trên Storybook**:
    - **Ma Trận Đồng Bộ Chiều Cao (Parity Matrix)**: Bật tắt `SM (36px)`, `MD (44px)`, `LG (52px)` để kiểm tra độ thẳng hàng giữa Input, Select và Button.
@@ -180,5 +180,12 @@ Biến thể `variant="glass"` trên `AppButton` và các bề mặt `GlassCard`
 
 ## EveSense task configuration screens
 
-EveSenseHome, TemplateLibrary, TemplateDetails và QuickTaskEditor tái sử dụng AppHeader/AppCard/AppButton/AppInput/AppSwitch/AppBadge/ConfirmDialog trong ScreenWrapper. Styles chỉ nằm trong file `styles.ts` đi kèm, dùng Spacing/BorderRadius/Typography và semantic theme; không bổ sung base component hay kích thước control riêng. Các nút chỉ có icon phải có nhãn trợ năng; trạng thái lỗi dùng alert, các cụm nút cho phép xuống dòng. Capability chưa triển khai phải được diễn đạt bằng nội dung trạng thái, không dùng màu sắc làm tín hiệu duy nhất.
+EveSenseHome, TemplateLibrary, TemplateDetails, QuickTaskEditor và EveSenseSettings tái sử dụng AppHeader/AppBottomNav/AppButton/AppInput/AppSwitch/AppBadge/ConfirmDialog trong ScreenWrapper. Thẻ nội dung dùng bề mặt phẳng theo semantic Colors. Mỗi màn có `styles.ts`, dùng chung nhịp bố cục trong `eveSenseStyles.ts` với Spacing/BorderRadius/Typography và semantic theme; không bổ sung base component hay kích thước control riêng. Các nút chỉ có icon phải có nhãn trợ năng; trạng thái lỗi dùng alert, các cụm nút cho phép xuống dòng. Capability chưa triển khai phải được diễn đạt bằng nội dung trạng thái, không dùng màu sắc làm tín hiệu duy nhất.
 
+
+### Fixed screen chrome and tab navigation
+
+- ScreenWrapper supports header/footer slots outside AppScrollView; the body flexes between them. KeyboardAvoidingView uses padding on iOS and height on Android to keep footer actions above the keyboard. AppHeader owns the top safe area, the tab bar or pushed screen owns the bottom. Do not nest a second top inset around AppHeader.
+- EveSense uses three real bottom tabs through React Navigation and the existing AppBottomNav. Detail/editor routes cover the tabs and expose Back; primary save/customize actions remain visible in the footer while the body scrolls.
+- Use quiet flat Colors.light/dark surfaces, semantic accent/text colors and the shared Spacing/BorderRadius rhythm. Do not reset stored preferences to obtain the product layout. Show concise configuration status and explain pending execution in details/settings.
+- StorybookShowcase includes a bounded ScreenWrapper header/body/footer preview. components.test.tsx verifies slot placement; navigation tests cover the real tab/root hierarchy and saved configuration flows.

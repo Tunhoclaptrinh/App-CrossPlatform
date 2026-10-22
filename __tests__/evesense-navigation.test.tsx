@@ -4,20 +4,17 @@ import TestRenderer, { act } from 'react-test-renderer';
 import {
   NavigationContainer,
   createNavigationContainerRef,
+  getStateFromPath,
 } from '@react-navigation/native';
-import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AppButton, ConfirmDialog } from '@/components';
+import { AppNavigator } from '@/navigation/AppNavigator';
+import { linking } from '@/navigation/linking';
 import { useAppStore } from '@/hooks/useAppStore';
-import { EveSenseHomeScreen } from '@/screens/EveSenseHome';
-import { TemplateLibraryScreen } from '@/screens/TemplateLibrary';
-import { TemplateDetailsScreen } from '@/screens/TemplateDetails';
-import { QuickTaskEditorScreen } from '@/screens/QuickTaskEditor';
 import type { RootStackParamList } from '@/navigation/types';
 import i18n from '@/i18n';
 
-const Stack = createNativeStackNavigator<RootStackParamList>();
 const navigation = createNavigationContainerRef<RootStackParamList>();
 let view: TestRenderer.ReactTestRenderer;
 
@@ -47,6 +44,7 @@ beforeEach(async () => {
   await useAppStore.setState({
     quickTasks: [],
     storeHydrationStatus: 'ready',
+    language: 'vi',
     themeMode: 'light',
     themeStyle: 'default',
     reduceMotion: true,
@@ -61,24 +59,7 @@ beforeEach(async () => {
         }}
       >
         <NavigationContainer ref={navigation}>
-          <Stack.Navigator
-            initialRouteName="EveSenseHome"
-            screenOptions={{ headerShown: false, animation: 'none' }}
-          >
-            <Stack.Screen name="EveSenseHome" component={EveSenseHomeScreen} />
-            <Stack.Screen
-              name="TemplateLibrary"
-              component={TemplateLibraryScreen}
-            />
-            <Stack.Screen
-              name="TemplateDetails"
-              component={TemplateDetailsScreen}
-            />
-            <Stack.Screen
-              name="QuickTaskEditor"
-              component={QuickTaskEditorScreen}
-            />
-          </Stack.Navigator>
+          <AppNavigator />
         </NavigationContainer>
       </SafeAreaProvider>,
     );
@@ -171,24 +152,34 @@ test('an unsupported template from a deep link cannot install configuration', as
   expect(useAppStore.getState().quickTasks).toHaveLength(0);
 });
 
-test('the hub switches language and theme while keeping tasks in place', async () => {
+test('opens directly into tasks and switches real tabs without adding stack screens', async () => {
+  expect(navigation.getCurrentRoute()?.name).toBe('EveSenseHome');
+  expect(navigation.getRootState()?.routes.map(route => route.name)).toEqual([
+    'MainTabs',
+  ]);
+  await press('tab-TemplateLibrary');
+  expect(navigation.getCurrentRoute()?.name).toBe('TemplateLibrary');
+  await act(async () => navigation.goBack());
+  expect(navigation.getCurrentRoute()?.name).toBe('EveSenseHome');
+});
+
+test('settings switch language and theme while keeping saved tasks in place', async () => {
   await openExpenseEditor();
   await press('save-quick-task');
-  const buttons = () =>
+  await press('tab-EveSenseSettings');
+  expect(navigation.getCurrentRoute()?.name).toBe('EveSenseSettings');
+  const choice = (label: string) =>
     view.root.findAll(
-      node => node.type === (AppButton as unknown as { type: unknown }).type,
-    );
-  await act(async () =>
-    buttons()
-      .find(button => button.props.title === 'Đổi sáng / tối')!
-      .props.onPress(),
-  );
+      node =>
+        node.props.accessibilityRole === 'tab' &&
+        node.props.accessibilityLabel === label &&
+        typeof node.props.onPress === 'function',
+    )[0];
+  await act(async () => choice('Tối').props.onPress());
   expect(useAppStore.getState().themeMode).toBe('dark');
-  await act(async () =>
-    buttons()
-      .find(button => button.props.title === 'English')!
-      .props.onPress(),
-  );
+  await act(async () => choice('English').props.onPress());
+  expect(JSON.stringify(view.toJSON())).toContain('Settings');
+  await press('tab-EveSenseHome');
   expect(JSON.stringify(view.toJSON())).toContain('My quick tasks');
   expect(useAppStore.getState().quickTasks[0].name).toBe('Hóa đơn / chi tiêu');
 });
@@ -237,4 +228,27 @@ test('deletion requires confirmation, can be canceled, and persists after confir
     await useAppStore.persist.rehydrate();
   });
   expect(useAppStore.getState().quickTasks).toHaveLength(0);
+});
+
+test('deep links resolve nested tabs and keep a back route under detail/editor screens', () => {
+  for (const [path, screen] of [
+    ['templates', 'TemplateLibrary'],
+    ['settings', 'EveSenseSettings'],
+  ]) {
+    const state = getStateFromPath(path, linking.config);
+    const tabs = state?.routes.find(route => route.name === 'MainTabs')?.state;
+    expect(tabs?.routes[tabs.index ?? tabs.routes.length - 1].name).toBe(
+      screen,
+    );
+  }
+  for (const [path, screen] of [
+    ['templates/expense', 'TemplateDetails'],
+    ['tasks/configure/expense', 'QuickTaskEditor'],
+  ]) {
+    const state = getStateFromPath(path, linking.config);
+    expect(state?.routes.map(route => route.name)).toEqual([
+      'MainTabs',
+      screen,
+    ]);
+  }
 });

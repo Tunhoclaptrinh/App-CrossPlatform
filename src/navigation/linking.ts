@@ -4,9 +4,17 @@ import { RootStackParamList } from './types';
 export const linking: LinkingOptions<RootStackParamList> = {
   prefixes: ['reactnative://', 'https://reactnativebase.app'],
   config: {
+    initialRouteName: 'MainTabs',
     screens: {
-      EveSenseHome: '',
-      TemplateLibrary: 'templates',
+      MainTabs: {
+        path: '',
+        initialRouteName: 'EveSenseHome',
+        screens: {
+          EveSenseHome: '',
+          TemplateLibrary: 'templates',
+          EveSenseSettings: 'settings',
+        },
+      },
       TemplateDetails: 'templates/:templateId',
       QuickTaskEditor: 'tasks/configure/:templateId/:taskId?',
       Splash: 'splash',
