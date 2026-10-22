@@ -124,11 +124,6 @@
       "about": "Về EveSense",
       "localData": "Cấu hình tác vụ được lưu trên thiết bị này.",
       "availability": "Bản hiện tại hỗ trợ tạo và sắp xếp cấu hình. Chụp ảnh, chạy tác vụ và kết nối máy chủ sẽ được bổ sung sau."
-    },
-    "layoutDemo": {
-      "title": "Khung màn hình",
-      "body": "Nội dung cuộn độc lập bên dưới header.",
-      "footer": "Hành động cố định"
     }
   },
   "common": {

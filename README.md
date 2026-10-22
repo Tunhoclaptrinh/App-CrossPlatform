@@ -2,7 +2,7 @@
 
 `main` giữ React Native base dùng chung; phần sản phẩm EveSense phát triển trên `feat/evesense`. Giữ commit tính năng trên nhánh sản phẩm trước khi chuyển về base. Các cải tiến base có thể tái sử dụng cần được tách và kiểm tra riêng trước khi đưa về `main`.
 
-EveSense mở thẳng vào ba tab **Tác vụ · Thư viện · Cài đặt**, dùng AppHeader/AppBottomNav của base. Thư viện có ba mẫu (hóa đơn, ghi nhớ đồ, lịch hẹn), thông tin input/đích/chi phí và màn hình cài/chỉnh tác vụ. Có thể tạo nhiều tác vụ từ cùng mẫu, đổi tên, ghim, sắp xếp trong từng nhóm, khôi phục mặc định và xóa cấu hình có xác nhận.
+EveSense mở thẳng vào ba tab **Tác vụ · Thư viện · Cài đặt**, dùng `AppScreenLayout`/`AppNavigationTabBar` được đồng bộ từ `main`. Thẻ, hàng danh sách, nhóm thông tin, phân cách và trạng thái rỗng tái sử dụng `AppCard`, `AppListItem`, `AppListGroup`, `AppDivider`, `EmptyState` của base. Thư viện có ba mẫu (hóa đơn, ghi nhớ đồ, lịch hẹn), thông tin input/đích/chi phí và màn hình cài/chỉnh tác vụ. Có thể tạo nhiều tác vụ từ cùng mẫu, đổi tên, ghim, sắp xếp trong từng nhóm, khôi phục mặc định và xóa cấu hình có xác nhận.
 
 Cấu hình được lưu cục bộ qua `useAppStore` và AsyncStorage; chỉ rời màn hình lưu sau khi ghi thành công. Hỗ trợ migration từ store base v0, báo lỗi đọc/ghi, bảo vệ thay đổi chưa lưu và giao diện Việt/Anh, sáng/tối. Dữ liệu cấu hình không chứa ảnh, transcript hoặc credential.
 

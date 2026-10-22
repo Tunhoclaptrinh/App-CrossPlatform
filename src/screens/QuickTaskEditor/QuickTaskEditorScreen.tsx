@@ -6,19 +6,19 @@ import { useTranslation } from 'react-i18next';
 import {
   AppBadge,
   AppButton,
-  AppHeader,
   AppInput,
   AppSwitch,
   AppText,
   ConfirmDialog,
-  ScreenWrapper,
+  AppScreenLayout,
+  AppCard,
+  AppDivider,
 } from '@/components';
 import {
   getEveSenseTemplate,
   QUICK_TASK_NAME_MAX_LENGTH,
 } from '@/constants/evesenseTemplates';
 import { useAppStore, useThemeMode } from '@/hooks';
-import { Colors } from '@/constants';
 import type { QuickTaskSettings } from '@/types/evesense';
 import { QuickTaskError, quickTaskSettingsSchema } from '@/utils/evesense';
 import type { QuickTaskEditorScreenProps } from '@/navigation/types';
@@ -29,8 +29,8 @@ export const QuickTaskEditorScreen: React.FC<QuickTaskEditorScreenProps> = ({
   route,
 }) => {
   const { t } = useTranslation();
-  const { theme, isDark } = useThemeMode();
-  const styles = createStyles(theme, isDark);
+  const { theme } = useThemeMode();
+  const styles = createStyles(theme);
   const { templateId, taskId } = route.params;
   const template = getEveSenseTemplate(templateId);
   const hydration = useAppStore(state => state.storeHydrationStatus);
@@ -125,29 +125,20 @@ export const QuickTaskEditorScreen: React.FC<QuickTaskEditorScreenProps> = ({
   };
 
   return (
-    <ScreenWrapper
-      scrollable
-      disableMeshBackground
-      backgroundColor={Colors[isDark ? 'dark' : 'light'].background}
-      edges={['left', 'right', 'bottom']}
-      contentContainerStyle={styles.content}
-      header={
-        <AppHeader
-          title={t(taskId ? 'evesense.editTask' : 'evesense.newTask')}
-          titleAlign="left"
-          variant="standard"
-          backgroundColor={Colors[isDark ? 'dark' : 'light'].card}
-          showBack
-          backTitle={t('common.back')}
-          onBack={navigation.goBack}
-        />
-      }
+    <AppScreenLayout
+      surface="solid"
+      header={{
+        title: t(taskId ? 'evesense.editTask' : 'evesense.newTask'),
+        showBack: true,
+        backTitle: t('common.back'),
+        onBack: navigation.goBack,
+      }}
       footer={
         hydration === 'ready' &&
         template &&
         !missingTask &&
         draft && (
-          <View style={styles.footer}>
+          <>
             {error && (
               <AppText accessibilityRole="alert" style={styles.error}>
                 {t(`evesense.${error}`)}
@@ -159,7 +150,7 @@ export const QuickTaskEditorScreen: React.FC<QuickTaskEditorScreenProps> = ({
               loading={saving}
               onPress={save}
             />
-          </View>
+          </>
         )
       }
     >
@@ -203,7 +194,7 @@ export const QuickTaskEditorScreen: React.FC<QuickTaskEditorScreenProps> = ({
               setNameError(false);
             }}
           />
-          <View style={styles.card}>
+          <AppCard surface="solid" variant="outlined" shadow="none" gap="md">
             <AppSwitch
               label={t('evesense.pinLabel')}
               sublabel={t('evesense.pinDescription')}
@@ -212,7 +203,7 @@ export const QuickTaskEditorScreen: React.FC<QuickTaskEditorScreenProps> = ({
               disabled={saving}
               onValueChange={pinned => setDraft({ ...draft, pinned })}
             />
-            <View style={styles.divider} />
+            <AppDivider />
             <AppSwitch
               label={t('evesense.reviewLabel')}
               sublabel={t(
@@ -229,7 +220,7 @@ export const QuickTaskEditorScreen: React.FC<QuickTaskEditorScreenProps> = ({
             />
             {template.allowsNote && (
               <>
-                <View style={styles.divider} />
+                <AppDivider />
                 <AppSwitch
                   label={t('evesense.noteLabel')}
                   sublabel={t('evesense.noteDescription')}
@@ -242,7 +233,7 @@ export const QuickTaskEditorScreen: React.FC<QuickTaskEditorScreenProps> = ({
                 />
               </>
             )}
-            <View style={styles.divider} />
+            <AppDivider />
             <AppSwitch
               label={t('evesense.feedbackLabel')}
               sublabel={t('evesense.feedbackDescription')}
@@ -253,8 +244,8 @@ export const QuickTaskEditorScreen: React.FC<QuickTaskEditorScreenProps> = ({
                 setDraft({ ...draft, feedbackEnabled })
               }
             />
-          </View>
-          <View style={styles.card}>
+          </AppCard>
+          <AppCard surface="solid" variant="outlined" shadow="none" gap="md">
             <AppText variant="subtitle">{t('evesense.previewTitle')}</AppText>
             <AppText>
               {draft.name.trim() ||
@@ -270,7 +261,7 @@ export const QuickTaskEditorScreen: React.FC<QuickTaskEditorScreenProps> = ({
             <AppText variant="caption" color={theme.textSecondary}>
               {t(`evesense.templates.${template.id}.pending`)}
             </AppText>
-          </View>
+          </AppCard>
           <AppButton
             title={t('evesense.resetDefaults')}
             variant="ghost"
@@ -320,6 +311,6 @@ export const QuickTaskEditorScreen: React.FC<QuickTaskEditorScreenProps> = ({
           }
         }}
       />
-    </ScreenWrapper>
+    </AppScreenLayout>
   );
 };

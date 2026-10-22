@@ -124,11 +124,6 @@
       "about": "About EveSense",
       "localData": "Task configurations are saved on this device.",
       "availability": "This version supports creating and organizing configurations. Capture, execution and server connections are coming later."
-    },
-    "layoutDemo": {
-      "title": "Screen layout",
-      "body": "Content scrolls independently below the header.",
-      "footer": "Fixed action"
     }
   },
   "common": {

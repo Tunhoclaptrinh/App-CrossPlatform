@@ -5,11 +5,12 @@ import { CalendarDays, Package, Receipt } from 'lucide-react-native';
 import {
   AppBadge,
   AppButton,
-  AppHeader,
   AppText,
-  ScreenWrapper,
+  AppScreenLayout,
+  AppCard,
+  AppDivider,
+  CupertinoIconTile,
 } from '@/components';
-import { Colors, Spacing } from '@/constants';
 import { getEveSenseTemplate } from '@/constants/evesenseTemplates';
 import { useAppStore, useThemeMode } from '@/hooks';
 import type { TemplateDetailsScreenProps } from '@/navigation/types';
@@ -20,8 +21,8 @@ export const TemplateDetailsScreen: React.FC<TemplateDetailsScreenProps> = ({
   route,
 }) => {
   const { t } = useTranslation();
-  const { theme, isDark } = useThemeMode();
-  const styles = createStyles(theme, isDark);
+  const { theme } = useThemeMode();
+  const styles = createStyles(theme);
   const hydration = useAppStore(state => state.storeHydrationStatus);
   const template = getEveSenseTemplate(route.params.templateId);
   const Icon =
@@ -31,26 +32,17 @@ export const TemplateDetailsScreen: React.FC<TemplateDetailsScreenProps> = ({
       ? Package
       : CalendarDays;
   return (
-    <ScreenWrapper
-      scrollable
-      disableMeshBackground
-      backgroundColor={Colors[isDark ? 'dark' : 'light'].background}
-      edges={['left', 'right', 'bottom']}
-      contentContainerStyle={styles.content}
-      header={
-        <AppHeader
-          title={t('evesense.templateDetails')}
-          titleAlign="left"
-          variant="standard"
-          backgroundColor={Colors[isDark ? 'dark' : 'light'].card}
-          showBack
-          backTitle={t('common.back')}
-          onBack={navigation.goBack}
-        />
-      }
+    <AppScreenLayout
+      surface="solid"
+      header={{
+        title: t('evesense.templateDetails'),
+        showBack: true,
+        backTitle: t('common.back'),
+        onBack: navigation.goBack,
+      }}
       footer={
         template && (
-          <View style={styles.footer}>
+          <>
             <AppButton
               title={t('evesense.installTemplate')}
               testID="install-template"
@@ -61,7 +53,7 @@ export const TemplateDetailsScreen: React.FC<TemplateDetailsScreenProps> = ({
                 })
               }
             />
-          </View>
+          </>
         )
       }
     >
@@ -70,9 +62,11 @@ export const TemplateDetailsScreen: React.FC<TemplateDetailsScreenProps> = ({
       ) : (
         <>
           <View style={styles.section}>
-            <View style={styles.icon}>
-              <Icon color={theme.primary} size={Spacing.xl} />
-            </View>
+            <CupertinoIconTile
+              icon={Icon}
+              size="md"
+              baseColor={theme.primary}
+            />
             <AppText variant="h2">
               {t(`evesense.templates.${template.id}.title`)}
             </AppText>
@@ -92,7 +86,7 @@ export const TemplateDetailsScreen: React.FC<TemplateDetailsScreenProps> = ({
               />
             </View>
           </View>
-          <View style={styles.card}>
+          <AppCard surface="solid" variant="outlined" shadow="none" gap="md">
             <AppText variant="subtitle">{t('evesense.inputsTitle')}</AppText>
             {template.requiredInputs.map(input => (
               <AppText key={input} color={theme.textSecondary}>
@@ -104,12 +98,12 @@ export const TemplateDetailsScreen: React.FC<TemplateDetailsScreenProps> = ({
                 {t('evesense.optionalNote')}
               </AppText>
             )}
-          </View>
-          <View style={styles.card}>
+          </AppCard>
+          <AppCard surface="solid" variant="outlined" shadow="none" gap="md">
             {(['output', 'destination', 'requirements', 'costs'] as const).map(
               (section, index) => (
                 <React.Fragment key={section}>
-                  {index > 0 && <View style={styles.divider} />}
+                  {index > 0 && <AppDivider />}
                   <View style={styles.section}>
                     <AppText variant="subtitle">
                       {t(`evesense.sections.${section}`)}
@@ -121,12 +115,12 @@ export const TemplateDetailsScreen: React.FC<TemplateDetailsScreenProps> = ({
                 </React.Fragment>
               ),
             )}
-          </View>
+          </AppCard>
           <AppText variant="caption" color={theme.textSecondary}>
             {t(`evesense.templates.${template.id}.pending`)}
           </AppText>
         </>
       )}
-    </ScreenWrapper>
+    </AppScreenLayout>
   );
 };

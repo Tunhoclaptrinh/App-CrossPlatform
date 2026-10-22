@@ -182,3 +182,6 @@ Mỗi lát cắt có demo từ thao tác người dùng tới kết quả thực
 Thực hiện theo thứ tự phụ thuộc của P0–P7, dành mỗi đợt cho một kết quả có thể review. Sau P1, ghi số ngày công dự kiến cho từng lát cắt, phần tích hợp phía workflow và kiểm thử hai nền tảng; sau P4 cập nhật lại bằng tốc độ thực tế. Thời gian duyệt store và thời gian chuẩn bị tài khoản/credential theo dõi riêng.
 
 Nếu cần phát hành sớm, ưu tiên một hoặc hai mẫu hoàn chỉnh; giọng nói/scan nâng cao và mẫu thứ ba có thể dời. Khả năng lưu bền, biết đúng trạng thái, xử lý lỗi và tìm lại kết quả phải đi cùng các luồng được phát hành.
+
+
+**Đồng bộ base:** các cải tiến dùng chung được kiểm tra và commit trên main, sau đó merge vào feat/evesense. EveSense dùng AppScreenLayout/AppNavigationTabBar và UI base cho card, list/group, divider, empty state và form; styles sản phẩm chỉ giữ bố cục nghiệp vụ. Storybook và kiểm thử base chạy độc lập với domain EveSense.

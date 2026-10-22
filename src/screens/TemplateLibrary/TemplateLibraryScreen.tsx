@@ -1,15 +1,10 @@
 import React from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import {
-  CalendarDays,
-  ChevronRight,
-  Package,
-  Receipt,
-} from 'lucide-react-native';
-import { AppHeader, AppText, ScreenWrapper } from '@/components';
+import { CalendarDays, Package, Receipt } from 'lucide-react-native';
+import { AppCard, AppListItem, AppScreenLayout, AppText } from '@/components';
 import { EVE_SENSE_TEMPLATES } from '@/constants/evesenseTemplates';
-import { Colors, Spacing } from '@/constants';
+import { Spacing } from '@/constants';
 import { useThemeMode } from '@/hooks';
 import type { TemplateLibraryScreenProps } from '@/navigation/types';
 import { createStyles } from './styles';
@@ -18,23 +13,13 @@ export const TemplateLibraryScreen: React.FC<TemplateLibraryScreenProps> = ({
   navigation,
 }) => {
   const { t } = useTranslation();
-  const { theme, isDark } = useThemeMode();
-  const styles = createStyles(theme, isDark);
+  const { theme } = useThemeMode();
+  const styles = createStyles(theme);
   return (
-    <ScreenWrapper
-      scrollable
-      disableMeshBackground
-      backgroundColor={Colors[isDark ? 'dark' : 'light'].background}
-      edges={['left', 'right']}
-      contentContainerStyle={styles.content}
-      header={
-        <AppHeader
-          title={t('evesense.templatesTitle')}
-          titleAlign="left"
-          variant="standard"
-          backgroundColor={Colors[isDark ? 'dark' : 'light'].card}
-        />
-      }
+    <AppScreenLayout
+      surface="solid"
+      bottomInset={false}
+      header={{ title: t('evesense.templatesTitle') }}
     >
       <AppText color={theme.textSecondary}>
         {t('evesense.libraryIntro')}
@@ -47,44 +32,47 @@ export const TemplateLibraryScreen: React.FC<TemplateLibraryScreenProps> = ({
             ? Package
             : CalendarDays;
         return (
-          <Pressable
+          <AppCard
             key={template.id}
-            style={styles.card}
-            accessibilityRole="button"
-            accessibilityLabel={t('evesense.viewNamedTemplate', {
-              name: t(`evesense.templates.${template.id}.title`),
-            })}
-            testID={`view-template-${template.id}`}
-            onPress={() =>
-              navigation.navigate('TemplateDetails', {
-                templateId: template.id,
-              })
-            }
+            surface="solid"
+            variant="outlined"
+            shadow="none"
+            padding="none"
           >
-            <View style={styles.spread}>
-              <View style={styles.icon}>
-                <Icon color={theme.primary} size={Spacing.xl} />
-              </View>
-              <ChevronRight color={theme.textTertiary} size={Spacing.lg} />
-            </View>
-            <View style={styles.grow}>
-              <AppText variant="h4">
-                {t(`evesense.templates.${template.id}.title`)}
-              </AppText>
-              <AppText color={theme.textSecondary}>
-                {t(`evesense.templates.${template.id}.summary`)}
-              </AppText>
-            </View>
-            <AppText variant="caption" color={theme.primary}>
-              {t(
-                template.handler === 'gateway'
-                  ? 'evesense.requiresConnection'
-                  : 'evesense.deviceOnly',
-              )}
-            </AppText>
-          </Pressable>
+            <AppListItem
+              title={t(`evesense.templates.${template.id}.title`)}
+              numberOfLinesTitle={2}
+              leading={<Icon size={Spacing.xl} color={theme.primary} />}
+              iconBox
+              iconBg={theme.primaryLight}
+              iconColor={theme.primaryLight}
+              subtitle={
+                <View style={styles.section}>
+                  <AppText color={theme.textSecondary}>
+                    {t(`evesense.templates.${template.id}.summary`)}
+                  </AppText>
+                  <AppText variant="caption" color={theme.primary}>
+                    {t(
+                      template.handler === 'gateway'
+                        ? 'evesense.requiresConnection'
+                        : 'evesense.deviceOnly',
+                    )}
+                  </AppText>
+                </View>
+              }
+              accessibilityLabel={t('evesense.viewNamedTemplate', {
+                name: t(`evesense.templates.${template.id}.title`),
+              })}
+              testID={`view-template-${template.id}`}
+              onPress={() =>
+                navigation.navigate('TemplateDetails', {
+                  templateId: template.id,
+                })
+              }
+            />
+          </AppCard>
         );
       })}
-    </ScreenWrapper>
+    </AppScreenLayout>
   );
 };

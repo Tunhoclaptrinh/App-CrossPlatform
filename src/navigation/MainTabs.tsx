@@ -3,19 +3,19 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { BookOpen, LayoutGrid, Settings } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
-import { AppBottomNav } from '@/components';
-import { Colors, Spacing } from '@/constants';
-import { useKeyboard, useThemeMode } from '@/hooks';
+import { AppNavigationTabBar } from '@/components';
+import { useThemeMode } from '@/hooks';
 import { EveSenseHomeScreen } from '@/screens/EveSenseHome';
 import { TemplateLibraryScreen } from '@/screens/TemplateLibrary';
 import { EveSenseSettingsScreen } from '@/screens/EveSenseSettings';
 import type { MainTabParamList } from './types';
 
 const Tab = createBottomTabNavigator<MainTabParamList>();
+type IconProps = { color: string; size: number };
 const tabIcons = {
-  EveSenseHome: LayoutGrid,
-  TemplateLibrary: BookOpen,
-  EveSenseSettings: Settings,
+  EveSenseHome: (props: IconProps) => <LayoutGrid {...props} />,
+  TemplateLibrary: (props: IconProps) => <BookOpen {...props} />,
+  EveSenseSettings: (props: IconProps) => <Settings {...props} />,
 };
 const tabLabels = {
   EveSenseHome: 'tasks',
@@ -23,55 +23,24 @@ const tabLabels = {
   EveSenseSettings: 'settings',
 };
 
-function MainTabBar({ state, navigation }: BottomTabBarProps) {
+function MainTabBar(props: BottomTabBarProps) {
   const { t } = useTranslation();
-  const { isDark, theme } = useThemeMode();
-  const { isKeyboardVisible } = useKeyboard();
   return (
-    <AppBottomNav
-      variant="standard"
-      indicatorStyle="none"
-      backgroundColor={Colors[isDark ? 'dark' : 'light'].card}
-      activeColor={theme.primary}
-      hidden={isKeyboardVisible}
-      activeKey={state.routes[state.index].key}
-      items={state.routes.map(route => {
+    <AppNavigationTabBar
+      {...props}
+      surface="solid"
+      items={props.state.routes.map(route => {
         const name = route.name as keyof MainTabParamList;
-        const Icon = tabIcons[name];
         return {
-          key: route.key,
+          key: name,
           label: t(`evesense.tabs.${tabLabels[name]}`),
           testID: `tab-${name}`,
-          icon: (
-            <Icon
-              color={
-                route.key === state.routes[state.index].key
-                  ? theme.primary
-                  : theme.textSecondary
-              }
-              size={Spacing.xl}
-            />
-          ),
-          onLongPress: () =>
-            navigation.emit({ type: 'tabLongPress', target: route.key }),
+          icon: tabIcons[name],
         };
       })}
-      onChange={key => {
-        const route = state.routes.find(item => item.key === key);
-        if (!route) return;
-        const event = navigation.emit({
-          type: 'tabPress',
-          target: key,
-          canPreventDefault: true,
-        });
-        if (!event.defaultPrevented && key !== state.routes[state.index].key) {
-          navigation.navigate(route.name, route.params);
-        }
-      }}
     />
   );
 }
-
 const renderTabBar = (props: BottomTabBarProps) => <MainTabBar {...props} />;
 
 export function MainTabs() {

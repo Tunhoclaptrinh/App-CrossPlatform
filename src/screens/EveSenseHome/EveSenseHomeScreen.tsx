@@ -1,10 +1,9 @@
 import React, { useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, View } from 'react-native';
+import { ActivityIndicator, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import {
   ArrowDown,
   ArrowUp,
-  ChevronRight,
   CalendarDays,
   Package,
   Receipt,
@@ -13,9 +12,19 @@ import {
   PinOff,
   Plus,
 } from 'lucide-react-native';
-import { AppButton, AppHeader, AppText, ScreenWrapper } from '@/components';
+import {
+  AppBadge,
+  AppButton,
+  AppCard,
+  AppDivider,
+  AppListItem,
+  AppScreenLayout,
+  AppText,
+  CupertinoIconTile,
+  EmptyState,
+} from '@/components';
 import { useAppStore, useThemeMode } from '@/hooks';
-import { Colors, Spacing } from '@/constants';
+import { Spacing } from '@/constants';
 import type { EveSenseHomeScreenProps } from '@/navigation/types';
 import { createStyles } from './styles';
 
@@ -23,8 +32,8 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
   navigation,
 }) => {
   const { t } = useTranslation();
-  const { theme, isDark } = useThemeMode();
-  const styles = createStyles(theme, isDark);
+  const { theme } = useThemeMode();
+  const styles = createStyles(theme);
   const tasks = useAppStore(state => state.quickTasks);
   const hydration = useAppStore(state => state.storeHydrationStatus);
   const [managing, setManaging] = useState(false);
@@ -47,31 +56,23 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
   };
 
   return (
-    <ScreenWrapper
-      scrollable
-      disableMeshBackground
-      backgroundColor={Colors[isDark ? 'dark' : 'light'].background}
-      edges={['left', 'right']}
-      contentContainerStyle={styles.content}
-      header={
-        <AppHeader
-          title={t('evesense.hubTitle')}
-          titleAlign="left"
-          variant="standard"
-          backgroundColor={Colors[isDark ? 'dark' : 'light'].card}
-          rightAction={
-            <AppButton
-              title={t('evesense.add')}
-              size="sm"
-              variant="tonal"
-              leftIcon={<Plus />}
-              testID="open-template-library"
-              disabled={hydration !== 'ready' || busy}
-              onPress={() => navigation.navigate('TemplateLibrary')}
-            />
-          }
-        />
-      }
+    <AppScreenLayout
+      surface="solid"
+      bottomInset={false}
+      header={{
+        title: t('evesense.hubTitle'),
+        rightAction: (
+          <AppButton
+            title={t('evesense.add')}
+            size="sm"
+            variant="tonal"
+            leftIcon={<Plus />}
+            testID="open-template-library"
+            disabled={hydration !== 'ready' || busy}
+            onPress={() => navigation.navigate('TemplateLibrary')}
+          />
+        ),
+      }}
     >
       {hydration === 'loading' && (
         <ActivityIndicator
@@ -80,13 +81,13 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
         />
       )}
       {hydration === 'error' && (
-        <View style={styles.card}>
+        <AppCard surface="solid" variant="outlined" shadow="none" gap="md">
           <AppText accessibilityRole="alert">{t('evesense.loadError')}</AppText>
           <AppButton
             title={t('evesense.retryLoad')}
             onPress={() => useAppStore.persist.rehydrate()}
           />
-        </View>
+        </AppCard>
       )}
       {writeError && (
         <AppText accessibilityRole="alert" style={styles.error}>
@@ -94,21 +95,21 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
         </AppText>
       )}
       {hydration === 'ready' && tasks.length === 0 && (
-        <View style={styles.empty}>
-          <View style={styles.emptyIcon}>
-            <LayoutGrid size={Spacing.xxl} color={theme.primary} />
-          </View>
-          <AppText variant="h3" style={styles.emptyText}>
-            {t('evesense.emptyTitle')}
-          </AppText>
-          <AppText color={theme.textSecondary} style={styles.emptyText}>
-            {t('evesense.emptyDescription')}
-          </AppText>
-          <AppButton
-            title={t('evesense.chooseTemplate')}
-            onPress={() => navigation.navigate('TemplateLibrary')}
-          />
-        </View>
+        <EmptyState
+          title={t('evesense.emptyTitle')}
+          description={t('evesense.emptyDescription')}
+          icon={
+            <CupertinoIconTile
+              icon={LayoutGrid}
+              size="lg"
+              baseColor={theme.primary}
+            />
+          }
+          actionText={t('evesense.chooseTemplate')}
+          onActionPress={() => navigation.navigate('TemplateLibrary')}
+          size="lg"
+          style={styles.empty}
+        />
       )}
       {hydration === 'ready' && tasks.length > 0 && (
         <>
@@ -142,10 +143,31 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
                       ? Package
                       : CalendarDays;
                   return (
-                    <View key={task.id} style={styles.card}>
-                      <Pressable
-                        style={styles.row}
-                        accessibilityRole="button"
+                    <AppCard
+                      key={task.id}
+                      surface="solid"
+                      variant="outlined"
+                      shadow="none"
+                      padding="none"
+                    >
+                      <AppListItem
+                        title={task.name}
+                        numberOfLinesTitle={2}
+                        subtitle={t(
+                          `evesense.templates.${task.templateId}.title`,
+                        )}
+                        badge={
+                          <AppBadge
+                            label={t('evesense.configurationOnly')}
+                            variant="neutral"
+                          />
+                        }
+                        leading={
+                          <Icon size={Spacing.xl} color={theme.primary} />
+                        }
+                        iconBox
+                        iconBg={theme.primaryLight}
+                        iconColor={theme.primaryLight}
                         accessibilityLabel={t('evesense.editNamedTask', {
                           name: task.name,
                         })}
@@ -157,31 +179,11 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
                             taskId: task.id,
                           })
                         }
-                      >
-                        <View style={styles.icon}>
-                          <Icon size={Spacing.xl} color={theme.primary} />
-                        </View>
-                        <View style={styles.grow}>
-                          <AppText variant="subtitle">{task.name}</AppText>
-                          <AppText
-                            variant="caption"
-                            color={theme.textSecondary}
-                          >
-                            {t(`evesense.templates.${task.templateId}.title`)}
-                          </AppText>
-                          <AppText variant="caption" color={theme.textTertiary}>
-                            {t('evesense.configurationOnly')}
-                          </AppText>
-                        </View>
-                        <ChevronRight
-                          size={Spacing.lg}
-                          color={theme.textTertiary}
-                        />
-                      </Pressable>
+                      />
                       {managing && (
                         <>
-                          <View style={styles.divider} />
-                          <View style={styles.spread}>
+                          <AppDivider />
+                          <View style={styles.taskActions}>
                             <AppButton
                               title={t(
                                 pinned ? 'evesense.unpin' : 'evesense.pin',
@@ -235,7 +237,7 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
                           </View>
                         </>
                       )}
-                    </View>
+                    </AppCard>
                   );
                 })}
               </View>
@@ -243,6 +245,6 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
           })}
         </>
       )}
-    </ScreenWrapper>
+    </AppScreenLayout>
   );
 };

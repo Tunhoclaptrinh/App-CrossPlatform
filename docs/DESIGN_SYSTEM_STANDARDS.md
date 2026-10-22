@@ -193,5 +193,5 @@ Prefer the base UI before building product UI: AppScreenLayout/ScreenWrapper, Ap
 
 ## EveSense UI composition
 
-EveSense adopts the shared AppScreenLayout/AppNavigationTabBar and base cards, rows, dividers and empty states. Product styles cover only task-specific content layout. The feature branch owns domain data, labels, validation and its three tab destinations. Keep pending execution status explicit in details/settings.
+EveSense adopts the shared AppScreenLayout/AppNavigationTabBar and base cards, rows, dividers and empty states. Product styles cover only task-specific content layout. AppCard/AppListItem/AppListGroup/AppDivider/CupertinoIconTile/EmptyState provide the actual UI; do not recreate their surfaces, padding, separators or interaction semantics with View/Pressable. The feature branch owns domain data, labels, validation and its three tab destinations. Keep pending execution status explicit in details/settings.
 

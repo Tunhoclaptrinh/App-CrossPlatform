@@ -3,13 +3,16 @@ import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import {
   AppButton,
-  AppHeader,
   AppSegmentedControl,
   AppSwitch,
   AppText,
-  ScreenWrapper,
+  AppScreenLayout,
+  AppCard,
+  AppDivider,
+  AppListGroup,
+  AppListItem,
 } from '@/components';
-import { AppConfig, Colors } from '@/constants';
+import { AppConfig } from '@/constants';
 import { useAppStore, useThemeMode } from '@/hooks';
 import type { EveSenseSettingsScreenProps } from '@/navigation/types';
 import type { ThemeMode } from '@/hooks/useAppStore';
@@ -21,7 +24,6 @@ export const EveSenseSettingsScreen: React.FC<EveSenseSettingsScreenProps> = ({
   const { t } = useTranslation();
   const {
     theme,
-    isDark,
     mode,
     setThemeMode,
     hapticsEnabled,
@@ -32,37 +34,27 @@ export const EveSenseSettingsScreen: React.FC<EveSenseSettingsScreenProps> = ({
   const language = useAppStore(state => state.language);
   const hydration = useAppStore(state => state.storeHydrationStatus);
   const disabled = hydration !== 'ready';
-  const styles = createStyles(theme, isDark);
+  const styles = createStyles(theme);
   return (
-    <ScreenWrapper
-      scrollable
-      disableMeshBackground
-      backgroundColor={Colors[isDark ? 'dark' : 'light'].background}
-      edges={['left', 'right']}
-      contentContainerStyle={styles.content}
-      header={
-        <AppHeader
-          title={t('evesense.tabs.settings')}
-          titleAlign="left"
-          variant="standard"
-          backgroundColor={Colors[isDark ? 'dark' : 'light'].card}
-        />
-      }
+    <AppScreenLayout
+      surface="solid"
+      bottomInset={false}
+      header={{ title: t('evesense.tabs.settings') }}
     >
       {hydration === 'error' && (
-        <View style={styles.card}>
+        <AppCard surface="solid" variant="outlined" shadow="none" gap="md">
           <AppText accessibilityRole="alert">{t('evesense.loadError')}</AppText>
           <AppButton
             title={t('evesense.retryLoad')}
             onPress={() => useAppStore.persist.rehydrate()}
           />
-        </View>
+        </AppCard>
       )}
       <View style={styles.section}>
         <AppText variant="subtitle" color={theme.textSecondary}>
           {t('evesense.settings.appearance')}
         </AppText>
-        <View style={styles.card}>
+        <AppCard surface="solid" variant="outlined" shadow="none" gap="md">
           <AppText variant="subtitle">{t('evesense.settings.theme')}</AppText>
           <AppSegmentedControl<ThemeMode>
             value={mode}
@@ -74,7 +66,7 @@ export const EveSenseSettingsScreen: React.FC<EveSenseSettingsScreenProps> = ({
               label: t(`evesense.settings.${value}`),
             }))}
           />
-          <View style={styles.divider} />
+          <AppDivider />
           <AppText variant="subtitle">
             {t('evesense.settings.language')}
           </AppText>
@@ -88,13 +80,13 @@ export const EveSenseSettingsScreen: React.FC<EveSenseSettingsScreenProps> = ({
               { value: 'en', label: 'English' },
             ]}
           />
-        </View>
+        </AppCard>
       </View>
       <View style={styles.section}>
         <AppText variant="subtitle" color={theme.textSecondary}>
           {t('evesense.settings.experience')}
         </AppText>
-        <View style={styles.card}>
+        <AppCard surface="solid" variant="outlined" shadow="none" gap="md">
           <AppSwitch
             label={t('evesense.settings.haptics')}
             accessibilityLabel={t('evesense.settings.haptics')}
@@ -103,7 +95,7 @@ export const EveSenseSettingsScreen: React.FC<EveSenseSettingsScreenProps> = ({
             onValueChange={setHapticsEnabled}
             disabled={disabled}
           />
-          <View style={styles.divider} />
+          <AppDivider />
           <AppSwitch
             label={t('evesense.settings.reduceMotion')}
             accessibilityLabel={t('evesense.settings.reduceMotion')}
@@ -112,28 +104,20 @@ export const EveSenseSettingsScreen: React.FC<EveSenseSettingsScreenProps> = ({
             onValueChange={setReduceMotion}
             disabled={disabled}
           />
-        </View>
+        </AppCard>
       </View>
-      <View style={styles.section}>
-        <AppText variant="subtitle" color={theme.textSecondary}>
-          {t('evesense.settings.about')}
-        </AppText>
-        <View style={styles.card}>
-          <View style={styles.spread}>
-            <AppText variant="subtitle">{t('evesense.brand')}</AppText>
-            <AppText variant="caption" color={theme.textSecondary}>
-              {AppConfig.VERSION}
-            </AppText>
-          </View>
-          <AppText color={theme.textSecondary}>
-            {t('evesense.settings.localData')}
-          </AppText>
-          <View style={styles.divider} />
-          <AppText variant="caption" color={theme.textSecondary}>
-            {t('evesense.settings.availability')}
-          </AppText>
-        </View>
-      </View>
+      <AppListGroup title={t('evesense.settings.about')} surface="solid">
+        <AppListItem title={t('evesense.brand')} value={AppConfig.VERSION} />
+        <AppListItem
+          title={t('evesense.settings.localData')}
+          numberOfLinesTitle={0}
+        />
+        <AppListItem
+          title={t('evesense.configurationOnly')}
+          subtitle={t('evesense.settings.availability')}
+          numberOfLinesSubtitle={0}
+        />
+      </AppListGroup>
       {__DEV__ && (
         <AppButton
           title={t('evesense.baseShowcase')}
@@ -141,6 +125,6 @@ export const EveSenseSettingsScreen: React.FC<EveSenseSettingsScreenProps> = ({
           onPress={() => navigation.navigate('Home')}
         />
       )}
-    </ScreenWrapper>
+    </AppScreenLayout>
   );
 };
