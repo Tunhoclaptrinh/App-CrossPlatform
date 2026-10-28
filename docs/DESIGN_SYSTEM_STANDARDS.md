@@ -189,3 +189,7 @@ Prefer the base UI before building product UI: AppScreenLayout/ScreenWrapper, Ap
 - Use surface="solid" on AppScreenLayout, AppCard and AppListGroup for opaque semantic surfaces without resetting the saved glass theme or accent. The default surface="theme" preserves existing behavior. AppCard accepts token-based gap and forwards accessibility/test/disabled props. AppListItem preserves disabled button semantics and respects the global haptics preference.
 - Storybook's shared layout preview uses a real independent tab navigator. Base component tests cover safe area composition, accessible disabled actions and navigation events.
 - Develop generic improvements on main (or a dedicated base branch), update README/CONVENTIONS/SKILL/Storybook/tests, run lint + tsc + tests, then commit the base change. Merge main into product branches before using the new API. Keep branding, domain types/store data and product routes out of base commits. Synchronize shared changes through Git; do not maintain copied components in each app.
+
+
+## Swipeable row pattern
+Use the shared `AppSwipeableRow` for trailing actions on cards/lists. Keep card radius from the active preset and action radius from control tokens. Actions use semantic accent/destructive surfaces, labelled icon slots and minimum 44-point targets. Horizontal intent must not hijack vertical scrolling. A full swipe reveals the tray only; destructive work requires explicit tap and product confirmation. One tray opens at a time. Provide accessible alternatives and respect reduced motion.

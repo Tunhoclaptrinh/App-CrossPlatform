@@ -2,6 +2,12 @@
 
 Tài liệu này định nghĩa toàn bộ quy chuẩn lập trình, đặt tên file, cấu trúc mã nguồn, quản lý state tập trung, xử lý hiệu năng, validation và quy tắc bảo trì bắt buộc áp dụng cho dự án React Native này.
 
+## Android development command
+
+`npm run android` / `pnpm android` và các biến thể `android:fast`, `android:device` dùng `scripts/android.js`: tự bật Metro trong cùng terminal, đợi `/status` sẵn sàng rồi gọi CLI với `--no-packager`. Giữ Metro chạy sau khi cài app thành công; `Ctrl+C` dừng các tiến trình do lệnh tạo. Chỉ dùng lại Metro có header project root khớp dự án, không dừng Metro của terminal khác. Chuyển tiếp tùy chọn CLI, hỗ trợ `--port` / `RCT_METRO_PORT`, `--help` và `--no-packager` khi tự quản lý server.
+
+Khi dùng lại Metro, giữ phiên Android sau khi CLI cài app kết thúc bằng cách kiểm tra `/status` mỗi 2 giây; thoát với lỗi nếu Metro dừng hoặc không còn phục vụ đúng dự án. Log Metro vẫn thuộc terminal gốc. Dọn timer khi thoát/lỗi; `Ctrl+C` kết thúc phiên theo dõi mà không dừng Metro bên ngoài. Kiểm thử hồi quy phải xác nhận phiên còn hoạt động sau build, dọn timer khi hủy/build lỗi và phát hiện server ngừng hoạt động.
+
 ---
 
 ## 1. 🚨 Quy Tắc Bảo Trì & Refactor Bắt Buộc
@@ -342,3 +348,7 @@ Prefer the base UI before building product UI: AppScreenLayout/ScreenWrapper, Ap
 - Use surface="solid" on AppScreenLayout, AppCard and AppListGroup for opaque semantic surfaces without resetting the saved glass theme or accent. The default surface="theme" preserves existing behavior. AppCard accepts token-based gap and forwards accessibility/test/disabled props. AppListItem preserves disabled button semantics and respects the global haptics preference.
 - Storybook's shared layout preview uses a real independent tab navigator. Base component tests cover safe area composition, accessible disabled actions and navigation events.
 - Develop generic improvements on main (or a dedicated base branch), update README/CONVENTIONS/SKILL/Storybook/tests, run lint + tsc + tests, then commit the base change. Merge main into product branches before using the new API. Keep branding, domain types/store data and product routes out of base commits. Synchronize shared changes through Git; do not maintain copied components in each app.
+
+
+## Swipe actions on list cards
+Use `AppSwipeableRow` from the common barrel with controlled `open` and `onOpenChange`. Keep one open row ID in the list and close it on vertical scrolling, navigation, filters or busy state. Actions accept translated labels, icon slots, disabled/destructive flags and callbacks. Full swipes only reveal; deletion must still require explicit confirmation. Provide equivalent accessible card actions or a labelled menu button. Reuse PanResponder horizontal intent checks so vertical scrolling/taps remain native. The component uses global theme/accent/radius and both system and saved reduced-motion preferences.

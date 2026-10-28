@@ -376,3 +376,14 @@ import { Save, Share2, Bell } from 'lucide-react-native';
 
 ### Multiline inputs and compact choices
 - Multiline AppInput defaults to radiusTokens.card, preserving explicit radius overrides; pill controls must not turn textareas into ovals. Left-aligned AppHeader collapses empty leading space, preserving back/actions. AppSegmentedControl exposes tablist/tab selected/disabled accessibility and respects global hapticsEnabled.
+
+### Android and Metro in one terminal
+- Keep `android`, `android:fast`, and `android:device` routed through `scripts/android.js`. It starts Metro in the same terminal, waits for `/status`, then invokes `run-android --no-packager`; keep owned Metro alive after a successful launch.
+- Reuse Metro only when its project-root header matches this workspace. Preserve CLI arguments, `--port` / `RCT_METRO_PORT`, help, and explicit `--no-packager`. Ctrl+C/failures stop owned CLI process trees, without stopping an existing external Metro.
+- When reusing external Metro, keep the Android session alive by polling `/status` every 2 seconds after CLI installation exits. Report server failure, clear the monitor on cancellation/build errors, and leave external Metro running on Ctrl+C. Explain that its logs remain in the original terminal. Regression tests cover successful-build persistence, cancellation cleanup, server mismatch and failed builds.
+
+
+### Reusable swipe action rows
+- `src/components/common/AppSwipeableRow/` exports `AppSwipeableRow`, `SwipeAction` and props. Core is PanResponder + Animated, controlled open state, horizontal intent, clamped movement, spring settle/cancel and disabled guards. No full-swipe auto actions. Hidden trays are excluded from accessibility and touches.
+- Product owns one open row ID, action confirmation, domain state/persistence and equivalent accessible actions/menu buttons. The base adapter respects useThemeMode theme/accent/radius/customCardRadius/reduceMotion plus system reduced motion.
+- Storybook SwipeableRowPreview demonstrates translated archive/delete/reset; `__tests__/swipeableRow.test.tsx` verifies gesture intent, cancellation and explicit actions. LibraryApp selectively reuses the same core under its exam dependency limits.
