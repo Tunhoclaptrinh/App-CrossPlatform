@@ -2,9 +2,10 @@
 ## EveSense — Smart Task & Multimodal Sensing Mesh Node
 
 > **Thời điểm lập:** 2026-11-02  
-> **Phiên bản hiện tại:** v1.2.0 (Kiến trúc Tự lưu trữ Docker Gateway Container, E2EE Security & Store Readiness)  
-> **Nhánh Git:** `feat/evesense` (Mã nguồn đã commit sạch, working tree clean)  
-> **Thư mục dự án chuẩn:** `/home/tuant-ubuntu-hp/Projects/Study/ReactNative`
+> **Phiên bản hiện tại:** v1.2.0 (Kiến trúc Multi-Tier Decoupled Workspace, NestJS Gateway Container, E2EE Security, Git Decoupled & Store Readiness)  
+> **Nhánh Git Mobile App:** `feat/evesense` (Kho `app/.git`, remote `Tunhoclaptrinh/App-CrossPlatform.git`, working tree clean)  
+> **Kho lưu trữ Gateway:** `server/.git` (Độc lập, sẵn sàng kết nối remote backend)  
+> **Thư mục dự án chuẩn:** `/home/tuant-ubuntu-hp/Projects/Study/App-CrossPlatform` (hoặc `/home/tuant-ubuntu-hp/Projects/Study/ReactNative`)
 
 ---
 
@@ -14,12 +15,12 @@ Khi bắt đầu cuộc trò chuyện mới trong Antigravity:
 1. **Đảm bảo mở đúng thư mục dự án:**
    - Trong giao diện Antigravity / IDE: Chọn **File -> Open Folder...** và trỏ đến:
      ```bash
-     /home/tuant-ubuntu-hp/Projects/Study/ReactNative
+     /home/tuant-ubuntu-hp/Projects/Study/App-CrossPlatform
      ```
 2. **Mở phiên Chat mới:**
    - Nhấn tổ hợp phím `Ctrl + N` hoặc bấm nút **+ New Chat** trên thanh hội thoại.
 3. **Dán câu lệnh kích hoạt (Quick Start Prompt):**
-   > *"Chào bạn, tôi đang tiếp tục phát triển dự án EveSense tại thư mục `/home/tuant-ubuntu-hp/Projects/Study/ReactNative` trên nhánh `feat/evesense`. Hãy đọc tệp `HANDOVER_CONTEXT.md`, `docs/DOCKER_GATEWAY_GUIDE.md` và `docs/CAP_NHAT_PHIEN_BAN_EVESENSE.md` để nắm toàn bộ kiến trúc, tiến độ và sẵn sàng cho các nhiệm vụ tiếp theo."*
+   > *"Chào bạn, tôi đang tiếp tục phát triển dự án EveSense tại thư mục `/home/tuant-ubuntu-hp/Projects/Study/App-CrossPlatform` trên nhánh `feat/evesense`. Hãy đọc tệp `HANDOVER_CONTEXT.md`, `docs/HUONG_DAN_CHAY_VA_TRIEN_KHAI_EVESENSE.md` và `docs/MO_TA_KIEN_TRUC_VA_TINH_NANG_EVESENSE.md` để nắm trọn vẹn toàn bộ kiến trúc 3 tầng, quy trình vận hành và sẵn sàng cho các nhiệm vụ tiếp theo."*
 
 ---
 
@@ -27,19 +28,21 @@ Khi bắt đầu cuộc trò chuyện mới trong Antigravity:
 
 | Hạng mục | Chi tiết cấu hình |
 |---|---|
-| **Thư mục mã nguồn** | `/home/tuant-ubuntu-hp/Projects/Study/ReactNative` (hoặc `App-CrossPlatform`) |
-| **Framework & Engine** | React Native 0.87 (New Architecture enabled), TypeScript 5.x |
-| **Gateway Container** | Node.js 22 + TypeScript Express Micro-Gateway (Port 4000) trên Docker Compose |
-| **Workflow Engine** | n8n Self-hosted (Port 5678) trên mạng Docker bridge `evesense-net` |
-| **Mã hóa & Bảo mật** | E2EE AES-256 + HMAC-SHA256, Anti-Replay protection (Nonce + Timestamp), Zero Hardcoded Cloud Secrets |
-| **Tuân thủ Store** | Google Play Network Security Config (chặn cleartext trừ LAN IP), Apple App Store Export Compliance (EAR) |
+| **Thư mục mã nguồn** | `/home/tuant-ubuntu-hp/Projects/Study/App-CrossPlatform` |
+| **Phân tầng Workspace** | `app/` (Mobile App), `server/` (NestJS Gateway), `deploy/` (Docker), `docs/` (Tài liệu) |
+| **Git Isolation** | Mobile App lưu trong `app/.git` độc lập; Gateway lưu trong `server/.git` độc lập |
+| **Framework & Engine** | React Native 0.87 (New Architecture enabled), TypeScript 5.x, NestJS 10.x |
+| **Gateway Container** | NestJS v10 Fastify/Express + OpenAPI Swagger 3.0 (Cổng 3000) trên Docker Compose |
+| **Workflow Engine** | n8n Self-hosted (Cổng 5678) trên mạng Docker bridge `evesense-net` |
+| **Mã hóa & Bảo mật** | E2EE AES-256 + HMAC-SHA256, Anti-Replay protection (Nonce LRU 10m + Timestamp ±5m), Idempotency Filter |
+| **Tuân thủ Store** | Google Play Network Security Config (chặn cleartext trừ LAN IP), Apple App Store Export Compliance (EAR = false) |
 | **State Management** | Zustand v5 kết hợp `@react-native-async-storage/async-storage` (State Version 1) |
 | **Giao diện & Design System** | Apple Dynamic Island + Liquid Glass + Pastel Minimalist (Base UI chuẩn `origin/main`) |
 | **Độ chuẩn hóa UI** | 100% Header, Bottom Nav, Button, Segmented Control, Badge, Chip dùng `BorderRadius.pill` (9999px) |
 | **Thiết bị thử nghiệm** | Android Emulator `emulator-5554` (Độ phân giải 540x1200, mật độ hiển thị 20:9) |
 | **App ID / Package Name** | `com.reactnative` (Activity: `.MainActivity`) |
-| **Metro Bundler** | Port 8081 (`pnpm exec react-native start --port 8081`) |
-| **Trạng thái Quality Gates** | **100% ĐẠT** (12/12 Test Suites - 92/92 Jest Tests Pass, 0 TypeScript Error, 0 ESLint Warning) |
+| **Metro Bundler** | Port 8081 (`pnpm start` hoặc `cd app && pnpm start`) |
+| **Trạng thái Quality Gates** | **100% ĐẠT** (98/98 Tests Pass: 92 Mobile App + 6 Gateway Server, 0 TypeScript Error, 0 ESLint Warning) |
 
 ---
 

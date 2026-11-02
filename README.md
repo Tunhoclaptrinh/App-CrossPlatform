@@ -1,4 +1,92 @@
-# EveSense — React Native
+# EveSense — Universal Multi-Tier Workspace
+
+Chào mừng đến với hệ sinh thái **EveSense**. Dự án được tổ chức theo mô hình Multi-Tier Workspace tinh gọn, phân tách độc lập các tầng ứng dụng và hạ tầng với **kho lưu trữ Git riêng biệt**:
+
+```text
+App-CrossPlatform/
+├── app/                  # Mobile App (React Native 0.87 CLI, TypeScript)
+│   ├── .git/             # GIT RIÊNG: Tunhoclaptrinh/App-CrossPlatform.git (nhánh feat/evesense)
+│   ├── android/          # Android Native (Bảo mật mạng HTTPS, LAN IP private)
+│   ├── ios/              # iOS Native (ITSAppUsesNonExemptEncryption = false)
+│   ├── src/              # Logic ứng dụng di động, kết nối trực tiếp Make/n8n/Zapier/Gateway
+│   └── __tests__/        # 92 Jest Unit Tests (100% Pass)
+├── server/               # Enterprise Gateway (NestJS v10 Container)
+│   ├── .git/             # GIT RIÊNG: Backend Gateway độc lập
+│   ├── src/              # Crypto E2EE, Anti-Replay, Idempotency, Universal Forwarders
+│   ├── test/             # 6 Unit Tests (100% Pass)
+│   └── Dockerfile        # Container build non-root chuẩn bảo mật
+├── deploy/               # Cấu hình tự triển khai Docker Compose & n8n
+│   ├── docker-compose.yml             # Cụm Gateway + n8n đầy đủ
+│   ├── docker-compose.gateway-only.yml# Gateway độc lập cho Make.com / Dify
+│   ├── n8n/workflows/                 # Starter workflow mẫu
+│   └── .env.example                   # Mẫu cấu hình môi trường
+├── docs/                 # Tài liệu kiến trúc, hướng dẫn triển khai & conventions
+├── pnpm-workspace.yaml   # Workspace liên kết app và server
+└── package.json          # Script điều phối toàn bộ dự án từ thư mục gốc
+```
+
+---
+
+## 📚 Tài Liệu Hướng Dẫn & Đặc Tả Chuẩn Chỉ (Comprehensive Docs)
+
+Toàn bộ hệ thống tài liệu chuyên sâu được lưu trữ tại thư mục `docs/`:
+1. 📘 **[Sổ Tay Vận Hành & Hướng Dẫn Triển Khai A-Z](docs/HUONG_DAN_CHAY_VA_TRIEN_KHAI_EVESENSE.md)**: Hướng dẫn cài đặt môi trường, chạy app máy ảo/thiết bị thật, cấu hình 6 kênh kết nối, chạy Docker Gateway, ghép nối mã mời `INV-XXXX`, đóng gói phát hành Google Play (AAB/APK) và App Store (Archive).
+2. 🏛️ **[Hồ Sơ Kiến Trúc Hệ Thống & Đặc Tả Tính Năng](docs/MO_TA_KIEN_TRUC_VA_TINH_NANG_EVESENSE.md)**: Bản vẽ kiến trúc 3 tầng, luồng dữ liệu E2EE Envelope v1, phòng chống Anti-Replay, tuân thủ xuất khẩu mật mã Apple và Network Security Android.
+3. 🐳 **[Hướng Dẫn Docker Gateway Cho Power User](docs/DOCKER_GATEWAY_GUIDE.md)**: Chi tiết thiết lập cụm NestJS + n8n tự host.
+4. 📋 **[Quy Chuẩn Lập Trình & Bảo Trì](docs/CONVENTIONS.md)**: Bộ quy tắc code conventions, Zustand store, cấm inline styles.
+5. 📜 **[Báo Cáo Phiên Bản EveSense](docs/CAP_NHAT_PHIEN_BAN_EVESENSE.md)**: Lịch sử nâng cấp qua các mốc v1.0.0, v1.1.0 và v1.2.0.
+
+---
+
+## ⚡ Khởi Động Nhanh (Quick Start)
+
+### 1. Dành cho Người dùng Phổ thông & Lập trình viên Mobile
+Cốt lõi sản phẩm là **Ứng dụng Di động** (chạy độc lập, không cần Docker/Server):
+```bash
+# Di chuyển vào thư mục Mobile App
+cd app
+
+# Chạy Metro Bundler
+pnpm start
+
+# Cài đặt và chạy trên Android
+pnpm android
+
+# Chạy kiểm thử chất lượng Mobile App (12 suites, 92 tests)
+pnpm test
+pnpm run lint
+```
+
+### 2. Dành cho Power User & Khách hàng Doanh nghiệp (Tự Host Gateway)
+```bash
+# Khởi chạy cụm Gateway + n8n tự host qua Docker
+pnpm deploy:up
+
+# Hoặc khởi chạy Gateway độc lập
+pnpm deploy:gateway
+
+# Xem tài liệu API Swagger OpenAPI 3.0:
+# http://localhost:3000/api/docs
+# Xem Web Admin Dashboard ghép nối thiết bị:
+# http://localhost:3000/dashboard
+```
+
+### 3. Kiểm định Chất lượng Toàn Bộ Workspace (Pre-flight Gates)
+Từ thư mục gốc dự án:
+```bash
+# Chạy lint toàn bộ app (0 errors, 0 warnings)
+pnpm run lint
+
+# Kiểm tra TypeScript
+pnpm run tsc
+
+# Chạy 100% kiểm thử cả Mobile App và Gateway Server (98/98 tests PASS)
+pnpm test
+```
+
+---
+
+## EveSense — React Native
 
 `main` giữ React Native base dùng chung; phần sản phẩm EveSense phát triển trên `feat/evesense`. Giữ commit tính năng trên nhánh sản phẩm trước khi chuyển về base. Các cải tiến base có thể tái sử dụng cần được tách và kiểm tra riêng trước khi đưa về `main`.
 
