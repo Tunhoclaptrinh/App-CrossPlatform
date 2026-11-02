@@ -49,6 +49,6 @@ Không tạo hàng loạt file.js re-export giả chỉ để đủ tên: chúng
 
 ## 4. Kiểm chứng và cách bảo vệ
 
-Xem [biên bản](practice-04-verification.md) cho kết quả thực tế; [giải trình](practice-04-defense.md) cho quyết định kiến trúc và [báo cáo](practice-04-submission.md) cho phần văn nộp. Khi bảo vệ, mở video cho 7 kịch bản trước, sau đó chỉ rõ service/client, outbox worker, test rollback/conflict và mappingfile. Không chỉ trình chiếu giao diện khi chức năng đồng bộ chưa được chứng minh.
+Xem [biên bản](practice-04-verification.md) cho kết quả thực tế; [giải trình](practice-04-defense.md) cho quyết định kiến trúc và [báo cáo](practice-04-submission.md) cho phần văn nộp. Khi bảo vệ, mở video cho 7 kịch bản trước, sau đó chỉ rõ service/client, outbox worker, test rollback/conflict và ánh xạ tệp. Không chỉ trình chiếu giao diện khi chức năng đồng bộ chưa được chứng minh.
 
-Tổng cuối:95 tests/9 suites đạt; kiểm chứng thêm tương phản 48 tổ hợp, fresh-install API-off/retry trên appId riêng và layout 360 dp. Xem biên bản để biết phạm vi và ảnh thực tế.
+Tổng cuối: 95 tests/9 suites đạt; kiểm chứng thêm tương phản 48 tổ hợp, fresh-install API-off/retry trên appId riêng và layout 360 dp. Xem biên bản để biết phạm vi và ảnh thực tế.

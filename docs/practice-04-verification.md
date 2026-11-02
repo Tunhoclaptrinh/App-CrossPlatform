@@ -52,6 +52,9 @@ Các ảnh dùng dữ liệu kiểm thử; tên ServerNewer là giá trị phụ
 - `c89af31`: khai báo Babel namespace transform, giới hạn worker đóng gói Android.
 - `a8a06dc`: khai báo hermes-compiler đúng phiên bản RN để pnpm/Gradle build release.
 - `db03999`: OfflineBanner hỗ trợ inline, tránh che bottom navigation.
+- `7dedde6`: đồng bộ Kotlin/KSP.
+- `0bfe910`: tương phản filled button, vùng bấm tối thiểu và role AppCard.
+- `021ae67`: label/role/busy state cho AppButton và test trợ năng.
 
 Có thể cherry-pick các commit sửa base riêng khi cập nhật main; không cần mang feature API/offline đi cùng. Mỗi commit có cập nhật README, conventions và skill theo quy định repo.
 
@@ -69,7 +72,7 @@ Có thể cherry-pick các commit sửa base riêng khi cập nhật main; khôn
 - Build với Kotlin 2.2.10 đã log rõ `[AsyncStorage] Using ksp version: 2.2.10-2.0.2`; không còn cảnh báo KSP quá cũ. Commit base riêng: `7dedde6`.
 - Tự thao tác APK trên emulator: qua Tổng quan/Môn/Bài tập, mở form liên hệ 3 trường, sửa nháp rồi back/hủy, xác nhận tiếp tục sửa/bỏ thay đổi; hoạt động đúng. Mở GradeList riêng và kiểm tra Theme Studio chọn Tối rồi trả Sáng. Đổi system night mode không đổi theme khi ứng dụng đã chọn Sáng, nên không dùng ảnh system-mode làm bằng chứng Dark Mode.
 - [Tổng quan gọn hơn](assets/practice-04/review-overview.png), [form hồ sơ](assets/practice-04/review-edit-profile.png), [cảnh báo nháp](assets/practice-04/review-unsaved-profile.png), [bảng điểm sáng](assets/practice-04/review-grades-light.png), [bảng điểm tối](assets/practice-04/review-grades-dark.png).
-- Thêm tests cho guard form hồ sơ, lọc/empty recovery GradeList và bảo toàn session.note/chặn assignment sai trước enqueue. Tổng sau review 95/95 tests,9 suites; lint/TypeScript đều đạt.
+- Thêm tests cho guard form hồ sơ, lọc/empty recovery GradeList và bảo toàn session.note/chặn assignment sai trước enqueue. Tổng sau review 95/95 tests, 9 suites; lint/TypeScript đều đạt.
 - Ảnh là các lần kiểm tra trong quá trình review; văn bản chú thích GPA tiếp tục được làm rõ sau ảnh bảng điểm đầu tiên. Không dùng ảnh để tuyên bố toàn bộ preset đã đạt accessibility certification.
 
 
@@ -77,7 +80,7 @@ Có thể cherry-pick các commit sửa base riêng khi cập nhật main; khôn
 
 - Fresh-install case dùng APK release có applicationId `com.reactnative.review`, được đổi bằng Gradle init script tạm trong/tmp; không đổi appId của source. Khi API tắt, app hiện lỗi+Thử lại và không hiện seed sinh viên. Sau khi API bật, Thử lại tải được hồ sơ thật từ server. Đã gỡ package kiểm thử sau lượt này; các lượt kiểm tra tiếp theo có thể dùng lại cùng package riêng.
 - Bản debug được cài sau bản release sẽ thay ứng dụng cùng package trên emulator và phụ thuộc Metro. Đợt chạy offline/restart gặp red screen đã được xác minh là package có flagDEBUGGABLE; không tính lượt đó là test cache đạt/thất bại. Dùng package kiểm thử riêng để tránh việc android:fast thay bản release trong khi demo.
-- Base AppButton kiểm tra tương phản 48 tổ hợp (2 themes×6 accents×4 filledvariants), chữ/spinner chọn đen/trắng trên nền hex đục đạt ít nhất 4.5:1. Màu chữ/icon do caller override hoặc nền trong suốt cần đánh giá riêng. Nút có min 44 dp, role/label và busy/disabled. Tổng cuối 95 tests,9 suites; đây không phải chứng nhận accessibility cho toàn app.
+- Base AppButton kiểm tra tương phản 48 tổ hợp (2 themes×6 accents×4 filled variants), chữ/spinner chọn đen/trắng trên nền hex đục đạt ít nhất 4.5:1. Màu chữ/icon do caller override hoặc nền trong suốt cần đánh giá riêng. Nút có min 44 dp, role/label và busy/disabled. Tổng cuối 95 tests, 9 suites; đây không phải chứng nhận accessibility cho toàn app.
 - KSP đồng bộ 2.2.10-2.0.2, build release cuối thành công; cảnh báo Gradle API cũ từ dependency chưa được loại bỏ bằng việc tắt log.
 
 
@@ -86,5 +89,7 @@ Có thể cherry-pick các commit sửa base riêng khi cập nhật main; khôn
 - Đã chạy lại trọn luồng offline/restart/pending 3/reconnect/conflict/search trên package release kiểm thử riêng sau refactor controller/form. Cả 7 kịch bản bắt buộc đã được kiểm chứng trên emulator qua các lượt test, gồm fresh-install server-off/retry. Video nộp vẫn cần quay riêng.
 - Kiểm tra thêm ở **360 dp** (720 px, density 320): Tổng quan, bộ lọc bài tập, banner offline, form liên hệ và bảng điểm sáng/tối. Đã khôi phục density 272 và mạng online sau thử; theme chỉ thay trong app kiểm thử riêng. [Offline360dp](assets/practice-04/small360-offline.png), [form360dp](assets/practice-04/small360-edit-profile.png), [bảng điểm sáng360dp](assets/practice-04/small360-grades-light.png), [bảng điểm tối360dp](assets/practice-04/small360-grades-dark.png).
 - [Fresh install khi API tắt](assets/practice-04/fresh-install-server-off.png) và [retry tải được API](assets/practice-04/fresh-install-retry-success.png).
-- Rà B2 bổ sung revalidation mỗi khi tab được focus, giữ cache đang hiển thị; nhiều refresh đồng thời gộp một batch 5 request. Có test kiểm tra 3 caller chỉ tạo 5GET.
-- Kết quả cuối: **95/95 tests,9 suites**; ESLint 0 errors/0 warnings; TypeScript 0 errors. APK chính được build lại sau build package riêng. Không đưa APK/build output vào Git.
+- Rà B2 bổ sung revalidation mỗi khi tab được focus, giữ cache đang hiển thị; nhiều refresh đồng thời gộp một batch 5 request. Có test kiểm tra 3 caller chỉ tạo 5 GET.
+- Kết quả cuối: **95/95 tests, 9 suites**; ESLint 0 errors/0 warnings; TypeScript 0 errors. APK chính được build lại sau build package riêng. Không đưa APK/build output vào Git.
+
+Sau kiểm thử: package `com.reactnative.review` đã gỡ; mạng online, density272 ban đầu được khôi phục. Giữ bản debug app chính mà người dùng cài; không thay bằng release trong bước dọn. API/Metro do phiên kiểm thử tạo đã dừng để có thể mở `pnpm api` / `pnpm start` trong terminal riêng; terminal chạy android:fast trả prompt sau install là bình thường.
