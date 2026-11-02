@@ -9,7 +9,10 @@
     "android:device": "node scripts/android.js --extra-params -PreactNativeArchitectures=arm64-v8a",
     "ios": "react-native run-ios",
     "lint": "eslint .",
-    "start": "react-native start",
+    "start": "node scripts/start.js",
+    "start:offline": "node scripts/start.js --no-server",
+    "start:server": "node scripts/start.js --server-only",
+    "build:apk": "cd android && ./gradlew :app:assembleRelease -PreactNativeArchitectures=arm64-v8a,x86_64 --max-workers=2",
     "test": "jest",
     "api": "json-server --watch db.json --host 127.0.0.1 --port 3000 --delay 800"
   },
