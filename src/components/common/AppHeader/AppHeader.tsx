@@ -16,7 +16,7 @@ import { AppActionSheet } from '../AppActionSheet';
 import { AppSearchBar } from '../AppSearchBar';
 import { AppScrollView } from '../AppScrollView';
 import { useThemeMode } from '@/hooks/useThemeMode';
-import { ControlSize, Spacing } from '@/constants/theme';
+import { BorderRadius, ControlSize, Spacing } from '@/constants/theme';
 import { Colors } from '@/constants/colors';
 import { haptics } from '@/utils/haptics';
 import type { AppHeaderProps, AppHeaderAction, AppHeaderExpansionHelpers, AppHeaderCustomHelpers } from './types';
@@ -142,7 +142,7 @@ const AppHeaderComponent: React.FC<AppHeaderProps> = React.memo(({
 
   // Dynamic border radius synchronized directly with App-wide theme tokens or custom prop
   const isPill = radiusTokens.pill >= 9999 || radiusTokens.control >= 9999;
-  const islandRadius = borderRadius !== undefined ? borderRadius : (isPill ? 24 : radiusTokens.card);
+  const islandRadius = borderRadius ?? BorderRadius.pill;
   const capsuleRadius = borderRadius !== undefined ? borderRadius : (isPill ? 19 : radiusTokens.control);
   const controlRadius = borderRadius !== undefined ? Math.min(borderRadius, 19) : (isPill ? 19 : radiusTokens.control);
   const backBtnRadius = controlRadius;

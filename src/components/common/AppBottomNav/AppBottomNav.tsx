@@ -73,8 +73,8 @@ const AppBottomNavComponent: React.FC<AppBottomNavProps> = React.memo(({
   const isFloating = variant === 'floating-pill' || variant === 'frosted-glass';
   const resolvedContrast = contrast ?? globalContrast;
 
-  const effectiveActiveColor = activeColor || themeColors.primary;
-  const effectiveInactiveColor = inactiveColor || themeColors.textSecondary;
+  const effectiveActiveColor = activeColor || (isDark ? themeColors.primary : themeColors.primaryDark);
+  const effectiveInactiveColor = inactiveColor || (isDark ? themeColors.textSecondary : themeColors.secondary);
 
   // Segmented Sliding Indicator Layout State & Physics (Concentric 60fps continuous thumb)
   const [itemLayouts, setItemLayouts] = useState<Record<string, { x: number; width: number }>>({});
@@ -156,7 +156,7 @@ const AppBottomNavComponent: React.FC<AppBottomNavProps> = React.memo(({
       const v = Math.round(Math.max(0, Math.min(1, opacity)) * 255);
       return v.toString(16).padStart(2, '0');
     };
-    const defaultAlpha = indicatorBorderOpacity ?? 0.28;
+    const defaultAlpha = indicatorBorderOpacity ?? 0.4;
     if (indicatorBorderColor) {
       if (
         indicatorBorderOpacity !== undefined &&
@@ -379,7 +379,7 @@ const AppBottomNavComponent: React.FC<AppBottomNavProps> = React.memo(({
             ],
             width: Animated.add(indicatorWidth, -inset * 2),
             borderRadius: effectiveIndicatorRadius,
-            backgroundColor: `${effectiveActiveColor}16`,
+            backgroundColor: `${effectiveActiveColor}${isDark ? '2E' : '24'}`,
             borderColor: effectiveBorderColor,
             borderWidth: effectiveBorderWidth,
           },

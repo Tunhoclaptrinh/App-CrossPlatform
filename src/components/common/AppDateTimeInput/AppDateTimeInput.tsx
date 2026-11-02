@@ -79,7 +79,7 @@ export const AppDateTimeInput = React.memo(
           disabled={disabled}
         />
         {error && (
-          <AppText variant="caption" color={theme.error}>
+          <AppText variant="caption" color={theme.errorText}>
             {error}
           </AppText>
         )}

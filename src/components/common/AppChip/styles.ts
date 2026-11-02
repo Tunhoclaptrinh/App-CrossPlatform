@@ -1,3 +1,4 @@
+import { readableAccentColor } from '@/utils/colorContrast';
 import { StyleSheet } from 'react-native';
 import type { ThemeColors } from '@/constants/colors';
 import type { ChipSize, ChipVariant } from './types';
@@ -39,7 +40,7 @@ export const createChipStyles = (
   if (selected) {
     backgroundColor = isDark ? `${theme.primary}25` : `${theme.primary}18`;
     borderColor = theme.primary;
-    textColor = theme.primary;
+    textColor = readableAccentColor(theme);
     borderWidth = isHigh ? 2 : 1.5;
   } else if (variant === 'outline') {
     backgroundColor = isDark ? 'rgba(255, 255, 255, 0.04)' : '#FFFFFF';

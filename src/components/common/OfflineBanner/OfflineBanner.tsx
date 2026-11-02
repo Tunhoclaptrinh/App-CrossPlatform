@@ -5,10 +5,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '../AppText';
 import type { OfflineBannerProps } from './types';
-import { styles } from './styles';
+import { styles, createPlacementStyles } from './styles';
 
 export const OfflineBanner: React.FC<OfflineBannerProps> = React.memo(({
   message,
+  placement = 'floating',
   onRetry,
   size = 'md',
   contrast = 'normal',
@@ -18,6 +19,8 @@ export const OfflineBanner: React.FC<OfflineBannerProps> = React.memo(({
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const bottomOffset = Math.max(insets.bottom + 12, 24);
+
+  const placementStyles = createPlacementStyles(insets.top, bottomOffset);
 
   const isHigh = contrast === 'high';
   const iconSize = size === 'sm' ? 13 : size === 'lg' ? 18 : 15;
@@ -56,7 +59,7 @@ export const OfflineBanner: React.FC<OfflineBannerProps> = React.memo(({
   );
 
   return (
-    <View pointerEvents="box-none" style={[styles.container, { bottom: bottomOffset }]}>
+    <View pointerEvents="box-none" style={placement === 'inline' ? placementStyles.inline : [styles.container, placementStyles.floating]}>
       {onRetry ? (
         <TouchableOpacity
           activeOpacity={0.85}

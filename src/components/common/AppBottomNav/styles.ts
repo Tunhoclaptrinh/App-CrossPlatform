@@ -1,3 +1,4 @@
+import { Colors } from '@/constants/colors';
 import { StyleSheet, Platform } from 'react-native';
 
 export const styles = StyleSheet.create({
@@ -91,12 +92,12 @@ export const styles = StyleSheet.create({
     elevation: Platform.OS === 'android' ? 0 : 4,
   },
   floatingPillLight: {
-    backgroundColor: 'rgba(255, 255, 255, 0.96)',
-    borderColor: 'rgba(0, 0, 0, 0.08)',
+    backgroundColor: `${Colors.light.card}F5`,
+    borderColor: Colors.light.borderStrong,
   },
   floatingPillDark: {
-    backgroundColor: 'rgba(15, 23, 42, 0.94)',
-    borderColor: 'rgba(255, 255, 255, 0.18)',
+    backgroundColor: `${Colors.dark.card}F5`,
+    borderColor: Colors.dark.borderStrong,
     shadowOpacity: 0.45,
   },
 
@@ -115,12 +116,12 @@ export const styles = StyleSheet.create({
     elevation: Platform.OS === 'android' ? 0 : 2,
   },
   frostedGlassLight: {
-    backgroundColor: 'rgba(255, 255, 255, 0.78)',
-    borderColor: 'rgba(255, 255, 255, 0.85)',
+    backgroundColor: `${Colors.light.card}F5`,
+    borderColor: Colors.light.borderStrong,
   },
   frostedGlassDark: {
-    backgroundColor: 'rgba(30, 41, 59, 0.78)',
-    borderColor: 'rgba(255, 255, 255, 0.20)',
+    backgroundColor: `${Colors.dark.card}F5`,
+    borderColor: Colors.dark.borderStrong,
     shadowOpacity: 0.35,
   },
 

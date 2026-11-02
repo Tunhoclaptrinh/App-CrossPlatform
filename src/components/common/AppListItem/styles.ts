@@ -112,7 +112,7 @@ export const createListItemStyles = (
       letterSpacing: -0.2,
     },
     titleDestructive: {
-      color: '#EF4444',
+      color: theme.errorText,
     },
     badge: {
       paddingHorizontal: 6,

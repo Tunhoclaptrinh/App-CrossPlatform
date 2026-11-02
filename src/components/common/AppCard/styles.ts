@@ -170,16 +170,20 @@ export const styles = StyleSheet.create({
     top: 0,
     left: 0,
     right: 0,
-    height: 1.2,
+    bottom: 0,
+    borderTopWidth: StyleSheet.hairlineWidth,
   },
   specularHighlightLight: {
-    backgroundColor: 'rgba(255, 255, 255, 0.95)',
+    borderTopColor: 'rgba(255, 255, 255, 0.95)',
   },
   specularHighlightDark: {
-    backgroundColor: 'rgba(255, 255, 255, 0.38)',
+    borderTopColor: 'rgba(255, 255, 255, 0.38)',
   },
 });
 
 
 export const createCardLayoutStyle = (borderRadius: number, padding: number, gap: number, variant: ViewStyle) =>
   StyleSheet.create({ card: { borderRadius, padding, gap, ...variant } }).card;
+
+export const createHighlightStyle = (radius: number) =>
+  StyleSheet.create({ curve: { borderRadius: radius } }).curve;
