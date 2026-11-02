@@ -1,7 +1,17 @@
-import React from 'react';
-import { View } from 'react-native';
+import React, { useState } from 'react';
+import { View, TouchableOpacity } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { Mic, ChevronRight } from 'lucide-react-native';
+import {
+  Mic,
+  ChevronRight,
+  Palette,
+  Sparkles,
+  Check,
+  Smartphone,
+  Layers,
+  ShieldCheck,
+  LayoutGrid,
+} from 'lucide-react-native';
 import {
   AppBadge,
   AppButton,
@@ -13,13 +23,26 @@ import {
   AppDivider,
   AppListGroup,
   AppListItem,
+  CupertinoIconTile,
+  ThemeStudioModal,
 } from '@/components';
 import { AppConfig, BorderRadius } from '@/constants';
+import type { AccentColor } from '@/constants/colors';
 import { useAppStore, useThemeMode } from '@/hooks';
+import { haptics } from '@/utils/haptics';
 import type { EveSenseSettingsScreenProps } from '@/navigation/types';
-import type { ThemeMode } from '@/hooks/useAppStore';
+import type { ThemeMode, ThemeStyle } from '@/hooks/useAppStore';
 import { ConnectionManager } from './components/ConnectionManager';
 import { createStyles } from './styles';
+
+const ACCENT_OPTIONS: Array<{ id: AccentColor; hex: string; label: string }> = [
+  { id: 'blue', hex: '#2563EB', label: 'Royal Blue' },
+  { id: 'emerald', hex: '#059669', label: 'Emerald' },
+  { id: 'violet', hex: '#7C3AED', label: 'Violet' },
+  { id: 'amber', hex: '#D97706', label: 'Amber' },
+  { id: 'rose', hex: '#E11D48', label: 'Rose' },
+  { id: 'cyan', hex: '#0891B2', label: 'Cyan' },
+];
 
 export const EveSenseSettingsScreen: React.FC<EveSenseSettingsScreenProps> = ({
   navigation,
@@ -29,16 +52,24 @@ export const EveSenseSettingsScreen: React.FC<EveSenseSettingsScreenProps> = ({
     theme,
     mode,
     setThemeMode,
+    accentColor,
+    setAccentColor,
+    themeStyle,
+    setThemeStyle,
     hapticsEnabled,
     setHapticsEnabled,
     reduceMotion,
     setReduceMotion,
   } = useThemeMode();
+
   const language = useAppStore(state => state.language);
   const voiceSettings = useAppStore(state => state.voiceSettings);
   const hydration = useAppStore(state => state.storeHydrationStatus);
   const disabled = hydration !== 'ready';
   const styles = createStyles(theme);
+
+  const [themeStudioVisible, setThemeStudioVisible] = useState(false);
+
   return (
     <AppScreenLayout
       surface="theme"
@@ -48,11 +79,13 @@ export const EveSenseSettingsScreen: React.FC<EveSenseSettingsScreenProps> = ({
         title: t('evesense.tabs.settings'),
         subtitle: `${AppConfig.APP_DISPLAY_NAME} • v${AppConfig.VERSION}`,
         rightAction: (
-          <AppBadge
-            label={t('evesense.deviceOnly', 'Thiết bị')}
-            variant="neutral"
+          <AppButton
+            title="Studio UI"
+            variant="tonal"
             size="sm"
-            shape="pill"
+            borderRadius={BorderRadius.pill}
+            leftIcon={<Palette size={14} color={theme.primary} />}
+            onPress={() => setThemeStudioVisible(true)}
           />
         ),
       }}
@@ -67,11 +100,14 @@ export const EveSenseSettingsScreen: React.FC<EveSenseSettingsScreenProps> = ({
           />
         </AppCard>
       )}
+
+      {/* 1. GIAO DIỆN & PHONG CÁCH BASE UI */}
       <View style={styles.section}>
         <AppText variant="subtitle" color={theme.textSecondary}>
           {t('evesense.settings.appearance')}
         </AppText>
         <AppCard surface="theme" variant="glass" shadow="sm" gap="md">
+          {/* Mode Selection */}
           <AppText variant="subtitle">{t('evesense.settings.theme')}</AppText>
           <AppSegmentedControl<ThemeMode>
             value={mode}
@@ -84,7 +120,57 @@ export const EveSenseSettingsScreen: React.FC<EveSenseSettingsScreenProps> = ({
               label: t(`evesense.settings.${value}`),
             }))}
           />
+
           <AppDivider />
+
+          {/* Accent Color Palette Swatches */}
+          <AppText variant="subtitle">Màu điểm nhấn chủ đạo</AppText>
+          <View style={styles.accentGrid}>
+            {ACCENT_OPTIONS.map(acc => {
+              const isSelected = accentColor === acc.id;
+              return (
+                <TouchableOpacity
+                  key={acc.id}
+                  activeOpacity={0.8}
+                  style={[
+                    styles.accentCircle,
+                    { backgroundColor: acc.hex },
+                    isSelected && styles.accentCircleActive,
+                  ]}
+                  onPress={() => {
+                    haptics.selection();
+                    setAccentColor(acc.id);
+                  }}
+                  accessibilityRole="button"
+                  accessibilityLabel={acc.label}
+                >
+                  {isSelected && (
+                    <Check size={18} color="#FFFFFF" strokeWidth={3} />
+                  )}
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+
+          <AppDivider />
+
+          {/* Theme Style: Liquid Glass vs Flat */}
+          <AppText variant="subtitle">Phong cách bề mặt Base UI</AppText>
+          <AppSegmentedControl<ThemeStyle>
+            value={themeStyle}
+            onChange={setThemeStyle}
+            variant="pill"
+            disabled={disabled}
+            fullWidth
+            options={[
+              { value: 'apple-glass', label: '🍏 Liquid Glass' },
+              { value: 'default', label: '📱 Flat Chuẩn' },
+            ]}
+          />
+
+          <AppDivider />
+
+          {/* Language Selection */}
           <AppText variant="subtitle">
             {t('evesense.settings.language')}
           </AppText>
@@ -99,8 +185,34 @@ export const EveSenseSettingsScreen: React.FC<EveSenseSettingsScreenProps> = ({
               { value: 'en', label: 'English' },
             ]}
           />
+
+          <AppDivider />
+
+          {/* Banner trigger ThemeStudioModal */}
+          <TouchableOpacity
+            activeOpacity={0.8}
+            style={styles.studioBanner}
+            onPress={() => setThemeStudioVisible(true)}
+          >
+            <View style={styles.studioBannerLeft}>
+              <View style={styles.studioIconWrap}>
+                <Sparkles size={22} color={theme.primary} strokeWidth={2.2} />
+              </View>
+              <View style={styles.studioTextWrap}>
+                <AppText style={styles.studioTitle}>
+                  Studio Tùy Biến Giao Diện Chi Tiết
+                </AppText>
+                <AppText style={styles.studioSubtitle}>
+                  Tùy chỉnh bo góc, bóng đổ, font size, độ tương phản & header
+                </AppText>
+              </View>
+            </View>
+            <ChevronRight size={20} color={theme.textSecondary} />
+          </TouchableOpacity>
         </AppCard>
       </View>
+
+      {/* 2. TRẢI NGHIỆM & PHẢN HỒI XÚC GIÁC */}
       <View style={styles.section}>
         <AppText variant="subtitle" color={theme.textSecondary}>
           {t('evesense.settings.experience')}
@@ -125,6 +237,8 @@ export const EveSenseSettingsScreen: React.FC<EveSenseSettingsScreenProps> = ({
           />
         </AppCard>
       </View>
+
+      {/* 3. TƯƠNG TÁC & CẢM BIẾN AI */}
       <View style={styles.section}>
         <AppText variant="subtitle" color={theme.textSecondary}>
           {t('evesense.settings.multimodalTitle', 'Tương tác & Cảm biến AI')}
@@ -158,27 +272,42 @@ export const EveSenseSettingsScreen: React.FC<EveSenseSettingsScreenProps> = ({
           </View>
         </AppCard>
       </View>
+
+      {/* 4. KẾT NỐI & TỰ ĐỘNG HÓA */}
       <ConnectionManager />
+
+      {/* 5. VỀ EVESENSE & BASE UI */}
       <AppListGroup title={t('evesense.settings.about')} surface="theme">
-        <AppListItem title={t('evesense.brand')} value={AppConfig.VERSION} />
+        <AppListItem
+          title={t('evesense.brand')}
+          value={AppConfig.VERSION}
+          leading={<CupertinoIconTile icon={Smartphone} baseColor="#2563EB" size="sm" />}
+        />
+        <AppListItem
+          title="Kiến trúc New Architecture"
+          value="Fabric & TurboModule"
+          leading={<CupertinoIconTile icon={Layers} baseColor="#059669" size="sm" />}
+        />
         <AppListItem
           title={t('evesense.settings.localData')}
+          subtitle={t('evesense.configurationOnly')}
           numberOfLinesTitle={0}
+          leading={<CupertinoIconTile icon={ShieldCheck} baseColor="#7C3AED" size="sm" />}
         />
         <AppListItem
-          title={t('evesense.configurationOnly')}
-          subtitle={t('evesense.settings.availability')}
-          numberOfLinesSubtitle={0}
+          title="Bộ UI Base & Storybook"
+          subtitle="Khám phá 30+ linh kiện UI và phòng thí nghiệm Motion"
+          showChevron={true}
+          onPress={() => navigation.navigate('Home')}
+          leading={<CupertinoIconTile icon={LayoutGrid} baseColor="#D97706" size="sm" />}
         />
       </AppListGroup>
-      {__DEV__ && (
-        <AppButton
-          title={t('evesense.baseShowcase')}
-          variant="tonal"
-          borderRadius={BorderRadius.pill}
-          onPress={() => navigation.navigate('Home')}
-        />
-      )}
+
+      {/* 6. MODAL THEME STUDIO TOÀN DIỆN */}
+      <ThemeStudioModal
+        visible={themeStudioVisible}
+        onClose={() => setThemeStudioVisible(false)}
+      />
     </AppScreenLayout>
   );
 };

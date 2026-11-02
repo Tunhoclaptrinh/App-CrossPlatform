@@ -547,7 +547,7 @@ export const ConnectionManager: React.FC = () => {
             />
 
             <View style={styles.modalPrimaryRow}>
-              {editingId && (
+              {editingId ? (
                 <View style={styles.modalBtnCol}>
                   <AppButton
                     title={t('common.delete', 'Xóa')}
@@ -555,6 +555,16 @@ export const ConnectionManager: React.FC = () => {
                     borderRadius={BorderRadius.pill}
                     leftIcon={<Trash2 size={14} color="#EF4444" />}
                     onPress={() => setDeleteConfirmId(editingId)}
+                    fullWidth
+                  />
+                </View>
+              ) : (
+                <View style={styles.modalBtnCol}>
+                  <AppButton
+                    title={t('common.cancel', 'Hủy')}
+                    variant="tonal"
+                    borderRadius={BorderRadius.pill}
+                    onPress={() => setModalVisible(false)}
                     fullWidth
                   />
                 </View>

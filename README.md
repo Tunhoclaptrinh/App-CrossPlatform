@@ -112,7 +112,8 @@ EveSense trang bị màn hình chuyên biệt **Cài đặt Cử chỉ & Giọng
 - **Tùy chọn kích hoạt giọng nói:** Từ khóa "Hey Eve", Tự động đọc TTS (Auto-TTS), và Hỏi đáp liên tục (Continuous Q&A).
 - **Bộ Ma Trận Gán Cử Chỉ Thành Action Node (Sensor-to-Action Binding Matrix):** Người dùng có toàn quyền gán cử chỉ vật lý (Lắc máy, Chạm đúp khung ngắm, Nhấn giữ Micro Push-to-Talk) tới từng Action Node tự động hóa độc lập (Báo sự cố hiện trường Jira/Slack, Quét hóa đơn Google Sheets, Ghi nhớ đồ Notion, hoặc Trợ lý AI).
 - **Bộ Điều Phối Ngữ Cảnh Cảm Biến (Multimodal Sensor Dispatcher):** Tự động thu thập dữ liệu chuyển động gia tốc, mức pin, vị trí GPS và nguồn kích hoạt (`triggerSource`) gửi kèm theo gói tin mã hóa E2EE tới Webhook/Gateway.
-- **Bảng Hội Thoại Đa Phương Thức (Multimodal Dialogue Sheet):** Thay thế hộp xác nhận tĩnh cũ bằng luồng hỏi đáp 2 chiều trực tiếp với AI (Sóng âm Siri-style, chuỗi tin nhắn trích xuất dữ liệu, thẻ gợi ý hành động nhanh, và thanh nhập liệu giọng nói/văn bản).
+- **Hộp Thoại Xác Nhận Action Node Chuẩn Base UI (Action Node Dispatch Modal):** Trình bày dưới dạng Modal toàn diện với backdrop mờ tối phủ kín màn hình, header đóng `X`, sóng âm Siri-style, bảng trích xuất dữ liệu AI, thanh nhập liệu đa phương thức, và cụm nút hành động ghim đáy **căn đều sang 2 bên đối xứng** (50/50 split).
+- **Màn Hình Cài Đặt Đồng Bộ Toàn Diện Base UI (Base UI Synchronized Settings):** Tích hợp bộ chọn nhanh 6 màu điểm nhấn chủ đạo (`AccentPalettes`), chuyển đổi phong cách bề mặt (`🍏 Liquid Glass` vs `📱 Flat Chuẩn`), nút mở `ThemeStudioModal` trực tiếp trên header và thẻ banner, cùng hệ thống danh sách `AppListGroup` kết hợp `CupertinoIconTile` chuẩn squircle Apple hiển thị trạng thái New Architecture (Fabric & TurboModules).
 
 Phần dưới mô tả các khả năng có sẵn của React Native base mà EveSense kế thừa.
 

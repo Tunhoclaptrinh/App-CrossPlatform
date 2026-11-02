@@ -29,7 +29,7 @@ export const createEveSenseStyles = (theme: ThemeColors) =>
     empty: { flex: 1 },
     error: { color: theme.error },
     contentBottomInset: {
-      paddingBottom: Spacing.massive * 2 + Spacing.lg,
+      paddingBottom: 180,
     },
     librarySubtitleCol: {
       gap: Spacing.xs,
@@ -116,5 +116,57 @@ export const createEveSenseStyles = (theme: ThemeColors) =>
       fontSize: 12,
       color: theme.textSecondary,
       lineHeight: 16,
+    },
+    accentGrid: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      paddingVertical: Spacing.xs,
+    },
+    accentCircle: {
+      width: 42,
+      height: 42,
+      borderRadius: BorderRadius.full,
+      alignItems: 'center',
+      justifyContent: 'center',
+      borderWidth: 2.5,
+      borderColor: 'transparent',
+    },
+    accentCircleActive: {
+      borderColor: theme.text,
+      transform: [{ scale: 1.08 }],
+    },
+    studioBanner: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      paddingVertical: Spacing.xs,
+    },
+    studioBannerLeft: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: Spacing.md,
+      flex: 1,
+    },
+    studioIconWrap: {
+      width: 44,
+      height: 44,
+      borderRadius: BorderRadius.md,
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: 'rgba(99, 102, 241, 0.12)',
+    },
+    studioTextWrap: {
+      flex: 1,
+      gap: 2,
+    },
+    studioTitle: {
+      fontSize: 15,
+      fontWeight: '600',
+      color: theme.text,
+    },
+    studioSubtitle: {
+      fontSize: 12,
+      color: theme.textSecondary,
     },
   });

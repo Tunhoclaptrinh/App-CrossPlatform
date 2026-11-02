@@ -1,12 +1,73 @@
-import { StyleSheet } from 'react-native';
+import { StyleSheet, Platform } from 'react-native';
 import { Spacing, BorderRadius } from '@/constants/theme';
 import type { ThemeColors } from '@/constants/colors';
 
 export const createStyles = (theme: ThemeColors, isDark: boolean) =>
   StyleSheet.create({
-    container: {
+    modalBackdrop: {
+      flex: 1,
+      backgroundColor: isDark ? 'rgba(0, 0, 0, 0.78)' : 'rgba(15, 23, 42, 0.55)',
+      justifyContent: 'flex-end',
+    },
+    modalCard: {
+      width: '100%',
+      maxHeight: '88%',
+      backgroundColor: isDark ? 'rgba(22, 27, 42, 0.96)' : '#FFFFFF',
+      borderTopLeftRadius: 28,
+      borderTopRightRadius: 28,
+      borderWidth: 1,
+      borderColor: isDark ? 'rgba(255, 255, 255, 0.15)' : 'rgba(0, 0, 0, 0.08)',
+      overflow: 'hidden',
+      shadowColor: '#000000',
+      shadowOffset: { width: 0, height: -4 },
+      shadowOpacity: isDark ? 0.4 : 0.1,
+      shadowRadius: 16,
+      elevation: 12,
+    },
+    modalHeader: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      paddingHorizontal: Spacing.lg,
+      paddingTop: Spacing.lg,
+      paddingBottom: Spacing.md,
+      borderBottomWidth: 1,
+      borderBottomColor: isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.06)',
+    },
+    headerTitleCol: {
+      flex: 1,
+      gap: 3,
+    },
+    headerTitleRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: Spacing.xs,
+    },
+    modalTitle: {
+      fontSize: 16.5,
+      fontWeight: '700',
+      color: theme.text,
+      letterSpacing: -0.2,
+    },
+    modalSubtitle: {
+      fontSize: 12.5,
+      color: theme.textSecondary,
+    },
+    closeBtn: {
+      width: 36,
+      height: 36,
+      borderRadius: BorderRadius.full,
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.05)',
+      marginLeft: Spacing.sm,
+    },
+    modalBody: {
+      flexGrow: 0,
+    },
+    modalBodyContent: {
+      padding: Spacing.lg,
       gap: Spacing.md,
-      paddingBottom: Spacing.xl,
     },
     waveformHeader: {
       flexDirection: 'row',
@@ -56,7 +117,7 @@ export const createStyles = (theme: ThemeColors, isDark: boolean) =>
       flexShrink: 1,
     },
     chatThread: {
-      maxHeight: 280,
+      maxHeight: 260,
     },
     chatThreadContent: {
       gap: Spacing.sm,
@@ -208,21 +269,6 @@ export const createStyles = (theme: ThemeColors, isDark: boolean) =>
       justifyContent: 'center',
       backgroundColor: theme.primary,
     },
-    actionButtonsRow: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: Spacing.sm,
-      marginTop: Spacing.sm,
-      width: '100%',
-    },
-    cancelBtn: {
-      flex: 1,
-      minHeight: 48,
-    },
-    confirmBtn: {
-      flex: 1,
-      minHeight: 48,
-    },
     feedbackAlert: {
       padding: Spacing.sm,
       borderRadius: BorderRadius.md,
@@ -237,5 +283,20 @@ export const createStyles = (theme: ThemeColors, isDark: boolean) =>
     feedbackText: {
       fontSize: 13,
       fontWeight: '600',
+    },
+    pinnedFooter: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      gap: Spacing.md,
+      paddingHorizontal: Spacing.lg,
+      paddingTop: Spacing.md,
+      paddingBottom: Platform.OS === 'ios' ? 28 : 16,
+      borderTopWidth: 1,
+      borderTopColor: isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.06)',
+      backgroundColor: isDark ? '#161D2A' : '#FAFAFC',
+    },
+    actionBtnCol: {
+      flex: 1,
     },
   });
