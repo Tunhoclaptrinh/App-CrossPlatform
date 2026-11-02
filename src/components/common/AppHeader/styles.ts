@@ -1,6 +1,6 @@
 import { StyleSheet, Platform } from 'react-native';
 import { Colors } from '@/constants/colors';
-import { Spacing } from '@/constants/theme';
+import { BorderRadius, Spacing } from '@/constants/theme';
 
 export const styles = StyleSheet.create({
   container: {
@@ -286,7 +286,7 @@ export const styles = StyleSheet.create({
   dynamicIslandPill: {
     width: '100%',
     height: 48,
-    borderRadius: 24,
+    borderRadius: BorderRadius.pill,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -298,19 +298,19 @@ export const styles = StyleSheet.create({
     backgroundColor: `${Colors.light.card}F5`,
     borderColor: Colors.light.borderStrong,
     shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 6 },
+    shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.08,
-    shadowRadius: 14,
-    elevation: Platform.OS === 'android' ? 0 : 2,
+    shadowRadius: 12,
+    elevation: 2,
   },
   dynamicIslandPillDark: {
     backgroundColor: `${Colors.dark.card}F5`,
     borderColor: Colors.dark.borderStrong,
     shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 8 },
+    shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.40,
     shadowRadius: 18,
-    elevation: Platform.OS === 'android' ? 0 : 4,
+    elevation: 3,
   },
   islandLeft: {
     minWidth: 36,
