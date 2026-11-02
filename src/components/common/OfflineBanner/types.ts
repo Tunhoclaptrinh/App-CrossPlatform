@@ -5,6 +5,7 @@ export type OfflineBannerSize = 'sm' | 'md' | 'lg';
 
 export interface OfflineBannerProps {
   message?: string;
+  placement?: 'floating' | 'inline';
   onRetry?: () => void;
   size?: OfflineBannerSize;
   contrast?: ControlContrast;
