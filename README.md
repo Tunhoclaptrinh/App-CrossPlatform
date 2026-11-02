@@ -209,3 +209,8 @@ Prefer the base UI before building product UI: AppScreenLayout/ScreenWrapper, Ap
 
 ### Reusable swipe actions
 `AppSwipeableRow` adds controlled swipe-left action trays with icon/label slots, spring motion, disabled states and hidden accessibility actions while closed. Storybook includes a translated archive/delete preview. It uses React Native PanResponder/Animated; no extra dependency. Destructive confirmation and persistence stay with the product. See `docs/CONVENTIONS.md`.
+
+
+### Reviewed Android build dependencies (2026-11-02)
+
+Declare the Babel export-namespace plugin and RN-matched hermes-compiler directly for pnpm release bundles; cap Android bundle workers at two. Align root Kotlin2.2.10 with the resolved Gradle Kotlin/KSP toolchain. Keep main's existing scripts/android.js launcher and navigation versions: these fixes do not require downgrading dependencies or replacing the runner. Native dependencies require rebuilding the app.

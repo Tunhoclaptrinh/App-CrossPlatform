@@ -387,3 +387,8 @@ import { Save, Share2, Bell } from 'lucide-react-native';
 - `src/components/common/AppSwipeableRow/` exports `AppSwipeableRow`, `SwipeAction` and props. Core is PanResponder + Animated, controlled open state, horizontal intent, clamped movement, spring settle/cancel and disabled guards. No full-swipe auto actions. Hidden trays are excluded from accessibility and touches.
 - Product owns one open row ID, action confirmation, domain state/persistence and equivalent accessible actions/menu buttons. The base adapter respects useThemeMode theme/accent/radius/customCardRadius/reduceMotion plus system reduced motion.
 - Storybook SwipeableRowPreview demonstrates translated archive/delete/reset; `__tests__/swipeableRow.test.tsx` verifies gesture intent, cancellation and explicit actions. LibraryApp selectively reuses the same core under its exam dependency limits.
+
+
+### Reviewed Android build dependencies (2026-11-02)
+
+Declare the Babel export-namespace plugin and RN-matched hermes-compiler directly for pnpm release bundles; cap Android bundle workers at two. Align root Kotlin2.2.10 with the resolved Gradle Kotlin/KSP toolchain. Keep main's existing scripts/android.js launcher and navigation versions: these fixes do not require downgrading dependencies or replacing the runner. Native dependencies require rebuilding the app.

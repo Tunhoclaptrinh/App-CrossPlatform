@@ -227,6 +227,9 @@ importers:
       '@babel/core':
         specifier: ^7.25.2
         version: 7.29.7(supports-color@8.1.1)
+      '@babel/plugin-transform-export-namespace-from':
+        specifier: ^7.29.7
+        version: 7.29.7(@babel/core@7.29.7(supports-color@8.1.1))
       '@babel/preset-env':
         specifier: ^7.25.3
         version: 7.29.7(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1)
@@ -281,6 +284,9 @@ importers:
       eslint:
         specifier: ^8.19.0
         version: 8.57.1(supports-color@8.1.1)
+      hermes-compiler:
+        specifier: 250829098.0.17
+        version: 250829098.0.17
       jest:
         specifier: ^29.6.3
         version: 29.7.0(@types/node@26.6.2)(supports-color@8.1.1)

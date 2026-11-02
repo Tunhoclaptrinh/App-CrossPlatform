@@ -352,3 +352,8 @@ Prefer the base UI before building product UI: AppScreenLayout/ScreenWrapper, Ap
 
 ## Swipe actions on list cards
 Use `AppSwipeableRow` from the common barrel with controlled `open` and `onOpenChange`. Keep one open row ID in the list and close it on vertical scrolling, navigation, filters or busy state. Actions accept translated labels, icon slots, disabled/destructive flags and callbacks. Full swipes only reveal; deletion must still require explicit confirmation. Provide equivalent accessible card actions or a labelled menu button. Reuse PanResponder horizontal intent checks so vertical scrolling/taps remain native. The component uses global theme/accent/radius and both system and saved reduced-motion preferences.
+
+
+### Reviewed Android build dependencies (2026-11-02)
+
+Declare the Babel export-namespace plugin and RN-matched hermes-compiler directly for pnpm release bundles; cap Android bundle workers at two. Align root Kotlin2.2.10 with the resolved Gradle Kotlin/KSP toolchain. Keep main's existing scripts/android.js launcher and navigation versions: these fixes do not require downgrading dependencies or replacing the runner. Native dependencies require rebuilding the app.
