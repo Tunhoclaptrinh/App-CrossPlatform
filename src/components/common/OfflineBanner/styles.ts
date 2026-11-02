@@ -64,3 +64,13 @@ export const styles = StyleSheet.create({
     fontSize: 11,
   },
 });
+
+export const createPlacementStyles = (top: number, bottom: number) =>
+  StyleSheet.create({
+    inline: {
+      paddingTop: top + Spacing.xs,
+      paddingBottom: Spacing.xs,
+      paddingHorizontal: Spacing.md,
+    },
+    floating: { bottom },
+  });

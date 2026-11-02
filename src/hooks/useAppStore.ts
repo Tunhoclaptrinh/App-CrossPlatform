@@ -235,7 +235,7 @@ const initializeAppStore: StateCreator<
       meshVariant: 'minimal',
       setMeshVariant: (variant: MeshVariant) => set({ meshVariant: variant }),
 
-      headerVariant: 'standard',
+      headerVariant: 'floating-pill',
       setHeaderVariant: (variant: HeaderVariant) => set({ headerVariant: variant }),
       toggleHeaderVariant: () => {
         const current = get().headerVariant;
@@ -299,7 +299,7 @@ const initializeAppStore: StateCreator<
           themeMode: 'light',
           meshVariant: 'minimal',
           customCardRadius: undefined,
-          headerVariant: 'standard',
+          headerVariant: 'floating-pill',
           headerBackStyle: 'glass-capsule',
           headerActionStyle: 'capsule',
           headerTitleAlign: 'center',

@@ -195,3 +195,5 @@ Prefer the base UI before building product UI: AppScreenLayout/ScreenWrapper, Ap
 
 EveSense adopts the shared AppScreenLayout/AppNavigationTabBar and base cards, rows, dividers and empty states. Product styles cover only task-specific content layout. AppCard/AppListItem/AppListGroup/AppDivider/CupertinoIconTile/EmptyState provide the actual UI; do not recreate their surfaces, padding, separators or interaction semantics with View/Pressable. The feature branch owns domain data, labels, validation and its three tab destinations. Keep pending execution status explicit in details/settings.
 
+## Swipeable row pattern
+Use the shared `AppSwipeableRow` for trailing actions on cards/lists. Keep card radius from the active preset and action radius from control tokens. Actions use semantic accent/destructive surfaces, labelled icon slots and minimum 44-point targets. Horizontal intent must not hijack vertical scrolling. A full swipe reveals the tray only; destructive work requires explicit tap and product confirmation. One tray opens at a time. Provide accessible alternatives and respect reduced motion.

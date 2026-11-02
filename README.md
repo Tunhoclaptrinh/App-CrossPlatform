@@ -121,19 +121,28 @@ pnpm install
 
 ### 2. Chạy máy ảo Android:
 
-Giữ Metro chạy trong terminal thứ nhất để app debug tải JavaScript và nhận Fast Refresh:
+### 2. Chạy máy ảo Android:
 
-```bash
-pnpm start
-```
-
-Mở terminal thứ hai tại cùng thư mục, bật máy ảo rồi cài/mở app:
+Bật máy ảo trong Android Studio, sau đó chạy lệnh tại thư mục dự án:
 
 ```bash
 pnpm android
+# Hoặc: npm run android
 ```
 
-Khi sửa giao diện/logic JS hoặc TS, lưu file để app cập nhật qua Fast Refresh. Đổi cấu hình native hoặc thêm thư viện native cần build lại. Trong Dev Menu của emulator (`Ctrl+M`), mục **Disable Fast Refresh** nghĩa là Fast Refresh đang bật. Nếu gặp **Unable to load script**, kiểm tra Metro ở cổng 8081 và kết nối emulator trước; dòng Gradle `up-to-date` chỉ phản ánh các task native đã được cache.
+Lệnh tự bật Metro trong cùng terminal, chờ server sẵn sàng rồi build/cài/mở app. Giữ terminal này mở khi dùng bản debug; nhấn `Ctrl+C` để dừng. `android:fast` (x86_64) và `android:device` (arm64-v8a) cũng dùng luồng này. Metro đang chạy cho đúng dự án sẽ được dùng lại và tiếp tục do terminal ban đầu quản lý; log Metro vẫn ở terminal đó.
+
+Truyền tùy chọn CLI như `npm run android -- --port 8082` để đổi cổng, hoặc `npm run android -- --no-packager` để tự quản lý Metro riêng (`pnpm start`).
+
+Nếu app debug mở ra trắng và log báo `Cannot connect to Metro`, chạy lại `npm run android` hoặc tự bật `npm start`, kết nối lại cổng và mở lại app:
+
+```bash
+adb reverse tcp:8081 tcp:8081
+adb shell am force-stop com.reactnative
+adb shell am start -n com.reactnative/.MainActivity
+```
+
+Khi sửa giao diện/logic JS hoặc TS, lưu file để app cập nhật qua Fast Refresh. Đổi cấu hình native hoặc thêm thư viện native cần build lại. Trong Dev Menu của emulator (`Ctrl+M`), mục **Disable Fast Refresh** nghĩa là Fast Refresh đang bật. Nếu gặp **Unable to load script**, kiểm tra Metro ở cổng 8081 và kết nối emulator trước.
 
 ### 3. Kiểm định chất lượng code (Pre-flight Quality Check):
 ```bash
@@ -212,3 +221,23 @@ Prefer the base UI before building product UI: AppScreenLayout/ScreenWrapper, Ap
 - Use surface="solid" on AppScreenLayout, AppCard and AppListGroup for opaque semantic surfaces without resetting the saved glass theme or accent. The default surface="theme" preserves existing behavior. AppCard accepts token-based gap and forwards accessibility/test/disabled props. AppListItem preserves disabled button semantics and respects the global haptics preference.
 - Storybook's shared layout preview uses a real independent tab navigator. Base component tests cover safe area composition, accessible disabled actions and navigation events.
 - Develop generic improvements on main (or a dedicated base branch), update README/CONVENTIONS/SKILL/Storybook/tests, run lint + tsc + tests, then commit the base change. Merge main into product branches before using the new API. Keep branding, domain types/store data and product routes out of base commits. Synchronize shared changes through Git; do not maintain copied components in each app.
+
+
+### Reusable swipe actions
+`AppSwipeableRow` adds controlled swipe-left action trays with icon/label slots, spring motion, disabled states and hidden accessibility actions while closed. Storybook includes a translated archive/delete preview. It uses React Native PanResponder/Animated; no extra dependency. Destructive confirmation and persistence stay with the product. See `docs/CONVENTIONS.md`.
+
+
+### Reviewed Android build dependencies (2026-11-02)
+
+Declare the Babel export-namespace plugin and RN-matched hermes-compiler directly for pnpm release bundles; cap Android bundle workers at two. Align root Kotlin2.2.10 with the resolved Gradle Kotlin/KSP toolchain. Keep main's existing scripts/android.js launcher and navigation versions: these fixes do not require downgrading dependencies or replacing the runner. Native dependencies require rebuilding the app.
+
+
+### Reviewed shared UI surfaces (2026-11-02)
+
+Keep appearance in the existing store and Theme Studio. The floating-pill header uses a real pill radius by default; explicit radius/variant overrides and stored preferences still win. Floating/frosted docks and the pill header use card-colored F5 surfaces and stronger borders; labels remain fully opaque. Selected nav fill/border is clearer without replacing the mesh background.
+
+Use `readableAccentColor` for small accent labels on tonal surfaces: retain primary when it meets4.5:1, otherwise try primaryDark and finally black/white. Filled buttons use `readableOnColor`, preserving explicit caller colors; minimum button target is44dp. Light info text uses cyan700. These checks cover known opaque palette pairs, not arbitrary translucent/custom surfaces or full-app accessibility conformance.
+
+Glass card highlights must follow the same radius as the card, with pointerEvents="none" so the decorative layer never captures touches. OfflineBanner placement="inline" reserves layout space for navigation shells; existing floating placement remains the default. Preserve main's AppCard surface/gap/disabled/accessibility API, ScreenWrapper slots, AppScreenLayout, AppNavigationTabBar and AppSwipeableRow when backporting; do not replace these with older study-branch files.
+
+Validation messages (AppInput/AppSelect/AppDateTimeInput) and destructive list labels use errorText rather than fill-red; selected AppSelect/outline segments use readableAccentColor. Keep caller overrides available.

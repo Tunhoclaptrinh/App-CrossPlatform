@@ -366,5 +366,17 @@
     "overview": "Tổng quan",
     "preferences": "Tùy chọn",
     "disabledItem": "Hàng bị vô hiệu hóa"
+  },
+  "swipeableRow": {
+    "title": "Thao tác vuốt trên thẻ",
+    "hint": "Vuốt trái hoặc mở menu. Mỗi lần chỉ mở một thẻ.",
+    "item": "Thẻ minh hoạ",
+    "menu": "Thao tác",
+    "archive": "Lưu trữ",
+    "delete": "Xoá",
+    "confirmTitle": "Xoá thẻ minh hoạ?",
+    "confirmMessage": "Chỉ thay đổi dữ liệu minh hoạ trong phiên này.",
+    "empty": "Thẻ đã được lưu trữ hoặc xoá.",
+    "reset": "Tạo lại minh hoạ"
   }
 }

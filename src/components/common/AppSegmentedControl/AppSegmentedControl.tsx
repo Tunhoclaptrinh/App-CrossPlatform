@@ -1,3 +1,4 @@
+import { readableAccentColor } from '@/utils/colorContrast';
 import React, { useMemo, useRef, useState, useEffect, useCallback } from 'react';
 import {
   View,
@@ -204,7 +205,7 @@ const AppSegmentedControlComponent = <T extends string | number = string>({
     }
   };
 
-  const resolvedActiveColor = activeColor || (variant === 'outline' ? themeColors.primary : (isDark ? '#FFFFFF' : themeColors.text));
+  const resolvedActiveColor = activeColor || (variant === 'outline' ? readableAccentColor(themeColors) : (isDark ? '#FFFFFF' : themeColors.text));
   const resolvedInactiveColor = inactiveColor || themeColors.textSecondary;
 
   return (

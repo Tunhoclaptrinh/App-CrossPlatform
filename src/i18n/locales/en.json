@@ -366,5 +366,17 @@
     "overview": "Overview",
     "preferences": "Preferences",
     "disabledItem": "Disabled row"
+  },
+  "swipeableRow": {
+    "title": "Swipe actions",
+    "hint": "Swipe left or open the menu. Only one row opens at a time.",
+    "item": "Example card",
+    "menu": "Actions",
+    "archive": "Archive",
+    "delete": "Delete",
+    "confirmTitle": "Delete example card?",
+    "confirmMessage": "This only changes the temporary preview.",
+    "empty": "Card archived or deleted.",
+    "reset": "Reset preview"
   }
 }

@@ -21,6 +21,12 @@
 
 Tài liệu này định nghĩa toàn bộ quy chuẩn lập trình, đặt tên file, cấu trúc mã nguồn, quản lý state tập trung, xử lý hiệu năng, validation và quy tắc bảo trì bắt buộc áp dụng cho dự án React Native này.
 
+## Android development command
+
+`npm run android` / `pnpm android` và các biến thể `android:fast`, `android:device` dùng `scripts/android.js`: tự bật Metro trong cùng terminal, đợi `/status` sẵn sàng rồi gọi CLI với `--no-packager`. Giữ Metro chạy sau khi cài app thành công; `Ctrl+C` dừng các tiến trình do lệnh tạo. Chỉ dùng lại Metro có header project root khớp dự án, không dừng Metro của terminal khác. Chuyển tiếp tùy chọn CLI, hỗ trợ `--port` / `RCT_METRO_PORT`, `--help` và `--no-packager` khi tự quản lý server.
+
+Khi dùng lại Metro, giữ phiên Android sau khi CLI cài app kết thúc bằng cách kiểm tra `/status` mỗi 2 giây; thoát với lỗi nếu Metro dừng hoặc không còn phục vụ đúng dự án. Log Metro vẫn thuộc terminal gốc. Dọn timer khi thoát/lỗi; `Ctrl+C` kết thúc phiên theo dõi mà không dừng Metro bên ngoài. Kiểm thử hồi quy phải xác nhận phiên còn hoạt động sau build, dọn timer khi hủy/build lỗi và phát hiện server ngừng hoạt động.
+
 ---
 
 ## 1. 🚨 Quy Tắc Bảo Trì & Refactor Bắt Buộc
@@ -369,3 +375,19 @@ Prefer the base UI before building product UI: AppScreenLayout/ScreenWrapper, Ap
 - **Khoảng đệm cuộn an toàn cho Floating Dock:** Khi sử dụng thanh điều hướng đáy dạng viên thuốc nổi (`floating-pill` / `frosted-glass`), mọi màn hình cuộn phải cấu hình `contentContainerStyle` có `paddingBottom: 120px - 140px` (hoặc `Spacing.massive * 2 + Spacing.lg`) để đảm bảo các thành phần cuối danh sách và các nút thao tác không bị thanh dock che khuất.
 - **Đa ngôn ngữ hóa triệt để (100% i18n):** Mọi nhãn chuỗi, prompt hướng dẫn OCR, trạng thái cảm biến, và thông báo modal xác thực phải được định nghĩa đầy đủ trong cả `src/i18n/locales/vi.json` và `src/i18n/locales/en.json`.
 
+## Swipe actions on list cards
+Use `AppSwipeableRow` from the common barrel with controlled `open` and `onOpenChange`. Keep one open row ID in the list and close it on vertical scrolling, navigation, filters or busy state. Actions accept translated labels, icon slots, disabled/destructive flags and callbacks. Full swipes only reveal; deletion must still require explicit confirmation. Provide equivalent accessible card actions or a labelled menu button. Reuse PanResponder horizontal intent checks so vertical scrolling/taps remain native. The component uses global theme/accent/radius and both system and saved reduced-motion preferences.
+
+### Reviewed Android build dependencies (2026-11-02)
+
+Declare the Babel export-namespace plugin and RN-matched hermes-compiler directly for pnpm release bundles; cap Android bundle workers at two. Align root Kotlin2.2.10 with the resolved Gradle Kotlin/KSP toolchain. Keep main's existing scripts/android.js launcher and navigation versions: these fixes do not require downgrading dependencies or replacing the runner. Native dependencies require rebuilding the app.
+
+### Reviewed shared UI surfaces (2026-11-02)
+
+Keep appearance in the existing store and Theme Studio. The floating-pill header uses a real pill radius by default; explicit radius/variant overrides and stored preferences still win. Floating/frosted docks and the pill header use card-colored F5 surfaces and stronger borders; labels remain fully opaque. Selected nav fill/border is clearer without replacing the mesh background.
+
+Use `readableAccentColor` for small accent labels on tonal surfaces: retain primary when it meets4.5:1, otherwise try primaryDark and finally black/white. Filled buttons use `readableOnColor`, preserving explicit caller colors; minimum button target is44dp. Light info text uses cyan700. These checks cover known opaque palette pairs, not arbitrary translucent/custom surfaces or full-app accessibility conformance.
+
+Glass card highlights must follow the same radius as the card, with pointerEvents="none" so the decorative layer never captures touches. OfflineBanner placement="inline" reserves layout space for navigation shells; existing floating placement remains the default. Preserve main's AppCard surface/gap/disabled/accessibility API, ScreenWrapper slots, AppScreenLayout, AppNavigationTabBar and AppSwipeableRow when backporting; do not replace these with older study-branch files.
+
+Validation messages (AppInput/AppSelect/AppDateTimeInput) and destructive list labels use errorText rather than fill-red; selected AppSelect/outline segments use readableAccentColor. Keep caller overrides available.
