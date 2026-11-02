@@ -213,11 +213,14 @@ Time:        9.251 s
 ## 7. Thư Viện Ảnh Chụp Màn Hình Minh Họa (Visual Verification)
 
 Các ảnh chụp màn hình thực tế từ thiết bị giả lập Android (`emulator-5554`):
-1. **Quản lý kết nối rỗng với các phím tắt mẫu:** `evesense_settings_connections.png`
-2. **Modal thêm kết nối Make.com:** `evesense_add_connection_sheet.png`
-3. **Kiểm tra ping Make.com thời gian thực (HTTP 404/200):** `evesense_test_ping_result.png`
-4. **Thẻ kết nối Make.com hoạt động trong Cài đặt:** `evesense_settings_tested_card.png`
-5. **Chọn Đích tự động hóa trong Trình tạo tác vụ:** `evesense_editor_selected_make.png`
-6. **Khung xác nhận dữ liệu gửi sang Make.com:** `evesense_confirmation_sheet_make.png`
-7. **Phản hồi điều phối sự kiện thời gian thực:** `evesense_transmission_feedback.png`
+1. **Màn hình chính chỉn chu với nhãn kết nối [MAKE]:** `evesense_polished_home.png`
+2. **Thư viện mẫu chuẩn Base với nhãn pill Tự động hóa:** `evesense_polished_library.png`
+3. **Chi tiết mẫu chuẩn hóa không còn thông báo chờ:** `evesense_polished_details.png`
+4. **Trình soạn thảo tác vụ đồng bộ ô nhập liệu & đích gửi:** `evesense_polished_editor.png`
+5. **Cài đặt & Quản lý kết nối hoàn thiện:** `evesense_polished_settings.png`
+6. **Giao diện sáng (Light Mode) độ tương phản cao sắc nét:** `evesense_polished_light_home.png` & `evesense_polished_light_settings.png`
+7. **Modal thêm kết nối Make.com:** `evesense_add_connection_sheet.png`
+8. **Kiểm tra ping Make.com thời gian thực:** `evesense_test_ping_result.png`
+9. **Khung xác nhận dữ liệu gửi sang Make.com:** `evesense_confirmation_sheet_make.png`
+10. **Phản hồi điều phối sự kiện thời gian thực:** `evesense_transmission_feedback.png`
 
