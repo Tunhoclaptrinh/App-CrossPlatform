@@ -43,6 +43,7 @@ export function decodeSnapshot(
         endTime: s.endTime,
         room: s.room,
         kind: s.kind ?? 'lecture',
+        note: s.note ?? '',
       })),
       assignments: snapshot.assignments.map(a => ({
         id: String(a.id),

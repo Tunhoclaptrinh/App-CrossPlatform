@@ -8,7 +8,6 @@ import {
   Radio,
 } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
-import { useAppStore } from '@/hooks/useAppStore';
 import { useThemeMode } from '@/hooks/useThemeMode';
 import { isSessionOngoing } from '@/utils/study';
 import { AppCard } from '../AppCard';
@@ -17,16 +16,17 @@ import { AppBadge } from '../AppBadge';
 import type { StudySessionCardProps } from './types';
 import { createStyles } from './styles';
 export const StudySessionCard = React.memo(
-  ({ session, dayLabel, now, onPress }: StudySessionCardProps) => {
+  ({
+    session,
+    courseName: name,
+    dayLabel,
+    now,
+    onPress,
+  }: StudySessionCardProps) => {
     const { t } = useTranslation();
     const { theme } = useThemeMode();
     const styles = useMemo(() => createStyles(theme), [theme]);
     const ongoing = isSessionOngoing(session, now);
-    const name = useAppStore(
-      s =>
-        s.studyData.courses.find(item => item.id === session.courseId)?.name ??
-        '',
-    );
     return (
       <Pressable
         onPress={onPress}

@@ -157,12 +157,12 @@ test('profile rejects invalid input, then saves and propagates a valid edit', as
   expect(nodes(AppInput)).toHaveLength(0);
 });
 
-test('invalid detail IDs and impossible session dates render an empty state safely', async () => {
+test('invalid detail IDs render an empty state safely', async () => {
   await render(
     <SessionDetailScreen
       {...({
         navigation,
-        route: { params: { id: 'mobile-mon', date: '2026-02-30' } },
+        route: { params: { id: 'unknown' } },
       } as unknown as StudyDetailProps<'SessionDetail'>)}
     />,
   );
@@ -448,4 +448,61 @@ test('leaving an unsaved editor requires a decision; discard returns to the prev
   });
   expect(ref.getCurrentRoute()?.name).toBe('HomeScreen');
   expect(useAppStore.getState().studyData.courses).toHaveLength(7);
+});
+
+test('dedicated profile form guards back navigation and saves only editable contact fields', async () => {
+  const ref = createNavigationContainerRef<RootStackParamList>();
+  await render(
+    <NavigationContainer
+      ref={ref}
+      initialState={{ index: 0, routes: [{ name: 'StudyTabs' }] }}
+    >
+      <AppNavigator />
+    </NavigationContainer>,
+  );
+  await act(async () => ref.navigate('StudyTabs', { screen: 'Profile' }));
+  await act(async () =>
+    nodes(ProfileScreen)[0].props.navigation.navigate('EditProfile'),
+  );
+  expect(ref.getCurrentRoute()?.name).toBe('EditProfile');
+  expect(nodes(AppInput).map(node => node.props.label)).toEqual([
+    'Họ và tên',
+    'Email',
+    'Số điện thoại',
+  ]);
+  await act(async () =>
+    nodes(AppInput)[0].props.onChangeText('Nguyễn Văn Bình'),
+  );
+  await act(async () => ref.goBack());
+  expect(ref.getCurrentRoute()?.name).toBe('EditProfile');
+  const confirmation = nodes(ConfirmDialog).find(node => node.props.visible)!;
+  expect(confirmation).toBeDefined();
+  await act(async () => confirmation.props.onCancel());
+  await act(async () => button('Lưu thay đổi').props.onPress());
+  expect(ref.getCurrentRoute()?.name).toBe('ProfileScreen');
+  expect(useAppStore.getState().studentProfile).toMatchObject({
+    fullName: 'Nguyễn Văn Bình',
+    studentId: STUDENT.studentId,
+    className: STUDENT.className,
+  });
+});
+
+test('grade list filters actual API-derived results and exposes a recoverable empty state', async () => {
+  const GradeListScreen =
+    require('@/screens/Study/GradeList/GradeListScreen').default;
+  const data = seedStudyData();
+  const activeSemester = data.courses.find(c => c.active)!.semester;
+  data.grades = data.grades.filter(
+    g => !data.courses.find(c => c.id === g.courseId)!.active,
+  );
+  await useAppStore.setState({ studyData: data });
+  await render(<GradeListScreen navigation={navigation} />);
+  const { FlatList } = require('react-native');
+  expect(nodes(FlatList)[0].props.data.length).toBeGreaterThan(0);
+  expect(nodes(FlatList)[0].props.onRefresh).toEqual(expect.any(Function));
+  await act(async () => nodes(AppSelect)[0].props.onSelect(activeSemester));
+  expect(nodes(FlatList)[0].props.data).toHaveLength(0);
+  expect(nodes(EmptyState)[0].props.title).toBe('Chưa có kết quả học tập');
+  await act(async () => nodes(EmptyState)[0].props.onActionPress());
+  expect(nodes(FlatList)[0].props.data.length).toBeGreaterThan(0);
 });

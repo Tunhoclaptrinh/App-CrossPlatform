@@ -50,11 +50,12 @@ export function StudyTabBar({
     onHeightChange?.(isKeyboardVisible ? 0 : height);
   }, [onHeightChange, isKeyboardVisible, height]);
   const enabled = useAppStore(s => s.hapticsEnabled);
-  const pending = useAppStore(
-    s =>
-      s.studyData.assignments.filter(
-        a => !(s.assignmentCompletion[a.id] ?? a.completed),
-      ).length,
+  const pending = useAppStore(s =>
+    s.studyRemote.enabled && !s.studyRemote.cache.snapshot
+      ? 0
+      : s.studyData.assignments.filter(
+          a => !(s.assignmentCompletion[a.id] ?? a.completed),
+        ).length,
   );
   const items = state.routes.map(route => {
     const name = route.name as keyof typeof icons;

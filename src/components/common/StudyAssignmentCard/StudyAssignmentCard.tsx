@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Pressable, View } from 'react-native';
 import {
   CalendarClock,
@@ -11,55 +11,35 @@ import {
 } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { useThemeMode } from '@/hooks/useThemeMode';
-import { useAppStore } from '@/hooks/useAppStore';
-import {
-  isCompleted,
-  formatStudyDate,
-  getAssignmentDueInfo,
-} from '@/utils/study';
+import { formatStudyDate, getAssignmentDueInfo } from '@/utils/study';
 import { AppCard } from '../AppCard';
 import { AppText } from '../AppText';
 import { AppBadge } from '../AppBadge';
 import { AppButton } from '../AppButton';
-import { useToast } from '../AppToast';
 import type { StudyAssignmentCardProps } from './types';
 import { styles } from './styles';
 
 export const StudyAssignmentCard = React.memo(
-  ({ assignment, now, onPress, editable }: StudyAssignmentCardProps) => {
-    const course = useAppStore(s =>
-      s.studyData.courses.find(item => item.id === assignment.courseId),
-    );
-    const pending = useAppStore(s =>
-      s.studyRemote.outbox.some(
-        a => a.resource === 'assignments' && a.entityId === assignment.id,
-      ),
-    );
+  ({
+    assignment,
+    course,
+    completed: done,
+    now,
+    onPress,
+    editable = false,
+    pending = false,
+    saving = false,
+    onToggleStatus,
+  }: StudyAssignmentCardProps) => {
     const { t, i18n } = useTranslation();
     const { theme } = useThemeMode();
-    const completion = useAppStore(s => s.assignmentCompletion);
-    const update = useAppStore(s => s.setAssignmentCompleted);
-    const [saving, setSaving] = useState(false);
-    const toast = useToast();
-    const done = isCompleted(assignment, completion);
     const dueInfo = getAssignmentDueInfo(
       assignment.dueAt,
       done,
       now,
       i18n.language,
     );
-
-    const toggle = async () => {
-      setSaving(true);
-      try {
-        await update(assignment.id, !done);
-        toast.success(t('study.updateSuccess'));
-      } catch {
-        toast.error(t('study.saveError'));
-      } finally {
-        setSaving(false);
-      }
-    };
+    const toggle = () => onToggleStatus?.(!done);
 
     const statusIcon =
       dueInfo.status === 'completed' ? (
@@ -132,7 +112,7 @@ export const StudyAssignmentCard = React.memo(
               done ? (
                 <RotateCcw size={14} color={theme.textSecondary} />
               ) : (
-                <Check size={16} color="#FFFFFF" />
+                <Check size={16} />
               )
             }
             onPress={toggle}

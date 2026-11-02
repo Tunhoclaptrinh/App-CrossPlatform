@@ -6,7 +6,7 @@ import { FlatList, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { AppSegmentedControl, AppSelect, EmptyState } from '@/components';
 import { StudyPage } from '@/components/common/StudyPage';
-import { StudyAssignmentCard } from '@/components/common/StudyAssignmentCard';
+import AssignmentCard from '../components/AssignmentCard';
 
 import { useAppStore } from '@/hooks/useAppStore';
 import { useStudyClock } from '@/hooks/useStudyClock';
@@ -84,7 +84,7 @@ export function AssignmentsScreen({
           contentInsetAdjustmentBehavior="never"
           scrollIndicatorInsets={scrollIndicatorInsets}
           renderItem={({ item }) => (
-            <StudyAssignmentCard
+            <AssignmentCard
               assignment={item}
               now={now}
               editable

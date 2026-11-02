@@ -78,3 +78,8 @@ POST offline dùng ID do client sinh và giữ nguyên trong mọi lần retry. 
 ## Phạm vi bảo vệ
 
 Mục tiêu là đáp ứng các luồng được chấm và có chứng cứ chạy được, không cam kết số điểm thay giảng viên. Các khác biệt Expo, tên file/cây thư mục và component purity ở trên là rủi ro chấm hình thức còn lại. Không khai rằng đã dùng SQLite/TanStack Query/thông báo 24 giờ hoặc đã triển khai cloud nếu chưa thực hiện. Các cải tiến chất lượng như retry POST không trùng, bảo toàn dữ liệu cá nhân và kiểm thử lỗi là phần bổ sung kỹ thuật, không tự quy thành điểm thưởng mục 8.
+
+
+## Bổ sung sau tự review theo toàn bộ đề
+
+Thẻ bài tập/buổi học đã được chuyển thành component trình bày nhận dữ liệu/callback; controller ở tầng screens kết nối store và toast. Giữ hook theme của base trong UI để tôn trọng giao diện chung; chưa tuyên bố mọi component base thỏa quy tắc không đọc Context của đề. EditProfile đã tách form liên hệ riêng, GradeList dùng FlatList riêng; cả bốn route chi tiết chỉ truyền id. API session.note được bảo toàn qua cache/sửa/backup. Chi tiết từng tiêu chí và những khác biệt vẫn cần giải trình tại [bảng tự review](practice-04-audit.md).

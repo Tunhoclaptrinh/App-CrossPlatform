@@ -14,8 +14,8 @@ import {
 } from '@/components';
 import { StudyPage } from '@/components/common/StudyPage';
 import { StudyCourseCard } from '@/components/common/StudyCourseCard';
-import { StudyAssignmentCard } from '@/components/common/StudyAssignmentCard';
-import { StudySessionCard } from '@/components/common/StudySessionCard';
+import AssignmentCard from '../components/AssignmentCard';
+import SessionCard from '../components/SessionCard';
 
 import { useAppStore } from '@/hooks/useAppStore';
 import { useStudyClock } from '@/hooks/useStudyClock';
@@ -125,7 +125,7 @@ export function OverviewScreen({ navigation }: StudyTabProps<'Overview'>) {
         </View>
         <AppText style={styles.note}>{t('study.upcomingHint')}</AppText>
         {upcoming.slice(0, 3).map(item => (
-          <StudyAssignmentCard
+          <AssignmentCard
             key={item.id}
             assignment={item}
             now={now}
@@ -153,7 +153,7 @@ export function OverviewScreen({ navigation }: StudyTabProps<'Overview'>) {
             <AppBadge label={String(overdue.length)} variant="error" />
           </View>
           {overdue.slice(0, 2).map(item => (
-            <StudyAssignmentCard
+            <AssignmentCard
               key={item.id}
               assignment={item}
               now={now}
@@ -173,7 +173,7 @@ export function OverviewScreen({ navigation }: StudyTabProps<'Overview'>) {
         </AppText>
         {todaySessions.length ? (
           todaySessions.map(item => (
-            <StudySessionCard
+            <SessionCard
               key={item.id}
               session={item}
               now={now}

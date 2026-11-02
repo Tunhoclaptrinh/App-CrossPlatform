@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect } from 'react';
+import React, { createContext, useContext, useEffect, useMemo } from 'react';
 import { useAppStore } from '@/hooks/useAppStore';
 import {
   enableRemoteStudy,
@@ -12,7 +12,10 @@ const AppDataContext = createContext<ReturnType<typeof useAppDataValue> | null>(
 function useAppDataValue() {
   const data = useAppStore(s => s.studyData);
   const student = useAppStore(s => s.studentProfile);
-  return { ...data, student, refresh: refreshStudy };
+  return useMemo(
+    () => ({ ...data, student, refresh: refreshStudy }),
+    [data, student],
+  );
 }
 export function AppDataProvider({ children }: { children: React.ReactNode }) {
   const value = useAppDataValue();

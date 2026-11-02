@@ -49,6 +49,7 @@ export const sessionSchema = z
     endTime: clock,
     room: text,
     kind: z.enum(['lecture', 'practice']),
+    note: z.string().max(4000).optional(),
   })
   .refine(item => item.startTime < item.endTime, {
     message: 'timeOrder',

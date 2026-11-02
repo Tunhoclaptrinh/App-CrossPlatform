@@ -1,7 +1,6 @@
 import { useSync } from '@/context/SyncContext';
 import { AppCard } from '../AppCard';
 import { AppText } from '../AppText';
-import { AppBadge } from '../AppBadge';
 import { AppButton } from '../AppButton';
 import { EmptyState } from '../EmptyState';
 import { refreshStudy } from '@/services/study/syncEngine';
@@ -10,7 +9,7 @@ import React, { useContext, useMemo, useState } from 'react';
 import { ActivityIndicator, RefreshControl, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BottomTabBarHeightContext } from '@react-navigation/bottom-tabs';
-import { Palette, Plus, Pencil } from 'lucide-react-native';
+import { Palette, Plus, Pencil, RefreshCw } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { useAppStore } from '@/hooks/useAppStore';
 import { useThemeMode } from '@/hooks/useThemeMode';
@@ -60,30 +59,36 @@ export function StudyPage({
         })
       : children;
   const status = remote.enabled ? (
-    <AppCard style={[styles.remoteStatus, !scrollable && styles.remoteMargin]}>
-      <AppText variant="caption">
-        {!remote.online ? 'Bạn đang offline · ' : ''}
-        {cached
-          ? `Cập nhật lần cuối: ${formatLastUpdated(cached.savedAt)}`
-          : 'Chưa có dữ liệu từ máy chủ'}
-      </AppText>
-      {sync.pendingCount > 0 && (
-        <AppBadge
-          label={`${sync.pendingCount} thay đổi chưa đồng bộ`}
-          variant="warning"
+    <AppCard
+      padding="sm"
+      style={[styles.remoteStatus, !scrollable && styles.remoteMargin]}
+    >
+      <View style={styles.syncRow}>
+        <View style={styles.syncText}>
+          <AppText variant="caption" color={theme.textSecondary}>
+            {cached
+              ? t('study.lastUpdated', {
+                  value: formatLastUpdated(cached.savedAt),
+                })
+              : t('study.noServerData')}
+          </AppText>
+          {sync.pendingCount > 0 && (
+            <AppText variant="caption" color={theme.warningText}>
+              {t('study.pendingChanges', { count: sync.pendingCount })}
+            </AppText>
+          )}
+        </View>
+        <AppButton
+          accessibilityLabel={t('study.refreshAndSync')}
+          variant="ghost"
+          size="md"
+          leftIcon={<RefreshCw size={20} color={theme.primary} />}
+          loading={remote.refreshing || sync.syncing}
+          onPress={refreshStudy}
         />
-      )}
-      {remote.error && (
-        <AppText color={appearance.theme.error}>{remote.error}</AppText>
-      )}
+      </View>
+      {remote.error && <AppText color={theme.error}>{remote.error}</AppText>}
       {remote.notice && <AppText>{remote.notice}</AppText>}
-      <AppButton
-        title={sync.syncing ? 'Đang đồng bộ…' : 'Làm mới & đồng bộ'}
-        variant="ghost"
-        size="sm"
-        loading={remote.refreshing || sync.syncing}
-        onPress={refreshStudy}
-      />
     </AppCard>
   ) : null;
   const actions = [

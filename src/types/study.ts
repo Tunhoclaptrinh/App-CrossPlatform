@@ -29,6 +29,7 @@ export interface ClassSession {
   endTime: string;
   room: string;
   kind: 'lecture' | 'practice';
+  note?: string;
 }
 
 export interface Assignment {

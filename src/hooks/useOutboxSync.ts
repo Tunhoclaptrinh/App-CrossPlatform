@@ -10,7 +10,9 @@ export function useOutboxSync() {
       syncNow().catch(() => undefined);
     };
     run();
-    const timer = setInterval(run, 15_000);
+    const timer = setInterval(() => {
+      if (useAppStore.getState().studyRemote.outbox.length) run();
+    }, 15_000);
     const subscription = AppState.addEventListener('change', state => {
       if (state === 'active') run();
     });

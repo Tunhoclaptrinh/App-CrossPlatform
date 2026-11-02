@@ -8,6 +8,8 @@ export const createStyles = (appearance: ThemeState, bottomInset: number) =>
       marginBottom: Spacing.sm,
       gap: Spacing.sm,
     },
+    syncRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
+    syncText: { flex: 1, gap: Spacing.xs },
     remoteMargin: { marginHorizontal: Spacing.base },
     unavailable: { flex: 1, justifyContent: 'center', padding: Spacing.base },
     contentInsets: {

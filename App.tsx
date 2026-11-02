@@ -45,6 +45,7 @@ function AppContent(): React.JSX.Element {
         {!isConnected && (
           <OfflineBanner
             placement="inline"
+            size="sm"
             message="Bạn đang offline"
             onRetry={checkConnection}
           />

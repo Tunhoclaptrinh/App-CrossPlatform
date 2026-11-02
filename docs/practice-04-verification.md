@@ -8,13 +8,13 @@ Ngày kiểm chứng: **02/11/2026**. Nhánh: `feat/practice-04-api-offline`, k�
 | --- | --- |
 | `npm run lint` | ESLint: 0 lỗi, 0 cảnh báo |
 | `npx tsc --noEmit` | 0 lỗi TypeScript |
-| `npm test -- --runInBand` | 8 suites, **89/89 tests đạt** |
+| `npm test -- --runInBand` | 8 suites, **92/92 tests đạt** |
 | `git diff --check` | Đạt |
 | db.json | 5 students, 7 courses, 8 sessions, 10 assignments, 7 grades; quan hệ courseId hợp lệ |
 | Android installDebug x86_64 | Đã build/cài thành công, NetInfo autolinked |
 | Android installRelease x86_64 | **BUILD SUCCESSFUL**, APK chứa JS bundle, cài thành công |
 
-Bộ cũ có 81 tests; bổ sung 8 tests tích hợp client/store/sync bằng fetch giả lập trong `__tests__/study-sync.test.ts`: khởi động không cache khi server lỗi và cache sau restart; persist/replay FIFO 2 trạng thái+1 bài mới; conflict server-newer; retry POST mất phản hồi không trùng; rollback HTTP/giữ pending khi mất mạng; lỗi đầu queue chặn các action sau và refresh giữ optimistic edits; HTTP/network/timeout10s; đủ 8 ngưỡng GPA và không cộng tín chỉ môn F. Màn hình/điều hướng/CRUD/backup/theme tiếp tục có kiểm thử hồi quy.
+Bộ cũ có 81 tests; bổ sung 11 tests tích hợp client/store/sync bằng fetch giả lập trong `__tests__/study-sync.test.ts`: khởi động không cache khi server lỗi và cache sau restart; persist/replay FIFO 2 trạng thái+1 bài mới; conflict server-newer; retry POST mất phản hồi không trùng; rollback HTTP/giữ pending khi mất mạng; lỗi đầu queue chặn các action sau và refresh giữ optimistic edits; HTTP/network/timeout10s; đủ 8 ngưỡng GPA và không cộng tín chỉ môn F. Màn hình/điều hướng/CRUD/backup/theme tiếp tục có kiểm thử hồi quy.
 
 npm có thông báo về các thiết lập `.npmrc` dành cho pnpm; đây không phải cảnh báo ESLint. Gradle/Metro/dependency native còn phát cảnh báo upstream về API Gradle cũ, C++ và private export; không tắt lint/build gates để bỏ qua lỗi. Không tuyên bố toàn bộ dependency upstream không có cảnh báo.
 
@@ -62,3 +62,12 @@ Có thể cherry-pick các commit sửa base riêng khi cập nhật main; khôn
 - Chưa có xác thực, HTTPS backend production, ETag/transaction hoặc đồng bộ đa thiết bị; mock API chỉ phù hợp thực hành. Conflict dùng giờ client nên cần giờ thiết bị đúng.
 - Release demo ký debug key, APK kiểm chứng chỉ có ABI x86_64; build arm64-v8a để dùng điện thoại thật.
 - Video3–5 phút **chưa được quay/nộp**. Điền thông tin báo cáo, đẩy đúng nhánh lên GitHub và quay video theo [kịch bản](practice-04-demo.md), gồm fresh-install error/retry còn cần demo thực tế.
+
+
+## 6. Review bổ sung sau phản hồi về giao diện và Kotlin/KSP
+
+- Build với Kotlin2.2.10 đã log rõ `[AsyncStorage] Using ksp version: 2.2.10-2.0.2`; không còn cảnh báo KSP quá cũ. Commit base riêng: `7dedde6`.
+- Tự thao tác APK trên emulator: qua Tổng quan/Môn/Bài tập, mở form liên hệ3trường, sửa nháp rồi back/hủy, xác nhận tiếp tục sửa/bỏ thay đổi; hoạt động đúng. Mở GradeList riêng và kiểm tra Theme Studio chọn Tối rồi trả Sáng. Đổi system night mode không đổi theme khi ứng dụng đã chọn Sáng, nên không dùng ảnh system-mode làm bằng chứng Dark Mode.
+- [Tổng quan gọn hơn](assets/practice-04/review-overview.png), [form hồ sơ](assets/practice-04/review-edit-profile.png), [cảnh báo nháp](assets/practice-04/review-unsaved-profile.png), [bảng điểm sáng](assets/practice-04/review-grades-light.png), [bảng điểm tối](assets/practice-04/review-grades-dark.png).
+- Thêm tests cho guard form hồ sơ, lọc/empty recovery GradeList và bảo toàn session.note/chặn assignment sai trước enqueue. Tổng hiện tại92/92tests,8suites; lint/TypeScript đều đạt.
+- Ảnh là các lần kiểm tra trong quá trình review; văn bản chú thích GPA tiếp tục được làm rõ sau ảnh bảng điểm đầu tiên. Không dùng ảnh để tuyên bố toàn bộ preset đã đạt accessibility certification.

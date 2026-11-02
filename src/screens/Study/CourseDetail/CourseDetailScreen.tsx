@@ -12,8 +12,8 @@ import {
   EmptyState,
 } from '@/components';
 import { StudyPage } from '@/components/common/StudyPage';
-import { StudyAssignmentCard } from '@/components/common/StudyAssignmentCard';
-import { StudySessionCard } from '@/components/common/StudySessionCard';
+import AssignmentCard from '../components/AssignmentCard';
+import SessionCard from '../components/SessionCard';
 
 import { useStudyClock } from '@/hooks/useStudyClock';
 import type { StudyDetailProps } from '@/navigation/types';
@@ -117,7 +117,7 @@ export function CourseDetailScreen({
             />
             {sessions.length ? (
               sessions.map(item => (
-                <StudySessionCard
+                <SessionCard
                   key={item.id}
                   session={item}
                   now={now}
@@ -149,7 +149,7 @@ export function CourseDetailScreen({
             />
             {assignments.length ? (
               assignments.map(item => (
-                <StudyAssignmentCard
+                <AssignmentCard
                   key={item.id}
                   assignment={item}
                   now={now}

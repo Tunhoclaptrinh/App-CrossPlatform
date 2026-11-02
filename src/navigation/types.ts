@@ -44,7 +44,7 @@ export type RootStackParamList = {
   GradeList: undefined;
   AssignmentForm: { kind: 'assignment'; id?: string; courseId?: string };
   CourseDetail: { id: string };
-  SessionDetail: { id: string; date?: string };
+  SessionDetail: { id: string };
   AssignmentDetail: { id: string };
   GradeDetail: { id: string };
   Home: undefined;

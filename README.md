@@ -1,4 +1,23 @@
-# StudyFlow — Bài thực hành 3
+# StudyFlow — Thực hành 4: API & Offline Mode
+
+Phiên bản nâng cấp TH3: REST API json-server, cache AsyncStorage, outbox bền vững, cập nhật lạc quan và tự đồng bộ có xử lý xung đột. Giữ hệ giao diện/theme của React Native Base.
+
+**Chạy bằng ba terminal riêng:**
+
+```bash
+# Terminal 1 — API
+pnpm api
+# Terminal 2 — Metro: giữ mở, nhấn r để reload
+pnpm start
+# Terminal 3 — build/cài/mở app, hoàn tất rồi trả terminal là bình thường
+pnpm android:fast
+```
+
+Metro đã chạy trên8081 thì dùng terminal Metro đó; không mở thêm server trùng cổng. Fast Refresh tự cập nhật JS/TS khi lưu; thay native/Gradle cần build lại. Bản release dùng cho demo offline/restart có bundle riêng và không có menu reload Metro.
+
+[Đề đầy đủ](docs/practice-04-assignment.md) · [Đối chiếu từng tiêu chí và tự review](docs/practice-04-audit.md) · [Giải trình khác biệt](docs/practice-04-defense.md) · [Báo cáo nộp](docs/practice-04-submission.md) · [Kiểm chứng](docs/practice-04-verification.md) · [Kịch bản video](docs/practice-04-demo.md).
+
+## Kế thừa Thực hành 3
 
 Ứng dụng quản lý học tập dùng cá nhân trên một thiết bị, hoạt động offline: 5 Bottom Tabs, 4 màn hình chi tiết Native Stack, tìm kiếm môn, lịch tuần, bài tập, hồ sơ và kết quả. Thêm/sửa/xóa dữ liệu, chỉnh học kỳ và trọng số điểm; lưu bằng Zustand + AsyncStorage sẵn có, sao lưu JSON qua menu chia sẻ và khôi phục bằng cách dán nội dung có xem trước/xác nhận.
 
@@ -266,3 +285,13 @@ OfflineBanner supports placement="inline" for navigation shells: it reserves saf
 Keep Android root `kotlinVersion` at `2.2.10` for the currently resolved toolchain. AsyncStorage3.1.1 selects KSP using this property; declaring2.2.0 while Gradle resolves Kotlin2.2.10 selects the older KSP2.2.0-2.0.2 and causes compatibility warnings. With2.2.10 it selects KSP2.2.10-2.0.2 ([upstream release](https://github.com/google/ksp/releases/tag/2.2.10-2.0.2)); do not patch node_modules or suppress the warning.
 
 Use three terminals: `pnpm api` (mock backend), `pnpm start` (Metro; keep this terminal open, press r to reload), and `pnpm android:fast` (install/launch emulator build; this command normally exits). On a phone use `pnpm android:device`. Fast Refresh applies JS/TS edits automatically; rebuild for native dependencies/Gradle changes. A release APK uses its embedded bundle and has no Metro reload interface. Stop any existing Metro on8081 before starting another; a Metro launched in a background tool session cannot show its interactive controls in the shell that ran install. See [React Native device workflow](https://reactnative.dev/docs/0.87/running-on-device).
+
+
+### Practice 04 review: controlled cards and compact screens
+
+- StudyAssignmentCard/StudySessionCard render business data only through props (course/completion/pending/saving/callback or courseName). Store writes, course lookup and toast feedback belong to screen-layer AssignmentCard/SessionCard adapters; preserve base theme and translation hooks for appearance.
+- StudyPage sync surface is a compact row: savedAt/pending text + accessible icon refresh button, with error/notice below; use shared AppCard/AppButton and companion styles, no extra theme. OfflineBanner uses inline small sizing, keeping the dock interactive.
+- EditProfile is a dedicated three-field contact form with read-only academic summary, field validation, no-op save disabled, persistence-aware saving and usePreventRemove/ConfirmDialog for back/cancel/hardware back. GradeList is a dedicated FlatList with semester filter, memoized row, GPA/earned credits, empty recovery, refreshing/onRefresh.
+- All four detail routes accept only id. Session note from API must survive adapter/schema/backup/editor and writes; new optional note remains backwards compatible with TH3 backups. Do not drop notes while updating room/time.
+- Memoize AppDataContext value; run sync on reconnect/foreground and retry interval only when outbox is nonempty. Do not fetch every resource every15s when idle. Suppress seed badge counts until the first valid API snapshot.
+- Keep README current at the top, record exact criteria/remaining formal deviations in docs/practice-04-audit.md, and separate observed emulator results from tests/video preparation. Kotlin/KSP warnings are fixed by toolchain alignment, not hidden.

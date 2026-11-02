@@ -247,3 +247,35 @@ test('grade conversion matches every boundary and excludes failed credits only f
   expect(gradeGpaAverage(grades, courses)).toBe(1.75);
   expect(accumulatedCredits(grades, courses)).toBe(courses[0].credits);
 });
+
+test('session notes survive cache and updates while invalid new assignments never enter the outbox', async () => {
+  db.sessions[0].note = 'Mang laptop';
+  await enableRemoteStudy();
+  const session = useAppStore.getState().studyData.sessions[0];
+  expect(session.note).toBe('Mang laptop');
+  await online(false);
+  await useAppStore
+    .getState()
+    .saveStudyEntity('session', { ...session, room: 'A2.404' });
+  expect(useAppStore.getState().studyRemote.outbox[0].body).toMatchObject({
+    note: 'Mang laptop',
+  });
+  const assignment = {
+    ...useAppStore.getState().studyData.assignments[0],
+    id: 'invalid-new',
+    dueAt: '2000-01-01T00:00:00Z',
+  };
+  await expect(
+    useAppStore.getState().saveStudyEntity('assignment', assignment),
+  ).rejects.toThrow('Hạn nộp');
+  await expect(
+    useAppStore
+      .getState()
+      .saveStudyEntity('assignment', {
+        ...assignment,
+        title: '',
+        dueAt: '2030-01-01T00:00:00Z',
+      }),
+  ).rejects.toThrow();
+  expect(useAppStore.getState().studyRemote.outbox).toHaveLength(1);
+});

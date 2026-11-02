@@ -616,7 +616,11 @@ function commitStudyMutation(
               let body: Record<string, unknown> = { ...row };
               if (kind === 'sessions') {
                 const item = row as import('@/types/study').ClassSession;
-                body = { ...item, dayOfWeek: item.weekday + 2, note: '' };
+                body = {
+                  ...item,
+                  dayOfWeek: item.weekday + 2,
+                  note: item.note ?? '',
+                };
               }
               if (kind === 'grades') {
                 const item = row as import('@/types/study').CourseGrade;

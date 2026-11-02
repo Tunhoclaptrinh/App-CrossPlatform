@@ -7,7 +7,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { AppButton, AppChip, AppText, EmptyState } from '@/components';
 import { StudyPage } from '@/components/common/StudyPage';
-import { StudySessionCard } from '@/components/common/StudySessionCard';
+import SessionCard from '../components/SessionCard';
 
 import { useStudyClock } from '@/hooks/useStudyClock';
 import { addDays, formatStudyDate, isTermDate, mondayOf } from '@/utils/study';
@@ -153,7 +153,7 @@ export function TimetableScreen({ navigation }: StudyTabProps<'Timetable'>) {
           contentInsetAdjustmentBehavior="never"
           scrollIndicatorInsets={scrollIndicatorInsets}
           renderItem={({ item }) => (
-            <StudySessionCard
+            <SessionCard
               session={item}
               now={now}
               dayLabel={`${fullWeekdays[item.weekday]} · ${formatStudyDate(

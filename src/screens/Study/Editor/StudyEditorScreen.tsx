@@ -167,6 +167,7 @@ export function StudyEditorScreen({
           endTime: time(draft.endTime),
           room: draft.room,
           kind: draft.kind,
+          note: session?.note ?? '',
         });
       else if (kind === 'assignment')
         await save('assignment', {

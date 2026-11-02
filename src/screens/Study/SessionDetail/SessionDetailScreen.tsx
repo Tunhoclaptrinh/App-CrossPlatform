@@ -13,7 +13,7 @@ import {
 } from '@/components';
 import { StudyPage } from '@/components/common/StudyPage';
 
-import { dateKey, formatStudyDate, isTermDate } from '@/utils/study';
+import { formatStudyDate } from '@/utils/study';
 import type { StudyDetailProps } from '@/navigation/types';
 import { EntityActions } from '../components/EntityActions';
 import { useStudyStyles } from './styles';
@@ -28,15 +28,6 @@ export function SessionDetailScreen({
   const { styles } = useStudyStyles();
   const session = allSessions.find(item => item.id === route.params.id);
   const course = findCourse(session?.courseId ?? '');
-  const date = route.params.date
-    ? new Date(`${route.params.date}T12:00:00`)
-    : null;
-  const dateValid =
-    !date ||
-    (!Number.isNaN(date.getTime()) &&
-      dateKey(date) === route.params.date &&
-      isTermDate(date, term) &&
-      (date.getDay() + 6) % 7 === session?.weekday);
   const weekdays = t('study.fullWeekdays', { returnObjects: true }) as string[];
   useStudyDetail('sessions', route.params.id, course?.name, navigation);
   return (
@@ -51,7 +42,7 @@ export function SessionDetailScreen({
       onBack={navigation.goBack}
       scrollable
     >
-      {!session || !course || !dateValid ? (
+      {!session || !course ? (
         <EmptyState
           title={t('study.notFound')}
           description={t('study.notFoundBody')}
@@ -68,16 +59,12 @@ export function SessionDetailScreen({
           </AppCard>
           <AppCard>
             {[
-              [
-                t('study.date'),
-                date
-                  ? formatStudyDate(date, i18n.language)
-                  : weekdays[session.weekday],
-              ],
+              [t('study.date'), weekdays[session.weekday]],
               [t('study.time'), `${session.startTime}–${session.endTime}`],
               [t('study.room'), session.room],
               [t('study.lecturer'), course.lecturer],
               [t('study.semester'), course.semester],
+              ...(session.note ? [[t('study.sessionNote'), session.note]] : []),
             ].map(([label, value]) => (
               <View key={label} style={styles.metaRow}>
                 <AppText style={styles.note}>{label}</AppText>

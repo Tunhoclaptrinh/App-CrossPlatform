@@ -1,8 +1,8 @@
 # Báo cáo Thực hành 4 — StudyFlow: API & Offline Mode
 
-**Sinh viên:** [Điền họ tên]  
-**Mã sinh viên / Lớp:** [Điền thông tin]  
-**Repository:** [Điền đường dẫn GitHub]  
+**Sinh viên:** [Điền họ tên]
+**Mã sinh viên / Lớp:** [Điền thông tin]
+**Repository:** [Điền đường dẫn GitHub]
 **Nhánh:** `feat/practice-04-api-offline`
 
 ## 1. Mục tiêu và phạm vi

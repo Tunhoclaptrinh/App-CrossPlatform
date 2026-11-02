@@ -244,5 +244,16 @@
   "rankWeak": "Weak",
   "rankFail": "Fail (F)",
   "activeBadge": "In progress",
-  "archivedBadge": "Archived"
+  "archivedBadge": "Archived",
+  "gradeListSubtitle": "Semester results · Credit-weighted GPA",
+  "gradeSemester": "Results semester",
+  "allSemesters": "All semesters",
+  "earnedCreditsLabel": "Earned credits",
+  "noGradesBody": "No results for the selected semester.",
+  "lastUpdated": "Last updated: {{value}}",
+  "noServerData": "No server data yet",
+  "pendingChanges": "{{count}} changes pending sync",
+  "refreshAndSync": "Refresh and sync",
+  "sessionNote": "Session notes",
+  "gpaCoverage": "{{completed}}/{{total}} courses graded · Credit-weighted GPA. Failed courses earn no credits."
 }

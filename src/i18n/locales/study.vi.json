@@ -244,5 +244,16 @@
   "rankWeak": "Trung bình yếu",
   "rankFail": "Chưa đạt (F)",
   "activeBadge": "Đang học",
-  "archivedBadge": "Lưu trữ"
+  "archivedBadge": "Lưu trữ",
+  "gradeListSubtitle": "Kết quả theo học kỳ · GPA có trọng số tín chỉ",
+  "gradeSemester": "Học kỳ kết quả",
+  "allSemesters": "Tất cả học kỳ",
+  "earnedCreditsLabel": "Tín chỉ tích lũy",
+  "noGradesBody": "Chưa có kết quả trong học kỳ đã chọn.",
+  "lastUpdated": "Cập nhật lần cuối: {{value}}",
+  "noServerData": "Chưa có dữ liệu từ máy chủ",
+  "pendingChanges": "{{count}} thay đổi chưa đồng bộ",
+  "refreshAndSync": "Làm mới & đồng bộ",
+  "sessionNote": "Ghi chú buổi học",
+  "gpaCoverage": "{{completed}}/{{total}} môn đủ điểm · GPA theo tín chỉ. Môn F không cộng tín chỉ tích lũy."
 }
