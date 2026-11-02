@@ -7,6 +7,7 @@ import {
   AppBadge,
   AppButton,
   AppInput,
+  AppSelect,
   AppSwitch,
   AppText,
   ConfirmDialog,
@@ -38,6 +39,7 @@ export const QuickTaskEditorScreen: React.FC<QuickTaskEditorScreenProps> = ({
   const existing = useAppStore(state =>
     state.quickTasks.find(task => task.id === taskId),
   );
+  const connections = useAppStore(state => state.connections);
   const [draft, setDraft] = useState<QuickTaskSettings | null>(null);
   const [original, setOriginal] = useState<QuickTaskSettings | null>(null);
   const [saving, setSaving] = useState(false);
@@ -60,10 +62,12 @@ export const QuickTaskEditorScreen: React.FC<QuickTaskEditorScreenProps> = ({
           reviewBeforeRun: existing.reviewBeforeRun,
           includeNote: existing.includeNote,
           feedbackEnabled: existing.feedbackEnabled,
+          connectionId: existing.connectionId,
         }
       : {
           name: t(`evesense.templates.${template.id}.title`),
           ...template.defaults,
+          connectionId: undefined,
         };
     setDraft(initial);
     setOriginal(initial);
@@ -209,6 +213,27 @@ export const QuickTaskEditorScreen: React.FC<QuickTaskEditorScreenProps> = ({
               setNameError(false);
             }}
           />
+          <AppCard surface="theme" variant="glass" shadow="sm" gap="xs">
+            <AppSelect<string>
+              label={t('evesense.connections.destination', 'Đích tự động hóa')}
+              placeholder={t('evesense.connections.defaultDestination', 'Mặc định (Trên thiết bị)')}
+              value={draft.connectionId || ''}
+              options={[
+                {
+                  value: '',
+                  label: t('evesense.connections.defaultDestination', 'Mặc định (Trên thiết bị)'),
+                  sublabel: t('evesense.deviceOnly', 'Trên thiết bị'),
+                },
+                ...connections.map(c => ({
+                  value: c.id,
+                  label: `[${c.provider.toUpperCase()}] ${c.name}`,
+                  sublabel: c.webhookUrl,
+                })),
+              ]}
+              disabled={saving}
+              onSelect={value => setDraft({ ...draft, connectionId: value || undefined })}
+            />
+          </AppCard>
           <AppCard surface="theme" variant="glass" shadow="sm" gap="md">
             <AppSwitch
               label={t('evesense.pinLabel')}
@@ -273,6 +298,13 @@ export const QuickTaskEditorScreen: React.FC<QuickTaskEditorScreenProps> = ({
                   : 'evesense.previewReviewOff',
               )}
             </AppText>
+            {draft.connectionId ? (
+              <AppText variant="caption" color={theme.primary}>
+                {`${t('evesense.connections.destination', 'Đích gửi')}: ${
+                  connections.find(c => c.id === draft.connectionId)?.name || 'Custom Webhook'
+                }`}
+              </AppText>
+            ) : null}
             <AppText variant="caption" color={theme.textSecondary}>
               {t(`evesense.templates.${template.id}.pending`)}
             </AppText>

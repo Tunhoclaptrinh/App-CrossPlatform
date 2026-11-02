@@ -1,0 +1,180 @@
+import type { AutomationConnection, QuickTask } from '@/types/evesense';
+
+export interface DispatchTaskPayload {
+  note?: string;
+  capturedAt?: string;
+  data?: Record<string, unknown>;
+  imageUri?: string;
+  imageBase64?: string;
+}
+
+export interface DispatchResult {
+  success: boolean;
+  status?: number;
+  message: string;
+  data?: unknown;
+}
+
+/**
+ * Performs a lightweight HTTP POST test ping to verify endpoint reachability and credentials.
+ */
+export async function testConnectionPing(
+  connection: Pick<AutomationConnection, 'provider' | 'webhookUrl' | 'authHeaderKey' | 'authHeaderValue'>,
+): Promise<{ success: boolean; status?: number; message: string }> {
+  if (connection.provider === 'device') {
+    return { success: true, message: 'Thiết bị cục bộ luôn sẵn sàng' };
+  }
+
+  const url = connection.webhookUrl.trim();
+  if (!url || (!url.startsWith('http://') && !url.startsWith('https://'))) {
+    return {
+      success: false,
+      message: 'URL webhook không hợp lệ (cần bắt đầu bằng http:// hoặc https://)',
+    };
+  }
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 8000);
+
+  try {
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json',
+      'User-Agent': 'EveSense-Mobile/1.0',
+    };
+
+    if (connection.authHeaderKey && connection.authHeaderValue) {
+      headers[connection.authHeaderKey.trim()] = connection.authHeaderValue.trim();
+    }
+
+    const payload = {
+      event: 'evesense.ping',
+      provider: connection.provider,
+      timestamp: new Date().toISOString(),
+      source: 'EveSense Android Client',
+      message: 'Ping test from EveSense Universal Sensing Node',
+    };
+
+    const response = await fetch(url, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(payload),
+      signal: controller.signal,
+    });
+
+    clearTimeout(timer);
+
+    if (response.ok || (response.status >= 200 && response.status < 300)) {
+      return {
+        success: true,
+        status: response.status,
+        message: `Kết nối thành công (HTTP ${response.status} OK)`,
+      };
+    }
+
+    return {
+      success: false,
+      status: response.status,
+      message: `Máy chủ trả về HTTP ${response.status} (${response.statusText || 'Lỗi'})`,
+    };
+  } catch (err: unknown) {
+    clearTimeout(timer);
+    if (err instanceof Error && err.name === 'AbortError') {
+      return { success: false, message: 'Hết thời gian chờ phản hồi (Timeout 8s)' };
+    }
+    const message = err instanceof Error ? err.message : 'Không thể gửi request';
+    return { success: false, message: `Lỗi kết nối: ${message}` };
+  }
+}
+
+/**
+ * Dispatches a multimodal task event to the bound connection endpoint (Make, n8n, Zapier, Custom, or Local Device).
+ */
+export async function dispatchTaskEvent(
+  connection: AutomationConnection | undefined,
+  task: QuickTask,
+  payload: DispatchTaskPayload = {},
+): Promise<DispatchResult> {
+  // Local device handling
+  if (!connection || connection.provider === 'device') {
+    return {
+      success: true,
+      message: 'Tác vụ đã xử lý an toàn trên thiết bị',
+      data: { taskId: task.id, local: true, timestamp: new Date().toISOString() },
+    };
+  }
+
+  const url = connection.webhookUrl.trim();
+  if (!url) {
+    return {
+      success: false,
+      message: 'Chưa cấu hình Webhook URL cho kết nối này',
+    };
+  }
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 12000);
+
+  try {
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json',
+      'User-Agent': 'EveSense-Mobile/1.0',
+    };
+
+    if (connection.authHeaderKey && connection.authHeaderValue) {
+      headers[connection.authHeaderKey.trim()] = connection.authHeaderValue.trim();
+    }
+
+    const dispatchBody = {
+      event: 'evesense.task.triggered',
+      taskId: task.id,
+      taskName: task.name,
+      templateId: task.templateId,
+      provider: connection.provider,
+      connectionName: connection.name,
+      timestamp: new Date().toISOString(),
+      note: payload.note || '',
+      capturedAt: payload.capturedAt || new Date().toISOString(),
+      data: payload.data || {},
+      hasImage: Boolean(payload.imageBase64 || payload.imageUri),
+    };
+
+    const response = await fetch(url, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(dispatchBody),
+      signal: controller.signal,
+    });
+
+    clearTimeout(timer);
+
+    let responseData: unknown = null;
+    try {
+      responseData = await response.json();
+    } catch {
+      // response could be plain text
+    }
+
+    if (response.ok || (response.status >= 200 && response.status < 300)) {
+      return {
+        success: true,
+        status: response.status,
+        message: `Đã gửi thành công tới ${connection.name} (HTTP ${response.status})`,
+        data: responseData,
+      };
+    }
+
+    return {
+      success: false,
+      status: response.status,
+      message: `Máy chủ ${connection.provider} trả về HTTP ${response.status}`,
+      data: responseData,
+    };
+  } catch (err: unknown) {
+    clearTimeout(timer);
+    if (err instanceof Error && err.name === 'AbortError') {
+      return { success: false, message: 'Hết thời gian chờ phản hồi (Timeout 12s)' };
+    }
+    const message = err instanceof Error ? err.message : 'Không thể kết nối';
+    return { success: false, message: `Lỗi gửi sự kiện: ${message}` };
+  }
+}

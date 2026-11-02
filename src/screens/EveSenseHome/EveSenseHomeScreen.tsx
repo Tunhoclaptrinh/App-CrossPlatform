@@ -37,6 +37,8 @@ import {
 } from '@/components';
 import { BorderRadius } from '@/constants';
 import { useAppStore, useThemeMode } from '@/hooks';
+import { dispatchTaskEvent } from '@/services/evesense';
+import type { QuickTask } from '@/types/evesense';
 import { haptics } from '@/utils';
 import type { EveSenseHomeScreenProps } from '@/navigation/types';
 import { createStyles } from './styles';
@@ -62,12 +64,18 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
 
   const tasks = useAppStore(state => state.quickTasks);
   const hydration = useAppStore(state => state.storeHydrationStatus);
+  const connections = useAppStore(state => state.connections);
 
   // Sensing Node State
   const [activeProfile, setActiveProfile] = useState<SensingMode>('expense');
   const [isRecording, setIsRecording] = useState(false);
   const [confirmationVisible, setConfirmationVisible] = useState(false);
   const [isTransmitting, setIsTransmitting] = useState(false);
+  const [selectedTask, setSelectedTask] = useState<QuickTask | null>(null);
+  const [transmissionFeedback, setTransmissionFeedback] = useState<{
+    type: 'idle' | 'success' | 'error';
+    message: string;
+  }>({ type: 'idle', message: '' });
   const [managing, setManaging] = useState(false);
   const [busy, setBusy] = useState(false);
   const pending = useRef(false);
@@ -156,9 +164,39 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
     [profiles, activeProfile],
   );
 
+  const boundConnection = useMemo(() => {
+    if (selectedTask?.connectionId) {
+      return connections.find(c => c.id === selectedTask.connectionId);
+    }
+    return undefined;
+  }, [selectedTask, connections]);
+
+  const destinationLabel = useMemo(() => {
+    if (boundConnection) {
+      const providerUpper =
+        boundConnection.provider === 'custom'
+          ? 'Webhook'
+          : boundConnection.provider.toUpperCase();
+      return `${boundConnection.name} (${providerUpper})`;
+    }
+    if (selectedTask) {
+      return t('evesense.connections.device', 'Trên thiết bị (Cục bộ)');
+    }
+    return currentProfile.targetSystem;
+  }, [boundConnection, selectedTask, currentProfile, t]);
+
+  const handleRunTask = useCallback((task: QuickTask) => {
+    haptics.medium();
+    setSelectedTask(task);
+    setTransmissionFeedback({ type: 'idle', message: '' });
+    setConfirmationVisible(true);
+  }, []);
+
   // Handle Quick Trigger: Tap (Camera) or Hold (Voice)
   const handleQuickCapture = useCallback(() => {
     haptics.medium();
+    setSelectedTask(null);
+    setTransmissionFeedback({ type: 'idle', message: '' });
     setConfirmationVisible(true);
   }, []);
 
@@ -168,19 +206,72 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
     if (!isRecording) {
       setTimeout(() => {
         setIsRecording(false);
+        setSelectedTask(null);
+        setTransmissionFeedback({ type: 'idle', message: '' });
         setConfirmationVisible(true);
       }, 2000);
     }
   }, [isRecording]);
 
-  const handleConfirmTransmission = useCallback(() => {
-    haptics.success();
+  const handleConfirmTransmission = useCallback(async () => {
     setIsTransmitting(true);
-    setTimeout(() => {
+    setTransmissionFeedback({ type: 'idle', message: '' });
+
+    const taskToRun: QuickTask = selectedTask || {
+      id: `virtual-${currentProfile.id}`,
+      templateId: currentProfile.id === 'field' ? 'expense' : currentProfile.id,
+      templateVersion: 1,
+      name: currentProfile.label,
+      pinned: false,
+      reviewBeforeRun: false,
+      includeNote: true,
+      feedbackEnabled: true,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    };
+
+    try {
+      const result = await dispatchTaskEvent(boundConnection, taskToRun, {
+        note: `Triggered via EveSense Hub (${currentProfile.label})`,
+        capturedAt: new Date().toISOString(),
+      });
+
+      if (result.success) {
+        haptics.success();
+        setTransmissionFeedback({
+          type: 'success',
+          message:
+            result.message ||
+            t('evesense.connections.dispatchSuccess', 'Gửi sự kiện thành công'),
+        });
+        setTimeout(() => {
+          setIsTransmitting(false);
+          setConfirmationVisible(false);
+          setTransmissionFeedback({ type: 'idle', message: '' });
+        }, 1200);
+      } else {
+        haptics.error();
+        setTransmissionFeedback({
+          type: 'error',
+          message:
+            result.message ||
+            t('evesense.connections.dispatchFailed', 'Gửi sự kiện thất bại'),
+        });
+        setIsTransmitting(false);
+      }
+    } catch (err: unknown) {
+      haptics.error();
+      const message =
+        err instanceof Error
+          ? err.message
+          : t('evesense.connections.dispatchFailed', 'Gửi sự kiện thất bại');
+      setTransmissionFeedback({
+        type: 'error',
+        message,
+      });
       setIsTransmitting(false);
-      setConfirmationVisible(false);
-    }, 1200);
-  }, []);
+    }
+  }, [selectedTask, currentProfile, boundConnection, t]);
 
   const update = async (operation: () => Promise<void>) => {
     if (pending.current) return;
@@ -463,7 +554,7 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
                     variant="tonal"
                     borderRadius={BorderRadius.pill}
                     leftIcon={<Zap size={14} />}
-                    onPress={handleQuickCapture}
+                    onPress={() => handleRunTask(task)}
                   />
                 </View>
 
@@ -587,22 +678,40 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
       {/* 4. DYNAMIC CONFIRMATION SHEET (Khung xác thực ngược khi có tín hiệu IO) */}
       <AppBottomSheet
         visible={confirmationVisible}
-        onClose={() => setConfirmationVisible(false)}
+        onClose={() => {
+          if (!isTransmitting) {
+            setConfirmationVisible(false);
+            setTransmissionFeedback({ type: 'idle', message: '' });
+          }
+        }}
         title={t('evesense.confirmationTitle', 'Xác nhận dữ liệu thu nhận')}
         subtitle={t('evesense.processingChannel', {
-          channel: currentProfile.targetSystem,
-          defaultValue: `Kênh xử lý: ${currentProfile.targetSystem}`,
+          channel: destinationLabel,
+          defaultValue: `Kênh xử lý: ${destinationLabel}`,
         })}
       >
         <View style={styles.sheetContent}>
           <View style={styles.sheetPreviewBox}>
             <View style={styles.sheetRow}>
               <AppText style={styles.sheetLabel} color={theme.textSecondary}>
-                {t('evesense.sensingMode', 'Chế độ cảm biến:')}
+                {selectedTask
+                  ? t('evesense.nameLabel', 'Tên tác vụ:')
+                  : t('evesense.sensingMode', 'Chế độ cảm biến:')}
               </AppText>
               <AppBadge
-                label={currentProfile.label}
+                label={selectedTask ? selectedTask.name : currentProfile.label}
                 variant="primary"
+                size="sm"
+              />
+            </View>
+
+            <View style={styles.sheetRow}>
+              <AppText style={styles.sheetLabel} color={theme.textSecondary}>
+                {t('evesense.connections.destination', 'Đích tự động hóa:')}
+              </AppText>
+              <AppBadge
+                label={destinationLabel}
+                variant={boundConnection ? 'info' : 'neutral'}
                 size="sm"
               />
             </View>
@@ -612,7 +721,9 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
                 {t('evesense.extractedTarget', 'Mục tiêu trích xuất:')}
               </AppText>
               <AppText style={styles.sheetValue}>
-                {activeProfile === 'expense'
+                {selectedTask
+                  ? selectedTask.name
+                  : activeProfile === 'expense'
                   ? 'Hóa đơn 145,000 đ (Ăn trưa & Cà phê)'
                   : activeProfile === 'inventory'
                   ? 'Hợp đồng bảo hiểm → Tủ phòng khách'
@@ -630,6 +741,14 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
             </View>
           </View>
 
+          {transmissionFeedback.type !== 'idle' && (
+            <AppBadge
+              label={transmissionFeedback.message}
+              variant={transmissionFeedback.type === 'success' ? 'success' : 'error'}
+              size="md"
+            />
+          )}
+
           <View style={styles.sheetActions}>
             <AppButton
               title={t('common.cancel', 'Hủy bỏ')}
@@ -637,7 +756,11 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
               size="md"
               borderRadius={BorderRadius.pill}
               style={styles.triggerActionBtn}
-              onPress={() => setConfirmationVisible(false)}
+              disabled={isTransmitting}
+              onPress={() => {
+                setConfirmationVisible(false);
+                setTransmissionFeedback({ type: 'idle', message: '' });
+              }}
             />
             <AppButton
               title={

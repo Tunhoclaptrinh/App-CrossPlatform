@@ -17,6 +17,7 @@ import { AppConfig, BorderRadius } from '@/constants';
 import { useAppStore, useThemeMode } from '@/hooks';
 import type { EveSenseSettingsScreenProps } from '@/navigation/types';
 import type { ThemeMode } from '@/hooks/useAppStore';
+import { ConnectionManager } from './components/ConnectionManager';
 import { createStyles } from './styles';
 
 export const EveSenseSettingsScreen: React.FC<EveSenseSettingsScreenProps> = ({
@@ -122,6 +123,7 @@ export const EveSenseSettingsScreen: React.FC<EveSenseSettingsScreenProps> = ({
           />
         </AppCard>
       </View>
+      <ConnectionManager />
       <AppListGroup title={t('evesense.settings.about')} surface="theme">
         <AppListItem title={t('evesense.brand')} value={AppConfig.VERSION} />
         <AppListItem

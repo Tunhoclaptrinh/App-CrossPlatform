@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2026-11-02
+
+### Added
+- **Universal Automation Connections Architecture:**
+  - Support for **Make.com**, **n8n**, **Zapier**, **Custom Webhooks**, and **Device (Local)**.
+  - `ConnectionManager`: Integrated into `EveSenseSettingsScreen` with live ping test, branded platform badges, quick preset buttons (`+ Make.com`, `+ n8n`, `+ Zapier`), and edit/delete bottom sheet.
+  - `dispatcher.ts`: Multimodal event dispatching engine (`testConnectionPing` and `dispatchTaskEvent`) supporting custom authentication headers (`Authorization`, `x-make-token`, `x-api-key`) with 8s/12s timeouts.
+  - `QuickTaskEditorScreen`: Added "Đích tự động hóa" (Automation Destination) selector using `AppSelect` with live preview reflection.
+  - `EveSenseHomeScreen`: Dynamic Confirmation Sheet now dynamically binds to configured connections and executes real HTTP dispatching with live status feedback.
+  - Persistence & Fault Tolerance: `mutateStore` for atomic storage writes with rollback, and Zod `automationConnectionSchema` / `parseStoredConnections` with corrupted entry filtering.
+  - Comprehensive Unit Tests: Added `__tests__/evesense-connections.test.ts` covering schema parsing, Zustand store actions, ping testing, task binding persistence, and webhook dispatching.
+
 ## [1.0.0] - 2026-11-02
 
 ### Added
@@ -43,3 +55,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ---
 
 *For detailed specifications, see [docs/CAP_NHAT_PHIEN_BAN_EVESENSE.md](docs/CAP_NHAT_PHIEN_BAN_EVESENSE.md).*
+

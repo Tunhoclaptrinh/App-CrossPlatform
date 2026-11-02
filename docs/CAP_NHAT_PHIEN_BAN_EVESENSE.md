@@ -113,7 +113,68 @@ Hệ thống phân định tuyệt đối giữa 2 nhóm hình học để đả
 
 ---
 
-## 5. Kết Quả Kiểm Thử Toàn Diện (Quality Gates)
+## 5. Kiến Trúc Kết Nối Đa Nền Tảng (Universal Automation Connections)
+
+Thực hiện đúng tư tưởng cốt lõi của EveSense — "Mắt xích cảm biến thông minh không phụ thuộc nền tảng", phiên bản này chính thức đưa vào hoạt động hệ thống kết nối tự động hóa toàn năng, hỗ trợ từ các nền tảng iPaaS hàng đầu thế giới đến máy chủ tự host và thiết bị cục bộ:
+
+```
+┌─────────────────────────────────────────────────────────────────────────┐
+│                    EVESENSE MULTIMODAL SENSING NODE                     │
+│  [Camera OCR / Ngữ cảnh]    [Voice Input]    [Quick Task Shortcuts]     │
+└────────────────────────────────────┬────────────────────────────────────┘
+                                     │
+                        ┌────────────▼────────────┐
+                        │   Dynamic Confirmation   │
+                        │      Sheet (IO Check)   │
+                        └────────────┬────────────┘
+                                     │ dispatchTaskEvent()
+               ┌─────────────────────┼─────────────────────┐
+               │                     │                     │
+      ┌────────▼────────┐   ┌────────▼────────┐   ┌────────▼────────┐
+      │    Make.com     │   │       n8n       │   │     Zapier      │
+      │ Webhook Scenario│   │ Workflow Webhook│   │ Catch Webhook   │
+      └─────────────────┘   └─────────────────┘   └─────────────────┘
+               │                     │
+      ┌────────▼────────┐   ┌────────▼────────┐
+      │ Custom Webhook  │   │  Local Device   │
+      │ (Self-hosted)   │   │  (On-Device IO) │
+      └─────────────────┘   └─────────────────┘
+```
+
+### 5.1. Mô Hình Dữ Liệu & Schema Xác Thực (`src/types/evesense.ts`, `src/utils/evesense.ts`)
+- **`AUTOMATION_PROVIDERS`:** Mở rộng bao gồm `['make', 'n8n', 'zapier', 'custom', 'device']`.
+- **`AutomationConnection`:** Định danh `id`, tên gợi nhớ `name`, nền tảng `provider`, đường dẫn `webhookUrl`, khóa xác thực `authHeaderKey`, giá trị token `authHeaderValue`, nhật ký kiểm tra gần nhất (`lastTestedAt`, `lastTestStatus`, `lastTestMessage`).
+- **`quickTaskSettingsSchema`:** Bổ sung `connectionId?: string` cho phép từng tác vụ độc lập liên kết đến một kịch bản Make.com hoặc luồng n8n riêng biệt.
+- **`parseStoredConnections()`:** Khả năng phục hồi lỗi (fault-tolerant parser) bằng Zod safeParse, bảo đảm không bị mất dữ liệu ngay cả khi có bản ghi bất thường.
+
+### 5.2. Động Cơ Gửi Tín Hiệu & Kiểm Tra Kết Nối (`src/services/evesense/dispatcher.ts`)
+- **`testConnectionPing()`:**
+  - Gửi yêu cầu HTTP POST kiểm tra nhẹ đến webhook đích kèm cờ timeout 8 giây qua `AbortController`.
+  - Hỗ trợ truyền tùy biến Header xác thực (`Authorization: Bearer ...`, `x-make-token`, `x-api-key`).
+  - Phân tích mã phản hồi HTTP chính xác (`HTTP 200 OK`, `HTTP 404`, `HTTP 500`, hoặc Timeout).
+- **`dispatchTaskEvent()`:**
+  - Tự động đóng gói sự kiện thu nhận (`taskId`, `taskName`, `templateId`, `provider`, `timestamp`, `note`, `capturedAt`, `hasImage`, `data`).
+  - Gửi dữ liệu an toàn đến Webhook đích với timeout 12 giây hoặc điều phối cục bộ (Local Device Mode).
+
+### 5.3. Trình Quản Lý Kết Nối (`ConnectionManager.tsx`)
+- Tích hợp trực tiếp tại màn hình `EveSenseSettingsScreen`:
+  - Thẻ thông tin trực quan cho từng kết nối với màu thương hiệu đặc trưng: Make.com (Tím 🟣 `#7C3AED`), n8n (Đỏ 🔴 `#EF4444`), Zapier (Cam 🟠 `#F97316`), Custom (Lam 🔵 `#2563EB`).
+  - Nút bấm viên thuốc "Gửi thử" ngay trên thẻ để kiểm tra đường truyền tức thì.
+  - Hộp thoại tạo mới 1-chạm qua các nút mẫu: `+ Make.com`, `+ n8n`, `+ Zapier`.
+  - Hỗ trợ chỉnh sửa và xóa an toàn qua `ConfirmDialog`.
+
+### 5.4. Trải Nghiệm Gán & Thực Thi Tác Vụ (`QuickTaskEditorScreen`, `EveSenseHomeScreen`)
+- **Trong trình chỉnh sửa tác vụ (`QuickTaskEditorScreen`):**
+  - Dropdown `AppSelect` "Đích tự động hóa" hiển thị toàn bộ kết nối đã lưu kèm tiền tố thương hiệu (`[MAKE]`, `[N8N]`, `[ZAP]`, `[HOOK]`) và chế độ Mặc định (Trên thiết bị).
+  - Khung xem trước cấu hình thời gian thực phản chiếu ngay đích tự động hóa đã chọn.
+- **Tại màn hình chính (`EveSenseHomeScreen`):**
+  - Nút "Chạy" trên mỗi thẻ tác vụ khởi động luồng thực thi liên kết với kết nối đã chỉ định.
+  - Khung xác nhận kiểm tra ngược (Dynamic Confirmation Sheet) hiển thị rõ kênh xử lý đích (`destinationLabel`).
+  - Khi bấm "Xác nhận gửi", hệ thống điều phối sự kiện và phản hồi trạng thái thời gian thực dạng Badge trực tiếp trên màn hình.
+
+---
+
+## 6. Kết Quả Kiểm Thử Toàn Diện (Quality Gates)
 
 Toàn bộ quy trình kiểm thử tự động đều đạt kết quả 100% thành công:
 
@@ -126,22 +187,37 @@ $ npx tsc --noEmit
 $ pnpm run lint
 # Kết quả: 0 LỖI, 0 CẢNH BÁO (Exit Code 0)
 
-# 3. Jest Unit Test Suites (10 suites, 81 tests)
+# 3. Jest Unit Test Suites (11 suites, 88 tests)
 $ pnpm test
 PASS __tests__/utils.test.ts
 PASS __tests__/base-app-shell.test.tsx
-PASS __tests__/swipeableRow.test.tsx
-PASS __tests__/color-contrast.test.ts
-PASS __tests__/android-runner.test.js
 PASS __tests__/components.test.tsx
-PASS __tests__/App.test.tsx
-PASS __tests__/evesense-store.test.ts
+PASS __tests__/evesense-connections.test.ts
 PASS __tests__/base-input-navigation.test.tsx
+PASS __tests__/swipeableRow.test.tsx
+PASS __tests__/evesense-store.test.ts
+PASS __tests__/android-runner.test.js
+PASS __tests__/color-contrast.test.ts
+PASS __tests__/App.test.tsx
 PASS __tests__/evesense-navigation.test.tsx
 
-Test Suites: 10 passed, 10 total
-Tests:       81 passed, 81 total
+Test Suites: 11 passed, 11 total
+Tests:       88 passed, 88 total
 Snapshots:   0 total
-Time:        16.881 s
+Time:        9.251 s
 # Kết quả: 100% PASS (Exit Code 0)
 ```
+
+---
+
+## 7. Thư Viện Ảnh Chụp Màn Hình Minh Họa (Visual Verification)
+
+Các ảnh chụp màn hình thực tế từ thiết bị giả lập Android (`emulator-5554`):
+1. **Quản lý kết nối rỗng với các phím tắt mẫu:** `evesense_settings_connections.png`
+2. **Modal thêm kết nối Make.com:** `evesense_add_connection_sheet.png`
+3. **Kiểm tra ping Make.com thời gian thực (HTTP 404/200):** `evesense_test_ping_result.png`
+4. **Thẻ kết nối Make.com hoạt động trong Cài đặt:** `evesense_settings_tested_card.png`
+5. **Chọn Đích tự động hóa trong Trình tạo tác vụ:** `evesense_editor_selected_make.png`
+6. **Khung xác nhận dữ liệu gửi sang Make.com:** `evesense_confirmation_sheet_make.png`
+7. **Phản hồi điều phối sự kiện thời gian thực:** `evesense_transmission_feedback.png`
+

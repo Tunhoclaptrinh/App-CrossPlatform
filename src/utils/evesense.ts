@@ -3,8 +3,8 @@ import {
   getEveSenseTemplate,
   QUICK_TASK_NAME_MAX_LENGTH,
 } from '@/constants/evesenseTemplates';
-import { EVE_SENSE_TEMPLATE_IDS } from '@/types/evesense';
-import type { QuickTask, QuickTaskErrorCode } from '@/types/evesense';
+import { AUTOMATION_PROVIDERS, EVE_SENSE_TEMPLATE_IDS } from '@/types/evesense';
+import type { AutomationConnection, QuickTask, QuickTaskErrorCode } from '@/types/evesense';
 
 export class QuickTaskError extends Error {
   constructor(public readonly code: QuickTaskErrorCode) {
@@ -19,7 +19,32 @@ export const quickTaskSettingsSchema = z.object({
   reviewBeforeRun: z.boolean(),
   includeNote: z.boolean(),
   feedbackEnabled: z.boolean(),
+  connectionId: z.string().optional(),
 });
+
+export const automationConnectionSchema = z.object({
+  id: z.string().min(1).max(100),
+  name: z.string().trim().min(1).max(100),
+  provider: z.enum(AUTOMATION_PROVIDERS),
+  webhookUrl: z.string().trim(),
+  authHeaderKey: z.string().optional(),
+  authHeaderValue: z.string().optional(),
+  createdAt: z.string(),
+  updatedAt: z.string(),
+  lastTestedAt: z.string().optional(),
+  lastTestStatus: z.enum(['success', 'failed']).optional(),
+  lastTestMessage: z.string().optional(),
+});
+
+export function parseStoredConnections(value: unknown): AutomationConnection[] {
+  if (!Array.isArray(value)) return [];
+  return value
+    .map(item => {
+      const res = automationConnectionSchema.safeParse(item);
+      return res.success ? res.data : null;
+    })
+    .filter((item): item is AutomationConnection => item !== null);
+}
 
 export const quickTaskSchema = quickTaskSettingsSchema
   .extend({

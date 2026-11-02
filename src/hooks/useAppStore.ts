@@ -4,15 +4,22 @@ import { persist, createJSONStorage } from 'zustand/middleware';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { changeLanguage } from '@/i18n';
 import type { User } from '@/types';
-import type { QuickTask, SaveQuickTaskInput } from '@/types/evesense';
+import type {
+  AutomationConnection,
+  QuickTask,
+  SaveConnectionInput,
+  SaveQuickTaskInput,
+} from '@/types/evesense';
 import { getEveSenseTemplate } from '@/constants/evesenseTemplates';
 import { generateId } from '@/utils/id';
 import {
   QuickTaskError,
   moveQuickTask as reorderQuickTask,
+  parseStoredConnections,
   parseStoredQuickTasks,
   quickTaskSchema,
 } from '@/utils/evesense';
+import { testConnectionPing } from '@/services/evesense';
 import type { AccentColor } from '@/constants/colors';
 import type { RadiusPreset, ControlSizeKey } from '@/constants/theme';
 import type {
@@ -54,6 +61,12 @@ export interface AppStoreState {
   setQuickTaskPinned: (id: string, pinned: boolean) => Promise<void>;
   moveQuickTask: (id: string, direction: -1 | 1) => Promise<void>;
   removeQuickTask: (id: string) => Promise<void>;
+
+  // Automation Connections (Make.com, n8n, Zapier, Custom, Device)
+  connections: AutomationConnection[];
+  saveConnection: (input: SaveConnectionInput) => Promise<string>;
+  removeConnection: (id: string) => Promise<void>;
+  testConnection: (id: string) => Promise<{ success: boolean; message: string }>;
 
   // Theme & Appearance
   themeMode: ThemeMode;
@@ -145,38 +158,48 @@ const initializeAppStore: StateCreator<
   [],
   [['zustand/persist', Partial<AppStoreState>]]
 > = (setStore, getStore, api) => {
-  // Serialize task mutations so failed writes cannot roll back a newer edit.
-  let taskWrites: Promise<unknown> = Promise.resolve();
-  const mutateTasks = <T,>(
-    mutation: (tasks: QuickTask[]) => { tasks: QuickTask[]; result: T },
+  // Serialize store mutations so failed writes cannot roll back a newer edit.
+  let storeWrites: Promise<unknown> = Promise.resolve();
+  const mutateStore = <T,>(
+    mutation: () => { nextState: Partial<AppStoreState>; result: T },
   ): Promise<T> => {
-    const operation = taskWrites.then(async () => {
+    const operation = storeWrites.then(async () => {
       if (getStore().storeHydrationStatus !== 'ready') {
         throw new QuickTaskError('storageUnavailable');
       }
-      const previous = getStore().quickTasks;
-      const next = mutation(previous);
+      const previousTasks = getStore().quickTasks;
+      const previousConnections = getStore().connections;
+      const { nextState, result } = mutation();
       try {
-        // Zustand persist returns the storage promise from setState.
-        await api.setState({ quickTasks: next.tasks });
+        await api.setState(nextState);
       } catch {
         try {
-          await api.setState({ quickTasks: previous });
+          await api.setState({ quickTasks: previousTasks, connections: previousConnections });
         } catch {
-          // In-memory rollback already happened; report the original write failure.
+          // In-memory rollback already happened; report original write failure.
         }
         throw new QuickTaskError('storageUnavailable');
       }
-      return next.result;
+      return result;
     });
-    taskWrites = operation.catch(() => undefined);
+    storeWrites = operation.catch(() => undefined);
     return operation;
+  };
+
+  const mutateTasks = <T,>(
+    mutation: (tasks: QuickTask[]) => { tasks: QuickTask[]; result: T },
+  ): Promise<T> => {
+    return mutateStore(() => {
+      const res = mutation(getStore().quickTasks);
+      return { nextState: { quickTasks: res.tasks }, result: res.result };
+    });
   };
 
   return persist<AppStoreState, [], [], Partial<AppStoreState>>(
     (set, get) => ({
       storeHydrationStatus: 'loading',
       quickTasks: [],
+      connections: [],
       saveQuickTask: input => mutateTasks(tasks => {
         const template = getEveSenseTemplate(input.templateId);
         const existing = input.taskId ? tasks.find(task => task.id === input.taskId) : undefined;
@@ -217,6 +240,64 @@ const initializeAppStore: StateCreator<
         if (!tasks.some(task => task.id === id)) throw new QuickTaskError('notFound');
         return { tasks: tasks.filter(task => task.id !== id), result: undefined };
       }),
+
+      saveConnection: input => mutateStore(() => {
+        const now = new Date().toISOString();
+        const id = input.id || generateId('conn');
+        const existingIndex = getStore().connections.findIndex(c => c.id === id);
+        const updatedConn: AutomationConnection = {
+          id,
+          name: input.name.trim(),
+          provider: input.provider,
+          webhookUrl: input.webhookUrl.trim(),
+          authHeaderKey: input.authHeaderKey?.trim() || undefined,
+          authHeaderValue: input.authHeaderValue?.trim() || undefined,
+          createdAt: existingIndex >= 0 ? getStore().connections[existingIndex].createdAt : now,
+          updatedAt: now,
+          lastTestedAt: existingIndex >= 0 ? getStore().connections[existingIndex].lastTestedAt : undefined,
+          lastTestStatus: existingIndex >= 0 ? getStore().connections[existingIndex].lastTestStatus : undefined,
+          lastTestMessage: existingIndex >= 0 ? getStore().connections[existingIndex].lastTestMessage : undefined,
+        };
+        const nextConnections = existingIndex >= 0
+          ? getStore().connections.map((c, i) => (i === existingIndex ? updatedConn : c))
+          : [...getStore().connections, updatedConn];
+        return {
+          nextState: { connections: nextConnections },
+          result: id,
+        };
+      }),
+
+      removeConnection: id => mutateStore(() => {
+        const nextConnections = getStore().connections.filter(c => c.id !== id);
+        const nextTasks = getStore().quickTasks.map(t =>
+          t.connectionId === id ? { ...t, connectionId: undefined } : t,
+        );
+        return {
+          nextState: { connections: nextConnections, quickTasks: nextTasks },
+          result: undefined,
+        };
+      }),
+
+      testConnection: async id => {
+        const connection = getStore().connections.find(c => c.id === id);
+        if (!connection) {
+          return { success: false, message: 'Không tìm thấy kết nối' };
+        }
+        const result = await testConnectionPing(connection);
+        const now = new Date().toISOString();
+        const nextConnections = getStore().connections.map(c =>
+          c.id === id
+            ? {
+                ...c,
+                lastTestedAt: now,
+                lastTestStatus: result.success ? ('success' as const) : ('failed' as const),
+                lastTestMessage: result.message,
+              }
+            : c,
+        );
+        await api.setState({ connections: nextConnections });
+        return result;
+      },
       themeMode: 'light',
       setThemeMode: (mode: ThemeMode) => set({ themeMode: mode }),
       toggleTheme: () => {
@@ -357,11 +438,13 @@ const initializeAppStore: StateCreator<
           ...currentState,
           ...stored,
           quickTasks: parseStoredQuickTasks(stored.quickTasks),
+          connections: parseStoredConnections(stored.connections),
           storeHydrationStatus: currentState.storeHydrationStatus,
         };
       },
       partialize: (state) => ({
         quickTasks: state.quickTasks,
+        connections: state.connections,
         themeMode: state.themeMode,
         themeStyle: state.themeStyle,
         meshVariant: state.meshVariant,
