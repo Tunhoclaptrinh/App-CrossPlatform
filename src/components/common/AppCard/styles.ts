@@ -174,10 +174,10 @@ export const styles = StyleSheet.create({
     borderTopWidth: StyleSheet.hairlineWidth,
   },
   specularHighlightLight: {
-    borderTopColor: 'rgba(255, 255, 255, 0.95)',
+    borderTopColor: 'rgba(255, 255, 255, 0.55)',
   },
   specularHighlightDark: {
-    borderTopColor: 'rgba(255, 255, 255, 0.38)',
+    borderTopColor: 'rgba(255, 255, 255, 0.22)',
   },
 });
 

@@ -109,11 +109,11 @@ export const createStyles = (theme: ThemeColors, isDark: boolean) =>
       lineHeight: 19,
     },
     structuredCard: {
-      padding: Spacing.sm,
-      borderRadius: BorderRadius.md,
-      backgroundColor: isDark ? 'rgba(15, 23, 42, 0.65)' : 'rgba(255, 255, 255, 0.85)',
+      padding: Spacing.md,
+      borderRadius: BorderRadius.lg,
+      backgroundColor: isDark ? 'rgba(255, 255, 255, 0.04)' : 'rgba(0, 0, 0, 0.025)',
       borderWidth: 1,
-      borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.06)',
+      borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.05)',
       gap: Spacing.xs,
     },
     dataRow: {
@@ -178,10 +178,10 @@ export const createStyles = (theme: ThemeColors, isDark: boolean) =>
       alignItems: 'center',
       height: 44,
       borderRadius: BorderRadius.pill,
-      backgroundColor: isDark ? 'rgba(15, 23, 42, 0.8)' : 'rgba(241, 245, 249, 0.9)',
+      backgroundColor: isDark ? 'rgba(15, 23, 42, 0.55)' : 'rgba(241, 245, 249, 0.75)',
       paddingHorizontal: Spacing.md,
       borderWidth: 1,
-      borderColor: isDark ? 'rgba(255, 255, 255, 0.12)' : 'rgba(0, 0, 0, 0.08)',
+      borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.06)',
     },
     textInput: {
       flex: 1,
@@ -210,14 +210,18 @@ export const createStyles = (theme: ThemeColors, isDark: boolean) =>
     },
     actionButtonsRow: {
       flexDirection: 'row',
+      alignItems: 'center',
       gap: Spacing.sm,
-      marginTop: Spacing.xs,
+      marginTop: Spacing.sm,
+      width: '100%',
     },
     cancelBtn: {
       flex: 1,
+      minHeight: 46,
     },
     confirmBtn: {
-      flex: 2,
+      flex: 1.25,
+      minHeight: 46,
     },
     feedbackAlert: {
       padding: Spacing.sm,

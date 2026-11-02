@@ -11,7 +11,8 @@ import {
   Send,
   ShieldCheck,
   Bot,
-  Zap,
+  SendHorizontal,
+  X,
   CornerDownRight,
 } from 'lucide-react-native';
 import {
@@ -363,9 +364,10 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
         <View style={styles.actionButtonsRow}>
           <AppButton
             title="Hủy"
-            variant="outline"
+            variant="tonal"
             size="md"
             borderRadius={BorderRadius.pill}
+            leftIcon={<X size={16} color={theme.textSecondary} />}
             style={styles.cancelBtn}
             disabled={isTransmitting}
             onPress={onClose}
@@ -375,7 +377,7 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
             variant="primary"
             size="md"
             borderRadius={BorderRadius.pill}
-            leftIcon={isTransmitting ? undefined : <Zap size={16} color="#FFFFFF" />}
+            leftIcon={isTransmitting ? undefined : <SendHorizontal size={16} color="#FFFFFF" />}
             loading={isTransmitting}
             style={styles.confirmBtn}
             onPress={onConfirmDispatch}
