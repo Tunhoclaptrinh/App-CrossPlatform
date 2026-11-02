@@ -331,6 +331,9 @@ Prefer the base UI before building product UI: AppScreenLayout/ScreenWrapper, Ap
 ### Reusable swipe actions
 `AppSwipeableRow` adds controlled swipe-left action trays with icon/label slots, spring motion, disabled states and hidden accessibility actions while closed. Storybook includes a translated archive/delete preview. It uses React Native PanResponder/Animated; no extra dependency. Destructive confirmation and persistence stay with the product. See `docs/CONVENTIONS.md`.
 
+### EveSense Action Node Master Documentation
+Comprehensive architecture analysis, sensor triggers, Make.com / n8n / Docker E2EE integration manual, and forward-looking product roadmap: [HUONG_DAN_TOAN_DIEN_EVESENSE_ACTION_NODE.md](file:///home/tuant-ubuntu-hp/Projects/Study/App-CrossPlatform/docs/eveSense/HUONG_DAN_TOAN_DIEN_EVESENSE_ACTION_NODE.md).
+
 ### UI Precision & Apple-Grade Geometric Standards (2026-11-03)
 - **Concentric Segment Controls:** Standardized on `variant="standard"` ($R_{\text{track}} = 12\text{px}$, $R_{\text{thumb}} = 10\text{px}$) inside 16px cards, eliminating awkward 9999px pill shapes.
 - **Pure Vector Iconography:** Replaced all OS emojis with clean, flat Lucide SVG icons across segmented controls, presets, quick replies, and modal triggers.
