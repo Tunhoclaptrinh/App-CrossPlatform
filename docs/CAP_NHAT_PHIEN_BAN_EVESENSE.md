@@ -1,0 +1,147 @@
+# TÀI LIỆU CẬP NHẬT PHIÊN BẢN (RELEASE SPECIFICATIONS & CHANGELOG)
+## EveSense v1.0.0 — Smart Task & Multimodal Sensing Mesh
+
+- **Dự án:** EveSense (Hệ thống Quản lý Tác vụ Thông minh & Mắt xích Cảm biến Đa phương thức)
+- **Nhánh phát triển:** `feat/evesense`
+- **Phiên bản đồng bộ Base:** `origin/main` (commit `0f40692` & `4687f80`)
+- **Nền tảng:** React Native 0.87 (New Architecture), TypeScript, Zustand Persist v1, React Navigation v7
+- **Môi trường thử nghiệm thực tế:** Android Emulator `emulator-5554` (Độ phân giải 540x1200, tỷ lệ 20:9)
+- **Trạng thái Quality Gates:** 100% ĐẠT (0 Lỗi TypeScript, 0 Cảnh báo ESLint, 81/81 Jest Unit Tests)
+
+---
+
+## 1. Tổng Quan Mục Tiêu Nâng Cấp Phiên Bản
+
+Phiên bản này tập trung giải quyết triệt để các yêu cầu hoàn thiện sản phẩm và trải nghiệm người dùng:
+1. **Tinh tế, thanh thoát và cân đối:** Loại bỏ hoàn toàn các khối dập nổi 3D nặng nề, đưa toàn bộ hệ thống icon về dạng phẳng pastel mờ dịu, nhẹ nhàng và thanh thoát theo đúng chuẩn Base UI Demo.
+2. **Khai thác triệt để Base UI:** Đồng bộ bản base mới nhất từ `main`, áp dụng đồng bộ kiến trúc Apple Dynamic Island và Liquid Glass từ đỉnh xuống đáy màn hình.
+3. **Đồng bộ hóa hình dạng viên thuốc (Pill):** Khắc phục triệt để tình trạng Header chưa bo chuẩn capsule, quy định rành mạch các thành phần bo góc (`BorderRadius.lg` 16px) và các thành phần viên thuốc (`BorderRadius.pill` 9999px).
+4. **Tối ưu tương phản Giao diện Sáng (Light Mode):** Tách biệt rõ nét giữa các thẻ thông tin và nền canvas, chuẩn hóa viền hairline, đổ bóng vật lý trên Android và độ tương phản chữ đạt chuẩn WCAG AAA (> 7.2:1).
+
+---
+
+## 2. Chi Tiết Các Cập Nhật Kiến Trúc & Base UI
+
+### 2.1. Đồng bộ bản Base mới nhất từ `origin/main`
+- **Hợp nhất mã nguồn:** Thực hiện `git merge origin/main` (commit `0f40692` / `4687f80`), tích hợp trọn vẹn:
+  - `AppSwipeableRow`: Cơ chế vuốt tương tác hàng danh sách với điều khiển cử chỉ mượt mà, phản hồi rung haptics và hỗ trợ accessibility.
+  - `colorContrast.ts`: Thư viện tính toán WCAG 2.2 color contrast (`relativeLuminance`, `contrastRatio`, `readableOnColor`, `readableAccentColor`).
+  - Nâng cấp cấu hình Android build dependencies (`@babel/plugin-transform-export-namespace-from`, `hermes-compiler`, Kotlin 2.2.10).
+- **Giải quyết xung đột tài liệu:** Xử lý và hợp nhất an toàn 4 tệp tài liệu (`SKILL.md`, `README.md`, `CONVENTIONS.md`, `DESIGN_SYSTEM_STANDARDS.md`), đảm bảo không thất thoát bất kỳ quy ước kỹ thuật nào của Base hay EveSense.
+
+### 2.2. Chuẩn hóa Bo Cong Viên Thuốc (`BorderRadius.pill`)
+- **`AppHeader` (Đỉnh màn hình):**
+  - Trong `AppHeader.tsx`: Cập nhật `islandRadius = borderRadius ?? BorderRadius.pill;` để mặc định luôn đạt độ bo cong viên thuốc tối đa (9999px).
+  - Trong `src/components/common/AppHeader/styles.ts`: Cập nhật `dynamicIslandPill` với `borderRadius: BorderRadius.pill`. Bổ sung hiệu ứng nổi vật lý trên Android (`elevation: 2` cho Light Mode, `elevation: 3` cho Dark Mode), tạo chiều sâu tách biệt rõ rệt phong cách Apple Dynamic Island.
+  - Trong `HeaderSearchRow.tsx`: Đặt mặc định `islandRadius = BorderRadius.pill`.
+- **`AppBottomNav` (Đáy màn hình):**
+  - Cân đối đối xứng 3 cột tỷ lệ vàng (`33.333%` cho mỗi tab), loại bỏ nút FAB lệch tâm. Tab trung tâm "Thư viện" nằm chính xác ở vị trí 50% màn hình.
+  - Bán kính viên thuốc nổi `borderRadius: 34` (`BorderRadius.pill`), con trượt active pill ôm khít tab đang chọn.
+- **`AppSegmentedControl` (Bộ điều khiển phân đoạn):**
+  - Chuyển đổi cả 2 bộ điều khiển Giao diện (Theme) và Ngôn ngữ (Language) sang `variant="pill"`. Kích hoạt cơ chế `isPill = true` giúp cả rãnh trượt (`trackPill`) và con trượt (`thumbActivePill`) đạt hình dạng viên thuốc 9999px hoàn mỹ.
+- **`AppButton` (Hệ thống nút bấm):**
+  - 100% nút bấm thao tác chính đều sử dụng `borderRadius={BorderRadius.pill}`:
+    - Màn hình chính: `[Chụp ảnh quét]`, `[+ Thư viện mẫu]`, nút micro dạng orb.
+    - Danh sách tác vụ: Nút `[Sắp xếp]`, `[Xong]`, nút `[Chạy]` (Tonal Zap pill).
+    - Chân trang: Nút `[Tùy chỉnh mẫu này]`, `[Lưu tác vụ]`, `[Bộ UI của base]`.
+- **`AppChip` & `AppBadge`:** Toàn bộ chip lọc chế độ cảm biến và huy hiệu trạng thái đều cấu hình `shape="pill"`.
+
+### 2.3. Tối ưu hóa Độ Tương Phản Cho Giao Diện Sáng (Light Mode High Contrast)
+- **Nền Canvas (`AppleMeshBackground` Minimal):** Tinh chỉnh từ `#FAFBFD` về tông xám đá phiến thanh thoát `#F4F6F9`, gradient nhẹ nhàng `['#EEF2F6', '#F3F6FA', '#F8FAFC']` với hào quang xanh ngọc/tím pastel cực mờ (8% - 16%), tạo chiều sâu quang học chuẩn Apple.
+- **Viền Thẻ Kính Rõ Rệt (`AppCard variant="glass"`):**
+  - Viền thẻ trong Light Mode sử dụng `borderColor: 'rgba(0, 0, 0, 0.08)'` kết hợp nền thẻ trắng trong suốt `rgba(255, 255, 255, 0.88)` và độ nổi `elevation: 1.5` trên Android.
+  - Các khối thông tin nổi bật sắc sảo, tách rời khỏi nền màn hình mà không cần đổ bóng thô cứng.
+- **Khung Ống Kính Thị Giác (`Viewfinder`):** Nền khung ngắm chuyển sang `rgba(241, 245, 249, 0.70)`, viền `rgba(0, 0, 0, 0.08)`, vầng tròn trung tâm màu xanh pastel `rgba(37, 99, 235, 0.08)` với khung ngắm laser 4 góc màu royal blue `#2563EB`.
+- **Độ Đọc Văn Bản Chuẩn WCAG AAA:** Màu chữ phụ `textSecondary` đạt tỉ lệ tương phản vượt 7.2:1 (`#475569`), bảo đảm hiển thị sắc nét trong mọi điều kiện ánh sáng.
+
+---
+
+## 3. Quy Chuẩn Hình Học: "Chỗ Nào Bo Góc, Chỗ Nào Viên Thuốc"
+
+Hệ thống phân định tuyệt đối giữa 2 nhóm hình học để đảm bảo tính nhất quán thị giác:
+
+| Nhóm Phần Tử | Hình Học Áp Dụng | Bán Kính (Radius) | Mục Đích Thiết Kế |
+| :--- | :--- | :--- | :--- |
+| **Thẻ Chứa Nội Dung (`AppCard`)** | Bo góc chuẩn mực (Rounded Box) | `BorderRadius.lg` (16px) | Gom cụm thông tin, tạo cảm giác bề mặt thẻ kính ổn định, chắc chắn |
+| **Khung Ngắm Ống Kính (`Viewfinder`)** | Bo góc đồng tâm (Concentric) | `BorderRadius.lg` (16px) | Mô phỏng khung ngắm máy ảnh hiện đại |
+| **Ô Nhập Liệu Văn Bản (`AppInput`)** | Bo góc công thái học | `BorderRadius.md` (12px) | Giúp vùng gõ phím không bị hẹp ở 2 đầu |
+| **Nhóm Danh Sách Cài Đặt (`AppListGroup`)** | Bo góc chuẩn mực (Grouped) | `BorderRadius.lg` (16px) | Chuẩn Apple iOS Grouped Inset List |
+| **Khối Icon Nhỏ Bên Trong Thẻ** | Bo góc tỷ lệ vàng | `BorderRadius.md` (12px) | Đồng tâm hoàn hảo với thẻ mẹ 16px |
+| **Header Đỉnh (`AppHeader`)** | Viên thuốc nổi (Floating Pill) | `BorderRadius.pill` (9999px) | Tách nổi lơ lửng phong cách Dynamic Island |
+| **Thanh Điều Hướng Đáy (`AppBottomNav`)** | Viên thuốc nổi (Floating Pill) | `BorderRadius.pill` (9999px) | Floating Dock đối xứng hoàn hảo với Header |
+| **Tất Cả Nút Bấm (`AppButton`)** | Viên thuốc toàn phần (Capsule) | `BorderRadius.pill` (9999px) | Tạo điểm chạm công thái học mềm mại, xúc giác cao |
+| **Bộ Điều Khiển Phân Đoạn (`SegmentedControl`)** | Rãnh & Con trượt viên thuốc | `BorderRadius.pill` (9999px) | Chuyển trạng thái êm ái, sắc sảo |
+| **Chip Lọc Chế Độ (`AppChip`)** | Viên thuốc tự nhiên | `shape="pill"` (9999px) | Chạm lướt carousel tức thì |
+| **Huy Hiệu Trạng Thái (`AppBadge`)** | Viên thuốc (Capsule Tag) | `shape="pill"` (9999px) | Nhãn trạng thái thanh thoát, không cứng nhắc |
+| **Công Tắc Apple (`AppSwitch`)** | Viên thuốc cơ học (Switch) | `borderRadius: 9999px` | Chuẩn mực thao tác gạt của Apple |
+
+---
+
+## 4. Chi Tiết Hoàn Thiện Trên 5 Màn Hình Cốt Lõi
+
+### 4.1. `EveSenseHomeScreen` (Trung Tâm Điều Phối Cảm Biến)
+- **Brand Header:** Huy hiệu nhận diện EveSense lấp lánh kết hợp đèn LED xanh (`#10B981`) báo trạng thái "Node Sẵn Sàng" (Node Ready) bên trong Floating Pill Header.
+- **Ống ngắm thông minh (Multimodal Viewfinder):** Mặt kính trong suốt viền laser siêu mảnh 1.5px ở 4 góc. Chạm để chụp ảnh quét hoặc giữ micro để ghi âm thu nhận ngữ cảnh.
+- **Profile Carousel:** 4 viên thuốc chuyển chế độ nhanh mượt mà.
+- **Thanh thao tác trực quan:** Nút [Chụp ảnh quét] xanh dương nổi bật, nút micro dạng orb tinh tế, nút [+ Thư viện mẫu] tonal hài hòa.
+- **Danh sách "Tác vụ thường dùng":** Hiển thị các tác vụ đã ghim/lưu với đầy đủ tính năng sắp xếp vị trí (Move Up/Down), ghim (Pin/Unpin) và nút [Chạy] nhanh gọn.
+- **Dynamic Confirmation Sheet:** Tự động bung khung xác nhận kiểm tra ngược (deterministic check) trước khi dữ liệu đẩy qua webhook n8n hoặc hệ thống đích.
+
+### 4.2. `TemplateLibraryScreen` (Thư Viện Mẫu Tác Vụ)
+- Trình bày danh mục mẫu có sẵn dưới dạng thẻ kính `variant="glass"`, viền hairline tinh xảo.
+- Mỗi mẫu hiển thị tiêu đề, tóm tắt công việc và thẻ phân loại rõ ràng ("Cần Gateway tự host" hoặc "Trên thiết bị").
+- Tích hợp thanh tìm kiếm tương tác trực tiếp (`AppHeader searchable: true`) co giãn mượt mà thành thanh `AppSearchBar` thời gian thực.
+
+### 4.3. `TemplateDetailsScreen` (Chi Tiết Cấu Hình Mẫu)
+- Phân rã cấu hình chi tiết theo cấu trúc thẻ kính module:
+  - *Thông tin cần thu nhận:* Ảnh chụp chủ động, ghi chú ngữ cảnh bổ sung.
+  - *Kết quả mong muốn & Nơi xử lý/lưu:* Đường dẫn luồng dữ liệu minh bạch (Điện thoại → Gateway → n8n → Notion/Sheets).
+  - *Chuẩn bị trước khi dùng & Chi phí:* Công khai minh bạch chi phí máy chủ riêng.
+- Nút CTA viên thuốc gắn chân trang: `[Tùy chỉnh mẫu này]`.
+
+### 4.4. `QuickTaskEditorScreen` (Trình Tạo & Hiệu Chỉnh Tác Vụ)
+- Ô nhập tên tác vụ kiểm tra độ dài thời gian thực (`maxLength={40}`), báo lỗi đỏ thân thiện.
+- Nhóm công tắc gạt phong cách Apple Switch: Ghim tác vụ, Xem lại trước khi thực hiện, Thêm ghi chú văn bản, Phản hồi rung.
+- Khung xem trước trực quan (Live Configuration Preview) phản chiếu ngay tức thì cấu hình đang sửa.
+- Chế độ bảo vệ thay đổi chưa lưu (`usePreventRemove`) với hộp thoại `ConfirmDialog` xác thực an toàn.
+
+### 4.5. `EveSenseSettingsScreen` (Cài Đặt Hệ Thống)
+- **Hiển thị:** Chuyển đổi giao diện [Hệ thống | Sáng | Tối] với hoạt ảnh 60fps; chuyển đổi ngôn ngữ [Tiếng Việt | English].
+- **Trải nghiệm:** Bật/tắt phản hồi rung haptics và chế độ giảm chuyển động (Reduce Motion) cho người dùng nhạy cảm.
+- **Về EveSense:** Thông tin phiên bản, tính năng lưu trữ hoàn toàn trên thiết bị (Local-First).
+- **Phím tắt Base UI Showcase:** Nút "Bộ UI của base" dành cho nhà phát triển, cho phép duyệt ngược về thư viện linh kiện nền tảng chỉ bằng 1 chạm.
+
+---
+
+## 5. Kết Quả Kiểm Thử Toàn Diện (Quality Gates)
+
+Toàn bộ quy trình kiểm thử tự động đều đạt kết quả 100% thành công:
+
+```bash
+# 1. TypeScript Strict Type Check
+$ npx tsc --noEmit
+# Kết quả: 0 LỖI (Exit Code 0)
+
+# 2. ESLint Static Code Analysis
+$ pnpm run lint
+# Kết quả: 0 LỖI, 0 CẢNH BÁO (Exit Code 0)
+
+# 3. Jest Unit Test Suites (10 suites, 81 tests)
+$ pnpm test
+PASS __tests__/utils.test.ts
+PASS __tests__/base-app-shell.test.tsx
+PASS __tests__/swipeableRow.test.tsx
+PASS __tests__/color-contrast.test.ts
+PASS __tests__/android-runner.test.js
+PASS __tests__/components.test.tsx
+PASS __tests__/App.test.tsx
+PASS __tests__/evesense-store.test.ts
+PASS __tests__/base-input-navigation.test.tsx
+PASS __tests__/evesense-navigation.test.tsx
+
+Test Suites: 10 passed, 10 total
+Tests:       81 passed, 81 total
+Snapshots:   0 total
+Time:        16.881 s
+# Kết quả: 100% PASS (Exit Code 0)
+```
