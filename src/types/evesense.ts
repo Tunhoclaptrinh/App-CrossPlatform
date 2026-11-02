@@ -13,6 +13,7 @@ export const AUTOMATION_PROVIDERS = [
   'zapier',
   'custom',
   'device',
+  'gateway',
 ] as const;
 
 export type AutomationProvider = (typeof AUTOMATION_PROVIDERS)[number];
@@ -24,6 +25,9 @@ export interface AutomationConnection {
   webhookUrl: string;
   authHeaderKey?: string;
   authHeaderValue?: string;
+  encryptionEnabled?: boolean;
+  encryptionKey?: string;
+  deviceId?: string;
   createdAt: string;
   updatedAt: string;
   lastTestedAt?: string;
@@ -38,6 +42,9 @@ export interface SaveConnectionInput {
   webhookUrl: string;
   authHeaderKey?: string;
   authHeaderValue?: string;
+  encryptionEnabled?: boolean;
+  encryptionKey?: string;
+  deviceId?: string;
 }
 
 export interface QuickTaskSettings {

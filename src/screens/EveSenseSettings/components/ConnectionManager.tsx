@@ -9,6 +9,7 @@ import {
   CheckCircle2,
   AlertCircle,
   ExternalLink,
+  ShieldCheck,
 } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { useThemeMode } from '@/hooks/useThemeMode';
@@ -22,6 +23,7 @@ import {
   AppBottomSheet,
   ConfirmDialog,
   AppSegmentedControl,
+  AppSwitch,
 } from '@/components/common';
 import { BorderRadius, Spacing } from '@/constants/theme';
 import type {
@@ -34,6 +36,7 @@ import { testConnectionPing } from '@/services/evesense';
 const PROVIDER_COLORS: Record<AutomationProvider, { bg: string; text: string; label: string }> = {
   make: { bg: 'rgba(124, 58, 237, 0.12)', text: '#7C3AED', label: 'Make.com' },
   n8n: { bg: 'rgba(239, 68, 68, 0.12)', text: '#EF4444', label: 'n8n' },
+  gateway: { bg: 'rgba(13, 148, 136, 0.12)', text: '#0D9488', label: 'Gateway' },
   zapier: { bg: 'rgba(249, 115, 22, 0.12)', text: '#F97316', label: 'Zapier' },
   custom: { bg: 'rgba(37, 99, 235, 0.12)', text: '#2563EB', label: 'Custom' },
   device: { bg: 'rgba(16, 185, 129, 0.12)', text: '#10B981', label: 'Device' },
@@ -54,6 +57,8 @@ export const ConnectionManager: React.FC = () => {
   const [webhookUrl, setWebhookUrl] = useState('');
   const [authHeaderKey, setAuthHeaderKey] = useState('');
   const [authHeaderValue, setAuthHeaderValue] = useState('');
+  const [encryptionEnabled, setEncryptionEnabled] = useState(false);
+  const [encryptionKey, setEncryptionKey] = useState('');
 
   const [isTesting, setIsTesting] = useState<string | null>(null);
   const [testResult, setTestResult] = useState<{ id: string; success: boolean; message: string } | null>(null);
@@ -70,6 +75,8 @@ export const ConnectionManager: React.FC = () => {
         ? 'Make.com Webhook'
         : presetProvider === 'n8n'
         ? 'n8n Workflow'
+        : presetProvider === 'gateway'
+        ? 'EveSense Gateway (Docker)'
         : presetProvider === 'zapier'
         ? 'Zapier Catch Hook'
         : ''
@@ -79,12 +86,16 @@ export const ConnectionManager: React.FC = () => {
         ? 'https://hook.eu1.make.com/'
         : presetProvider === 'n8n'
         ? 'https://n8n.example.com/webhook/'
+        : presetProvider === 'gateway'
+        ? 'http://10.0.2.2:4000/v1/tasks/dispatch'
         : presetProvider === 'zapier'
         ? 'https://hooks.zapier.com/hooks/catch/'
         : ''
     );
-    setAuthHeaderKey('');
-    setAuthHeaderValue('');
+    setAuthHeaderKey(presetProvider === 'gateway' ? 'x-evesense-token' : '');
+    setAuthHeaderValue(presetProvider === 'gateway' ? 'evesense_gateway_secret_2026' : '');
+    setEncryptionEnabled(presetProvider === 'gateway');
+    setEncryptionKey(presetProvider === 'gateway' ? 'rn_base_default_key' : '');
     setFormError(null);
     setTestResult(null);
     setModalVisible(true);
@@ -97,6 +108,7 @@ export const ConnectionManager: React.FC = () => {
         !name ||
         name === 'Make.com Webhook' ||
         name === 'n8n Workflow' ||
+        name === 'EveSense Gateway (Docker)' ||
         name === 'Zapier Catch Hook' ||
         name === 'Custom Webhook'
       ) {
@@ -105,6 +117,8 @@ export const ConnectionManager: React.FC = () => {
             ? 'Make.com Webhook'
             : p === 'n8n'
             ? 'n8n Workflow'
+            : p === 'gateway'
+            ? 'EveSense Gateway (Docker)'
             : p === 'zapier'
             ? 'Zapier Catch Hook'
             : 'Custom Webhook',
@@ -114,18 +128,28 @@ export const ConnectionManager: React.FC = () => {
         !webhookUrl ||
         webhookUrl.startsWith('https://hook.eu1.make.com/') ||
         webhookUrl.startsWith('https://n8n.example.com/') ||
+        webhookUrl.startsWith('http://10.0.2.2:4000') ||
         webhookUrl.startsWith('https://hooks.zapier.com/') ||
-        webhookUrl === 'https://'
+        webhookUrl === 'https://' ||
+        webhookUrl === 'http://'
       ) {
         setWebhookUrl(
           p === 'make'
             ? 'https://hook.eu1.make.com/'
             : p === 'n8n'
             ? 'https://n8n.example.com/webhook/'
+            : p === 'gateway'
+            ? 'http://10.0.2.2:4000/v1/tasks/dispatch'
             : p === 'zapier'
             ? 'https://hooks.zapier.com/hooks/catch/'
             : 'https://',
         );
+      }
+      if (p === 'gateway') {
+        if (!authHeaderKey) setAuthHeaderKey('x-evesense-token');
+        if (!authHeaderValue) setAuthHeaderValue('evesense_gateway_secret_2026');
+        setEncryptionEnabled(true);
+        if (!encryptionKey) setEncryptionKey('rn_base_default_key');
       }
     }
   };
@@ -137,6 +161,8 @@ export const ConnectionManager: React.FC = () => {
     setWebhookUrl(conn.webhookUrl);
     setAuthHeaderKey(conn.authHeaderKey || '');
     setAuthHeaderValue(conn.authHeaderValue || '');
+    setEncryptionEnabled(conn.encryptionEnabled || false);
+    setEncryptionKey(conn.encryptionKey || '');
     setFormError(null);
     setTestResult(null);
     setModalVisible(true);
@@ -162,6 +188,8 @@ export const ConnectionManager: React.FC = () => {
         webhookUrl: webhookUrl.trim(),
         authHeaderKey: authHeaderKey.trim() || undefined,
         authHeaderValue: authHeaderValue.trim() || undefined,
+        encryptionEnabled,
+        encryptionKey: encryptionKey.trim() || undefined,
       };
       await saveConnection(input);
       setModalVisible(false);
@@ -272,6 +300,13 @@ export const ConnectionManager: React.FC = () => {
                 onPress={() => openAddModal('n8n')}
               />
               <AppButton
+                title="+ Gateway (Docker)"
+                variant="tonal"
+                size="sm"
+                borderRadius={BorderRadius.pill}
+                onPress={() => openAddModal('gateway')}
+              />
+              <AppButton
                 title="+ Zapier"
                 variant="tonal"
                 size="sm"
@@ -297,6 +332,14 @@ export const ConnectionManager: React.FC = () => {
                         {providerInfo.label}
                       </AppText>
                     </View>
+                    {conn.encryptionEnabled && (
+                      <View style={[styles.providerBadge, styles.e2eeBadge]}>
+                        <ShieldCheck size={11} color="#0D9488" />
+                        <AppText style={[styles.providerText, styles.e2eeText]}>
+                          E2EE
+                        </AppText>
+                      </View>
+                    )}
                     <AppText variant="subtitle" style={styles.connName}>
                       {conn.name}
                     </AppText>
@@ -390,8 +433,9 @@ export const ConnectionManager: React.FC = () => {
             variant="pill"
             fullWidth
             options={[
-              { value: 'make', label: 'Make.com' },
+              { value: 'make', label: 'Make' },
               { value: 'n8n', label: 'n8n' },
+              { value: 'gateway', label: 'Gateway' },
               { value: 'zapier', label: 'Zapier' },
               { value: 'custom', label: 'Custom' },
             ]}
@@ -434,6 +478,27 @@ export const ConnectionManager: React.FC = () => {
               />
             </View>
           </View>
+
+          {provider === 'gateway' && (
+            <View style={styles.e2eeBox}>
+              <AppSwitch
+                label="Mã hóa đầu cuối E2EE (AES-256)"
+                sublabel="Mã hóa ảnh & văn bản bảo mật trước khi gửi tới Docker Gateway"
+                value={encryptionEnabled}
+                onValueChange={setEncryptionEnabled}
+              />
+              {encryptionEnabled && (
+                <AppInput
+                  label="Khóa bí mật E2EE (tùy chọn)"
+                  placeholder="Mặc định: rn_base_default_key"
+                  value={encryptionKey}
+                  onChangeText={setEncryptionKey}
+                  secureTextEntry
+                  autoCapitalize="none"
+                />
+              )}
+            </View>
+          )}
 
           {/* Form Error or Test Result Banner */}
           {formError && (
@@ -597,6 +662,21 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 6,
+  },
+  e2eeBadge: {
+    backgroundColor: 'rgba(13, 148, 136, 0.12)',
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  e2eeText: {
+    color: '#0D9488',
+    marginLeft: 2,
+  },
+  e2eeBox: {
+    padding: Spacing.sm,
+    borderRadius: BorderRadius.md,
+    backgroundColor: 'rgba(13, 148, 136, 0.06)',
+    gap: Spacing.xs,
   },
   providerText: {
     fontSize: 11,

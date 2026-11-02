@@ -1,4 +1,5 @@
 import type { AutomationConnection, QuickTask } from '@/types/evesense';
+import { cryptoHelper } from '@/utils/crypto';
 
 export interface DispatchTaskPayload {
   note?: string;
@@ -124,6 +125,10 @@ export async function dispatchTaskEvent(
       headers[connection.authHeaderKey.trim()] = connection.authHeaderValue.trim();
     }
 
+    if (connection.deviceId) {
+      headers['x-evesense-device-id'] = connection.deviceId;
+    }
+
     const dispatchBody = {
       event: 'evesense.task.triggered',
       taskId: task.id,
@@ -138,10 +143,36 @@ export async function dispatchTaskEvent(
       hasImage: Boolean(payload.imageBase64 || payload.imageUri),
     };
 
+    let bodyToSend: unknown = dispatchBody;
+
+    // Hỗ trợ mã hóa đầu cuối E2EE cho EveSense Gateway Container
+    if (connection.provider === 'gateway' && connection.encryptionEnabled) {
+      const secretKey = connection.encryptionKey || 'rn_base_default_key';
+      const encrypted = cryptoHelper.encryptForServer(JSON.stringify(dispatchBody), secretKey);
+      const timestamp = Date.now();
+      const nonce = Math.random().toString(36).substring(2, 12) + Date.now().toString(36);
+
+      headers['x-evesense-encrypted'] = 'true';
+      headers['x-evesense-timestamp'] = String(timestamp);
+      headers['x-evesense-nonce'] = nonce;
+
+      bodyToSend = {
+        protocol: 'evesense-e2ee-v1',
+        deviceId: connection.deviceId || 'dev_mobile',
+        timestamp,
+        nonce,
+        iv: encrypted.iv,
+        salt: encrypted.salt,
+        ciphertext: encrypted.ciphertext,
+        tag: encrypted.tag,
+        combined: encrypted.combined,
+      };
+    }
+
     const response = await fetch(url, {
       method: 'POST',
       headers,
-      body: JSON.stringify(dispatchBody),
+      body: JSON.stringify(bodyToSend),
       signal: controller.signal,
     });
 

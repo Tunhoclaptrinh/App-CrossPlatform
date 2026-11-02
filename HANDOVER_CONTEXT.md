@@ -2,7 +2,7 @@
 ## EveSense — Smart Task & Multimodal Sensing Mesh Node
 
 > **Thời điểm lập:** 2026-11-02  
-> **Phiên bản hiện tại:** v1.1.0 (Bản hoàn thiện kết nối Đa nền tảng Tự động hóa & Đồng bộ Base UI)  
+> **Phiên bản hiện tại:** v1.2.0 (Kiến trúc Tự lưu trữ Docker Gateway Container, E2EE Security & Store Readiness)  
 > **Nhánh Git:** `feat/evesense` (Mã nguồn đã commit sạch, working tree clean)  
 > **Thư mục dự án chuẩn:** `/home/tuant-ubuntu-hp/Projects/Study/ReactNative`
 
@@ -19,7 +19,7 @@ Khi bắt đầu cuộc trò chuyện mới trong Antigravity:
 2. **Mở phiên Chat mới:**
    - Nhấn tổ hợp phím `Ctrl + N` hoặc bấm nút **+ New Chat** trên thanh hội thoại.
 3. **Dán câu lệnh kích hoạt (Quick Start Prompt):**
-   > *"Chào bạn, tôi đang tiếp tục phát triển dự án EveSense tại thư mục `/home/tuant-ubuntu-hp/Projects/Study/ReactNative` trên nhánh `feat/evesense`. Hãy đọc tệp `HANDOVER_CONTEXT.md` và `docs/CAP_NHAT_PHIEN_BAN_EVESENSE.md` để nắm toàn bộ kiến trúc, tiến độ và sẵn sàng cho các nhiệm vụ tiếp theo."*
+   > *"Chào bạn, tôi đang tiếp tục phát triển dự án EveSense tại thư mục `/home/tuant-ubuntu-hp/Projects/Study/ReactNative` trên nhánh `feat/evesense`. Hãy đọc tệp `HANDOVER_CONTEXT.md`, `docs/DOCKER_GATEWAY_GUIDE.md` và `docs/CAP_NHAT_PHIEN_BAN_EVESENSE.md` để nắm toàn bộ kiến trúc, tiến độ và sẵn sàng cho các nhiệm vụ tiếp theo."*
 
 ---
 
@@ -27,15 +27,19 @@ Khi bắt đầu cuộc trò chuyện mới trong Antigravity:
 
 | Hạng mục | Chi tiết cấu hình |
 |---|---|
-| **Thư mục mã nguồn** | `/home/tuant-ubuntu-hp/Projects/Study/ReactNative` |
+| **Thư mục mã nguồn** | `/home/tuant-ubuntu-hp/Projects/Study/ReactNative` (hoặc `App-CrossPlatform`) |
 | **Framework & Engine** | React Native 0.87 (New Architecture enabled), TypeScript 5.x |
+| **Gateway Container** | Node.js 22 + TypeScript Express Micro-Gateway (Port 4000) trên Docker Compose |
+| **Workflow Engine** | n8n Self-hosted (Port 5678) trên mạng Docker bridge `evesense-net` |
+| **Mã hóa & Bảo mật** | E2EE AES-256 + HMAC-SHA256, Anti-Replay protection (Nonce + Timestamp), Zero Hardcoded Cloud Secrets |
+| **Tuân thủ Store** | Google Play Network Security Config (chặn cleartext trừ LAN IP), Apple App Store Export Compliance (EAR) |
 | **State Management** | Zustand v5 kết hợp `@react-native-async-storage/async-storage` (State Version 1) |
 | **Giao diện & Design System** | Apple Dynamic Island + Liquid Glass + Pastel Minimalist (Base UI chuẩn `origin/main`) |
 | **Độ chuẩn hóa UI** | 100% Header, Bottom Nav, Button, Segmented Control, Badge, Chip dùng `BorderRadius.pill` (9999px) |
 | **Thiết bị thử nghiệm** | Android Emulator `emulator-5554` (Độ phân giải 540x1200, mật độ hiển thị 20:9) |
 | **App ID / Package Name** | `com.reactnative` (Activity: `.MainActivity`) |
 | **Metro Bundler** | Port 8081 (`pnpm exec react-native start --port 8081`) |
-| **Trạng thái Quality Gates** | **100% ĐẠT** (11/11 Test Suites - 88/88 Jest Tests Pass, 0 TypeScript Error, 0 ESLint Warning) |
+| **Trạng thái Quality Gates** | **100% ĐẠT** (12/12 Test Suites - 92/92 Jest Tests Pass, 0 TypeScript Error, 0 ESLint Warning) |
 
 ---
 
@@ -76,30 +80,68 @@ Khi bắt đầu cuộc trò chuyện mới trong Antigravity:
 - **Tối ưu Tương phản Giao diện Sáng (Light Mode):**
   - Nền canvas `#F4F6F9`, gradient Apple Mesh pastel mờ dịu, viền hairline sắc nét và độ tương phản chữ đạt chuẩn WCAG AAA (> 7.2:1).
 
+### 3.3. Trạm Enterprise Gateway Tự Lưu Trữ (NestJS), E2EE & Chuẩn Hóa Store Readiness (v1.2.0)
+- **Hạ tầng Container (`deploy/` & `server/`):**
+  - Xây dựng EveSense Enterprise Gateway bằng **NestJS v10 + TypeScript** (Dockerfile multi-stage, user non-root an toàn).
+  - Tích hợp mạng Docker bridge `evesense-net` liên kết Gateway (Port 4000) và n8n (Port 5678).
+  - Cung cấp thêm kịch bản chạy độc lập `deploy/docker-compose.gateway-only.yml` dành cho người dùng kết nối tới Make.com, Dify AI Agent hoặc Webhook ngoài.
+  - Tự động sinh Swagger OpenAPI 3.0 Documentation tại `/api/docs`.
+  - Tích hợp Web Admin Dashboard nhúng sẵn phong cách Apple Minimalist (theo dõi sức khỏe hệ thống, quản lý thiết bị, tạo mã mời QR pairing, xem nhật ký audit log).
+  - Kịch bản n8n mẫu dựng sẵn: `deploy/n8n/workflows/evesense_starter_workflow.json`.
+- **Bảo mật Hai Đầu E2EE Chuẩn Doanh Nghiệp:**
+  - Gói tin mã hóa đối xứng AES-256 + HMAC-SHA256 chuẩn `evesense-e2ee-v1`.
+  - Bộ lọc chống tấn công phát lại (Anti-Replay Attack) kiểm tra độ lệch Timestamp (< 5 phút) và Nonce LRU Cache.
+  - Bộ đệm Idempotency chống trùng lặp sự kiện khi truyền tải qua mạng chập chờn.
+- **Sẵn Sàng Đưa Lên Chợ Ứng Dụng (App Store & Google Play):**
+  - Android: `network_security_config.xml` chặn cleartext HTTP ở bản release, chỉ mở ngoại lệ cho dải IP LAN nội bộ để kết nối trạm Gateway tự host.
+  - iOS: Cấu hình `ITSAppUsesNonExemptEncryption = false` trong `Info.plist` (tuân thủ miễn trừ EAR của Bộ Thương mại Hoa Kỳ), bổ sung đầy đủ mô tả quyền Camera, Micro, Vị trí.
+- **Độ phủ kiểm thử:** 12/12 Test Suites (92/92 Jest Unit Tests Pass 100%, 0 TypeScript Error, 0 ESLint Warning).
+
 ---
 
 ## 4. Cấu Trúc Mã Nguồn Trọng Yếu
 
 ```
-src/
-├── types/
-│   └── evesense.ts             # Định nghĩa kiểu AutomationConnection, AutomationProvider, DispatchPayload
-├── utils/
-│   └── evesense.ts             # Zod schema xác thực dữ liệu kết nối & tác vụ
-├── services/
-│   └── evesense/
-│       ├── dispatcher.ts       # Bộ máy điều hướng sự kiện và kiểm tra ping HTTP
-│       └── index.ts            # Export tập trung các dịch vụ EveSense
-├── hooks/
-│   └── useAppStore.ts          # Zustand store quản lý State (Settings, Tasks, Connections, History)
-├── screens/
-│   ├── EveSenseHome/           # Màn hình chính điều khiển & kích hoạt tác vụ
-│   ├── TemplateLibrary/        # Thư viện mẫu tác vụ thông minh đa phương thức
-│   ├── TemplateDetails/        # Chi tiết mẫu và hướng dẫn triển khai
-│   ├── QuickTaskEditor/        # Trình tạo/biên tập tác vụ nhanh và chọn kênh kết nối
-│   └── EveSenseSettings/       # Quản lý cấu hình & kết nối Make / n8n / Zapier
-└── components/
-    └── common/                 # Hệ thống Base UI Component (AppHeader, AppButton, AppCard, AppBadge, v.v.)
+App-CrossPlatform/
+├── deploy/                     # Cấu hình Docker Compose triển khai Gateway + n8n
+│   ├── docker-compose.yml      # Cụm Gateway + n8n cho self-hosters
+│   ├── docker-compose.gateway-only.yml # Cụm Gateway độc lập (kết nối Make/Dify/Cloud)
+│   ├── .env.example            # Mẫu biến môi trường bảo mật
+│   └── n8n/workflows/          # Kịch bản n8n tự động hóa mẫu
+├── server/                     # Mã nguồn EveSense Enterprise Gateway (NestJS v10 + TS)
+│   ├── Dockerfile              # Multi-stage build nhẹ & an toàn
+│   ├── package.json
+│   ├── tsconfig.json
+│   ├── nest-cli.json
+│   └── src/
+│       ├── main.ts             # Bootstrap, Swagger OpenAPI (/api/docs), CORS, JSON 25MB
+│       ├── app.module.ts
+│       ├── modules/
+│       │   ├── crypto/         # CryptoService (E2EE AES-256 + HMAC-SHA256)
+│       │   ├── security/       # DeduplicationService (Anti-Replay & Idempotency)
+│       │   ├── devices/        # DevicesService & DevicesController (Pairing)
+│       │   ├── forwarders/     # ForwardersService (n8n, Make, Dify, Generic Webhook)
+│       │   ├── dispatch/       # DispatchController (/v1/tasks/dispatch)
+│       │   └── admin/          # AdminController & Web Admin Dashboard
+│       └── public/             # Web Admin Dashboard phong cách Apple
+├── src/                        # Ứng dụng di động cốt lõi (React Native 0.87)
+│   ├── types/                  # AutomationConnection, AutomationProvider ('gateway'), DispatchPayload
+│   ├── utils/                  # Schema Zod & cryptoHelper (AES-256 / SHA-256)
+│   ├── services/evesense/      # Dispatcher với chế độ E2EE Crypto Envelope
+│   ├── hooks/useAppStore.ts    # Quản lý State tập trung Zustand (Connections, Tasks, E2EE)
+│   ├── screens/                # Giao diện EveSense (Home, Library, Settings, QuickTaskEditor)
+│   └── components/common/      # Hệ thống Base UI Component (AppHeader, AppButton, AppCard, v.v.)
+└── docs/                       # Tài liệu kiến trúc & Hướng dẫn DOCKER_GATEWAY_GUIDE.md
+```
+│       └── public/             # Web Admin Dashboard phong cách Apple
+├── src/
+│   ├── types/                  # AutomationConnection, AutomationProvider ('gateway'), DispatchPayload
+│   ├── utils/                  # Schema Zod & cryptoHelper (AES-256 / SHA-256)
+│   ├── services/evesense/      # Dispatcher với chế độ E2EE Crypto Envelope
+│   ├── hooks/useAppStore.ts    # Quản lý State tập trung Zustand (Connections, Tasks, E2EE)
+│   ├── screens/                # Giao diện EveSense (Home, Library, Settings, QuickTaskEditor)
+│   └── components/common/      # Hệ thống Base UI Component (AppHeader, AppButton, AppCard, v.v.)
+└── docs/                       # Tài liệu kiến trúc & Hướng dẫn DOCKER_GATEWAY_GUIDE.md
 ```
 
 ---

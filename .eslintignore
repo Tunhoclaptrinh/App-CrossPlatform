@@ -1,0 +1,6 @@
+server/
+deploy/
+node_modules/
+android/
+ios/
+

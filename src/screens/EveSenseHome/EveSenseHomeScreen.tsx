@@ -176,6 +176,8 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
       const providerUpper =
         boundConnection.provider === 'custom'
           ? 'Webhook'
+          : boundConnection.provider === 'gateway'
+          ? `GATEWAY${boundConnection.encryptionEnabled ? ' • E2EE' : ''}`
           : boundConnection.provider.toUpperCase();
       return `${boundConnection.name} (${providerUpper})`;
     }

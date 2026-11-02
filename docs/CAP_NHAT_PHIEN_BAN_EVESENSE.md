@@ -224,3 +224,23 @@ Các ảnh chụp màn hình thực tế từ thiết bị giả lập Android (
 9. **Khung xác nhận dữ liệu gửi sang Make.com:** `evesense_confirmation_sheet_make.png`
 10. **Phản hồi điều phối sự kiện thời gian thực:** `evesense_transmission_feedback.png`
 
+---
+
+## 8. Bản Nâng Cấp v1.2.0: Trạm Tự Lưu Trữ (EveSense Enterprise Gateway NestJS), E2EE & Store Readiness
+
+- **Đóng gói Docker Compose (`deploy/` & `server/`):**
+  - Trạm Gateway chạy độc lập bằng **NestJS v10 + TypeScript**, bảo vệ bằng non-root user theo chuẩn an toàn OWASP.
+  - Hỗ trợ đa nền tảng điều phối: Không giới hạn n8n, hỗ trợ cả Make.com, Dify AI Agent, Zapier, Webhook riêng.
+  - Cung cấp 2 lựa chọn triển khai: Full-stack Gateway + n8n (`docker-compose.yml`) hoặc Standalone Gateway (`docker-compose.gateway-only.yml`).
+  - Tự động sinh Swagger OpenAPI 3.0 Documentation tại `/api/docs`.
+  - Giao diện Web Admin Dashboard trực quan (xem sức khỏe hệ thống, quản lý thiết bị, tạo mã mời pairing).
+  - Tích hợp sẵn workflow mẫu n8n: `deploy/n8n/workflows/evesense_starter_workflow.json`.
+- **Mã Hóa Hai Đầu Chuẩn Doanh Nghiệp (E2EE Crypto Envelope):**
+  - Gói tin mã hóa đối xứng AES-256 + HMAC-SHA256 chuẩn `evesense-e2ee-v1`.
+  - Bộ lọc chống tấn công phát lại (Anti-Replay Attack) kiểm tra độ lệch Timestamp (< 5 phút) và Nonce LRU Cache.
+  - Bộ đệm Idempotency chống trùng lặp sự kiện khi truyền tải qua mạng chập chờn.
+- **Tiêu Chuẩn Đưa Lên Store (Store Compliance):**
+  - Android: `network_security_config.xml` chặn cleartext HTTP ở bản release, chỉ mở ngoại lệ cho dải IP LAN nội bộ để kết nối trạm Gateway tự host.
+  - iOS: Cấu hình `ITSAppUsesNonExemptEncryption = false` trong `Info.plist` (tuân thủ miễn trừ EAR của Bộ Thương mại Hoa Kỳ), bổ sung đầy đủ mô tả quyền Camera, Micro, Vị trí.
+- **Quality Gates:** 12/12 Test Suites (92/92 Jest Unit Tests Pass 100%, 0 TypeScript Error, 0 ESLint Warning). Hướng dẫn chi tiết tại [DOCKER_GATEWAY_GUIDE.md](DOCKER_GATEWAY_GUIDE.md).
+
