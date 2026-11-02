@@ -1,6 +1,6 @@
+import { useStudyRefreshOnFocus } from '@/hooks/useStudyRefreshOnFocus';
 import { Routes } from '@/navigation/routes';
 import { useAppData } from '@/context/AppDataContext';
-import { refreshStudy } from '@/services/study/syncEngine';
 import React, { useMemo, useState } from 'react';
 import { FlatList, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
@@ -17,7 +17,12 @@ import { useStudyStyles } from './styles';
 export function AssignmentsScreen({
   navigation,
 }: StudyTabProps<'Assignments'>) {
-  const { assignments: allAssignments, courses: allCourses } = useAppData();
+  useStudyRefreshOnFocus(navigation);
+  const {
+    assignments: allAssignments,
+    courses: allCourses,
+    refresh: refreshStudy,
+  } = useAppData();
   const refreshing = useAppStore(s => s.studyRemote.refreshing);
   const { t } = useTranslation();
   const { styles, isGlassTheme } = useStudyStyles();

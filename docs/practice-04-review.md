@@ -30,8 +30,8 @@ Ngày rà soát: 02/11/2026. Tài liệu này là ghi chú phân tích, **không
 
 ## Khoảng cách với đề bài 4
 
-1. **Server và dữ liệu:** json-server 0.17.4, delay 800ms, đủ ít nhất 5 bản ghi ở *mỗi* tập (kể cả students), profile cố định `/students/1`, ID/quan hệ nhất quán; BASE_URL cấu hình riêng.
-2. **API:** service riêng từng tài nguyên, request timeout 10s và lỗi `{type,status,message}`; GET cả danh sách/chi tiết; POST assignment, PATCH trạng thái/hồ sơ; loading/data/empty/error-retry, pull-to-refresh.
+1. **Server và dữ liệu:** json-server 0.17.4, delay 800 ms, đủ ít nhất 5 bản ghi ở *mỗi* tập (kể cả students), profile cố định `/students/1`, ID/quan hệ nhất quán; BASE_URL cấu hình riêng.
+2. **API:** service riêng từng tài nguyên, request timeout 10 s và lỗi `{type,status,message}`; GET cả danh sách/chi tiết; POST assignment, PATCH trạng thái/hồ sơ; loading/data/empty/error-retry, pull-to-refresh.
 3. **Cache và mạng:** NetInfo, cache-first rồi revalidate, lưu `{data,savedAt}`, offline banner mọi màn hình và thời điểm cập nhật cuối. Không dùng seed để che lỗi lần mở đầu khi chưa có cache.
 4. **Outbox:** bền vững qua khởi động lại, optimistic UI, nhãn pending và tổng số chưa sync. Replay tuần tự, xóa khi thành công, giữ khi lỗi, thông báo số thay đổi đã đồng bộ; đối chiếu updatedAt và ưu tiên server mới hơn. Cần thiết kế ID bài offline để retry POST không tạo trùng.
 5. **Điều hướng:** mỗi tab một Native Stack, route constants, chi tiết nhận `{id}` và tự lấy dữ liệu, tiêu đề tên mục qua setOptions, AssignmentForm/EditProfile/GradeList, badge số bài chưa xong.

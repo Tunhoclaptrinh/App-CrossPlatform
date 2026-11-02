@@ -1,3 +1,4 @@
+import { useStudyRefreshOnFocus } from '@/hooks/useStudyRefreshOnFocus';
 import React, { useCallback, useMemo, useState } from 'react';
 import { FlatList, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -8,7 +9,6 @@ import { useAppData } from '@/context/AppDataContext';
 import { useAppStore } from '@/hooks/useAppStore';
 import { Routes } from '@/navigation/routes';
 import type { RootStackParamList } from '@/navigation/types';
-import { refreshStudy } from '@/services/study/syncEngine';
 import { gradeTotal } from '@/utils/study';
 import { accumulatedCredits, calcGpa } from '@/utils/gpa';
 import GradeListItem from './GradeListItem';
@@ -17,7 +17,8 @@ import { useStudyStyles } from './styles';
 export default function GradeListScreen({
   navigation,
 }: NativeStackScreenProps<RootStackParamList, 'GradeList'>) {
-  const { courses, grades } = useAppData();
+  useStudyRefreshOnFocus(navigation);
+  const { courses, grades, refresh: refreshStudy } = useAppData();
   const { t } = useTranslation();
   const { styles } = useStudyStyles();
   const refreshing = useAppStore(s => s.studyRemote.refreshing);

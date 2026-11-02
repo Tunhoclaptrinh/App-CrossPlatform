@@ -1,3 +1,4 @@
+import { useStudyRefreshOnFocus } from '@/hooks/useStudyRefreshOnFocus';
 import { Routes } from '@/navigation/routes';
 import { useAppData } from '@/context/AppDataContext';
 import React from 'react';
@@ -30,6 +31,7 @@ import type { StudyTabProps } from '@/navigation/types';
 import { useStudyStyles } from './styles';
 
 export function OverviewScreen({ navigation }: StudyTabProps<'Overview'>) {
+  useStudyRefreshOnFocus(navigation);
   const {
     assignments: allAssignments,
     courses: allCourses,

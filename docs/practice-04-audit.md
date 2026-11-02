@@ -11,12 +11,12 @@
 | Chi tiết | CourseDetail/SessionDetail/AssignmentDetail/GradeDetail nhận id, gọi detail hook, setOptions theo tên; back | Đã bỏ tham số date tùy chọn của TH3 để đúng id-only |
 | A1 | api/client.ts: AbortController 10 s, HTTP status, RequestError; 5 service; screens không fetch/storage trực tiếp | Test HTTP/network/timeout đạt |
 | A2 | Cả 5 tab dùng dữ liệu store từ API snapshot,4 chi tiết tự GET theo id; cache luôn dùng chung | Không hiển thị seed thay cho API bị lỗi; badge chờ snapshot đầu |
-| A3 | StudyPage loading/error/retry khi chưa cache; danh sách có EmptyState; khi có cache lỗi hiển thị kèm dữ liệu cũ | Có kiểm thử; fresh-install API-off còn cần quay thật |
+| A3 | StudyPage loading/error/retry khi chưa cache; danh sách có EmptyState; khi có cache lỗi hiển thị kèm dữ liệu cũ | Có kiểm thử; fresh-install API-off đã kiểm chứng trên package riêng, còn cần ghi hình |
 | A4 | Courses/Assignments/Timetable/GradeList có refreshing/onRefresh; trang scroll dùng RefreshControl | Đã kiểm thử props và thao tác Android |
 | A5 | AssignmentForm trong stack, POST; title không rỗng, hạn tương lai khi tạo; edit bài quá hạn vẫn được | Thử native offline tạo bài; test chặn dữ liệu sai trước outbox |
 | A6 | Domain change+outbox ghi cùng persistence; HTTP online rollback, lỗi mạng giữ pending | Test rollback/network, native cập nhật trạng thái |
 | B1 | NetInfo, banner offline toàn app; banner inline không che dock | Native máy bay/restart đạt |
-| B2 | Cache từng resource/detail với savedAt trong một AsyncStorage envelope; cache-first/revalidate | Native cache qua force-stop/relaunch |
+| B2 | Cache từng resource/detail với savedAt trong một AsyncStorage envelope; cache-first/revalidate khi focus tab, gộp refresh đồng thời | Native cache qua force-stop/relaunch |
 | B3 | FIFO action id/method/url/body/createdAt; pending từng bài/hồ sơ và tổng số | Native 2 status+1 new, pending 3 tồn tại qua restart |
 | B4 | Reconnect/foreground sync; retry 15 s chỉ khi còn outbox; xóa khi thành công, lỗi đầu queue chặn action sau | Native thông báo sync 3 + đối chiếu db; test lost POST response |
 | B5 | GET trước PATCH, so updatedAt; server mới hơn thắng và thông báo | Native profile conflict + test; race GET/PATCH và giờ client được giải trình |
@@ -38,7 +38,8 @@
 6. note của buổi học từ API chưa được dùng: bảo toàn qua adapter/schema/backup/chỉnh sửa và hiển thị chi tiết.
 7. Polling rỗi tải lại 5 resource mỗi 15 s: interval chỉ retry khi outbox còn dữ liệu; reconnect/foreground vẫn revalidate.
 8. Kotlin/KSP không khớp: rootKotlin 2.2.10 → KSP2.2.10-2.0.2; build xác nhận không còn “too old for kotlin”. Sửa base tách commit.
-9. README mở đầu vẫn nói TH3: đưa hướng dẫn TH4 và quy trình 3 terminal lên đầu; phân biệt install command/Metro/release.
+9. Kiểm tra B2 bổ sung refresh mỗi lần focus tab, giữ cache trên màn hình; coalesce các request đồng thời để tránh tải lặp.
+10. README mở đầu vẫn nói TH3: đưa hướng dẫn TH4 và quy trình 3 terminal lên đầu; phân biệt install command/Metro/release.
 
 ## 3. Rủi ro chấm hình thức còn lại — cần trình bày thẳng
 
@@ -49,3 +50,5 @@ Không tạo hàng loạt file.js re-export giả chỉ để đủ tên: chúng
 ## 4. Kiểm chứng và cách bảo vệ
 
 Xem [biên bản](practice-04-verification.md) cho kết quả thực tế; [giải trình](practice-04-defense.md) cho quyết định kiến trúc và [báo cáo](practice-04-submission.md) cho phần văn nộp. Khi bảo vệ, mở video cho 7 kịch bản trước, sau đó chỉ rõ service/client, outbox worker, test rollback/conflict và mappingfile. Không chỉ trình chiếu giao diện khi chức năng đồng bộ chưa được chứng minh.
+
+Tổng cuối:95 tests/9 suites đạt; kiểm chứng thêm tương phản 48 tổ hợp, fresh-install API-off/retry trên appId riêng và layout 360 dp. Xem biên bản để biết phạm vi và ảnh thực tế.

@@ -172,8 +172,10 @@ export const syncNow = () =>
     await replay();
     if (store().studyRemote.online) await fetchSnapshot();
   });
-export const refreshStudy = () =>
-  exclusive(async () => {
+let refreshWork: Promise<void> | null = null;
+export const refreshStudy = () => {
+  if (refreshWork) return refreshWork;
+  refreshWork = exclusive(async () => {
     if (!store().studyRemote.enabled) return;
     await remote({ refreshing: true, error: null });
     try {
@@ -191,7 +193,11 @@ export const refreshStudy = () =>
     } finally {
       await remote({ loading: false, refreshing: false });
     }
+  }).finally(() => {
+    refreshWork = null;
   });
+  return refreshWork;
+};
 export async function enableRemoteStudy() {
   if (!store().studyRemote.legacyBackup)
     await remote({

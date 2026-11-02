@@ -1,3 +1,4 @@
+import { useStudyRefreshOnFocus } from '@/hooks/useStudyRefreshOnFocus';
 import { Routes } from '@/navigation/routes';
 import { accumulatedCredits } from '@/utils/gpa';
 import { useAppData } from '@/context/AppDataContext';
@@ -45,6 +46,7 @@ export function ProfileScreen({
   navigation,
   mode,
 }: StudyTabProps<'Profile'> & { mode?: 'edit' | 'grades' }) {
+  useStudyRefreshOnFocus(navigation);
   const { courses: allCourses, grades: courseGrades } = useAppData();
   const [semester, setSemester] = useState('all');
   const visibleCourses = allCourses.filter(

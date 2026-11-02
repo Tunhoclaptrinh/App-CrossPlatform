@@ -1,6 +1,6 @@
+import { useStudyRefreshOnFocus } from '@/hooks/useStudyRefreshOnFocus';
 import { Routes } from '@/navigation/routes';
 import { useAppData } from '@/context/AppDataContext';
-import { refreshStudy } from '@/services/study/syncEngine';
 import React, { useMemo, useState } from 'react';
 import { FlatList, Pressable, View } from 'react-native';
 import { ChevronLeft, ChevronRight } from 'lucide-react-native';
@@ -15,7 +15,13 @@ import type { StudyTabProps } from '@/navigation/types';
 import { useAppStore } from '@/hooks/useAppStore';
 import { useStudyStyles } from './styles';
 export function TimetableScreen({ navigation }: StudyTabProps<'Timetable'>) {
-  const { sessions: allSessions, term, courses: studyCourses } = useAppData();
+  useStudyRefreshOnFocus(navigation);
+  const {
+    sessions: allSessions,
+    term,
+    courses: studyCourses,
+    refresh: refreshStudy,
+  } = useAppData();
   const refreshing = useAppStore(s => s.studyRemote.refreshing);
   const { t, i18n } = useTranslation();
   const { styles, theme } = useStudyStyles();

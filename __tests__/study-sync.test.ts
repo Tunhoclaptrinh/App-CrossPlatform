@@ -269,13 +269,19 @@ test('session notes survive cache and updates while invalid new assignments neve
     useAppStore.getState().saveStudyEntity('assignment', assignment),
   ).rejects.toThrow('Hạn nộp');
   await expect(
-    useAppStore
-      .getState()
-      .saveStudyEntity('assignment', {
-        ...assignment,
-        title: '',
-        dueAt: '2030-01-01T00:00:00Z',
-      }),
+    useAppStore.getState().saveStudyEntity('assignment', {
+      ...assignment,
+      title: '',
+      dueAt: '2030-01-01T00:00:00Z',
+    }),
   ).rejects.toThrow();
   expect(useAppStore.getState().studyRemote.outbox).toHaveLength(1);
+});
+
+test('concurrent tab revalidations share one request batch', async () => {
+  await enableRemoteStudy();
+  fetchMock.mockClear();
+  await Promise.all([refreshStudy(), refreshStudy(), refreshStudy()]);
+  expect(fetchMock).toHaveBeenCalledTimes(5);
+  expect(useAppStore.getState().studyRemote.refreshing).toBe(false);
 });
