@@ -1,12 +1,18 @@
+import { readableOnColor } from '@/utils/colorContrast';
 import { StyleSheet } from 'react-native';
-import { Spacing, RadiusPresets, RadiusPresetConfig, ControlSize } from '@/constants/theme';
+import {
+  Spacing,
+  RadiusPresets,
+  RadiusPresetConfig,
+  ControlSize,
+} from '@/constants/theme';
 import type { ThemeColors } from '@/constants/colors';
 import type { AppButtonVariant, AppButtonSize } from './types';
 
 export const createButtonStyles = (
   colors: ThemeColors,
   radius: RadiusPresetConfig = RadiusPresets.standard,
-  isDark: boolean = false
+  isDark: boolean = false,
 ) =>
   StyleSheet.create({
     base: {
@@ -16,6 +22,10 @@ export const createButtonStyles = (
       borderRadius: radius.control,
       overflow: 'hidden',
       position: 'relative',
+    },
+    touchTarget: {
+      minHeight: ControlSize.md.height,
+      minWidth: ControlSize.md.height,
     },
     fullWidth: {
       width: '100%',
@@ -73,9 +83,13 @@ export const createButtonStyles = (
       borderWidth: 0,
     },
     glass: {
-      backgroundColor: isDark ? 'rgba(255, 255, 255, 0.09)' : 'rgba(255, 255, 255, 0.78)',
+      backgroundColor: isDark
+        ? 'rgba(255, 255, 255, 0.09)'
+        : 'rgba(255, 255, 255, 0.78)',
       borderWidth: 1,
-      borderColor: isDark ? 'rgba(255, 255, 255, 0.22)' : 'rgba(255, 255, 255, 0.90)',
+      borderColor: isDark
+        ? 'rgba(255, 255, 255, 0.22)'
+        : 'rgba(255, 255, 255, 0.90)',
       shadowColor: '#000000',
       shadowOffset: { width: 0, height: 4 },
       shadowOpacity: isDark ? 0.35 : 0.08,
@@ -135,7 +149,7 @@ export const createButtonStyles = (
 
 export const getIconOnlySizeStyle = (
   size: AppButtonSize,
-  styles: ReturnType<typeof createButtonStyles>
+  styles: ReturnType<typeof createButtonStyles>,
 ) => {
   switch (size) {
     case 'sm':
@@ -148,28 +162,36 @@ export const getIconOnlySizeStyle = (
   }
 };
 
-export const getButtonTextColor = (variant: AppButtonVariant, colors: ThemeColors): string => {
+export const getButtonTextColor = (
+  variant: AppButtonVariant,
+  colors: ThemeColors,
+  backgroundOverride?: string,
+): string => {
   switch (variant) {
     case 'outline':
-      return colors.primary;
     case 'tonal':
       return colors.primary;
     case 'ghost':
-      return colors.text;
     case 'glass':
       return colors.text;
-    case 'danger':
-    case 'success':
-    case 'primary':
-    case 'secondary':
-    default:
-      return '#FFFFFF';
+    default: {
+      const background =
+        backgroundOverride ??
+        (variant === 'danger'
+          ? colors.error
+          : variant === 'success'
+          ? colors.success
+          : variant === 'secondary'
+          ? colors.secondary
+          : colors.primary);
+      return readableOnColor(background);
+    }
   }
 };
 
 export const getVariantStyle = (
   variant: AppButtonVariant,
-  styles: ReturnType<typeof createButtonStyles>
+  styles: ReturnType<typeof createButtonStyles>,
 ) => {
   switch (variant) {
     case 'secondary':
@@ -194,7 +216,7 @@ export const getVariantStyle = (
 
 export const getSizeStyle = (
   size: AppButtonSize,
-  styles: ReturnType<typeof createButtonStyles>
+  styles: ReturnType<typeof createButtonStyles>,
 ) => {
   switch (size) {
     case 'sm':
@@ -209,7 +231,7 @@ export const getSizeStyle = (
 
 export const getTextSizeStyle = (
   size: AppButtonSize,
-  styles: ReturnType<typeof createButtonStyles>
+  styles: ReturnType<typeof createButtonStyles>,
 ) => {
   switch (size) {
     case 'sm':

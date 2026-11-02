@@ -56,8 +56,8 @@ const AppButtonComponent: React.FC<AppButtonProps> = ({
     [themeColors, radiusTokens, isDark]
   );
   const textColor = useMemo(
-    () => getButtonTextColor(variant, themeColors),
-    [variant, themeColors]
+    () => getButtonTextColor(variant, themeColors, backgroundColor),
+    [variant, themeColors, backgroundColor]
   );
   const effectiveContrast = contrast ?? globalContrast ?? 'normal';
   const effectiveShadow = shadow ?? (globalShadow !== 'none' ? globalShadow : undefined);
@@ -155,6 +155,7 @@ const AppButtonComponent: React.FC<AppButtonProps> = ({
         style={[
           styles.base,
           getSizeStyle(size, styles),
+          styles.touchTarget,
           getVariantStyle(variant, styles),
           isIconOnly && styles.iconOnly,
           isIconOnly && getIconOnlySizeStyle(size, styles),

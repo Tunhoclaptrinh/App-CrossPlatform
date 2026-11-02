@@ -4,6 +4,8 @@
  */
 
 export const Palette = {
+  white: '#FFFFFF',
+  black: '#000000',
   // Primary (Modern Royal Blue)
   primary: {
     50: '#EFF6FF',

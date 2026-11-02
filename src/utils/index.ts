@@ -12,3 +12,4 @@ export * from './file';
 export * from './clipboard';
 export * from './browser';
 export * from './location';
+export * from './colorContrast';

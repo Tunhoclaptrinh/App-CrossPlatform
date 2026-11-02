@@ -23,6 +23,7 @@ const AppCardComponent: React.FC<AppCardProps> = ({
   backgroundColor,
   borderRadius,
   onPress,
+  accessibilityLabel,
   style,
 }) => {
   const {
@@ -103,6 +104,8 @@ const AppCardComponent: React.FC<AppCardProps> = ({
     return (
       <TouchableOpacity
         activeOpacity={0.75}
+        accessibilityRole="button"
+        accessibilityLabel={accessibilityLabel}
         onPress={onPress}
         style={[styles.base, cardStyle, style]}
       >

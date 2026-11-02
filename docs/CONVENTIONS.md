@@ -392,3 +392,10 @@ Use three terminals: `pnpm api` (mock backend), `pnpm start` (Metro; keep this t
 - All four detail routes accept only id. Session note from API must survive adapter/schema/backup/editor and writes; new optional note remains backwards compatible with TH3 backups. Do not drop notes while updating room/time.
 - Memoize AppDataContext value; run sync on reconnect/foreground and retry interval only when outbox is nonempty. Do not fetch every resource every15s when idle. Suppress seed badge counts until the first valid API snapshot.
 - Keep README current at the top, record exact criteria/remaining formal deviations in docs/practice-04-audit.md, and separate observed emulator results from tests/video preparation. Kotlin/KSP warnings are fixed by toolchain alignment, not hidden.
+
+
+### Base button contrast and touch targets
+
+Filled AppButton labels/spinners now choose readable black/white for opaque hex backgrounds using sRGB relative luminance, retaining white when it meets4.5:1. This fixes low contrast on success emerald and bright dark-mode/accent fills without replacing the palette. Optional backgroundColor overrides participate; custom transparent backgrounds or explicit textStyle/icon colors still require caller review. Shared helpers: utils/colorContrast.ts; black/white tokens: Palette. See [WCAG contrast minimum](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html). Tests cover both themes, all accent palettes and filled variants; this is not a claim of full-app WCAG conformance.
+
+AppButton enforces44dp minimum height/width using ControlSize.md tokens, preserving small text/padding choices. Pressable AppCard has button role and optional accessibilityLabel for callers. Keep these generic fixes separate from study feature commits; do not hardcode a study-only contrast palette.

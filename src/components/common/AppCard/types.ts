@@ -19,5 +19,6 @@ export interface AppCardProps {
   backgroundColor?: string;
   borderRadius?: number;
   onPress?: () => void;
+  accessibilityLabel?: string;
   style?: StyleProp<ViewStyle>;
 }
