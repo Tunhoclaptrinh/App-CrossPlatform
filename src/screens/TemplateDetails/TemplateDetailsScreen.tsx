@@ -107,8 +107,12 @@ export const TemplateDetailsScreen: React.FC<TemplateDetailsScreenProps> = ({
                 shape="pill"
               />
               <AppBadge
-                label={t('evesense.configurationOnly')}
-                variant="warning"
+                label={t(
+                  template.handler === 'gateway'
+                    ? 'evesense.universalAutomation'
+                    : 'evesense.deviceOnly',
+                )}
+                variant={template.handler === 'gateway' ? 'primary' : 'neutral'}
                 size="sm"
                 shape="pill"
               />
@@ -145,7 +149,7 @@ export const TemplateDetailsScreen: React.FC<TemplateDetailsScreenProps> = ({
             )}
           </AppCard>
           <AppText variant="caption" color={theme.textSecondary}>
-            {t(`evesense.templates.${template.id}.pending`)}
+            {t('evesense.templateOfficialNotice')}
           </AppText>
         </>
       )}

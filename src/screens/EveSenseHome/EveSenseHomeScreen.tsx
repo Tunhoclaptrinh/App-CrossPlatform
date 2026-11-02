@@ -539,12 +539,25 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
                     </View>
                     <View style={styles.taskMeta}>
                       <AppText style={styles.taskTitle}>{task.name}</AppText>
-                      <AppText
-                        style={styles.taskSubtitle}
-                        color={theme.textSecondary}
-                      >
-                        {t(`evesense.templates.${task.templateId}.title`)}
-                      </AppText>
+                      <View style={styles.taskSubtitleRow}>
+                        <AppText
+                          style={styles.taskSubtitle}
+                          color={theme.textSecondary}
+                        >
+                          {t(`evesense.templates.${task.templateId}.title`)}
+                        </AppText>
+                        {task.connectionId ? (
+                          <AppBadge
+                            label={
+                              connections.find(c => c.id === task.connectionId)
+                                ?.provider.toUpperCase() || 'WEBHOOK'
+                            }
+                            variant="info"
+                            size="sm"
+                            shape="pill"
+                          />
+                        ) : null}
+                      </View>
                     </View>
                   </TouchableOpacity>
 

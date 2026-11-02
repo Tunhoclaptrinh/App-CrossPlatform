@@ -3,6 +3,7 @@ import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { CalendarDays, Package, Receipt } from 'lucide-react-native';
 import {
+  AppBadge,
   AppCard,
   AppListItem,
   AppScreenLayout,
@@ -100,17 +101,26 @@ export const TemplateLibraryScreen: React.FC<TemplateLibraryScreenProps> = ({
                 }
                 iconBox={false}
                 subtitle={
-                  <View style={styles.section}>
-                    <AppText color={theme.textSecondary}>
+                  <View style={styles.librarySubtitleCol}>
+                    <AppText color={theme.textSecondary} numberOfLines={2}>
                       {t(`evesense.templates.${template.id}.summary`)}
                     </AppText>
-                    <AppText variant="caption" color={theme.primary}>
-                      {t(
-                        template.handler === 'gateway'
-                          ? 'evesense.requiresConnection'
-                          : 'evesense.deviceOnly',
-                      )}
-                    </AppText>
+                    <View style={styles.badgeRow}>
+                      <AppBadge
+                        label={t(
+                          template.handler === 'gateway'
+                            ? 'evesense.automationReady'
+                            : 'evesense.deviceOnly',
+                        )}
+                        variant={
+                          template.handler === 'gateway'
+                            ? 'primary'
+                            : 'neutral'
+                        }
+                        size="sm"
+                        shape="pill"
+                      />
+                    </View>
                   </View>
                 }
                 accessibilityLabel={t('evesense.viewNamedTemplate', {

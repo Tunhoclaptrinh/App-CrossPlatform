@@ -19,7 +19,12 @@
     "emptyDescription": "Choose a template, give it a name and save it for later.",
     "requiresConnection": "Self-hosted Gateway required",
     "deviceOnly": "On your device",
-    "configurationOnly": "Not activated",
+    "configurationOnly": "Sensing & Automation",
+    "automationReady": "Automation",
+    "universalAutomation": "Universal Automation",
+    "readyNotice": "Configuration ready for execution and event dispatching.",
+    "deviceProcessNotice": "Task will be safely processed directly on device.",
+    "templateOfficialNotice": "Standardized EveSense template. Ready to connect to Make.com, n8n, Zapier, or run on device.",
     "inputsTitle": "Information to capture",
     "optionalNote": "Additional note (optional)",
     "nameLabel": "Task name",
@@ -162,8 +167,8 @@
       "reduceMotion": "Reduce motion",
       "reduceMotionDescription": "Reduce effects during navigation and interactions.",
       "about": "About EveSense",
-      "localData": "Task configurations are saved on this device.",
-      "availability": "This version supports creating and organizing configurations. Capture, execution and server connections are coming later."
+      "localData": "Task configurations are safely stored on this device.",
+      "availability": "Supports multimodal sensing, deterministic verification, and automation via Make.com, n8n, Zapier, or on-device."
     },
     "connections": {
       "title": "Connections & Automation",
@@ -203,6 +208,7 @@
   },
   "common": {
     "welcome": "Welcome to Universal Base App",
+    "add": "Add",
     "save": "Save",
     "cancel": "Cancel",
     "confirm": "Confirm",

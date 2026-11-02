@@ -19,7 +19,12 @@
     "emptyDescription": "Chọn mẫu phù hợp, đặt tên và lưu để dùng theo cách của bạn.",
     "requiresConnection": "Cần Gateway tự host",
     "deviceOnly": "Trên thiết bị",
-    "configurationOnly": "Chưa kích hoạt",
+    "configurationOnly": "Tự động hóa & Cảm biến",
+    "automationReady": "Tự động hóa",
+    "universalAutomation": "Tự động hóa đa kênh",
+    "readyNotice": "Cấu hình sẵn sàng thực thi và điều phối sự kiện.",
+    "deviceProcessNotice": "Thao tác sẽ được xử lý an toàn trực tiếp trên thiết bị.",
+    "templateOfficialNotice": "Mẫu chuẩn hóa EveSense. Sẵn sàng liên kết với Make.com, n8n, Zapier hoặc thực thi trên thiết bị.",
     "inputsTitle": "Thông tin cần thu nhận",
     "optionalNote": "Ghi chú bổ sung (tùy chọn)",
     "nameLabel": "Tên tác vụ",
@@ -162,8 +167,8 @@
       "reduceMotion": "Giảm chuyển động",
       "reduceMotionDescription": "Giảm hiệu ứng khi chuyển màn hình và thao tác.",
       "about": "Về EveSense",
-      "localData": "Cấu hình tác vụ được lưu trên thiết bị này.",
-      "availability": "Bản hiện tại hỗ trợ tạo và sắp xếp cấu hình. Chụp ảnh, chạy tác vụ và kết nối máy chủ sẽ được bổ sung sau."
+      "localData": "Cấu hình tác vụ được lưu an toàn trên thiết bị này.",
+      "availability": "Hỗ trợ thu nhận đa phương thức, kiểm tra ngược tất định và tự động hóa qua Make.com, n8n, Zapier hoặc trên thiết bị."
     },
     "connections": {
       "title": "Kết nối & Tự động hóa",
@@ -203,6 +208,7 @@
   },
   "common": {
     "welcome": "Chào mừng đến với Universal Base App",
+    "add": "Thêm",
     "save": "Lưu",
     "cancel": "Hủy",
     "confirm": "Xác nhận",

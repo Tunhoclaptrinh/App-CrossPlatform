@@ -31,6 +31,15 @@ export const createEveSenseStyles = (theme: ThemeColors) =>
     contentBottomInset: {
       paddingBottom: Spacing.massive * 2 + Spacing.lg,
     },
+    librarySubtitleCol: {
+      gap: Spacing.xs,
+      marginTop: Spacing.xxs,
+    },
+    badgeRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: Spacing.xs,
+    },
     flatIconBadge: {
       width: 42,
       height: 42,

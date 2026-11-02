@@ -90,6 +90,46 @@ export const ConnectionManager: React.FC = () => {
     setModalVisible(true);
   };
 
+  const handleProviderChange = (p: AutomationProvider) => {
+    setProvider(p);
+    if (!editingId) {
+      if (
+        !name ||
+        name === 'Make.com Webhook' ||
+        name === 'n8n Workflow' ||
+        name === 'Zapier Catch Hook' ||
+        name === 'Custom Webhook'
+      ) {
+        setName(
+          p === 'make'
+            ? 'Make.com Webhook'
+            : p === 'n8n'
+            ? 'n8n Workflow'
+            : p === 'zapier'
+            ? 'Zapier Catch Hook'
+            : 'Custom Webhook',
+        );
+      }
+      if (
+        !webhookUrl ||
+        webhookUrl.startsWith('https://hook.eu1.make.com/') ||
+        webhookUrl.startsWith('https://n8n.example.com/') ||
+        webhookUrl.startsWith('https://hooks.zapier.com/') ||
+        webhookUrl === 'https://'
+      ) {
+        setWebhookUrl(
+          p === 'make'
+            ? 'https://hook.eu1.make.com/'
+            : p === 'n8n'
+            ? 'https://n8n.example.com/webhook/'
+            : p === 'zapier'
+            ? 'https://hooks.zapier.com/hooks/catch/'
+            : 'https://',
+        );
+      }
+    }
+  };
+
   const openEditModal = (conn: AutomationConnection) => {
     setEditingId(conn.id);
     setName(conn.name);
@@ -320,6 +360,16 @@ export const ConnectionManager: React.FC = () => {
               </AppCard>
             );
           })}
+          <View style={styles.addMoreRow}>
+            <AppButton
+              title={t('evesense.connections.addConnection', 'Thêm kết nối mới')}
+              variant="tonal"
+              size="sm"
+              borderRadius={BorderRadius.pill}
+              leftIcon={<Plus size={14} color={theme.primary} />}
+              onPress={() => openAddModal()}
+            />
+          </View>
         </View>
       )}
 
@@ -336,7 +386,7 @@ export const ConnectionManager: React.FC = () => {
           </AppText>
           <AppSegmentedControl<AutomationProvider>
             value={provider}
-            onChange={p => setProvider(p)}
+            onChange={handleProviderChange}
             variant="pill"
             fullWidth
             options={[
@@ -524,6 +574,10 @@ const styles = StyleSheet.create({
   },
   cardsList: {
     gap: Spacing.sm,
+  },
+  addMoreRow: {
+    alignItems: 'flex-start',
+    marginTop: Spacing.xs,
   },
   connCard: {
     padding: Spacing.md,

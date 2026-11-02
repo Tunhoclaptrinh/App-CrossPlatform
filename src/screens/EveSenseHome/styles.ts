@@ -230,6 +230,12 @@ export const createStyles = (theme: ThemeColors, isDark: boolean) =>
     taskSubtitle: {
       fontSize: 12,
     },
+    taskSubtitleRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: Spacing.xs,
+      marginTop: 2,
+    },
     taskActions: {
       flexDirection: 'row',
       flexWrap: 'wrap',
