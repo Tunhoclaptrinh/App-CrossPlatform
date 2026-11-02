@@ -39,6 +39,26 @@ export const createEveSenseStyles = (theme: ThemeColors) =>
       flexDirection: 'row',
       alignItems: 'center',
       gap: Spacing.xs,
+      marginTop: 2,
+    },
+    templateCardRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: Spacing.md,
+    },
+    templateCardContent: {
+      flex: 1,
+      gap: 3,
+    },
+    templateCardTitle: {
+      fontSize: 15,
+      fontWeight: '600',
+      color: theme.text,
+      letterSpacing: -0.2,
+    },
+    templateCardSummary: {
+      fontSize: 12.5,
+      lineHeight: 17,
     },
     libraryCardItem: {
       paddingHorizontal: 14,
@@ -47,7 +67,7 @@ export const createEveSenseStyles = (theme: ThemeColors) =>
     flatIconBadge: {
       width: 42,
       height: 42,
-      borderRadius: 8,
+      borderRadius: BorderRadius.md,
       borderWidth: 1,
       alignItems: 'center',
       justifyContent: 'center',

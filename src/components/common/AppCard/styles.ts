@@ -1,4 +1,4 @@
-import { StyleSheet, ViewStyle, Platform } from 'react-native';
+import { StyleSheet, ViewStyle } from 'react-native';
 import { Colors } from '@/constants/colors';
 import { Shadows } from '@/constants/theme';
 import type { ControlContrast, ControlShadow } from '../surfaceUtils';
@@ -59,14 +59,14 @@ export const createCardVariantStyle = (
         contrast === 'high' ? 1.5 : contrast === 'subtle' ? 0.8 : 1;
 
       baseStyle = {
-        backgroundColor: dark ? 'rgba(24, 27, 38, 0.72)' : 'rgba(255, 255, 255, 0.85)',
+        backgroundColor: dark ? 'rgba(24, 27, 38, 0.85)' : '#FFFFFF',
         borderWidth: customBorderWidth ?? defaultBorderWidth,
         borderColor: customBorderColor ?? defaultBorderColor,
         shadowColor: '#000000',
-        shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: dark ? 0.35 : 0.06,
-        shadowRadius: 14,
-        elevation: Platform.OS === 'android' ? 1.5 : 0,
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: dark ? 0.35 : 0.05,
+        shadowRadius: 10,
+        elevation: 0,
       };
       break;
     }
@@ -121,7 +121,8 @@ export const createCardVariantStyle = (
     }
   }
 
-  // Handle explicit shadow overrides
+  // Handle explicit shadow overrides (Glass avoids Android native elevation which darkens translucent edges)
+  const isGlass = variant === 'glass';
   let shadowStyle: ViewStyle = {};
   if (shadow === 'none' || shadow === false) {
     shadowStyle = { ...Shadows.none };
@@ -131,7 +132,7 @@ export const createCardVariantStyle = (
       shadowOffset: { width: 0, height: 1 },
       shadowOpacity: dark ? 0.30 : 0.06,
       shadowRadius: 3,
-      elevation: 1,
+      elevation: isGlass ? 0 : 1,
     };
   } else if (shadow === 'md' || shadow === true) {
     shadowStyle = {
@@ -139,7 +140,7 @@ export const createCardVariantStyle = (
       shadowOffset: { width: 0, height: 3 },
       shadowOpacity: dark ? 0.40 : 0.08,
       shadowRadius: 6,
-      elevation: 3,
+      elevation: isGlass ? 0 : 3,
     };
   } else if (shadow === 'lg') {
     shadowStyle = {
@@ -147,7 +148,7 @@ export const createCardVariantStyle = (
       shadowOffset: { width: 0, height: 6 },
       shadowOpacity: dark ? 0.50 : 0.14,
       shadowRadius: 12,
-      elevation: 6,
+      elevation: isGlass ? 0 : 6,
     };
   }
 

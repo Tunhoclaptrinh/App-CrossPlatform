@@ -217,11 +217,11 @@ export const createStyles = (theme: ThemeColors, isDark: boolean) =>
     },
     cancelBtn: {
       flex: 1,
-      minHeight: 46,
+      minHeight: 48,
     },
     confirmBtn: {
-      flex: 1.25,
-      minHeight: 46,
+      flex: 1,
+      minHeight: 48,
     },
     feedbackAlert: {
       padding: Spacing.sm,

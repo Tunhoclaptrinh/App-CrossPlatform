@@ -1,11 +1,10 @@
 import React, { useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { CalendarDays, Package, Receipt } from 'lucide-react-native';
+import { CalendarDays, ChevronRight, Package, Receipt } from 'lucide-react-native';
 import {
   AppBadge,
   AppCard,
-  AppListItem,
   AppScreenLayout,
   AppText,
   EmptyState,
@@ -89,7 +88,7 @@ export const TemplateLibraryScreen: React.FC<TemplateLibraryScreenProps> = ({
               surface="theme"
               variant="glass"
               shadow="sm"
-              padding="none"
+              padding="base"
               accessibilityLabel={t('evesense.viewNamedTemplate', {
                 name: t(`evesense.templates.${template.id}.title`),
               })}
@@ -100,41 +99,44 @@ export const TemplateLibraryScreen: React.FC<TemplateLibraryScreenProps> = ({
                 })
               }
             >
-              <AppListItem
-                style={styles.libraryCardItem}
-                title={t(`evesense.templates.${template.id}.title`)}
-                numberOfLinesTitle={2}
-                leading={
-                  <View style={[styles.flatIconBadge, badgeStyle]}>
-                    <Icon size={20} color={iconColor} strokeWidth={2} />
+              <View style={styles.templateCardRow}>
+                <View style={[styles.flatIconBadge, badgeStyle]}>
+                  <Icon size={20} color={iconColor} strokeWidth={2} />
+                </View>
+                <View style={styles.templateCardContent}>
+                  <AppText style={styles.templateCardTitle} numberOfLines={2}>
+                    {t(`evesense.templates.${template.id}.title`)}
+                  </AppText>
+                  <AppText
+                    style={styles.templateCardSummary}
+                    color={theme.textSecondary}
+                    numberOfLines={2}
+                  >
+                    {t(`evesense.templates.${template.id}.summary`)}
+                  </AppText>
+                  <View style={styles.badgeRow}>
+                    <AppBadge
+                      label={t(
+                        template.handler === 'gateway'
+                          ? 'evesense.automationReady'
+                          : 'evesense.deviceOnly',
+                      )}
+                      variant={
+                        template.handler === 'gateway'
+                          ? 'primary'
+                          : 'neutral'
+                      }
+                      size="sm"
+                      shape="pill"
+                    />
                   </View>
-                }
-                iconBox={false}
-                showChevron={true}
-                subtitle={
-                  <View style={styles.librarySubtitleCol}>
-                    <AppText color={theme.textSecondary} numberOfLines={2}>
-                      {t(`evesense.templates.${template.id}.summary`)}
-                    </AppText>
-                    <View style={styles.badgeRow}>
-                      <AppBadge
-                        label={t(
-                          template.handler === 'gateway'
-                            ? 'evesense.automationReady'
-                            : 'evesense.deviceOnly',
-                        )}
-                        variant={
-                          template.handler === 'gateway'
-                            ? 'primary'
-                            : 'neutral'
-                        }
-                        size="sm"
-                        shape="pill"
-                      />
-                    </View>
-                  </View>
-                }
-              />
+                </View>
+                <ChevronRight
+                  size={18}
+                  color={theme.textSecondary}
+                  opacity={0.5}
+                />
+              </View>
             </AppCard>
           );
         })

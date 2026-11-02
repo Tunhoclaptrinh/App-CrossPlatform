@@ -143,7 +143,7 @@ Phần dưới mô tả các khả năng có sẵn của React Native base mà E
   * `AppHeader`: Thanh tiêu đề tùy biến (Title, Subtitle, Back, Action buttons).
   * `AppLogo`: Logo vector đa sắc thái Gradient.
   * `AppInput`: Ô nhập chuẩn kèm Icon, ẩn/hiện mật khẩu, báo lỗi đỏ.
-  * `AppCard`: Thẻ đa biến thể (`elevated`, `outlined`, `flat`, `glass` Apple Liquid Glass chuẩn khúc xạ quang học, loại bỏ viền đen đục, tích hợp viền trắng phản quang $0.80$, specular highlight và bán kính đồng tâm).
+  * `AppCard`: Thẻ đa biến thể (`elevated`, `outlined`, `flat`, `glass` Apple Liquid Glass chuẩn khúc xạ quang học, loại bỏ viền đen đục, elevation = 0 triệt tiêu quầng shadow dơ trên Android, layout phẳng trực tiếp đồng nhất màu 100% loại bỏ anti-pattern hộp lồng hộp, tích hợp viền trắng phản quang $0.80$, specular highlight và bán kính đồng tâm).
   * `AppBadge`: Huy hiệu trạng thái (`success`, `warning`, `error`, `info`, `neutral`).
   * `Skeleton` & `SkeletonCard`: Khung xương tải dữ liệu nhấp nháy 60 FPS Native Driver.
   * `EmptyState`: Màn hình thông báo danh sách trống thân thiện kèm nút hành động.

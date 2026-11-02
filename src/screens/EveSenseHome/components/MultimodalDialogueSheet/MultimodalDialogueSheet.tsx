@@ -8,7 +8,7 @@ import {
 } from 'react-native';
 import {
   Mic,
-  Send,
+  ArrowUp,
   ShieldCheck,
   Bot,
   SendHorizontal,
@@ -356,7 +356,7 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
             style={styles.sendButton}
             onPress={handleSendQuestion}
           >
-            <Send size={18} color="#FFFFFF" />
+            <ArrowUp size={20} color="#FFFFFF" strokeWidth={2.5} />
           </TouchableOpacity>
         </View>
 
