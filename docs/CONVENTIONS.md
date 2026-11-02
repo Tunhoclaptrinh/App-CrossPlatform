@@ -350,3 +350,8 @@ Dùng `AppDateTimeInput` cho ngày/giờ native, `AppInput multiline` cho ghi ch
 ### Ô nhập dài, header căn trái và segmented control
 
 AppInput nhiều dòng mặc định dùng bo góc card, kể cả preset pill; vẫn tôn trọng borderRadius truyền rõ ràng. AppHeader căn trái bỏ khoảng trống đầu nếu không có back/action. AppSegmentedControl cung cấp trạng thái chọn/vô hiệu hóa cho trợ năng và tôn trọng tùy chọn haptics toàn cục.
+
+
+### Release bundle dependency (November 2026)
+
+Declare `@babel/plugin-transform-export-namespace-from` directly in devDependencies because babel.config.js loads it. Do not depend on pnpm exposing transitive Babel plugins. Android bundle workers are capped at two to keep release builds usable on development machines.

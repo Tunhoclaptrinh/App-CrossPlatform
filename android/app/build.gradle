@@ -51,6 +51,7 @@ react {
     // hermesFlags = ["-O", "-output-source-map"]
 
     /* Autolinking */
+    extraPackagerArgs = ["--max-workers", "2"]
     autolinkLibrariesWithApp()
 }
 
