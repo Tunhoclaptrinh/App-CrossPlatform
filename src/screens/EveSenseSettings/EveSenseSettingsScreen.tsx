@@ -11,6 +11,10 @@ import {
   Layers,
   ShieldCheck,
   LayoutGrid,
+  Sun,
+  Moon,
+  Globe,
+  Languages,
 } from 'lucide-react-native';
 import {
   AppBadge,
@@ -112,13 +116,26 @@ export const EveSenseSettingsScreen: React.FC<EveSenseSettingsScreenProps> = ({
           <AppSegmentedControl<ThemeMode>
             value={mode}
             onChange={setThemeMode}
-            variant="pill"
+            variant="standard"
             disabled={disabled}
             fullWidth
-            options={(['system', 'light', 'dark'] as const).map(value => ({
-              value,
-              label: t(`evesense.settings.${value}`),
-            }))}
+            options={[
+              {
+                value: 'system',
+                label: t('evesense.settings.system'),
+                icon: <Smartphone size={14} />,
+              },
+              {
+                value: 'light',
+                label: t('evesense.settings.light'),
+                icon: <Sun size={14} />,
+              },
+              {
+                value: 'dark',
+                label: t('evesense.settings.dark'),
+                icon: <Moon size={14} />,
+              },
+            ]}
           />
 
           <AppDivider />
@@ -159,12 +176,20 @@ export const EveSenseSettingsScreen: React.FC<EveSenseSettingsScreenProps> = ({
           <AppSegmentedControl<ThemeStyle>
             value={themeStyle}
             onChange={setThemeStyle}
-            variant="pill"
+            variant="standard"
             disabled={disabled}
             fullWidth
             options={[
-              { value: 'apple-glass', label: '🍏 Liquid Glass' },
-              { value: 'default', label: '📱 Flat Chuẩn' },
+              {
+                value: 'apple-glass',
+                label: 'Liquid Glass',
+                icon: <Sparkles size={14} />,
+              },
+              {
+                value: 'default',
+                label: 'Flat Base',
+                icon: <Layers size={14} />,
+              },
             ]}
           />
 
@@ -177,12 +202,20 @@ export const EveSenseSettingsScreen: React.FC<EveSenseSettingsScreenProps> = ({
           <AppSegmentedControl<'vi' | 'en'>
             value={language}
             onChange={value => useAppStore.getState().setLanguage(value)}
-            variant="pill"
+            variant="standard"
             disabled={disabled}
             fullWidth
             options={[
-              { value: 'vi', label: 'Tiếng Việt' },
-              { value: 'en', label: 'English' },
+              {
+                value: 'vi',
+                label: 'Tiếng Việt',
+                icon: <Languages size={14} />,
+              },
+              {
+                value: 'en',
+                label: 'English',
+                icon: <Globe size={14} />,
+              },
             ]}
           />
 

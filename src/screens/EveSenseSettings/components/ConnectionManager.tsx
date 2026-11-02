@@ -286,31 +286,43 @@ export const ConnectionManager: React.FC = () => {
             </AppText>
             <View style={styles.presetButtonsRow}>
               <AppButton
-                title="+ Make.com"
-                variant="tonal"
+                title="Make.com"
+                variant="outline"
                 size="sm"
                 borderRadius={BorderRadius.pill}
+                style={styles.presetBtnMake}
+                textStyle={styles.presetTextMake}
+                leftIcon={<Plus size={13} color="#7C3AED" strokeWidth={2.5} />}
                 onPress={() => openAddModal('make')}
               />
               <AppButton
-                title="+ n8n"
-                variant="tonal"
+                title="n8n"
+                variant="outline"
                 size="sm"
                 borderRadius={BorderRadius.pill}
+                style={styles.presetBtnN8n}
+                textStyle={styles.presetTextN8n}
+                leftIcon={<Plus size={13} color="#EF4444" strokeWidth={2.5} />}
                 onPress={() => openAddModal('n8n')}
               />
               <AppButton
-                title="+ Gateway (Docker)"
-                variant="tonal"
+                title="Gateway (Docker)"
+                variant="outline"
                 size="sm"
                 borderRadius={BorderRadius.pill}
+                style={styles.presetBtnGateway}
+                textStyle={styles.presetTextGateway}
+                leftIcon={<Plus size={13} color="#0D9488" strokeWidth={2.5} />}
                 onPress={() => openAddModal('gateway')}
               />
               <AppButton
-                title="+ Zapier"
-                variant="tonal"
+                title="Zapier"
+                variant="outline"
                 size="sm"
                 borderRadius={BorderRadius.pill}
+                style={styles.presetBtnZapier}
+                textStyle={styles.presetTextZapier}
+                leftIcon={<Plus size={13} color="#F97316" strokeWidth={2.5} />}
                 onPress={() => openAddModal('zapier')}
               />
             </View>
@@ -430,7 +442,7 @@ export const ConnectionManager: React.FC = () => {
           <AppSegmentedControl<AutomationProvider>
             value={provider}
             onChange={handleProviderChange}
-            variant="pill"
+            variant="standard"
             fullWidth
             options={[
               { value: 'make', label: 'Make' },
@@ -562,8 +574,10 @@ export const ConnectionManager: React.FC = () => {
                 <View style={styles.modalBtnCol}>
                   <AppButton
                     title={t('common.cancel', 'Hủy')}
-                    variant="tonal"
+                    variant="outline"
                     borderRadius={BorderRadius.pill}
+                    style={styles.cancelBtn}
+                    textStyle={styles.cancelBtnText}
                     onPress={() => setModalVisible(false)}
                     fullWidth
                   />
@@ -646,6 +660,44 @@ const styles = StyleSheet.create({
     marginTop: Spacing.sm,
     flexWrap: 'wrap',
     justifyContent: 'center',
+  },
+  presetBtnMake: {
+    backgroundColor: 'rgba(124, 58, 237, 0.08)',
+    borderColor: 'rgba(124, 58, 237, 0.3)',
+  },
+  presetTextMake: {
+    color: '#7C3AED',
+    fontWeight: '600',
+  },
+  presetBtnN8n: {
+    backgroundColor: 'rgba(239, 68, 68, 0.08)',
+    borderColor: 'rgba(239, 68, 68, 0.3)',
+  },
+  presetTextN8n: {
+    color: '#EF4444',
+    fontWeight: '600',
+  },
+  presetBtnGateway: {
+    backgroundColor: 'rgba(13, 148, 136, 0.08)',
+    borderColor: 'rgba(13, 148, 136, 0.3)',
+  },
+  presetTextGateway: {
+    color: '#0D9488',
+    fontWeight: '600',
+  },
+  presetBtnZapier: {
+    backgroundColor: 'rgba(249, 115, 22, 0.08)',
+    borderColor: 'rgba(249, 115, 22, 0.3)',
+  },
+  presetTextZapier: {
+    color: '#F97316',
+    fontWeight: '600',
+  },
+  cancelBtn: {
+    borderColor: 'rgba(148, 163, 184, 0.35)',
+  },
+  cancelBtnText: {
+    fontWeight: '600',
   },
   cardsList: {
     gap: Spacing.sm,

@@ -414,6 +414,14 @@ Declare the Babel export-namespace plugin and RN-matched hermes-compiler directl
   - Hộp thoại xác nhận Action Node phải được trình bày dưới dạng Modal chuẩn (`Modal transparent statusBarTranslucent`) với backdrop làm tối phủ kín toàn màn hình, header có nút đóng `X` và ghim chân trang (pinned bottom footer) chứa cụm nút hành động, thay vì dùng bottom sheet lửng gây che khuất hay lệch lạc với thanh điều hướng nổi.
 - **Chuẩn Hóa Màn Hình Cài Đặt Theo Base UI (Settings Screen Base UI Standard):**
   - Màn hình cài đặt phải tích hợp đầy đủ công năng từ Base UI: bộ chọn 6 màu sắc chủ đạo (`AccentPalettes`), chuyển đổi phong cách bề mặt `apple-glass` vs `default`, nút mở nhanh `ThemeStudioModal`, và danh sách thông tin hệ thống chuẩn hóa bằng `AppListGroup` + `CupertinoIconTile` (hiển thị kiến trúc Fabric & TurboModules). Đáy cuộn trang phải thiết lập `contentBottomInset: 180` để không bị che bởi floating bottom nav.
+- **Tiêu Chuẩn Icon Vector Phẳng (Triệt Tiêu Emoji Hệ Điều Hành):**
+  - Mọi thành phần điều khiển, segmented control, nút bấm preset và nhãn kích hoạt cảm biến tuyệt đối KHÔNG sử dụng emoji hệ điều hành (`🍏`, `📱`, `⚡`, `👆`, `🎙️`, `📸`...). Bắt buộc sử dụng icon vector phẳng từ `lucide-react-native` (kích thước chuẩn 14-16px, strokeWidth 2-2.5) với màu sắc semantic hài hòa.
+- **Quy Chuẩn Bán Kính Bo Góc Segment Đồng Tâm (Concentric Segment Control):**
+  - Các khối Segmented Control nằm trong thẻ card $16\text{px}$ phải sử dụng `variant="standard"` (bán kính ray ngoài $12\text{px}$, con trượt trượt $10\text{px}$), triệt tiêu hoàn toàn dạng viên thuốc kéo dài 9999px gây xung đột hình học với khung thẻ bo vuông/squircle.
+- **Phân Cấp Màu Sắc Nút Thao Tác (Button Contrast & Hierarchy):**
+  - Trong các cụm nút hành động đôi: Nút Xác Nhận (Confirm) giữ vai trò Primary CTA nổi bật (nền `colors.primary`, chữ và icon `#FFFFFF`); Nút Hủy (Cancel) giữ vai trò Secondary trung tính (`variant="outline"`, viền mảnh hairline, màu chữ và icon theo `theme.text`), tránh hiện tượng hai nút cùng tranh chấp màu rực rỡ gây nhiễu thị giác.
+- **Truyền Thuộc Tính Flex Toàn Cục Trong `AppButton` (Global Layout Forwarding):**
+  - `AppButton` tự động trích xuất các thuộc tính dàn trang (`flex`, `flexGrow`, `flexShrink`, `flexBasis`, `width`, `minWidth`, `margin`, `alignSelf`) từ `style` và truyền vào `<Animated.View>` gốc, đảm bảo các nút bấm khai báo `style={{ flex: 1 }}` luôn giãn đều 50/50 tự nhiên trong hàng flex.
 
 ### Reviewed shared UI surfaces (2026-11-02)
 

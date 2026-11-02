@@ -172,7 +172,7 @@ export const GestureVoiceSettingsScreen: React.FC<GestureVoiceSettingsScreenProp
         haptics.success();
         const action = ACTION_NODE_OPTIONS.find(a => a.id === gestureSettings.holdToTalkAction);
         const actionName = action ? action.name : 'Trợ lý AI';
-        showToast(`✅ Đã nhận diện lệnh thoại -> Kích hoạt Action Node: [${actionName}]`);
+        showToast(`Đã nhận diện lệnh thoại -> Kích hoạt Action Node: [${actionName}]`);
       }, 3000);
     } else {
       setIsListeningTest(false);
@@ -184,7 +184,7 @@ export const GestureVoiceSettingsScreen: React.FC<GestureVoiceSettingsScreenProp
     haptics.heavy();
     const action = ACTION_NODE_OPTIONS.find(a => a.id === gestureSettings.shakeAction);
     const actionName = action ? action.name : 'Chưa gán';
-    showToast(`⚡ Cảm biến gia tốc phát hiện lắc máy -> Kích hoạt Action Node: [${actionName}]!`);
+    showToast(`Cảm biến gia tốc phát hiện lắc máy -> Kích hoạt Action Node: [${actionName}]!`);
   }, [gestureSettings.shakeAction, showToast]);
 
   const handleSelectVoice = useCallback(

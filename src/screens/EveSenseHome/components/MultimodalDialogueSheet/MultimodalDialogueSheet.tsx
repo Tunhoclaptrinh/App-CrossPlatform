@@ -66,12 +66,12 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
       const taskTitle = selectedTask ? selectedTask.name : activeProfileLabel;
       const triggerBadgeText =
         triggerSource === 'shake_gesture'
-          ? '⚡ Cảm biến gia tốc: Lắc máy'
+          ? 'Cảm biến gia tốc: Lắc máy'
           : triggerSource === 'double_tap'
-          ? '👆 Cử chỉ: Chạm đúp khung ngắm'
+          ? 'Cử chỉ: Chạm đúp khung ngắm'
           : triggerSource === 'push_to_talk'
-          ? '🎙️ Cảm biến âm thanh: Push-to-Talk'
-          : '📸 Nút thu nhận 1-chạm';
+          ? 'Cảm biến âm thanh: Push-to-Talk'
+          : 'Nút thu nhận 1-chạm';
 
       const initialUserMsg: AssistantMessage = {
         id: `msg-user-init-${Date.now()}`,
@@ -88,9 +88,9 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
         timestamp: 'Vừa xong',
         multimodalType: 'task_result',
         quickReplies: [
-          '⚡ Gửi ngay vào hệ thống',
-          '📝 Thêm ghi chú: "Chi phí quý 4"',
-          '🔒 Kiểm tra khóa mã hóa',
+          'Gửi ngay vào hệ thống',
+          'Thêm ghi chú: "Chi phí quý 4"',
+          'Kiểm tra khóa mã hóa',
         ],
         metadata: {
           taskName: taskTitle,
@@ -409,10 +409,12 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
             <View style={styles.actionBtnCol}>
               <AppButton
                 title="Hủy"
-                variant="tonal"
+                variant="outline"
                 size="md"
                 borderRadius={BorderRadius.pill}
-                leftIcon={<X size={16} color={theme.textSecondary} />}
+                style={styles.cancelBtn}
+                textStyle={styles.cancelBtnText}
+                leftIcon={<X size={16} color={theme.text} />}
                 fullWidth
                 disabled={isTransmitting}
                 onPress={handleBackdropClose}

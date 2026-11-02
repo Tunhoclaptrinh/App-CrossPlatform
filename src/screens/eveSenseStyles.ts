@@ -130,7 +130,7 @@ export const createEveSenseStyles = (theme: ThemeColors) =>
       alignItems: 'center',
       justifyContent: 'center',
       borderWidth: 2.5,
-      borderColor: 'transparent',
+      borderColor: theme.border,
     },
     accentCircleActive: {
       borderColor: theme.text,

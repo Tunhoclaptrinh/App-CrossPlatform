@@ -299,4 +299,12 @@ export const createStyles = (theme: ThemeColors, isDark: boolean) =>
     actionBtnCol: {
       flex: 1,
     },
+    cancelBtn: {
+      backgroundColor: isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(0, 0, 0, 0.04)',
+      borderColor: isDark ? 'rgba(255, 255, 255, 0.16)' : 'rgba(0, 0, 0, 0.10)',
+    },
+    cancelBtnText: {
+      color: theme.text,
+      fontWeight: '600',
+    },
   });
