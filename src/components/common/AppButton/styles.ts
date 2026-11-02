@@ -1,3 +1,4 @@
+import { readableAccentColor, readableOnColor } from '@/utils/colorContrast';
 import { StyleSheet } from 'react-native';
 import { Spacing, RadiusPresets, RadiusPresetConfig, ControlSize } from '@/constants/theme';
 import type { ThemeColors } from '@/constants/colors';
@@ -16,6 +17,10 @@ export const createButtonStyles = (
       borderRadius: radius.control,
       overflow: 'hidden',
       position: 'relative',
+    },
+    touchTarget: {
+      minHeight: ControlSize.md.height,
+      minWidth: ControlSize.md.height,
     },
     fullWidth: {
       width: '100%',
@@ -148,22 +153,30 @@ export const getIconOnlySizeStyle = (
   }
 };
 
-export const getButtonTextColor = (variant: AppButtonVariant, colors: ThemeColors): string => {
+export const getButtonTextColor = (
+  variant: AppButtonVariant,
+  colors: ThemeColors,
+  backgroundOverride?: string,
+): string => {
   switch (variant) {
     case 'outline':
-      return colors.primary;
     case 'tonal':
-      return colors.primary;
+      return readableAccentColor(colors);
     case 'ghost':
-      return colors.text;
     case 'glass':
       return colors.text;
-    case 'danger':
-    case 'success':
-    case 'primary':
-    case 'secondary':
-    default:
-      return '#FFFFFF';
+    default: {
+      const background =
+        backgroundOverride ??
+        (variant === 'danger'
+          ? colors.error
+          : variant === 'success'
+          ? colors.success
+          : variant === 'secondary'
+          ? colors.secondary
+          : colors.primary);
+      return readableOnColor(background);
+    }
   }
 };
 

@@ -1,3 +1,4 @@
+import { readableAccentColor } from '@/utils/colorContrast';
 import { StyleSheet } from 'react-native';
 import { BorderRadius, Spacing, RadiusPresetConfig, ControlSize } from '@/constants/theme';
 import type { ThemeColors } from '@/constants/colors';
@@ -34,7 +35,7 @@ export const getBadgeColors = (variant: AppBadgeVariant = 'primary', themeColors
     default:
       return {
         bg: themeColors.primaryLight,
-        text: themeColors.primary,
+        text: readableAccentColor(themeColors),
       };
   }
 };

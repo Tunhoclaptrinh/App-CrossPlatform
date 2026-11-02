@@ -1,3 +1,4 @@
+import { readableAccentColor } from '@/utils/colorContrast';
 import React, { useState, useEffect, useMemo } from 'react';
 import {
   View,
@@ -214,7 +215,7 @@ export const AppSelect = React.memo(function AppSelectComponent<T = string | num
       </TouchableOpacity>
 
       {error && (
-        <AppText variant="caption" color={themeColors.error} style={styles.errorText}>
+        <AppText variant="caption" color={themeColors.errorText} style={styles.errorText}>
           {error}
         </AppText>
       )}
@@ -342,7 +343,7 @@ export const AppSelect = React.memo(function AppSelectComponent<T = string | num
                           style={[
                             styles.optionLabel,
                             isSelected && styles.optionLabelSelected,
-                            { color: isSelected ? themeColors.primary : themeColors.text },
+                            { color: isSelected ? readableAccentColor(themeColors) : themeColors.text },
                           ]}
                         >
                           {option.label}

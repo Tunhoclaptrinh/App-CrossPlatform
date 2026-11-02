@@ -7,6 +7,7 @@ import type { AppCardProps } from './types';
 import {
   styles,
   createCardVariantStyle,
+  createHighlightStyle,
   createCardLayoutStyle,
 } from './styles';
 import { resolveSurfaceColors } from '../surfaceUtils';
@@ -109,11 +110,15 @@ const AppCardComponent: React.FC<AppCardProps> = ({
     [cardRadius, resolvedPadding, gap, cardVariantStyle],
   );
 
+  const highlightStyle = React.useMemo(() => createHighlightStyle(cardRadius), [cardRadius]);
+
   const highlightElement = isGlassCard ? (
     <View
+      pointerEvents="none"
       style={[
         styles.specularHighlight,
         isDark ? styles.specularHighlightDark : styles.specularHighlightLight,
+        highlightStyle,
       ]}
     />
   ) : null;

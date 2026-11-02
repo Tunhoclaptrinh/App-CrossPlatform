@@ -144,7 +144,7 @@ export const useAppStore = create<AppStoreState>()(
       meshVariant: 'aurora',
       setMeshVariant: (variant: MeshVariant) => set({ meshVariant: variant }),
 
-      headerVariant: 'standard',
+      headerVariant: 'floating-pill',
       setHeaderVariant: (variant: HeaderVariant) => set({ headerVariant: variant }),
       toggleHeaderVariant: () => {
         const current = get().headerVariant;
@@ -208,7 +208,7 @@ export const useAppStore = create<AppStoreState>()(
           themeMode: 'light',
           meshVariant: 'aurora',
           customCardRadius: undefined,
-          headerVariant: 'standard',
+          headerVariant: 'floating-pill',
           headerBackStyle: 'glass-capsule',
           headerActionStyle: 'capsule',
           headerTitleAlign: 'center',
