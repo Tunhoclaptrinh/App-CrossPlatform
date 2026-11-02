@@ -409,3 +409,10 @@ Hermes V1 release compilation with pnpm requires a direct `hermes-compiler` devD
 ### Inline offline banner
 
 OfflineBanner supports placement="inline" for navigation shells: it reserves safe-area space in normal layout and keeps bottom tabs usable while offline. Floating placement remains the default for existing callers. Position styles belong in the companion styles.ts.
+
+
+### Kotlin / KSP and interactive development
+
+Keep Android root `kotlinVersion` at `2.2.10` for the currently resolved toolchain. AsyncStorage3.1.1 selects KSP using this property; declaring2.2.0 while Gradle resolves Kotlin2.2.10 selects the older KSP2.2.0-2.0.2 and causes compatibility warnings. With2.2.10 it selects KSP2.2.10-2.0.2 ([upstream release](https://github.com/google/ksp/releases/tag/2.2.10-2.0.2)); do not patch node_modules or suppress the warning.
+
+Use three terminals: `pnpm api` (mock backend), `pnpm start` (Metro; keep this terminal open, press r to reload), and `pnpm android:fast` (install/launch emulator build; this command normally exits). On a phone use `pnpm android:device`. Fast Refresh applies JS/TS edits automatically; rebuild for native dependencies/Gradle changes. A release APK uses its embedded bundle and has no Metro reload interface. Stop any existing Metro on8081 before starting another; a Metro launched in a background tool session cannot show its interactive controls in the shell that ran install. See [React Native device workflow](https://reactnative.dev/docs/0.87/running-on-device).
