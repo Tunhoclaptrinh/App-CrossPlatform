@@ -1,3 +1,4 @@
+import { readableAccentColor } from '@/utils/colorContrast';
 import React, { useMemo } from 'react';
 import { Pressable, View } from 'react-native';
 import {
@@ -45,7 +46,7 @@ export const StudySessionCard = React.memo(
             </View>
             <View style={styles.body}>
               {dayLabel && (
-                <AppText variant="caption" color={theme.primary}>
+                <AppText variant="caption" color={readableAccentColor(theme)}>
                   {dayLabel}
                 </AppText>
               )}

@@ -87,7 +87,7 @@ export function StudyPage({
           onPress={refreshStudy}
         />
       </View>
-      {remote.error && <AppText color={theme.error}>{remote.error}</AppText>}
+      {remote.error && <AppText color={theme.errorText}>{remote.error}</AppText>}
       {remote.notice && <AppText>{remote.notice}</AppText>}
     </AppCard>
   ) : null;

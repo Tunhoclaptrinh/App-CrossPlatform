@@ -1,3 +1,4 @@
+import { readableAccentColor, readableOnColor } from '@/utils/colorContrast';
 import { useMemo } from 'react';
 import { StyleSheet } from 'react-native';
 import { BorderRadius, Spacing, Typography } from '@/constants';
@@ -54,7 +55,7 @@ export const createStudyStyles = (
       borderWidth: StyleSheet.hairlineWidth,
       borderColor: theme.borderStrong,
     },
-    statValue: { ...Typography.h2, color: theme.primary },
+    statValue: { ...Typography.h2, color: readableAccentColor(theme) },
     note: { ...Typography.caption, color: theme.textSecondary },
     dateRow: {
       flexDirection: 'row',
@@ -75,14 +76,14 @@ export const createStudyStyles = (
       backgroundColor: theme.surface,
     },
     daySelected: { backgroundColor: theme.primary, borderColor: theme.primary },
-    dayTextSelected: { color: theme.textInverse },
+    dayTextSelected: { color: readableOnColor(theme.primary) },
     dot: {
       width: Spacing.xs,
       height: Spacing.xs,
       borderRadius: BorderRadius.full,
       backgroundColor: theme.primary,
     },
-    dotSelected: { backgroundColor: theme.textInverse },
+    dotSelected: { backgroundColor: readableOnColor(theme.primary) },
     dotEmpty: { backgroundColor: 'transparent' },
     metaRow: {
       paddingVertical: Spacing.md,
@@ -91,7 +92,7 @@ export const createStudyStyles = (
       borderColor: theme.borderStrong,
     },
     metaValue: { ...Typography.subtitle },
-    score: { ...Typography.h1, color: theme.primary },
+    score: { ...Typography.h1, color: readableAccentColor(theme) },
     gradeRow: { marginBottom: Spacing.md },
     separator: { height: Spacing.base },
     themeRow: { gap: Spacing.md },

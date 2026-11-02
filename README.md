@@ -321,3 +321,5 @@ Use `readableAccentColor` for small accent labels on tonal surfaces: retain prim
 Glass card highlights must follow the same radius as the card, with pointerEvents="none" so the decorative layer never captures touches. OfflineBanner placement="inline" reserves layout space for navigation shells; existing floating placement remains the default. Preserve main's AppCard surface/gap/disabled/accessibility API, ScreenWrapper slots, AppScreenLayout, AppNavigationTabBar and AppSwipeableRow when backporting; do not replace these with older study-branch files.
 
 Validation messages (AppInput/AppSelect/AppDateTimeInput) and destructive list labels use errorText rather than fill-red; selected AppSelect/outline segments use readableAccentColor. Keep caller overrides available.
+
+Study UI review: overdue copy uses errorText; course/session/result labels use the shared readableAccentColor helper. Selected timetable day labels/dots use readableOnColor(primary). Preserve shared radius tokens and the existing mesh; details of the main comparison are in docs/base-review-2026-11-02.md.

@@ -1,3 +1,4 @@
+import { readableAccentColor } from '@/utils/colorContrast';
 import { StyleSheet } from 'react-native';
 import { BorderRadius, Spacing, Typography } from '@/constants';
 import type { ThemeColors } from '@/constants/colors';
@@ -10,7 +11,7 @@ export const createStyles = (theme: ThemeColors) =>
       backgroundColor: theme.surfaceSubtle,
     },
     body: { flex: 1, gap: Spacing.xs },
-    code: { ...Typography.overline, color: theme.primary },
+    code: { ...Typography.overline, color: readableAccentColor(theme) },
     title: { ...Typography.subtitle },
     footer: {
       flexDirection: 'row',

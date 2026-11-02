@@ -1,3 +1,4 @@
+import { readableAccentColor } from '@/utils/colorContrast';
 import React from 'react';
 import { View } from 'react-native';
 import { ChevronRight } from 'lucide-react-native';
@@ -25,7 +26,7 @@ function GradeListItem({
     <AppCard style={styles.gradeRow} onPress={() => onPress(grade.id)}>
       <View style={styles.row}>
         <View style={styles.flex}>
-          <AppText variant="caption" color={theme.primary}>
+          <AppText variant="caption" color={readableAccentColor(theme)}>
             {course.code} · {course.semester}
           </AppText>
           <AppText variant="subtitle">{course.name}</AppText>

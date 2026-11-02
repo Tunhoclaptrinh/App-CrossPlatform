@@ -87,14 +87,14 @@ export const StudyAssignmentCard = React.memo(
             <CalendarClock
               size={15}
               color={
-                dueInfo.status === 'overdue' ? theme.error : theme.textSecondary
+                dueInfo.status === 'overdue' ? theme.errorText : theme.textSecondary
               }
             />
             <AppText
               variant="caption"
               style={styles.dueText}
               color={
-                dueInfo.status === 'overdue' ? theme.error : theme.textSecondary
+                dueInfo.status === 'overdue' ? theme.errorText : theme.textSecondary
               }
             >
               {t('study.dueAt')}:{' '}
