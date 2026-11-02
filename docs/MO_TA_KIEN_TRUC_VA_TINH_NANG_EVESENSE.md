@@ -74,7 +74,7 @@ flowchart TB
 
 ## 3. Đặc Tả Phân Hệ Ứng Dụng Di Động
 
-Phân hệ Mobile App đặt tại thư mục `app/src/`, được kiến trúc theo chuẩn Module hóa phân lớp rõ ràng:
+Phân hệ Mobile App đặt tại thư mục gốc `src/`, được kiến trúc theo chuẩn Module hóa phân lớp rõ ràng:
 
 ### 3.1. Thiết Kế Giao Diện Chuẩn Apple Liquid Glass (UI/UX)
 - **AppleMeshBackground:** Phông nền chuyển màu gradient cực quang dịu nhẹ mô phỏng màn hình khoá iOS.
@@ -83,7 +83,7 @@ Phân hệ Mobile App đặt tại thư mục `app/src/`, được kiến trúc 
 - **Tương Phản Màu Chuẩn WCAG AAA:** Độ tương phản chữ và nền trong Light Mode đạt tỷ lệ vượt ngưỡng 7:1 (chữ chính `#0F172A`, phụ `#334155`), chống lóa mắt tuyệt đối dưới ánh sáng mặt trời.
 
 ### 3.2. Quản Lý Trạng Thái Tập Trung (Unified Global Store)
-- File: `app/src/hooks/useAppStore.ts`
+- File: `src/hooks/useAppStore.ts`
 - Công nghệ: **Zustand + AsyncStorage** middleware với versioning migration v1.
 - State được quản lý:
   - `themeMode`: `'system' | 'light' | 'dark'` (tự động lắng nghe thay đổi của hệ điều hành).
@@ -104,7 +104,7 @@ Màn hình chính `EveSenseHomeScreen.tsx` đóng vai trò là buồng lái đi�
 
 ## 4. Đặc Tả Dispatcher Đa Phương Thức & Kết Nối Tự Động Hóa
 
-Bộ điều phối trung tâm đặt tại `app/src/services/evesense/dispatcher.ts` chịu trách nhiệm đóng gói và chuyển phát dữ liệu:
+Bộ điều phối trung tâm đặt tại `src/services/evesense/dispatcher.ts` chịu trách nhiệm đóng gói và chuyển phát dữ liệu:
 
 ### 4.1. Cấu Trúc Payload Đa Phương Thức
 ```typescript
@@ -259,3 +259,4 @@ Cung cấp sẵn workflow mẫu hoàn chỉnh sẵn sàng import:
 | **Độ phủ Unit Test (Server)**| `> 90%` | **100% (6/6 tests)** | Node Native Test Runner |
 | **Lỗi TypeScript** | `0 lỗi` | **0 lỗi (Clean)** | Strict mode toàn bộ workspace |
 | **Lỗi ESLint** | `0 lỗi` | **0 lỗi, 0 warnings** | ESLint v8 flat / recommended rules |
+

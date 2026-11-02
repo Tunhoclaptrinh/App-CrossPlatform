@@ -59,9 +59,7 @@ flowchart TD
 
 ## 3. Hướng Dẫn Khởi Chạy Mobile App
 
-### 3.1. Chạy từ Thư mục Gốc Workspace (`App-CrossPlatform/`)
-
-Dự án đã được cấu hình pnpm workspace thông minh, bạn có thể thực thi ngay từ thư mục gốc:
+Toàn bộ ứng dụng di động nằm trực tiếp tại thư mục gốc của repository (`App-CrossPlatform/`). Bạn có thể thực thi ngay:
 
 ```bash
 # Bước 1: Khởi động Metro Bundler
@@ -69,20 +67,9 @@ pnpm start
 
 # Bước 2: Trong một cửa sổ Terminal khác, cài đặt và mở app trên Android
 pnpm android
-```
 
-### 3.2. Chạy trực tiếp từ Thư mục Mobile App (`app/`)
-
-Nếu bạn muốn làm việc độc lập với mã nguồn mobile:
-
-```bash
-cd app
-
-# Khởi động Metro Bundler
-pnpm start
-
-# Cài đặt app vào thiết bị / emulator Android
-pnpm android
+# Bước 3 (Tùy chọn): Chạy trên iOS (trên máy tính macOS có Xcode)
+pnpm ios
 ```
 
 > [!TIP]
@@ -205,31 +192,31 @@ pnpm test
 ### 8.1. Đóng gói Android (Google Play Store)
 
 1. **Chuẩn bị Keystore Ký Ứng Dụng:**
-   File mẫu debug đã có tại `app/android/app/debug.keystore`. Với bản release thương mại, tạo keystore riêng:
+   File mẫu debug đã có tại `android/app/debug.keystore`. Với bản release thương mại, tạo keystore riêng:
    ```bash
    keytool -genkeypair -v -storetype PKCS12 -keystore release.keystore -alias evesense-key -keyalg RSA -keysize 2048 -validity 10000
    ```
-2. **Cấu hình ký trong `app/android/app/build.gradle`:** Khai báo thông tin keystore trong khối `signingConfigs.release`.
+2. **Cấu hình ký trong `android/app/build.gradle`:** Khai báo thông tin keystore trong khối `signingConfigs.release`.
 3. **Đóng gói Android App Bundle (AAB):**
    ```bash
-   cd app/android
+   cd android
    ./gradlew clean bundleRelease
    ```
    Tệp tin kết quả sẵn sàng upload lên Google Play Console:
-   `app/android/app/build/outputs/bundle/release/app-release.aab`
+   `android/app/build/outputs/bundle/release/app-release.aab`
 4. **Đóng gói Universal APK (Dành cho kiểm thử nội bộ hoặc cài trực tiếp):**
    ```bash
-   cd app/android
+   cd android
    ./gradlew assembleRelease
    ```
    Tệp tin kết quả:
-   `app/android/app/build/outputs/apk/release/app-release.apk`
+   `android/app/build/outputs/apk/release/app-release.apk`
 
 ### 8.2. Đóng gói iOS (Apple App Store)
 
 1. **Cài đặt Pods:**
    ```bash
-   cd app/ios
+   cd ios
    pod install
    ```
 2. **Mở Xcode:**
@@ -262,3 +249,4 @@ pnpm test
 ### Q3: Khi gửi task sang Gateway bị báo lỗi `Anti-replay verification failed`
 - **Nguyên nhân:** Đồng hồ trên điện thoại của bạn bị lệch quá 5 phút so với đồng hồ của máy chủ Gateway, hoặc task đó bị gửi lặp lại nonce.
 - **Khắc phục:** Đồng bộ lại giờ trên điện thoại tự động theo múi giờ mạng (`Automatic date & time`).
+

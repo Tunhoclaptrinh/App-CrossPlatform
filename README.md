@@ -1,28 +1,22 @@
-# EveSense — Universal Multi-Tier Workspace
+# EveSense — Mobile Application (React Native 0.87 CLI & TypeScript)
 
-Chào mừng đến với hệ sinh thái **EveSense**. Dự án được tổ chức theo mô hình Multi-Tier Workspace tinh gọn, phân tách độc lập các tầng ứng dụng và hạ tầng với **kho lưu trữ Git riêng biệt**:
+Chào mừng đến với **EveSense** — Ứng dụng di động điều phối tự động hóa đa phương thức thông minh. Kho lưu trữ `App-CrossPlatform` là **mã nguồn nguyên vẹn của Ứng dụng Di động** (`Tunhoclaptrinh/App-CrossPlatform.git`), được cấu trúc chuẩn mực tại thư mục gốc:
 
 ```text
-App-CrossPlatform/
-├── app/                  # Mobile App (React Native 0.87 CLI, TypeScript)
-│   ├── .git/             # GIT RIÊNG: Tunhoclaptrinh/App-CrossPlatform.git (nhánh feat/evesense)
-│   ├── android/          # Android Native (Bảo mật mạng HTTPS, LAN IP private)
-│   ├── ios/              # iOS Native (ITSAppUsesNonExemptEncryption = false)
-│   ├── src/              # Logic ứng dụng di động, kết nối trực tiếp Make/n8n/Zapier/Gateway
-│   └── __tests__/        # 92 Jest Unit Tests (100% Pass)
-├── server/               # Enterprise Gateway (NestJS v10 Container)
-│   ├── .git/             # GIT RIÊNG: Backend Gateway độc lập
-│   ├── src/              # Crypto E2EE, Anti-Replay, Idempotency, Universal Forwarders
-│   ├── test/             # 6 Unit Tests (100% Pass)
-│   └── Dockerfile        # Container build non-root chuẩn bảo mật
-├── deploy/               # Cấu hình tự triển khai Docker Compose & n8n
-│   ├── docker-compose.yml             # Cụm Gateway + n8n đầy đủ
-│   ├── docker-compose.gateway-only.yml# Gateway độc lập cho Make.com / Dify
-│   ├── n8n/workflows/                 # Starter workflow mẫu
-│   └── .env.example                   # Mẫu cấu hình môi trường
-├── docs/                 # Tài liệu kiến trúc, hướng dẫn triển khai & conventions
-├── pnpm-workspace.yaml   # Workspace liên kết app và server
-└── package.json          # Script điều phối toàn bộ dự án từ thư mục gốc
+App-CrossPlatform/ (Git: Tunhoclaptrinh/App-CrossPlatform.git, feat/evesense)
+├── android/              # Mã nguồn Native Android (HTTPS Strict Network Security)
+├── ios/                  # Mã nguồn Native iOS (ITSAppUsesNonExemptEncryption = false)
+├── src/                  # Toàn bộ mã nguồn React Native (Viewport, Store, Dispatcher)
+├── __tests__/            # 12 test suites Jest (92/92 tests PASS 100%)
+├── package.json          # Dependencies & lệnh chạy chính (start, android, ios, test, lint)
+├── tsconfig.json         # TypeScript strict configuration
+├── jest.config.js        # Cấu hình Jest test runner
+├── metro.config.js       # Cấu hình Metro bundler hiệu năng cao
+├── docs/                 # Toàn bộ tài liệu hướng dẫn kỹ thuật & kiến trúc
+├── AGENTS.md             # Quy tắc phát triển AI Agent & Quality Verification Gates
+│
+├── server/               # [Hạ tầng đồng hành] Enterprise Gateway NestJS (quản lý repo riêng)
+└── deploy/               # [Hạ tầng đồng hành] Docker Compose & n8n Workflows
 ```
 
 ---
@@ -41,29 +35,30 @@ Toàn bộ hệ thống tài liệu chuyên sâu được lưu trữ tại thư 
 ## ⚡ Khởi Động Nhanh (Quick Start)
 
 ### 1. Dành cho Người dùng Phổ thông & Lập trình viên Mobile
-Cốt lõi sản phẩm là **Ứng dụng Di động** (chạy độc lập, không cần Docker/Server):
+Cốt lõi sản phẩm là **Ứng dụng Di động** (chạy độc lập, trực tiếp từ thư mục gốc, không cần Docker/Server):
 ```bash
-# Di chuyển vào thư mục Mobile App
-cd app
+# Cài đặt thư viện
+pnpm install
 
-# Chạy Metro Bundler
+# Khởi động Metro Bundler
 pnpm start
 
-# Cài đặt và chạy trên Android
+# Cài đặt và chạy trên Android Emulator / Thiết bị thật
 pnpm android
 
-# Chạy kiểm thử chất lượng Mobile App (12 suites, 92 tests)
+# Chạy kiểm thử chất lượng Mobile App (12 suites, 92 tests PASS 100%)
 pnpm test
 pnpm run lint
+npx tsc --noEmit
 ```
 
 ### 2. Dành cho Power User & Khách hàng Doanh nghiệp (Tự Host Gateway)
 ```bash
-# Khởi chạy cụm Gateway + n8n tự host qua Docker
-pnpm deploy:up
+# Khởi chạy cụm Gateway + n8n tự host qua Docker Compose
+docker compose -f deploy/docker-compose.yml up -d
 
-# Hoặc khởi chạy Gateway độc lập
-pnpm deploy:gateway
+# Hoặc khởi chạy Gateway độc lập (kết nối Make / Dify ngoài)
+docker compose -f deploy/docker-compose.gateway-only.yml up -d
 
 # Xem tài liệu API Swagger OpenAPI 3.0:
 # http://localhost:3000/api/docs
@@ -71,8 +66,18 @@ pnpm deploy:gateway
 # http://localhost:3000/dashboard
 ```
 
-### 3. Kiểm định Chất lượng Toàn Bộ Workspace (Pre-flight Gates)
-Từ thư mục gốc dự án:
+### 3. Kiểm định Chất lượng Nghiêm Ngặt (Pre-flight Gates)
+Trước khi commit hoặc push code:
+```bash
+# 1. Kiểm tra Linting (0 errors, 0 warnings)
+pnpm run lint
+
+# 2. Kiểm tra TypeScript (0 errors)
+npx tsc --noEmit
+
+# 3. Chạy toàn bộ 92 bài Unit Tests (100% PASS)
+pnpm test
+```
 ```bash
 # Chạy lint toàn bộ app (0 errors, 0 warnings)
 pnpm run lint

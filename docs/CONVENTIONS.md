@@ -1,15 +1,11 @@
 # Quy Chuẩn Lập Trình & Bảo Trì (Code Conventions & Maintenance Rules)
 
-## Cấu trúc Đa Tầng & Độc Lập Git (Multi-Tier & Git Decoupling Architecture)
+## Kiến trúc Kho Lưu Trữ Nguyên Vẹn & Phân Tách Hạ Tầng (Intact Mobile Repo & Decoupled Architecture)
 
-Dự án được phân chia thành các thư mục độc lập với Git riêng biệt:
-- `app/`: Chứa toàn bộ Ứng dụng Di động (Mobile App React Native 0.87, TypeScript).
-  - **Git Repository độc lập**: Thư mục `app/.git` duy trì kết nối tới `git@github.com:Tunhoclaptrinh/App-CrossPlatform.git` (nhánh `feat/evesense`), lưu giữ trọn vẹn toàn bộ lịch sử commit của Mobile App mà không bị lẫn mã nguồn server hay Docker.
-- `server/`: Chứa trạm điều phối Enterprise Gateway (NestJS v10 Container).
-  - **Git Repository độc lập**: Thư mục `server/.git` quản lý phiên bản riêng của gateway backend.
-- `deploy/`: Chứa cấu hình tự host và Docker Compose (Gateway + cụm n8n, starter workflows).
-- `docs/`: Lưu trữ toàn bộ tài liệu kiến trúc, hướng dẫn triển khai, nhật ký phiên làm việc.
-- Thư mục gốc (`App-CrossPlatform/`): Điều phối workspace thông qua `package.json` và `pnpm-workspace.yaml`.
+Dự án duy trì kho lưu trữ `App-CrossPlatform` là **mã nguồn nguyên vẹn của Ứng dụng Di động (Mobile App React Native 0.87, TypeScript)**:
+- **Mobile App (`/`)**: Toàn bộ mã nguồn React Native (`src/`, `android/`, `ios/`, `__tests__/`, `package.json`) nằm trực tiếp tại thư mục gốc của repository `Tunhoclaptrinh/App-CrossPlatform.git` (nhánh `feat/evesense`), không lồng folder phụ, đảm bảo 100% chuẩn quy cách React Native CLI.
+- **Hạ tầng Tự host Đồng hành (`server/` & `deploy/`)**: Trạm Enterprise Gateway (NestJS) và cấu hình Docker Compose được quản lý độc lập, được loại trừ qua `.gitignore` của app di động để khi phát hành mobile release không bị pha tạp mã nguồn backend.
+- **Tài liệu (`docs/`)**: Lưu trữ toàn bộ sổ tay vận hành, kiến trúc bảo mật E2EE và quy chuẩn chất lượng.
 
 ## Phân nhánh base và sản phẩm
 

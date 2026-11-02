@@ -68,6 +68,13 @@ yarn-error.log
 
 # Yarn
 .yarn/*
+
+# Enterprise Gateway & Self-Host Orchestration (Separately Managed)
+/server/
+/deploy/
+/docs/DOCKER_GATEWAY_GUIDE.md
+chat_history.md
+
 !.yarn/patches
 !.yarn/plugins
 !.yarn/releases
