@@ -389,3 +389,5 @@ import { Save, Share2, Bell } from 'lucide-react-native';
 ### Release bundle dependency (November 2026)
 
 Declare `@babel/plugin-transform-export-namespace-from` directly in devDependencies because babel.config.js loads it. Do not depend on pnpm exposing transitive Babel plugins. Android bundle workers are capped at two to keep release builds usable on development machines.
+
+Hermes V1 release compilation with pnpm requires a direct `hermes-compiler` devDependency matching React Native (RN 0.87.1: `250829098.0.17`), because Gradle resolves it from the project node_modules root. Update this pin when upgrading RN.
