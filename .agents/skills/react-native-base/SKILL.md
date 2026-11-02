@@ -7,7 +7,41 @@ description: Standard architectural patterns, unified state management, code con
 
 This skill documents the conventions, directory structure, state protocols, and development workflows for this project. Any AI assistant or developer working on this codebase must follow these guidelines.
 
-## 1. Project Directory Structure
+## 0. Multi-Tier Workspace Structure & Git Decoupling
+
+The repository is organized into cleanly decoupled directories with independent Git repositories:
+
+```text
+App-CrossPlatform/
+├── app/                  # Mobile App (React Native 0.87 CLI, TypeScript)
+│   ├── .git/             # DEDICATED Git Repo: Tunhoclaptrinh/App-CrossPlatform.git (feat/evesense)
+│   ├── android/          # Android Native Project (Strict HTTPS Network Security Config)
+│   ├── ios/              # iOS Native Project (ITSAppUsesNonExemptEncryption = false)
+│   ├── src/              # React Native Application Source
+│   ├── __tests__/        # 92 Jest Test Suites (100% Pass)
+│   └── package.json      # Mobile App dependencies
+├── server/               # Enterprise Gateway (NestJS v10 Container)
+│   ├── .git/             # DEDICATED Git Repo: Backend Gateway
+│   ├── src/              # NestJS Modules (Crypto E2EE, Anti-Replay, Idempotency, Forwarders)
+│   ├── test/             # 6 Unit Tests (100% Pass)
+│   ├── Dockerfile        # Non-root multi-stage production Docker build
+│   └── package.json      # NestJS dependencies
+├── deploy/               # Self-Hosted Deployment & Automation Orchestration
+│   ├── docker-compose.yml             # Gateway + Self-hosted n8n cluster
+│   ├── docker-compose.gateway-only.yml# Standalone Gateway (for Make / Dify users)
+│   ├── n8n/workflows/                 # Starter n8n workflows
+│   └── .env.example                   # Environment configuration template
+├── docs/                 # Solution Documentation & Guides
+├── pnpm-workspace.yaml   # Workspace linking app and server
+├── package.json          # Root Monorepo scripts (test, lint, tsc across packages)
+└── AGENTS.md             # AI Agent rules and Quality Verification Gates
+```
+
+### Git Isolation Rule
+- The Mobile App in `app/` maintains its own dedicated Git repository (`app/.git`), ensuring no server, Docker, or infrastructure files pollute mobile releases or git history.
+- The Gateway in `server/` maintains its own dedicated Git repository (`server/.git`).
+
+## 1. Mobile App Directory Structure (`app/src/`)
 
 - `src/assets/`: Static assets (images, custom icons, fonts). Export centrally via `src/assets/index.ts`.
 - `src/constants/`:

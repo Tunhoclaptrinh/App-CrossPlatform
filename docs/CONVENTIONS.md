@@ -1,5 +1,16 @@
 # Quy Chuẩn Lập Trình & Bảo Trì (Code Conventions & Maintenance Rules)
 
+## Cấu trúc Đa Tầng & Độc Lập Git (Multi-Tier & Git Decoupling Architecture)
+
+Dự án được phân chia thành các thư mục độc lập với Git riêng biệt:
+- `app/`: Chứa toàn bộ Ứng dụng Di động (Mobile App React Native 0.87, TypeScript).
+  - **Git Repository độc lập**: Thư mục `app/.git` duy trì kết nối tới `git@github.com:Tunhoclaptrinh/App-CrossPlatform.git` (nhánh `feat/evesense`), lưu giữ trọn vẹn toàn bộ lịch sử commit của Mobile App mà không bị lẫn mã nguồn server hay Docker.
+- `server/`: Chứa trạm điều phối Enterprise Gateway (NestJS v10 Container).
+  - **Git Repository độc lập**: Thư mục `server/.git` quản lý phiên bản riêng của gateway backend.
+- `deploy/`: Chứa cấu hình tự host và Docker Compose (Gateway + cụm n8n, starter workflows).
+- `docs/`: Lưu trữ toàn bộ tài liệu kiến trúc, hướng dẫn triển khai, nhật ký phiên làm việc.
+- Thư mục gốc (`App-CrossPlatform/`): Điều phối workspace thông qua `package.json` và `pnpm-workspace.yaml`.
+
 ## Phân nhánh base và sản phẩm
 
 - `main` là React Native base dùng chung. Bắt đầu công việc phát triển sản phẩm trên nhánh riêng; EveSense dùng `feat/evesense`.
