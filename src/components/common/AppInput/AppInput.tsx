@@ -147,7 +147,7 @@ export const AppInput: React.FC<AppInputProps> = React.memo(({
       </View>
 
       {error && (
-        <AppText variant="caption" color={themeColors.error} style={styles.errorText}>
+        <AppText variant="caption" color={themeColors.errorText} style={styles.errorText}>
           {error}
         </AppText>
       )}

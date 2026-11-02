@@ -441,3 +441,14 @@ Study tab revalidation follows focus via `useStudyRefreshOnFocus`: keep cached c
 ### Pill header and readable glass navigation
 
 App appearance now defaults/resets to the existing `floating-pill` header; stored theme preferences remain respected and the variant is still selectable in Theme Studio. The base floating-pill shape uses BorderRadius.pill unless the caller supplies a radius override. Header pill and frosted bottom dock share card-colored surfaces at F5 alpha (~96%) and borderStrong tokens, reducing text bleed-through while retaining the mesh background. Inactive nav labels use a stronger neutral in light mode; active labels use primaryDark in light mode / primary in dark mode, with a clearer selected fill/border. Explicit color/opacity/radius/contrast overrides remain supported. Do not set opacity on the whole navigation container, which would fade labels/icons too.
+
+
+### Reviewed shared UI surfaces (2026-11-02)
+
+Keep appearance in the existing store and Theme Studio. The floating-pill header uses a real pill radius by default; explicit radius/variant overrides and stored preferences still win. Floating/frosted docks and the pill header use card-colored F5 surfaces and stronger borders; labels remain fully opaque. Selected nav fill/border is clearer without replacing the mesh background.
+
+Use `readableAccentColor` for small accent labels on tonal surfaces: retain primary when it meets4.5:1, otherwise try primaryDark and finally black/white. Filled buttons use `readableOnColor`, preserving explicit caller colors; minimum button target is44dp. Light info text uses cyan700. These checks cover known opaque palette pairs, not arbitrary translucent/custom surfaces or full-app accessibility conformance.
+
+Glass card highlights must follow the same radius as the card, with pointerEvents="none" so the decorative layer never captures touches. OfflineBanner placement="inline" reserves layout space for navigation shells; existing floating placement remains the default. Preserve main's AppCard surface/gap/disabled/accessibility API, ScreenWrapper slots, AppScreenLayout, AppNavigationTabBar and AppSwipeableRow when backporting; do not replace these with older study-branch files.
+
+Validation messages (AppInput/AppSelect/AppDateTimeInput) and destructive list labels use errorText rather than fill-red; selected AppSelect/outline segments use readableAccentColor. Keep caller overrides available.

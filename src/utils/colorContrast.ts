@@ -1,3 +1,4 @@
+import type { ThemeColors } from '@/constants/colors';
 import { Palette } from '@/constants/colors';
 
 /** Relative luminance for opaque #RGB/#RRGGBB colors (sRGB, WCAG 2.2). */
@@ -26,4 +27,11 @@ export function readableOnColor(background: string): string {
   return whiteRatio === null || whiteRatio >= 4.5
     ? Palette.white
     : Palette.black;
+}
+
+/** Preserve the accent hue while keeping small labels legible on its tonal surface. */
+export function readableAccentColor(colors: Pick<ThemeColors, 'primary' | 'primaryLight' | 'primaryDark'>): string {
+  if ((contrastRatio(colors.primary, colors.primaryLight) ?? 0) >= 4.5) return colors.primary;
+  if ((contrastRatio(colors.primaryDark, colors.primaryLight) ?? 0) >= 4.5) return colors.primaryDark;
+  return readableOnColor(colors.primaryLight);
 }

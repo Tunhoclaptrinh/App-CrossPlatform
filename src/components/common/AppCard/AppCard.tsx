@@ -8,7 +8,7 @@ import { BorderRadius, Spacing } from '@/constants/theme';
 import { useThemeMode } from '@/hooks/useThemeMode';
 import { useAppStore } from '@/hooks/useAppStore';
 import type { AppCardProps } from './types';
-import { styles, createCardVariantStyle } from './styles';
+import { styles, createCardVariantStyle, createHighlightStyle } from './styles';
 
 const AppCardComponent: React.FC<AppCardProps> = ({
   children,
@@ -91,11 +91,15 @@ const AppCardComponent: React.FC<AppCardProps> = ({
     [cardRadius, resolvedPadding, cardVariantStyle]
   );
 
+  const highlightStyle = React.useMemo(() => createHighlightStyle(cardRadius), [cardRadius]);
+
   const highlightElement = isGlassCard ? (
     <View
+      pointerEvents="none"
       style={[
         styles.specularHighlight,
         isDark ? styles.specularHighlightDark : styles.specularHighlightLight,
+        highlightStyle,
       ]}
     />
   ) : null;

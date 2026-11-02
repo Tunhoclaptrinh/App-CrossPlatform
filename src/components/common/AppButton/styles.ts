@@ -1,4 +1,4 @@
-import { readableOnColor } from '@/utils/colorContrast';
+import { readableAccentColor, readableOnColor } from '@/utils/colorContrast';
 import { StyleSheet } from 'react-native';
 import {
   Spacing,
@@ -170,7 +170,7 @@ export const getButtonTextColor = (
   switch (variant) {
     case 'outline':
     case 'tonal':
-      return colors.primary;
+      return readableAccentColor(colors);
     case 'ghost':
     case 'glass':
       return colors.text;

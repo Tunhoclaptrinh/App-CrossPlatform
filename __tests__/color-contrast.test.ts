@@ -1,3 +1,4 @@
+import { getBadgeColors } from '@/components/common/AppBadge/styles';
 import { Colors, AccentPalettes } from '@/constants/colors';
 import { readableOnColor, contrastRatio } from '@/utils/colorContrast';
 import {
@@ -33,4 +34,18 @@ test('solid button labels meet AA contrast across light/dark themes and every ac
     minHeight: 44,
     minWidth: 44,
   });
+});
+
+
+test('tonal buttons and primary badges retain readable labels for all accent palettes', () => {
+  for (const mode of ['light', 'dark'] as const) {
+    for (const accent of Object.values(AccentPalettes)) {
+      const colors = { ...Colors[mode], ...accent[mode] };
+      const badge = getBadgeColors('primary', colors);
+      expect(contrastRatio(badge.text, badge.bg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(getButtonTextColor('tonal', colors), colors.primaryLight)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(getButtonTextColor('outline', colors), Colors[mode].card)).toBeGreaterThanOrEqual(4.5);
+    }
+  }
+  expect(contrastRatio(Colors.light.infoText, Colors.light.infoLight)).toBeGreaterThanOrEqual(4.5);
 });

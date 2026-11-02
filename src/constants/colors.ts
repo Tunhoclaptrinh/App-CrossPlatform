@@ -71,6 +71,7 @@ export const Palette = {
     100: '#CFFAFE',
     500: '#06B6D4',
     600: '#0891B2',
+    700: '#0E7490',
   },
 
   // Purple / Violet
@@ -243,7 +244,7 @@ export const Colors = {
 
     info: Palette.cyan[500],
     infoLight: Palette.cyan[50],
-    infoText: Palette.cyan[600],
+    infoText: Palette.cyan[700],
   },
 
   dark: {
