@@ -1,3 +1,7 @@
+import { remoteStateSchema } from '@/storage/validation';
+import type { RemoteState } from '@/api/types';
+import { remoteBridge } from '@/services/study/remoteBridge';
+import { generateId } from '@/utils/id';
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -20,7 +24,11 @@ import {
   parseStudyBackup,
   termSchema,
 } from '@/utils/studyData';
-import { studentEditSchema } from '@/utils/study';
+import {
+  studentEditSchema,
+  gradeTotal,
+  getGradeClassification,
+} from '@/utils/study';
 import type { AccentColor } from '@/constants/colors';
 import type { RadiusPreset, ControlSizeKey } from '@/constants/theme';
 import type {
@@ -57,6 +65,7 @@ export const DEFAULT_SECURITY_CONFIG: SecurityConfig = {
 
 export interface AppStoreState {
   // Study data shares the existing persisted store; drafts stay in screens.
+  studyRemote: RemoteState;
   studentProfile: StudentProfile;
   studyData: StudyData;
   saveStudyEntity: <K extends StudyEntityKind>(
@@ -160,6 +169,17 @@ export interface AppStoreState {
 export const useAppStore = create<AppStoreState>()(
   persist(
     (set, get) => ({
+      studyRemote: {
+        enabled: false,
+        online: true,
+        loading: false,
+        refreshing: false,
+        syncing: false,
+        error: null,
+        notice: null,
+        cache: {},
+        outbox: [],
+      },
       studentProfile: STUDENT,
       studyData: seedStudyData(),
       assignmentCompletion: {},
@@ -185,6 +205,14 @@ export const useAppStore = create<AppStoreState>()(
         }),
       saveStudyEntity: (kind, value) =>
         commitStudyMutation(state => {
+          if (
+            kind === 'assignment' &&
+            state.studyRemote.enabled &&
+            !state.studyData.assignments.some(a => a.id === value.id) &&
+            Date.parse((value as import('@/types/study').Assignment).dueAt) <=
+              Date.now()
+          )
+            throw new Error('Hạn nộp phải ở tương lai.');
           const completion = { ...state.assignmentCompletion };
           if (kind === 'assignment') delete completion[value.id];
           return {
@@ -425,6 +453,10 @@ export const useAppStore = create<AppStoreState>()(
             failed = true;
           }
         }
+        const remoteValid =
+          saved.studyRemote === undefined ||
+          remoteStateSchema.safeParse(saved.studyRemote).success;
+        if (!remoteValid) failed = true;
         const completion = Object.fromEntries(
           Object.entries(saved.assignmentCompletion ?? {}).filter(
             ([id, value]) =>
@@ -436,6 +468,17 @@ export const useAppStore = create<AppStoreState>()(
           ...current,
           ...saved,
           studyData: data,
+          studyRemote:
+            remoteValid && saved.studyRemote
+              ? {
+                  ...current.studyRemote,
+                  ...saved.studyRemote,
+                  enabled: false,
+                  loading: false,
+                  refreshing: false,
+                  syncing: false,
+                }
+              : current.studyRemote,
           studentProfile: profile.success
             ? { ...STUDENT, ...profile.data }
             : current.studentProfile,
@@ -445,6 +488,15 @@ export const useAppStore = create<AppStoreState>()(
         };
       },
       partialize: state => ({
+        studyRemote: {
+          ...state.studyRemote,
+          enabled: false,
+          loading: false,
+          refreshing: false,
+          syncing: false,
+          error: null,
+          notice: null,
+        },
         studentProfile: state.studentProfile,
         studyData: state.studyData,
         assignmentCompletion: state.assignmentCompletion,
@@ -495,12 +547,112 @@ function commitStudyMutation(
       studentProfile: state.studentProfile,
       studyData: state.studyData,
       assignmentCompletion: state.assignmentCompletion,
+      studyRemote: state.studyRemote,
       studyHydrated: state.studyHydrated,
       studyHydrationFailed: state.studyHydrationFailed,
     };
     const patch = change(state);
     try {
-      await useAppStore.setState(patch);
+      const actions: import('@/api/types').OutboxAction[] = [];
+      if (state.studyRemote.enabled && remoteBridge.mutate) {
+        const action = (
+          resource: import('@/api/types').Resource,
+          entityId: string,
+          method: 'POST' | 'PATCH' | 'DELETE',
+          body?: Record<string, unknown>,
+        ) =>
+          actions.push({
+            id: generateId('change'),
+            resource,
+            entityId,
+            method,
+            url: `/${resource}${
+              method === 'POST' ? '' : '/' + encodeURIComponent(entityId)
+            }`,
+            body,
+            createdAt: new Date().toISOString(),
+          });
+        if (patch.studentProfile) {
+          const { studentId, ...profile } = patch.studentProfile;
+          action('students', '1', 'PATCH', {
+            ...profile,
+            studentCode: studentId,
+            updatedAt: new Date().toISOString(),
+          });
+        }
+        if (patch.assignmentCompletion)
+          for (const [id, completed] of Object.entries(
+            patch.assignmentCompletion,
+          )) {
+            if (completed !== state.assignmentCompletion[id])
+              action('assignments', id, 'PATCH', {
+                status: completed ? 'done' : 'todo',
+                updatedAt: new Date().toISOString(),
+              });
+          }
+        if (patch.studyData) {
+          const old = state.studyData;
+          for (const a of patch.studyData.assignments) {
+            const previous = old.assignments.find(item => item.id === a.id);
+            if (JSON.stringify(previous) !== JSON.stringify(a)) {
+              action('assignments', a.id, previous ? 'PATCH' : 'POST', {
+                id: a.id,
+                courseId: a.courseId,
+                title: a.title,
+                description: a.description,
+                dueDate: a.dueAt,
+                status: a.completed ? 'done' : 'todo',
+                updatedAt: new Date().toISOString(),
+              });
+            }
+          }
+          for (const a of old.assignments)
+            if (!patch.studyData.assignments.some(item => item.id === a.id))
+              action('assignments', a.id, 'DELETE');
+          for (const kind of ['courses', 'sessions', 'grades'] as const) {
+            for (const row of patch.studyData[kind]) {
+              const previous = old[kind].find(item => item.id === row.id);
+              if (JSON.stringify(previous) === JSON.stringify(row)) continue;
+              let body: Record<string, unknown> = { ...row };
+              if (kind === 'sessions') {
+                const item = row as import('@/types/study').ClassSession;
+                body = { ...item, dayOfWeek: item.weekday + 2, note: '' };
+              }
+              if (kind === 'grades') {
+                const item = row as import('@/types/study').CourseGrade;
+                body = {
+                  ...item,
+                  total: gradeTotal(item),
+                  letter: getGradeClassification(gradeTotal(item)).letter,
+                  semester: patch.studyData.courses.find(
+                    c => c.id === item.courseId,
+                  )?.semester,
+                  attendance: item.components[0]?.score ?? null,
+                  midterm: item.components[1]?.score ?? null,
+                  final: item.components[2]?.score ?? null,
+                };
+              }
+              action(kind, row.id, previous ? 'PATCH' : 'POST', body);
+            }
+            for (const row of old[kind])
+              if (!patch.studyData[kind].some(item => item.id === row.id))
+                action(kind, row.id, 'DELETE');
+          }
+        }
+      }
+      await useAppStore.setState({
+        ...patch,
+        ...(actions.length
+          ? {
+              studyRemote: {
+                ...state.studyRemote,
+                outbox: [...state.studyRemote.outbox, ...actions],
+              },
+            }
+          : {}),
+      });
+      if (actions.length && remoteBridge.mutate)
+        await remoteBridge.mutate(actions[0]);
     } catch (error) {
       await Promise.resolve(useAppStore.setState(before)).catch(
         () => undefined,

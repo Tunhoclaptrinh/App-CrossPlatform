@@ -30,6 +30,11 @@ export const StudyAssignmentCard = React.memo(
     const course = useAppStore(s =>
       s.studyData.courses.find(item => item.id === assignment.courseId),
     );
+    const pending = useAppStore(s =>
+      s.studyRemote.outbox.some(
+        a => a.resource === 'assignments' && a.entityId === assignment.id,
+      ),
+    );
     const { t, i18n } = useTranslation();
     const { theme } = useThemeMode();
     const completion = useAppStore(s => s.assignmentCompletion);
@@ -69,6 +74,7 @@ export const StudyAssignmentCard = React.memo(
 
     return (
       <AppCard style={styles.card}>
+        {pending && <AppBadge label="Chưa đồng bộ" variant="warning" />}
         <Pressable
           onPress={onPress}
           accessibilityRole="button"
@@ -121,9 +127,7 @@ export const StudyAssignmentCard = React.memo(
             style={styles.toggle}
             size="sm"
             variant={done ? 'outline' : 'success'}
-            title={t(
-              done ? 'study.markPendingShort' : 'study.completedShort',
-            )}
+            title={t(done ? 'study.markPendingShort' : 'study.completedShort')}
             leftIcon={
               done ? (
                 <RotateCcw size={14} color={theme.textSecondary} />

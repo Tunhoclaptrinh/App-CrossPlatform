@@ -8,11 +8,11 @@ import { useThemeMode } from '@/hooks/useThemeMode';
 import { useAppStore } from '@/hooks/useAppStore';
 import { StudyPage } from '@/components/common/StudyPage';
 import { EmptyState } from '@/components/common/EmptyState';
-import { OverviewScreen } from '@/screens/Study/Overview';
-import { CoursesScreen } from '@/screens/Study/Courses';
-import { TimetableScreen } from '@/screens/Study/Timetable';
-import { AssignmentsScreen } from '@/screens/Study/Assignments';
-import { ProfileScreen } from '@/screens/Study/Profile';
+import HomeStack from './HomeStack';
+import CourseStack from './CourseStack';
+import ScheduleStack from './ScheduleStack';
+import AssignmentStack from './AssignmentStack';
+import ProfileStack from './ProfileStack';
 import type { StudyTabParamList, RootStackParamList } from './types';
 import { navigationStyles } from './styles';
 import { renderStudyTabBar } from './StudyTabBar';
@@ -51,11 +51,11 @@ export function StudyTabs({
       tabBar={renderStudyTabBar}
       screenOptions={{ headerShown: false, sceneStyle: navigationStyles.scene }}
     >
-      <Tabs.Screen name="Overview" component={OverviewScreen} />
-      <Tabs.Screen name="Courses" component={CoursesScreen} />
-      <Tabs.Screen name="Timetable" component={TimetableScreen} />
-      <Tabs.Screen name="Assignments" component={AssignmentsScreen} />
-      <Tabs.Screen name="Profile" component={ProfileScreen} />
+      <Tabs.Screen name="Overview" component={HomeStack} />
+      <Tabs.Screen name="Courses" component={CourseStack} />
+      <Tabs.Screen name="Timetable" component={ScheduleStack} />
+      <Tabs.Screen name="Assignments" component={AssignmentStack} />
+      <Tabs.Screen name="Profile" component={ProfileStack} />
     </Tabs.Navigator>
   );
 }

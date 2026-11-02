@@ -1,3 +1,5 @@
+import { AppDataProvider } from '@/context/AppDataContext';
+import { SyncProvider } from '@/context/SyncContext';
 import React, { useMemo } from 'react';
 import { StatusBar } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -40,10 +42,20 @@ function AppContent(): React.JSX.Element {
     <PaperProvider theme={paperTheme}>
       <ToastProvider>
         <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
+        {!isConnected && (
+          <OfflineBanner
+            placement="inline"
+            message="Bạn đang offline"
+            onRetry={checkConnection}
+          />
+        )}
         <NavigationContainer linking={linking} theme={navigationTheme}>
-          <AppNavigator />
+          <AppDataProvider>
+            <SyncProvider>
+              <AppNavigator />
+            </SyncProvider>
+          </AppDataProvider>
         </NavigationContainer>
-        {!isConnected && <OfflineBanner onRetry={checkConnection} />}
       </ToastProvider>
     </PaperProvider>
   );

@@ -1,3 +1,5 @@
+import { Routes } from '@/navigation/routes';
+import { useAppData } from '@/context/AppDataContext';
 import React, { useState } from 'react';
 import { View } from 'react-native';
 import {
@@ -33,7 +35,8 @@ export function StudyDataToolsScreen({
 }: NativeStackScreenProps<RootStackParamList, 'StudyDataTools'>) {
   const { t, i18n } = useTranslation();
   const { styles, theme } = useStudyStyles();
-  const data = useAppStore(s => s.studyData);
+  const data = useAppData();
+  const legacyBackup = useAppStore(s => s.studyRemote.legacyBackup);
   const profile = useAppStore(s => s.studentProfile);
   const completion = useAppStore(s => s.assignmentCompletion);
   const failed = useAppStore(s => s.studyHydrationFailed);
@@ -69,6 +72,18 @@ export function StudyDataToolsScreen({
       onBack={navigation.goBack}
       scrollable
     >
+      {legacyBackup && (
+        <AppButton
+          title="Chia sẻ bản dữ liệu cá nhân trước khi nâng cấp"
+          variant="outline"
+          onPress={() =>
+            shareHelper.shareText(
+              'StudyFlow-truoc-bai-4',
+              JSON.stringify(legacyBackup, null, 2),
+            )
+          }
+        />
+      )}
       {!failed && (
         <>
           <AppListGroup title={t('study.studyWorkspace')}>
@@ -83,7 +98,7 @@ export function StudyDataToolsScreen({
               )}`}
               leading={<CalendarRange color={theme.primary} />}
               onPress={() =>
-                navigation.navigate('StudyEditor', { kind: 'term' })
+                navigation.navigate(Routes.EDITOR, { kind: 'term' })
               }
             />
             <AppListItem

@@ -1,3 +1,5 @@
+import { Routes } from '@/navigation/routes';
+import { useAppData } from '@/context/AppDataContext';
 import React from 'react';
 import { View } from 'react-native';
 import { CheckCheck } from 'lucide-react-native';
@@ -18,7 +20,6 @@ import { StudySessionCard } from '@/components/common/StudySessionCard';
 import { useAppStore } from '@/hooks/useAppStore';
 import { useStudyClock } from '@/hooks/useStudyClock';
 import {
-  dateKey,
   formatStudyDate,
   isCompleted,
   isOverdue,
@@ -34,7 +35,7 @@ export function OverviewScreen({ navigation }: StudyTabProps<'Overview'>) {
     courses: allCourses,
     sessions: allSessions,
     term,
-  } = useAppStore(s => s.studyData);
+  } = useAppData();
   const { t, i18n } = useTranslation();
   const { styles, theme } = useStudyStyles();
   const student = useAppStore(s => s.studentProfile);
@@ -92,7 +93,7 @@ export function OverviewScreen({ navigation }: StudyTabProps<'Overview'>) {
           description={t('study.welcomeEmptyBody')}
           actionText={t('study.addCourse')}
           onActionPress={() =>
-            navigation.navigate('StudyEditor', { kind: 'course' })
+            navigation.navigate(Routes.EDITOR, { kind: 'course' })
           }
         />
       )}
@@ -119,7 +120,7 @@ export function OverviewScreen({ navigation }: StudyTabProps<'Overview'>) {
             title={t('study.viewAll')}
             variant="ghost"
             size="sm"
-            onPress={() => navigation.navigate('Assignments')}
+            onPress={() => navigation.navigate(Routes.ASSIGNMENTS)}
           />
         </View>
         <AppText style={styles.note}>{t('study.upcomingHint')}</AppText>
@@ -130,7 +131,7 @@ export function OverviewScreen({ navigation }: StudyTabProps<'Overview'>) {
             now={now}
             editable
             onPress={() =>
-              navigation.navigate('AssignmentDetail', { assignmentId: item.id })
+              navigation.navigate(Routes.ASSIGNMENT_DETAIL, { id: item.id })
             }
           />
         ))}
@@ -158,8 +159,8 @@ export function OverviewScreen({ navigation }: StudyTabProps<'Overview'>) {
               now={now}
               editable
               onPress={() =>
-                navigation.navigate('AssignmentDetail', {
-                  assignmentId: item.id,
+                navigation.navigate(Routes.ASSIGNMENT_DETAIL, {
+                  id: item.id,
                 })
               }
             />
@@ -177,9 +178,8 @@ export function OverviewScreen({ navigation }: StudyTabProps<'Overview'>) {
               session={item}
               now={now}
               onPress={() =>
-                navigation.navigate('SessionDetail', {
-                  sessionId: item.id,
-                  date: dateKey(date),
+                navigation.navigate(Routes.SESSION_DETAIL, {
+                  id: item.id,
                 })
               }
             />
@@ -197,7 +197,7 @@ export function OverviewScreen({ navigation }: StudyTabProps<'Overview'>) {
             key={course.id}
             course={course}
             onPress={() =>
-              navigation.navigate('CourseDetail', { courseId: course.id })
+              navigation.navigate(Routes.COURSE_DETAIL, { id: course.id })
             }
           />
         ))}

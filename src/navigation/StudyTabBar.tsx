@@ -50,11 +50,18 @@ export function StudyTabBar({
     onHeightChange?.(isKeyboardVisible ? 0 : height);
   }, [onHeightChange, isKeyboardVisible, height]);
   const enabled = useAppStore(s => s.hapticsEnabled);
+  const pending = useAppStore(
+    s =>
+      s.studyData.assignments.filter(
+        a => !(s.assignmentCompletion[a.id] ?? a.completed),
+      ).length,
+  );
   const items = state.routes.map(route => {
     const name = route.name as keyof typeof icons;
     const Icon = icons[name];
     return {
       key: route.key,
+      badge: name === 'Assignments' && pending > 0 ? pending : undefined,
       label: t(`study.${titles[name]}`),
       icon: <Icon pointerEvents="none" />,
       accessibilityLabel:

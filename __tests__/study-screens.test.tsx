@@ -57,7 +57,9 @@ const nodes = (component: unknown) => {
   );
 };
 const button = (title: string) =>
-  nodes(AppButton).find(node => node.props.title === title)!;
+  nodes(AppButton)
+    .filter(node => node.props.title === title)
+    .at(-1)!;
 
 beforeEach(async () => {
   jest.clearAllMocks();
@@ -87,7 +89,9 @@ test('course search updates FlatList and the empty state; opening uses the selec
   expect(nodes(StudyCourseCard)).toHaveLength(5);
   await act(async () => nodes(AppSegmentedControl)[0].props.onChange('all'));
   expect(nodes(StudyCourseCard)).toHaveLength(7);
-  await act(async () => nodes(AppSegmentedControl)[0].props.onChange('current'));
+  await act(async () =>
+    nodes(AppSegmentedControl)[0].props.onChange('current'),
+  );
   expect(nodes(StudyCourseCard)).toHaveLength(5);
   await act(async () =>
     nodes(AppSearchBar)[0].props.onChangeText('co so du lieu'),
@@ -95,7 +99,7 @@ test('course search updates FlatList and the empty state; opening uses the selec
   expect(nodes(StudyCourseCard)).toHaveLength(1);
   nodes(StudyCourseCard)[0].props.onPress();
   expect(navigation.navigate).toHaveBeenCalledWith('CourseDetail', {
-    courseId: 'database',
+    id: 'database',
   });
   await act(async () => nodes(AppSearchBar)[0].props.onChangeText('not found'));
   expect(nodes(StudyCourseCard)).toHaveLength(0);
@@ -107,7 +111,7 @@ test('assignment details update the shared store and can undo completion', async
     <AssignmentDetailScreen
       {...({
         navigation,
-        route: { params: { assignmentId: 'mobile-03' } },
+        route: { params: { id: 'mobile-03' } },
       } as unknown as StudyDetailProps<'AssignmentDetail'>)}
     />,
   );
@@ -158,7 +162,7 @@ test('invalid detail IDs and impossible session dates render an empty state safe
     <SessionDetailScreen
       {...({
         navigation,
-        route: { params: { sessionId: 'mobile-mon', date: '2026-02-30' } },
+        route: { params: { id: 'mobile-mon', date: '2026-02-30' } },
       } as unknown as StudyDetailProps<'SessionDetail'>)}
     />,
   );
@@ -170,7 +174,7 @@ test('invalid detail IDs and impossible session dates render an empty state safe
     <AssignmentDetailScreen
       {...({
         navigation,
-        route: { params: { assignmentId: 'unknown' } },
+        route: { params: { id: 'unknown' } },
       } as unknown as StudyDetailProps<'AssignmentDetail'>)}
     />,
   );
@@ -187,7 +191,7 @@ test('real Bottom Tabs and Native Stack preserve the selected tab when returning
       <AppNavigator />
     </NavigationContainer>,
   );
-  expect(ref.getCurrentRoute()?.name).toBe('Overview');
+  expect(ref.getCurrentRoute()?.name).toBe('HomeScreen');
   for (const name of [
     'Courses',
     'Timetable',
@@ -197,16 +201,25 @@ test('real Bottom Tabs and Native Stack preserve the selected tab when returning
     await act(async () => {
       ref.navigate('StudyTabs', { screen: name });
     });
-    expect(ref.getCurrentRoute()?.name).toBe(name);
+    expect(ref.getCurrentRoute()?.name).toBe(
+      (
+        {
+          Courses: 'CourseListScreen',
+          Timetable: 'ScheduleScreen',
+          Assignments: 'AssignmentListScreen',
+          Profile: 'ProfileScreen',
+        } as const
+      )[name],
+    );
   }
   await act(async () => {
-    ref.navigate('GradeDetail', { gradeId: 'grade-algorithms' });
+    ref.navigate('GradeDetail', { id: 'grade-algorithms' });
   });
   expect(ref.getCurrentRoute()?.name).toBe('GradeDetail');
   await act(async () => {
     ref.goBack();
   });
-  expect(ref.getCurrentRoute()?.name).toBe('Profile');
+  expect(ref.getCurrentRoute()?.name).toBe('ProfileScreen');
 });
 
 test('personal editors create linked data, reject overlapping classes, and save zero scores correctly', async () => {
@@ -220,10 +233,12 @@ test('personal editors create linked data, reject overlapping classes, and save 
     </NavigationContainer>,
   );
   const field = (label: string) =>
-    nodes(AppInput).find(
-      node =>
-        node.props.label === label || node.props.accessibilityLabel === label,
-    )!;
+    nodes(AppInput)
+      .filter(
+        node =>
+          node.props.label === label || node.props.accessibilityLabel === label,
+      )
+      .at(-1)!;
   await act(async () => {
     ref.navigate('StudyTabs', { screen: 'Courses' });
     ref.navigate('StudyEditor', { kind: 'course' });
@@ -239,7 +254,7 @@ test('personal editors create linked data, reject overlapping classes, and save 
     .getState()
     .studyData.courses.find(item => item.code === 'SELF101')!;
   expect(course).toBeDefined();
-  expect(ref.getCurrentRoute()?.name).toBe('Courses');
+  expect(ref.getCurrentRoute()?.name).toBe('CourseListScreen');
   await act(async () => {
     ref.navigate('StudyEditor', { kind: 'session', courseId: course.id });
   });
@@ -260,10 +275,12 @@ test('personal editors create linked data, reject overlapping classes, and save 
   ).toBe(false);
   await act(async () => {
     nodes(AppDateTimeInput)
-      .find(node => node.props.label === 'Giờ bắt đầu')!
+      .filter(node => node.props.label === 'Giờ bắt đầu')
+      .at(-1)!
       .props.onChange(new Date(2026, 0, 1, 16));
     nodes(AppDateTimeInput)
-      .find(node => node.props.label === 'Giờ kết thúc')!
+      .filter(node => node.props.label === 'Giờ kết thúc')
+      .at(-1)!
       .props.onChange(new Date(2026, 0, 1, 18));
   });
   await act(async () => {
@@ -429,6 +446,6 @@ test('leaving an unsaved editor requires a decision; discard returns to the prev
       .find(node => node.props.visible)!
       .props.onConfirm();
   });
-  expect(ref.getCurrentRoute()?.name).toBe('Overview');
+  expect(ref.getCurrentRoute()?.name).toBe('HomeScreen');
   expect(useAppStore.getState().studyData.courses).toHaveLength(7);
 });

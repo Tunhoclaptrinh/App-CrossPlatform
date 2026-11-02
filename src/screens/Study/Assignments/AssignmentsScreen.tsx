@@ -1,3 +1,6 @@
+import { Routes } from '@/navigation/routes';
+import { useAppData } from '@/context/AppDataContext';
+import { refreshStudy } from '@/services/study/syncEngine';
 import React, { useMemo, useState } from 'react';
 import { FlatList, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
@@ -14,9 +17,8 @@ import { useStudyStyles } from './styles';
 export function AssignmentsScreen({
   navigation,
 }: StudyTabProps<'Assignments'>) {
-  const { assignments: allAssignments, courses: allCourses } = useAppStore(
-    s => s.studyData,
-  );
+  const { assignments: allAssignments, courses: allCourses } = useAppData();
+  const refreshing = useAppStore(s => s.studyRemote.refreshing);
   const { t } = useTranslation();
   const { styles, isGlassTheme } = useStudyStyles();
   const completion = useAppStore(s => s.assignmentCompletion);
@@ -30,13 +32,16 @@ export function AssignmentsScreen({
         completion,
         filter,
         courseId === 'all' ? undefined : courseId,
+        now,
       ),
-    [completion, filter, courseId, allAssignments],
+    [completion, filter, courseId, allAssignments, now],
   );
   return (
     <StudyPage
       title={t('study.assignments')}
-      onAdd={() => navigation.navigate('StudyEditor', { kind: 'assignment' })}
+      onAdd={() =>
+        navigation.navigate(Routes.ASSIGNMENT_FORM, { kind: 'assignment' })
+      }
       subtitle={t('study.progressLabel', {
         done: selectAssignments(allAssignments, completion, 'completed').length,
         total: allAssignments.length,
@@ -44,6 +49,8 @@ export function AssignmentsScreen({
     >
       {({ contentContainerStyle, scrollIndicatorInsets }) => (
         <FlatList
+          refreshing={refreshing}
+          onRefresh={refreshStudy}
           ListHeaderComponent={
             <View style={styles.filters}>
               <AppSegmentedControl<AssignmentFilter>
@@ -54,6 +61,7 @@ export function AssignmentsScreen({
                   { value: 'all', label: t('study.all') },
                   { value: 'pending', label: t('study.pendingShort') },
                   { value: 'completed', label: t('study.completedShort') },
+                  { value: 'overdue', label: t('study.overdue') },
                 ]}
               />
               <AppSelect
@@ -81,8 +89,8 @@ export function AssignmentsScreen({
               now={now}
               editable
               onPress={() =>
-                navigation.navigate('AssignmentDetail', {
-                  assignmentId: item.id,
+                navigation.navigate(Routes.ASSIGNMENT_DETAIL, {
+                  id: item.id,
                 })
               }
             />

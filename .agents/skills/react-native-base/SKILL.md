@@ -393,6 +393,19 @@ Declare `@babel/plugin-transform-export-namespace-from` directly in devDependenc
 Hermes V1 release compilation with pnpm requires a direct `hermes-compiler` devDependency matching React Native (RN 0.87.1: `250829098.0.17`), because Gradle resolves it from the project node_modules root. Update this pin when upgrading RN.
 
 
+### StudyFlow / Practice 04 — API, cache, outbox
+
+- Keep RN CLI/TypeScript/base component exports and companion styles. Document exact assignment deviations in docs/practice-04-defense.md; do not silently claim Expo Go or JavaScript compliance.
+- Services in src/api own HTTP/DTO only: no React/storage. client.ts has AbortController timeout 10s and typed network/timeout/http errors. Screens use AppDataContext/hooks, never fetch directly. Base UI/mesh/header/dock/theme remain shared.
+- AppDataContext and SyncContext expose ONE useAppStore state. Persist studyRemote cache/outbox in the existing AsyncStorage envelope, with validation on hydrate and transient flags reset. Do not introduce parallel stores/storage listeners. Archive legacy study backup before first API adoption.
+- Cache-first then revalidate; validate complete snapshot before replacement; project pending actions over reads. Persist optimistic domain change and outbox together, serialize mutations and sync. HTTP errors on foreground writes roll back; transport failures retain pending. Replay FIFO and stop on first failure, stable POST IDs avoid duplicate retries. Poll only while online, re-run on reconnect/foreground, clean timers/listeners.
+- Compare server updatedAt against action.createdAt before PATCH/DELETE; server-newer wins with visible notice. Explain json-server GET/PATCH race and device-clock limits; no claim of server transaction safety.
+- Real five tab stacks, routes constants, ID-only detail params, setOptions title. StudyPage owns cache-unavailable loading/error/retry and savedAt/pending/error/notice; FlatList owns refreshing/onRefresh. Preserve ScreenWrapper and shared base components, no duplicate backgrounds or inline styles.
+- New assignments require nonempty title and future due date; existing overdue work remains editable. Grades use eight letter thresholds A/B+/B/C+/C/D+/D/F; incomplete scores excluded, failed completed courses count toward GPA denominator but not earned credits. DTO adapter preserves customizable weights.
+- Mock server pinned json-server0.17.4 with delay800, loopback by default. Emulator10.0.2.2; USB phone uses localhost+adb reverse after config update. Release bundle required for airplane-mode restart demo; debug Metro availability is not cache correctness. Local-only Android cleartext allowlist, no global HTTP exception.
+- Verification: npm run lint (0 warnings), npx tsc --noEmit, npm test; native evidence and gaps in docs/practice-04-verification.md. Changes to generic release tooling stay in separate base commits.
+
+
 ### Inline offline banner
 
 OfflineBanner supports placement="inline" for navigation shells: it reserves safe-area space in normal layout and keeps bottom tabs usable while offline. Floating placement remains the default for existing callers. Position styles belong in the companion styles.ts.

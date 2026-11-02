@@ -1,5 +1,13 @@
+import { useSync } from '@/context/SyncContext';
+import { AppCard } from '../AppCard';
+import { AppText } from '../AppText';
+import { AppBadge } from '../AppBadge';
+import { AppButton } from '../AppButton';
+import { EmptyState } from '../EmptyState';
+import { refreshStudy } from '@/services/study/syncEngine';
+import { formatLastUpdated } from '@/utils/date';
 import React, { useContext, useMemo, useState } from 'react';
-import { View } from 'react-native';
+import { ActivityIndicator, RefreshControl, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BottomTabBarHeightContext } from '@react-navigation/bottom-tabs';
 import { Palette, Plus, Pencil } from 'lucide-react-native';
@@ -24,6 +32,11 @@ export function StudyPage({
   onEdit,
 }: StudyPageProps) {
   const { t } = useTranslation();
+  const remote = useAppStore(s => s.studyRemote);
+  const sync = useSync();
+  const cached = remote.cache.snapshot;
+  const unavailable = remote.enabled && !cached;
+
   const appearance = useThemeMode();
   const storageFailed = useAppStore(s => s.studyHydrationFailed);
   const { theme, isGlassTheme } = appearance;
@@ -46,6 +59,33 @@ export function StudyPage({
           scrollIndicatorInsets: scrollInsets,
         })
       : children;
+  const status = remote.enabled ? (
+    <AppCard style={[styles.remoteStatus, !scrollable && styles.remoteMargin]}>
+      <AppText variant="caption">
+        {!remote.online ? 'Bạn đang offline · ' : ''}
+        {cached
+          ? `Cập nhật lần cuối: ${formatLastUpdated(cached.savedAt)}`
+          : 'Chưa có dữ liệu từ máy chủ'}
+      </AppText>
+      {sync.pendingCount > 0 && (
+        <AppBadge
+          label={`${sync.pendingCount} thay đổi chưa đồng bộ`}
+          variant="warning"
+        />
+      )}
+      {remote.error && (
+        <AppText color={appearance.theme.error}>{remote.error}</AppText>
+      )}
+      {remote.notice && <AppText>{remote.notice}</AppText>}
+      <AppButton
+        title={sync.syncing ? 'Đang đồng bộ…' : 'Làm mới & đồng bộ'}
+        variant="ghost"
+        size="sm"
+        loading={remote.refreshing || sync.syncing}
+        onPress={refreshStudy}
+      />
+    </AppCard>
+  ) : null;
   const actions = [
     ...(onAdd
       ? [
@@ -104,7 +144,25 @@ export function StudyPage({
         rightActions={storageFailed ? [] : actions}
         rightAction={action}
       />
-      {scrollable ? (
+      {unavailable ? (
+        <View style={styles.unavailable}>
+          {remote.loading || remote.refreshing ? (
+            <ActivityIndicator color={theme.primary} />
+          ) : (
+            <EmptyState
+              title={
+                remote.online ? 'Chưa tải được dữ liệu' : 'Bạn đang offline'
+              }
+              description={
+                remote.error ??
+                'Chưa có cache. Kết nối máy chủ rồi nhấn Thử lại.'
+              }
+              actionText="Thử lại"
+              onActionPress={refreshStudy}
+            />
+          )}
+        </View>
+      ) : scrollable ? (
         <AppScrollView
           style={styles.body}
           contentContainerStyle={[styles.content, styles.contentInsets]}
@@ -113,7 +171,16 @@ export function StudyPage({
           scrollIndicatorInsets={scrollInsets}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag"
+          refreshControl={
+            remote.enabled ? (
+              <RefreshControl
+                refreshing={remote.refreshing}
+                onRefresh={refreshStudy}
+              />
+            ) : undefined
+          }
         >
+          {status}
           {content}
         </AppScrollView>
       ) : (
@@ -123,6 +190,7 @@ export function StudyPage({
             typeof children !== 'function' && styles.contentInsets,
           ]}
         >
+          {status}
           {content}
         </View>
       )}

@@ -46,7 +46,7 @@ export interface CourseGrade {
   components: { name: string; weight: number; score: number | null }[];
 }
 
-export type AssignmentFilter = 'all' | 'pending' | 'completed';
+export type AssignmentFilter = 'all' | 'pending' | 'completed' | 'overdue';
 
 export interface StudyTerm {
   label: string;

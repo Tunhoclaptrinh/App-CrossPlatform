@@ -1,3 +1,6 @@
+import { Routes } from '@/navigation/routes';
+import { useAppData } from '@/context/AppDataContext';
+import { useStudyDetail } from '@/hooks/useStudyDetail';
 import React, { useState } from 'react';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
@@ -33,9 +36,7 @@ export function AssignmentDetailScreen({
   navigation,
   route,
 }: StudyDetailProps<'AssignmentDetail'>) {
-  const { assignments: allAssignments, courses: allCourses } = useAppStore(
-    s => s.studyData,
-  );
+  const { assignments: allAssignments, courses: allCourses } = useAppData();
   const findCourse = (id: string) =>
     allCourses.find(course => course.id === id);
   const { t, i18n } = useTranslation();
@@ -45,7 +46,7 @@ export function AssignmentDetailScreen({
   const now = useStudyClock();
   const [saving, setSaving] = useState(false);
   const toast = useToast();
-  const item = allAssignments.find(a => a.id === route.params.assignmentId);
+  const item = allAssignments.find(a => a.id === route.params.id);
   const course = findCourse(item?.courseId ?? '');
   const done = item ? isCompleted(item, completion) : false;
   const dueInfo = item
@@ -76,13 +77,14 @@ export function AssignmentDetailScreen({
       <Calendar size={13} color={theme.infoText} />
     );
 
+  useStudyDetail('assignments', route.params.id, item?.title, navigation);
   return (
     <StudyPage
-      title={t('study.assignmentDetail')}
+      title={item?.title ?? t('study.assignmentDetail')}
       onEdit={() =>
-        navigation.navigate('StudyEditor', {
+        navigation.navigate(Routes.EDITOR, {
           kind: 'assignment',
-          id: route.params.assignmentId,
+          id: route.params.id,
         })
       }
       onBack={navigation.goBack}
@@ -146,12 +148,12 @@ export function AssignmentDetailScreen({
             title={t('study.courseDetail')}
             variant="tonal"
             onPress={() =>
-              navigation.navigate('CourseDetail', { courseId: course.id })
+              navigation.navigate(Routes.COURSE_DETAIL, { id: course.id })
             }
           />
           <EntityActions
             kind="assignment"
-            id={route.params.assignmentId}
+            id={route.params.id}
             onDeleted={navigation.goBack}
           />
         </>

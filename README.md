@@ -202,6 +202,60 @@ Declare `@babel/plugin-transform-export-namespace-from` directly in devDependenc
 Hermes V1 release compilation with pnpm requires a direct `hermes-compiler` devDependency matching React Native (RN 0.87.1: `250829098.0.17`), because Gradle resolves it from the project node_modules root. Update this pin when upgrading RN.
 
 
+## StudyFlow — Thực hành 4: API & Offline
+
+Nhánh `feat/practice-04-api-offline` kế thừa `feat/practice-03-study-management` tại `4f1bffa`. Giữ React Native CLI/TypeScript và toàn bộ hệ thống giao diện của base; các khác biệt so với yêu cầu Expo/JavaScript được nêu rõ trong [giải trình](docs/practice-04-defense.md). Đây là mock backend phục vụ thực hành, chưa phải dịch vụ production có xác thực.
+
+### Chạy trên Android Emulator
+
+```bash
+pnpm install --frozen-lockfile
+pnpm api
+# Terminal khác:
+pnpm android:fast
+```
+
+API dùng json-server **0.17.4**, `db.json`, cổng 3000, độ trễ 800 ms; mặc định chỉ lắng nghe `127.0.0.1`. Android Emulator gọi máy host bằng `http://10.0.2.2:3000`, cấu hình tại `src/config.ts`; iOS Simulator dùng localhost. Với Android thật nối USB, đổi BASE_URL thành `http://127.0.0.1:3000` và chạy `adb reverse tcp:3000 tcp:3000`. Không dùng Expo Go cho codebase native này. iOS cần `pod install` và chưa được kiểm chứng trong môi trường Linux.
+
+Để demo **tắt mạng rồi khởi động lại app**, cần bản đã đóng gói JavaScript; debug phụ thuộc Metro sẽ không đại diện cho kiểm thử này:
+
+```bash
+cd android
+./gradlew :app:installRelease -PreactNativeArchitectures=x86_64 --max-workers=2
+# Điện thoại thật: thay x86_64 bằng arm64-v8a
+```
+
+APK tại `android/app/build/outputs/apk/release/app-release.apk`. Bản release hiện ký bằng debug key kế thừa từ base để thực hành; cần signing key riêng trước khi phát hành. HTTP chỉ được mở cho các địa chỉ local trong network_security_config.xml. Không bật cleartext toàn cục để dùng một IP LAN mới; thêm đúng host hoặc dùng USB/localhost.
+
+### Luồng dữ liệu và xung đột B5
+
+```mermaid
+flowchart LR
+    Screen[Màn hình] --> Hook[Context / Hook]
+    Hook --> Service[Service + API client]
+    Hook --> Store[useAppStore]
+    Store --> Cache[AsyncStorage cache / outbox]
+    Service --> API[json-server]
+    Cache --> Sync[Sync worker FIFO]
+    Sync --> API
+    API --> Store
+```
+
+`AppDataContext` và `SyncContext` là facade trên Zustand, không tạo state cạnh tranh. Hydrate cache trước, sau đó revalidate API; savedAt và trạng thái offline/pending hiện trên màn hình. Mỗi ghi được kiểm tra, cập nhật lạc quan và lưu cùng outbox trước khi gửi. HTTP thất bại khi online hoàn tác; lỗi mạng/timeout giữ pending. Một worker tuần tự tự chạy khi reconnect, foreground và mỗi 15 giây khi online, dừng tại action lỗi đầu tiên. POST giữ ID ổn định để retry không tạo trùng.
+
+Trước PATCH, worker GET bản ghi rồi so `updatedAt` với thời gian action offline. Nếu server mới hơn, bỏ action cũ cùng bản ghi, tải bản server và thông báo xung đột. JSON Server chưa có conditional transaction/ETag, nên GET–PATCH vẫn có race nếu nhiều client ghi đồng thời; không coi đây là đồng bộ production nhiều người dùng. Dữ liệu học tập TH3 được lưu vào legacyBackup trước lần chuyển sang API; backup/restore hiện tại giữ theme của thiết bị.
+
+### Tài liệu nộp và kiểm chứng
+
+- [Đề gốc chuyển Markdown](docs/practice-04-assignment.md)
+- [Giải trình lựa chọn và đối chiếu đề](docs/practice-04-defense.md)
+- [Báo cáo có thể dùng khi nộp](docs/practice-04-submission.md)
+- [Kịch bản demo 3–5 phút](docs/practice-04-demo.md)
+- [Kết quả kiểm chứng và giới hạn](docs/practice-04-verification.md)
+
+Chạy `npm run lint`, `npx tsc --noEmit`, `npm test -- --runInBand` trước khi nộp. Không đưa node_modules/APK/build artifacts vào Git; video demo nộp kèm riêng theo hướng dẫn giảng viên.
+
+
 ### Inline offline banner
 
 OfflineBanner supports placement="inline" for navigation shells: it reserves safe-area space in normal layout and keeps bottom tabs usable while offline. Floating placement remains the default for existing callers. Position styles belong in the companion styles.ts.

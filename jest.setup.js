@@ -11,8 +11,10 @@ jest.mock('@react-native-async-storage/async-storage', () => {
       asyncStore.set(key, value);
       return Promise.resolve();
     }),
-    getItem: jest.fn((key) => Promise.resolve(asyncStore.has(key) ? asyncStore.get(key) : null)),
-    removeItem: jest.fn((key) => {
+    getItem: jest.fn(key =>
+      Promise.resolve(asyncStore.has(key) ? asyncStore.get(key) : null),
+    ),
+    removeItem: jest.fn(key => {
       asyncStore.delete(key);
       return Promise.resolve();
     }),
@@ -21,15 +23,17 @@ jest.mock('@react-native-async-storage/async-storage', () => {
       return Promise.resolve();
     }),
     getAllKeys: jest.fn(() => Promise.resolve(Array.from(asyncStore.keys()))),
-    multiGet: jest.fn((keys) =>
-      Promise.resolve(keys.map((k) => [k, asyncStore.has(k) ? asyncStore.get(k) : null]))
+    multiGet: jest.fn(keys =>
+      Promise.resolve(
+        keys.map(k => [k, asyncStore.has(k) ? asyncStore.get(k) : null]),
+      ),
     ),
-    multiSet: jest.fn((keyValuePairs) => {
+    multiSet: jest.fn(keyValuePairs => {
       keyValuePairs.forEach(([k, v]) => asyncStore.set(k, v));
       return Promise.resolve();
     }),
-    multiRemove: jest.fn((keys) => {
-      keys.forEach((k) => asyncStore.delete(k));
+    multiRemove: jest.fn(keys => {
+      keys.forEach(k => asyncStore.delete(k));
       return Promise.resolve();
     }),
   };
@@ -53,15 +57,21 @@ jest.mock('@op-engineering/op-sqlite', () => {
           });
           return { rowsAffected: 1, rows: [] };
         }
-        if (lower.startsWith('select content from app_files where filename = ?')) {
+        if (
+          lower.startsWith('select content from app_files where filename = ?')
+        ) {
           const file = store.get(params[0]);
           return {
             rows: file ? [{ content: file.content }] : [],
             rowsAffected: 0,
           };
         }
-        if (lower.startsWith('select filename, size, mime_type, updated_at from app_files')) {
-          const all = Array.from(store.values()).map((f) => ({
+        if (
+          lower.startsWith(
+            'select filename, size, mime_type, updated_at from app_files',
+          )
+        ) {
+          const all = Array.from(store.values()).map(f => ({
             filename: f.filename,
             size: f.size,
             mime_type: f.mime_type,
@@ -75,7 +85,9 @@ jest.mock('@op-engineering/op-sqlite', () => {
         }
         return { rows: [], rowsAffected: 0 };
       }),
-      executeAsync: jest.fn(() => Promise.resolve({ rows: [], rowsAffected: 0 })),
+      executeAsync: jest.fn(() =>
+        Promise.resolve({ rows: [], rowsAffected: 0 }),
+      ),
       close: jest.fn(),
     })),
   };
@@ -86,3 +98,7 @@ jest.mock('@react-native-community/datetimepicker', () => ({
   default: 'DateTimePicker',
   DateTimePickerAndroid: { open: jest.fn(), dismiss: jest.fn() },
 }));
+
+jest.mock('@react-native-community/netinfo', () =>
+  require('@react-native-community/netinfo/jest/netinfo-mock.js'),
+);

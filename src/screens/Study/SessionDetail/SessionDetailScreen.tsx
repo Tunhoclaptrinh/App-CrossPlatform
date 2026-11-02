@@ -1,3 +1,6 @@
+import { Routes } from '@/navigation/routes';
+import { useAppData } from '@/context/AppDataContext';
+import { useStudyDetail } from '@/hooks/useStudyDetail';
 import React from 'react';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
@@ -13,22 +16,17 @@ import { StudyPage } from '@/components/common/StudyPage';
 import { dateKey, formatStudyDate, isTermDate } from '@/utils/study';
 import type { StudyDetailProps } from '@/navigation/types';
 import { EntityActions } from '../components/EntityActions';
-import { useAppStore } from '@/hooks/useAppStore';
 import { useStudyStyles } from './styles';
 export function SessionDetailScreen({
   navigation,
   route,
 }: StudyDetailProps<'SessionDetail'>) {
-  const {
-    sessions: allSessions,
-    term,
-    courses: allCourses,
-  } = useAppStore(s => s.studyData);
+  const { sessions: allSessions, term, courses: allCourses } = useAppData();
   const findCourse = (id: string) =>
     allCourses.find(course => course.id === id);
   const { t, i18n } = useTranslation();
   const { styles } = useStudyStyles();
-  const session = allSessions.find(item => item.id === route.params.sessionId);
+  const session = allSessions.find(item => item.id === route.params.id);
   const course = findCourse(session?.courseId ?? '');
   const date = route.params.date
     ? new Date(`${route.params.date}T12:00:00`)
@@ -40,13 +38,14 @@ export function SessionDetailScreen({
       isTermDate(date, term) &&
       (date.getDay() + 6) % 7 === session?.weekday);
   const weekdays = t('study.fullWeekdays', { returnObjects: true }) as string[];
+  useStudyDetail('sessions', route.params.id, course?.name, navigation);
   return (
     <StudyPage
-      title={t('study.sessionDetail')}
+      title={course?.name ?? t('study.sessionDetail')}
       onEdit={() =>
-        navigation.navigate('StudyEditor', {
+        navigation.navigate(Routes.EDITOR, {
           kind: 'session',
-          id: route.params.sessionId,
+          id: route.params.id,
         })
       }
       onBack={navigation.goBack}
@@ -108,12 +107,12 @@ export function SessionDetailScreen({
             title={t('study.courseDetail')}
             variant="tonal"
             onPress={() =>
-              navigation.navigate('CourseDetail', { courseId: course.id })
+              navigation.navigate(Routes.COURSE_DETAIL, { id: course.id })
             }
           />
           <EntityActions
             kind="session"
-            id={route.params.sessionId}
+            id={route.params.id}
             onDeleted={navigation.goBack}
           />
         </>

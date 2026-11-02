@@ -1,3 +1,5 @@
+import { Routes } from '@/navigation/routes';
+import { useAppData } from '@/context/AppDataContext';
 import React, { useState, useRef } from 'react';
 import { View } from 'react-native';
 import { usePreventRemove } from '@react-navigation/native';
@@ -41,7 +43,7 @@ export function StudyEditorScreen({
   const { t } = useTranslation();
   const toast = useToast();
   const { theme, isGlassTheme } = useThemeMode();
-  const data = useAppStore(s => s.studyData);
+  const data = useAppData();
   const completion = useAppStore(s => s.assignmentCompletion);
   const save = useAppStore(s => s.saveStudyEntity);
   const saveTerm = useAppStore(s => s.updateStudyTerm);
@@ -129,6 +131,16 @@ export function StudyEditorScreen({
     setSaving(true);
     setErrors({});
     try {
+      if (
+        kind === 'assignment' &&
+        !id &&
+        useAppStore.getState().studyRemote.enabled &&
+        draft.dueAt.getTime() <= Date.now()
+      ) {
+        setErrors({ dueAt: 'Hạn nộp phải ở tương lai.' });
+        toast.error('Hạn nộp phải ở tương lai.');
+        return;
+      }
       if (kind === 'term')
         await saveTerm({
           label: draft.label,
@@ -247,7 +259,7 @@ export function StudyEditorScreen({
           description={t('study.needCourseBody')}
           actionText={t('study.addCourse')}
           onActionPress={() =>
-            navigation.replace('StudyEditor', { kind: 'course' })
+            navigation.replace(Routes.EDITOR, { kind: 'course' })
           }
         />
       ) : (

@@ -39,13 +39,16 @@ export function selectAssignments(
   completion: Record<string, boolean>,
   filter: AssignmentFilter = 'all',
   courseId?: string,
+  now = Date.now(),
 ) {
   return assignments
     .filter(item => !courseId || item.courseId === courseId)
     .filter(
       item =>
         filter === 'all' ||
-        (filter === 'completed') === isCompleted(item, completion),
+        (filter === 'overdue'
+          ? isOverdue(item, completion, now)
+          : (filter === 'completed') === isCompleted(item, completion)),
     )
     .slice()
     .sort((a, b) => Date.parse(a.dueAt) - Date.parse(b.dueAt));
@@ -158,6 +161,8 @@ export function getGradeClassification(
       variant: 'success',
     };
   }
+  if (score >= 8.0)
+    return { letter: 'B+', gpa: 3.5, rankKey: 'rankGood', variant: 'info' };
   if (score >= 7.0) {
     return {
       letter: 'B',
@@ -166,6 +171,13 @@ export function getGradeClassification(
       variant: 'info',
     };
   }
+  if (score >= 6.5)
+    return {
+      letter: 'C+',
+      gpa: 2.5,
+      rankKey: 'rankAverage',
+      variant: 'warning',
+    };
   if (score >= 5.5) {
     return {
       letter: 'C',
@@ -174,6 +186,8 @@ export function getGradeClassification(
       variant: 'warning',
     };
   }
+  if (score >= 5.0)
+    return { letter: 'D+', gpa: 1.5, rankKey: 'rankWeak', variant: 'warning' };
   if (score >= 4.0) {
     return {
       letter: 'D',

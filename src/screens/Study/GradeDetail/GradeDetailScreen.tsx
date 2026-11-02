@@ -1,3 +1,6 @@
+import { Routes } from '@/navigation/routes';
+import { useAppData } from '@/context/AppDataContext';
+import { useStudyDetail } from '@/hooks/useStudyDetail';
 import React from 'react';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
@@ -13,33 +16,29 @@ import { StudyPage } from '@/components/common/StudyPage';
 import { getGradeClassification, gradeTotal } from '@/utils/study';
 import type { StudyDetailProps } from '@/navigation/types';
 import { EntityActions } from '../components/EntityActions';
-import { useAppStore } from '@/hooks/useAppStore';
 import { useStudyStyles } from './styles';
 export function GradeDetailScreen({
   navigation,
   route,
 }: StudyDetailProps<'GradeDetail'>) {
-  const { grades: courseGrades, courses: allCourses } = useAppStore(
-    s => s.studyData,
-  );
+  const { grades: courseGrades, courses: allCourses } = useAppData();
   const findCourse = (id: string) =>
     allCourses.find(course => course.id === id);
   const { t } = useTranslation();
   const { styles } = useStudyStyles();
-  const grade = courseGrades.find(g => g.id === route.params.gradeId);
+  const grade = courseGrades.find(g => g.id === route.params.id);
   const course = findCourse(
     grade?.courseId ??
-      (route.params.gradeId.startsWith('grade-')
-        ? route.params.gradeId.slice(6)
-        : ''),
+      (route.params.id.startsWith('grade-') ? route.params.id.slice(6) : ''),
   );
   const total = grade ? gradeTotal(grade) : null;
   const classification = getGradeClassification(total);
+  useStudyDetail('grades', route.params.id, course?.name, navigation);
   return (
     <StudyPage
-      title={t('study.gradeDetail')}
+      title={course?.name ?? t('study.gradeDetail')}
       onEdit={() =>
-        navigation.navigate('StudyEditor', {
+        navigation.navigate(Routes.EDITOR, {
           kind: 'grade',
           ...(grade ? { id: grade.id } : { courseId: course?.id }),
         })
@@ -57,7 +56,7 @@ export function GradeDetailScreen({
           title={t('study.noGrades')}
           actionText={t('study.addGrades')}
           onActionPress={() =>
-            navigation.navigate('StudyEditor', {
+            navigation.navigate(Routes.EDITOR, {
               kind: 'grade',
               courseId: course.id,
             })
@@ -131,10 +130,10 @@ export function GradeDetailScreen({
             title={t('study.courseDetail')}
             variant="tonal"
             onPress={() =>
-              navigation.navigate('CourseDetail', { courseId: course.id })
+              navigation.navigate(Routes.COURSE_DETAIL, { id: course.id })
             }
           />
-          <EntityActions kind="grade" id={route.params.gradeId} />
+          <EntityActions kind="grade" id={route.params.id} />
         </>
       )}
     </StudyPage>

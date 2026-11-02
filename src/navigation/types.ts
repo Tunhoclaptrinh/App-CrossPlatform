@@ -5,12 +5,30 @@ import type {
 } from '@react-navigation/native';
 import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
 
+export type StudyStackParamList = Pick<
+  RootStackParamList,
+  | 'StudyEditor'
+  | 'StudyDataTools'
+  | 'EditProfile'
+  | 'GradeList'
+  | 'AssignmentForm'
+  | 'CourseDetail'
+  | 'SessionDetail'
+  | 'AssignmentDetail'
+  | 'GradeDetail'
+> & {
+  HomeScreen: undefined;
+  CourseListScreen: undefined;
+  ScheduleScreen: undefined;
+  AssignmentListScreen: undefined;
+  ProfileScreen: undefined;
+};
 export type StudyTabParamList = {
-  Overview: undefined;
-  Courses: undefined;
-  Timetable: undefined;
-  Assignments: undefined;
-  Profile: undefined;
+  Overview: NavigatorScreenParams<StudyStackParamList> | undefined;
+  Courses: NavigatorScreenParams<StudyStackParamList> | undefined;
+  Timetable: NavigatorScreenParams<StudyStackParamList> | undefined;
+  Assignments: NavigatorScreenParams<StudyStackParamList> | undefined;
+  Profile: NavigatorScreenParams<StudyStackParamList> | undefined;
 };
 
 export type RootStackParamList = {
@@ -22,10 +40,13 @@ export type RootStackParamList = {
     courseId?: string;
   };
   StudyDataTools: undefined;
-  CourseDetail: { courseId: string };
-  SessionDetail: { sessionId: string; date?: string };
-  AssignmentDetail: { assignmentId: string };
-  GradeDetail: { gradeId: string };
+  EditProfile: undefined;
+  GradeList: undefined;
+  AssignmentForm: { kind: 'assignment'; id?: string; courseId?: string };
+  CourseDetail: { id: string };
+  SessionDetail: { id: string; date?: string };
+  AssignmentDetail: { id: string };
+  GradeDetail: { id: string };
   Home: undefined;
   Details: {
     itemId: string;

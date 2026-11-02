@@ -1,3 +1,6 @@
+import { Routes } from '@/navigation/routes';
+import { useAppData } from '@/context/AppDataContext';
+import { refreshStudy } from '@/services/study/syncEngine';
 import React, { useMemo, useState } from 'react';
 import { FlatList, Pressable, View } from 'react-native';
 import { ChevronLeft, ChevronRight } from 'lucide-react-native';
@@ -7,22 +10,13 @@ import { StudyPage } from '@/components/common/StudyPage';
 import { StudySessionCard } from '@/components/common/StudySessionCard';
 
 import { useStudyClock } from '@/hooks/useStudyClock';
-import {
-  addDays,
-  dateKey,
-  formatStudyDate,
-  isTermDate,
-  mondayOf,
-} from '@/utils/study';
+import { addDays, formatStudyDate, isTermDate, mondayOf } from '@/utils/study';
 import type { StudyTabProps } from '@/navigation/types';
 import { useAppStore } from '@/hooks/useAppStore';
 import { useStudyStyles } from './styles';
 export function TimetableScreen({ navigation }: StudyTabProps<'Timetable'>) {
-  const {
-    sessions: allSessions,
-    term,
-    courses: studyCourses,
-  } = useAppStore(s => s.studyData);
+  const { sessions: allSessions, term, courses: studyCourses } = useAppData();
+  const refreshing = useAppStore(s => s.studyRemote.refreshing);
   const { t, i18n } = useTranslation();
   const { styles, theme } = useStudyStyles();
   const now = useStudyClock();
@@ -52,12 +46,14 @@ export function TimetableScreen({ navigation }: StudyTabProps<'Timetable'>) {
   return (
     <StudyPage
       title={t('study.timetable')}
-      onAdd={() => navigation.navigate('StudyEditor', { kind: 'session' })}
-      onEdit={() => navigation.navigate('StudyEditor', { kind: 'term' })}
+      onAdd={() => navigation.navigate(Routes.EDITOR, { kind: 'session' })}
+      onEdit={() => navigation.navigate(Routes.EDITOR, { kind: 'term' })}
       subtitle={t('study.scheduleHint', { term: term.label })}
     >
       {({ contentContainerStyle, scrollIndicatorInsets }) => (
         <FlatList
+          refreshing={refreshing}
+          onRefresh={refreshStudy}
           ListHeaderComponent={
             <View style={styles.filters}>
               <View style={styles.row}>
@@ -165,9 +161,8 @@ export function TimetableScreen({ navigation }: StudyTabProps<'Timetable'>) {
                 i18n.language,
               )}`}
               onPress={() =>
-                navigation.navigate('SessionDetail', {
-                  sessionId: item.id,
-                  date: dateKey(addDays(week, item.weekday)),
+                navigation.navigate(Routes.SESSION_DETAIL, {
+                  id: item.id,
                 })
               }
             />
