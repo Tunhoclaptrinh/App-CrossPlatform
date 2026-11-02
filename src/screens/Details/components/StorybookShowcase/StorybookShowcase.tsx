@@ -20,6 +20,8 @@ import {
   LayoutLabView,
 } from './components';
 import { haptics } from '@/utils';
+import { BaseLayoutPreview } from './components/BaseLayoutPreview';
+import { SwipeableRowPreview } from './components/SwipeableRowPreview';
 
 export const StorybookShowcase: React.FC<StorybookShowcaseProps> = React.memo(({
   themeColors,
@@ -213,6 +215,9 @@ export const StorybookShowcase: React.FC<StorybookShowcaseProps> = React.memo(({
         radiusTokens={radiusTokens}
         isDark={isDark}
       />
+
+      <BaseLayoutPreview styles={styles} />
+      <SwipeableRowPreview />
 
       {/* Category Filter Chips */}
       <CategoryFilterChips

@@ -181,5 +181,13 @@ export const styles = StyleSheet.create({
   },
 });
 
+export const createCardLayoutStyle = (
+  borderRadius: number,
+  padding: number,
+  gap: number,
+  variant: ViewStyle,
+) =>
+  StyleSheet.create({ card: { borderRadius, padding, gap, ...variant } }).card;
+
 export const createHighlightStyle = (radius: number) =>
   StyleSheet.create({ curve: { borderRadius: radius } }).curve;
