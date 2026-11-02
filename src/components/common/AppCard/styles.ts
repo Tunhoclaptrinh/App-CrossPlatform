@@ -50,22 +50,22 @@ export const createCardVariantStyle = (
     case 'glass': {
       const defaultBorderColor =
         contrast === 'high'
-          ? dark ? 'rgba(255, 255, 255, 0.45)' : 'rgba(0, 0, 0, 0.16)'
+          ? dark ? 'rgba(255, 255, 255, 0.40)' : 'rgba(255, 255, 255, 0.95)'
           : contrast === 'subtle'
-          ? dark ? 'rgba(255, 255, 255, 0.12)' : 'rgba(0, 0, 0, 0.05)'
-          : dark ? 'rgba(255, 255, 255, 0.22)' : 'rgba(0, 0, 0, 0.08)';
+          ? dark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(255, 255, 255, 0.65)'
+          : dark ? 'rgba(255, 255, 255, 0.15)' : 'rgba(255, 255, 255, 0.80)';
 
       const defaultBorderWidth =
         contrast === 'high' ? 1.5 : contrast === 'subtle' ? 0.8 : 1;
 
       baseStyle = {
-        backgroundColor: dark ? 'rgba(24, 27, 38, 0.70)' : 'rgba(255, 255, 255, 0.88)',
+        backgroundColor: dark ? 'rgba(24, 27, 38, 0.72)' : 'rgba(255, 255, 255, 0.85)',
         borderWidth: customBorderWidth ?? defaultBorderWidth,
         borderColor: customBorderColor ?? defaultBorderColor,
         shadowColor: '#000000',
-        shadowOffset: { width: 0, height: 6 },
-        shadowOpacity: dark ? 0.35 : 0.08,
-        shadowRadius: 16,
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: dark ? 0.35 : 0.06,
+        shadowRadius: 14,
         elevation: Platform.OS === 'android' ? 1.5 : 0,
       };
       break;
@@ -174,10 +174,10 @@ export const styles = StyleSheet.create({
     borderTopWidth: StyleSheet.hairlineWidth,
   },
   specularHighlightLight: {
-    borderTopColor: 'rgba(255, 255, 255, 0.55)',
+    borderTopColor: 'rgba(255, 255, 255, 0.75)',
   },
   specularHighlightDark: {
-    borderTopColor: 'rgba(255, 255, 255, 0.22)',
+    borderTopColor: 'rgba(255, 255, 255, 0.28)',
   },
 });
 

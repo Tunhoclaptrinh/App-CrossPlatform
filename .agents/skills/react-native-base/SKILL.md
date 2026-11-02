@@ -86,6 +86,10 @@ App-CrossPlatform/ (Git: Tunhoclaptrinh/App-CrossPlatform.git, feat/evesense)
     - Language (`language`, `setLanguage` -> auto syncs with `i18n`)
     - User session (`user`, `setUser`, `logout`)
     - Metrics (`counter`, `increment`, `reset`)
+    - Voice Settings (`voiceSettings`: wake word, auto-read TTS, continuous Q&A, neural AI voice)
+    - Gesture Settings & Sensor-to-Action Binding Matrix (`gestureSettings`: shakeToTrigger, shakeAction, shakeSensitivity, doubleTapViewfinder, doubleTapAction, holdToTalk, holdToTalkAction, spatialHaptics)
+    - Multimodal Dialogue Thread (`assistantMessages`: interactive user & AI assistant Q&A history)
+    - Multimodal Sensor Dispatcher (`dispatchTaskEvent`: packages `triggerSource` and `sensorContext` with motion, battery, location, and HMAC/E2EE encryption)
   - Gestures & Interaction:
     - `useSwipeGesture`: PanResponder 4-direction swipe detection.
     - `useDoubleTap`: Multi-tap gesture detection with threshold.
@@ -123,7 +127,7 @@ App-CrossPlatform/ (Git: Tunhoclaptrinh/App-CrossPlatform.git, feat/evesense)
   - `schemas.ts`: Bilingual Zod schemas (`loginSchema`, `registerSchema`, `searchSchema`) and `validateWithZod(schema, data, t?)` UI error helper.
 - `src/i18n/`: Multilingual system (vi, en) via `i18next` with structured namespaces (`common`, `validation`, `network`, `home`, `details`, `dialogs`, `splash`, `crypto`, `gestures`, `biometrics`, `widget`).
 - `src/navigation/`: React Navigation v7 Native Stack (`AppNavigator`, `routes.ts`, `types.ts`, `linking.ts`).
-- `src/screens/`: Feature screens (`Splash/`, `Home/`, `Details/`). Each screen has `Screen.tsx`, `styles.ts`, `index.ts`.
+- `src/screens/`: Feature screens (`Splash/`, `Home/`, `Details/`, `EveSenseHome/` with `MultimodalDialogueSheet`, `GestureVoiceSettings/`). Each screen has `Screen.tsx`, `styles.ts`, `types.ts`, `index.ts`.
 
 ## 2. Mandatory Maintenance & Refactoring Rules
 
@@ -443,6 +447,11 @@ Declare the Babel export-namespace plugin and RN-matched hermes-compiler directl
 ### Reviewed shared UI surfaces (2026-11-02)
 
 Keep appearance in the existing store and Theme Studio. The floating-pill header uses a real pill radius by default; explicit radius/variant overrides and stored preferences still win. Floating/frosted docks and the pill header use card-colored F5 surfaces and stronger borders; labels remain fully opaque. Selected nav fill/border is clearer without replacing the mesh background.
+
+### Liquid Glass Optical Harmonization & Concentric Geometry (2026-11-03)
+- **Optical Rim Refraction Standard**: Glass cards (`variant="glass"`) must NEVER use muddy dark borders (`rgba(0, 0, 0, 0.08)`). In Light Mode, borders are luminous white refractive strokes (`rgba(255, 255, 255, 0.80)`) harmonized with specular highlights (`rgba(255, 255, 255, 0.75)`). In Dark Mode, borders use soft translucent rims (`rgba(255, 255, 255, 0.15)`) with specular sheen (`rgba(255, 255, 255, 0.28)`), eliminating the classic "dirty charcoal frame around white glass" mismatch.
+- **Concentric Corner Radius Rule**: Inner element radius must strictly follow $R_{\text{inner}} = R_{\text{outer}} - \text{padding}$. For cards with $R_{\text{outer}} = 16\text{px}$ and $14\text{px}$ balanced padding, inner icon badges use $R_{\text{inner}} = 8\text{px}$ with a 1px matching translucent border (`rgba(accent, 0.22)`).
+- **Unified Touch Feedback**: Pass `onPress` directly to `AppCard` rather than nesting `<TouchableOpacity>` inside `AppListItem`. This ensures touch ripple and active opacity smoothly dim the entire 16px rounded surface as a single physical glass tile without clipping or subpixel boundary aliasing.
 
 Use `readableAccentColor` for small accent labels on tonal surfaces: retain primary when it meets4.5:1, otherwise try primaryDark and finally black/white. Filled buttons use `readableOnColor`, preserving explicit caller colors; minimum button target is44dp. Light info text uses cyan700. These checks cover known opaque palette pairs, not arbitrary translucent/custom surfaces or full-app accessibility conformance.
 

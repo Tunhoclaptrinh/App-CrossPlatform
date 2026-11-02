@@ -103,6 +103,14 @@ Toàn bộ phản hồi từ server hoặc AI model phải được định ki�
   * **Phiên người dùng (User Session):** `user` (User | null), `setUser()`, `logout()`.
   * **Chỉ số / Metrics:** `counter`, `increment()`, `reset()`.
 * **Cơ chế lưu trữ:** `useAppStore` sử dụng middleware `persist` của Zustand kết hợp với `AsyncStorage`, tự động nạp lại dữ liệu (rehydrate) khi mở lại app.
+* **Cài đặt Giọng nói & Cử chỉ Không gian (Voice & Gesture Protocols):**
+  * `voiceSettings`: Quản lý kích hoạt giọng nói rảnh tay (`wakeWordEnabled`, wake word `"Hey Eve"`), tự động đọc phản hồi (`autoTtsEnabled`), chế độ hỏi đáp liên tục đa chiều (`continuousChatEnabled`), và giọng đọc AI Neural (`voicePersona`: `'eve-female'` | `'eve-male'` | `'eve-synth'`).
+  * `gestureSettings`: Quản lý cảm biến gia tốc và ma trận gán cử chỉ thành Action Node: Lắc máy (`shakeToTrigger`, `shakeAction`: `'task_field' | 'task_expense' | 'task_inventory' | 'voice_assistant' | 'quick_capture' | 'none'`, `shakeSensitivity`: `'low' | 'medium' | 'high'`), chạm đúp khung ngắm (`doubleTapViewfinder`, `doubleTapAction`), nhấn giữ để đàm thoại (`holdToTalk`, `holdToTalkAction`), và phản hồi xúc giác không gian (`spatialHaptics`).
+  * `dispatchTaskEvent`: Đóng gói ngữ cảnh cảm biến (`sensorContext`: `motion`, `batteryLevel`, `location`) và nguồn kích hoạt (`triggerSource`: `'manual_fab' | 'shake_gesture' | 'double_tap' | 'push_to_talk' | 'voice_wake' | 'quick_chip'`) vào payload gửi tới Webhook hoặc trạm Gateway E2EE.
+  * `assistantMessages`: Lưu trữ lịch sử chuỗi tương tác hỏi đáp đa phương thức hai chiều giữa người dùng và Trợ lý AI (`AssistantMessage[]`).
+* **Quy chuẩn Animation Sóng Âm & Hiệu Năng 60 FPS (Native Driver Protocol):**
+  * Mọi hiệu ứng visualizer sóng âm động (Voice Waveform) **BẮT BUỘC** sử dụng `transform: [{ scaleY }]` kèm `useNativeDriver: true`. Tuyệt đối không animate trực tiếp thuộc tính `height` với `useNativeDriver: false` trên JS thread để giữ luồng giao diện hoàn toàn idle và 60 FPS mượt mà.
+  * Mọi màn hình cài đặt cảm biến phải có công cụ kiểm thử trực tiếp (Thử Micro & Sóng âm, Thử lắc máy mô phỏng gia tốc kế).
 
 ---
 
@@ -393,6 +401,12 @@ Use `AppSwipeableRow` from the common barrel with controlled `open` and `onOpenC
 ### Reviewed Android build dependencies (2026-11-02)
 
 Declare the Babel export-namespace plugin and RN-matched hermes-compiler directly for pnpm release bundles; cap Android bundle workers at two. Align root Kotlin2.2.10 with the resolved Gradle Kotlin/KSP toolchain. Keep main's existing scripts/android.js launcher and navigation versions: these fixes do not require downgrading dependencies or replacing the runner. Native dependencies require rebuilding the app.
+
+### Quy Chuẩn Quang Học Liquid Glass & Bán Kính Đồng Tâm (2026-11-03)
+
+- **Viền Kính Quang Học (Optical Refractive Rim):** Bề mặt kính `variant="glass"` tuyệt đối KHÔNG sử dụng nét kẻ tối màu than/đen (`rgba(0, 0, 0, 0.08)`). Ở Light Mode, viền kính bắt buộc là viền trắng phản quang `rgba(255, 255, 255, 0.80)` kết hợp với specular highlight trên đỉnh `rgba(255, 255, 255, 0.75)` và nền kính mờ `rgba(255, 255, 255, 0.85)`. Ở Dark Mode, viền dùng `rgba(255, 255, 255, 0.15)` và highlight `0.28`. Mọi nét viền và mặt lưng phải tạo thành một khối thấu kính tinh khiết đồng nhất, triệt tiêu hoàn toàn hiện tượng lệch màu và đường xám đục bao quanh lòng card trắng.
+- **Công Thức Bán Kính Đồng Tâm (Concentric Corner Rule):** Mọi phần tử lồng bên trong góc card phải tuân thủ công thức $R_{\text{inner}} = R_{\text{outer}} - \text{padding}$. Thẻ có $R_{\text{outer}} = 16\text{px}$ và padding đều $14\text{px}$ thì khối icon lòng trong có $R_{\text{inner}} = 8\text{px}$, kèm viền vi sợi $1\text{px}$ màu pastel tương ứng.
+- **Hợp Nhất Lớp Cảm Ứng (Unified Surface Touch):** Truyền `onPress` trực tiếp vào `AppCard` để hiệu ứng chạm và phản hồi xúc giác diễn ra trên toàn bộ bề mặt bo tròn $16\text{px}$, không lồng thêm `TouchableOpacity` bên trong `AppListItem`.
 
 ### Reviewed shared UI surfaces (2026-11-02)
 

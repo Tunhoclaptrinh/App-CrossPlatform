@@ -90,8 +90,18 @@ export const TemplateLibraryScreen: React.FC<TemplateLibraryScreenProps> = ({
               variant="glass"
               shadow="sm"
               padding="none"
+              accessibilityLabel={t('evesense.viewNamedTemplate', {
+                name: t(`evesense.templates.${template.id}.title`),
+              })}
+              testID={`view-template-${template.id}`}
+              onPress={() =>
+                navigation.navigate('TemplateDetails', {
+                  templateId: template.id,
+                })
+              }
             >
               <AppListItem
+                style={styles.libraryCardItem}
                 title={t(`evesense.templates.${template.id}.title`)}
                 numberOfLinesTitle={2}
                 leading={
@@ -100,6 +110,7 @@ export const TemplateLibraryScreen: React.FC<TemplateLibraryScreenProps> = ({
                   </View>
                 }
                 iconBox={false}
+                showChevron={true}
                 subtitle={
                   <View style={styles.librarySubtitleCol}>
                     <AppText color={theme.textSecondary} numberOfLines={2}>
@@ -122,15 +133,6 @@ export const TemplateLibraryScreen: React.FC<TemplateLibraryScreenProps> = ({
                       />
                     </View>
                   </View>
-                }
-                accessibilityLabel={t('evesense.viewNamedTemplate', {
-                  name: t(`evesense.templates.${template.id}.title`),
-                })}
-                testID={`view-template-${template.id}`}
-                onPress={() =>
-                  navigation.navigate('TemplateDetails', {
-                    templateId: template.id,
-                  })
                 }
               />
             </AppCard>

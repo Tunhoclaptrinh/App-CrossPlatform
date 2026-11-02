@@ -40,21 +40,29 @@ export const createEveSenseStyles = (theme: ThemeColors) =>
       alignItems: 'center',
       gap: Spacing.xs,
     },
+    libraryCardItem: {
+      paddingHorizontal: 14,
+      paddingVertical: 14,
+    },
     flatIconBadge: {
       width: 42,
       height: 42,
-      borderRadius: BorderRadius.md,
+      borderRadius: 8,
+      borderWidth: 1,
       alignItems: 'center',
       justifyContent: 'center',
     },
     flatIconBadgeExpense: {
-      backgroundColor: 'rgba(37, 99, 235, 0.08)',
+      backgroundColor: 'rgba(37, 99, 235, 0.10)',
+      borderColor: 'rgba(37, 99, 235, 0.22)',
     },
     flatIconBadgeInventory: {
-      backgroundColor: 'rgba(5, 150, 105, 0.08)',
+      backgroundColor: 'rgba(5, 150, 105, 0.10)',
+      borderColor: 'rgba(5, 150, 105, 0.22)',
     },
     flatIconBadgeCalendar: {
-      backgroundColor: 'rgba(124, 58, 237, 0.08)',
+      backgroundColor: 'rgba(124, 58, 237, 0.10)',
+      borderColor: 'rgba(124, 58, 237, 0.22)',
     },
     gestureRow: {
       flexDirection: 'row',

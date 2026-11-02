@@ -59,7 +59,7 @@ export const createListItemStyles = (
     containerBg = isDark ? 'rgba(26, 34, 52, 0.75)' : 'rgba(255, 255, 255, 0.82)';
     containerBorderWidth = 1;
     containerBorderColor = isDark
-      ? 'rgba(255, 255, 255, 0.22)'
+      ? 'rgba(255, 255, 255, 0.15)'
       : 'rgba(255, 255, 255, 0.85)';
   }
 
