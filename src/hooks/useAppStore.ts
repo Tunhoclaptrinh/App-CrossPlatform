@@ -9,6 +9,13 @@ import type {
   QuickTask,
   SaveConnectionInput,
   SaveQuickTaskInput,
+  VoiceSettings,
+  GestureSettings,
+  AssistantMessage,
+} from '@/types/evesense';
+import {
+  DEFAULT_VOICE_SETTINGS,
+  DEFAULT_GESTURE_SETTINGS,
 } from '@/types/evesense';
 import { getEveSenseTemplate } from '@/constants/evesenseTemplates';
 import { generateId } from '@/utils/id';
@@ -151,6 +158,19 @@ export interface AppStoreState {
   resetSecurityConfig: () => void;
   latestCryptoPacket: CryptoPacket | null;
   setLatestCryptoPacket: (pkt: CryptoPacket | null) => void;
+
+  // Gestures & Voice Interaction
+  voiceSettings: VoiceSettings;
+  setVoiceSettings: (settings: Partial<VoiceSettings>) => void;
+  resetVoiceSettings: () => void;
+  gestureSettings: GestureSettings;
+  setGestureSettings: (settings: Partial<GestureSettings>) => void;
+  resetGestureSettings: () => void;
+
+  // Multimodal AI Interactive Assistant Session
+  assistantMessages: AssistantMessage[];
+  addAssistantMessage: (message: AssistantMessage) => void;
+  clearAssistantMessages: () => void;
 }
 
 const initializeAppStore: StateCreator<
@@ -422,6 +442,23 @@ const initializeAppStore: StateCreator<
       resetSecurityConfig: () => set({ securityConfig: DEFAULT_SECURITY_CONFIG }),
       latestCryptoPacket: null,
       setLatestCryptoPacket: (pkt: CryptoPacket | null) => set({ latestCryptoPacket: pkt }),
+
+      // Gestures & Voice Interaction
+      voiceSettings: DEFAULT_VOICE_SETTINGS,
+      setVoiceSettings: (settings) =>
+        set((state) => ({ voiceSettings: { ...state.voiceSettings, ...settings } })),
+      resetVoiceSettings: () => set({ voiceSettings: DEFAULT_VOICE_SETTINGS }),
+
+      gestureSettings: DEFAULT_GESTURE_SETTINGS,
+      setGestureSettings: (settings) =>
+        set((state) => ({ gestureSettings: { ...state.gestureSettings, ...settings } })),
+      resetGestureSettings: () => set({ gestureSettings: DEFAULT_GESTURE_SETTINGS }),
+
+      // Multimodal AI Interactive Assistant Session
+      assistantMessages: [],
+      addAssistantMessage: (msg) =>
+        set((state) => ({ assistantMessages: [...state.assistantMessages, msg] })),
+      clearAssistantMessages: () => set({ assistantMessages: [] }),
     }),
     {
       name: '@app/unified_store',
@@ -442,12 +479,18 @@ const initializeAppStore: StateCreator<
           ...stored,
           quickTasks: parseStoredQuickTasks(stored.quickTasks),
           connections: parseStoredConnections(stored.connections),
+          voiceSettings: { ...DEFAULT_VOICE_SETTINGS, ...(stored.voiceSettings || {}) },
+          gestureSettings: { ...DEFAULT_GESTURE_SETTINGS, ...(stored.gestureSettings || {}) },
+          assistantMessages: stored.assistantMessages || [],
           storeHydrationStatus: currentState.storeHydrationStatus,
         };
       },
       partialize: (state) => ({
         quickTasks: state.quickTasks,
         connections: state.connections,
+        voiceSettings: state.voiceSettings,
+        gestureSettings: state.gestureSettings,
+        assistantMessages: state.assistantMessages,
         themeMode: state.themeMode,
         themeStyle: state.themeStyle,
         meshVariant: state.meshVariant,

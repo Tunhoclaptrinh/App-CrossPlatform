@@ -8,3 +8,4 @@ export * from './EveSenseHome';
 export * from './TemplateLibrary';
 export * from './TemplateDetails';
 export * from './QuickTaskEditor';
+export * from './GestureVoiceSettings';

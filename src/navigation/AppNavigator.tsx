@@ -8,6 +8,7 @@ import { AuthScreen } from '@/screens/Auth';
 import { SecuritySettingsScreen } from '@/screens/SecuritySettings';
 import { TemplateDetailsScreen } from '@/screens/TemplateDetails';
 import { QuickTaskEditorScreen } from '@/screens/QuickTaskEditor';
+import { GestureVoiceSettingsScreen } from '@/screens/GestureVoiceSettings';
 import { useThemeMode } from '@/hooks';
 import { MainTabs } from './MainTabs';
 import type { RootStackParamList } from './types';
@@ -27,6 +28,10 @@ export const AppNavigator: React.FC = () => {
       <Stack.Screen name="MainTabs" component={MainTabs} />
       <Stack.Screen name="TemplateDetails" component={TemplateDetailsScreen} />
       <Stack.Screen name="QuickTaskEditor" component={QuickTaskEditorScreen} />
+      <Stack.Screen
+        name="GestureVoiceSettings"
+        component={GestureVoiceSettingsScreen}
+      />
       {__DEV__ && (
         <Stack.Group>
           <Stack.Screen name="Splash" component={SplashScreen} />

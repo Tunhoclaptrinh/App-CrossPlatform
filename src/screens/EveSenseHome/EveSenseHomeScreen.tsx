@@ -21,13 +21,11 @@ import {
   Plus,
   Receipt,
   ScanLine,
-  Send,
   Sparkles,
   Zap,
 } from 'lucide-react-native';
 import {
   AppBadge,
-  AppBottomSheet,
   AppButton,
   AppCard,
   AppChip,
@@ -41,6 +39,7 @@ import { dispatchTaskEvent } from '@/services/evesense';
 import type { QuickTask } from '@/types/evesense';
 import { haptics } from '@/utils';
 import type { EveSenseHomeScreenProps } from '@/navigation/types';
+import { MultimodalDialogueSheet } from './components/MultimodalDialogueSheet';
 import { createStyles } from './styles';
 
 type SensingMode = 'expense' | 'inventory' | 'calendar' | 'field';
@@ -690,8 +689,8 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
         </View>
       )}
 
-      {/* 4. DYNAMIC CONFIRMATION SHEET (Khung xác thực ngược khi có tín hiệu IO) */}
-      <AppBottomSheet
+      {/* 4. MULTIMODAL AI INTERACTIVE DIALOGUE SHEET */}
+      <MultimodalDialogueSheet
         visible={confirmationVisible}
         onClose={() => {
           if (!isTransmitting) {
@@ -699,107 +698,15 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
             setTransmissionFeedback({ type: 'idle', message: '' });
           }
         }}
-        title={t('evesense.confirmationTitle', 'Xác nhận dữ liệu thu nhận')}
-        subtitle={t('evesense.processingChannel', {
-          channel: destinationLabel,
-          defaultValue: `Kênh xử lý: ${destinationLabel}`,
-        })}
-      >
-        <View style={styles.sheetContent}>
-          <View style={styles.sheetPreviewBox}>
-            <View style={styles.sheetRow}>
-              <AppText style={styles.sheetLabel} color={theme.textSecondary}>
-                {selectedTask
-                  ? t('evesense.nameLabel', 'Tên tác vụ:')
-                  : t('evesense.sensingMode', 'Chế độ cảm biến:')}
-              </AppText>
-              <AppBadge
-                label={selectedTask ? selectedTask.name : currentProfile.label}
-                variant="primary"
-                size="sm"
-              />
-            </View>
-
-            <View style={styles.sheetRow}>
-              <AppText style={styles.sheetLabel} color={theme.textSecondary}>
-                {t('evesense.connections.destination', 'Đích tự động hóa:')}
-              </AppText>
-              <AppBadge
-                label={destinationLabel}
-                variant={boundConnection ? 'info' : 'neutral'}
-                size="sm"
-              />
-            </View>
-
-            <View style={styles.sheetRow}>
-              <AppText style={styles.sheetLabel} color={theme.textSecondary}>
-                {t('evesense.extractedTarget', 'Mục tiêu trích xuất:')}
-              </AppText>
-              <AppText style={styles.sheetValue}>
-                {selectedTask
-                  ? selectedTask.name
-                  : activeProfile === 'expense'
-                  ? 'Hóa đơn 145,000 đ (Ăn trưa & Cà phê)'
-                  : activeProfile === 'inventory'
-                  ? 'Hợp đồng bảo hiểm → Tủ phòng khách'
-                  : 'Họp kỹ thuật dự án → 14:00 Thứ Tư'}
-              </AppText>
-            </View>
-
-            <View style={styles.sheetRow}>
-              <AppText style={styles.sheetLabel} color={theme.textSecondary}>
-                {t('evesense.recordedAt', 'Thời gian ghi nhận:')}
-              </AppText>
-              <AppText style={styles.sheetValue}>
-                {t('evesense.justNowVerified', 'Vừa xong (Tất định 100%)')}
-              </AppText>
-            </View>
-          </View>
-
-          {transmissionFeedback.type !== 'idle' && (
-            <AppBadge
-              label={transmissionFeedback.message}
-              variant={transmissionFeedback.type === 'success' ? 'success' : 'error'}
-              size="md"
-            />
-          )}
-
-          <View style={styles.sheetActions}>
-            <AppButton
-              title={t('common.cancel', 'Hủy bỏ')}
-              variant="outline"
-              size="md"
-              borderRadius={BorderRadius.pill}
-              style={styles.triggerActionBtn}
-              disabled={isTransmitting}
-              onPress={() => {
-                setConfirmationVisible(false);
-                setTransmissionFeedback({ type: 'idle', message: '' });
-              }}
-            />
-            <AppButton
-              title={
-                isTransmitting
-                  ? t('evesense.sending', 'Đang gửi...')
-                  : t('evesense.confirmSend', 'Xác nhận gửi')
-              }
-              variant="primary"
-              size="md"
-              borderRadius={BorderRadius.pill}
-              leftIcon={
-                isTransmitting ? (
-                  <ActivityIndicator size="small" color="#FFFFFF" />
-                ) : (
-                  <Send size={15} color="#FFFFFF" />
-                )
-              }
-              style={styles.triggerActionBtn}
-              disabled={isTransmitting}
-              onPress={handleConfirmTransmission}
-            />
-          </View>
-        </View>
-      </AppBottomSheet>
+        selectedTask={selectedTask}
+        activeProfileLabel={currentProfile.label}
+        activeProfileColor={currentProfile.color}
+        boundConnection={boundConnection}
+        destinationLabel={destinationLabel}
+        onConfirmDispatch={handleConfirmTransmission}
+        isTransmitting={isTransmitting}
+        transmissionFeedback={transmissionFeedback}
+      />
     </AppScreenLayout>
   );
 };

@@ -56,4 +56,37 @@ export const createEveSenseStyles = (theme: ThemeColors) =>
     flatIconBadgeCalendar: {
       backgroundColor: 'rgba(124, 58, 237, 0.08)',
     },
+    gestureRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: Spacing.md,
+      paddingVertical: Spacing.xs,
+    },
+    gestureIconWrap: {
+      width: 44,
+      height: 44,
+      borderRadius: BorderRadius.full,
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: 'rgba(99, 102, 241, 0.12)',
+    },
+    gestureTextWrap: {
+      flex: 1,
+      gap: Spacing.xxs,
+    },
+    gestureTitleRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+    },
+    gestureTitle: {
+      fontSize: 15,
+      fontWeight: '600',
+      color: theme.text,
+    },
+    gestureSubtitle: {
+      fontSize: 12,
+      color: theme.textSecondary,
+      lineHeight: 16,
+    },
   });

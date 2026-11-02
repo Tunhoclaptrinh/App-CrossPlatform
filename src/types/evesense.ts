@@ -85,3 +85,57 @@ export type QuickTaskErrorCode =
   | 'invalidSettings'
   | 'notFound'
   | 'storageUnavailable';
+
+export type AiVoicePersona = 'female_warm' | 'male_deep' | 'synth_modern';
+
+export interface VoiceSettings {
+  wakeWordEnabled: boolean;
+  wakeWord: string;
+  autoReadResponses: boolean;
+  continuousConversation: boolean;
+  aiVoice: AiVoicePersona;
+  speechRate: number;
+  micSensitivity: 'low' | 'normal' | 'high';
+}
+
+export interface GestureSettings {
+  shakeToTrigger: boolean;
+  doubleTapViewfinder: boolean;
+  holdToTalk: boolean;
+  spatialHaptics: boolean;
+  twoFingerSwipeAssistant: boolean;
+}
+
+export interface AssistantMessage {
+  id: string;
+  role: 'user' | 'assistant' | 'system';
+  content: string;
+  timestamp: string;
+  multimodalType?: 'text' | 'voice' | 'image_ocr' | 'task_result';
+  quickReplies?: string[];
+  metadata?: {
+    extractedAmount?: string;
+    extractedVendor?: string;
+    confidence?: number;
+    destination?: string;
+    taskName?: string;
+  };
+}
+
+export const DEFAULT_VOICE_SETTINGS: VoiceSettings = {
+  wakeWordEnabled: true,
+  wakeWord: 'Hey Eve',
+  autoReadResponses: true,
+  continuousConversation: true,
+  aiVoice: 'female_warm',
+  speechRate: 1.0,
+  micSensitivity: 'normal',
+};
+
+export const DEFAULT_GESTURE_SETTINGS: GestureSettings = {
+  shakeToTrigger: true,
+  doubleTapViewfinder: true,
+  holdToTalk: true,
+  spatialHaptics: true,
+  twoFingerSwipeAssistant: true,
+};

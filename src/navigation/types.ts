@@ -17,6 +17,7 @@ export type RootStackParamList = {
   MainTabs: NavigatorScreenParams<MainTabParamList> | undefined;
   TemplateDetails: { templateId: EveSenseTemplateId };
   QuickTaskEditor: { templateId: EveSenseTemplateId; taskId?: string };
+  GestureVoiceSettings: undefined;
   Home: undefined;
   Details: {
     itemId: string;

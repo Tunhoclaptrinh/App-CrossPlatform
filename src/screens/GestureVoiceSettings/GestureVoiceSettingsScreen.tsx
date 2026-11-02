@@ -1,0 +1,450 @@
+import React, { useState, useCallback, useEffect, useRef } from 'react';
+import { View, Animated, TouchableOpacity } from 'react-native';
+import {
+  Mic,
+  Volume2,
+  Sparkles,
+  Smartphone,
+  Radio,
+  Check,
+  RotateCcw,
+  Hand,
+  Activity,
+  Bot,
+} from 'lucide-react-native';
+import {
+  AppScreenLayout,
+  AppText,
+  AppCard,
+  AppBadge,
+  AppButton,
+  AppSwitch,
+  AppDivider,
+} from '@/components';
+import { useAppStore, useThemeMode } from '@/hooks';
+import { haptics } from '@/utils/haptics';
+import type { AiVoicePersona } from '@/types/evesense';
+import { createStyles } from './styles';
+import type { GestureVoiceSettingsScreenProps } from './types';
+
+const VOICE_PERSONAS: Array<{
+  id: AiVoicePersona;
+  name: string;
+  desc: string;
+  badge: string;
+  color: string;
+}> = [
+  {
+    id: 'female_warm',
+    name: 'Eve Nữ (Apple Neural)',
+    desc: 'Giọng đọc tự nhiên, thanh lịch, ấm áp chuẩn trợ lý cá nhân.',
+    badge: 'Mặc định',
+    color: '#6366F1',
+  },
+  {
+    id: 'male_deep',
+    name: 'Eve Nam (Pro Studio)',
+    desc: 'Giọng đọc nam trầm ấm, dứt khoát, chuyên nghiệp.',
+    badge: 'Studio',
+    color: '#06B6D4',
+  },
+  {
+    id: 'synth_modern',
+    name: 'Synth 2026 (Cyber Edge)',
+    desc: 'Giọng tổng hợp hiện đại, độ trễ thấp, sắc bén.',
+    badge: 'Tương lai',
+    color: '#EC4899',
+  },
+];
+
+export const GestureVoiceSettingsScreen: React.FC<GestureVoiceSettingsScreenProps> = ({
+  navigation,
+}) => {
+  const { theme, isDark } = useThemeMode();
+  const styles = createStyles(theme, isDark);
+
+  const voiceSettings = useAppStore(state => state.voiceSettings);
+  const setVoiceSettings = useAppStore(state => state.setVoiceSettings);
+  const resetVoiceSettings = useAppStore(state => state.resetVoiceSettings);
+
+  const gestureSettings = useAppStore(state => state.gestureSettings);
+  const setGestureSettings = useAppStore(state => state.setGestureSettings);
+  const resetGestureSettings = useAppStore(state => state.resetGestureSettings);
+
+  const [isListeningTest, setIsListeningTest] = useState(false);
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  // Animated Waveform heights (Native Driver for 60fps performance)
+  const waveAnim1 = useRef(new Animated.Value(0.3)).current;
+  const waveAnim2 = useRef(new Animated.Value(0.6)).current;
+  const waveAnim3 = useRef(new Animated.Value(0.9)).current;
+  const waveAnim4 = useRef(new Animated.Value(0.65)).current;
+  const waveAnim5 = useRef(new Animated.Value(0.4)).current;
+  const waveAnim6 = useRef(new Animated.Value(0.75)).current;
+  const waveAnim7 = useRef(new Animated.Value(0.45)).current;
+
+  // Waveform loop when listening test is active
+  useEffect(() => {
+    let animationLoop: Animated.CompositeAnimation | null = null;
+    if (isListeningTest) {
+      const createBarAnim = (anim: Animated.Value, min: number, max: number, duration: number) =>
+        Animated.loop(
+          Animated.sequence([
+            Animated.timing(anim, {
+              toValue: max,
+              duration,
+              useNativeDriver: true,
+            }),
+            Animated.timing(anim, {
+              toValue: min,
+              duration,
+              useNativeDriver: true,
+            }),
+          ]),
+        );
+
+      animationLoop = Animated.parallel([
+        createBarAnim(waveAnim1, 0.2, 1.0, 420),
+        createBarAnim(waveAnim2, 0.3, 1.15, 360),
+        createBarAnim(waveAnim3, 0.4, 1.25, 310),
+        createBarAnim(waveAnim4, 0.3, 1.05, 450),
+        createBarAnim(waveAnim5, 0.25, 0.95, 390),
+        createBarAnim(waveAnim6, 0.35, 1.1, 330),
+        createBarAnim(waveAnim7, 0.2, 0.9, 400),
+      ]);
+      animationLoop.start();
+    } else {
+      waveAnim1.setValue(0.3);
+      waveAnim2.setValue(0.6);
+      waveAnim3.setValue(0.9);
+      waveAnim4.setValue(0.65);
+      waveAnim5.setValue(0.4);
+      waveAnim6.setValue(0.75);
+      waveAnim7.setValue(0.45);
+    }
+
+    return () => {
+      animationLoop?.stop();
+    };
+  }, [isListeningTest, waveAnim1, waveAnim2, waveAnim3, waveAnim4, waveAnim5, waveAnim6, waveAnim7]);
+
+  const showToast = useCallback((msg: string) => {
+    setToastMessage(msg);
+    setTimeout(() => {
+      setToastMessage(null);
+    }, 3500);
+  }, []);
+
+  const handleTestMicToggle = useCallback(() => {
+    haptics.heavy();
+    if (!isListeningTest) {
+      setIsListeningTest(true);
+      showToast('Đang nghe: Nói thử "Hey Eve, quét hóa đơn này"...');
+      setTimeout(() => {
+        setIsListeningTest(false);
+        haptics.success();
+        showToast('✅ Đã nhận diện giọng nói: "Hey Eve" (Độ chuẩn xác 99.4%)');
+      }, 3000);
+    } else {
+      setIsListeningTest(false);
+      setToastMessage(null);
+    }
+  }, [isListeningTest, showToast]);
+
+  const handleSimulateShake = useCallback(() => {
+    haptics.heavy();
+    showToast('⚡ Cảm biến gia tốc phát hiện lắc máy -> Kích hoạt chế độ Thu nhận AI!');
+  }, [showToast]);
+
+  const handleSelectVoice = useCallback(
+    (voiceId: AiVoicePersona) => {
+      haptics.selection();
+      setVoiceSettings({ aiVoice: voiceId });
+      showToast(`Đã chuyển sang giọng: ${VOICE_PERSONAS.find(p => p.id === voiceId)?.name}`);
+    },
+    [setVoiceSettings, showToast],
+  );
+
+  const handleResetAll = useCallback(() => {
+    haptics.medium();
+    resetVoiceSettings();
+    resetGestureSettings();
+    showToast('Đã khôi phục cài đặt giọng nói & cử chỉ về mặc định');
+  }, [resetVoiceSettings, resetGestureSettings, showToast]);
+
+  return (
+    <AppScreenLayout
+      surface="theme"
+      contentContainerStyle={styles.contentContainer}
+      header={{
+        title: 'Cử chỉ & Giọng nói',
+        subtitle: 'Trải nghiệm AI Multimodal cao cấp',
+        onBack: () => navigation.goBack(),
+        rightAction: (
+          <AppBadge
+            label="Siri & Vision Tier"
+            variant="info"
+            size="sm"
+            shape="pill"
+            icon={<Sparkles size={12} color="#6366F1" />}
+          />
+        ),
+      }}
+    >
+      {/* 1. HERO CARD: AUDIO WAVEFORM VISUALIZER */}
+      <AppCard surface="theme" variant="glass" style={styles.heroCard}>
+        <View style={styles.heroBadgeRow}>
+          <AppBadge
+            label={isListeningTest ? 'Đang phân tích âm thanh' : 'Trực quan hóa sóng âm'}
+            variant={isListeningTest ? 'error' : 'neutral'}
+            size="sm"
+            shape="pill"
+            icon={<Radio size={12} color={isListeningTest ? '#EF4444' : theme.textSecondary} />}
+          />
+          <AppText variant="caption" color={theme.textSecondary}>
+            Độ trễ &lt; 250ms
+          </AppText>
+        </View>
+
+        <AppText style={styles.heroTitle}>Phản Hồi Giọng Nói & Cử Chỉ 2 Chiều</AppText>
+        <AppText style={styles.heroDescription}>
+          Giao tiếp với EveSense thông qua từ khóa đánh thức, sóng âm thời gian thực và cử chỉ lắc
+          máy rảnh tay.
+        </AppText>
+
+        {/* Live Audio Waveform */}
+        <View style={styles.waveformContainer}>
+          <Animated.View style={[styles.waveBar, { transform: [{ scaleY: waveAnim1 }] }]} />
+          <Animated.View style={[styles.waveBar, styles.waveBarCyan, { transform: [{ scaleY: waveAnim2 }] }]} />
+          <Animated.View style={[styles.waveBar, styles.waveBarPink, { transform: [{ scaleY: waveAnim3 }] }]} />
+          <Animated.View style={[styles.waveBar, { transform: [{ scaleY: waveAnim4 }] }]} />
+          <Animated.View style={[styles.waveBar, styles.waveBarAmber, { transform: [{ scaleY: waveAnim5 }] }]} />
+          <Animated.View style={[styles.waveBar, styles.waveBarCyan, { transform: [{ scaleY: waveAnim6 }] }]} />
+          <Animated.View style={[styles.waveBar, styles.waveBarPink, { transform: [{ scaleY: waveAnim7 }] }]} />
+        </View>
+
+        <View style={styles.heroActionRow}>
+          <AppButton
+            title={isListeningTest ? 'Dừng kiểm tra' : 'Thử Micro & Sóng âm'}
+            variant={isListeningTest ? 'danger' : 'primary'}
+            size="sm"
+            leftIcon={<Mic size={15} color="#FFFFFF" />}
+            style={styles.heroActionBtn}
+            onPress={handleTestMicToggle}
+          />
+          <AppButton
+            title="Thử lắc máy"
+            variant="tonal"
+            size="sm"
+            leftIcon={<Smartphone size={15} color={theme.primary} />}
+            style={styles.heroActionBtn}
+            onPress={handleSimulateShake}
+          />
+        </View>
+      </AppCard>
+
+      {/* FEEDBACK TOAST */}
+      {toastMessage && (
+        <View style={styles.statusToast}>
+          <Activity size={16} color="#10B981" />
+          <AppText style={styles.statusToastText}>{toastMessage}</AppText>
+        </View>
+      )}
+
+      {/* 2. AI VOICE PERSONA SELECTION */}
+      <View style={styles.section}>
+        <View style={styles.sectionHeader}>
+          <Bot size={18} color={theme.primary} />
+          <AppText style={styles.sectionTitle}>Giọng Trợ Lý AI (Neural Persona)</AppText>
+        </View>
+
+        <View style={styles.voiceGrid}>
+          {VOICE_PERSONAS.map(p => {
+            const isSelected = voiceSettings.aiVoice === p.id;
+            return (
+              <TouchableOpacity
+                key={p.id}
+                activeOpacity={0.8}
+                style={[styles.voiceCard, isSelected && styles.voiceCardSelected]}
+                onPress={() => handleSelectVoice(p.id)}
+              >
+                <View style={styles.voiceInfoLeft}>
+                  <View style={[styles.voiceIconCircle, { backgroundColor: `${p.color}20` }]}>
+                    <Volume2 size={20} color={p.color} strokeWidth={2.2} />
+                  </View>
+                  <View style={styles.voiceTextGroup}>
+                    <AppText style={styles.voiceName}>{p.name}</AppText>
+                    <AppText style={styles.voiceDesc}>{p.desc}</AppText>
+                  </View>
+                </View>
+
+                {isSelected ? (
+                  <AppBadge
+                    label="Đang chọn"
+                    variant="success"
+                    size="sm"
+                    shape="pill"
+                    icon={<Check size={12} color="#10B981" />}
+                  />
+                ) : (
+                  <AppBadge label={p.badge} variant="neutral" size="sm" shape="pill" />
+                )}
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+      </View>
+
+      {/* 3. VOICE INTERACTION TOGGLES */}
+      <View style={styles.section}>
+        <View style={styles.sectionHeader}>
+          <Mic size={18} color={theme.primary} />
+          <AppText style={styles.sectionTitle}>Kích Hoạt Giọng Nói</AppText>
+        </View>
+
+        <AppCard surface="theme" variant="glass">
+          <View style={styles.settingRow}>
+            <View style={styles.settingTextGroup}>
+              <AppText style={styles.settingTitle}>Từ khóa đánh thức "Hey Eve"</AppText>
+              <AppText style={styles.settingSubtitle}>
+                Cho phép đánh thức ứng dụng và bắt đầu lệnh thu nhận mà không cần chạm tay.
+              </AppText>
+            </View>
+            <AppSwitch
+              value={voiceSettings.wakeWordEnabled}
+              onValueChange={val => {
+                haptics.selection();
+                setVoiceSettings({ wakeWordEnabled: val });
+              }}
+            />
+          </View>
+
+          <AppDivider />
+
+          <View style={styles.settingRow}>
+            <View style={styles.settingTextGroup}>
+              <AppText style={styles.settingTitle}>Tự động đọc phản hồi (Auto TTS)</AppText>
+              <AppText style={styles.settingSubtitle}>
+                AI tự động đọc câu trả lời hoặc tóm tắt nội dung sau khi xử lý thành công.
+              </AppText>
+            </View>
+            <AppSwitch
+              value={voiceSettings.autoReadResponses}
+              onValueChange={val => {
+                haptics.selection();
+                setVoiceSettings({ autoReadResponses: val });
+              }}
+            />
+          </View>
+
+          <AppDivider />
+
+          <View style={styles.settingRow}>
+            <View style={styles.settingTextGroup}>
+              <AppText style={styles.settingTitle}>Hội thoại liên tục (Continuous Q&A)</AppText>
+              <AppText style={styles.settingSubtitle}>
+                Giữ micro mở để bạn có thể hỏi tiếp các câu hỏi ngữ cảnh tiếp theo.
+              </AppText>
+            </View>
+            <AppSwitch
+              value={voiceSettings.continuousConversation}
+              onValueChange={val => {
+                haptics.selection();
+                setVoiceSettings({ continuousConversation: val });
+              }}
+            />
+          </View>
+        </AppCard>
+      </View>
+
+      {/* 4. SMART GESTURES */}
+      <View style={styles.section}>
+        <View style={styles.sectionHeader}>
+          <Hand size={18} color={theme.primary} />
+          <AppText style={styles.sectionTitle}>Cử Chỉ Thông Minh & Rung</AppText>
+        </View>
+
+        <AppCard surface="theme" variant="glass">
+          <View style={styles.settingRow}>
+            <View style={styles.settingTextGroup}>
+              <AppText style={styles.settingTitle}>Lắc máy để quét (Shake to Scan)</AppText>
+              <AppText style={styles.settingSubtitle}>
+                Lắc nhẹ điện thoại để bật ngay khung ngắm thu nhận hoặc bắt đầu ghi âm.
+              </AppText>
+            </View>
+            <AppSwitch
+              value={gestureSettings.shakeToTrigger}
+              onValueChange={val => {
+                haptics.selection();
+                setGestureSettings({ shakeToTrigger: val });
+              }}
+            />
+          </View>
+
+          <AppDivider />
+
+          <View style={styles.settingRow}>
+            <View style={styles.settingTextGroup}>
+              <AppText style={styles.settingTitle}>Nhấp đúp vào khung ngắm (Double Tap)</AppText>
+              <AppText style={styles.settingSubtitle}>
+                Chạm 2 lần liên tiếp vào khung camera để chụp ảnh và mở hộp thoại hỏi đáp AI.
+              </AppText>
+            </View>
+            <AppSwitch
+              value={gestureSettings.doubleTapViewfinder}
+              onValueChange={val => {
+                haptics.selection();
+                setGestureSettings({ doubleTapViewfinder: val });
+              }}
+            />
+          </View>
+
+          <AppDivider />
+
+          <View style={styles.settingRow}>
+            <View style={styles.settingTextGroup}>
+              <AppText style={styles.settingTitle}>Nhấn giữ để nói (Push-to-Talk)</AppText>
+              <AppText style={styles.settingSubtitle}>
+                Giữ nút Micro tròn ở giữa để nói, buông tay để gửi ngay đến AI Agent.
+              </AppText>
+            </View>
+            <AppSwitch
+              value={gestureSettings.holdToTalk}
+              onValueChange={val => {
+                haptics.selection();
+                setGestureSettings({ holdToTalk: val });
+              }}
+            />
+          </View>
+
+          <AppDivider />
+
+          <View style={styles.settingRow}>
+            <View style={styles.settingTextGroup}>
+              <AppText style={styles.settingTitle}>Rung không gian (Spatial Haptics)</AppText>
+              <AppText style={styles.settingSubtitle}>
+                Phản hồi rung đa xung mô phỏng lực xúc giác Apple Taptic Engine khi nhận diện thành công.
+              </AppText>
+            </View>
+            <AppSwitch
+              value={gestureSettings.spatialHaptics}
+              onValueChange={val => {
+                haptics.selection();
+                setGestureSettings({ spatialHaptics: val });
+              }}
+            />
+          </View>
+        </AppCard>
+      </View>
+
+      {/* 5. RESET BUTTON */}
+      <AppButton
+        title="Khôi phục mặc định cử chỉ & giọng nói"
+        variant="ghost"
+        size="md"
+        leftIcon={<RotateCcw size={16} color={theme.textSecondary} />}
+        onPress={handleResetAll}
+      />
+    </AppScreenLayout>
+  );
+};

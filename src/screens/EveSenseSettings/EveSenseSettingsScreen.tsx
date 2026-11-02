@@ -1,6 +1,7 @@
 import React from 'react';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { Mic, ChevronRight } from 'lucide-react-native';
 import {
   AppBadge,
   AppButton,
@@ -34,6 +35,7 @@ export const EveSenseSettingsScreen: React.FC<EveSenseSettingsScreenProps> = ({
     setReduceMotion,
   } = useThemeMode();
   const language = useAppStore(state => state.language);
+  const voiceSettings = useAppStore(state => state.voiceSettings);
   const hydration = useAppStore(state => state.storeHydrationStatus);
   const disabled = hydration !== 'ready';
   const styles = createStyles(theme);
@@ -121,6 +123,39 @@ export const EveSenseSettingsScreen: React.FC<EveSenseSettingsScreenProps> = ({
             onValueChange={setReduceMotion}
             disabled={disabled}
           />
+        </AppCard>
+      </View>
+      <View style={styles.section}>
+        <AppText variant="subtitle" color={theme.textSecondary}>
+          {t('evesense.settings.multimodalTitle', 'Tương tác & Cảm biến AI')}
+        </AppText>
+        <AppCard
+          surface="theme"
+          variant="glass"
+          shadow="sm"
+          onPress={() => navigation.navigate('GestureVoiceSettings')}
+          accessibilityLabel="Mở cài đặt cử chỉ và giọng nói AI"
+        >
+          <View style={styles.gestureRow}>
+            <View style={styles.gestureIconWrap}>
+              <Mic size={22} color="#6366F1" strokeWidth={2.2} />
+            </View>
+            <View style={styles.gestureTextWrap}>
+              <View style={styles.gestureTitleRow}>
+                <AppText style={styles.gestureTitle}>Cử chỉ & Giọng nói AI</AppText>
+                <AppBadge
+                  label={voiceSettings.wakeWordEnabled ? '"Hey Eve" BẬT' : 'Tùy chỉnh'}
+                  variant="success"
+                  size="sm"
+                  shape="pill"
+                />
+              </View>
+              <AppText style={styles.gestureSubtitle} numberOfLines={2}>
+                Từ khóa "Hey Eve", Lắc máy để quét, Đối thoại hỏi đáp 2 chiều & Giọng AI Neural
+              </AppText>
+            </View>
+            <ChevronRight size={20} color={theme.textSecondary} />
+          </View>
         </AppCard>
       </View>
       <ConnectionManager />
