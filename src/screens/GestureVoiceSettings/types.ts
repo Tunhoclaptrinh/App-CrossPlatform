@@ -5,3 +5,4 @@ export type GestureVoiceSettingsScreenProps = NativeStackScreenProps<
   RootStackParamList,
   'GestureVoiceSettings'
 >;
+

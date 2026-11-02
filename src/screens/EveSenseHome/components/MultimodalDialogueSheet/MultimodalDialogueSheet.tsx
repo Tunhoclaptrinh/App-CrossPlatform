@@ -102,10 +102,10 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
           ]),
         );
       loop = Animated.parallel([
-        createBar(miniWave1, 0.3, 1.4, 350),
-        createBar(miniWave2, 0.4, 1.6, 420),
-        createBar(miniWave3, 0.3, 1.2, 310),
-        createBar(miniWave4, 0.5, 1.5, 380),
+        createBar(miniWave1, 0.45, 1.15, 380),
+        createBar(miniWave2, 0.55, 1.25, 430),
+        createBar(miniWave3, 0.40, 1.10, 320),
+        createBar(miniWave4, 0.50, 1.20, 390),
       ]);
       loop.start();
     }
@@ -247,7 +247,7 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
                   <View style={styles.structuredCard}>
                     <View style={styles.dataRow}>
                       <AppText style={styles.dataLabel}>Số tiền bóc tách:</AppText>
-                      <AppText style={styles.dataValue}>{msg.metadata.extractedAmount}</AppText>
+                      <AppText style={styles.dataValueAmount}>{msg.metadata.extractedAmount}</AppText>
                     </View>
                     {msg.metadata.extractedVendor && (
                       <View style={styles.dataRow}>
@@ -257,7 +257,7 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
                     )}
                     <View style={styles.dataRow}>
                       <AppText style={styles.dataLabel}>Kênh đích:</AppText>
-                      <AppText style={styles.dataValue}>{msg.metadata.destination}</AppText>
+                      <AppText style={styles.dataValueTarget}>{msg.metadata.destination}</AppText>
                     </View>
                   </View>
                 )}
@@ -353,7 +353,7 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
         <View style={styles.actionButtonsRow}>
           <AppButton
             title="Hủy"
-            variant="ghost"
+            variant="outline"
             size="md"
             borderRadius={BorderRadius.pill}
             style={styles.cancelBtn}

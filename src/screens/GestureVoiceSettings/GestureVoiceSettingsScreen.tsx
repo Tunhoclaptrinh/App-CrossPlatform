@@ -23,6 +23,7 @@ import {
 } from '@/components';
 import { useAppStore, useThemeMode } from '@/hooks';
 import { haptics } from '@/utils/haptics';
+import { BorderRadius } from '@/constants/theme';
 import type { AiVoicePersona } from '@/types/evesense';
 import { createStyles } from './styles';
 import type { GestureVoiceSettingsScreenProps } from './types';
@@ -225,9 +226,10 @@ export const GestureVoiceSettingsScreen: React.FC<GestureVoiceSettingsScreenProp
 
         <View style={styles.heroActionRow}>
           <AppButton
-            title={isListeningTest ? 'Dừng kiểm tra' : 'Thử Micro & Sóng âm'}
+            title={isListeningTest ? 'Dừng test' : 'Thử Micro'}
             variant={isListeningTest ? 'danger' : 'primary'}
             size="sm"
+            borderRadius={BorderRadius.pill}
             leftIcon={<Mic size={15} color="#FFFFFF" />}
             style={styles.heroActionBtn}
             onPress={handleTestMicToggle}
@@ -236,6 +238,7 @@ export const GestureVoiceSettingsScreen: React.FC<GestureVoiceSettingsScreenProp
             title="Thử lắc máy"
             variant="tonal"
             size="sm"
+            borderRadius={BorderRadius.pill}
             leftIcon={<Smartphone size={15} color={theme.primary} />}
             style={styles.heroActionBtn}
             onPress={handleSimulateShake}
@@ -304,11 +307,16 @@ export const GestureVoiceSettingsScreen: React.FC<GestureVoiceSettingsScreenProp
 
         <AppCard surface="theme" variant="glass">
           <View style={styles.settingRow}>
-            <View style={styles.settingTextGroup}>
-              <AppText style={styles.settingTitle}>Từ khóa đánh thức "Hey Eve"</AppText>
-              <AppText style={styles.settingSubtitle}>
-                Cho phép đánh thức ứng dụng và bắt đầu lệnh thu nhận mà không cần chạm tay.
-              </AppText>
+            <View style={styles.settingRowLeft}>
+              <View style={[styles.settingIconWrap, styles.iconWrapViolet]}>
+                <Radio size={18} color="#6366F1" strokeWidth={2} />
+              </View>
+              <View style={styles.settingTextGroup}>
+                <AppText style={styles.settingTitle}>Từ khóa đánh thức "Hey Eve"</AppText>
+                <AppText style={styles.settingSubtitle}>
+                  Cho phép đánh thức ứng dụng và bắt đầu lệnh thu nhận rảnh tay.
+                </AppText>
+              </View>
             </View>
             <AppSwitch
               value={voiceSettings.wakeWordEnabled}
@@ -322,11 +330,16 @@ export const GestureVoiceSettingsScreen: React.FC<GestureVoiceSettingsScreenProp
           <AppDivider />
 
           <View style={styles.settingRow}>
-            <View style={styles.settingTextGroup}>
-              <AppText style={styles.settingTitle}>Tự động đọc phản hồi (Auto TTS)</AppText>
-              <AppText style={styles.settingSubtitle}>
-                AI tự động đọc câu trả lời hoặc tóm tắt nội dung sau khi xử lý thành công.
-              </AppText>
+            <View style={styles.settingRowLeft}>
+              <View style={[styles.settingIconWrap, styles.iconWrapCyan]}>
+                <Volume2 size={18} color="#06B6D4" strokeWidth={2} />
+              </View>
+              <View style={styles.settingTextGroup}>
+                <AppText style={styles.settingTitle}>Tự động đọc phản hồi (Auto TTS)</AppText>
+                <AppText style={styles.settingSubtitle}>
+                  AI tự động đọc câu trả lời hoặc tóm tắt nội dung sau khi xử lý.
+                </AppText>
+              </View>
             </View>
             <AppSwitch
               value={voiceSettings.autoReadResponses}
@@ -340,11 +353,16 @@ export const GestureVoiceSettingsScreen: React.FC<GestureVoiceSettingsScreenProp
           <AppDivider />
 
           <View style={styles.settingRow}>
-            <View style={styles.settingTextGroup}>
-              <AppText style={styles.settingTitle}>Hội thoại liên tục (Continuous Q&A)</AppText>
-              <AppText style={styles.settingSubtitle}>
-                Giữ micro mở để bạn có thể hỏi tiếp các câu hỏi ngữ cảnh tiếp theo.
-              </AppText>
+            <View style={styles.settingRowLeft}>
+              <View style={[styles.settingIconWrap, styles.iconWrapPink]}>
+                <Bot size={18} color="#EC4899" strokeWidth={2} />
+              </View>
+              <View style={styles.settingTextGroup}>
+                <AppText style={styles.settingTitle}>Hội thoại liên tục (Continuous Q&A)</AppText>
+                <AppText style={styles.settingSubtitle}>
+                  Giữ micro mở để bạn có thể hỏi tiếp các câu hỏi ngữ cảnh tiếp theo.
+                </AppText>
+              </View>
             </View>
             <AppSwitch
               value={voiceSettings.continuousConversation}
@@ -366,11 +384,16 @@ export const GestureVoiceSettingsScreen: React.FC<GestureVoiceSettingsScreenProp
 
         <AppCard surface="theme" variant="glass">
           <View style={styles.settingRow}>
-            <View style={styles.settingTextGroup}>
-              <AppText style={styles.settingTitle}>Lắc máy để quét (Shake to Scan)</AppText>
-              <AppText style={styles.settingSubtitle}>
-                Lắc nhẹ điện thoại để bật ngay khung ngắm thu nhận hoặc bắt đầu ghi âm.
-              </AppText>
+            <View style={styles.settingRowLeft}>
+              <View style={[styles.settingIconWrap, styles.iconWrapAmber]}>
+                <Smartphone size={18} color="#F59E0B" strokeWidth={2} />
+              </View>
+              <View style={styles.settingTextGroup}>
+                <AppText style={styles.settingTitle}>Lắc máy để quét (Shake to Scan)</AppText>
+                <AppText style={styles.settingSubtitle}>
+                  Lắc nhẹ điện thoại để bật ngay khung ngắm thu nhận hoặc bắt đầu ghi âm.
+                </AppText>
+              </View>
             </View>
             <AppSwitch
               value={gestureSettings.shakeToTrigger}
@@ -384,11 +407,16 @@ export const GestureVoiceSettingsScreen: React.FC<GestureVoiceSettingsScreenProp
           <AppDivider />
 
           <View style={styles.settingRow}>
-            <View style={styles.settingTextGroup}>
-              <AppText style={styles.settingTitle}>Nhấp đúp vào khung ngắm (Double Tap)</AppText>
-              <AppText style={styles.settingSubtitle}>
-                Chạm 2 lần liên tiếp vào khung camera để chụp ảnh và mở hộp thoại hỏi đáp AI.
-              </AppText>
+            <View style={styles.settingRowLeft}>
+              <View style={[styles.settingIconWrap, styles.iconWrapEmerald]}>
+                <Hand size={18} color="#10B981" strokeWidth={2} />
+              </View>
+              <View style={styles.settingTextGroup}>
+                <AppText style={styles.settingTitle}>Nhấp đúp khung ngắm (Double Tap)</AppText>
+                <AppText style={styles.settingSubtitle}>
+                  Chạm 2 lần liên tiếp vào khung camera để chụp ảnh và mở hộp thoại AI.
+                </AppText>
+              </View>
             </View>
             <AppSwitch
               value={gestureSettings.doubleTapViewfinder}
@@ -402,11 +430,16 @@ export const GestureVoiceSettingsScreen: React.FC<GestureVoiceSettingsScreenProp
           <AppDivider />
 
           <View style={styles.settingRow}>
-            <View style={styles.settingTextGroup}>
-              <AppText style={styles.settingTitle}>Nhấn giữ để nói (Push-to-Talk)</AppText>
-              <AppText style={styles.settingSubtitle}>
-                Giữ nút Micro tròn ở giữa để nói, buông tay để gửi ngay đến AI Agent.
-              </AppText>
+            <View style={styles.settingRowLeft}>
+              <View style={[styles.settingIconWrap, styles.iconWrapBlue]}>
+                <Mic size={18} color="#3B82F6" strokeWidth={2} />
+              </View>
+              <View style={styles.settingTextGroup}>
+                <AppText style={styles.settingTitle}>Nhấn giữ để nói (Push-to-Talk)</AppText>
+                <AppText style={styles.settingSubtitle}>
+                  Giữ nút Micro tròn ở giữa để nói, buông tay để gửi ngay đến AI Agent.
+                </AppText>
+              </View>
             </View>
             <AppSwitch
               value={gestureSettings.holdToTalk}
@@ -420,11 +453,16 @@ export const GestureVoiceSettingsScreen: React.FC<GestureVoiceSettingsScreenProp
           <AppDivider />
 
           <View style={styles.settingRow}>
-            <View style={styles.settingTextGroup}>
-              <AppText style={styles.settingTitle}>Rung không gian (Spatial Haptics)</AppText>
-              <AppText style={styles.settingSubtitle}>
-                Phản hồi rung đa xung mô phỏng lực xúc giác Apple Taptic Engine khi nhận diện thành công.
-              </AppText>
+            <View style={styles.settingRowLeft}>
+              <View style={[styles.settingIconWrap, styles.iconWrapViolet]}>
+                <Activity size={18} color="#6366F1" strokeWidth={2} />
+              </View>
+              <View style={styles.settingTextGroup}>
+                <AppText style={styles.settingTitle}>Rung không gian (Spatial Haptics)</AppText>
+                <AppText style={styles.settingSubtitle}>
+                  Phản hồi rung đa xung mô phỏng lực xúc giác Apple Taptic Engine.
+                </AppText>
+              </View>
             </View>
             <AppSwitch
               value={gestureSettings.spatialHaptics}

@@ -1,5 +1,7 @@
 import React, { useMemo } from 'react';
-import { StatusBar } from 'react-native';
+import { StatusBar, LogBox } from 'react-native';
+
+LogBox.ignoreAllLogs(true);
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import {
   NavigationContainer,
