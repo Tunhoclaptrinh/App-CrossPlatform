@@ -115,3 +115,12 @@ test('segmented choices announce selection, reject disabled options and honor di
     await useAppStore.setState({ hapticsEnabled: previousHaptics });
   });
 });
+
+test('buttons expose their label and busy/disabled state to assistive technology', async () => {
+  await render(<AppButton title="Lưu thay đổi" loading onPress={jest.fn()} />);
+  const control = view.root.findByType(TouchableOpacity);
+  expect(control.props.accessibilityRole).toBe('button');
+  expect(control.props.accessibilityLabel).toBe('Lưu thay đổi');
+  expect(control.props.accessibilityState).toEqual({ disabled: true, busy: true });
+  expect(control.props.disabled).toBe(true);
+});

@@ -149,6 +149,9 @@ const AppButtonComponent: React.FC<AppButtonProps> = ({
   return (
     <Animated.View style={[{ transform: [{ scale: scaleAnim }] }, fullWidth && styles.fullWidth]}>
       <TouchableOpacity
+        accessibilityRole="button"
+        accessibilityLabel={title}
+        accessibilityState={{ disabled: isInteractiveDisabled, busy: loading }}
         activeOpacity={0.80}
         onPressIn={handlePressIn}
         onPressOut={handlePressOut}
