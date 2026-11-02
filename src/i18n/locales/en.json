@@ -76,7 +76,10 @@
         "destination": "Phone → your Gateway → workflow → Sheets/Drive or another approved destination.",
         "requirements": "A running Gateway and workflow, with destination accounts connected by the person configuring them. Camera access is requested when capture starts.",
         "costs": "You provide the connected systems. Hosting, automation, and optional AI costs are separate.",
-        "pending": "You can save configuration now. Photo capture and Gateway connections are not available in this version."
+        "pending": "You can save configuration now. Photo capture and Gateway connections are not available in this version.",
+        "prompt": "Point camera at receipt for OCR scan",
+        "subPrompt": "AI extracts totals & syncs to Google Sheets",
+        "targetSystem": "n8n Webhook → Google Sheets"
       },
       "inventory": {
         "title": "Remember an item",
@@ -85,7 +88,10 @@
         "destination": "Phone → your Gateway → workflow → Notion or another approved personal collection.",
         "requirements": "A ready Gateway, workflow, and destination. Item name and storage location are required; GPS is not needed.",
         "costs": "Storage, automation, and optional AI are provided by you or your organization.",
-        "pending": "You can save configuration now. Photo capture and collection connections are not available in this version."
+        "pending": "You can save configuration now. Photo capture and collection connections are not available in this version.",
+        "prompt": "Snap photo of item & hold button to log location",
+        "subPrompt": "Automatically indexes item storage in Notion",
+        "targetSystem": "n8n Webhook → Notion Database"
       },
       "calendar": {
         "title": "Add an appointment",
@@ -94,9 +100,43 @@
         "destination": "Your chosen calendar app on this device. The basic form flow needs no Gateway or AI.",
         "requirements": "A compatible calendar editor, complete date/time fields, and a reviewed time zone.",
         "costs": "The basic form flow does not call external AI or automation services.",
-        "pending": "You can save configuration now. Opening the calendar editor is not available in this version."
+        "pending": "You can save configuration now. Opening the calendar editor is not available in this version.",
+        "prompt": "Capture invitation or speak meeting details",
+        "subPrompt": "Extracts date & time into Google Calendar",
+        "targetSystem": "On Device → Calendar App"
+      },
+      "field": {
+        "title": "Field Incident",
+        "summary": "Capture machine fault codes & report on-site incidents.",
+        "prompt": "Capture machine fault code & describe incident",
+        "subPrompt": "Auto-generate maintenance ticket on Jira / Slack",
+        "targetSystem": "n8n Webhook → Jira Ticket"
       }
     },
+    "nodeReady": "Node Ready",
+    "statusLive": "Live",
+    "searchTemplates": "Search templates...",
+    "noTemplatesFound": "No templates found",
+    "tryDifferentSearch": "Try searching with different keywords like invoice, inventory, or calendar.",
+    "templatesAvailable": "templates available",
+    "officialTemplate": "Official",
+    "sensorLink": "VISUAL SENSING LINK",
+    "oneTapCapture": "1-TAP CAPTURE",
+    "captureScan": "Capture & Scan",
+    "quickTasksTitle": "Quick Tasks",
+    "availableTemplates": "Ready-to-use Templates",
+    "exploreMore": "Explore more",
+    "run": "Run",
+    "sort": "Reorder",
+    "confirmationTitle": "Confirm Captured Data",
+    "processingChannel": "Processing channel: {{channel}}",
+    "sensingMode": "Sensing mode:",
+    "extractedTarget": "Extraction target:",
+    "recordedAt": "Timestamp:",
+    "justNowVerified": "Just now (100% Deterministic)",
+    "confirmSend": "Confirm & Send",
+    "sending": "Sending...",
+    "listeningContext": "Listening to context description...",
     "add": "Add",
     "chooseTemplate": "Choose a template",
     "taskCount": "{{count}} saved tasks",

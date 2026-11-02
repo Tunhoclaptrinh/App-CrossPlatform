@@ -25,14 +25,15 @@ export const AppScreenLayout = React.memo(function AppScreenLayoutComponent({
       {...props}
       scrollable={scrollable}
       disableMeshBackground={surface === 'solid'}
-      backgroundColor={colors.background}
+      backgroundColor={surface === 'solid' ? colors.background : undefined}
       edges={bottomInset ? ['left', 'right', 'bottom'] : ['left', 'right']}
       contentContainerStyle={[styles.content, contentContainerStyle]}
       header={
         <AppHeader
           titleAlign="left"
-          variant="standard"
-          backgroundColor={surface === 'solid' ? colors.card : undefined}
+          variant="floating-pill"
+          actionStyle="capsule"
+          backStyle="circle"
           {...header}
         />
       }

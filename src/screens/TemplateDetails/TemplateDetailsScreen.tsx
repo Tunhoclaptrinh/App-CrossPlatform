@@ -9,8 +9,8 @@ import {
   AppScreenLayout,
   AppCard,
   AppDivider,
-  CupertinoIconTile,
 } from '@/components';
+import { BorderRadius } from '@/constants';
 import { getEveSenseTemplate } from '@/constants/evesenseTemplates';
 import { useAppStore, useThemeMode } from '@/hooks';
 import type { TemplateDetailsScreenProps } from '@/navigation/types';
@@ -31,14 +31,39 @@ export const TemplateDetailsScreen: React.FC<TemplateDetailsScreenProps> = ({
       : template?.id === 'inventory'
       ? Package
       : CalendarDays;
+  const iconColor =
+    template?.id === 'expense'
+      ? '#2563EB'
+      : template?.id === 'inventory'
+      ? '#059669'
+      : '#7C3AED';
+  const badgeStyle =
+    template?.id === 'expense'
+      ? styles.flatIconBadgeExpense
+      : template?.id === 'inventory'
+      ? styles.flatIconBadgeInventory
+      : styles.flatIconBadgeCalendar;
+
   return (
     <AppScreenLayout
-      surface="solid"
+      surface="theme"
       header={{
-        title: t('evesense.templateDetails'),
+        title: template
+          ? t(`evesense.templates.${template.id}.title`)
+          : t('evesense.templateDetails'),
+        subtitle: t('evesense.templateDetails'),
         showBack: true,
+        backStyle: 'circle',
         backTitle: t('common.back'),
         onBack: navigation.goBack,
+        rightAction: (
+          <AppBadge
+            label={t('evesense.officialTemplate')}
+            variant="primary"
+            size="sm"
+            shape="pill"
+          />
+        ),
       }}
       footer={
         template && (
@@ -46,6 +71,7 @@ export const TemplateDetailsScreen: React.FC<TemplateDetailsScreenProps> = ({
             <AppButton
               title={t('evesense.installTemplate')}
               testID="install-template"
+              borderRadius={BorderRadius.pill}
               disabled={hydration !== 'ready'}
               onPress={() =>
                 navigation.navigate('QuickTaskEditor', {
@@ -62,11 +88,9 @@ export const TemplateDetailsScreen: React.FC<TemplateDetailsScreenProps> = ({
       ) : (
         <>
           <View style={styles.section}>
-            <CupertinoIconTile
-              icon={Icon}
-              size="md"
-              baseColor={theme.primary}
-            />
+            <View style={[styles.flatIconBadge, badgeStyle]}>
+              <Icon size={22} color={iconColor} strokeWidth={2} />
+            </View>
             <AppText variant="h2">
               {t(`evesense.templates.${template.id}.title`)}
             </AppText>
@@ -79,14 +103,18 @@ export const TemplateDetailsScreen: React.FC<TemplateDetailsScreenProps> = ({
                   version: template.version,
                 })}
                 variant="neutral"
+                size="sm"
+                shape="pill"
               />
               <AppBadge
                 label={t('evesense.configurationOnly')}
                 variant="warning"
+                size="sm"
+                shape="pill"
               />
             </View>
           </View>
-          <AppCard surface="solid" variant="outlined" shadow="none" gap="md">
+          <AppCard surface="theme" variant="glass" shadow="sm" gap="md">
             <AppText variant="subtitle">{t('evesense.inputsTitle')}</AppText>
             {template.requiredInputs.map(input => (
               <AppText key={input} color={theme.textSecondary}>
@@ -99,7 +127,7 @@ export const TemplateDetailsScreen: React.FC<TemplateDetailsScreenProps> = ({
               </AppText>
             )}
           </AppCard>
-          <AppCard surface="solid" variant="outlined" shadow="none" gap="md">
+          <AppCard surface="theme" variant="glass" shadow="sm" gap="md">
             {(['output', 'destination', 'requirements', 'costs'] as const).map(
               (section, index) => (
                 <React.Fragment key={section}>

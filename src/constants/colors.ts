@@ -216,7 +216,7 @@ export const Colors = {
 
     // Typography
     text: Palette.slate[900],
-    textSecondary: Palette.slate[500],
+    textSecondary: Palette.slate[600],
     textTertiary: Palette.slate[400],
     textInverse: '#FFFFFF',
 

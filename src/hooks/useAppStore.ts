@@ -232,7 +232,7 @@ const initializeAppStore: StateCreator<
         set({ themeStyle: current === 'apple-glass' ? 'default' : 'apple-glass' });
       },
 
-      meshVariant: 'aurora',
+      meshVariant: 'minimal',
       setMeshVariant: (variant: MeshVariant) => set({ meshVariant: variant }),
 
       headerVariant: 'standard',
@@ -297,7 +297,7 @@ const initializeAppStore: StateCreator<
           radiusPreset: 'standard',
           themeStyle: 'apple-glass',
           themeMode: 'light',
-          meshVariant: 'aurora',
+          meshVariant: 'minimal',
           customCardRadius: undefined,
           headerVariant: 'standard',
           headerBackStyle: 'glass-capsule',

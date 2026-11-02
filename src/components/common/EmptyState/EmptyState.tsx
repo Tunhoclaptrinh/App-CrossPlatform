@@ -71,6 +71,7 @@ export const EmptyState: React.FC<EmptyStateProps> = React.memo(({
           title={actionText}
           variant={isHigh ? 'primary' : 'tonal'}
           size={buttonSize}
+          borderRadius={borderRadius}
           onPress={onActionPress}
         />
       )}

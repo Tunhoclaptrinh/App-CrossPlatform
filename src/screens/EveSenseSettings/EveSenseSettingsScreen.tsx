@@ -2,6 +2,7 @@ import React from 'react';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import {
+  AppBadge,
   AppButton,
   AppSegmentedControl,
   AppSwitch,
@@ -12,7 +13,7 @@ import {
   AppListGroup,
   AppListItem,
 } from '@/components';
-import { AppConfig } from '@/constants';
+import { AppConfig, BorderRadius } from '@/constants';
 import { useAppStore, useThemeMode } from '@/hooks';
 import type { EveSenseSettingsScreenProps } from '@/navigation/types';
 import type { ThemeMode } from '@/hooks/useAppStore';
@@ -37,15 +38,28 @@ export const EveSenseSettingsScreen: React.FC<EveSenseSettingsScreenProps> = ({
   const styles = createStyles(theme);
   return (
     <AppScreenLayout
-      surface="solid"
+      surface="theme"
       bottomInset={false}
-      header={{ title: t('evesense.tabs.settings') }}
+      contentContainerStyle={styles.contentBottomInset}
+      header={{
+        title: t('evesense.tabs.settings'),
+        subtitle: `${AppConfig.APP_DISPLAY_NAME} • v${AppConfig.VERSION}`,
+        rightAction: (
+          <AppBadge
+            label={t('evesense.deviceOnly', 'Thiết bị')}
+            variant="neutral"
+            size="sm"
+            shape="pill"
+          />
+        ),
+      }}
     >
       {hydration === 'error' && (
-        <AppCard surface="solid" variant="outlined" shadow="none" gap="md">
+        <AppCard surface="theme" variant="glass" shadow="none" gap="md">
           <AppText accessibilityRole="alert">{t('evesense.loadError')}</AppText>
           <AppButton
             title={t('evesense.retryLoad')}
+            borderRadius={BorderRadius.pill}
             onPress={() => useAppStore.persist.rehydrate()}
           />
         </AppCard>
@@ -54,11 +68,12 @@ export const EveSenseSettingsScreen: React.FC<EveSenseSettingsScreenProps> = ({
         <AppText variant="subtitle" color={theme.textSecondary}>
           {t('evesense.settings.appearance')}
         </AppText>
-        <AppCard surface="solid" variant="outlined" shadow="none" gap="md">
+        <AppCard surface="theme" variant="glass" shadow="sm" gap="md">
           <AppText variant="subtitle">{t('evesense.settings.theme')}</AppText>
           <AppSegmentedControl<ThemeMode>
             value={mode}
             onChange={setThemeMode}
+            variant="pill"
             disabled={disabled}
             fullWidth
             options={(['system', 'light', 'dark'] as const).map(value => ({
@@ -73,6 +88,7 @@ export const EveSenseSettingsScreen: React.FC<EveSenseSettingsScreenProps> = ({
           <AppSegmentedControl<'vi' | 'en'>
             value={language}
             onChange={value => useAppStore.getState().setLanguage(value)}
+            variant="pill"
             disabled={disabled}
             fullWidth
             options={[
@@ -86,7 +102,7 @@ export const EveSenseSettingsScreen: React.FC<EveSenseSettingsScreenProps> = ({
         <AppText variant="subtitle" color={theme.textSecondary}>
           {t('evesense.settings.experience')}
         </AppText>
-        <AppCard surface="solid" variant="outlined" shadow="none" gap="md">
+        <AppCard surface="theme" variant="glass" shadow="sm" gap="md">
           <AppSwitch
             label={t('evesense.settings.haptics')}
             accessibilityLabel={t('evesense.settings.haptics')}
@@ -106,7 +122,7 @@ export const EveSenseSettingsScreen: React.FC<EveSenseSettingsScreenProps> = ({
           />
         </AppCard>
       </View>
-      <AppListGroup title={t('evesense.settings.about')} surface="solid">
+      <AppListGroup title={t('evesense.settings.about')} surface="theme">
         <AppListItem title={t('evesense.brand')} value={AppConfig.VERSION} />
         <AppListItem
           title={t('evesense.settings.localData')}
@@ -121,7 +137,8 @@ export const EveSenseSettingsScreen: React.FC<EveSenseSettingsScreenProps> = ({
       {__DEV__ && (
         <AppButton
           title={t('evesense.baseShowcase')}
-          variant="ghost"
+          variant="tonal"
+          borderRadius={BorderRadius.pill}
           onPress={() => navigation.navigate('Home')}
         />
       )}

@@ -8,7 +8,7 @@ Cấu hình được lưu cục bộ qua `useAppStore` và AsyncStorage; chỉ r
 
 **Phạm vi hiện tại là quản lý cấu hình.** Camera/STT, mở editor lịch, Gateway, mã hóa hai đầu, gửi workflow và lịch sử thực hiện chưa được tích hợp. Mỗi mẫu hiển thị rõ trạng thái này; thao tác lưu cấu hình không tạo dữ liệu nghiệp vụ hoặc xác nhận kết nối.
 
-Chạy app như hướng dẫn bên dưới; app vào ngay **Tác vụ**, không có màn giới thiệu. Header đứng yên khi cuộn, các màn chi tiết/chỉnh sửa nằm trên root stack và có nút hành động cố định ở đáy. **Sắp xếp** mở các thao tác ghim/đổi thứ tự; Cài đặt chứa sáng/tối/hệ thống, ngôn ngữ, rung và giảm chuyển động. Nút **Bộ UI của base** trong Cài đặt chỉ hiện ở development. Tài liệu: [kế hoạch triển khai](docs/eveSense/evesense_implementation_plan_v0_1.md), [phân tích self-host/doanh nghiệp](docs/eveSense/evesense_self_hosted_enterprise_analysis_v0_1.md).
+Chạy app như hướng dẫn bên dưới; app vào ngay **Tác vụ** với giao diện **Smart Multimodal Viewport** (khung ngắm camera cảm biến, thanh chọn profile nhanh, nút trigger đa phương thức 1-chạm và Dynamic Confirmation Sheet). Thiết kế áp dụng triệt để bộ Base UI v2.0: nền kính cực quang `AppleMeshBackground`, thẻ `AppleGlassCard` kính mờ Liquid Glass, và thanh dock nổi `AppBottomNav` kèm nút FAB trung tâm. Nút **Bộ UI của base** trong Cài đặt chỉ hiện ở development. Tài liệu: [kế hoạch triển khai](docs/eveSense/evesense_implementation_plan_v0_1.md), [phân tích self-host/doanh nghiệp](docs/eveSense/evesense_self_hosted_enterprise_analysis_v0_1.md).
 
 Phần dưới mô tả các khả năng có sẵn của React Native base mà EveSense kế thừa.
 

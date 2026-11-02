@@ -76,7 +76,10 @@
         "destination": "Điện thoại → Gateway của bạn → workflow → Sheets/Drive hoặc đích được bạn cho phép.",
         "requirements": "Gateway và workflow đang hoạt động; tài khoản đích được người cấu hình kết nối. Chỉ xin quyền camera khi bắt đầu chụp.",
         "costs": "Bạn tự cung cấp hệ thống đích. Phí máy chủ, automation và AI nếu sử dụng là các khoản riêng.",
-        "pending": "Hiện có thể lưu cấu hình. Chụp ảnh và kết nối Gateway chưa khả dụng trong bản này."
+        "pending": "Hiện có thể lưu cấu hình. Chụp ảnh và kết nối Gateway chưa khả dụng trong bản này.",
+        "prompt": "Lia camera vào hóa đơn để quét OCR",
+        "subPrompt": "AI tự động bóc tách số tiền & lưu Google Sheets",
+        "targetSystem": "n8n Webhook → Google Sheets"
       },
       "inventory": {
         "title": "Ghi nhớ đồ",
@@ -85,7 +88,10 @@
         "destination": "Điện thoại → Gateway của bạn → workflow → Notion hoặc kho cá nhân được cho phép.",
         "requirements": "Gateway, workflow và kho đích đã sẵn sàng. Tên đồ và nơi cất là bắt buộc; không cần GPS.",
         "costs": "Dịch vụ lưu trữ, automation và AI nếu bật do bạn hoặc tổ chức của bạn cung cấp.",
-        "pending": "Hiện có thể lưu cấu hình. Chụp ảnh và kết nối kho đích chưa khả dụng trong bản này."
+        "pending": "Hiện có thể lưu cấu hình. Chụp ảnh và kết nối kho đích chưa khả dụng trong bản này.",
+        "prompt": "Chụp đồ vật & giữ nút để nói vị trí cất",
+        "subPrompt": "Tự động lập chỉ mục bộ nhớ vật lý vào Notion",
+        "targetSystem": "n8n Webhook → Notion Database"
       },
       "calendar": {
         "title": "Thêm lịch hẹn",
@@ -94,9 +100,43 @@
         "destination": "Ứng dụng lịch bạn chọn trên thiết bị. Không cần Gateway hoặc AI cho luồng form cơ bản.",
         "requirements": "Thiết bị có trình soạn lịch tương thích; điền đủ ngày giờ và kiểm tra múi giờ.",
         "costs": "Luồng form cơ bản không gọi dịch vụ AI hoặc automation bên ngoài.",
-        "pending": "Hiện có thể lưu cấu hình. Mở trình soạn lịch chưa khả dụng trong bản này."
+        "pending": "Hiện có thể lưu cấu hình. Mở trình soạn lịch chưa khả dụng trong bản này.",
+        "prompt": "Chụp thư mời hoặc nói nội dung cuộc hẹn",
+        "subPrompt": "Bóc tách ngày giờ và thêm vào Google Calendar",
+        "targetSystem": "Trên thiết bị → Calendar App"
+      },
+      "field": {
+        "title": "Sự cố hiện trường",
+        "summary": "Chụp mã lỗi máy móc & mô tả sự cố.",
+        "prompt": "Chụp mã lỗi máy móc & mô tả sự cố",
+        "subPrompt": "Tự động tạo phiếu bảo trì trên Jira / Slack",
+        "targetSystem": "n8n Webhook → Jira Ticket"
       }
     },
+    "nodeReady": "Node Sẵn Sàng",
+    "statusLive": "Trực tiếp",
+    "searchTemplates": "Tìm kiếm mẫu...",
+    "noTemplatesFound": "Không tìm thấy mẫu phù hợp",
+    "tryDifferentSearch": "Thử tìm kiếm với từ khóa khác như hóa đơn, kho, hoặc lịch.",
+    "templatesAvailable": "mẫu có sẵn",
+    "officialTemplate": "Chính thức",
+    "sensorLink": "MẮT XÍCH CẢM BIẾN THỊ GIÁC",
+    "oneTapCapture": "1-CHẠM THU NHẬN",
+    "captureScan": "Chụp ảnh quét",
+    "quickTasksTitle": "Tác vụ thường dùng",
+    "availableTemplates": "Mẫu sẵn sàng sử dụng",
+    "exploreMore": "Khám phá thêm",
+    "run": "Chạy",
+    "sort": "Sắp xếp",
+    "confirmationTitle": "Xác nhận dữ liệu thu nhận",
+    "processingChannel": "Kênh xử lý: {{channel}}",
+    "sensingMode": "Chế độ cảm biến:",
+    "extractedTarget": "Mục tiêu trích xuất:",
+    "recordedAt": "Thời gian ghi nhận:",
+    "justNowVerified": "Vừa xong (Tất định 100%)",
+    "confirmSend": "Xác nhận gửi",
+    "sending": "Đang gửi...",
+    "listeningContext": "Đang lắng nghe mô tả ngữ cảnh...",
     "add": "Thêm",
     "chooseTemplate": "Chọn mẫu tác vụ",
     "taskCount": "{{count}} tác vụ đã lưu",

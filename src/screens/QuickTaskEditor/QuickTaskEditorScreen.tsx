@@ -14,6 +14,7 @@ import {
   AppCard,
   AppDivider,
 } from '@/components';
+import { BorderRadius } from '@/constants';
 import {
   getEveSenseTemplate,
   QUICK_TASK_NAME_MAX_LENGTH,
@@ -126,12 +127,24 @@ export const QuickTaskEditorScreen: React.FC<QuickTaskEditorScreenProps> = ({
 
   return (
     <AppScreenLayout
-      surface="solid"
+      surface="theme"
       header={{
         title: t(taskId ? 'evesense.editTask' : 'evesense.newTask'),
+        subtitle: template
+          ? t(`evesense.templates.${template.id}.title`)
+          : undefined,
         showBack: true,
+        backStyle: 'circle',
         backTitle: t('common.back'),
         onBack: navigation.goBack,
+        rightAction: draft?.pinned ? (
+          <AppBadge
+            label={t('evesense.pin')}
+            variant="warning"
+            size="sm"
+            shape="pill"
+          />
+        ) : undefined,
       }}
       footer={
         hydration === 'ready' &&
@@ -147,6 +160,7 @@ export const QuickTaskEditorScreen: React.FC<QuickTaskEditorScreenProps> = ({
             <AppButton
               title={t(taskId ? 'evesense.saveChanges' : 'evesense.saveTask')}
               testID="save-quick-task"
+              borderRadius={BorderRadius.pill}
               loading={saving}
               onPress={save}
             />
@@ -175,6 +189,7 @@ export const QuickTaskEditorScreen: React.FC<QuickTaskEditorScreenProps> = ({
             <AppBadge
               label={t('evesense.configurationOnly')}
               variant="neutral"
+              shape="pill"
             />
           </View>
           <AppInput
@@ -194,7 +209,7 @@ export const QuickTaskEditorScreen: React.FC<QuickTaskEditorScreenProps> = ({
               setNameError(false);
             }}
           />
-          <AppCard surface="solid" variant="outlined" shadow="none" gap="md">
+          <AppCard surface="theme" variant="glass" shadow="sm" gap="md">
             <AppSwitch
               label={t('evesense.pinLabel')}
               sublabel={t('evesense.pinDescription')}
@@ -245,7 +260,7 @@ export const QuickTaskEditorScreen: React.FC<QuickTaskEditorScreenProps> = ({
               }
             />
           </AppCard>
-          <AppCard surface="solid" variant="outlined" shadow="none" gap="md">
+          <AppCard surface="theme" variant="glass" shadow="sm" gap="md">
             <AppText variant="subtitle">{t('evesense.previewTitle')}</AppText>
             <AppText>
               {draft.name.trim() ||
@@ -265,6 +280,7 @@ export const QuickTaskEditorScreen: React.FC<QuickTaskEditorScreenProps> = ({
           <AppButton
             title={t('evesense.resetDefaults')}
             variant="ghost"
+            borderRadius={BorderRadius.pill}
             disabled={saving}
             onPress={() => {
               setDraft({
@@ -278,6 +294,7 @@ export const QuickTaskEditorScreen: React.FC<QuickTaskEditorScreenProps> = ({
             <AppButton
               title={t('evesense.deleteTask')}
               variant="outline"
+              borderRadius={BorderRadius.pill}
               disabled={saving}
               onPress={() => setDialog('delete')}
             />

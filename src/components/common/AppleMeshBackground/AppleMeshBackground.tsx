@@ -54,16 +54,16 @@ export const AppleMeshBackground: React.FC<AppleMeshBackgroundProps> = React.mem
           ? {
               base: '#0B0F19',
               linear: ['#111827', '#0F172A', '#0B0F19'],
-              radial1: { color: '#38BDF8', opacity: 0.18, cx: '80%', cy: '10%', r: '60%' },
-              radial2: { color: '#818CF8', opacity: 0.15, cx: '10%', cy: '80%', r: '60%' },
-              radial3: { color: '#34D399', opacity: 0.10, cx: '50%', cy: '50%', r: '40%' },
+              radial1: { color: '#38BDF8', opacity: 0.10, cx: '80%', cy: '10%', r: '50%' },
+              radial2: { color: '#818CF8', opacity: 0.08, cx: '10%', cy: '80%', r: '50%' },
+              radial3: { color: '#34D399', opacity: 0.05, cx: '50%', cy: '50%', r: '35%' },
             }
           : {
-              base: '#F8FAFC',
-              linear: ['#F1F5F9', '#F8FAFC', '#FFFFFF'],
-              radial1: { color: '#38BDF8', opacity: 0.25, cx: '80%', cy: '10%', r: '60%' },
-              radial2: { color: '#818CF8', opacity: 0.20, cx: '10%', cy: '80%', r: '60%' },
-              radial3: { color: '#34D399', opacity: 0.15, cx: '50%', cy: '50%', r: '40%' },
+              base: '#F4F6F9',
+              linear: ['#EEF2F6', '#F3F6FA', '#F8FAFC'],
+              radial1: { color: '#38BDF8', opacity: 0.16, cx: '85%', cy: '8%', r: '55%' },
+              radial2: { color: '#818CF8', opacity: 0.12, cx: '10%', cy: '85%', r: '55%' },
+              radial3: { color: '#34D399', opacity: 0.08, cx: '50%', cy: '50%', r: '35%' },
             };
 
       case 'aurora':
