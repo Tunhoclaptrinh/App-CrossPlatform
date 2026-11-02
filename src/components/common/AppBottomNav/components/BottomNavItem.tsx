@@ -212,7 +212,7 @@ export const BottomNavItemComponent: React.FC<BottomNavItemProps> = React.memo((
           style={[
             styles.indicatorPill,
             {
-              backgroundColor: `${activeColor}16`,
+              backgroundColor: `${activeColor}${isDark ? '2E' : '24'}`,
               borderColor: indicatorBorderColor ?? `${activeColor}28`,
               borderWidth: indicatorBorderWidth ?? 1,
               borderRadius: effectiveRadius,

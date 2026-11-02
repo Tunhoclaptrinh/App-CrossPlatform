@@ -1,4 +1,5 @@
 import { StyleSheet, Platform } from 'react-native';
+import { Colors } from '@/constants/colors';
 import { Spacing } from '@/constants/theme';
 
 export const styles = StyleSheet.create({
@@ -294,8 +295,8 @@ export const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   dynamicIslandPillLight: {
-    backgroundColor: 'rgba(255, 255, 255, 0.90)',
-    borderColor: 'rgba(0, 0, 0, 0.08)',
+    backgroundColor: `${Colors.light.card}F5`,
+    borderColor: Colors.light.borderStrong,
     shadowColor: '#000000',
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.08,
@@ -303,8 +304,8 @@ export const styles = StyleSheet.create({
     elevation: Platform.OS === 'android' ? 0 : 2,
   },
   dynamicIslandPillDark: {
-    backgroundColor: 'rgba(20, 26, 40, 0.88)',
-    borderColor: 'rgba(255, 255, 255, 0.22)',
+    backgroundColor: `${Colors.dark.card}F5`,
+    borderColor: Colors.dark.borderStrong,
     shadowColor: '#000000',
     shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.40,

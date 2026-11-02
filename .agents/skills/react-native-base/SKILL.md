@@ -436,3 +436,8 @@ AppButton enforces44dp minimum height/width using ControlSize.md tokens, preserv
 
 
 Study tab revalidation follows focus via `useStudyRefreshOnFocus`: keep cached content visible, refresh on entry/return, unsubscribe on unmount. `refreshStudy` coalesces concurrent callers into one resource batch. Screens obtain manual refresh from AppDataContext rather than importing sync services. Reconnect/foreground sync and pending-only retries remain active independently.
+
+
+### Pill header and readable glass navigation
+
+App appearance now defaults/resets to the existing `floating-pill` header; stored theme preferences remain respected and the variant is still selectable in Theme Studio. The base floating-pill shape uses BorderRadius.pill unless the caller supplies a radius override. Header pill and frosted bottom dock share card-colored surfaces at F5 alpha (~96%) and borderStrong tokens, reducing text bleed-through while retaining the mesh background. Inactive nav labels use a stronger neutral in light mode; active labels use primaryDark in light mode / primary in dark mode, with a clearer selected fill/border. Explicit color/opacity/radius/contrast overrides remain supported. Do not set opacity on the whole navigation container, which would fade labels/icons too.
