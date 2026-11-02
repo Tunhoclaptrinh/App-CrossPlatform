@@ -1,9 +1,19 @@
-import type { AutomationConnection, QuickTask } from '@/types/evesense';
+import type { AutomationConnection, QuickTask, TriggerSource } from '@/types/evesense';
 import { cryptoHelper } from '@/utils/crypto';
+
+export interface SensorContext {
+  motion?: 'shake_detected' | 'stationary' | 'double_tap';
+  batteryLevel?: number;
+  hapticFeedback?: boolean;
+  location?: { lat: number; lng: number; altitude?: number };
+  ambientNoiseDb?: number;
+}
 
 export interface DispatchTaskPayload {
   note?: string;
   capturedAt?: string;
+  triggerSource?: TriggerSource;
+  sensorContext?: SensorContext;
   data?: Record<string, unknown>;
   imageUri?: string;
   imageBase64?: string;
@@ -134,6 +144,12 @@ export async function dispatchTaskEvent(
       taskId: task.id,
       taskName: task.name,
       templateId: task.templateId,
+      triggerSource: payload.triggerSource || 'manual_fab',
+      sensorContext: payload.sensorContext || {
+        motion: 'stationary',
+        batteryLevel: 90,
+        hapticFeedback: true,
+      },
       provider: connection.provider,
       connectionName: connection.name,
       timestamp: new Date().toISOString(),

@@ -1,4 +1,4 @@
-import type { AutomationConnection, QuickTask } from '@/types/evesense';
+import type { AutomationConnection, QuickTask, TriggerSource } from '@/types/evesense';
 
 export interface MultimodalDialogueSheetProps {
   visible: boolean;
@@ -8,6 +8,7 @@ export interface MultimodalDialogueSheetProps {
   activeProfileColor: string;
   boundConnection?: AutomationConnection;
   destinationLabel: string;
+  triggerSource?: TriggerSource;
   onConfirmDispatch: () => Promise<void>;
   isTransmitting: boolean;
   transmissionFeedback: {

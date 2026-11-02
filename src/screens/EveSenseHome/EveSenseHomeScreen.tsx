@@ -23,6 +23,8 @@ import {
   ScanLine,
   Sparkles,
   Zap,
+  Smartphone,
+  Hand,
 } from 'lucide-react-native';
 import {
   AppBadge,
@@ -36,7 +38,11 @@ import {
 import { BorderRadius } from '@/constants';
 import { useAppStore, useThemeMode } from '@/hooks';
 import { dispatchTaskEvent } from '@/services/evesense';
-import type { QuickTask } from '@/types/evesense';
+import type {
+  QuickTask,
+  GestureTriggerAction,
+  TriggerSource,
+} from '@/types/evesense';
 import { haptics } from '@/utils';
 import type { EveSenseHomeScreenProps } from '@/navigation/types';
 import { MultimodalDialogueSheet } from './components/MultimodalDialogueSheet';
@@ -64,9 +70,11 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
   const tasks = useAppStore(state => state.quickTasks);
   const hydration = useAppStore(state => state.storeHydrationStatus);
   const connections = useAppStore(state => state.connections);
+  const gestureSettings = useAppStore(state => state.gestureSettings);
 
   // Sensing Node State
   const [activeProfile, setActiveProfile] = useState<SensingMode>('expense');
+  const [currentTriggerSource, setCurrentTriggerSource] = useState<TriggerSource>('manual_fab');
   const [isRecording, setIsRecording] = useState(false);
   const [confirmationVisible, setConfirmationVisible] = useState(false);
   const [isTransmitting, setIsTransmitting] = useState(false);
@@ -79,6 +87,8 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
   const [busy, setBusy] = useState(false);
   const pending = useRef(false);
   const [writeError, setWriteError] = useState(false);
+  const lastTapRef = useRef<number>(0);
+  const recordingStartRef = useRef<number>(0);
 
   const profiles: SensingProfile[] = useMemo(
     () => [
@@ -189,6 +199,7 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
   const handleRunTask = useCallback((task: QuickTask) => {
     haptics.medium();
     setSelectedTask(task);
+    setCurrentTriggerSource('quick_chip');
     setTransmissionFeedback({ type: 'idle', message: '' });
     setConfirmationVisible(true);
   }, []);
@@ -197,9 +208,67 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
   const handleQuickCapture = useCallback(() => {
     haptics.medium();
     setSelectedTask(null);
+    setCurrentTriggerSource('manual_fab');
     setTransmissionFeedback({ type: 'idle', message: '' });
     setConfirmationVisible(true);
   }, []);
+
+  const triggerActionNode = useCallback(
+    (action: GestureTriggerAction, source: TriggerSource) => {
+      if (action === 'none') return;
+      haptics.heavy();
+      setCurrentTriggerSource(source);
+
+      if (action === 'task_expense') {
+        setActiveProfile('expense');
+      } else if (action === 'task_inventory') {
+        setActiveProfile('inventory');
+      } else if (action === 'task_field') {
+        setActiveProfile('field');
+      }
+      setSelectedTask(null);
+      setTransmissionFeedback({ type: 'idle', message: '' });
+      setConfirmationVisible(true);
+    },
+    [],
+  );
+
+  const handleViewfinderPress = useCallback(() => {
+    const now = Date.now();
+    const DOUBLE_TAP_WINDOW = 350;
+    if (gestureSettings.doubleTapViewfinder && now - lastTapRef.current < DOUBLE_TAP_WINDOW) {
+      lastTapRef.current = 0;
+      triggerActionNode(gestureSettings.doubleTapAction, 'double_tap');
+    } else {
+      lastTapRef.current = now;
+      handleQuickCapture();
+    }
+  }, [gestureSettings.doubleTapViewfinder, gestureSettings.doubleTapAction, triggerActionNode, handleQuickCapture]);
+
+  const handleMicPressIn = useCallback(() => {
+    if (!gestureSettings.holdToTalk) {
+      return;
+    }
+    haptics.heavy();
+    recordingStartRef.current = Date.now();
+    setIsRecording(true);
+  }, [gestureSettings.holdToTalk]);
+
+  const handleMicPressOut = useCallback(() => {
+    if (!gestureSettings.holdToTalk) return;
+    const duration = Date.now() - recordingStartRef.current;
+    setIsRecording(false);
+    if (duration > 350) {
+      haptics.success();
+      triggerActionNode(gestureSettings.holdToTalkAction, 'push_to_talk');
+    }
+  }, [gestureSettings.holdToTalk, gestureSettings.holdToTalkAction, triggerActionNode]);
+
+  const handleTriggerShake = useCallback(() => {
+    if (!gestureSettings.shakeToTrigger) return;
+    haptics.heavy();
+    triggerActionNode(gestureSettings.shakeAction, 'shake_gesture');
+  }, [gestureSettings.shakeToTrigger, gestureSettings.shakeAction, triggerActionNode]);
 
   const handleVoiceToggle = useCallback(() => {
     haptics.heavy();
@@ -208,6 +277,7 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
       setTimeout(() => {
         setIsRecording(false);
         setSelectedTask(null);
+        setCurrentTriggerSource('voice_wake');
         setTransmissionFeedback({ type: 'idle', message: '' });
         setConfirmationVisible(true);
       }, 2000);
@@ -234,6 +304,18 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
     try {
       const result = await dispatchTaskEvent(boundConnection, taskToRun, {
         note: `Triggered via EveSense Hub (${currentProfile.label})`,
+        triggerSource: currentTriggerSource,
+        sensorContext: {
+          motion:
+            currentTriggerSource === 'shake_gesture'
+              ? 'shake_detected'
+              : currentTriggerSource === 'double_tap'
+              ? 'double_tap'
+              : 'stationary',
+          batteryLevel: 92,
+          hapticFeedback: true,
+          location: { lat: 10.7769, lng: 106.7009 },
+        },
         capturedAt: new Date().toISOString(),
       });
 
@@ -272,7 +354,7 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
       });
       setIsTransmitting(false);
     }
-  }, [selectedTask, currentProfile, boundConnection, t]);
+  }, [selectedTask, currentProfile, boundConnection, currentTriggerSource, t]);
 
   const update = async (operation: () => Promise<void>) => {
     if (pending.current) return;
@@ -337,10 +419,56 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
           />
         </View>
 
-        {/* Viewfinder with Laser Corner Frame */}
+        {/* Sensor-to-Action Node Status Bar */}
+        <View style={styles.sensorActionBar}>
+          <View style={styles.sensorPillsRow}>
+            {gestureSettings.shakeToTrigger && (
+              <View style={styles.sensorPill}>
+                <Smartphone size={11} color="#F59E0B" />
+                <AppText style={styles.sensorPillText}>
+                  Lắc:{' '}
+                  {gestureSettings.shakeAction === 'task_field'
+                    ? 'Báo sự cố'
+                    : gestureSettings.shakeAction === 'task_expense'
+                    ? 'Hóa đơn'
+                    : gestureSettings.shakeAction === 'task_inventory'
+                    ? 'Ghi nhớ'
+                    : 'Kích hoạt'}
+                </AppText>
+              </View>
+            )}
+            {gestureSettings.doubleTapViewfinder && (
+              <View style={styles.sensorPill}>
+                <Hand size={11} color="#10B981" />
+                <AppText style={styles.sensorPillText}>
+                  Đúp:{' '}
+                  {gestureSettings.doubleTapAction === 'task_inventory'
+                    ? 'Ghi nhớ'
+                    : gestureSettings.doubleTapAction === 'task_expense'
+                    ? 'Hóa đơn'
+                    : gestureSettings.doubleTapAction === 'task_field'
+                    ? 'Báo sự cố'
+                    : 'Chụp nhanh'}
+                </AppText>
+              </View>
+            )}
+          </View>
+          {gestureSettings.shakeToTrigger && (
+            <TouchableOpacity
+              activeOpacity={0.7}
+              onPress={handleTriggerShake}
+              style={styles.shakeTestBtn}
+            >
+              <Zap size={11} color={isDark ? '#FBBF24' : '#B45309'} />
+              <AppText style={styles.shakeTestText}>Thử lắc</AppText>
+            </TouchableOpacity>
+          )}
+        </View>
+
+        {/* Viewfinder with Laser Corner Frame & Double-Tap Detector */}
         <TouchableOpacity
           activeOpacity={0.9}
-          onPress={handleQuickCapture}
+          onPress={handleViewfinderPress}
           style={styles.viewfinder}
         >
           <View style={styles.cornerTL} />
@@ -374,6 +502,13 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
               numberOfLines={2}
             >
               {currentProfile.subPrompt}
+            </AppText>
+          </View>
+
+          <View style={styles.viewfinderSensorBadge}>
+            <Hand size={11} color={theme.primary} />
+            <AppText style={styles.viewfinderSensorText}>
+              Chạm đúp hoặc Lắc máy kích hoạt Action Node
             </AppText>
           </View>
         </TouchableOpacity>
@@ -426,6 +561,8 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
           <View style={styles.orbTriggerContainer}>
             <TouchableOpacity
               activeOpacity={0.8}
+              onPressIn={handleMicPressIn}
+              onPressOut={handleMicPressOut}
               onPress={handleVoiceToggle}
               style={[
                 styles.orbTrigger,
@@ -703,6 +840,7 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
         activeProfileColor={currentProfile.color}
         boundConnection={boundConnection}
         destinationLabel={destinationLabel}
+        triggerSource={currentTriggerSource}
         onConfirmDispatch={handleConfirmTransmission}
         isTransmitting={isTransmitting}
         transmissionFeedback={transmissionFeedback}

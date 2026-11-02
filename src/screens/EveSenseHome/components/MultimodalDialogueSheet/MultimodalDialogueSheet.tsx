@@ -35,6 +35,7 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
   activeProfileColor: _activeProfileColor,
   boundConnection,
   destinationLabel,
+  triggerSource = 'manual_fab',
   onConfirmDispatch,
   isTransmitting,
   transmissionFeedback,
@@ -59,10 +60,19 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
   useEffect(() => {
     if (visible) {
       const taskTitle = selectedTask ? selectedTask.name : activeProfileLabel;
+      const triggerBadgeText =
+        triggerSource === 'shake_gesture'
+          ? '⚡ Cảm biến gia tốc: Lắc máy'
+          : triggerSource === 'double_tap'
+          ? '👆 Cử chỉ: Chạm đúp khung ngắm'
+          : triggerSource === 'push_to_talk'
+          ? '🎙️ Cảm biến âm thanh: Push-to-Talk'
+          : '📸 Nút thu nhận 1-chạm';
+
       const initialUserMsg: AssistantMessage = {
         id: `msg-user-init-${Date.now()}`,
         role: 'user',
-        content: `Thu nhận dữ liệu cho tác vụ "${taskTitle}"`,
+        content: `Kích hoạt Action Node: "${taskTitle}" (${triggerBadgeText})`,
         timestamp: 'Vừa xong',
         multimodalType: 'image_ocr',
       };
@@ -70,7 +80,7 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
       const initialAssistantMsg: AssistantMessage = {
         id: `msg-ai-init-${Date.now()}`,
         role: 'assistant',
-        content: `EveSense đã phân tích xong dữ liệu từ cảm biến. Đã mã hóa bảo mật E2EE và sẵn sàng chuyển tiếp tới ${destinationLabel}.`,
+        content: `EveSense đã sẵn sàng kích hoạt Action Node. Dữ liệu cảm biến & ngữ cảnh đã được đóng gói bảo mật và chuẩn bị chuyển tiếp tới ${destinationLabel}.`,
         timestamp: 'Vừa xong',
         multimodalType: 'task_result',
         quickReplies: [
@@ -88,7 +98,7 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
 
       setMessages([initialUserMsg, initialAssistantMsg]);
     }
-  }, [visible, selectedTask, activeProfileLabel, destinationLabel]);
+  }, [visible, selectedTask, activeProfileLabel, destinationLabel, triggerSource]);
 
   // Waveform animation
   useEffect(() => {

@@ -88,6 +88,24 @@ export type QuickTaskErrorCode =
 
 export type AiVoicePersona = 'female_warm' | 'male_deep' | 'synth_modern';
 
+export type GestureTriggerAction =
+  | 'quick_capture'
+  | 'task_expense'
+  | 'task_inventory'
+  | 'task_field'
+  | 'voice_assistant'
+  | 'none';
+
+export type GestureSensitivity = 'low' | 'medium' | 'high';
+
+export type TriggerSource =
+  | 'manual_fab'
+  | 'shake_gesture'
+  | 'double_tap'
+  | 'push_to_talk'
+  | 'voice_wake'
+  | 'quick_chip';
+
 export interface VoiceSettings {
   wakeWordEnabled: boolean;
   wakeWord: string;
@@ -100,8 +118,12 @@ export interface VoiceSettings {
 
 export interface GestureSettings {
   shakeToTrigger: boolean;
+  shakeAction: GestureTriggerAction;
+  shakeSensitivity: GestureSensitivity;
   doubleTapViewfinder: boolean;
+  doubleTapAction: GestureTriggerAction;
   holdToTalk: boolean;
+  holdToTalkAction: GestureTriggerAction;
   spatialHaptics: boolean;
   twoFingerSwipeAssistant: boolean;
 }
@@ -134,8 +156,12 @@ export const DEFAULT_VOICE_SETTINGS: VoiceSettings = {
 
 export const DEFAULT_GESTURE_SETTINGS: GestureSettings = {
   shakeToTrigger: true,
+  shakeAction: 'task_field',
+  shakeSensitivity: 'medium',
   doubleTapViewfinder: true,
+  doubleTapAction: 'task_inventory',
   holdToTalk: true,
+  holdToTalkAction: 'voice_assistant',
   spatialHaptics: true,
   twoFingerSwipeAssistant: true,
 };

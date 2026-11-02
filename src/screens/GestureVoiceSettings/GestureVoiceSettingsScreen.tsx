@@ -24,9 +24,35 @@ import {
 import { useAppStore, useThemeMode } from '@/hooks';
 import { haptics } from '@/utils/haptics';
 import { BorderRadius } from '@/constants/theme';
-import type { AiVoicePersona } from '@/types/evesense';
+import type {
+  AiVoicePersona,
+  GestureTriggerAction,
+  GestureSensitivity,
+} from '@/types/evesense';
 import { createStyles } from './styles';
 import type { GestureVoiceSettingsScreenProps } from './types';
+
+const ACTION_NODE_OPTIONS: Array<{
+  id: GestureTriggerAction;
+  name: string;
+  badge: string;
+}> = [
+  { id: 'task_field', name: 'Báo sự cố', badge: 'Jira' },
+  { id: 'task_expense', name: 'Quét hóa đơn', badge: 'Sheets' },
+  { id: 'task_inventory', name: 'Ghi nhớ đồ', badge: 'Notion' },
+  { id: 'voice_assistant', name: 'Trợ lý AI', badge: 'Audio' },
+  { id: 'quick_capture', name: 'Chụp nhanh', badge: 'Auto' },
+  { id: 'none', name: 'Tắt gán', badge: 'Off' },
+];
+
+const SENSITIVITY_OPTIONS: Array<{
+  id: GestureSensitivity;
+  label: string;
+}> = [
+  { id: 'low', label: 'Thấp (Mạnh)' },
+  { id: 'medium', label: 'Tiêu chuẩn' },
+  { id: 'high', label: 'Nhạy cao' },
+];
 
 const VOICE_PERSONAS: Array<{
   id: AiVoicePersona;
@@ -144,18 +170,22 @@ export const GestureVoiceSettingsScreen: React.FC<GestureVoiceSettingsScreenProp
       setTimeout(() => {
         setIsListeningTest(false);
         haptics.success();
-        showToast('✅ Đã nhận diện giọng nói: "Hey Eve" (Độ chuẩn xác 99.4%)');
+        const action = ACTION_NODE_OPTIONS.find(a => a.id === gestureSettings.holdToTalkAction);
+        const actionName = action ? action.name : 'Trợ lý AI';
+        showToast(`✅ Đã nhận diện lệnh thoại -> Kích hoạt Action Node: [${actionName}]`);
       }, 3000);
     } else {
       setIsListeningTest(false);
       setToastMessage(null);
     }
-  }, [isListeningTest, showToast]);
+  }, [isListeningTest, gestureSettings.holdToTalkAction, showToast]);
 
   const handleSimulateShake = useCallback(() => {
     haptics.heavy();
-    showToast('⚡ Cảm biến gia tốc phát hiện lắc máy -> Kích hoạt chế độ Thu nhận AI!');
-  }, [showToast]);
+    const action = ACTION_NODE_OPTIONS.find(a => a.id === gestureSettings.shakeAction);
+    const actionName = action ? action.name : 'Chưa gán';
+    showToast(`⚡ Cảm biến gia tốc phát hiện lắc máy -> Kích hoạt Action Node: [${actionName}]!`);
+  }, [gestureSettings.shakeAction, showToast]);
 
   const handleSelectVoice = useCallback(
     (voiceId: AiVoicePersona) => {
@@ -404,6 +434,64 @@ export const GestureVoiceSettingsScreen: React.FC<GestureVoiceSettingsScreenProp
             />
           </View>
 
+          {gestureSettings.shakeToTrigger && (
+            <View style={styles.actionMappingBox}>
+              <View style={styles.actionMappingHeader}>
+                <AppText style={styles.actionMappingTitle}>Action Node gán:</AppText>
+                <AppBadge
+                  label={ACTION_NODE_OPTIONS.find(a => a.id === gestureSettings.shakeAction)?.name || 'Chưa gán'}
+                  variant="primary"
+                  size="sm"
+                  shape="pill"
+                />
+              </View>
+              <View style={styles.actionChipsWrap}>
+                {ACTION_NODE_OPTIONS.map(opt => {
+                  const isActive = gestureSettings.shakeAction === opt.id;
+                  return (
+                    <TouchableOpacity
+                      key={opt.id}
+                      activeOpacity={0.7}
+                      style={[styles.actionChip, isActive && styles.actionChipActive]}
+                      onPress={() => {
+                        haptics.selection();
+                        setGestureSettings({ shakeAction: opt.id });
+                        showToast(`Đã gán Lắc máy -> ${opt.name}`);
+                      }}
+                    >
+                      <AppText style={[styles.actionChipText, isActive && styles.actionChipTextActive]}>
+                        {opt.name}
+                      </AppText>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+              <View style={styles.actionMappingHeader}>
+                <AppText style={styles.actionMappingTitle}>Độ nhạy cảm biến gia tốc:</AppText>
+              </View>
+              <View style={styles.sensitivityRow}>
+                {SENSITIVITY_OPTIONS.map(s => {
+                  const isActive = gestureSettings.shakeSensitivity === s.id;
+                  return (
+                    <TouchableOpacity
+                      key={s.id}
+                      activeOpacity={0.7}
+                      style={[styles.sensitivityBtn, isActive && styles.sensitivityBtnActive]}
+                      onPress={() => {
+                        haptics.selection();
+                        setGestureSettings({ shakeSensitivity: s.id });
+                      }}
+                    >
+                      <AppText style={[styles.sensitivityText, isActive && styles.sensitivityTextActive]}>
+                        {s.label}
+                      </AppText>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+            </View>
+          )}
+
           <AppDivider />
 
           <View style={styles.settingRow}>
@@ -427,6 +515,41 @@ export const GestureVoiceSettingsScreen: React.FC<GestureVoiceSettingsScreenProp
             />
           </View>
 
+          {gestureSettings.doubleTapViewfinder && (
+            <View style={styles.actionMappingBox}>
+              <View style={styles.actionMappingHeader}>
+                <AppText style={styles.actionMappingTitle}>Action Node gán:</AppText>
+                <AppBadge
+                  label={ACTION_NODE_OPTIONS.find(a => a.id === gestureSettings.doubleTapAction)?.name || 'Chưa gán'}
+                  variant="success"
+                  size="sm"
+                  shape="pill"
+                />
+              </View>
+              <View style={styles.actionChipsWrap}>
+                {ACTION_NODE_OPTIONS.map(opt => {
+                  const isActive = gestureSettings.doubleTapAction === opt.id;
+                  return (
+                    <TouchableOpacity
+                      key={opt.id}
+                      activeOpacity={0.7}
+                      style={[styles.actionChip, isActive && styles.actionChipActive]}
+                      onPress={() => {
+                        haptics.selection();
+                        setGestureSettings({ doubleTapAction: opt.id });
+                        showToast(`Đã gán Chạm đúp -> ${opt.name}`);
+                      }}
+                    >
+                      <AppText style={[styles.actionChipText, isActive && styles.actionChipTextActive]}>
+                        {opt.name}
+                      </AppText>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+            </View>
+          )}
+
           <AppDivider />
 
           <View style={styles.settingRow}>
@@ -449,6 +572,41 @@ export const GestureVoiceSettingsScreen: React.FC<GestureVoiceSettingsScreenProp
               }}
             />
           </View>
+
+          {gestureSettings.holdToTalk && (
+            <View style={styles.actionMappingBox}>
+              <View style={styles.actionMappingHeader}>
+                <AppText style={styles.actionMappingTitle}>Action Node gán:</AppText>
+                <AppBadge
+                  label={ACTION_NODE_OPTIONS.find(a => a.id === gestureSettings.holdToTalkAction)?.name || 'Chưa gán'}
+                  variant="info"
+                  size="sm"
+                  shape="pill"
+                />
+              </View>
+              <View style={styles.actionChipsWrap}>
+                {ACTION_NODE_OPTIONS.map(opt => {
+                  const isActive = gestureSettings.holdToTalkAction === opt.id;
+                  return (
+                    <TouchableOpacity
+                      key={opt.id}
+                      activeOpacity={0.7}
+                      style={[styles.actionChip, isActive && styles.actionChipActive]}
+                      onPress={() => {
+                        haptics.selection();
+                        setGestureSettings({ holdToTalkAction: opt.id });
+                        showToast(`Đã gán Push-to-Talk -> ${opt.name}`);
+                      }}
+                    >
+                      <AppText style={[styles.actionChipText, isActive && styles.actionChipTextActive]}>
+                        {opt.name}
+                      </AppText>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+            </View>
+          )}
 
           <AppDivider />
 
