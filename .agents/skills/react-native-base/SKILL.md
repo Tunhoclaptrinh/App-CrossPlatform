@@ -33,6 +33,21 @@ App-CrossPlatform/ (Git: Tunhoclaptrinh/App-CrossPlatform.git, feat/evesense)
 - Developers pushing `feat/evesense` will push ONLY the pure, pristine Mobile Application to GitHub without polluting the mobile codebase with backend or container assets.
 - `server/` manages its own independent Git repository for backend microservices.
 
+## 0.1. Codebase Protection & Anti-Drift Protocol (Chống Sửa Đổi Tùy Tiện Vùng Core)
+
+Mọi AI Agent làm việc trên mã nguồn ứng dụng (`app/`) **BẮT BUỘC** phải tuân theo giao thức bảo vệ mã nguồn:
+1. **Phạm Vi Cục Bộ (Local-First Principle):** Khi nhận được phản hồi chỉnh sửa giao diện hoặc tính năng, Agent **chỉ được phép sửa đổi trong phạm vi màn hình tương ứng** (`src/screens/<ScreenName>/`). Tuyệt đối không can thiệp lan sang các màn hình hoặc linh kiện khác.
+2. **Khu Vực Bất Khả Xâm Phạm (Sacred Core):** Các thành phần cốt lõi sau đây **NGHIÊM CẤM TỰ Ý SỬA ĐỔI**:
+   - `src/components/common/*` (`AppHeader`, `AppButton`, `AppScreenLayout`, `ScreenWrapper`, `AppCard`, `AppText`, `AppInput`, `AppBottomNav`, `AppSearchBar`...).
+   - `src/navigation/*` (MainTabs, RootNavigator).
+   - `src/hooks/useAppStore.ts` (Store toàn cục).
+   - `src/constants/*` (Design tokens, Colors, Typography).
+   - `android/` và `ios/` (Cấu hình native, Build Gradle, Manifest, Info.plist).
+   - `package.json` (Dependencies).
+3. **Quy Trình Xin Phép (Approval Gate):** Nếu phát hiện lỗi hoặc cần tối ưu tại vùng Core, Agent **BẮT BUỘC PHẢI DỪNG LẠI, HỎI Ý KIẾN VÀ ĐƯỢC NGƯỜI DÙNG PHÊ DUYỆT RÕ RÀNG TRƯỚC** khi chạm vào mã nguồn Core.
+4. **Không Đơn Phương Xóa Bỏ Tính Năng:** Không được tự ý xóa các nút (như nút quay lại, nút tìm kiếm), icon, hoặc props với lý do "tối giản hóa".
+5. **Nghiêm Cấm Ép Pass Test:** Không xóa assertion, không xóa file test, không dùng `as any` hay `// @ts-ignore` để che giấu lỗi.
+
 ## 1. Project Directory Structure (`src/`)
 
 - `src/assets/`: Static assets (images, custom icons, fonts). Export centrally via `src/assets/index.ts`.

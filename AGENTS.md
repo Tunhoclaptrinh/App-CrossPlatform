@@ -1,9 +1,15 @@
-# AGENTS.md — Workspace Guidelines & Rules for AI Agents
+# AGENTS.md — Workspace Guidelines & Rules for AI Agents (App Only)
 
-Welcome AI Agent. This repository is a production-ready **Universal React Native Base Application** (TypeScript + React Native 0.87+ New Architecture).
+Welcome AI Agent. This repository is a production-ready **Universal React Native Base Application** (`app/`, TypeScript + React Native 0.87+ New Architecture).
 
 ## ⚠️ Mandatory Rules for Any Refactoring or Code Updates
 
+0. **Strict Prohibition on Arbitrary Core/Base Code Modification (Phải xin phép trước khi sửa Core/Base)**:
+   - **TUYỆT ĐỐI KHÔNG ĐƯỢC TỰ Ý SỬA ĐỔI** mã nguồn Base, kiến trúc nền tảng, hoặc các component core dùng chung (`src/components/common/`, `AppHeader`, `AppButton`, `ScreenWrapper`, `AppCard`, `AppText`, `AppInput`, `AppBottomNav`, `AppSearchBar`, store protocols...) khi chưa có sự cho phép rõ ràng từ người dùng.
+   - Khi người dùng yêu cầu chỉnh sửa giao diện ở một tính năng/màn hình cụ thể, Agent **bắt buộc phải xử lý cục bộ** trên phạm vi màn hình đó (`src/screens/<ScreenName>/...`).
+   - Nếu phát hiện vấn đề cần cải tiến hoặc tối ưu ở tầng Core/Base, AI Agent **BẮT BUỘC PHẢI HỎI Ý KIẾN VÀ ĐƯỢC NGƯỜI DÙNG PHÊ DUYỆT RÕ RÀNG TRƯỚC** khi chạm vào mã nguồn Core.
+   - **Không tự ý bỏ tính năng, bỏ nút:** Không xóa bỏ bất kỳ nút bấm, icon, prop hay logic đang hoạt động chỉ vì Agent tự suy diễn "trông gọn hơn".
+   - Chi tiết xem tại `.agents/rules/codebase-protection.md`.
 1. **Synchronize Documentation & Skills**:
    - Whenever you add, modify, or refactor any code (components, hooks, state, services, routes):
      - MUST update `.agents/skills/react-native-base/SKILL.md`
@@ -23,4 +29,4 @@ Welcome AI Agent. This repository is a production-ready **Universal React Native
      2. `npx tsc --noEmit` -> **Must pass with 0 errors**
      3. `npm test` -> **Must pass 100%**
 
-Detailed specifications are available in `.agents/rules/maintenance.md`, `docs/CONVENTIONS.md`, and `.agents/skills/react-native-base/SKILL.md`.
+Detailed specifications are available in `.agents/rules/codebase-protection.md`, `.agents/rules/maintenance.md`, `docs/CONVENTIONS.md`, and `.agents/skills/react-native-base/SKILL.md`.

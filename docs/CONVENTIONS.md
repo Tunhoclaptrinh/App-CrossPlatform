@@ -1,5 +1,13 @@
 # Quy Chuẩn Lập Trình & Bảo Trì (Code Conventions & Maintenance Rules)
 
+## 0. Quy Tắc Bất Khả Xâm Phạm: Không Tự Ý Sửa Đổi Code Base & Component Core (Phải Xin Phép Trước)
+
+- **TUYỆT ĐỐI KHÔNG TỰ Ý SỬA ĐỔI, XÓA BỎ HOẶC THAY ĐỔI HÀNH VI** của các Component Core (`src/components/common/`: `AppHeader`, `AppButton`, `AppScreenLayout`, `ScreenWrapper`, `AppCard`, `AppText`, `AppInput`, `AppBottomNav`, `AppSearchBar`...), các hooks nền tảng hoặc cấu trúc Base khi chưa được người dùng cho phép rõ ràng.
+- Khi người dùng phản hồi hoặc yêu cầu chỉnh sửa UI ở màn hình cụ thể, AI Agent **phải ưu tiên xử lý cục bộ** tại màn hình (`src/screens/<ScreenName>/...`) và file `styles.ts` tương ứng. Tuyệt đối không tự suy diễn rồi can thiệp làm thay đổi code Core dùng chung toàn app.
+- Nếu thấy có vấn đề hoặc giải pháp tối ưu cần can thiệp tầng Core/Base, AI Agent **BẮT BUỘC PHẢI HỎI Ý KIẾN VÀ ĐƯỢC NGƯỜI DÙNG PHÊ DUYỆT RÕ RÀNG TRƯỚC** rồi mới được phép tiến hành.
+- **Không tự ý bỏ tính năng/nút:** Tuyệt đối không xóa bỏ nút bấm, icon, prop đang chạy với lý do "tối giản hóa".
+- Chi tiết xem tại: `.agents/rules/codebase-protection.md`.
+
 ## Kiến trúc Kho Lưu Trữ Nguyên Vẹn & Phân Tách Hạ Tầng (Intact Mobile Repo & Decoupled Architecture)
 
 Dự án duy trì kho lưu trữ `App-CrossPlatform` là **mã nguồn nguyên vẹn của Ứng dụng Di động (Mobile App React Native 0.87, TypeScript)**:
