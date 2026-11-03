@@ -173,3 +173,54 @@ Chỉ trả về duy nhất chuỗi JSON hợp lệ, không kèm markdown giải
      * `Chỉ Dùng Cục Bộ (Edge Offline)`
 3. **Đồng Bộ Dữ Liệu Tự Động:**
    * Dù người dùng sử dụng chế độ nào, dữ liệu đã lưu đều được ghi vào lịch sử cục bộ và đồng bộ an toàn theo chuẩn E2EE đã thiết lập.
+
+---
+
+## 7. Khả Năng Tự Custom & Kiểm Soát Doanh Nghiệp (Enterprise Self-Control & Customization)
+
+Đối với các khách hàng Doanh nghiệp (B2B, Nhà máy sản xuất, Bán lẻ chuỗi, Logistics, Y tế, Xây dựng), hệ thống cung cấp quyền **Tự Kiểm Soát Tuyệt Đối (Absolute Sovereignty)** về cả luồng dữ liệu, nghiệp vụ tùy biến và bảo mật:
+
+```mermaid
+flowchart TD
+    subgraph EnterpriseDevice["Thiết Bị Nhân Viên (Field Device)"]
+        Scanner["App EveSense (Chế Độ Doanh Nghiệp)"]
+        PrivateCert["Private Enterprise Token / E2EE Key"]
+    end
+
+    subgraph CorporateFirewall["Hạ Tầng Tự Host Nội Bộ (On-Premise / Private VPC)"]
+        CorpGateway["EveSense Private Gateway (Docker / Kubernetes)"]
+        
+        subgraph PrivateAI["Cụm AI Riêng Biệt (Không Thoát Ra Ngoài)"]
+            PrivateVLM["Private VLM (vLLM / Ollama: Qwen2-VL / Llama-Vision)"]
+            AzurePrivate["Hoặc Azure OpenAI / AWS Bedrock (Dedicated Private Link)"]
+        end
+
+        subgraph CoreSystems["Hệ Thống Lõi Doanh Nghiệp"]
+            SAP["SAP / ERP"]
+            Odoo["Odoo / CRM"]
+            InternalDB["PostgreSQL / Data Lake Nội Bộ"]
+        end
+    end
+
+    Scanner -->|"HTTPS + E2EE AES-256 (Khóa riêng của công ty)"| CorpGateway
+    CorpGateway --> PrivateAI
+    PrivateAI -->|"Trích xuất theo Custom JSON Schema"| CorpGateway
+    CorpGateway --> CoreSystems
+```
+
+### 7.1. Tự Định Nghĩa Ý Định & Nghiệp Vụ Riêng (Custom Business Intents & Dynamic Schema)
+Doanh nghiệp không bị giới hạn trong 4 tác vụ cá nhân mặc định mà có thể tự tạo bộ kịch bản riêng:
+* **Logistics & Kho bãi:** `LOGISTICS_POD` (Quét biên bản giao hàng, ký nhận, số kiện, tình trạng kiện hàng).
+* **Xây dựng & Thi công:** `SITE_AUDIT` (Biên bản nghiệm thu công trình, mã cấu kiện, mức độ an toàn).
+* **Bảo trì nhà máy (OEE):** `MACHINE_CHECKLIST` (Mã QR thiết bị, thông số đồng hồ đo áp suất, tiếng ồn/rung lắc).
+* **Bán lẻ / Chuỗi F&B:** `STORE_INSPECTION` (Tiêu chuẩn trưng bày kệ hàng, nhiệt độ tủ đông, chấm công ca trực).
+
+Doanh nghiệp chỉ cần cung cấp **JSON Schema** và bộ câu lệnh mẫu (Prompt Template) trên trang Admin của Gateway, ứng dụng trên điện thoại nhân viên sẽ tự động đồng bộ cấu hình này.
+
+### 7.2. Tự Kiểm Soát Dữ Liệu & Bảo Mật Tuyệt Đối (Air-Gapped & On-Premise)
+* **Private Docker Gateway:** Dữ liệu nhân viên đi thẳng vào máy chủ nội bộ của công ty (`https://gateway.congty.vn`), không qua bất kỳ máy chủ bên thứ ba nào.
+* **Chạy AI Tự Doanh (Self-Hosted Vision LLM):** Kết nối với cụm máy chủ GPU nội bộ chạy Ollama / vLLM (Qwen2-VL, Llama-3.2-Vision), đảm bảo **hóa đơn, chứng từ mật, bảng vẽ kỹ thuật 100% không bao giờ rời khỏi tường lửa doanh nghiệp**.
+* **Phân Quyền Theo Phòng Ban (Department RBAC):** Cấp mã ghép nối theo nhóm (ví dụ: `INV-KHO-01`, `INV-SALE-02`), chỉ cho phép nhân viên quét các mẫu thuộc thẩm quyền của họ.
+* **Nhật Ký Kiểm Toán (Audit Trail):** Toàn bộ lịch sử quét, tọa độ GPS, ảnh gốc và định danh nhân viên được lưu vết phục vụ thanh tra, kiểm toán nội bộ và tuân thủ ISO.
+
+
