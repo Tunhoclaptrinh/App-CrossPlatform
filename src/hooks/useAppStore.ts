@@ -12,10 +12,12 @@ import type {
   VoiceSettings,
   GestureSettings,
   AssistantMessage,
+  RoutingMode,
 } from '@/types/evesense';
 import {
   DEFAULT_VOICE_SETTINGS,
   DEFAULT_GESTURE_SETTINGS,
+  ROUTING_MODES,
 } from '@/types/evesense';
 import { getEveSenseTemplate } from '@/constants/evesenseTemplates';
 import { generateId } from '@/utils/id';
@@ -62,6 +64,8 @@ export const DEFAULT_SECURITY_CONFIG: SecurityConfig = {
 };
 
 export interface AppStoreState {
+  routingMode: RoutingMode;
+  setRoutingMode: (mode: RoutingMode) => Promise<void>;
   storeHydrationStatus: 'loading' | 'ready' | 'error';
   quickTasks: QuickTask[];
   saveQuickTask: (input: SaveQuickTaskInput) => Promise<string>;
@@ -189,12 +193,13 @@ const initializeAppStore: StateCreator<
       }
       const previousTasks = getStore().quickTasks;
       const previousConnections = getStore().connections;
+      const previousRoutingMode = getStore().routingMode;
       const { nextState, result } = mutation();
       try {
         await api.setState(nextState);
       } catch {
         try {
-          await api.setState({ quickTasks: previousTasks, connections: previousConnections });
+          await api.setState({ quickTasks: previousTasks, connections: previousConnections, routingMode: previousRoutingMode });
         } catch {
           // In-memory rollback already happened; report original write failure.
         }
@@ -217,6 +222,11 @@ const initializeAppStore: StateCreator<
 
   return persist<AppStoreState, [], [], Partial<AppStoreState>>(
     (set, get) => ({
+      routingMode: 'hybrid_auto',
+      setRoutingMode: mode => mutateStore(() => {
+        if (!ROUTING_MODES.includes(mode)) throw new QuickTaskError('invalidSettings');
+        return { nextState: { routingMode: mode }, result: undefined };
+      }),
       storeHydrationStatus: 'loading',
       quickTasks: [],
       connections: [],
@@ -474,9 +484,13 @@ const initializeAppStore: StateCreator<
           throw new QuickTaskError('storageUnavailable');
         }
         const stored = persistedState as Partial<AppStoreState>;
+        if (stored.routingMode !== undefined && !ROUTING_MODES.includes(stored.routingMode)) {
+          throw new QuickTaskError('storageUnavailable');
+        }
         return {
           ...currentState,
           ...stored,
+          routingMode: stored.routingMode ?? 'hybrid_auto',
           quickTasks: parseStoredQuickTasks(stored.quickTasks),
           connections: parseStoredConnections(stored.connections),
           voiceSettings: { ...DEFAULT_VOICE_SETTINGS, ...(stored.voiceSettings || {}) },
@@ -486,6 +500,7 @@ const initializeAppStore: StateCreator<
         };
       },
       partialize: (state) => ({
+        routingMode: state.routingMode,
         quickTasks: state.quickTasks,
         connections: state.connections,
         voiceSettings: state.voiceSettings,

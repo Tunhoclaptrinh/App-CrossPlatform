@@ -223,4 +223,10 @@ Doanh nghiệp chỉ cần cung cấp **JSON Schema** và bộ câu lệnh mẫu
 * **Phân Quyền Theo Phòng Ban (Department RBAC):** Cấp mã ghép nối theo nhóm (ví dụ: `INV-KHO-01`, `INV-SALE-02`), chỉ cho phép nhân viên quét các mẫu thuộc thẩm quyền của họ.
 * **Nhật Ký Kiểm Toán (Audit Trail):** Toàn bộ lịch sử quét, tọa độ GPS, ảnh gốc và định danh nhân viên được lưu vết phục vụ thanh tra, kiểm toán nội bộ và tuân thủ ISO.
 
+## 8. Trạng thái triển khai thực tế ngày 03/11/2026
+
+Auto Detect, ba mode, phân loại transcript, manual override, payload ảnh/transcript, lịch sử cục bộ và blueprint 05 đã được triển khai với 15 suites / 134 tests pass. Chi tiết: [TRI_MODAL_IMPLEMENTATION.md](TRI_MODAL_IMPLEMENTATION.md).
+
+Các mô tả độ chính xác 98–99%, độ trễ, vault mã hóa, tự đồng bộ, STT/camera native và năng lực doanh nghiệp ở các phần trên là mục tiêu thiết kế, không phải tất cả đã hiện thực hoặc đo lường. Hiện chưa tích hợp camera/STT native, queue AsyncStorage chưa mã hóa/chưa có worker replay, blueprint cần cấu hình và chạy thử Make cùng ledger chống trùng. Flash model trong blueprint có thể cấu hình (mặc định 3.8 theo trang lifecycle Google đã đối chiếu); các tên 1.5 trong đặc tả gốc là tham chiếu lịch sử.
+
 

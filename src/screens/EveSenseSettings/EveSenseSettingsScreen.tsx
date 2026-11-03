@@ -42,6 +42,7 @@ import { haptics } from '@/utils/haptics';
 import type { EveSenseSettingsScreenProps } from '@/navigation/types';
 import type { ThemeMode, ThemeStyle } from '@/hooks/useAppStore';
 import { ConnectionManager } from './components/ConnectionManager';
+import { RoutingModePicker } from './components/RoutingModePicker';
 import { createStyles } from './styles';
 
 const ACCENT_OPTIONS: Array<{ id: AccentColor; hex: string; label: string }> = [
@@ -114,6 +115,8 @@ export const EveSenseSettingsScreen: React.FC<EveSenseSettingsScreenProps> = ({
           />
         </AppCard>
       )}
+
+      <RoutingModePicker />
 
       {/* 1. GIAO DIỆN & PHONG CÁCH BASE UI */}
       <View style={styles.section}>

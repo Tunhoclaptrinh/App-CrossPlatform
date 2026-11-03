@@ -368,3 +368,32 @@ Use `readableAccentColor` for small accent labels on tonal surfaces: retain prim
 Glass card highlights must follow the same radius as the card, with pointerEvents="none" so the decorative layer never captures touches. OfflineBanner placement="inline" reserves layout space for navigation shells; existing floating placement remains the default. Preserve main's AppCard surface/gap/disabled/accessibility API, ScreenWrapper slots, AppScreenLayout, AppNavigationTabBar and AppSwipeableRow when backporting; do not replace these with older study-branch files.
 
 Validation messages (AppInput/AppSelect/AppDateTimeInput) and destructive list labels use errorText rather than fill-red; selected AppSelect/outline segments use readableAccentColor. Keep caller overrides available.
+## Tri-Modal router (03/11/2026)
+
+Đã bổ sung Auto Detect, ba chế độ Hybrid / Cloud / Edge, hộp thoại xác nhận dùng draft/ảnh thực, lịch sử cục bộ và blueprint Make số 05. Tiến độ, hợp đồng payload, kiểm thử và giới hạn camera/STT/native được ghi tại [nhật ký router](docs/eveSense/TRI_MODAL_IMPLEMENTATION.md). Blueprint là mẫu cần cấu hình và kiểm thử trên Make trước khi chạy thật.
+
+Xác minh router ngày 03/11/2026: lint 0 lỗi/cảnh báo, TypeScript 0 lỗi, Jest 15 suites / 134 tests PASS. Chi tiết và giới hạn kiểm tra thiết bị/Make trong nhật ký router.
+
+## Khởi chạy local bằng một lệnh (03/11/2026)
+
+Trong workspace chứa `app/` và `server/`, chạy `npm run dev` để mở Android + Metro + Gateway Node; `npm run dev:app` chạy riêng app, `npm run dev:server` chạy riêng Gateway, `npm run dev:docker` thêm stack Docker/n8n. Xem [hướng dẫn chạy đơn/chạy tất](docs/LOCAL_DEVELOPMENT.md) cho cấu hình `.env.local`, AVD, ports và dừng an toàn. Không cần thay đổi `app/package.json` hay cài dependency toàn cục.
+
+### Rà giao diện thực tế trên Android (03/11/2026)
+
+Đã truy cập emulator và build/cài app thành công. Sửa cục bộ modal dùng nền đặc theo sáng/tối khi theme glass, trạng thái disabled của nút thêm ghi chú, tint vùng ngắm, căn mô tả kết nối và tự cuộn chip nhận diện vào vùng nhìn thấy. Không sửa Core/Base. Chi tiết ảnh và kết quả kiểm tra tại `docs/eveSense/UI_REVIEW_2026-11-03.md` (tính từ root mobile repo). Kiểm chứng cuối lượt được cập nhật tại tài liệu đó.
+
+Kết quả rà UI cuối lượt: Android emulator build/install và kiểm tra ảnh thực thành công; Light/Dark, modal có bàn phím, rộng 360dp và chữ 130%. Lint/TypeScript sạch, Jest 15 suites / 134 tests PASS. Đã khôi phục density 272, system font scale 0.85 và app Light Mode. Bằng chứng và phạm vi chưa kiểm tra trong `docs/eveSense/UI_REVIEW_2026-11-03.md`.
+
+### Modal chat rộng hơn theo Telegram/Copilot (03/11/2026)
+
+Giữ nút bo tròn có viền; modal gần toàn màn hình theo safe area, chat cuộn độc lập, header/ngữ cảnh gọn và composer đủ chiều ngang với hàng công cụ dưới. Hướng dẫn dài mở qua Chi tiết; phản hồi dài thuộc body chat. Chỉ sửa component tính năng. Tiến độ, nguồn tham khảo và xác minh tại `docs/eveSense/CHAT_MODAL_REDESIGN_2026-11-03.md` (tính từ root mobile repo).
+
+Modal chat mới đã kiểm tra bằng ảnh emulator Light/Dark, 360dp/chữ 130% với bàn phím: giữ viền nút pill/circle, composer đủ chiều ngang, phản hồi và Chi tiết cuộn trong body. Lint/TypeScript sạch, Jest 15 suites / 136 tests PASS. Hai test mới giữ draft qua Chi tiết và giữ text/ảnh đến xác nhận. Xem `docs/eveSense/CHAT_MODAL_REDESIGN_2026-11-03.md` để biết nguồn tham khảo và giới hạn.
+
+### Khôi phục cấu hình local (03/11/2026)
+
+Đã khôi phục kết nối Make cũ và font/control/header nhỏ nhất trên AVD hiện tại; kiểm tra đóng/mở app vẫn giữ cấu hình. Chưa xác định được nguyên nhân mất dữ liệu trước đó. Cấu hình này thuộc dữ liệu Android, không thuộc Git hoặc `.env.local`; không reset/uninstall khi sửa lỗi build. Xem [bằng chứng và quy trình khôi phục](docs/eveSense/LOCAL_DATA_RECOVERY_2026-11-03.md). Không đưa URL/khóa vào repo.
+
+### Checkpoint chuẩn bị commit — 03/11/2026
+
+Mẫu kết nối Make dùng URL nền, không chứa hook cá nhân; nhập hook của bạn trong Settings. Bản tham chiếu riêng ở `.env.local` của workspace không tự đồng bộ sang app và không thuộc commit. Gates hiện tại: 15 suites / 136 tests; tài liệu trong `docs/eveSense/LOCAL_DATA_RECOVERY_2026-11-03.md` phân biệt ping, gửi tác vụ HTTP 200 và nghiệp vụ Cloud chưa được xác minh.

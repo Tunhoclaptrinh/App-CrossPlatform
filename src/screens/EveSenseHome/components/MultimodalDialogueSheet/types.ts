@@ -1,4 +1,11 @@
-import type { AutomationConnection, QuickTask, TriggerSource } from '@/types/evesense';
+import type {
+  AutomationConnection,
+  QuickTask,
+  TriggerSource,
+  RoutingMode,
+  InferredIntent,
+} from '@/types/evesense';
+import type { CaptureDraft } from '../../types';
 
 export interface MultimodalDialogueSheetProps {
   visible: boolean;
@@ -9,7 +16,10 @@ export interface MultimodalDialogueSheetProps {
   boundConnection?: AutomationConnection;
   destinationLabel: string;
   triggerSource?: TriggerSource;
-  onConfirmDispatch: () => Promise<void>;
+  routingMode: RoutingMode;
+  inferredIntent: InferredIntent;
+  onDraftChange: (draft: CaptureDraft) => void;
+  onConfirmDispatch: (draft: CaptureDraft) => Promise<void>;
   isTransmitting: boolean;
   transmissionFeedback: {
     type: 'idle' | 'success' | 'error';

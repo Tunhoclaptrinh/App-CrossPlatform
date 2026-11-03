@@ -44,10 +44,10 @@ flowchart TD
 ## 2. Yêu Cầu Môi Trường (System Prerequisites)
 
 ### Dành cho Phát triển Mobile App:
-- **Node.js**: Phiên bản `v20.x` hoặc `v22.x` LTS (đang chạy `v22.23.4`).
+- **Node.js**: Phiên bản `>=22.11` theo `app/package.json` (đã kiểm tra local `v22.23.4`).
 - **Package Manager**: `pnpm` phiên bản `>= 9.x` (đang chạy `12.15.0`).
 - **Java Development Kit (JDK)**: OpenJDK 17.
-- **Android SDK**: Android API Level 34 / 35, Android Build Tools 34.0.0.
+- **Android SDK**: Cài API Level và Build Tools theo cấu hình `app/android/build.gradle` của project.
 - **Thiết bị chạy thử**: Android Emulator (Android 13/14/15) hoặc thiết bị Android thật bật chế độ `USB Debugging`.
 - **macOS (cho iOS)**: Xcode 16+, CocoaPods 1.14+.
 
@@ -57,23 +57,19 @@ flowchart TD
 
 ---
 
-## 3. Hướng Dẫn Khởi Chạy Mobile App
+## 3. Hướng Dẫn Khởi Chạy Local: Chạy Đơn Hoặc Chạy Tất
 
-Toàn bộ ứng dụng di động nằm trực tiếp tại thư mục gốc của repository (`App-CrossPlatform/`). Bạn có thể thực thi ngay:
+Chạy từ workspace gốc chứa `app/`, `server/` và `package.json`:
 
 ```bash
-# Bước 1: Khởi động Metro Bundler
-pnpm start
-
-# Bước 2: Trong một cửa sổ Terminal khác, cài đặt và mở app trên Android
-pnpm android
-
-# Bước 3 (Tùy chọn): Chạy trên iOS (trên máy tính macOS có Xcode)
-pnpm ios
+npm run dev
 ```
 
-> [!TIP]
-> **Kiểm tra kết nối thiết bị Android:** Chạy `adb devices` để đảm bảo thiết bị hoặc máy ảo đã được nhận diện với trạng thái `device`. Nếu gặp thông báo `offline` hoặc `unauthorized`, hãy rút cáp cắm lại và chấp nhận thông báo RSA trên màn hình điện thoại.
+Một lệnh mở Android + Metro + Gateway Node. Chạy riêng app: `npm run dev:app`; riêng server: `npm run dev:server`; cả Docker/n8n: `npm run dev:docker`; chỉ Docker/n8n: `npm run dev:services`.
+
+Chi tiết cổng, cấu hình riêng `.env.local`, mở AVD, dừng bằng Ctrl+C và các trường hợp lỗi: [Hướng dẫn local một lệnh](LOCAL_DEVELOPMENT.md).
+
+Nếu chỉ clone repo mobile và không có workspace launcher, dùng lệnh gốc trong `app/`: `npm run android` (tự mở Metro); hoặc `npm start` khi chỉ cần Metro. iOS dùng `npm run ios` trên macOS.
 
 ---
 
@@ -99,7 +95,7 @@ EveSense hỗ trợ thiết lập kết nối cực kỳ trực quan tại màn 
 1. **Tạo Webhook trên Make.com:**
    - Đăng nhập vào Make.com ➔ Tạo mới Scenario.
    - Thêm module **Webhooks** ➔ Chọn **Custom webhook** ➔ Nhấn **Add** để tạo webhook mới (đặt tên ví dụ: `EveSense Webhook Ingest`).
-   - Sao chép đường dẫn Webhook URL có dạng: `https://hook.eu1.make.com/xxxxxxxxxxxxxxxxxxxxxx`.
+   - Sao chép đường dẫn Webhook URL có dạng: `https://hook.eu1.make.com/YOUR_WEBHOOK_ID`.
    - Giữ nguyên màn hình Make.com ở trạng thái chờ dữ liệu (*"Listening for data"*).
 2. **Cấu hình trên ứng dụng EveSense:**
    - Mở app EveSense ➔ Tab Cài đặt ➔ Nhấn nút preset màu tím **`+ Make.com`**.

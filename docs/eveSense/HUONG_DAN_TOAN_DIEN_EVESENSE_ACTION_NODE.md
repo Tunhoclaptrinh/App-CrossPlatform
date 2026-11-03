@@ -174,7 +174,7 @@ sequenceDiagram
    - **Webhook name:** Đặt tên, ví dụ: `EveSense Mobile Ingest`.
    - **IP restrictions:** Để trống (cho phép điện thoại gửi qua 4G/Wifi).
 6. Bấm **Save**. Lúc này Make.com sẽ hiển thị một đường dẫn URL có dạng:
-   `https://hook.eu1.make.com/xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx`
+   `https://hook.eu1.make.com/YOUR_WEBHOOK_ID`
 7. Bấm nút **Copy address to clipboard**.
 8. **QUAN TRỌNG:** Giữ nguyên màn hình Make.com ở trạng thái *"Stop scheduling / Listening for data"* để chuẩn bị nhận diện cấu trúc JSON ở bước sau.
 
@@ -221,7 +221,7 @@ Bạn **hoàn toàn không cần phải tạo thủ công từng Node trên Make
 2. Nhìn xuống thanh công cụ dưới đáy màn hình, bấm vào biểu tượng ba chấm **`...`**.
 3. Chọn **"Import Blueprint"** ➔ Chọn tệp Blueprint JSON bạn muốn dùng.
 4. Toàn bộ các module và đường nối sẽ xuất hiện trên màn hình.
-5. Bấm vào module Webhook đầu tiên ➔ Chọn Webhook `https://hook.eu1.make.com/hxi2ypjtpl8dp46jx5gd7dpz39xmppzo`.
+5. Bấm vào module Webhook đầu tiên ➔ Chọn Webhook `https://hook.eu1.make.com/YOUR_WEBHOOK_ID`.
 6. Bấm nút **Save** và gạt công tắc Scenario sang **ON** là xong!
 
 ---
