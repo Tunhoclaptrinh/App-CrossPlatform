@@ -112,8 +112,8 @@ const AppSegmentedControlComponent = <T extends string | number = string>({
   }, [effectiveContrast, effectiveShadow, isDark]);
 
   const styles = useMemo(
-    () => createSegmentedStyles(themeColors, radiusTokens, isDark, borderRadius),
-    [themeColors, radiusTokens, isDark, borderRadius]
+    () => createSegmentedStyles(themeColors, radiusTokens, isDark, borderRadius, variant),
+    [themeColors, radiusTokens, isDark, borderRadius, variant]
   );
 
   const sizeStyle = useMemo(() => getSizeStyles(size, styles), [size, styles]);

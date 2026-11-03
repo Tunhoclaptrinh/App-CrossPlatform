@@ -1,0 +1,254 @@
+import React from 'react';
+import { TextInput } from 'react-native';
+import TestRenderer, { act } from 'react-test-renderer';
+import {
+  NavigationContainer,
+  createNavigationContainerRef,
+  getStateFromPath,
+} from '@react-navigation/native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { AppButton, ConfirmDialog } from '@/components';
+import { AppNavigator } from '@/navigation/AppNavigator';
+import { linking } from '@/navigation/linking';
+import { useAppStore } from '@/hooks/useAppStore';
+import type { RootStackParamList } from '@/navigation/types';
+import i18n from '@/i18n';
+
+const navigation = createNavigationContainerRef<RootStackParamList>();
+let view: TestRenderer.ReactTestRenderer;
+
+async function press(id: string) {
+  const button = view.root.findAll(
+    node =>
+      node.props.testID === id && typeof node.props.onPress === 'function',
+  )[0];
+  expect(button).toBeDefined();
+  await act(async () => {
+    await button.props.onPress();
+  });
+}
+
+async function openExpenseEditor() {
+  await press('open-template-library');
+  expect(navigation.getCurrentRoute()?.name).toBe('TemplateLibrary');
+  await press('view-template-expense');
+  expect(navigation.getCurrentRoute()?.name).toBe('TemplateDetails');
+  expect(JSON.stringify(view.toJSON())).toContain('Gateway');
+  await press('install-template');
+  expect(navigation.getCurrentRoute()?.name).toBe('QuickTaskEditor');
+}
+
+beforeEach(async () => {
+  await useAppStore.persist.rehydrate();
+  await useAppStore.setState({
+    quickTasks: [],
+    storeHydrationStatus: 'ready',
+    language: 'vi',
+    themeMode: 'light',
+    themeStyle: 'default',
+    reduceMotion: true,
+  });
+  await i18n.changeLanguage('vi');
+  await act(async () => {
+    view = TestRenderer.create(
+      <SafeAreaProvider
+        initialMetrics={{
+          frame: { x: 0, y: 0, width: 390, height: 844 },
+          insets: { top: 24, left: 0, right: 0, bottom: 20 },
+        }}
+      >
+        <NavigationContainer ref={navigation}>
+          <AppNavigator />
+        </NavigationContainer>
+      </SafeAreaProvider>,
+    );
+  });
+});
+
+afterEach(async () => {
+  await act(async () => view.unmount());
+  jest.restoreAllMocks();
+});
+
+test('installs a template twice through navigation and edits only the selected instance', async () => {
+  await openExpenseEditor();
+  await act(async () =>
+    view.root.findByType(TextInput).props.onChangeText('Chi tiêu công ty'),
+  );
+  await press('save-quick-task');
+  expect(navigation.getCurrentRoute()?.name).toBe('EveSenseHome');
+  const first = useAppStore.getState().quickTasks[0];
+  expect(first.name).toBe('Chi tiêu công ty');
+  await openExpenseEditor();
+  await press('save-quick-task');
+  expect(useAppStore.getState().quickTasks).toHaveLength(2);
+  await press(`edit-task-${first.id}`);
+  await act(async () =>
+    view.root.findByType(TextInput).props.onChangeText('Chi tiêu dự án'),
+  );
+  await press('save-quick-task');
+  expect(useAppStore.getState().quickTasks.map(task => task.name)).toEqual([
+    'Chi tiêu dự án',
+    'Hóa đơn / chi tiêu',
+  ]);
+  await act(async () => {
+    await useAppStore.persist.rehydrate();
+  });
+  expect(JSON.stringify(view.toJSON())).toContain('Chi tiêu dự án');
+});
+
+test('invalid names and failed writes keep the editor open with a recovery path', async () => {
+  await openExpenseEditor();
+  await act(async () =>
+    view.root.findByType(TextInput).props.onChangeText('   '),
+  );
+  await press('save-quick-task');
+  expect(useAppStore.getState().quickTasks).toHaveLength(0);
+  expect(JSON.stringify(view.toJSON())).toContain('không chỉ có khoảng trắng');
+  await act(async () =>
+    view.root.findByType(TextInput).props.onChangeText('Khoản chi'),
+  );
+  jest
+    .mocked(AsyncStorage.setItem)
+    .mockRejectedValueOnce(new Error('Disk full'));
+  await press('save-quick-task');
+  expect(navigation.getCurrentRoute()?.name).toBe('QuickTaskEditor');
+  expect(useAppStore.getState().quickTasks).toHaveLength(0);
+  expect(JSON.stringify(view.toJSON())).toContain('Chưa lưu được thay đổi');
+  await press('save-quick-task');
+  expect(navigation.getCurrentRoute()?.name).toBe('EveSenseHome');
+  expect(useAppStore.getState().quickTasks[0].name).toBe('Khoản chi');
+});
+
+test('back navigation asks before discarding edits and does not create a task', async () => {
+  await openExpenseEditor();
+  await act(async () =>
+    view.root.findByType(TextInput).props.onChangeText('Chưa lưu'),
+  );
+  await act(async () => navigation.goBack());
+  expect(navigation.getCurrentRoute()?.name).toBe('QuickTaskEditor');
+  const dialog = view.root.findAll(
+    node =>
+      node.type === (ConfirmDialog as unknown as { type: unknown }).type &&
+      node.props.visible,
+  )[0];
+  expect(dialog).toBeDefined();
+  await act(async () => dialog.props.onConfirm());
+  expect(navigation.getCurrentRoute()?.name).toBe('TemplateDetails');
+  expect(useAppStore.getState().quickTasks).toHaveLength(0);
+});
+
+test('an unsupported template from a deep link cannot install configuration', async () => {
+  await act(async () =>
+    navigation.navigate('TemplateDetails', {
+      templateId: 'unknown' as 'expense',
+    }),
+  );
+  expect(
+    view.root.findAll(node => node.props.testID === 'install-template'),
+  ).toHaveLength(0);
+  expect(JSON.stringify(view.toJSON())).toContain('Không tìm thấy tác vụ');
+  expect(useAppStore.getState().quickTasks).toHaveLength(0);
+});
+
+test('opens directly into tasks and switches real tabs without adding stack screens', async () => {
+  expect(navigation.getCurrentRoute()?.name).toBe('EveSenseHome');
+  expect(navigation.getRootState()?.routes.map(route => route.name)).toEqual([
+    'MainTabs',
+  ]);
+  await press('tab-TemplateLibrary');
+  expect(navigation.getCurrentRoute()?.name).toBe('TemplateLibrary');
+  await act(async () => navigation.goBack());
+  expect(navigation.getCurrentRoute()?.name).toBe('EveSenseHome');
+});
+
+test('settings switch language and theme while keeping saved tasks in place', async () => {
+  await openExpenseEditor();
+  await press('save-quick-task');
+  await press('tab-EveSenseSettings');
+  expect(navigation.getCurrentRoute()?.name).toBe('EveSenseSettings');
+  const choice = (label: string) =>
+    view.root.findAll(
+      node =>
+        node.props.accessibilityRole === 'tab' &&
+        node.props.accessibilityLabel === label &&
+        typeof node.props.onPress === 'function',
+    )[0];
+  await act(async () => choice('Tối').props.onPress());
+  expect(useAppStore.getState().themeMode).toBe('dark');
+  await act(async () => choice('English').props.onPress());
+  expect(JSON.stringify(view.toJSON())).toContain('Settings');
+  await press('tab-EveSenseHome');
+  expect(JSON.stringify(view.toJSON())).toContain('My quick tasks');
+  expect(useAppStore.getState().quickTasks[0].name).toBe('Hóa đơn / chi tiêu');
+});
+
+test('two save taps in the same render do not install a task twice', async () => {
+  await openExpenseEditor();
+  const button = view.root.findAll(
+    node =>
+      node.props.testID === 'save-quick-task' &&
+      typeof node.props.onPress === 'function',
+  )[0];
+  await act(async () => {
+    await Promise.all([button.props.onPress(), button.props.onPress()]);
+  });
+  expect(navigation.getCurrentRoute()?.name).toBe('EveSenseHome');
+  expect(useAppStore.getState().quickTasks).toHaveLength(1);
+});
+
+test('deletion requires confirmation, can be canceled, and persists after confirmation', async () => {
+  await openExpenseEditor();
+  await press('save-quick-task');
+  const id = useAppStore.getState().quickTasks[0].id;
+  await press(`edit-task-${id}`);
+  const deleteButton = () =>
+    view.root.findAll(
+      node =>
+        node.type === (AppButton as unknown as { type: unknown }).type &&
+        node.props.title === 'Xóa cấu hình tác vụ',
+    )[0];
+  const activeDialog = () =>
+    view.root.findAll(
+      node =>
+        node.type === (ConfirmDialog as unknown as { type: unknown }).type &&
+        node.props.visible,
+    )[0];
+  await act(async () => deleteButton().props.onPress());
+  expect(useAppStore.getState().quickTasks).toHaveLength(1);
+  await act(async () => activeDialog().props.onCancel());
+  expect(useAppStore.getState().quickTasks).toHaveLength(1);
+  await act(async () => deleteButton().props.onPress());
+  await act(async () => {
+    await activeDialog().props.onConfirm();
+  });
+  expect(navigation.getCurrentRoute()?.name).toBe('EveSenseHome');
+  await act(async () => {
+    await useAppStore.persist.rehydrate();
+  });
+  expect(useAppStore.getState().quickTasks).toHaveLength(0);
+});
+
+test('deep links resolve nested tabs and keep a back route under detail/editor screens', () => {
+  for (const [path, screen] of [
+    ['templates', 'TemplateLibrary'],
+    ['settings', 'EveSenseSettings'],
+  ]) {
+    const state = getStateFromPath(path, linking.config);
+    const tabs = state?.routes.find(route => route.name === 'MainTabs')?.state;
+    expect(tabs?.routes[tabs.index ?? tabs.routes.length - 1].name).toBe(
+      screen,
+    );
+  }
+  for (const [path, screen] of [
+    ['templates/expense', 'TemplateDetails'],
+    ['tasks/configure/expense', 'QuickTaskEditor'],
+  ]) {
+    const state = getStateFromPath(path, linking.config);
+    expect(state?.routes.map(route => route.name)).toEqual([
+      'MainTabs',
+      screen,
+    ]);
+  }
+});

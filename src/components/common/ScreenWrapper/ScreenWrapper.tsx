@@ -99,7 +99,7 @@ export const ScreenWrapper = React.memo(React.forwardRef<ScrollViewInstance, Scr
 
   return (
     <View style={styles.outerContainer}>
-      {shouldRenderMesh && <AppleMeshBackground variant={meshVariant || 'aurora'} />}
+      {shouldRenderMesh && <AppleMeshBackground variant={meshVariant || 'minimal'} />}
       <SafeAreaView
         edges={edges}
         style={[styles.container, createBackgroundStyle(resolvedBgColor).background, style]}

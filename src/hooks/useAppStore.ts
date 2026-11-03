@@ -1,8 +1,32 @@
 import { create } from 'zustand';
+import type { StateCreator } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { changeLanguage } from '@/i18n';
 import type { User } from '@/types';
+import type {
+  AutomationConnection,
+  QuickTask,
+  SaveConnectionInput,
+  SaveQuickTaskInput,
+  VoiceSettings,
+  GestureSettings,
+  AssistantMessage,
+} from '@/types/evesense';
+import {
+  DEFAULT_VOICE_SETTINGS,
+  DEFAULT_GESTURE_SETTINGS,
+} from '@/types/evesense';
+import { getEveSenseTemplate } from '@/constants/evesenseTemplates';
+import { generateId } from '@/utils/id';
+import {
+  QuickTaskError,
+  moveQuickTask as reorderQuickTask,
+  parseStoredConnections,
+  parseStoredQuickTasks,
+  quickTaskSchema,
+} from '@/utils/evesense';
+import { testConnectionPing } from '@/services/evesense';
 import type { AccentColor } from '@/constants/colors';
 import type { RadiusPreset, ControlSizeKey } from '@/constants/theme';
 import type {
@@ -38,6 +62,19 @@ export const DEFAULT_SECURITY_CONFIG: SecurityConfig = {
 };
 
 export interface AppStoreState {
+  storeHydrationStatus: 'loading' | 'ready' | 'error';
+  quickTasks: QuickTask[];
+  saveQuickTask: (input: SaveQuickTaskInput) => Promise<string>;
+  setQuickTaskPinned: (id: string, pinned: boolean) => Promise<void>;
+  moveQuickTask: (id: string, direction: -1 | 1) => Promise<void>;
+  removeQuickTask: (id: string) => Promise<void>;
+
+  // Automation Connections (Make.com, n8n, Zapier, Custom, Device)
+  connections: AutomationConnection[];
+  saveConnection: (input: SaveConnectionInput) => Promise<string>;
+  removeConnection: (id: string) => Promise<void>;
+  testConnection: (id: string) => Promise<{ success: boolean; message: string }>;
+
   // Theme & Appearance
   themeMode: ThemeMode;
   setThemeMode: (mode: ThemeMode) => void;
@@ -121,11 +158,169 @@ export interface AppStoreState {
   resetSecurityConfig: () => void;
   latestCryptoPacket: CryptoPacket | null;
   setLatestCryptoPacket: (pkt: CryptoPacket | null) => void;
+
+  // Gestures & Voice Interaction
+  voiceSettings: VoiceSettings;
+  setVoiceSettings: (settings: Partial<VoiceSettings>) => void;
+  resetVoiceSettings: () => void;
+  gestureSettings: GestureSettings;
+  setGestureSettings: (settings: Partial<GestureSettings>) => void;
+  resetGestureSettings: () => void;
+
+  // Multimodal AI Interactive Assistant Session
+  assistantMessages: AssistantMessage[];
+  addAssistantMessage: (message: AssistantMessage) => void;
+  clearAssistantMessages: () => void;
 }
 
-export const useAppStore = create<AppStoreState>()(
-  persist(
+const initializeAppStore: StateCreator<
+  AppStoreState,
+  [],
+  [['zustand/persist', Partial<AppStoreState>]]
+> = (setStore, getStore, api) => {
+  // Serialize store mutations so failed writes cannot roll back a newer edit.
+  let storeWrites: Promise<unknown> = Promise.resolve();
+  const mutateStore = <T,>(
+    mutation: () => { nextState: Partial<AppStoreState>; result: T },
+  ): Promise<T> => {
+    const operation = storeWrites.then(async () => {
+      if (getStore().storeHydrationStatus !== 'ready') {
+        throw new QuickTaskError('storageUnavailable');
+      }
+      const previousTasks = getStore().quickTasks;
+      const previousConnections = getStore().connections;
+      const { nextState, result } = mutation();
+      try {
+        await api.setState(nextState);
+      } catch {
+        try {
+          await api.setState({ quickTasks: previousTasks, connections: previousConnections });
+        } catch {
+          // In-memory rollback already happened; report original write failure.
+        }
+        throw new QuickTaskError('storageUnavailable');
+      }
+      return result;
+    });
+    storeWrites = operation.catch(() => undefined);
+    return operation;
+  };
+
+  const mutateTasks = <T,>(
+    mutation: (tasks: QuickTask[]) => { tasks: QuickTask[]; result: T },
+  ): Promise<T> => {
+    return mutateStore(() => {
+      const res = mutation(getStore().quickTasks);
+      return { nextState: { quickTasks: res.tasks }, result: res.result };
+    });
+  };
+
+  return persist<AppStoreState, [], [], Partial<AppStoreState>>(
     (set, get) => ({
+      storeHydrationStatus: 'loading',
+      quickTasks: [],
+      connections: [],
+      saveQuickTask: input => mutateTasks(tasks => {
+        const template = getEveSenseTemplate(input.templateId);
+        const existing = input.taskId ? tasks.find(task => task.id === input.taskId) : undefined;
+        if (!template || (input.taskId && (!existing || existing.templateId !== template.id))) {
+          throw new QuickTaskError('notFound');
+        }
+        const now = new Date().toISOString();
+        const parsed = quickTaskSchema.safeParse({
+          ...input.settings,
+          id: existing?.id ?? generateId('task'),
+          templateId: template.id,
+          templateVersion: existing?.templateVersion ?? template.version,
+          createdAt: existing?.createdAt ?? now,
+          updatedAt: now,
+        });
+        if (!parsed.success) throw new QuickTaskError('invalidSettings');
+        return {
+          tasks: existing
+            ? tasks.map(task => task.id === existing.id ? parsed.data : task)
+            : [...tasks, parsed.data],
+          result: parsed.data.id,
+        };
+      }),
+      setQuickTaskPinned: (id, pinned) => mutateTasks(tasks => {
+        if (!tasks.some(task => task.id === id)) throw new QuickTaskError('notFound');
+        return {
+          tasks: tasks.map(task => task.id === id
+            ? { ...task, pinned, updatedAt: new Date().toISOString() }
+            : task),
+          result: undefined,
+        };
+      }),
+      moveQuickTask: (id, direction) => mutateTasks(tasks => ({
+        tasks: reorderQuickTask(tasks, id, direction),
+        result: undefined,
+      })),
+      removeQuickTask: id => mutateTasks(tasks => {
+        if (!tasks.some(task => task.id === id)) throw new QuickTaskError('notFound');
+        return { tasks: tasks.filter(task => task.id !== id), result: undefined };
+      }),
+
+      saveConnection: input => mutateStore(() => {
+        const now = new Date().toISOString();
+        const id = input.id || generateId('conn');
+        const existingIndex = getStore().connections.findIndex(c => c.id === id);
+        const updatedConn: AutomationConnection = {
+          id,
+          name: input.name.trim(),
+          provider: input.provider,
+          webhookUrl: input.webhookUrl.trim(),
+          authHeaderKey: input.authHeaderKey?.trim() || undefined,
+          authHeaderValue: input.authHeaderValue?.trim() || undefined,
+          encryptionEnabled: input.encryptionEnabled ?? (existingIndex >= 0 ? getStore().connections[existingIndex].encryptionEnabled : false),
+          encryptionKey: input.encryptionKey?.trim() || (existingIndex >= 0 ? getStore().connections[existingIndex].encryptionKey : undefined),
+          deviceId: input.deviceId?.trim() || (existingIndex >= 0 ? getStore().connections[existingIndex].deviceId : undefined),
+          createdAt: existingIndex >= 0 ? getStore().connections[existingIndex].createdAt : now,
+          updatedAt: now,
+          lastTestedAt: existingIndex >= 0 ? getStore().connections[existingIndex].lastTestedAt : undefined,
+          lastTestStatus: existingIndex >= 0 ? getStore().connections[existingIndex].lastTestStatus : undefined,
+          lastTestMessage: existingIndex >= 0 ? getStore().connections[existingIndex].lastTestMessage : undefined,
+        };
+        const nextConnections = existingIndex >= 0
+          ? getStore().connections.map((c, i) => (i === existingIndex ? updatedConn : c))
+          : [...getStore().connections, updatedConn];
+        return {
+          nextState: { connections: nextConnections },
+          result: id,
+        };
+      }),
+
+      removeConnection: id => mutateStore(() => {
+        const nextConnections = getStore().connections.filter(c => c.id !== id);
+        const nextTasks = getStore().quickTasks.map(t =>
+          t.connectionId === id ? { ...t, connectionId: undefined } : t,
+        );
+        return {
+          nextState: { connections: nextConnections, quickTasks: nextTasks },
+          result: undefined,
+        };
+      }),
+
+      testConnection: async id => {
+        const connection = getStore().connections.find(c => c.id === id);
+        if (!connection) {
+          return { success: false, message: 'Không tìm thấy kết nối' };
+        }
+        const result = await testConnectionPing(connection);
+        const now = new Date().toISOString();
+        const nextConnections = getStore().connections.map(c =>
+          c.id === id
+            ? {
+                ...c,
+                lastTestedAt: now,
+                lastTestStatus: result.success ? ('success' as const) : ('failed' as const),
+                lastTestMessage: result.message,
+              }
+            : c,
+        );
+        await api.setState({ connections: nextConnections });
+        return result;
+      },
       themeMode: 'light',
       setThemeMode: (mode: ThemeMode) => set({ themeMode: mode }),
       toggleTheme: () => {
@@ -141,7 +336,7 @@ export const useAppStore = create<AppStoreState>()(
         set({ themeStyle: current === 'apple-glass' ? 'default' : 'apple-glass' });
       },
 
-      meshVariant: 'aurora',
+      meshVariant: 'minimal',
       setMeshVariant: (variant: MeshVariant) => set({ meshVariant: variant }),
 
       headerVariant: 'floating-pill',
@@ -206,7 +401,7 @@ export const useAppStore = create<AppStoreState>()(
           radiusPreset: 'standard',
           themeStyle: 'apple-glass',
           themeMode: 'light',
-          meshVariant: 'aurora',
+          meshVariant: 'minimal',
           customCardRadius: undefined,
           headerVariant: 'floating-pill',
           headerBackStyle: 'glass-capsule',
@@ -247,11 +442,55 @@ export const useAppStore = create<AppStoreState>()(
       resetSecurityConfig: () => set({ securityConfig: DEFAULT_SECURITY_CONFIG }),
       latestCryptoPacket: null,
       setLatestCryptoPacket: (pkt: CryptoPacket | null) => set({ latestCryptoPacket: pkt }),
+
+      // Gestures & Voice Interaction
+      voiceSettings: DEFAULT_VOICE_SETTINGS,
+      setVoiceSettings: (settings) =>
+        set((state) => ({ voiceSettings: { ...state.voiceSettings, ...settings } })),
+      resetVoiceSettings: () => set({ voiceSettings: DEFAULT_VOICE_SETTINGS }),
+
+      gestureSettings: DEFAULT_GESTURE_SETTINGS,
+      setGestureSettings: (settings) =>
+        set((state) => ({ gestureSettings: { ...state.gestureSettings, ...settings } })),
+      resetGestureSettings: () => set({ gestureSettings: DEFAULT_GESTURE_SETTINGS }),
+
+      // Multimodal AI Interactive Assistant Session
+      assistantMessages: [],
+      addAssistantMessage: (msg) =>
+        set((state) => ({ assistantMessages: [...state.assistantMessages, msg] })),
+      clearAssistantMessages: () => set({ assistantMessages: [] }),
     }),
     {
       name: '@app/unified_store',
+      version: 1,
       storage: createJSONStorage(() => AsyncStorage),
+      migrate: (persistedState, version) => {
+        if (version > 1) throw new QuickTaskError('storageUnavailable');
+        return persistedState as Partial<AppStoreState>;
+      },
+      merge: (persistedState, currentState) => {
+        if (persistedState === undefined) return currentState;
+        if (!persistedState || typeof persistedState !== 'object' || Array.isArray(persistedState)) {
+          throw new QuickTaskError('storageUnavailable');
+        }
+        const stored = persistedState as Partial<AppStoreState>;
+        return {
+          ...currentState,
+          ...stored,
+          quickTasks: parseStoredQuickTasks(stored.quickTasks),
+          connections: parseStoredConnections(stored.connections),
+          voiceSettings: { ...DEFAULT_VOICE_SETTINGS, ...(stored.voiceSettings || {}) },
+          gestureSettings: { ...DEFAULT_GESTURE_SETTINGS, ...(stored.gestureSettings || {}) },
+          assistantMessages: stored.assistantMessages || [],
+          storeHydrationStatus: currentState.storeHydrationStatus,
+        };
+      },
       partialize: (state) => ({
+        quickTasks: state.quickTasks,
+        connections: state.connections,
+        voiceSettings: state.voiceSettings,
+        gestureSettings: state.gestureSettings,
+        assistantMessages: state.assistantMessages,
         themeMode: state.themeMode,
         themeStyle: state.themeStyle,
         meshVariant: state.meshVariant,
@@ -277,11 +516,16 @@ export const useAppStore = create<AppStoreState>()(
         counter: state.counter,
         securityConfig: state.securityConfig,
       }),
-      onRehydrateStorage: () => (state) => {
-        if (state?.language) {
-          changeLanguage(state.language);
-        }
+      onRehydrateStorage: () => {
+        if (getStore()) setStore({ storeHydrationStatus: 'loading' });
+        return (state, error) => {
+          // Ephemeral hydration status must not overwrite storage after a read error.
+          setStore({ storeHydrationStatus: error ? 'error' : 'ready' });
+          if (state?.language) changeLanguage(state.language);
+        };
       },
     }
-  )
-);
+  )(setStore, getStore, api);
+};
+
+export const useAppStore = create<AppStoreState>()(initializeAppStore);

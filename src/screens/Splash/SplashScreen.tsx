@@ -1,12 +1,12 @@
 import React, { useEffect, useRef } from 'react';
 import { Animated, View, ActivityIndicator } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { AppText, AppLogo } from '@/components';
+import { AppText, AppLogo, ScreenWrapper } from '@/components';
 import { useThemeMode } from '@/hooks';
 import { database } from '@/services/database';
 import { AppConfig } from '@/constants/config';
 import type { SplashScreenProps } from '@/navigation/types';
-import { createSplashStyles } from './styles';
+import { createSplashStyles, createSplashMotionStyles } from './styles';
 
 export const SplashScreen: React.FC<SplashScreenProps> = ({ navigation }) => {
   const { t } = useTranslation();
@@ -15,10 +15,11 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ navigation }) => {
 
   const scale = useRef(new Animated.Value(0.85)).current;
   const opacity = useRef(new Animated.Value(0)).current;
+  const motionStyles = createSplashMotionStyles(scale, opacity);
 
   useEffect(() => {
     // 1. Chạy hiệu ứng xuất hiện logo
-    Animated.parallel([
+    const animation = Animated.parallel([
       Animated.spring(scale, {
         toValue: 1,
         friction: 6,
@@ -29,23 +30,32 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ navigation }) => {
         duration: 400,
         useNativeDriver: true,
       }),
-    ]).start();
+    ]);
+    animation.start();
 
     // 2. Khởi tạo tài nguyên ngầm (SQLite tables, cache...)
+    let active = true;
+    let timer: ReturnType<typeof setTimeout> | undefined;
     const initApp = async () => {
       await database.initTables();
-      setTimeout(() => {
-        navigation.replace('Home');
+      if (!active) return;
+      timer = setTimeout(() => {
+        navigation.replace('MainTabs');
       }, 500);
     };
 
     initApp();
+    return () => {
+      active = false;
+      if (timer) clearTimeout(timer);
+      animation.stop();
+    };
   }, [navigation, opacity, scale]);
 
   return (
-    <View style={styles.container}>
-      <Animated.View style={[styles.content, { transform: [{ scale }], opacity }]}>
-        <AppLogo size="xl" orientation="vertical" />
+    <ScreenWrapper contentContainerStyle={styles.container}>
+      <Animated.View style={[styles.content, motionStyles.content]}>
+        <AppLogo size="xl" showText={false} orientation="vertical" />
 
         <AppText variant="header" style={styles.title}>
           {AppConfig.APP_DISPLAY_NAME}
@@ -62,6 +72,6 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ navigation }) => {
           {t('splash.initializing')}
         </AppText>
       </View>
-    </View>
+    </ScreenWrapper>
   );
 };

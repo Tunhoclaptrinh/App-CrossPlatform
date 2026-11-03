@@ -2,6 +2,7 @@ import React from 'react';
 import { View, TouchableOpacity, StyleProp, ViewStyle, TextStyle } from 'react-native';
 import { ChevronLeft } from 'lucide-react-native';
 import { AppText } from '../../AppText';
+import { BorderRadius } from '@/constants/theme';
 import { haptics } from '@/utils/haptics';
 import { styles } from '../styles';
 
@@ -33,7 +34,7 @@ export const HeaderSearchRow: React.FC<HeaderSearchRowProps> = React.memo(({
   showCancelButton = true,
   cancelText = 'Hủy',
   isDark = false,
-  islandRadius = 24,
+  islandRadius = BorderRadius.pill,
   islandBtnRadius = 16,
   actionBtnRadius = 19,
   isCapsuleVariant = false,

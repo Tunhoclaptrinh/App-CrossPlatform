@@ -1,15 +1,16 @@
 import { StyleSheet } from 'react-native';
 import type { ThemeColors } from '@/constants/colors';
 import { ControlSize, type RadiusPresetConfig } from '@/constants/theme';
-import type { SegmentedSize } from './types';
+import type { SegmentedSize, SegmentedVariant } from './types';
 
 export const createSegmentedStyles = (
   colors: ThemeColors,
   radius: RadiusPresetConfig,
   _isDark: boolean,
-  customRadius?: number
+  customRadius?: number,
+  variant?: SegmentedVariant
 ) => {
-  const isPill = (customRadius !== undefined ? customRadius : radius.control) >= 999;
+  const isPill = variant === 'pill' || (customRadius !== undefined ? customRadius : radius.control) >= 999;
   const trackRadius = customRadius !== undefined
     ? (isPill ? radius.pill : customRadius)
     : (isPill ? radius.pill : radius.control);

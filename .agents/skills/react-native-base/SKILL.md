@@ -7,7 +7,48 @@ description: Standard architectural patterns, unified state management, code con
 
 This skill documents the conventions, directory structure, state protocols, and development workflows for this project. Any AI assistant or developer working on this codebase must follow these guidelines.
 
-## 1. Project Directory Structure
+## 0. Intact Mobile Repository & Decoupled Architecture
+
+This repository (`App-CrossPlatform`) is the **primary, intact Git repository of the Mobile Application** (`Tunhoclaptrinh/App-CrossPlatform.git`). The mobile app code lives natively at the root level without any extra subfolder nesting:
+
+```text
+App-CrossPlatform/ (Git: Tunhoclaptrinh/App-CrossPlatform.git, feat/evesense)
+├── android/              # Android Native Project (Strict HTTPS Network Security Config)
+├── ios/                  # iOS Native Project (ITSAppUsesNonExemptEncryption = false)
+├── src/                  # React Native Application Source (UI/UX, State, Dispatcher)
+├── __tests__/            # 92 Jest Test Suites (100% Pass)
+├── package.json          # Mobile App dependencies and scripts (start, android, ios, test, lint)
+├── tsconfig.json         # TypeScript configuration
+├── jest.config.js        # Jest testing configuration
+├── metro.config.js       # Fast Metro Bundler configuration
+├── docs/                 # Solution Documentation & User Guides
+├── AGENTS.md             # AI Agent maintenance rules & Quality Gates
+│
+├── server/               # [DECOUPLED COMPANION] Enterprise Gateway (NestJS Container, .git riêng)
+└── deploy/               # [DECOUPLED COMPANION] Docker Compose & n8n Self-Host Workflows
+```
+
+### Git Isolation & Clean Release Rule
+- `server/` and `deploy/` are excluded via `.gitignore` in the Mobile App repository.
+- Developers pushing `feat/evesense` will push ONLY the pure, pristine Mobile Application to GitHub without polluting the mobile codebase with backend or container assets.
+- `server/` manages its own independent Git repository for backend microservices.
+
+## 0.1. Codebase Protection & Anti-Drift Protocol (Chống Sửa Đổi Tùy Tiện Vùng Core)
+
+Mọi AI Agent làm việc trên mã nguồn ứng dụng (`app/`) **BẮT BUỘC** phải tuân theo giao thức bảo vệ mã nguồn:
+1. **Phạm Vi Cục Bộ (Local-First Principle):** Khi nhận được phản hồi chỉnh sửa giao diện hoặc tính năng, Agent **chỉ được phép sửa đổi trong phạm vi màn hình tương ứng** (`src/screens/<ScreenName>/`). Tuyệt đối không can thiệp lan sang các màn hình hoặc linh kiện khác.
+2. **Khu Vực Bất Khả Xâm Phạm (Sacred Core):** Các thành phần cốt lõi sau đây **NGHIÊM CẤM TỰ Ý SỬA ĐỔI**:
+   - `src/components/common/*` (`AppHeader`, `AppButton`, `AppScreenLayout`, `ScreenWrapper`, `AppCard`, `AppText`, `AppInput`, `AppBottomNav`, `AppSearchBar`...).
+   - `src/navigation/*` (MainTabs, RootNavigator).
+   - `src/hooks/useAppStore.ts` (Store toàn cục).
+   - `src/constants/*` (Design tokens, Colors, Typography).
+   - `android/` và `ios/` (Cấu hình native, Build Gradle, Manifest, Info.plist).
+   - `package.json` (Dependencies).
+3. **Quy Trình Xin Phép (Approval Gate):** Nếu phát hiện lỗi hoặc cần tối ưu tại vùng Core, Agent **BẮT BUỘC PHẢI DỪNG LẠI, HỎI Ý KIẾN VÀ ĐƯỢC NGƯỜI DÙNG PHÊ DUYỆT RÕ RÀNG TRƯỚC** khi chạm vào mã nguồn Core.
+4. **Không Đơn Phương Xóa Bỏ Tính Năng:** Không được tự ý xóa các nút (như nút quay lại, nút tìm kiếm), icon, hoặc props với lý do "tối giản hóa".
+5. **Nghiêm Cấm Ép Pass Test:** Không xóa assertion, không xóa file test, không dùng `as any` hay `// @ts-ignore` để che giấu lỗi.
+
+## 1. Project Directory Structure (`src/`)
 
 - `src/assets/`: Static assets (images, custom icons, fonts). Export centrally via `src/assets/index.ts`.
 - `src/constants/`:
@@ -60,6 +101,10 @@ This skill documents the conventions, directory structure, state protocols, and 
     - Language (`language`, `setLanguage` -> auto syncs with `i18n`)
     - User session (`user`, `setUser`, `logout`)
     - Metrics (`counter`, `increment`, `reset`)
+    - Voice Settings (`voiceSettings`: wake word, auto-read TTS, continuous Q&A, neural AI voice)
+    - Gesture Settings & Sensor-to-Action Binding Matrix (`gestureSettings`: shakeToTrigger, shakeAction, shakeSensitivity, doubleTapViewfinder, doubleTapAction, holdToTalk, holdToTalkAction, spatialHaptics)
+    - Multimodal Dialogue Thread (`assistantMessages`: interactive user & AI assistant Q&A history)
+    - Multimodal Sensor Dispatcher (`dispatchTaskEvent`: packages `triggerSource` and `sensorContext` with motion, battery, location, and HMAC/E2EE encryption)
   - Gestures & Interaction:
     - `useSwipeGesture`: PanResponder 4-direction swipe detection.
     - `useDoubleTap`: Multi-tap gesture detection with threshold.
@@ -97,9 +142,14 @@ This skill documents the conventions, directory structure, state protocols, and 
   - `schemas.ts`: Bilingual Zod schemas (`loginSchema`, `registerSchema`, `searchSchema`) and `validateWithZod(schema, data, t?)` UI error helper.
 - `src/i18n/`: Multilingual system (vi, en) via `i18next` with structured namespaces (`common`, `validation`, `network`, `home`, `details`, `dialogs`, `splash`, `crypto`, `gestures`, `biometrics`, `widget`).
 - `src/navigation/`: React Navigation v7 Native Stack (`AppNavigator`, `routes.ts`, `types.ts`, `linking.ts`).
-- `src/screens/`: Feature screens (`Splash/`, `Home/`, `Details/`). Each screen has `Screen.tsx`, `styles.ts`, `index.ts`.
+- `src/screens/`: Feature screens (`Splash/`, `Home/`, `Details/`, `EveSenseHome/` with `MultimodalDialogueSheet`, `GestureVoiceSettings/`). Each screen has `Screen.tsx`, `styles.ts`, `types.ts`, `index.ts`.
 
 ## 2. Mandatory Maintenance & Refactoring Rules
+
+### Branch ownership
+- `main` contains the shared React Native base. Develop EveSense on `feat/evesense`, and other products on their own branches.
+- Commit product changes on their branch before returning to the base so uncommitted work does not follow a checkout. Keep product branding/domain/navigation out of `main`; promote reusable base improvements separately with review and the full quality gates.
+- Product branches must continue following all base architecture, styling, i18n, documentation and verification rules below.
 
 1. **Documentation Synchronization**:
    - Whenever you add, modify, or refactor code:
@@ -377,26 +427,54 @@ import { Save, Share2, Bell } from 'lucide-react-native';
 ### Multiline inputs and compact choices
 - Multiline AppInput defaults to radiusTokens.card, preserving explicit radius overrides; pill controls must not turn textareas into ovals. Left-aligned AppHeader collapses empty leading space, preserving back/actions. AppSegmentedControl exposes tablist/tab selected/disabled accessibility and respects global hapticsEnabled.
 
+### EveSense task configuration foundation
+- App opens directly at `MainTabs` (React Navigation bottom-tabs v7): EveSenseHome, TemplateLibrary, EveSenseSettings. AppBottomNav reads navigator state and respects tabPress cancellation and long press. Render the tab bar as a React element through a callback so hooks run inside a component. Android Back returns to the first tab. Details/editor are root stack screens; save/delete uses popTo MainTabs + screen EveSenseHome. Keep nested linking typed and validate template IDs at runtime.
+- EveSense uses ScreenWrapper and AppScreenLayout with surface="theme" to fully leverage the base Apple Liquid Glass aesthetic, refined dynamic AppleMeshBackground (defaulting to the subtle, airy 'minimal' palette with 5%–11% atmospheric opacities), and floating AppBottomNav with a sleek, self-contained lifted center FAB. Tab screens set bottomInset=false, and content uses contentBottomInset (paddingBottom: 120–140px) for comfortable scrolling over the floating dock. Icons employ clean flat pastel badges (0.08–0.14 opacity with BorderRadius.md) instead of heavy 3D embossing, perfectly matching the base demo aesthetic.
+- Reuse AppCard, AppListItem/AppListGroup, AppDivider, flat pastel icon badges and EmptyState throughout the product, plus the base form/dialog controls. Promote shared improvements to main with independent gates, commit there and merge main before adopting new APIs in EveSense. Shared components/Storybook/tests must match main exactly; do not keep feature-specific forks.
+- Settings controls theme/system/language/haptics/reduced motion via useAppStore. Ordering controls appear in Organize mode. Legacy Home/Splash/demo routes and the base showcase link in Settings are development-only. Product display name is EveSense.
+- Domain: `src/types/evesense.ts`; versioned catalog: `src/constants/evesenseTemplates.ts`; validation: `src/utils/evesense.ts`. Master Guide: [HUONG_DAN_TOAN_DIEN_EVESENSE_ACTION_NODE.md](file:///home/tuant-ubuntu-hp/Projects/Study/App-CrossPlatform/docs/eveSense/HUONG_DAN_TOAN_DIEN_EVESENSE_ACTION_NODE.md).
+- Universal Automation & Enterprise Gateway (`deploy/` & `server/`):
+  - Supported providers: `'make' | 'n8n' | 'zapier' | 'custom' | 'device' | 'gateway'`.
+  - Enterprise Gateway (`server/`): NestJS v10 + TypeScript service, running as non-root user in Docker, equipped with E2EE payload decryption, Anti-Replay protection (nonce + timestamp validation), multi-platform routing (n8n, Make, Dify, Generic Webhooks), and auto-generated Swagger OpenAPI 3.0 documentation.
+  - End-to-End Encryption (E2EE): Encrypts multimodal task payloads using AES-256 + HMAC-SHA256 (`cryptoHelper.encryptForServer`), creating a Crypto Envelope (`evesense-e2ee-v1`) before transmission.
+  - Deployment Orchestration (`deploy/`): Docker Compose stacks featuring full-stack Gateway + n8n (`docker-compose.yml`) or standalone Gateway (`docker-compose.gateway-only.yml`).
+  - Store Compliance: Google Play network security config (`res/xml/network_security_config.xml`) enforcing HTTPS with local private LAN exceptions; Apple App Store export compliance (`ITSAppUsesNonExemptEncryption = false` in `Info.plist`) and complete hardware permission descriptions.
+- Shared tasks live exclusively in `useAppStore.quickTasks`. Promise-returning save/pin/move/remove actions serialize mutations, await the Zustand persist write, roll back task state on failure, and report errors. Do not replace these with fire-and-forget writes or add a separate task store/storage listener.
+- Persist version 1 migrates the base v0 state while preserving preferences. Task schemas validate hydration, including IDs/versions and required calendar review. Hydration status uses the original setter without writing storage after a read failure; task mutations are blocked until ready. Do not silently drop malformed or unsupported saved tasks.
+- Store non-sensitive configuration only: no media, transcript, credentials, or claimed transport security. Local configuration IDs are not security tokens. Reorder within the same pinned group. Editor drafts remain local until committed; usePreventRemove protects unsaved edits and deletion requires confirmation.
+- All EveSense screens use ScreenWrapper, companion token-based styles, useThemeMode and vi/en `evesense` strings. Behavioral coverage: `__tests__/evesense-store.test.ts`, `__tests__/evesense-navigation.test.tsx`.
+- Android development requires a running Metro server: `pnpm start` in one terminal, `pnpm android` in another. JS/TS edits use Fast Refresh; native changes require rebuilding. Diagnose `Unable to load script` by checking Metro port 8081, device connectivity/ADB reverse, and the Dev Menu toggle (`Disable Fast Refresh` means enabled). Native Gradle `up-to-date` tasks do not indicate stale JS. Component edits and restoration have been verified to refresh automatically on the emulator.
+
 ### Android and Metro in one terminal
 - Keep `android`, `android:fast`, and `android:device` routed through `scripts/android.js`. It starts Metro in the same terminal, waits for `/status`, then invokes `run-android --no-packager`; keep owned Metro alive after a successful launch.
 - Reuse Metro only when its project-root header matches this workspace. Preserve CLI arguments, `--port` / `RCT_METRO_PORT`, help, and explicit `--no-packager`. Ctrl+C/failures stop owned CLI process trees, without stopping an existing external Metro.
 - When reusing external Metro, keep the Android session alive by polling `/status` every 2 seconds after CLI installation exits. Report server failure, clear the monitor on cancellation/build errors, and leave external Metro running on Ctrl+C. Explain that its logs remain in the original terminal. Regression tests cover successful-build persistence, cancellation cleanup, server mismatch and failed builds.
-
 
 ### Reusable swipe action rows
 - `src/components/common/AppSwipeableRow/` exports `AppSwipeableRow`, `SwipeAction` and props. Core is PanResponder + Animated, controlled open state, horizontal intent, clamped movement, spring settle/cancel and disabled guards. No full-swipe auto actions. Hidden trays are excluded from accessibility and touches.
 - Product owns one open row ID, action confirmation, domain state/persistence and equivalent accessible actions/menu buttons. The base adapter respects useThemeMode theme/accent/radius/customCardRadius/reduceMotion plus system reduced motion.
 - Storybook SwipeableRowPreview demonstrates translated archive/delete/reset; `__tests__/swipeableRow.test.tsx` verifies gesture intent, cancellation and explicit actions. LibraryApp selectively reuses the same core under its exam dependency limits.
 
-
 ### Reviewed Android build dependencies (2026-11-02)
 
 Declare the Babel export-namespace plugin and RN-matched hermes-compiler directly for pnpm release bundles; cap Android bundle workers at two. Align root Kotlin2.2.10 with the resolved Gradle Kotlin/KSP toolchain. Keep main's existing scripts/android.js launcher and navigation versions: these fixes do not require downgrading dependencies or replacing the runner. Native dependencies require rebuilding the app.
 
-
 ### Reviewed shared UI surfaces (2026-11-02)
 
 Keep appearance in the existing store and Theme Studio. The floating-pill header uses a real pill radius by default; explicit radius/variant overrides and stored preferences still win. Floating/frosted docks and the pill header use card-colored F5 surfaces and stronger borders; labels remain fully opaque. Selected nav fill/border is clearer without replacing the mesh background.
+
+### Liquid Glass Optical Harmonization & Concentric Geometry (2026-11-03)
+- **Optical Rim Refraction Standard**: Glass cards (`variant="glass"`) must NEVER use muddy dark borders (`rgba(0, 0, 0, 0.08)`). In Light Mode, borders are luminous white refractive strokes (`rgba(255, 255, 255, 0.80)`) harmonized with specular highlights (`rgba(255, 255, 255, 0.75)`) and solid luminous `#FFFFFF` backing (or `rgba(24, 27, 38, 0.85)` in Dark Mode). This completely eliminates splotchy mesh bleed-through.
+- **Android Translucent Elevation Rule**: On Android, any glass or translucent card MUST have `elevation: 0` (even when `shadow` levels `sm | md | lg` are passed). Setting `elevation > 0` causes Android's native RenderNode to project an ambient shadow underneath the view that bleeds through the edges as an ugly 25px muddy gray rim.
+- **Direct Card Layout Standard (No Nested Container Anti-Pattern)**: Do not wrap an `AppListItem` or nested card container inside `<AppCard padding="none">`. Use direct row layout (`AppCard padding="base"` with `templateCardRow`, `templateCardContent`) so that the surface is a single, uninterrupted, 100% color-uniform surface.
+- **Concentric Corner Radius Rule**: Inner element radius must strictly follow $R_{\text{inner}} = R_{\text{outer}} - \text{padding}$. For cards with $R_{\text{outer}} = 16\text{px}$ and $14\text{px}$ balanced padding, inner icon badges use $R_{\text{inner}} = 12\text{px}$ (`BorderRadius.md`) with a 1px matching translucent border (`rgba(accent, 0.22)`).
+- **Unified Touch Feedback**: Pass `onPress` directly to `AppCard` rather than nesting `<TouchableOpacity>` inside `AppListItem`. This ensures touch ripple and active opacity smoothly dim the entire 16px rounded surface as a single physical glass tile without clipping or subpixel boundary aliasing.
+- **Action Buttons Symmetry & Dispatch Modal Standard**: Paired confirm/cancel button clusters (e.g. in `MultimodalDialogueSheet` and `ConnectionManager`) must maintain strict 1:1 symmetry across the full width (50/50 split via `<View style={{ flex: 1 }}><AppButton fullWidth ... /></View>` on each side), equal `minHeight: 48dp`, and `BorderRadius.pill`. Action Node confirmations must use clean, full-coverage Modals (`Modal transparent statusBarTranslucent`) with darkened backdrop, header close button, and pinned footer actions rather than cramped half-height bottom sheets.
+- **Settings Screen Base UI Standard**: Settings screen must expose Base UI power: 6-color accent palette selector (`AccentPalettes`), surface style toggle (`apple-glass` vs `default`), one-tap access to `ThemeStudioModal` (60+ live controls), and Apple squircle `CupertinoIconTile` list items highlighting Fabric/TurboModules New Architecture. Set `contentBottomInset: 180` to prevent floating dock occlusion.
+- **Flat Vector Icon Standard (Zero OS Emoji Anti-Pattern)**: Mobile UI controls, segmented controls, quick reply chips, and action node trigger labels must NEVER use OS emojis (`🍏`, `📱`, `⚡`, `👆`, `🎙️`, `📸`, etc.). All icons must use flat SVG vector icons from `lucide-react-native` with consistent sizing (14-16px) and semantic tinting.
+- **Concentric Segment Geometry Standard**: Segmented controls placed inside rectangular cards (16px outer radius) must use `variant="standard"` (concentric $R_{\text{track}} = 12\text{px}$, $R_{\text{thumb}} = 10\text{px}$) instead of `variant="pill"` ($R = 9999\text{px}$), eliminating geometric disharmony.
+- **Button Color & Contrast Hierarchy**: Action dialogues must present a balanced visual hierarchy: Primary Action (Confirm) uses `variant="primary"` with `#FFFFFF` text and vector icon; Secondary Action (Cancel) uses `variant="outline"` with neutral border and `theme.text` color, eliminating chromatic confusion.
+- **Global Flex Layout Forwarding in `AppButton`**: `AppButton` extracts layout styles (`flex`, `flexGrow`, `flexShrink`, `flexBasis`, `width`, `minWidth`, `margin`, `alignSelf`) and applies them to the root `<Animated.View>`, guaranteeing that `style={{ flex: 1 }}` seamlessly stretches buttons in flex rows.
 
 Use `readableAccentColor` for small accent labels on tonal surfaces: retain primary when it meets4.5:1, otherwise try primaryDark and finally black/white. Filled buttons use `readableOnColor`, preserving explicit caller colors; minimum button target is44dp. Light info text uses cyan700. These checks cover known opaque palette pairs, not arbitrary translucent/custom surfaces or full-app accessibility conformance.
 

@@ -114,25 +114,25 @@ export const AccentPalettes: Record<AccentColor, AccentColorDefinition> = {
       primaryDark: '#1D4ED8',
     },
     dark: {
-      primary: '#60A5FA',
+      primary: '#1D4ED8',
       primaryLight: '#1E3A8A',
-      primaryDark: '#3B82F6',
+      primaryDark: '#60A5FA',
     },
   },
   emerald: {
     id: 'emerald',
     name: 'Emerald Forest',
     nameVi: 'Xanh Lục Bảo',
-    hex: '#059669',
+    hex: '#047857',
     light: {
-      primary: '#059669',
+      primary: '#047857',
       primaryLight: '#D1FAE5',
-      primaryDark: '#047857',
+      primaryDark: '#065F46',
     },
     dark: {
-      primary: '#34D399',
+      primary: '#047857',
       primaryLight: '#064E3B',
-      primaryDark: '#10B981',
+      primaryDark: '#34D399',
     },
   },
   violet: {
@@ -146,25 +146,25 @@ export const AccentPalettes: Record<AccentColor, AccentColorDefinition> = {
       primaryDark: '#6D28D9',
     },
     dark: {
-      primary: '#A78BFA',
+      primary: '#6D28D9',
       primaryLight: '#4C1D95',
-      primaryDark: '#8B5CF6',
+      primaryDark: '#A78BFA',
     },
   },
   amber: {
     id: 'amber',
     name: 'Sunset Amber',
     nameVi: 'Cam Hổ Phách',
-    hex: '#D97706',
+    hex: '#B45309',
     light: {
-      primary: '#D97706',
+      primary: '#B45309',
       primaryLight: '#FEF3C7',
-      primaryDark: '#B45309',
+      primaryDark: '#92400E',
     },
     dark: {
-      primary: '#FBBF24',
+      primary: '#B45309',
       primaryLight: '#78350F',
-      primaryDark: '#F59E0B',
+      primaryDark: '#FBBF24',
     },
   },
   rose: {
@@ -178,25 +178,25 @@ export const AccentPalettes: Record<AccentColor, AccentColorDefinition> = {
       primaryDark: '#BE123C',
     },
     dark: {
-      primary: '#FB7185',
+      primary: '#BE123C',
       primaryLight: '#881337',
-      primaryDark: '#F43F5E',
+      primaryDark: '#FB7185',
     },
   },
   cyan: {
     id: 'cyan',
     name: 'Nordic Cyan',
     nameVi: 'Xanh Lam Bắc Âu',
-    hex: '#0891B2',
+    hex: '#0E7490',
     light: {
-      primary: '#0891B2',
+      primary: '#0E7490',
       primaryLight: '#CFFAFE',
-      primaryDark: '#0E7490',
+      primaryDark: '#155E75',
     },
     dark: {
-      primary: '#22D3EE',
+      primary: '#0E7490',
       primaryLight: '#164E63',
-      primaryDark: '#06B6D4',
+      primaryDark: '#22D3EE',
     },
   },
 };
@@ -219,7 +219,7 @@ export const Colors = {
 
     // Typography
     text: Palette.slate[900],
-    textSecondary: Palette.slate[500],
+    textSecondary: Palette.slate[600],
     textTertiary: Palette.slate[400],
     textInverse: '#FFFFFF',
 
@@ -249,10 +249,10 @@ export const Colors = {
 
   dark: {
     // Brand
-    primary: Palette.primary[400],
+    primary: Palette.primary[700],
     primaryLight: Palette.primary[900],
-    primaryDark: Palette.primary[600],
-    secondary: Palette.slate[400],
+    primaryDark: Palette.primary[800],
+    secondary: Palette.slate[700],
     accent: Palette.violet[500],
 
     // Surfaces & Backgrounds

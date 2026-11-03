@@ -34,8 +34,14 @@
 		<key>NSAllowsLocalNetworking</key>
 		<true/>
 	</dict>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
+	<key>NSCameraUsageDescription</key>
+	<string>EveSense sử dụng máy ảnh để quét văn bản, nhận diện tài liệu và chụp ảnh đa phương thức phục vụ tự động hóa.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>EveSense sử dụng micro để thu âm giọng nói ghi chú nhanh cho các tác vụ.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string></string>
+	<string>EveSense sử dụng vị trí để gắn thẻ địa lý cho tác vụ ghi nhận sự cố hoặc địa điểm thông minh.</string>
 	<key>UILaunchStoryboardName</key>
 	<string>LaunchScreen</string>
 	<key>UIRequiredDeviceCapabilities</key>

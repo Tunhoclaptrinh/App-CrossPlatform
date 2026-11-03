@@ -4,6 +4,15 @@ Bất kỳ AI Agent hay nhà phát triển nào khi làm việc, sửa đổi, c
 
 ---
 
+## 0. Quy Tắc Bất Khả Xâm Phạm: Không Tự Ý Sửa Đổi Code Base & Component Core (Phải Xin Phép Trước)
+
+- **TUYỆT ĐỐI KHÔNG TỰ Ý SỬA ĐỔI, XÓA BỎ HOẶC THAY ĐỔI HÀNH VI** của các Component Core (`src/components/common/`: `AppHeader`, `AppButton`, `AppScreenLayout`, `ScreenWrapper`, `AppCard`, `AppText`, `AppInput`, `AppBottomNav`, `AppSearchBar`...), các hooks nền tảng hoặc cấu trúc Base khi chưa được người dùng cho phép rõ ràng.
+- Khi người dùng phản hồi hoặc yêu cầu chỉnh sửa UI ở màn hình cụ thể, AI Agent **phải ưu tiên xử lý cục bộ** tại màn hình và file `styles.ts` tương ứng. Tuyệt đối không tự suy diễn rồi can thiệp làm thay đổi code Core dùng chung toàn app.
+- Nếu thấy có vấn đề hoặc giải pháp tối ưu cần can thiệp tầng Core/Base, AI Agent **BẮT BUỘC PHẢI HỎI Ý KIẾN VÀ ĐƯỢC NGƯỜI DÙNG PHÊ DUYỆT RÕ RÀNG TRƯỚC** rồi mới được phép tiến hành.
+- Chi tiết quy tắc bảo vệ mã nguồn xem tại: `.agents/rules/codebase-protection.md`.
+
+---
+
 ## 1. Quy Tắc Đồng Bộ Tài Liệu (Bắt Buộc)
 
 Mỗi khi:

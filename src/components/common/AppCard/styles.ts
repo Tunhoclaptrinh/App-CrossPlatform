@@ -50,22 +50,22 @@ export const createCardVariantStyle = (
     case 'glass': {
       const defaultBorderColor =
         contrast === 'high'
-          ? dark ? 'rgba(255, 255, 255, 0.45)' : 'rgba(255, 255, 255, 0.98)'
+          ? dark ? 'rgba(255, 255, 255, 0.40)' : 'rgba(255, 255, 255, 0.95)'
           : contrast === 'subtle'
-          ? dark ? 'rgba(255, 255, 255, 0.12)' : 'rgba(255, 255, 255, 0.45)'
-          : dark ? 'rgba(255, 255, 255, 0.22)' : 'rgba(255, 255, 255, 0.88)';
+          ? dark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(255, 255, 255, 0.65)'
+          : dark ? 'rgba(255, 255, 255, 0.15)' : 'rgba(255, 255, 255, 0.80)';
 
       const defaultBorderWidth =
         contrast === 'high' ? 1.5 : contrast === 'subtle' ? 0.8 : 1;
 
       baseStyle = {
-        backgroundColor: dark ? 'rgba(24, 27, 38, 0.70)' : 'rgba(255, 255, 255, 0.72)',
+        backgroundColor: dark ? 'rgba(24, 27, 38, 0.85)' : '#FFFFFF',
         borderWidth: customBorderWidth ?? defaultBorderWidth,
         borderColor: customBorderColor ?? defaultBorderColor,
         shadowColor: '#000000',
-        shadowOffset: { width: 0, height: 6 },
-        shadowOpacity: dark ? 0.35 : 0.08,
-        shadowRadius: 16,
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: dark ? 0.35 : 0.05,
+        shadowRadius: 10,
         elevation: 0,
       };
       break;
@@ -121,7 +121,8 @@ export const createCardVariantStyle = (
     }
   }
 
-  // Handle explicit shadow overrides
+  // Handle explicit shadow overrides (Glass avoids Android native elevation which darkens translucent edges)
+  const isGlass = variant === 'glass';
   let shadowStyle: ViewStyle = {};
   if (shadow === 'none' || shadow === false) {
     shadowStyle = { ...Shadows.none };
@@ -131,7 +132,7 @@ export const createCardVariantStyle = (
       shadowOffset: { width: 0, height: 1 },
       shadowOpacity: dark ? 0.30 : 0.06,
       shadowRadius: 3,
-      elevation: 1,
+      elevation: isGlass ? 0 : 1,
     };
   } else if (shadow === 'md' || shadow === true) {
     shadowStyle = {
@@ -139,7 +140,7 @@ export const createCardVariantStyle = (
       shadowOffset: { width: 0, height: 3 },
       shadowOpacity: dark ? 0.40 : 0.08,
       shadowRadius: 6,
-      elevation: 3,
+      elevation: isGlass ? 0 : 3,
     };
   } else if (shadow === 'lg') {
     shadowStyle = {
@@ -147,7 +148,7 @@ export const createCardVariantStyle = (
       shadowOffset: { width: 0, height: 6 },
       shadowOpacity: dark ? 0.50 : 0.14,
       shadowRadius: 12,
-      elevation: 6,
+      elevation: isGlass ? 0 : 6,
     };
   }
 
@@ -174,10 +175,10 @@ export const styles = StyleSheet.create({
     borderTopWidth: StyleSheet.hairlineWidth,
   },
   specularHighlightLight: {
-    borderTopColor: 'rgba(255, 255, 255, 0.95)',
+    borderTopColor: 'rgba(255, 255, 255, 0.75)',
   },
   specularHighlightDark: {
-    borderTopColor: 'rgba(255, 255, 255, 0.38)',
+    borderTopColor: 'rgba(255, 255, 255, 0.28)',
   },
 });
 

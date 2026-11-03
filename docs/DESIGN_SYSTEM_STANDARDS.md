@@ -170,13 +170,14 @@ Biến thể `variant="glass"` trên `AppButton` và các bề mặt `GlassCard`
 ## 8. Truy Cập Storybook Trong Ứng Dụng
 
 Ứng dụng tích hợp Storybook trực tiếp vào runtime để kiểm thử tức thời trên cả máy thật và máy ảo Android/iOS:
-1. **Từ Màn Hình Chính (Home)**: Nhấn vào card module **"Storybook & Component Catalog"** (danh mục Giao diện & UI).
+1. **Từ EveSense development**: mở Cài đặt → Bộ UI của base. **Trong Home của base**: Nhấn vào card module **"Storybook & Component Catalog"** (danh mục Giao diện & UI).
 2. **Từ Màn Hình Chi Tiết (Details)**: Cuộn thanh tab ngang và chọn tab **"Storybook UI"**.
 3. **Các tính năng trên Storybook**:
    - **Ma Trận Đồng Bộ Chiều Cao (Parity Matrix)**: Bật tắt `SM (36px)`, `MD (44px)`, `LG (52px)` để kiểm tra độ thẳng hàng giữa Input, Select và Button.
    - **Bộ Thử Nghiệm Biến Thể Nút (Button Studio)**: Thử nghiệm 7 biến thể (`primary`, `secondary`, `outline`, `tonal`, `danger`, `ghost`, `glass` - Liquid Glass) và các trạng thái (`loading`, `disabled`).
    - **Form Lab**: Thử nghiệm mật khẩu che giấu, chọn giá trị qua Cupertino Sheet, trạng thái lỗi (`error`), và khóa thao tác (`disabled`).
    - **Kiểm Thử Huy Hiệu & Công Tắc**: Badges, Switches, Checkboxes và Thẻ Kính Apple Glass.
+
 
 
 
@@ -190,6 +191,9 @@ Prefer the base UI before building product UI: AppScreenLayout/ScreenWrapper, Ap
 - Storybook's shared layout preview uses a real independent tab navigator. Base component tests cover safe area composition, accessible disabled actions and navigation events.
 - Develop generic improvements on main (or a dedicated base branch), update README/CONVENTIONS/SKILL/Storybook/tests, run lint + tsc + tests, then commit the base change. Merge main into product branches before using the new API. Keep branding, domain types/store data and product routes out of base commits. Synchronize shared changes through Git; do not maintain copied components in each app.
 
+## EveSense UI composition
+
+EveSense adopts the shared AppScreenLayout/AppNavigationTabBar and base cards, rows, dividers and empty states. Product styles cover only task-specific content layout. AppCard/AppListItem/AppListGroup/AppDivider/CupertinoIconTile/EmptyState provide the actual UI; do not recreate their surfaces, padding, separators or interaction semantics with View/Pressable. The feature branch owns domain data, labels, validation and its three tab destinations. Keep pending execution status explicit in details/settings.
 
 ## Swipeable row pattern
 Use the shared `AppSwipeableRow` for trailing actions on cards/lists. Keep card radius from the active preset and action radius from control tokens. Actions use semantic accent/destructive surfaces, labelled icon slots and minimum 44-point targets. Horizontal intent must not hijack vertical scrolling. A full swipe reveals the tray only; destructive work requires explicit tap and product confirmation. One tray opens at a time. Provide accessible alternatives and respect reduced motion.

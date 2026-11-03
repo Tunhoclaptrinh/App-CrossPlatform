@@ -1,4 +1,124 @@
-# React Native Universal Base App (Starter Template)
+# EveSense — Multi-Repo Decoupled Workspace
+
+Chào mừng đến với hệ sinh thái **EveSense**. Workspace này được phân chia thành **2 kho lưu trữ Git độc lập (Multi-Repo Structure)**, tách biệt hoàn toàn ứng dụng di động và hạ tầng máy chủ:
+
+```text
+App-CrossPlatform/
+├── app/                  # 📱 [REPO 1: MOBILE APP] Git: Tunhoclaptrinh/App-CrossPlatform.git (nhánh feat/evesense)
+│   ├── android/          #     Mã nguồn Native Android (HTTPS Strict Network Security)
+│   ├── ios/              #     Mã nguồn Native iOS (ITSAppUsesNonExemptEncryption = false)
+│   ├── src/              #     Toàn bộ logic React Native (Viewport, Store, Multimodal Dispatcher)
+│   ├── __tests__/        #     13 test suites (98/98 tests PASS 100%)
+│   ├── package.json      #     Dependencies và scripts độc lập của Mobile App
+│   ├── tsconfig.json     #     TypeScript strict config
+│   ├── jest.config.js    #     Jest testing config
+│   └── README.md         #     Tài liệu riêng của Mobile App
+│
+├── server/               # 🛡️ [REPO 2: CÁI MỚI - GATEWAY & DEPLOY] Git độc lập (nhánh main)
+│   ├── src/              #     Mã nguồn NestJS Gateway (Crypto E2EE, Anti-Replay, Forwarders)
+│   ├── test/             #     Unit tests Gateway (6/6 tests PASS 100%)
+│   ├── deploy/           #     Cấu hình Docker Compose (Gateway + n8n cluster, starter workflows)
+│   ├── Dockerfile        #     Container build non-root chuẩn an toàn
+│   ├── package.json      #     Dependencies của NestJS Gateway
+│   └── docs/             #     Hướng dẫn Docker Gateway (DOCKER_GATEWAY_GUIDE.md)
+│
+├── docs/                 # 📚 Toàn bộ tài liệu kiến trúc hệ thống và sổ tay vận hành A-Z
+├── package.json          # ⚙️ Script tiện ích điều phối chạy test/dev từ thư mục gốc
+└── AGENTS.md             # 🤖 Quy chuẩn AI Agent & Quality Verification Gates
+```
+
+---
+
+## 🔒 Quy Chuẩn Quản Lý Git & AI Agent (Workspace Rules)
+
+1. **Quy Tắc Bất Khả Xâm Phạm Cho AI Agent (Cấm Tự Ý Sửa Core / Base):**
+   - Mọi AI Agent **TUYỆT ĐỐI KHÔNG ĐƯỢC TỰ Ý SỬA ĐỔI, XÓA BỎ HOẶC REFACTOR** mã nguồn Base hoặc các Component Core (`src/components/common/*`) khi chưa được người dùng cho phép rõ ràng.
+   - Nếu phát hiện vấn đề cần cải tiến ở tầng Core/Base, Agent **BẮT BUỘC PHẢI HỎI Ý KIẾN VÀ ĐƯỢC NGƯỜI DÙNG PHÊ DUYỆT RÕ RÀNG TRƯỚC**.
+2. **Mobile App (`app/`):**
+   - Giữ nguyên 100% kho Git gốc `Tunhoclaptrinh/App-CrossPlatform.git` trên nhánh `feat/evesense`.
+   - Toàn bộ mã nguồn Mobile App nguyên vẹn, không dính bất kỳ file server hay Docker nào.
+   - Khi bạn `cd app && git push origin feat/evesense`, chỉ có ứng dụng di động được đẩy lên GitHub.
+3. **Gateway & Docker Deploy (`server/`):**
+   - Quản lý toàn bộ phần mới (NestJS Gateway + Docker Deploy + n8n) trong 1 kho Git riêng (`server/.git`).
+   - Sẵn sàng push lên repo backend riêng trên GitHub/GitLab khi cần.
+
+---
+
+## ⚡ Lệnh Điều Phối Nhanh (Quick Start)
+
+### 1. Dành cho Mobile App
+```bash
+# Di chuyển vào thư mục Mobile App
+cd app
+
+# Khởi động Metro Bundler
+pnpm start
+
+# Cài đặt và chạy trên Android
+pnpm android
+
+# Chạy kiểm định chất lượng Mobile App (98 tests PASS)
+pnpm test
+pnpm run lint
+npx tsc --noEmit
+```
+
+### 2. Dành cho Gateway Server & Docker (Self-Host)
+```bash
+# Khởi chạy cụm Gateway + n8n tự host qua Docker
+cd server/deploy && docker compose up -d
+
+# Xem tài liệu API Swagger: http://localhost:3000/api/docs
+# Xem Web Admin Dashboard: http://localhost:3000/dashboard
+# Chạy kiểm thử Gateway: cd server && npm test
+```
+
+### 3. Điều phối từ Thư mục Gốc Workspace
+```bash
+# Chạy kiểm thử cả Mobile App và Gateway
+npm test
+
+# Chạy kiểm tra linting
+npm run lint
+```
+
+---
+
+## 📚 Tài Liệu Hướng Dẫn & Đặc Tả Chuẩn Chỉ (Comprehensive Docs)
+
+Toàn bộ hệ thống tài liệu chuyên sâu được lưu trữ tại thư mục `docs/`:
+1. 📘 **[Sổ Tay Vận Hành & Hướng Dẫn Triển Khai A-Z](docs/HUONG_DAN_CHAY_VA_TRIEN_KHAI_EVESENSE.md)**: Hướng dẫn cài đặt môi trường, chạy app máy ảo/thiết bị thật, cấu hình 6 kênh kết nối, chạy Docker Gateway, ghép nối mã mời `INV-XXXX`, đóng gói phát hành Google Play (AAB/APK) và App Store (Archive).
+2. 🏛️ **[Hồ Sơ Kiến Trúc Hệ Thống & Đặc Tả Tính Năng](docs/MO_TA_KIEN_TRUC_VA_TINH_NANG_EVESENSE.md)**: Bản vẽ kiến trúc 3 tầng, luồng dữ liệu E2EE Envelope v1, phòng chống Anti-Replay, tuân thủ xuất khẩu mật mã Apple và Network Security Android.
+3. 🐳 **[Hướng Dẫn Docker Gateway Cho Power User](docs/DOCKER_GATEWAY_GUIDE.md)**: Chi tiết thiết lập cụm NestJS + n8n tự host.
+4. 📋 **[Quy Chuẩn Lập Trình & Bảo Trì](docs/CONVENTIONS.md)**: Bộ quy tắc code conventions, Zustand store, cấm inline styles.
+5. 📜 **[Báo Cáo Phiên Bản EveSense](docs/CAP_NHAT_PHIEN_BAN_EVESENSE.md)**: Lịch sử nâng cấp qua các mốc v1.0.0, v1.1.0 và v1.2.0.
+
+---
+
+## EveSense — React Native
+
+`main` giữ React Native base dùng chung; phần sản phẩm EveSense phát triển trên `feat/evesense`. Giữ commit tính năng trên nhánh sản phẩm trước khi chuyển về base. Các cải tiến base có thể tái sử dụng cần được tách và kiểm tra riêng trước khi đưa về `main`.
+
+EveSense mở thẳng vào bốn tab **Tác vụ · Cử chỉ & Macro · Thư viện · Cài đặt**, dùng `AppScreenLayout`/`AppNavigationTabBar` được đồng bộ từ `main`. Thẻ, hàng danh sách, nhóm thông tin, phân cách và trạng thái rỗng tái sử dụng `AppCard`, `AppListItem`, `AppListGroup`, `AppDivider`, `EmptyState` của base. Thư viện có ba mẫu (hóa đơn, ghi nhớ đồ, lịch hẹn) và kho kịch bản Make.com thông minh, thông tin input/đích/chi phí và màn hình cài/chỉnh tác vụ. Có thể tạo nhiều tác vụ từ cùng mẫu, đổi tên, ghim, sắp xếp trong từng nhóm, khôi phục mặc định và xóa cấu hình có xác nhận.
+
+Cấu hình được lưu cục bộ qua `useAppStore` và AsyncStorage; chỉ rời màn hình lưu sau khi ghi thành công. Hỗ trợ migration từ store base v0, báo lỗi đọc/ghi, bảo vệ thay đổi chưa lưu và giao diện Việt/Anh, sáng/tối. Dữ liệu cấu hình không chứa ảnh, transcript hoặc credential.
+
+**Hạ tầng Tự động hóa Toàn diện & Trạm Gateway Tự Lưu Trữ (Self-Hosted Gateway):**
+EveSense v1.2.0 chính thức tích hợp trọn vẹn hạ tầng kết nối đa kênh: Make.com, n8n, Zapier, Webhook tùy biến và **EveSense Gateway Container** (Docker Compose, Node 22 + TypeScript). Hỗ trợ mã hóa đầu cuối (E2EE) qua thuật toán AES-256 + HMAC-SHA256 (`cryptoHelper`), phòng chống tấn công phát lại (Anti-Replay) và tự động chuyển tiếp an toàn sang n8n nội bộ. Chi tiết xem tại [DOCKER_GATEWAY_GUIDE.md](docs/DOCKER_GATEWAY_GUIDE.md).
+
+Chạy app như hướng dẫn bên dưới; app vào ngay **Tác vụ** với giao diện **Smart Multimodal Viewport** (khung ngắm camera cảm biến, thanh chọn profile nhanh, nút trigger đa phương thức 1-chạm và **Multimodal Dialogue Sheet** tương tác 2 chiều). Thiết kế áp dụng triệt để bộ Base UI v2.0: nền kính cực quang `AppleMeshBackground`, thẻ `AppleGlassCard` kính mờ Liquid Glass, và thanh dock nổi `AppBottomNav` đối xứng chuẩn Apple Liquid Glass. Nút **Bộ UI của base** trong Cài đặt chỉ hiện ở development. Tài liệu: [hướng dẫn Docker Gateway](docs/DOCKER_GATEWAY_GUIDE.md), [báo cáo cập nhật v1.1.0](docs/CAP_NHAT_PHIEN_BAN_EVESENSE.md), [changelog](CHANGELOG.md), [kế hoạch triển khai](docs/eveSense/evesense_implementation_plan_v0_1.md), [phân tích self-host/doanh nghiệp](docs/eveSense/evesense_self_hosted_enterprise_analysis_v0_1.md).
+
+**🎙️ Hệ Thống Tương Tác Cử Chỉ & Giọng Nói AI (Voice & Spatial Gestures):**
+EveSense trang bị màn hình chuyên biệt **Cài đặt Cử chỉ & Giọng nói** (`GestureVoiceSettingsScreen`):
+- **Sóng âm thời gian thực (Audio Waveform):** Chạy 60 FPS Native Driver (`scaleY`), phản hồi sinh động khi người dùng nói hoặc bấm thử micro.
+- **3 Giọng đọc Neural AI:** *Eve Nữ (Apple Neural)*, *Eve Nam (Pro Studio)*, *Synth 2026 (Cyber Edge)*.
+- **Tùy chọn kích hoạt giọng nói:** Từ khóa "Hey Eve", Tự động đọc TTS (Auto-TTS), và Hỏi đáp liên tục (Continuous Q&A).
+- **Bộ Ma Trận Gán Cử Chỉ Thành Action Node (Sensor-to-Action Binding Matrix):** Người dùng có toàn quyền gán cử chỉ vật lý (Lắc máy, Chạm đúp khung ngắm, Nhấn giữ Micro Push-to-Talk) tới từng Action Node tự động hóa độc lập (Báo sự cố hiện trường Jira/Slack, Quét hóa đơn Google Sheets, Ghi nhớ đồ Notion, hoặc Trợ lý AI).
+- **Bộ Điều Phối Ngữ Cảnh Cảm Biến (Multimodal Sensor Dispatcher):** Tự động thu thập dữ liệu chuyển động gia tốc, mức pin, vị trí GPS và nguồn kích hoạt (`triggerSource`) gửi kèm theo gói tin mã hóa E2EE tới Webhook/Gateway.
+- **Hộp Thoại Xác Nhận Action Node Chuẩn Base UI (Action Node Dispatch Modal):** Trình bày dưới dạng Modal toàn diện với backdrop mờ tối phủ kín màn hình, header đóng `X`, sóng âm Siri-style, bảng trích xuất dữ liệu AI, thanh nhập liệu đa phương thức, và cụm nút hành động ghim đáy **căn đều sang 2 bên đối xứng** (50/50 split).
+- **Màn Hình Cài Đặt Đồng Bộ Toàn Diện Base UI (Base UI Synchronized Settings):** Tích hợp bộ chọn nhanh 6 màu điểm nhấn chủ đạo (`AccentPalettes`), chuyển đổi phong cách bề mặt (`🍏 Liquid Glass` vs `📱 Flat Chuẩn`), nút mở `ThemeStudioModal` trực tiếp trên header và thẻ banner, cùng hệ thống danh sách `AppListGroup` kết hợp `CupertinoIconTile` chuẩn squircle Apple hiển thị trạng thái New Architecture (Fabric & TurboModules).
+
+Phần dưới mô tả các khả năng có sẵn của React Native base mà EveSense kế thừa.
 
 > Bộ khung ứng dụng di động đa nền tảng (React Native 0.87+ New Architecture & TypeScript) chuẩn công nghiệp, sẵn sàng cho mọi thể loại đồ án và dự án thực tế: **App Local Offline**, **App Kết nối Server REST API**, hoặc **App Trợ lý AI**.
 
@@ -13,7 +133,7 @@
   * `types.ts`: Toàn bộ TypeScript interfaces & props tách biệt.
   * `constants.ts`: Các hằng số, giá trị mặc định của component (nếu có).
   * `index.ts`: Re-export sạch sẽ, hỗ trợ import tiện lợi.
-* **Crash Resilience & Error Boundary:** Tích hợp sẵn `ErrorBoundary` chống văng app khi gặp lỗi JavaScript runtime và `useDoubleBackExit` chống thoát nhầm trên Android.
+* **Crash Resilience & Error Boundary:** Tích hợp sẵn `ErrorBoundary` chống văng app khi gặp lỗi JavaScript runtime. Hook `useDoubleBackExit` có sẵn cho luồng cần bảo vệ thoát; showcase hiện dùng Back thông thường để trở về hub EveSense.
 * **Design System Toàn Cầu:** Bảng màu Semantic Palette (50–950), Thang Bo góc (`none` đến `pill`), Khoảng cách (`Spacing`), Kiểu chữ (`Typography`) và Đổ bóng Cross-platform (`Shadows`).
 * **Bộ UI Components Chuẩn Hóa:**
   * `AppButton`: Nút bấm đa năng chuẩn Agency/Apple-tier: 7 biến thể (`primary`, `secondary`, `outline`, `tonal`, `danger`, `ghost`, `glass`), 3 kích thước (`sm`, `md`, `lg`), tích hợp icon SVG Lucide (tránh lỗi ô vuông `[ ]`), và tự động phản hồi rung xúc giác (Haptics).
@@ -23,11 +143,11 @@
   * `OfflineBanner`: Thanh thông báo ngoại tuyến tự động xuất hiện khi mất mạng kèm nút chạm để thử lại.
   * `AppSearchBar`: Thanh tìm kiếm thời gian thực, tích hợp sẵn debounce, nút xóa nhanh và nút bộ lọc.
   * `OptimizedList`: Danh sách hiệu năng cao tối ưu số node render, tích hợp sẵn EmptyState, Loading và Pull-to-refresh.
-  * `ScreenWrapper`: Tự xử lý SafeArea chống tai thỏ, Dark Mode & ẩn bàn phím tự động.
+  * `ScreenWrapper`: SafeArea, Dark Mode, bàn phím và slot `header`/`footer` cố định ngoài nội dung cuộn; tránh bàn phím bằng padding trên iOS và height trên Android.
   * `AppHeader`: Thanh tiêu đề tùy biến (Title, Subtitle, Back, Action buttons).
   * `AppLogo`: Logo vector đa sắc thái Gradient.
   * `AppInput`: Ô nhập chuẩn kèm Icon, ẩn/hiện mật khẩu, báo lỗi đỏ.
-  * `AppCard`: Thẻ đa biến thể (`elevated`, `outlined`, `flat`) hỗ trợ chạm và bo góc tùy biến.
+  * `AppCard`: Thẻ đa biến thể (`elevated`, `outlined`, `flat`, `glass` Apple Liquid Glass chuẩn khúc xạ quang học, loại bỏ viền đen đục, elevation = 0 triệt tiêu quầng shadow dơ trên Android, layout phẳng trực tiếp đồng nhất màu 100% loại bỏ anti-pattern hộp lồng hộp, tích hợp viền trắng phản quang $0.80$, specular highlight và bán kính đồng tâm).
   * `AppBadge`: Huy hiệu trạng thái (`success`, `warning`, `error`, `info`, `neutral`).
   * `Skeleton` & `SkeletonCard`: Khung xương tải dữ liệu nhấp nháy 60 FPS Native Driver.
   * `EmptyState`: Màn hình thông báo danh sách trống thân thiện kèm nút hành động.
@@ -97,6 +217,14 @@
   * Định dạng payload tiêu chuẩn `AESP256:iv:salt:ciphertext:tag` hỗ trợ đầy đủ IV, Salt, Ciphertext và Auth Tag băm kiểm tra tính toàn vẹn.
   * Tương thích 100% với Node.js, Python, Java Spring Boot và Go. Hướng dẫn kèm mã nguồn backend hoàn chỉnh tại `docs/SERVER_ENCRYPTION_GUIDE.md`.
 * **Quản Trị Phiên Bản & Cập Nhật:** `appUpdateService` so sánh phiên bản và nhắc nhở người dùng cập nhật qua Store.
+* **🤖 Trợ Lý Ảo Gemini AI Copilot & Kho Blueprint Tự Động Hóa (Make.com):**
+  * `MultimodalDialogueSheet`: Khung đàm thoại trợ lý ảo dạng Modal đặt chính giữa màn hình (`centered modal dialog`, bo 4 góc 24px), thanh header tinh gọn hợp nhất sóng âm thanh động (~46px), khu vực chat cuộn độc lập ưu tiên không gian chính ở giữa (triệt tiêu đè lấn thẻ gợi ý), thanh nhập liệu docked chìm nút gửi mini, nút hành động chính chữ trắng tinh khiết `#FFFFFF` nổi bật trên nền `theme.primary`, chân trang đối xứng 50/50 [Hủy / Xác nhận gửi đi].
+  * Bộ lọc Ping tự động (Clean Ping Rule): Triệt tiêu hoàn toàn rác kiểm tra đường truyền, giữ bảng tính Google Sheets luôn sạch đẹp 100%.
+  * Kho 4 Blueprint mẫu Make.com sẵn sàng import tại `deploy/make/workflows/`:
+    1. `01_gemini_smart_expense_copilot.json` (Bóc tách hóa đơn + Gemini 1.5 Flash + Google Sheets)
+    2. `02_gemini_vision_drive_catalog.json` (Đính kèm ảnh + Google Drive + Gemini Vision)
+    3. `03_field_incident_gemini_copilot.json` (Lắc máy báo sự cố + Phân tích rủi ro + Gmail khẩn cấp)
+    4. `04_conversational_ai_chat.json` (Hỏi đáp đàm thoại 2 chiều thông minh)
 
 ---
 
@@ -109,24 +237,28 @@ pnpm install
 
 ### 2. Chạy máy ảo Android:
 
-Bật máy ảo trong Android Studio, sau đó chạy một lệnh tại thư mục dự án:
+### 2. Chạy máy ảo Android:
+
+Bật máy ảo trong Android Studio, sau đó chạy lệnh tại thư mục dự án:
 
 ```bash
 pnpm android
 # Hoặc: npm run android
 ```
 
-Lệnh tự bật Metro trong cùng terminal, chờ server sẵn sàng rồi build/cài/mở app. Giữ terminal này mở khi dùng bản debug; nhấn `Ctrl+C` để dừng. `android:fast` (x86_64) và `android:device` (arm64-v8a) cũng dùng luồng này. Metro đang chạy cho đúng dự án sẽ được dùng lại và tiếp tục do terminal ban đầu quản lý; log Metro vẫn ở terminal đó. Lệnh Android giữ phiên hiện tại bằng cách theo dõi server cho đến khi bạn nhấn `Ctrl+C` hoặc Metro ngừng hoạt động, kể cả sau khi build thành công. Khi dùng lại Metro, `Ctrl+C` chỉ kết thúc phiên Android hiện tại.
+Lệnh tự bật Metro trong cùng terminal, chờ server sẵn sàng rồi build/cài/mở app. Giữ terminal này mở khi dùng bản debug; nhấn `Ctrl+C` để dừng. `android:fast` (x86_64) và `android:device` (arm64-v8a) cũng dùng luồng này. Metro đang chạy cho đúng dự án sẽ được dùng lại và tiếp tục do terminal ban đầu quản lý; log Metro vẫn ở terminal đó.
 
-Truyền tùy chọn CLI như `npm run android -- --port 8082` để đổi cổng, hoặc `npm run android -- --no-packager` để tự quản lý Metro. Lệnh từ chối dùng cổng của dự án/server khác. `npm start` vẫn có thể dùng riêng khi cần.
+Truyền tùy chọn CLI như `npm run android -- --port 8082` để đổi cổng, hoặc `npm run android -- --no-packager` để tự quản lý Metro riêng (`pnpm start`).
 
-Nếu app debug mở ra trắng và log báo `Cannot connect to Metro`, chạy lại `npm run android`. Cũng có thể tự bật `npm start`, kết nối lại cổng và mở lại app (không cần xóa dữ liệu):
+Nếu app debug mở ra trắng và log báo `Cannot connect to Metro`, chạy lại `npm run android` hoặc tự bật `npm start`, kết nối lại cổng và mở lại app:
 
 ```bash
 adb reverse tcp:8081 tcp:8081
 adb shell am force-stop com.reactnative
 adb shell am start -n com.reactnative/.MainActivity
 ```
+
+Khi sửa giao diện/logic JS hoặc TS, lưu file để app cập nhật qua Fast Refresh. Đổi cấu hình native hoặc thêm thư viện native cần build lại. Trong Dev Menu của emulator (`Ctrl+M`), mục **Disable Fast Refresh** nghĩa là Fast Refresh đang bật. Nếu gặp **Unable to load script**, kiểm tra Metro ở cổng 8081 và kết nối emulator trước.
 
 ### 3. Kiểm định chất lượng code (Pre-flight Quality Check):
 ```bash
@@ -171,7 +303,7 @@ src/
 ├── hooks/              # useAppStore (ThemeStyle), useGestures (Swipe & Shake), useDebounce...
 ├── i18n/               # vi.json, en.json, cấu hình i18next
 ├── navigation/         # React Navigation v7 Native Stack & deep linking
-├── screens/            # Splash, Home, Details (mỗi screen có styles.ts riêng)
+├── screens/            # EveSenseHome, TemplateLibrary, TemplateDetails, QuickTaskEditor, EveSenseSettings; showcase base chỉ development
 ├── services/           # ApiClient, realtime (WebSocket), SQLite, fileService, biometricService, storage
 ├── types/              # Định nghĩa types toàn cục (api.ts, models.ts, index.ts)
 └── utils/              # id, crypto (AESP256), image, file, clipboard, browser, haptics, permissions, schemas
@@ -209,6 +341,16 @@ Prefer the base UI before building product UI: AppScreenLayout/ScreenWrapper, Ap
 
 ### Reusable swipe actions
 `AppSwipeableRow` adds controlled swipe-left action trays with icon/label slots, spring motion, disabled states and hidden accessibility actions while closed. Storybook includes a translated archive/delete preview. It uses React Native PanResponder/Animated; no extra dependency. Destructive confirmation and persistence stay with the product. See `docs/CONVENTIONS.md`.
+
+### EveSense Action Node Master Documentation
+Comprehensive architecture analysis, sensor triggers, Make.com / n8n / Docker E2EE integration manual, and forward-looking product roadmap: [HUONG_DAN_TOAN_DIEN_EVESENSE_ACTION_NODE.md](file:///home/tuant-ubuntu-hp/Projects/Study/App-CrossPlatform/docs/eveSense/HUONG_DAN_TOAN_DIEN_EVESENSE_ACTION_NODE.md).
+
+### UI Precision & Apple-Grade Geometric Standards (2026-11-03)
+- **Concentric Segment Controls:** Standardized on `variant="standard"` ($R_{\text{track}} = 12\text{px}$, $R_{\text{thumb}} = 10\text{px}$) inside 16px cards, eliminating awkward 9999px pill shapes.
+- **Pure Vector Iconography:** Replaced all OS emojis with clean, flat Lucide SVG icons across segmented controls, presets, quick replies, and modal triggers.
+- **Button Contrast & Layout Forwarding:** `AppButton` forwards layout/flex styles to its root animated container for seamless 50/50 flex splits; Cancel/Confirm dialog pairs follow strict primary/outline visual hierarchy.
+- **Preset Brand Palettes:** Connection presets (Make, n8n, Gateway, Zapier) feature distinct brand pastel fills, hairline borders, and flat Lucide vector `<Plus />` icons.
+- **Extension Hub & On-Device Processing (Store-Ready Architecture):** 6 built-in extensions with standalone (offline local parser <30ms) and self-hosted container support, offline resilient queue (`offlineQueue`), category filtering chips, and Make.com ping isolation router.
 
 
 ### Reviewed Android build dependencies (2026-11-02)

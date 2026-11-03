@@ -1,5 +1,6 @@
 module.exports = {
   preset: '@react-native/jest-preset',
+  testPathIgnorePatterns: ['/node_modules/', '<rootDir>/server/'],
   transformIgnorePatterns: [
     'node_modules/(?!(\\.pnpm|(?:jest-)?react-native|@react-native(?:-community)?|@react-navigation|react-native-paper|lucide-react-native|react-native-safe-area-context|react-native-screens)/)',
   ],

@@ -6,6 +6,7 @@ import {
   ViewStyle,
   GestureResponderEvent,
   Animated,
+  StyleSheet,
 } from 'react-native';
 import { AppText } from '../AppText';
 import { useThemeMode } from '@/hooks/useThemeMode';
@@ -136,6 +137,43 @@ const AppButtonComponent: React.FC<AppButtonProps> = ({
   const isInteractiveDisabled = disabled || loading;
   const isIconOnly = !title && (!!leftIcon || !!rightIcon);
 
+  const flattenedStyle = (StyleSheet.flatten(style) || {}) as Record<string, any>;
+  const containerLayoutStyle = useMemo<ViewStyle>(() => {
+    const layout: Record<string, any> = {};
+    if (flattenedStyle.flex !== undefined) layout.flex = flattenedStyle.flex;
+    if (flattenedStyle.flexGrow !== undefined) layout.flexGrow = flattenedStyle.flexGrow;
+    if (flattenedStyle.flexShrink !== undefined) layout.flexShrink = flattenedStyle.flexShrink;
+    if (flattenedStyle.flexBasis !== undefined) layout.flexBasis = flattenedStyle.flexBasis;
+    if (flattenedStyle.alignSelf !== undefined) layout.alignSelf = flattenedStyle.alignSelf;
+    if (flattenedStyle.width !== undefined) layout.width = flattenedStyle.width;
+    if (flattenedStyle.minWidth !== undefined) layout.minWidth = flattenedStyle.minWidth;
+    if (flattenedStyle.maxWidth !== undefined) layout.maxWidth = flattenedStyle.maxWidth;
+    if (flattenedStyle.margin !== undefined) layout.margin = flattenedStyle.margin;
+    if (flattenedStyle.marginHorizontal !== undefined) layout.marginHorizontal = flattenedStyle.marginHorizontal;
+    if (flattenedStyle.marginVertical !== undefined) layout.marginVertical = flattenedStyle.marginVertical;
+    if (flattenedStyle.marginTop !== undefined) layout.marginTop = flattenedStyle.marginTop;
+    if (flattenedStyle.marginBottom !== undefined) layout.marginBottom = flattenedStyle.marginBottom;
+    if (flattenedStyle.marginLeft !== undefined) layout.marginLeft = flattenedStyle.marginLeft;
+    if (flattenedStyle.marginRight !== undefined) layout.marginRight = flattenedStyle.marginRight;
+    return layout as ViewStyle;
+  }, [
+    flattenedStyle.flex,
+    flattenedStyle.flexGrow,
+    flattenedStyle.flexShrink,
+    flattenedStyle.flexBasis,
+    flattenedStyle.alignSelf,
+    flattenedStyle.width,
+    flattenedStyle.minWidth,
+    flattenedStyle.maxWidth,
+    flattenedStyle.margin,
+    flattenedStyle.marginHorizontal,
+    flattenedStyle.marginVertical,
+    flattenedStyle.marginTop,
+    flattenedStyle.marginBottom,
+    flattenedStyle.marginLeft,
+    flattenedStyle.marginRight,
+  ]);
+
   const renderIcon = (iconNode: React.ReactNode) => {
     if (React.isValidElement(iconNode)) {
       const iconElement = iconNode as React.ReactElement<any>;
@@ -146,8 +184,19 @@ const AppButtonComponent: React.FC<AppButtonProps> = ({
     return iconNode;
   };
 
+  const shouldFillWidth =
+    fullWidth ||
+    containerLayoutStyle.flex !== undefined ||
+    containerLayoutStyle.width !== undefined;
+
   return (
-    <Animated.View style={[{ transform: [{ scale: scaleAnim }] }, fullWidth && styles.fullWidth]}>
+    <Animated.View
+      style={[
+        { transform: [{ scale: scaleAnim }] },
+        containerLayoutStyle,
+        fullWidth && styles.fullWidth,
+      ]}
+    >
       <TouchableOpacity
         accessibilityRole="button"
         accessibilityLabel={title}
@@ -162,7 +211,7 @@ const AppButtonComponent: React.FC<AppButtonProps> = ({
           getVariantStyle(variant, styles),
           isIconOnly && styles.iconOnly,
           isIconOnly && getIconOnlySizeStyle(size, styles),
-          fullWidth && styles.fullWidth,
+          shouldFillWidth && styles.fullWidth,
           isInteractiveDisabled && styles.disabled,
           customSurfaceStyle,
           style,
