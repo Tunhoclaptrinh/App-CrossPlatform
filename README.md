@@ -92,6 +92,7 @@ Toàn bộ hệ thống tài liệu chuyên sâu được lưu trữ tại thư 
 3. 🐳 **[Hướng Dẫn Docker Gateway Cho Power User](docs/DOCKER_GATEWAY_GUIDE.md)**: Chi tiết thiết lập cụm NestJS + n8n tự host.
 4. 📋 **[Quy Chuẩn Lập Trình & Bảo Trì](docs/CONVENTIONS.md)**: Bộ quy tắc code conventions, Zustand store, cấm inline styles.
 5. 📜 **[Báo Cáo Phiên Bản EveSense](docs/CAP_NHAT_PHIEN_BAN_EVESENSE.md)**: Lịch sử nâng cấp qua các mốc v1.0.0, v1.1.0 và v1.2.0.
+6. 🎯 **[Kiến Trúc Điều Hướng Đa Phương Thức Master (Tri-Modal Router)](docs/eveSense/KIEN_TRUC_ROUTER_DA_PHUONG_THUC_MASTER.md)**: Đặc tả chi tiết 3 chế độ điều hướng tự động (Cloud AI, Edge Local, Hybrid Adaptive) loại bỏ hoàn toàn ma sát chọn thủ công.
 
 ---
 

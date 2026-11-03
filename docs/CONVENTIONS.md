@@ -471,6 +471,12 @@ Declare the Babel export-namespace plugin and RN-matched hermes-compiler directl
   - **Phân Tuyến Ping Kiểm Tra Tuyệt Đối (Ping Separation & Clean Sheets):** Các kịch bản tự động hóa Make.com bắt buộc chia Router thành 2 nhánh: Nhánh Tác Vụ Thật (có điều kiện `taskName` tồn tại) xử lý AI và ghi Google Sheets; Nhánh Ping Kiểm Tra phản hồi ngay HTTP 200 `PING_OK`, tuyệt đối không ghi dòng rác (chỉ có `%` và timestamp) vào bảng tính.
   - **Tối Ưu Khối Hero Chi Tiết Mẫu (Streamlined Template Hero Card):** Gom toàn bộ cụm Icon, Tiêu đề (`variant="h2"`) và các Badge phiên bản/kênh điều phối vào một hàng ngang cân đối (`templateHeroTopRow`), mô tả tóm tắt đặt ngay phía dưới, triệt tiêu hoàn toàn hiện tượng phân tách 4 hàng lắt nhắt gây lãng phí không gian dọc.
   - **Chuẩn Chip Nút Phụ Trên Header (Floating Pill Header Action Chip):** Nút hành động phụ trên Header dạng viên thuốc (như `Studio UI`) phải sử dụng dạng Chip siêu gọn (`headerStudioChip`, height ~28px, paddingHorizontal: 10px, margin phải 4px) với màu nền bán trong suốt `${theme.primary}14`, triệt tiêu hoàn toàn việc dùng `AppButton` size lớn gây tràn viền đè lấn lên vỏ viên thuốc.
+  - **Kiến Trúc Điều Hướng Đa Phương Thức Tam Tầng (Tri-Modal Master Intent Router Architecture):**
+    - Chi tiết đặc tả tại `docs/eveSense/KIEN_TRUC_ROUTER_DA_PHUONG_THUC_MASTER.md`.
+    - Hỗ trợ 3 chế độ linh hoạt có thể chuyển đổi:
+      1. `Cloud-First AI Router`: Gửi toàn bộ ảnh và giọng nói lên 1 Webhook Make.com duy nhất, sử dụng Gemini 1.5 Flash làm Agentic Router tự động rẽ nhánh (Google Sheets, Calendar, Drive, Slack).
+      2. `Edge / Local-First`: Sử dụng Speech-to-Text và `localParser.ts` phân loại và lưu trữ vào Offline Vault an toàn không phụ thuộc mạng.
+      3. `Hybrid Adaptive (Master ⭐)`: Tự động kết hợp cả hai — Voice NLP nhận diện tức thì trên máy (<50ms) chuyển mode trực quan trên UI; Ảnh tĩnh gửi lên Cloud Gemini Router để rẽ nhánh thông minh. Hỗ trợ khóa thủ công (Manual Override Lock) khi cần thao tác hàng loạt.
 
 ### Reviewed shared UI surfaces (2026-11-02)
 

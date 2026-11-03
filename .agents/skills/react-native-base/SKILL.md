@@ -52,7 +52,7 @@ Mọi AI Agent làm việc trên mã nguồn ứng dụng (`app/`) **BẮT BUỘ
 
 - `src/assets/`: Static assets (images, custom icons, fonts). Export centrally via `src/assets/index.ts`.
 - `src/constants/`:
-  - `colors.ts`: Semantic color system (Light & Dark mode) and Palette (50–950).
+  - `colors.ts`: Semantic color system (Light & Dark mode) and Palette (50–950). Standardizes all 6 AccentPalettes (`cyan`, `blue`, `emerald`, `violet`, `amber`, `rose`) to WCAG AA compliant primary shades ($\ge 4.7:1$ contrast ratio against `#FFFFFF`) so solid primary buttons always display crisp white text.
   - `theme.ts`: Spacing (0–64), BorderRadius (none to pill), Typography, Shadows (cross-platform), Layout.
   - `appleTheme.ts`: Apple iOS 18 Cupertino System Colors (`AppleColors`) & Liquid Glass Tokens (`AppleGlassTokens`).
   - `config.ts`: AppConfig (version, build, API base URL, timeout, feature flags).
@@ -103,8 +103,10 @@ Mọi AI Agent làm việc trên mã nguồn ứng dụng (`app/`) **BẮT BUỘ
     - Metrics (`counter`, `increment`, `reset`)
     - Voice Settings (`voiceSettings`: wake word, auto-read TTS, continuous Q&A, neural AI voice)
     - Gesture Settings & Sensor-to-Action Binding Matrix (`gestureSettings`: shakeToTrigger, shakeAction, shakeSensitivity, doubleTapViewfinder, doubleTapAction, holdToTalk, holdToTalkAction, spatialHaptics)
-    - Multimodal Dialogue Thread (`assistantMessages`: interactive user & AI assistant Q&A history)
+    - Multimodal Dialogue Thread (`assistantMessages`: interactive user & AI assistant Q&A history, file attachments, and Gemini AI advisory)
     - Multimodal Sensor Dispatcher (`dispatchTaskEvent`: packages `triggerSource` and `sensorContext` with motion, battery, location, and HMAC/E2EE encryption)
+    - Make.com Automation Catalog (`deploy/make/workflows/`: 4 production Gemini AI blueprints with clean ping filtering)
+    - Tri-Modal Master Intent Router (`docs/eveSense/KIEN_TRUC_ROUTER_DA_PHUONG_THUC_MASTER.md`: Cloud AI, Edge Local, and Adaptive Hybrid switching architecture)
   - Gestures & Interaction:
     - `useSwipeGesture`: PanResponder 4-direction swipe detection.
     - `useDoubleTap`: Multi-tap gesture detection with threshold.
@@ -141,7 +143,7 @@ Mọi AI Agent làm việc trên mã nguồn ứng dụng (`app/`) **BẮT BUỘ
   - `validators.ts`: Regex-based fast validation (email, VN phone, password, url, numbers).
   - `schemas.ts`: Bilingual Zod schemas (`loginSchema`, `registerSchema`, `searchSchema`) and `validateWithZod(schema, data, t?)` UI error helper.
 - `src/i18n/`: Multilingual system (vi, en) via `i18next` with structured namespaces (`common`, `validation`, `network`, `home`, `details`, `dialogs`, `splash`, `crypto`, `gestures`, `biometrics`, `widget`).
-- `src/navigation/`: React Navigation v7 Native Stack (`AppNavigator`, `routes.ts`, `types.ts`, `linking.ts`).
+- `src/navigation/`: React Navigation v7 Native Stack & 4-Tab MainTabs (`EveSenseHome` Tasks, `GestureVoiceSettings` Gestures & Macro, `TemplateLibrary` Templates & Make Blueprints, `EveSenseSettings` Settings) with `AppBottomNav` and deep linking (`linking.ts`).
 - `src/screens/`: Feature screens (`Splash/`, `Home/`, `Details/`, `EveSenseHome/` with `MultimodalDialogueSheet`, `GestureVoiceSettings/`). Each screen has `Screen.tsx`, `styles.ts`, `types.ts`, `index.ts`.
 
 ## 2. Mandatory Maintenance & Refactoring Rules
@@ -151,6 +153,10 @@ Mọi AI Agent làm việc trên mã nguồn ứng dụng (`app/`) **BẮT BUỘ
 - Commit product changes on their branch before returning to the base so uncommitted work does not follow a checkout. Keep product branding/domain/navigation out of `main`; promote reusable base improvements separately with review and the full quality gates.
 - Product branches must continue following all base architecture, styling, i18n, documentation and verification rules below.
 
+0. **Strict Prohibition on Arbitrary Core/Base Code Modification (Phải xin phép trước khi sửa Core/Base)**:
+   - **TUYỆT ĐỐI KHÔNG ĐƯỢC TỰ Ý SỬA ĐỔI** mã nguồn Base, kiến trúc nền tảng, hoặc các component core dùng chung (`src/components/common/`, `AppHeader`, `AppButton`, `ScreenWrapper`, store protocols...) khi chưa có sự cho phép rõ ràng từ người dùng.
+   - Khi người dùng yêu cầu chỉnh sửa giao diện ở một tính năng/màn hình cụ thể, Agent phải xử lý cục bộ trên phạm vi màn hình đó.
+   - Nếu phát hiện vấn đề cần cải tiến hoặc tối ưu ở tầng Core/Base, AI Agent **BẮT BUỘC PHẢI HỎI Ý KIẾN VÀ ĐƯỢC NGƯỜI DÙNG PHÊ DUYỆT RÕ RÀNG TRƯỚC** khi chạm vào mã nguồn Core.
 1. **Documentation Synchronization**:
    - Whenever you add, modify, or refactor code:
      - **MUST update** this file: `.agents/skills/react-native-base/SKILL.md`
@@ -469,12 +475,13 @@ Keep appearance in the existing store and Theme Studio. The floating-pill header
 - **Direct Card Layout Standard (No Nested Container Anti-Pattern)**: Do not wrap an `AppListItem` or nested card container inside `<AppCard padding="none">`. Use direct row layout (`AppCard padding="base"` with `templateCardRow`, `templateCardContent`) so that the surface is a single, uninterrupted, 100% color-uniform surface.
 - **Concentric Corner Radius Rule**: Inner element radius must strictly follow $R_{\text{inner}} = R_{\text{outer}} - \text{padding}$. For cards with $R_{\text{outer}} = 16\text{px}$ and $14\text{px}$ balanced padding, inner icon badges use $R_{\text{inner}} = 12\text{px}$ (`BorderRadius.md`) with a 1px matching translucent border (`rgba(accent, 0.22)`).
 - **Unified Touch Feedback**: Pass `onPress` directly to `AppCard` rather than nesting `<TouchableOpacity>` inside `AppListItem`. This ensures touch ripple and active opacity smoothly dim the entire 16px rounded surface as a single physical glass tile without clipping or subpixel boundary aliasing.
-- **Action Buttons Symmetry & Dispatch Modal Standard**: Paired confirm/cancel button clusters (e.g. in `MultimodalDialogueSheet` and `ConnectionManager`) must maintain strict 1:1 symmetry across the full width (50/50 split via `<View style={{ flex: 1 }}><AppButton fullWidth ... /></View>` on each side), equal `minHeight: 48dp`, and `BorderRadius.pill`. Action Node confirmations must use clean, full-coverage Modals (`Modal transparent statusBarTranslucent`) with darkened backdrop, header close button, and pinned footer actions rather than cramped half-height bottom sheets.
+- **Centered Modal Dialog & Action Buttons Symmetry Standard**: Action Node and Assistant dialogues (such as `MultimodalDialogueSheet`) must be presented as **centered modal dialogs** (`justifyContent: 'center'`, `alignItems: 'center'`, `animationType="fade"`) with full 4-corner rounded geometry ($24\text{px}$, `BorderRadius.xl`), balanced `maxWidth: 440`, and symmetric vertical backdrop spacing. The modal header is streamlined into a single compact bar (~46px) unifying title, live audio wavebars, and security/destination metadata. The multimodal input bar and attachment previews are docked outside the chat ScrollView into a dedicated `interactionSection`, preventing layout collision with quick reply chips. Primary CTA buttons must strictly use crisp white text (`#FFFFFF`, `fontWeight: '700'`) and matching white vector icons on `theme.primary` surfaces. The pinned footer maintains 50/50 symmetric [Hủy] and [Xác nhận gửi đi] actions.
 - **Settings Screen Base UI Standard**: Settings screen must expose Base UI power: 6-color accent palette selector (`AccentPalettes`), surface style toggle (`apple-glass` vs `default`), one-tap access to `ThemeStudioModal` (60+ live controls), and Apple squircle `CupertinoIconTile` list items highlighting Fabric/TurboModules New Architecture. Set `contentBottomInset: 180` to prevent floating dock occlusion.
 - **Flat Vector Icon Standard (Zero OS Emoji Anti-Pattern)**: Mobile UI controls, segmented controls, quick reply chips, and action node trigger labels must NEVER use OS emojis (`🍏`, `📱`, `⚡`, `👆`, `🎙️`, `📸`, etc.). All icons must use flat SVG vector icons from `lucide-react-native` with consistent sizing (14-16px) and semantic tinting.
 - **Concentric Segment Geometry Standard**: Segmented controls placed inside rectangular cards (16px outer radius) must use `variant="standard"` (concentric $R_{\text{track}} = 12\text{px}$, $R_{\text{thumb}} = 10\text{px}$) instead of `variant="pill"` ($R = 9999\text{px}$), eliminating geometric disharmony.
 - **Button Color & Contrast Hierarchy**: Action dialogues must present a balanced visual hierarchy: Primary Action (Confirm) uses `variant="primary"` with `#FFFFFF` text and vector icon; Secondary Action (Cancel) uses `variant="outline"` with neutral border and `theme.text` color, eliminating chromatic confusion.
 - **Global Flex Layout Forwarding in `AppButton`**: `AppButton` extracts layout styles (`flex`, `flexGrow`, `flexShrink`, `flexBasis`, `width`, `minWidth`, `margin`, `alignSelf`) and applies them to the root `<Animated.View>`, guaranteeing that `style={{ flex: 1 }}` seamlessly stretches buttons in flex rows.
+- **Extension Framework & Offline-Resilient Standalone Architecture (Store Ready)**: Support modular 3-tier extension ecosystem (`trigger`, `processor`, `forwarder`) in `src/extensions/`. Provide on-device instant entity/receipt parsing (<30ms, regex-based, zero internet required) in `src/services/ai/localParser.ts`, local AsyncStorage offline dispatch queue in `src/services/evesense/offlineQueue.ts`, and strict ping-isolation router in Make.com scenarios to avoid empty spreadsheet rows. All screens follow strict WCAG AA contrast standards.
 
 Use `readableAccentColor` for small accent labels on tonal surfaces: retain primary when it meets4.5:1, otherwise try primaryDark and finally black/white. Filled buttons use `readableOnColor`, preserving explicit caller colors; minimum button target is44dp. Light info text uses cyan700. These checks cover known opaque palette pairs, not arbitrary translucent/custom surfaces or full-app accessibility conformance.
 
