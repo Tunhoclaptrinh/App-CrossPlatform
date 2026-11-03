@@ -244,3 +244,39 @@ Các ảnh chụp màn hình thực tế từ thiết bị giả lập Android (
   - iOS: Cấu hình `ITSAppUsesNonExemptEncryption = false` trong `Info.plist` (tuân thủ miễn trừ EAR của Bộ Thương mại Hoa Kỳ), bổ sung đầy đủ mô tả quyền Camera, Micro, Vị trí.
 - **Quality Gates:** 12/12 Test Suites (92/92 Jest Unit Tests Pass 100%, 0 TypeScript Error, 0 ESLint Warning). Hướng dẫn chi tiết tại [DOCKER_GATEWAY_GUIDE.md](DOCKER_GATEWAY_GUIDE.md).
 
+---
+
+## 9. Bản Nâng Cấp v1.3.0: Chuẩn Hóa Hình Học Đồng Tâm, Tinh Chỉnh Giao Diện Toàn Diện & Action Node Make.com
+
+Phiên bản v1.3.0 giải quyết dứt điểm các lỗi kinh điển về lệch lạc màu sắc, xung đột hình học bo góc, và nâng cấp tính năng biến chiếc điện thoại thành Action Node vật lý hoàn hảo:
+
+### 9.1. Quy Chuẩn Hình Học Bo Góc Đồng Tâm (Concentric Segment Geometry)
+- **Vấn đề cũ:** Cấu hình `variant="pill"` áp dụng bán kính 9999px cho `AppSegmentedControl` khiến con trượt và rãnh trượt trông như một thanh xúc xích khổng lồ lọt thỏm lạc điệu bên trong thẻ card góc bo $16\text{px}$.
+- **Giải pháp:** Chuyển 100% các segmented control bên trong thẻ (chọn Theme Mode, chọn Theme Style, chọn Ngôn ngữ, chọn Nền tảng kết nối) sang `variant="standard"`.
+- **Công thức đồng tâm:** Bán kính ray ngoài đạt $R_{\text{track}} = 12\text{px}$, bán kính con trượt trượt đạt $R_{\text{thumb}} = 10\text{px}$, hòa quyện tự nhiên với khung thẻ $R_{\text{card}} = 16\text{px}$ bao quanh.
+
+### 9.2. Triệt Tiêu 100% Emoji Hệ Điều Hành (Pure Vector Iconography Standard)
+- Loại bỏ triệt để toàn bộ emoji mặc định của hệ điều hành (`🍏`, `📱`, `⚡`, `👆`, `🎙️`, `📸`...) tại mọi nút bấm, thẻ phân đoạn, nhãn cảm biến và quick replies.
+- Thay thế hoàn toàn bằng bộ icon vector phẳng đồng bộ từ `lucide-react-native` (kích thước 14-16px, nét vẽ `strokeWidth={2 - 2.5}`):
+  - Chế độ hiển thị: `<Smartphone />` (Hệ thống), `<Sun />` (Sáng), `<Moon />` (Tối).
+  - Phong cách bề mặt: `<Sparkles />` (Liquid Glass), `<Layers />` (Flat Base).
+  - Ngôn ngữ: `<Languages />` (Tiếng Việt), `<Globe />` (English).
+  - Preset tự động hóa: `<Plus />` vector phẳng thay cho chuỗi ký tự text "+ ".
+
+### 9.3. Cân Bằng Cụm Nút Thao Tác 50/50 & Layout Forwarding Trong `AppButton`
+- **Cơ chế Layout Forwarding:** `AppButton` tự động trích xuất các thuộc tính dàn trang (`flex`, `flexGrow`, `flexShrink`, `flexBasis`, `width`, `minWidth`, `margin`, `alignSelf`) từ prop `style` và truyền trực tiếp vào `<Animated.View>` bọc ngoài. Nhờ đó, bất kỳ nút nào truyền `style={{ flex: 1 }}` đều tự động giãn rộng lấp đầy không gian flex mà không bị co cụm.
+- **Phân cấp màu sắc nút (Button Hierarchy):**
+  - Trong Action Node Dispatch Modal: Nút **Hủy** bên trái giữ vai trò Secondary trung tính (`variant="outline"` với viền mờ hairline, icon và text theo `theme.text`); Nút **Xác nhận gửi đi** bên phải giữ vai trò Primary CTA rực rỡ (`variant="primary"`, icon và text màu `#FFFFFF`).
+  - Cụm nút bấm được căn đều đối xứng 50/50 qua hai bên, triệt tiêu hoàn toàn cảm giác dồn lệch.
+
+### 9.4. Bảng Màu Thương Hiệu Cho Nút Preset Kết Nối
+- Trong `ConnectionManager`, các nút bấm tạo nhanh kết nối được nâng cấp với màu sắc pastel định danh thương hiệu:
+  - **Make.com:** Tím `#7C3AED` trên nền `rgba(124, 58, 237, 0.08)`.
+  - **n8n:** Đỏ `#EF4444` trên nền `rgba(239, 68, 68, 0.08)`.
+  - **Gateway (Docker):** Xanh ngọc `#0D9488` trên nền `rgba(13, 148, 136, 0.08)`.
+  - **Zapier:** Cam `#F97316` trên nền `rgba(249, 115, 22, 0.08)`.
+
+### 9.5. Tài Liệu Hướng Dẫn Vận Hành Master Guide
+- Xuất bản tài liệu chuyên sâu [HUONG_DAN_TOAN_DIEN_EVESENSE_ACTION_NODE.md](eveSense/HUONG_DAN_TOAN_DIEN_EVESENSE_ACTION_NODE.md) với phân tích kiến trúc 3 tầng, hướng dẫn đấu nối Make.com từng bước thực tế, bảng Schema JSON payload chuẩn và 3 kịch bản thực chiến (Google Sheets, Notion, Jira).
+- **Quality Gates:** 13/13 Test Suites (98/98 Tests Passed 100%, 0 TypeScript Error, 0 ESLint Warning).
+

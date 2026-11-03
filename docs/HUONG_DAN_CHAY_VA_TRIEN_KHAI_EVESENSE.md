@@ -88,9 +88,52 @@ EveSense hỗ trợ thiết lập kết nối cực kỳ trực quan tại màn 
    - **n8n Webhook**: Nhập Webhook URL dạng `https://n8n.yourdomain.com/webhook/...`
    - **Zapier**: Nhập Catch Hook URL dạng `https://hooks.zapier.com/hooks/catch/...`
    - **Custom Webhook**: Nhập URL endpoint máy chủ riêng hoặc ngrok URL.
-   - **Gateway (Docker)**: Nhập URL máy chủ Gateway (ví dụ: `http://192.168.1.100:3000/v1/tasks/dispatch` hoặc `http://10.0.2.2:3000/v1/tasks/dispatch` khi dùng máy ảo Android).
-4. **Bật mã hóa đầu cuối (E2EE):** Nếu chọn kết nối Gateway, gạt bật **Mã Hóa Đầu Cuối (E2EE)** và dán chuỗi bí mật **Encryption Key** (tối thiểu 16 ký tự).
+   - **Gateway (Docker)**: Nhập URL máy chủ Gateway (ví dụ: `http://192.168.1.100:4000/v1/tasks/dispatch` hoặc `http://10.0.2.2:4000/v1/tasks/dispatch` khi dùng máy ảo Android).
+4. **Bật mã hóa đầu cuối (E2EE):** Nếu chọn kết nối Gateway, gạt bật **Mã Hóa Đầu Cuối (E2EE)** và dán chuỗi bí mật **Encryption Key** (mặc định: `rn_base_default_key`).
 5. Nhấn **Kiểm Tra Kết Nối** (Ping Test). Sau khi màn hình báo `Thành công (200 OK)`, nhấn **Lưu Kết Nối**.
+
+### 4.1. Hướng Dẫn Chi Tiết Đấu Nối Vào Make.com (Từng Bước)
+
+Đấu nối với **Make.com** là cách nhanh nhất để đưa dữ liệu cảm biến từ điện thoại vào hệ sinh thái Google Sheets, Notion, Slack hoặc Telegram mà không cần cài đặt máy chủ:
+
+1. **Tạo Webhook trên Make.com:**
+   - Đăng nhập vào Make.com ➔ Tạo mới Scenario.
+   - Thêm module **Webhooks** ➔ Chọn **Custom webhook** ➔ Nhấn **Add** để tạo webhook mới (đặt tên ví dụ: `EveSense Webhook Ingest`).
+   - Sao chép đường dẫn Webhook URL có dạng: `https://hook.eu1.make.com/xxxxxxxxxxxxxxxxxxxxxx`.
+   - Giữ nguyên màn hình Make.com ở trạng thái chờ dữ liệu (*"Listening for data"*).
+2. **Cấu hình trên ứng dụng EveSense:**
+   - Mở app EveSense ➔ Tab Cài đặt ➔ Nhấn nút preset màu tím **`+ Make.com`**.
+   - Dán URL Webhook vừa copy vào ô **Webhook URL**.
+   - Nhấn **Gửi thử Webhook** (Ping Test). Trên điện thoại sẽ báo `200 OK` và Make.com sẽ xác nhận `Successfully determined`.
+   - Nhấn **Lưu kết nối**.
+3. **Cấu trúc JSON Payload gửi sang Make.com:**
+   ```json
+   {
+     "event": "evesense.task.triggered",
+     "taskId": "task-expense-001",
+     "taskName": "Hóa đơn / chi tiêu",
+     "templateId": "expense",
+     "triggerSource": "shake_gesture",
+     "sensorContext": {
+       "motion": "shake_detected",
+       "batteryLevel": 92,
+       "hapticFeedback": true
+     },
+     "provider": "make",
+     "connectionName": "Make.com Webhook",
+     "timestamp": "2026-11-03T02:00:00.000Z",
+     "note": "Bổ sung chi phí tiếp khách quý 4",
+     "data": {
+       "extractedAmount": "185,000 đ",
+       "extractedVendor": "Highlands Coffee"
+     }
+   }
+   ```
+4. **Ánh xạ trường vào kịch bản Make.com:**
+   - Thêm module tiếp theo (ví dụ: **Google Sheets: Add a Row**).
+   - Ánh xạ: Cột Số tiền $\leftarrow$ `{{1.data.extractedAmount}}`, Cột Nơi chi $\leftarrow$ `{{1.data.extractedVendor}}`, Cột Cảm biến $\leftarrow$ `{{1.triggerSource}}`.
+   - Thêm module **Webhook Response** với Status 200: `{"status": "SUCCESS"}` để phản hồi lại điện thoại.
+   - Chi tiết 3 kịch bản mẫu xem tại [HUONG_DAN_TOAN_DIEN_EVESENSE_ACTION_NODE.md](eveSense/HUONG_DAN_TOAN_DIEN_EVESENSE_ACTION_NODE.md).
 
 ---
 
@@ -110,7 +153,7 @@ docker compose -f deploy/docker-compose.yml up -d
 ```
 
 Các dịch vụ sẽ tự động khởi động:
-- **EveSense Gateway:** Cổng `3000` (URL: `http://localhost:3000`)
+- **EveSense Gateway:** Cổng `4000` (URL: `http://localhost:4000`)
 - **n8n Automation Engine:** Cổng `5678` (URL: `http://localhost:5678`)
 
 ### 5.2. Tùy Chọn B: Gateway Độc Lập (Standalone Gateway)
@@ -127,8 +170,8 @@ docker compose -f deploy/docker-compose.gateway-only.yml up -d
 ### 5.3. Xem Giao Diện Quản Trị & Tài Liệu API Swagger
 
 Sau khi container khởi động:
-- **Swagger OpenAPI 3.0 Documentation:** Mở trình duyệt truy cập `http://localhost:3000/api/docs`. Tại đây bạn có thể trực tiếp test mọi endpoint (`/v1/tasks/dispatch`, `/v1/devices/invite`, `/v1/admin/audit-logs`).
-- **Web Admin Dashboard:** Mở trình duyệt truy cập `http://localhost:3000/dashboard` để xem giao diện quản lý thiết bị ghép nối, tạo mã mời và nhật ký kiểm tra audit log.
+- **Swagger OpenAPI 3.0 Documentation:** Mở trình duyệt truy cập `http://localhost:4000/api/docs`. Tại đây bạn có thể trực tiếp test mọi endpoint (`/v1/tasks/dispatch`, `/v1/devices/invite`, `/v1/admin/audit-logs`).
+- **Web Admin Dashboard:** Mở trình duyệt truy cập `http://localhost:4000` để xem giao diện quản lý thiết bị ghép nối, tạo mã mời và nhật ký kiểm tra audit log.
 
 ### 5.4. Dừng Cụm Dịch Vụ
 ```bash

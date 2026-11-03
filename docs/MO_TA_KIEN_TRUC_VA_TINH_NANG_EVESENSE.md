@@ -78,8 +78,18 @@ Phân hệ Mobile App đặt tại thư mục gốc `src/`, được kiến trú
 
 ### 3.1. Thiết Kế Giao Diện Chuẩn Apple Liquid Glass (UI/UX)
 - **AppleMeshBackground:** Phông nền chuyển màu gradient cực quang dịu nhẹ mô phỏng màn hình khoá iOS.
-- **Cupertino Liquid Glass Tokens:** Sử dụng `AppleColors` và `AppleGlassTokens` với hiệu ứng bán trong suốt viền phản quang (`borderColor: rgba(255,255,255,0.15)` trong Dark Mode và `rgba(0,0,0,0.06)` trong Light Mode).
-- **Hệ thống Bo Góc Toàn Cầu:** 100% nút bấm, thẻ thông tin, thanh Dock và trường nhập liệu đồng bộ theo chuẩn bo cong viên thuốc `BorderRadius.pill` (tương đương `rounded-full` 9999px).
+- **Cupertino Liquid Glass Tokens & Viền Kính Quang Học (Optical Refractive Rim):**
+  - Sử dụng `AppleColors` và `AppleGlassTokens` với hiệu ứng bán trong suốt.
+  - Ở Light Mode, viền kính bắt buộc là viền trắng phản quang `rgba(255, 255, 255, 0.80)` kết hợp specular highlight và nền sứ quang học `#FFFFFF` (hoặc `rgba(24, 27, 38, 0.85)` ở Dark Mode), triệt tiêu hoàn toàn hiện tượng lệch màu và viền xám đục.
+  - Trên Android, thẻ kính và bề mặt bán trong suốt cấu hình `elevation: 0` tuyệt đối, loại bỏ dải bóng xám đục (25px shadow bleed) của RenderNode.
+- **Quy Chuẩn Hình Học Đồng Tâm (Concentric Geometry):**
+  - Thẻ card nội dung áp dụng $R_{\text{card}} = 16\text{px}$ (`BorderRadius.lg`).
+  - Các thành phần bên trong lồng theo công thức $R_{\text{inner}} = R_{\text{outer}} - \text{padding}$ ($12\text{px}$ cho icon badge).
+  - Segmented Control nằm trong thẻ card áp dụng `variant="standard"` ($R_{\text{track}} = 12\text{px}$, $R_{\text{thumb}} = 10\text{px}$), triệt tiêu hoàn toàn xung đột hình học của dạng xúc xích 9999px.
+  - Nút bấm độc lập và floating pill header/dock áp dụng `BorderRadius.pill` (9999px).
+- **Bộ Icon Vector Phẳng (Pure Flat Vector Iconography):**
+  - 100% icon điều khiển, preset, nhãn cảm biến và quick replies sử dụng vector phẳng từ `lucide-react-native` (14-16px).
+  - Loại bỏ hoàn toàn emoji mặc định hệ điều hành (`🍏`, `📱`, `⚡`, `👆`, `🎙️`, `📸`...).
 - **Tương Phản Màu Chuẩn WCAG AAA:** Độ tương phản chữ và nền trong Light Mode đạt tỷ lệ vượt ngưỡng 7:1 (chữ chính `#0F172A`, phụ `#334155`), chống lóa mắt tuyệt đối dưới ánh sáng mặt trời.
 
 ### 3.2. Quản Lý Trạng Thái Tập Trung (Unified Global Store)
@@ -91,6 +101,9 @@ Phân hệ Mobile App đặt tại thư mục gốc `src/`, được kiến trú
   - `language`: `'vi' | 'en'` (đồng bộ trực tiếp với `i18next`).
   - `quickTasks`: Danh sách các tác vụ nhanh đã lưu, hỗ trợ ghim (`pinned`), di chuyển thứ tự (`moveQuickTask`), cập nhật và khôi phục mặc định.
   - `connections`: Danh sách cấu hình kết nối tự động hóa (Make, n8n, Zapier, Gateway, Custom).
+  - `voiceSettings`: Cấu hình nhận diện giọng nói ("Hey Eve", Auto-TTS, Continuous Q&A, AI Voice Persona).
+  - `gestureSettings`: Cấu hình cử chỉ không gian (Lắc máy quét, Chạm đúp khung ngắm, Push-to-Talk, Rung xúc giác).
+  - `assistantMessages`: Chuỗi hội thoại tương tác 2 chiều đa phương thức giữa người dùng và Trợ lý AI.
   - `user` & `tokens`: Quản lý phiên làm việc của người dùng.
 
 ### 3.3. Smart Multimodal Viewport (Màn Hình Tác Vụ Chính)
@@ -98,7 +111,35 @@ Màn hình chính `EveSenseHomeScreen.tsx` đóng vai trò là buồng lái đi�
 1. **Khung ngắm cảm biến (Camera Viewport Frame):** Giả lập hoặc mở khung ngắm camera góc rộng với lưới căn chỉnh chữ thập và hiệu ứng quét quét radar.
 2. **Thanh chọn tác vụ nhanh (Quick Profile Switcher):** Danh sách dạng viên thuốc cuộn ngang (Horizontal Pill Chips) cho phép chuyển đổi tức thì giữa các profile: *Quét Hóa Đơn*, *Ghi Nhớ Đồ Đạc*, *Lên Lịch Hẹn*, hoặc tác vụ tự tạo.
 3. **Nút Kích Hoạt Đa Phương Thức 1-Chạm (Center Multimodal FAB):** Tọa lạc tại trung tâm thanh Dock nổi, tích hợp phản hồi rung xúc giác `Haptics.heavy()`, tự động thu thập ảnh chụp, ghi âm giọng nói và tọa độ vị trí hiện tại chỉ trong 1 lần nhấn.
-4. **Bảng Xác Nhận Động (Dynamic Confirmation Sheet):** Trượt từ dưới lên (Spring Animation), hiển thị bản xem trước ảnh chụp, thanh tiến trình xử lý, chi phí ước tính và trạng thái kết nối đích.
+4. **Bảng Điều Khiển Tương Tác Hai Chiều (Multimodal Dialogue Sheet):** Trượt mượt mà từ dưới lên thay thế bảng tĩnh truyền thống, mang đến trải nghiệm trợ lý đàm thoại cao cấp.
+
+### 3.4. Hệ Thống Cài Đặt Cử Chỉ Không Gian & Giọng Nói AI (GestureVoiceSettingsScreen)
+- Màn hình chuyên biệt điều khiển cảm biến và tương tác giọng nói:
+  - **Sóng âm thời gian thực (Audio Waveform Visualizer):** Chạy ở 60 FPS Native Driver (`scaleY`), phản hồi sinh động khi người dùng nói hoặc bấm thử micro.
+  - **3 Nhân cách Giọng nói Neural AI (AI Voice Personas):**
+    - *Eve Nữ (Apple Neural):* Ấm áp, tự nhiên, nhã nhặn.
+    - *Eve Nam (Pro Studio):* Trầm ấm, dứt khoát, chuyên nghiệp.
+    - *Synth 2026 (Cyber Edge):* Tương lai, số hóa, công nghệ cao.
+  - **Tùy chọn kích hoạt giọng nói:** Bật từ khóa thức tỉnh "Hey Eve", Tự động đọc kết quả bằng giọng nói (Auto-TTS), và Chế độ hỏi đáp liên tục (Continuous Q&A).
+  - **Bộ kích hoạt cử chỉ không gian:**
+    - *Lắc máy để quét (Shake to Scan):* Sử dụng cảm biến gia tốc kế (Accelerometer), tự động chụp và phân tích ngay khi rung lắc thiết bị.
+    - *Chạm đúp khung ngắm (Double-tap Viewfinder):* Chạm 2 lần liên tiếp để chụp nhanh.
+    - *Nhấn giữ để đàm thoại (Push-to-Talk):* Nhấn giữ FAB trung tâm để nói chuyện trực tiếp với AI.
+    - *Rung xúc giác không gian (Spatial Haptics):* Phản hồi lực rung tự nhiên theo nhịp điệu tương tác.
+  - **Bộ giả lập & kiểm thử tại chỗ:** Nút "Thử Micro & Sóng âm" và nút "Thử lắc máy" cho phép kiểm tra trực quan ngay trên cả máy ảo và thiết bị thật.
+
+### 3.5. Hộp Thoại Xác Nhận Action Node Chuẩn Apple (MultimodalDialogueSheet Modal)
+- Nâng cấp từ bottom sheet lửng lên **React Native Modal chuyên dụng** (`transparent`, `statusBarTranslucent`, `hardwareAccelerated`):
+  - **Backdrop mờ tối 100%:** Phủ kín thanh trạng thái và thanh dock, tập trung tối đa sự chú ý của người dùng vào Action Node cần xác nhận.
+  - **Live Audio Waveform Header:** Dải sóng âm động chuẩn Siri/Apple pulsing liên tục mô phỏng trợ lý đang lắng nghe và suy nghĩ.
+  - **Chuỗi hội thoại động (Interactive Conversation Thread):** Hiển thị câu lệnh kích hoạt Action Node kèm nguồn cảm biến (Lắc máy, Chạm đúp) và thẻ trích xuất dữ liệu có cấu trúc (Số tiền, Địa điểm, Kênh đích).
+  - **Gợi ý phản hồi nhanh (Quick Reply Chips):** Thẻ chip phẳng chuẩn vector với icon `<CornerDownRight />` (không dùng emoji): *"Gửi ngay vào hệ thống"*, *"Thêm ghi chú: 'Chi phí quý 4'"*, *"Kiểm tra khóa mã hóa"*.
+  - **Thanh nhập liệu đa phương thức:** Nhập bổ sung ghi chú bằng bàn phím hoặc giữ micro thu âm giọng nói.
+  - **Cụm nút bấm ghim chân trang (Pinned Footer 50/50):** 
+    - Nút **Hủy** bên trái: `variant="outline"` trung tính, viền mờ hairline, chữ và icon theo `theme.text`.
+    - Nút **Xác nhận gửi đi** bên phải: `variant="primary"` rực rỡ, chữ và icon màu `#FFFFFF`.
+    - Hai nút chia đều 50% đối xứng, tự động co giãn bằng cơ chế layout forwarding của `AppButton`.
+  - Master Guide chi tiết: [HUONG_DAN_TOAN_DIEN_EVESENSE_ACTION_NODE.md](eveSense/HUONG_DAN_TOAN_DIEN_EVESENSE_ACTION_NODE.md).
 
 ---
 
