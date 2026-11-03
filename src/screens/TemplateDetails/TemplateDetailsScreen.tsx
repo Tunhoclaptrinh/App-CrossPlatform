@@ -87,36 +87,40 @@ export const TemplateDetailsScreen: React.FC<TemplateDetailsScreenProps> = ({
         <AppText accessibilityRole="alert">{t('evesense.notFound')}</AppText>
       ) : (
         <>
-          <View style={styles.section}>
-            <View style={[styles.flatIconBadge, badgeStyle]}>
-              <Icon size={22} color={iconColor} strokeWidth={2} />
+          <View style={styles.templateHeroCard}>
+            <View style={styles.templateHeroTopRow}>
+              <View style={[styles.flatIconBadge, badgeStyle, styles.templateHeroIcon]}>
+                <Icon size={24} color={iconColor} strokeWidth={2.2} />
+              </View>
+              <View style={styles.templateHeroTextCol}>
+                <AppText variant="h2" style={styles.templateHeroTitle}>
+                  {t(`evesense.templates.${template.id}.title`)}
+                </AppText>
+                <View style={styles.templateHeroBadges}>
+                  <AppBadge
+                    label={t('evesense.templateVersion', {
+                      version: template.version,
+                    })}
+                    variant="neutral"
+                    size="sm"
+                    shape="pill"
+                  />
+                  <AppBadge
+                    label={t(
+                      template.handler === 'gateway'
+                        ? 'evesense.universalAutomation'
+                        : 'evesense.deviceOnly',
+                    )}
+                    variant={template.handler === 'gateway' ? 'primary' : 'neutral'}
+                    size="sm"
+                    shape="pill"
+                  />
+                </View>
+              </View>
             </View>
-            <AppText variant="h2">
-              {t(`evesense.templates.${template.id}.title`)}
-            </AppText>
-            <AppText color={theme.textSecondary}>
+            <AppText color={theme.textSecondary} style={styles.templateHeroSummary}>
               {t(`evesense.templates.${template.id}.summary`)}
             </AppText>
-            <View style={styles.row}>
-              <AppBadge
-                label={t('evesense.templateVersion', {
-                  version: template.version,
-                })}
-                variant="neutral"
-                size="sm"
-                shape="pill"
-              />
-              <AppBadge
-                label={t(
-                  template.handler === 'gateway'
-                    ? 'evesense.universalAutomation'
-                    : 'evesense.deviceOnly',
-                )}
-                variant={template.handler === 'gateway' ? 'primary' : 'neutral'}
-                size="sm"
-                shape="pill"
-              />
-            </View>
           </View>
           <AppCard surface="theme" variant="glass" shadow="sm" gap="md">
             <AppText variant="subtitle">{t('evesense.inputsTitle')}</AppText>

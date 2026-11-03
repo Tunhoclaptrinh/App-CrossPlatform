@@ -105,3 +105,4 @@ export function getStandaloneReadyExtensions(): ExtensionManifest[] {
 export function getSelfHostReadyExtensions(): ExtensionManifest[] {
   return BUILTIN_EXTENSIONS.filter(ext => ext.selfHostSupported);
 }
+

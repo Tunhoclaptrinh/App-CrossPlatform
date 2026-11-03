@@ -22,3 +22,4 @@ export interface ExtensionRegistryState {
   extensions: ExtensionManifest[];
   activeCount: number;
 }
+

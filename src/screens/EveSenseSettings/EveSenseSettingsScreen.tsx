@@ -88,14 +88,19 @@ export const EveSenseSettingsScreen: React.FC<EveSenseSettingsScreenProps> = ({
         title: t('evesense.tabs.settings'),
         subtitle: `${AppConfig.APP_DISPLAY_NAME} • v${AppConfig.VERSION}`,
         rightAction: (
-          <AppButton
-            title="Studio UI"
-            variant="tonal"
-            size="sm"
-            borderRadius={BorderRadius.pill}
-            leftIcon={<Palette size={14} color={theme.primary} />}
-            onPress={() => setThemeStudioVisible(true)}
-          />
+          <TouchableOpacity
+            activeOpacity={0.7}
+            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+            style={styles.headerStudioChip}
+            onPress={() => {
+              haptics.medium();
+              setThemeStudioVisible(true);
+            }}
+            accessibilityLabel="Mở Studio UI"
+          >
+            <Palette size={13} color={theme.primary} strokeWidth={2.2} />
+            <AppText style={styles.headerStudioChipText}>Studio UI</AppText>
+          </TouchableOpacity>
         ),
       }}
     >

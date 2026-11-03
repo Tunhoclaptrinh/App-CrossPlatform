@@ -148,3 +148,4 @@ export function parseReceiptText(text: string): ParsedReceiptEntity {
     confidence: finalConfidence,
   };
 }
+

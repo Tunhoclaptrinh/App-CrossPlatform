@@ -286,4 +286,57 @@ export const createEveSenseStyles = (theme: ThemeColors) =>
       gap: Spacing.xs,
       marginTop: 2,
     },
+    headerStudioChip: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 5,
+      paddingHorizontal: 10,
+      paddingVertical: 5,
+      borderRadius: BorderRadius.pill,
+      backgroundColor: `${theme.primary}14`,
+      borderWidth: 1,
+      borderColor: `${theme.primary}25`,
+      marginRight: Spacing.xs,
+    },
+    headerStudioChipText: {
+      fontSize: 12,
+      fontWeight: '600',
+      color: theme.primary,
+    },
+    templateHeroCard: {
+      gap: Spacing.sm,
+      paddingVertical: Spacing.xs,
+      marginBottom: Spacing.xs,
+    },
+    templateHeroTopRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: Spacing.md,
+    },
+    templateHeroIcon: {
+      width: 48,
+      height: 48,
+      borderRadius: BorderRadius.lg,
+    },
+    templateHeroTextCol: {
+      flex: 1,
+      gap: 3,
+    },
+    templateHeroTitle: {
+      fontSize: 19,
+      fontWeight: '700',
+      color: theme.text,
+      letterSpacing: -0.3,
+    },
+    templateHeroBadges: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: Spacing.xs,
+      flexWrap: 'wrap',
+    },
+    templateHeroSummary: {
+      fontSize: 13,
+      lineHeight: 18,
+      color: theme.textSecondary,
+    },
   });
