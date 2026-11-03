@@ -3,7 +3,6 @@ import { View, Animated, TouchableOpacity } from 'react-native';
 import {
   Mic,
   Volume2,
-  Sparkles,
   Smartphone,
   Radio,
   Check,
@@ -11,6 +10,7 @@ import {
   Hand,
   Activity,
   Bot,
+  Zap,
 } from 'lucide-react-native';
 import {
   AppScreenLayout,
@@ -206,18 +206,21 @@ export const GestureVoiceSettingsScreen: React.FC<GestureVoiceSettingsScreenProp
   return (
     <AppScreenLayout
       surface="theme"
+      bottomInset={false}
       contentContainerStyle={styles.contentContainer}
       header={{
-        title: 'Cử chỉ & Giọng nói',
-        subtitle: 'Trải nghiệm AI Multimodal cao cấp',
-        onBack: () => navigation.goBack(),
+        title: 'Cử chỉ & Macro',
+        subtitle: 'Cảm biến cử chỉ & Tự động hóa',
+        showBack: navigation.canGoBack(),
+        backStyle: 'circle',
+        onBack: navigation.canGoBack() ? () => navigation.goBack() : undefined,
         rightAction: (
           <AppBadge
-            label="Siri & Vision Tier"
+            label="Macro Engine"
             variant="info"
             size="sm"
             shape="pill"
-            icon={<Sparkles size={12} color="#6366F1" />}
+            icon={<Zap size={12} color="#6366F1" />}
           />
         ),
       }}

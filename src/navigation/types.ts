@@ -8,6 +8,7 @@ import type { EveSenseTemplateId } from '@/types/evesense';
 
 export type MainTabParamList = {
   EveSenseHome: undefined;
+  GestureVoiceSettings: undefined;
   TemplateLibrary: undefined;
   EveSenseSettings: undefined;
 };

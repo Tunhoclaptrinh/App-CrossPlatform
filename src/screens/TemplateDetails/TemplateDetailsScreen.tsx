@@ -1,7 +1,7 @@
 import React from 'react';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { CalendarDays, Package, Receipt } from 'lucide-react-native';
+import { CalendarDays, Package, Receipt, Plus, Camera, FileText } from 'lucide-react-native';
 import {
   AppBadge,
   AppButton,
@@ -48,10 +48,10 @@ export const TemplateDetailsScreen: React.FC<TemplateDetailsScreenProps> = ({
     <AppScreenLayout
       surface="theme"
       header={{
-        title: template
+        title: t('evesense.templateDetails', 'Chi tiết mẫu'),
+        subtitle: template
           ? t(`evesense.templates.${template.id}.title`)
-          : t('evesense.templateDetails'),
-        subtitle: t('evesense.templateDetails'),
+          : undefined,
         showBack: true,
         backStyle: 'circle',
         backTitle: t('common.back'),
@@ -67,19 +67,19 @@ export const TemplateDetailsScreen: React.FC<TemplateDetailsScreenProps> = ({
       }}
       footer={
         template && (
-          <>
-            <AppButton
-              title={t('evesense.installTemplate')}
-              testID="install-template"
-              borderRadius={BorderRadius.pill}
-              disabled={hydration !== 'ready'}
-              onPress={() =>
-                navigation.navigate('QuickTaskEditor', {
-                  templateId: template.id,
-                })
-              }
-            />
-          </>
+          <AppButton
+            title={t('evesense.installTemplate')}
+            testID="install-template"
+            borderRadius={BorderRadius.pill}
+            disabled={hydration !== 'ready'}
+            leftIcon={<Plus size={18} color="#FFFFFF" strokeWidth={2.5} />}
+            textStyle={styles.installTemplateBtnText}
+            onPress={() =>
+              navigation.navigate('QuickTaskEditor', {
+                templateId: template.id,
+              })
+            }
+          />
         )
       }
     >
@@ -121,14 +121,36 @@ export const TemplateDetailsScreen: React.FC<TemplateDetailsScreenProps> = ({
           <AppCard surface="theme" variant="glass" shadow="sm" gap="md">
             <AppText variant="subtitle">{t('evesense.inputsTitle')}</AppText>
             {template.requiredInputs.map(input => (
-              <AppText key={input} color={theme.textSecondary}>
-                {t(`evesense.inputs.${input}`)}
-              </AppText>
+              <View key={input} style={styles.inputItemRow}>
+                <View style={styles.inputItemIconWrap}>
+                  <Camera size={15} color={theme.primary} strokeWidth={2.2} />
+                </View>
+                <AppText color={theme.text} style={styles.inputItemText}>
+                  {t(`evesense.inputs.${input}`)}
+                </AppText>
+                <AppBadge
+                  label={t('common.required', 'Bắt buộc')}
+                  variant="neutral"
+                  size="sm"
+                  shape="pill"
+                />
+              </View>
             ))}
             {template.allowsNote && (
-              <AppText color={theme.textSecondary}>
-                {t('evesense.optionalNote')}
-              </AppText>
+              <View style={styles.inputItemRow}>
+                <View style={styles.inputItemIconWrap}>
+                  <FileText size={15} color={theme.textSecondary} strokeWidth={2.2} />
+                </View>
+                <AppText color={theme.textSecondary} style={styles.inputItemText}>
+                  {t('evesense.optionalNote')}
+                </AppText>
+                <AppBadge
+                  label={t('common.optional', 'Tùy chọn')}
+                  variant="neutral"
+                  size="sm"
+                  shape="pill"
+                />
+              </View>
             )}
           </AppCard>
           <AppCard surface="theme" variant="glass" shadow="sm" gap="md">

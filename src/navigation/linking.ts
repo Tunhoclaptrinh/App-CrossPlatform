@@ -11,6 +11,7 @@ export const linking: LinkingOptions<RootStackParamList> = {
         initialRouteName: 'EveSenseHome',
         screens: {
           EveSenseHome: '',
+          GestureVoiceSettings: 'gestures',
           TemplateLibrary: 'templates',
           EveSenseSettings: 'settings',
         },

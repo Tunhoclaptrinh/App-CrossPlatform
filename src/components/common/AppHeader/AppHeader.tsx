@@ -80,7 +80,7 @@ const AppHeaderComponent: React.FC<AppHeaderProps> = React.memo(({
   searchCancelTextStyle,
   searchBackButtonStyle,
   showSearchCancel = true,
-  showSearchBackButton = true,
+  showSearchBackButton,
   customSearchComponent,
   renderSearch,
   suggestions,
@@ -152,6 +152,8 @@ const AppHeaderComponent: React.FC<AppHeaderProps> = React.memo(({
   const isCapsuleVariant = variant === 'frosted-capsule';
   const isIslandVariant = variant === 'floating-pill';
   const isStandardVariant = variant === 'standard';
+  const effectiveShowSearchBackButton =
+    showSearchBackButton !== undefined ? showSearchBackButton : !isIslandVariant;
   const collapseEmptyLeft = titleAlign === 'left' && !showBack && !leftAction && !leftActions?.length;
   const effectiveBackStyle = backStyle || (isCapsuleVariant ? 'circle' : 'text');
   const effectiveActionStyle = actionStyle || (isCapsuleVariant ? 'capsule' : 'individual');
@@ -648,7 +650,7 @@ const AppHeaderComponent: React.FC<AppHeaderProps> = React.memo(({
               searchPillStyle,
             ]}
           >
-            {showSearchBackButton && (
+            {effectiveShowSearchBackButton && (
               <TouchableOpacity
                 activeOpacity={0.7}
                 onPress={handleCloseExpansion}
@@ -721,7 +723,7 @@ const AppHeaderComponent: React.FC<AppHeaderProps> = React.memo(({
         )}
 
         <View style={[styles.searchHeaderRow, searchContainerStyle]}>
-          {showSearchBackButton && (
+          {effectiveShowSearchBackButton && (
             <TouchableOpacity
               activeOpacity={0.7}
               onPress={handleCloseExpansion}

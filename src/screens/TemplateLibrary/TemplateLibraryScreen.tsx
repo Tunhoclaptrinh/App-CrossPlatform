@@ -10,6 +10,7 @@ import {
   Cpu,
   Bot,
   Zap,
+  Copy,
 } from 'lucide-react-native';
 import {
   AppBadge,
@@ -20,7 +21,8 @@ import {
 } from '@/components';
 import { BorderRadius } from '@/constants';
 import { EVE_SENSE_TEMPLATES } from '@/constants/evesenseTemplates';
-import { useThemeMode } from '@/hooks';
+import { useThemeMode, useToast } from '@/hooks';
+import { clipboardHelper } from '@/utils';
 import type { TemplateLibraryScreenProps } from '@/navigation/types';
 import { createStyles } from './styles';
 
@@ -73,6 +75,7 @@ export const TemplateLibraryScreen: React.FC<TemplateLibraryScreenProps> = ({
 }) => {
   const { t } = useTranslation();
   const { theme } = useThemeMode();
+  const toast = useToast();
   const styles = createStyles(theme);
   const [searchQuery, setSearchQuery] = useState('');
   const [isSearching, setIsSearching] = useState(false);
@@ -101,6 +104,7 @@ export const TemplateLibraryScreen: React.FC<TemplateLibraryScreenProps> = ({
         searchValue: searchQuery,
         onSearchChange: setSearchQuery,
         searchPlaceholder: t('evesense.searchTemplates'),
+        showSearchBackButton: false,
       }}
     >
       <AppText color={theme.textSecondary}>
@@ -200,12 +204,12 @@ export const TemplateLibraryScreen: React.FC<TemplateLibraryScreenProps> = ({
         <View style={styles.blueprintHeaderRow}>
           <View style={styles.blueprintHeaderTitle}>
             <Sparkles size={16} color={theme.primary} strokeWidth={2.2} />
-            <AppText variant="h3">
-              {t('evesense.automationBlueprintsTitle', 'Kho Blueprint Tự Động Hóa (Make.com)')}
+            <AppText variant="h3" numberOfLines={1} style={styles.blueprintTitleText}>
+              {t('evesense.automationBlueprintsTitle', 'Kho Kịch Bản Make.com')}
             </AppText>
           </View>
           <AppBadge
-            label="4 Luồng AI Mẫu"
+            label="4 Luồng AI"
             variant="neutral"
             size="sm"
             shape="pill"
@@ -225,6 +229,11 @@ export const TemplateLibraryScreen: React.FC<TemplateLibraryScreenProps> = ({
             variant="glass"
             shadow="sm"
             padding="base"
+            onPress={() => {
+              const path = `deploy/make/workflows/${bp.filename}`;
+              clipboardHelper.copy(path);
+              toast.show('success', t('evesense.blueprintCopied', 'Đã sao chép đường dẫn kịch bản vào bộ nhớ tạm!'));
+            }}
           >
             <View style={styles.blueprintCardRow}>
               <View
@@ -247,9 +256,12 @@ export const TemplateLibraryScreen: React.FC<TemplateLibraryScreenProps> = ({
                 )}
               </View>
               <View style={styles.templateCardContent}>
-                <AppText style={styles.templateCardTitle} numberOfLines={1}>
-                  {bp.name}
-                </AppText>
+                <View style={styles.blueprintCardHeader}>
+                  <AppText style={styles.templateCardTitle} numberOfLines={1}>
+                    {bp.name}
+                  </AppText>
+                  <Copy size={14} color={theme.textSecondary} strokeWidth={2} />
+                </View>
                 <AppText
                   style={styles.templateCardSummary}
                   color={theme.textSecondary}

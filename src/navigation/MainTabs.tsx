@@ -1,11 +1,12 @@
 import React from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
-import { BookOpen, LayoutGrid, Settings } from 'lucide-react-native';
+import { BookOpen, LayoutGrid, Settings, Zap } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { AppBottomNav } from '@/components';
 import { useKeyboard, useThemeMode } from '@/hooks';
 import { EveSenseHomeScreen } from '@/screens/EveSenseHome';
+import { GestureVoiceSettingsScreen } from '@/screens/GestureVoiceSettings';
 import { TemplateLibraryScreen } from '@/screens/TemplateLibrary';
 import { EveSenseSettingsScreen } from '@/screens/EveSenseSettings';
 import type { MainTabParamList } from './types';
@@ -14,12 +15,14 @@ const Tab = createBottomTabNavigator<MainTabParamList>();
 
 const tabIcons = {
   EveSenseHome: LayoutGrid,
+  GestureVoiceSettings: Zap,
   TemplateLibrary: BookOpen,
   EveSenseSettings: Settings,
 };
 
 const tabLabels = {
   EveSenseHome: 'tasks',
+  GestureVoiceSettings: 'gestures',
   TemplateLibrary: 'library',
   EveSenseSettings: 'settings',
 };
@@ -84,6 +87,10 @@ export function MainTabs() {
       }}
     >
       <Tab.Screen name="EveSenseHome" component={EveSenseHomeScreen} />
+      <Tab.Screen
+        name="GestureVoiceSettings"
+        component={GestureVoiceSettingsScreen}
+      />
       <Tab.Screen name="TemplateLibrary" component={TemplateLibraryScreen} />
       <Tab.Screen name="EveSenseSettings" component={EveSenseSettingsScreen} />
     </Tab.Navigator>

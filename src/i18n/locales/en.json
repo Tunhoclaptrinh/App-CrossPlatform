@@ -151,6 +151,7 @@
     "viewNamedTemplate": "View {{name}} template",
     "tabs": {
       "tasks": "Tasks",
+      "gestures": "Gestures",
       "library": "Library",
       "settings": "Settings"
     },

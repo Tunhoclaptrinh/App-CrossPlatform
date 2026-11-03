@@ -178,10 +178,21 @@ export const createEveSenseStyles = (theme: ThemeColors) =>
       alignItems: 'center',
       justifyContent: 'space-between',
       paddingHorizontal: Spacing.xs,
+      gap: Spacing.xs,
     },
     blueprintHeaderTitle: {
       flexDirection: 'row',
       alignItems: 'center',
+      gap: Spacing.xs,
+      flex: 1,
+    },
+    blueprintTitleText: {
+      flex: 1,
+    },
+    blueprintCardHeader: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
       gap: Spacing.xs,
     },
     blueprintCardRow: {
@@ -200,5 +211,27 @@ export const createEveSenseStyles = (theme: ThemeColors) =>
       fontSize: 11,
       color: theme.textSecondary,
       marginTop: 2,
+    },
+    inputItemRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: Spacing.sm,
+      paddingVertical: 4,
+    },
+    inputItemIconWrap: {
+      width: 28,
+      height: 28,
+      borderRadius: BorderRadius.sm,
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: 'rgba(99, 102, 241, 0.08)',
+    },
+    inputItemText: {
+      flex: 1,
+      fontSize: 14,
+    },
+    installTemplateBtnText: {
+      color: '#FFFFFF',
+      fontWeight: '700',
     },
   });

@@ -151,6 +151,7 @@
     "viewNamedTemplate": "Xem mẫu {{name}}",
     "tabs": {
       "tasks": "Tác vụ",
+      "gestures": "Cử chỉ",
       "library": "Thư viện",
       "settings": "Cài đặt"
     },
