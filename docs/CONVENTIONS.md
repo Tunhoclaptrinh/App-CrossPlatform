@@ -400,6 +400,21 @@ Use `AppSwipeableRow` from the common barrel with controlled `open` and `onOpenC
 
 - **Tài Liệu Vận Hành & Đấu Nối Master Guide:** Chi tiết toàn diện về phân tích kiến trúc 3 tầng, hướng dẫn đấu nối Make.com / n8n / Docker Gateway, payload JSON schema, và lộ trình phát triển được lưu tại [HUONG_DAN_TOAN_DIEN_EVESENSE_ACTION_NODE.md](file:///home/tuant-ubuntu-hp/Projects/Study/App-CrossPlatform/docs/eveSense/HUONG_DAN_TOAN_DIEN_EVESENSE_ACTION_NODE.md).
 
+### Kho Kịch Bản Tự Động Hóa & Trợ Lý Ảo Gemini AI Copilot (2026-11-03)
+
+- **Trợ Lý Ảo Đàm Thoại 2 Chiều & Đính Kèm File (`MultimodalDialogueSheet`):**
+  - Mở rộng khung đối thoại trợ lý ảo với nút đính kèm file/ảnh (biểu tượng kẹp ghim `Paperclip`) kèm thanh xem trước định dạng viên thuốc (attachment preview pill) hiển thị tên tệp và kích cỡ.
+  - Hỗ trợ đối thoại hỏi đáp ngữ cảnh tự nhiên (kiểm tra tính hợp lệ hóa đơn, đối soát thuế VAT, kiểm tra hạn mức ngân sách tháng, kiểm tra định mức xe công vụ).
+  - Khi gửi tác vụ, trường `hasImage`, `imageUri`, `fileName` được đóng gói trong payload để chuyển tiếp sang hệ thống tự động hóa.
+- **Quy Chuẩn Lọc Bỏ Gói Tin Ping Tự Động (Clean Ping Filter Rule):**
+  - Mọi kịch bản kết nối Make.com hoặc webhook bên ngoài bắt buộc phải có Bộ lọc (`Filter: taskName Exists` hoặc `event != "evesense.ping"`). Các lệnh bấm "Gửi thử" (Test Ping) từ ứng dụng sẽ lập tức nhận phản hồi `HTTP 200 OK` mà không ghi các dòng trống `%` vào Google Sheets hay cơ sở dữ liệu.
+- **Kho Blueprint Mẫu Chuẩn Cho Make.com (`deploy/make/workflows/`):**
+  - `01_gemini_smart_expense_copilot.json`: Bóc tách hóa đơn, lọc sạch Ping, đối soát VAT 8% và ghi vào Google Sheets kèm lời khuyên tài chính từ Gemini 1.5 Flash.
+  - `02_gemini_vision_drive_catalog.json`: Nhận ảnh đính kèm từ điện thoại, upload Google Drive, Gemini Vision phân tích thị giác và ghi bảng tính.
+  - `03_field_incident_gemini_copilot.json`: Lắc máy báo sự cố hiện trường, Gemini AI phân tích rủi ro và bắn Gmail khẩn cấp kèm checklist an toàn.
+  - `04_conversational_ai_chat.json`: Trợ lý đối thoại 2 chiều hỏi đáp trực tiếp qua Webhook với lịch sử ngữ cảnh.
+  - Toàn bộ danh mục 4 blueprint này được đồng bộ và hiển thị trực quan trong màn hình **Thư viện mẫu (`TemplateLibraryScreen`)**.
+
 ### Reviewed Android build dependencies (2026-11-02)
 
 Declare the Babel export-namespace plugin and RN-matched hermes-compiler directly for pnpm release bundles; cap Android bundle workers at two. Align root Kotlin2.2.10 with the resolved Gradle Kotlin/KSP toolchain. Keep main's existing scripts/android.js launcher and navigation versions: these fixes do not require downgrading dependencies or replacing the runner. Native dependencies require rebuilding the app.
@@ -411,9 +426,10 @@ Declare the Babel export-namespace plugin and RN-matched hermes-compiler directl
 - **Loại Bỏ Anti-pattern Container Lồng Nhau (Direct Card Layout Standard):** Tuyệt đối không lồng `AppListItem` hay các container phân cấp bên trong `<AppCard padding="none">`. Phải dàn layout phẳng trực tiếp bên trong thẻ (`AppCard padding="base"`) với `templateCardRow`, `templateCardContent` để toàn bộ diện tích bề mặt thẻ là một khối màu đồng nhất 100%, không sinh ra hai hình chữ nhật lọt thỏm lệch màu.
 - **Công Thức Bán Kính Đồng Tâm (Concentric Corner Rule):** Mọi phần tử lồng bên trong góc card phải tuân thủ công thức $R_{\text{inner}} = R_{\text{outer}} - \text{padding}$. Thẻ có $R_{\text{outer}} = 16\text{px}$ và padding đều $14\text{px}$ thì khối icon lòng trong có $R_{\text{inner}} = 12\text{px}$ (`BorderRadius.md`), kèm viền vi sợi $1\text{px}$ màu pastel tương ứng.
 - **Hợp Nhất Lớp Cảm Ứng (Unified Surface Touch):** Truyền `onPress` trực tiếp vào `AppCard` để hiệu ứng chạm và phản hồi xúc giác diễn ra trên toàn bộ bề mặt bo tròn $16\text{px}$, không lồng thêm `TouchableOpacity` bên trong `AppListItem`.
-- **Cân Bằng Đối Xứng Cụm Nút Hành Động & Modal Xác Nhận (Action Buttons 50/50 & Dispatch Modal Standard):** 
-  - Các cụm nút đôi xác nhận / hủy bỏ (ví dụ: trong `MultimodalDialogueSheet` và `ConnectionManager`) bắt buộc phải **căn đều sang 2 bên đối xứng** (50/50 split), dùng `<View style={{ flex: 1 }}><AppButton fullWidth ... /></View>` cho mỗi bên. Tuyệt đối không để dồn cục 1 bên.
-  - Hộp thoại xác nhận Action Node phải được trình bày dưới dạng Modal chuẩn (`Modal transparent statusBarTranslucent`) với backdrop làm tối phủ kín toàn màn hình, header có nút đóng `X` và ghim chân trang (pinned bottom footer) chứa cụm nút hành động, thay vì dùng bottom sheet lửng gây che khuất hay lệch lạc với thanh điều hướng nổi.
+- **Cân Bằng Đối Xứng Cụm Nút Hành Động & Modal Trung Tâm (Centered Modal Dialog & Action Buttons 50/50 Standard):** 
+  - Hộp thoại xác nhận Action Node / Trợ lý ảo (`MultimodalDialogueSheet`) được trình bày dưới dạng **Modal đặt chính giữa màn hình** (`justifyContent: 'center'`, `alignItems: 'center'`, `animationType="fade"`) với bán kính bo tròn 4 góc $24\text{px}$ (`BorderRadius.xl`), chiều rộng cân đối `maxWidth: 440`, tạo khoảng thở thanh thoát cân bằng cả trên và dưới so với thanh điều hướng nổi.
+  - **Triệt tiêu hiện tượng nút Gửi chồng chéo (Clean Input Bar Hierarchy):** Nút gửi câu hỏi nhỏ (`ArrowUp`) được tích hợp tinh tế bên trong khối nhập liệu (`textInputWrapper`) và chỉ xuất hiện khi người dùng thực sự nhập văn bản (`inputQuestion.trim().length > 0`). Tuyệt đối không đặt nút gửi tròn độc lập bên cạnh thanh nhập liệu nằm ngay phía trên nút "Xác nhận gửi đi" ở footer gây trùng lặp và rối mắt.
+  - Chân trang (pinned footer) dành riêng trọn vẹn cho cụm nút đôi đối xứng 50/50: Nút "Hủy" bên trái (`variant="outline"`) và "Xác nhận gửi đi" bên phải (`variant="primary"`) với `paddingVertical` cân xứng.
 - **Chuẩn Hóa Màn Hình Cài Đặt Theo Base UI (Settings Screen Base UI Standard):**
   - Màn hình cài đặt phải tích hợp đầy đủ công năng từ Base UI: bộ chọn 6 màu sắc chủ đạo (`AccentPalettes`), chuyển đổi phong cách bề mặt `apple-glass` vs `default`, nút mở nhanh `ThemeStudioModal`, và danh sách thông tin hệ thống chuẩn hóa bằng `AppListGroup` + `CupertinoIconTile` (hiển thị kiến trúc Fabric & TurboModules). Đáy cuộn trang phải thiết lập `contentBottomInset: 180` để không bị che bởi floating bottom nav.
 - **Tiêu Chuẩn Icon Vector Phẳng (Triệt Tiêu Emoji Hệ Điều Hành):**
