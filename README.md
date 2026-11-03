@@ -215,7 +215,7 @@ Phần dưới mô tả các khả năng có sẵn của React Native base mà E
   * Tương thích 100% với Node.js, Python, Java Spring Boot và Go. Hướng dẫn kèm mã nguồn backend hoàn chỉnh tại `docs/SERVER_ENCRYPTION_GUIDE.md`.
 * **Quản Trị Phiên Bản & Cập Nhật:** `appUpdateService` so sánh phiên bản và nhắc nhở người dùng cập nhật qua Store.
 * **🤖 Trợ Lý Ảo Gemini AI Copilot & Kho Blueprint Tự Động Hóa (Make.com):**
-  * `MultimodalDialogueSheet`: Khung đàm thoại trợ lý ảo dạng Modal đặt chính giữa màn hình (`centered modal dialog`, bo 4 góc 24px), thanh nhập liệu tích hợp nút gửi mini chìm bên trong input khi gõ, cụm nút chân trang đối xứng 50/50 [Hủy / Xác nhận gửi đi], hỗ trợ đính kèm tệp / ảnh hóa đơn (`Paperclip`), trả lời tư vấn tài chính / thuế / định mức công tác phí tự nhiên.
+  * `MultimodalDialogueSheet`: Khung đàm thoại trợ lý ảo dạng Modal đặt chính giữa màn hình (`centered modal dialog`, bo 4 góc 24px), thanh header tinh gọn hợp nhất sóng âm thanh động (~46px), khu vực chat cuộn độc lập ưu tiên không gian chính ở giữa (triệt tiêu đè lấn thẻ gợi ý), thanh nhập liệu docked chìm nút gửi mini, nút hành động chính chữ trắng tinh khiết `#FFFFFF` nổi bật trên nền `theme.primary`, chân trang đối xứng 50/50 [Hủy / Xác nhận gửi đi].
   * Bộ lọc Ping tự động (Clean Ping Rule): Triệt tiêu hoàn toàn rác kiểm tra đường truyền, giữ bảng tính Google Sheets luôn sạch đẹp 100%.
   * Kho 4 Blueprint mẫu Make.com sẵn sàng import tại `deploy/make/workflows/`:
     1. `01_gemini_smart_expense_copilot.json` (Bóc tách hóa đơn + Gemini 1.5 Flash + Google Sheets)

@@ -12,7 +12,6 @@ import {
 import {
   Mic,
   ArrowUp,
-  ShieldCheck,
   Bot,
   SendHorizontal,
   X,
@@ -23,10 +22,9 @@ import {
 } from 'lucide-react-native';
 import {
   AppText,
-  AppBadge,
   AppButton,
 } from '@/components';
-import { useAppStore, useThemeMode } from '@/hooks';
+import { useThemeMode } from '@/hooks';
 import { haptics } from '@/utils/haptics';
 import { BorderRadius } from '@/constants/theme';
 import type { AssistantMessage } from '@/types/evesense';
@@ -48,7 +46,6 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
 }) => {
   const { theme, isDark } = useThemeMode();
   const styles = createStyles(theme, isDark);
-  const voiceSettings = useAppStore(state => state.voiceSettings);
 
   const [inputQuestion, setInputQuestion] = useState('');
   const [isVoiceRecording, setIsVoiceRecording] = useState(false);
@@ -269,16 +266,26 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
         </TouchableWithoutFeedback>
 
         <View style={styles.modalCard}>
-          {/* MODAL HEADER */}
+          {/* STREAMLINED UNIFIED HEADER */}
           <View style={styles.modalHeader}>
-            <View style={styles.headerTitleCol}>
-              <View style={styles.headerTitleRow}>
-                <Sparkles size={18} color={theme.primary} strokeWidth={2.2} />
-                <AppText style={styles.modalTitle}>Xác Nhận Action Node</AppText>
+            <View style={styles.headerLeft}>
+              <View style={styles.headerIconBadge}>
+                <Sparkles size={16} color="#FFFFFF" strokeWidth={2.4} />
               </View>
-              <AppText style={styles.modalSubtitle} numberOfLines={1}>
-                Kênh liên kết: {destinationLabel}
-              </AppText>
+              <View style={styles.headerTitleCol}>
+                <View style={styles.headerTitleRow}>
+                  <AppText style={styles.modalTitle}>EveSense Copilot</AppText>
+                  <View style={styles.waveBarsGroup}>
+                    <Animated.View style={[styles.miniWaveBar, { transform: [{ scaleY: miniWave1 }] }]} />
+                    <Animated.View style={[styles.miniWaveBar, styles.miniWaveBarCyan, { transform: [{ scaleY: miniWave2 }] }]} />
+                    <Animated.View style={[styles.miniWaveBar, styles.miniWaveBarPink, { transform: [{ scaleY: miniWave3 }] }]} />
+                    <Animated.View style={[styles.miniWaveBar, { transform: [{ scaleY: miniWave4 }] }]} />
+                  </View>
+                </View>
+                <AppText style={styles.modalSubtitle} numberOfLines={1}>
+                  {destinationLabel} • {boundConnection?.encryptionEnabled ? 'E2EE AES-256' : 'TLS Chuẩn'}
+                </AppText>
+              </View>
             </View>
 
             <TouchableOpacity
@@ -288,113 +295,86 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
               style={styles.closeBtn}
               onPress={handleBackdropClose}
             >
-              <X size={18} color={theme.textSecondary} />
+              <X size={16} color={theme.textSecondary} />
             </TouchableOpacity>
           </View>
 
-          {/* SCROLLABLE BODY */}
+          {/* MAIN CONVERSATION AREA (SCROLLABLE HERO) */}
           <ScrollView
             style={styles.modalBody}
             contentContainerStyle={styles.modalBodyContent}
             showsVerticalScrollIndicator={false}
             keyboardShouldPersistTaps="handled"
           >
-            {/* WAVEFORM AI STATUS HEADER */}
-            <View style={styles.waveformHeader}>
-              <View style={styles.waveformLeft}>
-                <View style={styles.waveBarsGroup}>
-                  <Animated.View style={[styles.miniWaveBar, { transform: [{ scaleY: miniWave1 }] }]} />
-                  <Animated.View style={[styles.miniWaveBar, styles.miniWaveBarCyan, { transform: [{ scaleY: miniWave2 }] }]} />
-                  <Animated.View style={[styles.miniWaveBar, styles.miniWaveBarPink, { transform: [{ scaleY: miniWave3 }] }]} />
-                  <Animated.View style={[styles.miniWaveBar, { transform: [{ scaleY: miniWave4 }] }]} />
-                </View>
-                <AppText style={styles.aiPersonaLabel}>
-                  {voiceSettings.aiVoice === 'female_warm'
-                    ? 'Eve AI • Giọng Nữ Neural'
-                    : voiceSettings.aiVoice === 'male_deep'
-                    ? 'Eve AI • Giọng Nam Studio'
-                    : 'Eve AI • Synth Edge 2026'}
-                </AppText>
-              </View>
-
-              <AppBadge
-                label={boundConnection?.encryptionEnabled ? 'E2EE AES-256' : 'TLS Chuẩn'}
-                variant="success"
-                size="sm"
-                shape="pill"
-                icon={<ShieldCheck size={12} color="#10B981" />}
-              />
-            </View>
-
-            {/* INTERACTIVE CONVERSATION THREAD */}
             <View style={styles.chatThread}>
-              <View style={styles.chatThreadContent}>
-                {messages.map(msg => {
-                  if (msg.role === 'user') {
-                    return (
-                      <View key={msg.id} style={styles.userBubble}>
-                        <AppText style={styles.userBubbleText}>{msg.content}</AppText>
-                        <AppText style={styles.userBubbleMeta}>{msg.timestamp}</AppText>
-                      </View>
-                    );
-                  }
-
+              {messages.map(msg => {
+                if (msg.role === 'user') {
                   return (
-                    <View key={msg.id} style={styles.assistantBubble}>
-                      <View style={styles.assistantHeader}>
-                        <Bot size={15} color="#6366F1" />
-                        <AppText style={styles.assistantName}>EveSense Assistant</AppText>
-                      </View>
-
-                      <AppText style={styles.assistantText}>{msg.content}</AppText>
-
-                      {/* STRUCTURED EXTRACTION CARD */}
-                      {msg.metadata?.extractedAmount && (
-                        <View style={styles.structuredCard}>
-                          <View style={styles.dataRow}>
-                            <AppText style={styles.dataLabel}>Số tiền bóc tách:</AppText>
-                            <AppText style={styles.dataValueAmount}>{msg.metadata.extractedAmount}</AppText>
-                          </View>
-                          {msg.metadata.extractedVendor && (
-                            <View style={styles.dataRow}>
-                              <AppText style={styles.dataLabel}>Địa điểm:</AppText>
-                              <AppText style={styles.dataValue}>{msg.metadata.extractedVendor}</AppText>
-                            </View>
-                          )}
-                          <View style={styles.dataRow}>
-                            <AppText style={styles.dataLabel}>Kênh đích:</AppText>
-                            <AppText style={styles.dataValueTarget}>{msg.metadata.destination}</AppText>
-                          </View>
-                        </View>
-                      )}
-
-                      {/* QUICK ACTION REPLIES */}
-                      {msg.quickReplies && msg.quickReplies.length > 0 && (
-                        <ScrollView
-                          horizontal
-                          showsHorizontalScrollIndicator={false}
-                          style={styles.quickRepliesScroll}
-                          contentContainerStyle={styles.quickRepliesContent}
-                        >
-                          {msg.quickReplies.map((reply, rIdx) => (
-                            <TouchableOpacity
-                              key={rIdx}
-                              activeOpacity={0.7}
-                              style={styles.replyChip}
-                              onPress={() => handleQuickReplyPress(reply)}
-                            >
-                              <CornerDownRight size={12} color={theme.primary} />
-                              <AppText style={styles.replyChipText}>{reply}</AppText>
-                            </TouchableOpacity>
-                          ))}
-                        </ScrollView>
-                      )}
+                    <View key={msg.id} style={styles.userBubble}>
+                      <AppText style={styles.userBubbleText}>{msg.content}</AppText>
+                      <AppText style={styles.userBubbleMeta}>{msg.timestamp}</AppText>
                     </View>
                   );
-                })}
-              </View>
-            </View>
+                }
 
+                return (
+                  <View key={msg.id} style={styles.assistantBubble}>
+                    <View style={styles.assistantHeader}>
+                      <Bot size={14} color="#6366F1" />
+                      <AppText style={styles.assistantName}>EveSense Assistant</AppText>
+                    </View>
+
+                    <AppText style={styles.assistantText}>{msg.content}</AppText>
+
+                    {/* STRUCTURED EXTRACTION CARD */}
+                    {msg.metadata?.extractedAmount && (
+                      <View style={styles.structuredCard}>
+                        <View style={styles.dataRow}>
+                          <AppText style={styles.dataLabel}>Số tiền bóc tách:</AppText>
+                          <AppText style={styles.dataValueAmount}>{msg.metadata.extractedAmount}</AppText>
+                        </View>
+                        {msg.metadata.extractedVendor && (
+                          <View style={styles.dataRow}>
+                            <AppText style={styles.dataLabel}>Địa điểm:</AppText>
+                            <AppText style={styles.dataValue}>{msg.metadata.extractedVendor}</AppText>
+                          </View>
+                        )}
+                        <View style={styles.dataRow}>
+                          <AppText style={styles.dataLabel}>Kênh đích:</AppText>
+                          <AppText style={styles.dataValueTarget}>{msg.metadata.destination}</AppText>
+                        </View>
+                      </View>
+                    )}
+
+                    {/* QUICK ACTION REPLIES */}
+                    {msg.quickReplies && msg.quickReplies.length > 0 && (
+                      <ScrollView
+                        horizontal
+                        showsHorizontalScrollIndicator={false}
+                        style={styles.quickRepliesScroll}
+                        contentContainerStyle={styles.quickRepliesContent}
+                      >
+                        {msg.quickReplies.map((reply, rIdx) => (
+                          <TouchableOpacity
+                            key={rIdx}
+                            activeOpacity={0.7}
+                            style={styles.replyChip}
+                            onPress={() => handleQuickReplyPress(reply)}
+                          >
+                            <CornerDownRight size={11} color={theme.primary} />
+                            <AppText style={styles.replyChipText}>{reply}</AppText>
+                          </TouchableOpacity>
+                        ))}
+                      </ScrollView>
+                    )}
+                  </View>
+                );
+              })}
+            </View>
+          </ScrollView>
+
+          {/* DOCKED INTERACTION SECTION (PREVIEW + INPUT BAR) */}
+          <View style={styles.interactionSection}>
             {/* FEEDBACK BANNER (If transmitting or done) */}
             {transmissionFeedback.type !== 'idle' && (
               <View
@@ -487,7 +467,7 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
                 )}
               </View>
             </View>
-          </ScrollView>
+          </View>
 
           {/* PINNED BOTTOM ACTION BUTTONS: CAN DEU SANG 2 BEN (50/50 SPLIT) */}
           <View style={styles.pinnedFooter}>
@@ -499,7 +479,7 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
                 borderRadius={BorderRadius.pill}
                 style={styles.cancelBtn}
                 textStyle={styles.cancelBtnText}
-                leftIcon={<X size={16} color={theme.text} />}
+                leftIcon={<X size={15} color={theme.text} />}
                 fullWidth
                 disabled={isTransmitting}
                 onPress={handleBackdropClose}
@@ -511,7 +491,9 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
                 variant="primary"
                 size="md"
                 borderRadius={BorderRadius.pill}
-                leftIcon={isTransmitting ? undefined : <SendHorizontal size={16} color="#FFFFFF" strokeWidth={2.2} />}
+                style={styles.confirmBtn}
+                textStyle={styles.confirmBtnText}
+                leftIcon={isTransmitting ? undefined : <SendHorizontal size={15} color="#FFFFFF" strokeWidth={2.4} />}
                 loading={isTransmitting}
                 fullWidth
                 onPress={onConfirmDispatch}
