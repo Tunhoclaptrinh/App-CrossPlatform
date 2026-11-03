@@ -199,23 +199,30 @@ sequenceDiagram
 ---
 
 ### Bước 4.3: Sử Dụng Blueprint Có Sẵn (Import Vào Make.com Trong 30 Giây)
-Bạn **hoàn toàn không cần phải tạo thủ công từng Node trên Make.com**. Dự án đã cấu hình sẵn 2 tệp Blueprint JSON chuẩn của Make.com tại `server/deploy/make/workflows/`:
+Bạn **hoàn toàn không cần phải tạo thủ công từng Node trên Make.com**. Dự án đã cấu hình sẵn 5 tệp Blueprint JSON chuẩn của Make.com tại `deploy/make/workflows/`:
 
-1. **`evesense_make_starter_blueprint.json` (Gói Khởi Động Nhanh):**
+1. **`evesense_make_starter_blueprint.json` (Gói Khởi Động Nhanh & Test Thông Luồng 100%):**
    - Đã ghép sẵn: `Custom Webhook` $\rightarrow$ `Webhook Response (HTTP 200)`.
-   - Phản hồi tự động xác nhận mã `taskId`, tên tác vụ và timestamp về điện thoại.
-2. **`evesense_make_multimodal_router_blueprint.json` (Bộ Điều Phối 3 Nhánh Đa Năng):**
-   - Đã ghép sẵn: `Custom Webhook` $\rightarrow$ `Router`:
-     - **Nhánh 1 (Hóa đơn):** Bộ lọc `templateId = "expense"` $\rightarrow$ Trích xuất số tiền & nhà cung cấp $\rightarrow$ Phản hồi kết quả.
-     - **Nhánh 2 (Ghi nhớ đồ):** Bộ lọc `templateId = "inventory"` $\rightarrow$ Trích xuất vị trí cất $\rightarrow$ Phản hồi kết quả.
-     - **Nhánh 3 (Tác vụ khác):** Nhánh mặc định tiếp nhận mọi sự kiện Action Node.
+   - Phản hồi tự động xác nhận mã `taskId`, tên tác vụ và timestamp về điện thoại. Không bao giờ phát sinh lỗi `HTTP 500`.
+2. **`evesense_make_google_sheets_expense_blueprint.json` (Ghi Sổ Chi Tiêu Vào Google Sheets):**
+   - Đã ghép sẵn: `Custom Webhook` $\rightarrow$ `Google Sheets (Add a Row)` $\rightarrow$ `Webhook Response`.
+   - Tận dụng tài khoản Google đăng nhập qua SSO trên Make để tự động ghi 6 trường dữ liệu cảm biến vào bảng tính Google Sheets.
+3. **`evesense_make_google_calendar_blueprint.json` (Tự Động Lên Lịch Hẹn Trên Google Calendar):**
+   - Đã ghép sẵn: `Custom Webhook` $\rightarrow$ `Google Calendar (Create an Event)` $\rightarrow$ `Webhook Response`.
+   - Biến chiếc điện thoại thành trợ lý lên lịch thông minh: Bấm hoặc nói nội dung cuộc hẹn, Make.com tự tạo sự kiện trên Calendar của bạn.
+4. **`evesense_make_gmail_alert_blueprint.json` (Cảnh Báo Sự Cố Khẩn Cấp Qua Gmail):**
+   - Đã ghép sẵn: `Custom Webhook` $\rightarrow$ `Gmail (Send an Email)` $\rightarrow$ `Webhook Response`.
+   - Khi phát hiện cử chỉ Lắc máy (Shake Detection), Make.com lập tức gửi email báo cáo hiện trường kèm mức pin và thông tin cảm biến.
+5. **`evesense_make_multimodal_router_blueprint.json` (Bộ Điều Phối Đa Năng Router):**
+   - Đã ghép sẵn: `Custom Webhook` $\rightarrow$ `Router (3 Nhánh: Expense, Inventory, General)`.
 
 **Các bước Import trên giao diện Make.com:**
 1. Tạo Scenario mới trên Make.com.
 2. Nhìn xuống thanh công cụ dưới đáy màn hình, bấm vào biểu tượng ba chấm **`...`**.
-3. Chọn **"Import Blueprint"** ➔ Chọn tệp `evesense_make_starter_blueprint.json` (hoặc `evesense_make_multimodal_router_blueprint.json`).
+3. Chọn **"Import Blueprint"** ➔ Chọn tệp Blueprint JSON bạn muốn dùng.
 4. Toàn bộ các module và đường nối sẽ xuất hiện trên màn hình.
-5. Bấm vào module Webhook đầu tiên ➔ Chọn hoặc tạo Webhook URL ➔ Sao chép URL dán vào ứng dụng EveSense là xong!
+5. Bấm vào module Webhook đầu tiên ➔ Chọn Webhook `https://hook.eu1.make.com/hxi2ypjtpl8dp46jx5gd7dpz39xmppzo`.
+6. Bấm nút **Save** và gạt công tắc Scenario sang **ON** là xong!
 
 ---
 
