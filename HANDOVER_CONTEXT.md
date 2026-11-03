@@ -1,166 +1,125 @@
 # TÀI LIỆU BÀN GIAO NGỮ CẢNH DỰ ÁN (PROJECT HANDOVER CONTEXT)
 ## EveSense — Smart Task & Multimodal Sensing Mesh Node
 
-> **Thời điểm lập:** 2026-11-02  
-> **Phiên bản hiện tại:** v1.2.0 (Kiến trúc Multi-Tier Decoupled Workspace, NestJS Gateway Container, E2EE Security, Git Decoupled & Store Readiness)  
-> **Nhánh Git Mobile App:** `feat/evesense` (Kho `app/.git`, remote `Tunhoclaptrinh/App-CrossPlatform.git`, working tree clean)  
-> **Kho lưu trữ Gateway:** `server/.git` (Độc lập, sẵn sàng kết nối remote backend)  
-> **Thư mục dự án chuẩn:** `/home/tuant-ubuntu-hp/Projects/Study/App-CrossPlatform` (hoặc `/home/tuant-ubuntu-hp/Projects/Study/ReactNative`)
+> **Thời điểm cập nhật:** 2026-11-03 (Phiên bản v1.3.0 Master)  
+> **Trạng thái Git:** Cả 2 nhánh `main` và `feat/evesense` đã được kiểm thử, hợp nhất và đẩy lên GitHub (`git@github.com:Tunhoclaptrinh/App-CrossPlatform.git`).  
+> **Trạng thái Quality Gates:** **100% ĐẠT** (14/14 Jest Test Suites — 106/106 Unit Tests Pass, 0 TypeScript Error, 0 ESLint Warning).  
+> **Thư mục làm việc chuẩn:** `/home/tuant-ubuntu-hp/Projects/Study/App-CrossPlatform` (Kho Git Mobile App: `app/`).
 
 ---
 
-## 1. Hướng Dẫn Mở & Tiếp Tục Dự Án Ở Cuộc Hội Thoại Mới
+## 1. Hướng Dẫn Nhanh Cho AI Mới / Codex (Quick Start Handover)
 
-Khi bắt đầu cuộc trò chuyện mới trong Antigravity:
-1. **Đảm bảo mở đúng thư mục dự án:**
-   - Trong giao diện Antigravity / IDE: Chọn **File -> Open Folder...** và trỏ đến:
-     ```bash
-     /home/tuant-ubuntu-hp/Projects/Study/App-CrossPlatform
-     ```
-2. **Mở phiên Chat mới:**
-   - Nhấn tổ hợp phím `Ctrl + N` hoặc bấm nút **+ New Chat** trên thanh hội thoại.
-3. **Dán câu lệnh kích hoạt (Quick Start Prompt):**
-   > *"Chào bạn, tôi đang tiếp tục phát triển dự án EveSense tại thư mục `/home/tuant-ubuntu-hp/Projects/Study/App-CrossPlatform` trên nhánh `feat/evesense`. Hãy đọc tệp `HANDOVER_CONTEXT.md`, `docs/HUONG_DAN_CHAY_VA_TRIEN_KHAI_EVESENSE.md` và `docs/MO_TA_KIEN_TRUC_VA_TINH_NANG_EVESENSE.md` để nắm trọn vẹn toàn bộ kiến trúc 3 tầng, quy trình vận hành và sẵn sàng cho các nhiệm vụ tiếp theo."*
+Khi chuyển sang phiên làm việc mới với OpenAI Codex, Claude, hoặc bất kỳ trợ lý AI nào, dán đoạn prompt sau:
+
+```markdown
+Chào bạn, tôi đang tiếp tục phát triển dự án EveSense tại thư mục `app/` (TypeScript + React Native 0.87 New Architecture).
+Mã nguồn nằm trên nhánh `feat/evesense` (đã đồng bộ với `main`).
+Vui lòng đọc kỹ:
+1. `app/HANDOVER_CONTEXT.md` (Toàn bộ bối cảnh và tiến độ mới nhất)
+2. `app/.agents/rules/codebase-protection.md` (QUY TẮC SỐ 0: BẢO VỆ MÃ NGUỒN CORE/BASE)
+3. `app/docs/CONVENTIONS.md` và `app/docs/eveSense/KIEN_TRUC_ROUTER_DA_PHUONG_THUC_MASTER.md`
+4. TUYỆT ĐỐI TUÂN THỦ:
+   - Rule 0: Không tự ý sửa đổi Core components (`src/components/common/`, `AppHeader`, `AppButton`, `ScreenWrapper`, store protocols...). Nếu cần sửa Core phải hỏi ý kiến người dùng trước.
+   - Không dùng inline styles, 100% styles phải nằm trong `styles.ts` đồng hành dùng design tokens từ `@/constants`.
+   - Quality Gates: Trước khi hoàn thành bất kỳ task nào phải chạy:
+     * `npm run lint` -> 0 errors, 0 warnings
+     * `npx tsc --noEmit` -> 0 errors
+     * `npm test` -> 100% pass (14/14 suites, 106/106 tests)
+```
 
 ---
 
-## 2. Thông Tin Hạ Tầng & Môi Trường Kỹ Thuật
+## 2. Thông Tin Hạ Tầng & Công Nghệ Hiện Tại
 
 | Hạng mục | Chi tiết cấu hình |
 |---|---|
-| **Thư mục mã nguồn** | `/home/tuant-ubuntu-hp/Projects/Study/App-CrossPlatform` |
-| **Phân tầng Workspace** | `app/` (Mobile App), `server/` (NestJS Gateway), `deploy/` (Docker), `docs/` (Tài liệu) |
-| **Git Isolation** | Mobile App lưu trong `app/.git` độc lập; Gateway lưu trong `server/.git` độc lập |
-| **Framework & Engine** | React Native 0.87 (New Architecture enabled), TypeScript 5.x, NestJS 10.x |
-| **Gateway Container** | NestJS v10 Fastify/Express + OpenAPI Swagger 3.0 (Cổng 3000) trên Docker Compose |
-| **Workflow Engine** | n8n Self-hosted (Cổng 5678) trên mạng Docker bridge `evesense-net` |
-| **Mã hóa & Bảo mật** | E2EE AES-256 + HMAC-SHA256, Anti-Replay protection (Nonce LRU 10m + Timestamp ±5m), Idempotency Filter |
-| **Tuân thủ Store** | Google Play Network Security Config (chặn cleartext trừ LAN IP), Apple App Store Export Compliance (EAR = false) |
-| **State Management** | Zustand v5 kết hợp `@react-native-async-storage/async-storage` (State Version 1) |
-| **Giao diện & Design System** | Apple Dynamic Island + Liquid Glass + Pastel Minimalist (Base UI chuẩn `origin/main`) |
-| **Độ chuẩn hóa UI** | 100% Header, Bottom Nav, Button, Segmented Control, Badge, Chip dùng `BorderRadius.pill` (9999px) |
-| **Thiết bị thử nghiệm** | Android Emulator `emulator-5554` (Độ phân giải 540x1200, mật độ hiển thị 20:9) |
-| **App ID / Package Name** | `com.reactnative` (Activity: `.MainActivity`) |
-| **Metro Bundler** | Port 8081 (`pnpm start` hoặc `cd app && pnpm start`) |
-| **Trạng thái Quality Gates** | **100% ĐẠT** (98/98 Tests Pass: 92 Mobile App + 6 Gateway Server, 0 TypeScript Error, 0 ESLint Warning) |
+| **Workspace Cấu Trúc** | `app/` (Mobile App - Git chính), `server/` (NestJS Gateway), `deploy/` (Docker + Make Blueprints), `docs/` (Tài liệu) |
+| **Framework & Ngôn ngữ** | React Native 0.87+ (New Architecture Fabric/TurboModules), TypeScript 5.x |
+| **State Management** | Zustand v5 + `@react-native-async-storage/async-storage` (State Version 1, Hook `useAppStore.ts`) |
+| **Design System** | Apple Liquid Glass + Dynamic Island + Pastel Minimalist (Design tokens `@/constants`: Colors, Spacing, BorderRadius, Typography) |
+| **Giao diện Trang Chủ** | `EveSenseHomeScreen`: Viewfinder toàn màn hình (full-height), camera reticle corners, 4 profile switcher pills, thanh macro cử chỉ, bottom action dock (Chụp ảnh & Quét, Mic, Chat) |
+| **Độ Chuẩn Hóa UI** | 100% nút, chip, badge, segmented control tuân thủ bo tròn `BorderRadius.pill` (9999px), icon Lucide vector phẳng |
+| **Bảo mật & E2EE** | AES-256-GCM + HMAC-SHA256, Anti-Replay Nonce, Idempotency Token |
+| **Tự động hóa** | 5 kênh kết nối: `make`, `n8n`, `zapier`, `gateway`, `device` |
+| **Kiểm Thử** | Jest (14 suites, 106 tests passed 100%) |
 
 ---
 
-## 3. Tổng Hợp Các Công Việc Đã Hoàn Thành Trong Ngày
+## 3. Các Công Việc & Tính Năng Đã Hoàn Thành (Tính Đến 03/11/2026)
 
-### 3.1. Kiến Trúc Kết Nối Tự Động Hóa Đa Nền Tảng (Universal Automation)
-- **Hỗ trợ 5 kênh đích:**
-  - `make` (Make.com / Integromat): Kết nối Webhook kịch bản tự động hóa đám mây.
-  - `n8n` (n8n Workflow): Webhook tự chủ hạ tầng (Self-hosted hoặc Cloud n8n).
-  - `zapier` (Zapier Webhooks): Tích hợp luồng Zap.
-  - `custom` (Webhook tùy biến): Endpoint HTTP/HTTPS tự định nghĩa của người dùng.
-  - `device` (Bộ xử lý cục bộ): Xử lý AI/Logic ngay trên thiết bị.
-- **Dịch vụ Điều hướng & Bắn tín hiệu (`src/services/evesense/dispatcher.ts`):**
-  - Hàm `testConnectionPing()`: Thử nghiệm kết nối trước khi lưu với timeout 8 giây, hỗ trợ custom authorization header (`Bearer`, `Basic`, `ApiKey`, v.v.).
-  - Hàm `dispatchTaskEvent()`: Đóng gói và gửi payload đa phương thức thời gian thực (ảnh base64/URI, ghi âm giọng nói, văn bản, ngữ cảnh thiết bị, cảm biến vị trí, pin, mạng) với timeout 12 giây.
-- **Quản lý Kết nối trong Store (`src/hooks/useAppStore.ts`):**
-  - Thêm state `connections: AutomationConnection[]`.
-  - Hàm atomic: `saveConnection`, `removeConnection`, `testConnection`.
-  - Tự động fallback kết nối mặc định và phòng thủ chống lỗi dữ liệu JSON (`parseStoredConnections()`).
-- **Giao diện Quản lý Kết nối (`src/screens/EveSenseSettings/components/ConnectionManager.tsx`):**
-  - Mẫu chọn nhanh nhà cung cấp, tự động điền mẫu URL (`https://hook.eu1.make.com/...`, `https://n8n.example.com/...`, v.v.).
-  - Nút kiểm tra kết nối trực tiếp (Ping test) với phản hồi thời gian thực trực quan.
-  - Thêm mới, chỉnh sửa, xóa kết nối an toàn.
-- **Biên tập Tác vụ Nhanh (`src/screens/QuickTaskEditor/QuickTaskEditorScreen.tsx`):**
-  - Cho phép người dùng chọn đích truyền tải dữ liệu trực tiếp từ danh sách kết nối đã tạo.
-  - Thẻ xem trước hiển thị thời gian thực đích đến và huy hiệu trạng thái sẵn sàng.
-- **Màn hình chính & Bảng xác nhận (`src/screens/EveSenseHome/EveSenseHomeScreen.tsx`):**
-  - Hiển thị pill badge nhà cung cấp tương ứng cho từng tác vụ (`[MAKE]`, `[N8N]`, `[ZAP]`, `[WEBHOOK]`).
-  - Bảng Dynamic Confirmation Sheet thực thi lệnh HTTP POST thật tới webhook và hiển thị hoạt ảnh truyền dữ liệu trực quan.
+### 3.1. Thiết Lập Quy Tắc Bảo Vệ Core ("Rule 0")
+- Tạo file `.agents/rules/codebase-protection.md` và đồng bộ vào `AGENTS.md`, `maintenance.md`, `CONVENTIONS.md`.
+- Cấm tuyệt đối mọi AI Agent tự ý refactor hay sửa đổi các component dùng chung trong `src/components/common/`. Mọi chỉnh sửa phải xử lý cục bộ trên phạm vi màn hình tính năng (`src/screens/...`).
 
-### 3.2. Chuẩn Hóa Giao Diện Đẹp Đẽ, Chỉn Chu Theo Chuẩn Base UI
-- **Đồng bộ Base `origin/main` mới nhất:** Hợp nhất `AppSwipeableRow`, hệ thống đo độ tương phản màu chuẩn WCAG 2.2 `colorContrast.ts`, sửa xung đột tài liệu.
-- **Chuẩn hóa Bo Cong Viên Thuốc (Pills):**
-  - `AppHeader`: Bán kính mặc định `BorderRadius.pill` (9999px), bổ sung Android elevation tạo chiều sâu Dynamic Island.
-  - `AppBottomNav`: 3 cột cân xứng tuyệt đối (33.333% mỗi tab), bán kính bo cong 34px, trượt active pill mượt mà.
-  - `AppSegmentedControl`: Sử dụng `variant="pill"` cho cả rãnh trượt và thumb điều khiển.
-  - Nút bấm, Huy hiệu, Chip: 100% sử dụng `BorderRadius.pill`.
-- **Tối ưu Tương phản Giao diện Sáng (Light Mode):**
-  - Nền canvas `#F4F6F9`, gradient Apple Mesh pastel mờ dịu, viền hairline sắc nét và độ tương phản chữ đạt chuẩn WCAG AAA (> 7.2:1).
+### 3.2. Thiết Kế Lại Giao Diện Trang Tác Vụ (`EveSenseHomeScreen`)
+- Loại bỏ hoàn toàn khối danh sách mẫu ở đáy màn hình gây chật chội và trùng lặp với Tab 3 (Thư viện mẫu).
+- Chuyển đổi thành **Full-Height Multimodal Sensing Canvas**:
+  - Top Profile Chips: `Hóa đơn / chi tiêu`, `Ghi nhớ đồ`, `Thêm lịch hẹn`, `Báo cáo sự cố`.
+  - Khung ngắm Reticle chuẩn Apple/Google với lời nhắc thông minh và badge trạng thái trực tiếp.
+  - Macro thanh cảm biến: Hiển thị phím tắt chạm đúp mở đối thoại và lắc máy quét ngay.
+  - Ergonomic Bottom Action Dock: Nút Chụp & Quét màu tương phản cao (WCAG AA), nút giữ Mic nói, nút mở Copilot Chat.
+  - Tác vụ tùy biến của người dùng (`tasks.length > 0`) được hiển thị gọn gàng bên dưới thẻ Canvas, giữ vững khả năng kiểm thử điều hướng.
 
-### 3.3. Trạm Enterprise Gateway Tự Lưu Trữ (NestJS), E2EE & Chuẩn Hóa Store Readiness (v1.2.0)
-- **Hạ tầng Container (`deploy/` & `server/`):**
-  - Xây dựng EveSense Enterprise Gateway bằng **NestJS v10 + TypeScript** (Dockerfile multi-stage, user non-root an toàn).
-  - Tích hợp mạng Docker bridge `evesense-net` liên kết Gateway (Port 4000) và n8n (Port 5678).
-  - Cung cấp thêm kịch bản chạy độc lập `deploy/docker-compose.gateway-only.yml` dành cho người dùng kết nối tới Make.com, Dify AI Agent hoặc Webhook ngoài.
-  - Tự động sinh Swagger OpenAPI 3.0 Documentation tại `/api/docs`.
-  - Tích hợp Web Admin Dashboard nhúng sẵn phong cách Apple Minimalist (theo dõi sức khỏe hệ thống, quản lý thiết bị, tạo mã mời QR pairing, xem nhật ký audit log).
-  - Kịch bản n8n mẫu dựng sẵn: `deploy/n8n/workflows/evesense_starter_workflow.json`.
-- **Bảo mật Hai Đầu E2EE Chuẩn Doanh Nghiệp:**
-  - Gói tin mã hóa đối xứng AES-256 + HMAC-SHA256 chuẩn `evesense-e2ee-v1`.
-  - Bộ lọc chống tấn công phát lại (Anti-Replay Attack) kiểm tra độ lệch Timestamp (< 5 phút) và Nonce LRU Cache.
-  - Bộ đệm Idempotency chống trùng lặp sự kiện khi truyền tải qua mạng chập chờn.
-- **Sẵn Sàng Đưa Lên Chợ Ứng Dụng (App Store & Google Play):**
-  - Android: `network_security_config.xml` chặn cleartext HTTP ở bản release, chỉ mở ngoại lệ cho dải IP LAN nội bộ để kết nối trạm Gateway tự host.
-  - iOS: Cấu hình `ITSAppUsesNonExemptEncryption = false` trong `Info.plist` (tuân thủ miễn trừ EAR của Bộ Thương mại Hoa Kỳ), bổ sung đầy đủ mô tả quyền Camera, Micro, Vị trí.
-- **Độ phủ kiểm thử:** 12/12 Test Suites (92/92 Jest Unit Tests Pass 100%, 0 TypeScript Error, 0 ESLint Warning).
+### 3.3. Tinh Chỉnh & Khắc Phục Các Điểm Lỗi UI
+- **Header Thư viện mẫu (`TemplateLibrary`):** Thu gọn tiêu đề thành `Kho Kịch Bản Make.com` và badge `4 Luồng AI`, triệt tiêu dứt điểm lỗi tràn chữ.
+- **Chi tiết mẫu (`TemplateDetails`):** Tích hợp Hero section thành 1 Card duy nhất, loại bỏ việc tách 4 dòng rườm rà.
+- **Header Cài đặt:** Tinh chỉnh chip `Studio UI` vừa khít, loại bỏ viền trắng lưỡi liềm bị lộ ở góc phải.
+
+### 3.4. Kiến Trúc Điều Hướng Đa Phương Thức Tam Tầng (Tri-Modal Master Intent Router)
+- Soạn thảo tài liệu đặc tả kiến trúc: `docs/eveSense/KIEN_TRUC_ROUTER_DA_PHUONG_THUC_MASTER.md`.
+- Hỗ trợ 3 chế độ chuyển đổi linh hoạt:
+  1. **Mode 1 — Cloud-First AI (Make.com):** 1 Webhook trung tâm, Gemini 1.5 Flash nhận diện cả ảnh lẫn giọng nói và tự rẽ nhánh.
+  2. **Mode 2 — Edge Local Only:** 100% Offline Vault, sử dụng `localParser.ts` bóc tách thực thể không phụ thuộc internet.
+  3. **Mode 3 — Adaptive Hybrid (Master Mode ⭐):** Vừa chụp vừa nói -> Local Parser nhận diện từ khóa chuyển UI tức thì (<50ms). Chỉ chụp ảnh im lặng -> Cloud Gemini Vision soi ảnh tự động rẽ nhánh.
+- Mở rộng năng lực Doanh nghiệp: Tự định nghĩa nghiệp vụ (`LOGISTICS_POD`, `SITE_AUDIT`, `MACHINE_CHECKLIST`), tự chạy Docker Gateway nội bộ, tự cắm Local VLM (Ollama/vLLM) bảo mật tuyệt đối sau tường lửa công ty.
 
 ---
 
-## 4. Cấu Trúc Mã Nguồn Trọng Yếu
+## 4. Cấu Trúc Thư Mục & Các Tệp Trọng Yếu
 
 ```
 App-CrossPlatform/
-├── deploy/                     # Cấu hình Docker Compose triển khai Gateway + n8n
-│   ├── docker-compose.yml      # Cụm Gateway + n8n cho self-hosters
-│   ├── docker-compose.gateway-only.yml # Cụm Gateway độc lập (kết nối Make/Dify/Cloud)
-│   ├── .env.example            # Mẫu biến môi trường bảo mật
-│   └── n8n/workflows/          # Kịch bản n8n tự động hóa mẫu
-├── server/                     # Mã nguồn EveSense Enterprise Gateway (NestJS v10 + TS)
-│   ├── Dockerfile              # Multi-stage build nhẹ & an toàn
-│   ├── package.json
-│   ├── tsconfig.json
-│   ├── nest-cli.json
-│   └── src/
-│       ├── main.ts             # Bootstrap, Swagger OpenAPI (/api/docs), CORS, JSON 25MB
-│       ├── app.module.ts
-│       ├── modules/
-│       │   ├── crypto/         # CryptoService (E2EE AES-256 + HMAC-SHA256)
-│       │   ├── security/       # DeduplicationService (Anti-Replay & Idempotency)
-│       │   ├── devices/        # DevicesService & DevicesController (Pairing)
-│       │   ├── forwarders/     # ForwardersService (n8n, Make, Dify, Generic Webhook)
-│       │   ├── dispatch/       # DispatchController (/v1/tasks/dispatch)
-│       │   └── admin/          # AdminController & Web Admin Dashboard
-│       └── public/             # Web Admin Dashboard phong cách Apple
-├── src/                        # Ứng dụng di động cốt lõi (React Native 0.87)
-│   ├── types/                  # AutomationConnection, AutomationProvider ('gateway'), DispatchPayload
-│   ├── utils/                  # Schema Zod & cryptoHelper (AES-256 / SHA-256)
-│   ├── services/evesense/      # Dispatcher với chế độ E2EE Crypto Envelope
-│   ├── hooks/useAppStore.ts    # Quản lý State tập trung Zustand (Connections, Tasks, E2EE)
-│   ├── screens/                # Giao diện EveSense (Home, Library, Settings, QuickTaskEditor)
-│   └── components/common/      # Hệ thống Base UI Component (AppHeader, AppButton, AppCard, v.v.)
-└── docs/                       # Tài liệu kiến trúc & Hướng dẫn DOCKER_GATEWAY_GUIDE.md
-```
-│       └── public/             # Web Admin Dashboard phong cách Apple
-├── src/
-│   ├── types/                  # AutomationConnection, AutomationProvider ('gateway'), DispatchPayload
-│   ├── utils/                  # Schema Zod & cryptoHelper (AES-256 / SHA-256)
-│   ├── services/evesense/      # Dispatcher với chế độ E2EE Crypto Envelope
-│   ├── hooks/useAppStore.ts    # Quản lý State tập trung Zustand (Connections, Tasks, E2EE)
-│   ├── screens/                # Giao diện EveSense (Home, Library, Settings, QuickTaskEditor)
-│   └── components/common/      # Hệ thống Base UI Component (AppHeader, AppButton, AppCard, v.v.)
-└── docs/                       # Tài liệu kiến trúc & Hướng dẫn DOCKER_GATEWAY_GUIDE.md
+├── app/                                # ỨNG DỤNG DI ĐỘNG CHÍNH (REACT NATIVE)
+│   ├── src/
+│   │   ├── components/common/          # CORE/BASE COMPONENTS (TUYỆT ĐỐI KHÔNG TỰ Ý SỬA)
+│   │   ├── screens/
+│   │   │   ├── EveSenseHome/           # Trang Tác vụ (Viewfinder Canvas + Action Dock)
+│   │   │   ├── TemplateLibrary/        # Tab Thư viện mẫu & Kho kịch bản Make.com
+│   │   │   ├── TemplateDetails/        # Chi tiết mẫu tác vụ (Hero card tinh gọn)
+│   │   │   ├── GestureVoiceSettings/   # Tab Cài đặt cử chỉ lắc máy & giọng nói AI
+│   │   │   ├── EveSenseSettings/       # Tab Cài đặt kết nối & theme
+│   │   │   └── QuickTaskEditor/        # Trình chỉnh sửa cấu hình tác vụ
+│   │   ├── hooks/useAppStore.ts        # Zustand Global Store (Tasks, Connections, Gestures)
+│   │   ├── services/
+│   │   │   ├── ai/localParser.ts       # Bóc tách thực thể cục bộ On-Device
+│   │   │   └── evesense/dispatcher.ts  # Dispatcher điều phối tín hiệu đa phương thức
+│   │   └── navigation/                 # AppNavigator.tsx & MainTabs.tsx
+│   └── __tests__/                      # 14 Test Suites chuẩn hóa
+├── server/                             # MÃ NGUỒN DOCKER GATEWAY CONTAINER (NestJS v10)
+├── deploy/make/workflows/              # KHO BLUEPRINT MAKE.COM IMPORT SẴN
+│   ├── 01_gemini_smart_expense_copilot.json
+│   ├── 02_gemini_vision_drive_catalog.json
+│   ├── 03_field_incident_gemini_copilot.json
+│   ├── 04_conversational_ai_chat.json
+│   └── evesense_make_multimodal_router_blueprint.json
+└── docs/                               # TÀI LIỆU HỆ THỐNG
+    ├── CONVENTIONS.md                  # Quy chuẩn code conventions & UI guidelines
+    ├── HUONG_DAN_CHAY_VA_TRIEN_KHAI_EVESENSE.md
+    └── eveSense/
+        └── KIEN_TRUC_ROUTER_DA_PHUONG_THUC_MASTER.md # Đặc tả Tri-Modal Router
 ```
 
 ---
 
-## 5. Lịch Sử Commit Gần Nhất (Nhánh `feat/evesense`)
+## 5. Nhiệm Vụ Tiếp Theo Cần Triển Khai (Roadmap Cho Codex)
 
-- `753a64b`: `chore(evesense): format dispatcher and index exports`
-- `cddc2cc`: `docs: update visual verification gallery in release specs`
-- `e249dc0`: `feat(ui): polish UI across all screens with base-standard pills, high-contrast light mode and clear status indicators`
-- `fffeb73`: `feat(evesense): add universal automation connections (make, n8n, zapier, custom) and dispatching engine`
-- `77cf093`: `docs: add release notes v1.0.0 and changelog for evesense`
-
----
-
-## 6. Kế Hoạch Tiếp Theo Đề Xuất (Roadmap Cho Phiên Tiếp Theo)
-
-1. **Hàng đợi ngoại tuyến & Tự động thử lại (Offline Queue & Retry Engine):** Khi mất kết nối internet, tác vụ được lưu vào hàng đợi cục bộ và tự động bắn lại khi có mạng trở lại.
-2. **Kịch bản tự động hóa đa bước (Multi-step Action Runner):** Cho phép một tác vụ kích hoạt chuỗi liên hoàn (Ví dụ: Chụp ảnh -> Gửi Make.com -> Lưu bản sao vào thiết bị -> Phát âm thanh thông báo).
-3. **Mở rộng cảm biến nền (Background Sensing Node):** Tích hợp geofencing hoặc cảm biến chuyển động để kích hoạt tác vụ tự động theo vị trí hoặc ngữ cảnh.
+1. **Bổ sung Chế độ `✨ Tự động (Auto Detect)` trên `EveSenseHomeScreen`:**
+   - Thêm chip `✨ Tự động` làm lựa chọn đầu tiên trong mảng `profiles` của `EveSenseHomeScreen.tsx`.
+   - Khi ở mode này: Nếu có giọng nói hoặc văn bản, gọi `parseLocalExpense` / `localParser` để tự động highlight mode tương ứng; nếu không có giọng nói, gửi payload với `inferredIntent: 'auto'` để Webhook Cloud tự phân loại.
+2. **Hoàn thiện Blueprint Master `05_gemini_universal_multimodal_router.json`:**
+   - Đặt trong `deploy/make/workflows/`: Tiếp nhận gói tin ảnh + giọng nói, gọi Gemini 1.5 Flash tự rẽ nhánh sang Google Sheets, Calendar, Drive, Slack.
+3. **Thêm tùy chọn Chuyển đổi 3 Chế Độ Điều Hướng trong `EveSenseSettingsScreen`:**
+   - Cho phép người dùng chuyển đổi: `Hybrid Tự động (Khuyên dùng)`, `Chỉ dùng Make.com Cloud`, `Chỉ dùng Cục bộ Offline`.
+4. **Giữ Vững Quality Gates:**
+   - Mỗi lần hoàn thành task, luôn chạy `cd app && npm run lint && npx tsc --noEmit && npm test` để đảm bảo 0 lỗi.
