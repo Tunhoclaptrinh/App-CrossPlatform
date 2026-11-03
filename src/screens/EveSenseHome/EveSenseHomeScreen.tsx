@@ -1,24 +1,17 @@
 import React, { useRef, useState, useCallback, useMemo } from 'react';
 import {
-  ActivityIndicator,
   View,
   TouchableOpacity,
   ScrollView,
 } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import {
-  ArrowDown,
-  ArrowUp,
   CalendarDays,
   Camera,
-  ChevronRight,
   Layers,
-  LayoutGrid,
+  MessageSquare,
   Mic,
   Package,
-  Pin,
-  PinOff,
-  Plus,
   Receipt,
   ScanLine,
   Sparkles,
@@ -30,8 +23,6 @@ import {
   AppBadge,
   AppButton,
   AppCard,
-  AppChip,
-  AppDivider,
   AppScreenLayout,
   AppText,
 } from '@/components';
@@ -68,9 +59,8 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
   const styles = useMemo(() => createStyles(theme, isDark), [theme, isDark]);
 
   const tasks = useAppStore(state => state.quickTasks);
-  const hydration = useAppStore(state => state.storeHydrationStatus);
-  const connections = useAppStore(state => state.connections);
   const gestureSettings = useAppStore(state => state.gestureSettings);
+  const connections = useAppStore(state => state.connections);
 
   // Sensing Node State
   const [activeProfile, setActiveProfile] = useState<SensingMode>('expense');
@@ -83,10 +73,6 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
     type: 'idle' | 'success' | 'error';
     message: string;
   }>({ type: 'idle', message: '' });
-  const [managing, setManaging] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const pending = useRef(false);
-  const [writeError, setWriteError] = useState(false);
   const lastTapRef = useRef<number>(0);
   const recordingStartRef = useRef<number>(0);
 
@@ -103,7 +89,7 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
         ),
         subPrompt: t(
           'evesense.templates.expense.subPrompt',
-          'AI tự động bóc tách số tiền & lưu Google Sheets',
+          'AI tự động bóc tách số tiền & đối soát VAT',
         ),
         targetSystem: t(
           'evesense.templates.expense.targetSystem',
@@ -117,7 +103,7 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
         color: '#059669',
         prompt: t(
           'evesense.templates.inventory.prompt',
-          'Chụp đồ vật & giữ nút để nói vị trí cất',
+          'Chụp đồ vật & giữ mic để nói vị trí cất',
         ),
         subPrompt: t(
           'evesense.templates.inventory.subPrompt',
@@ -153,15 +139,15 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
         color: '#D97706',
         prompt: t(
           'evesense.templates.field.prompt',
-          'Chụp mã lỗi máy móc & mô tả sự cố',
+          'Lắc mạnh máy hoặc chụp nhanh sự cố khẩn cấp',
         ),
         subPrompt: t(
           'evesense.templates.field.subPrompt',
-          'Tự động tạo phiếu bảo trì trên Jira / Slack',
+          'Gửi báo cáo kèm vị trí GPS đến trạm chỉ huy',
         ),
         targetSystem: t(
           'evesense.templates.field.targetSystem',
-          'n8n Webhook → Jira Ticket',
+          'Gateway E2EE → Slack / Email Cứu nạn',
         ),
       },
     ],
@@ -170,207 +156,142 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
 
   const currentProfile = useMemo(
     () => profiles.find(p => p.id === activeProfile) || profiles[0],
-    [profiles, activeProfile],
+    [activeProfile, profiles],
   );
 
   const boundConnection = useMemo(() => {
-    if (selectedTask?.connectionId) {
-      const found = connections.find(c => c.id === selectedTask.connectionId);
-      if (found) return found;
-    }
     return connections.find(c => c.provider === 'make') || connections[0];
-  }, [selectedTask, connections]);
+  }, [connections]);
 
   const destinationLabel = useMemo(() => {
-    if (boundConnection) {
-      const providerUpper =
-        boundConnection.provider === 'custom'
-          ? 'Webhook'
-          : boundConnection.provider === 'gateway'
-          ? `GATEWAY${boundConnection.encryptionEnabled ? ' • E2EE' : ''}`
-          : boundConnection.provider.toUpperCase();
-      return `${boundConnection.name} (${providerUpper})`;
-    }
-    if (selectedTask) {
-      return t('evesense.connections.device', 'Trên thiết bị (Cục bộ)');
-    }
-    return currentProfile.targetSystem;
-  }, [boundConnection, selectedTask, currentProfile, t]);
-
-  const handleRunTask = useCallback((task: QuickTask) => {
-    haptics.medium();
-    setSelectedTask(task);
-    setCurrentTriggerSource('quick_chip');
-    setTransmissionFeedback({ type: 'idle', message: '' });
-    setConfirmationVisible(true);
-  }, []);
-
-  // Handle Quick Trigger: Tap (Camera) or Hold (Voice)
-  const handleQuickCapture = useCallback(() => {
-    haptics.medium();
-    setSelectedTask(null);
-    setCurrentTriggerSource('manual_fab');
-    setTransmissionFeedback({ type: 'idle', message: '' });
-    setConfirmationVisible(true);
-  }, []);
+    if (!boundConnection) return currentProfile.targetSystem;
+    if (boundConnection.provider === 'make') return 'Make.com Scenario';
+    if (boundConnection.provider === 'n8n') return 'n8n Automation Flow';
+    if (boundConnection.provider === 'gateway') return 'Trạm Gateway E2EE';
+    if (boundConnection.provider === 'device') return 'Lưu Trữ Thiết Bị Cục Bộ';
+    return boundConnection.name || currentProfile.targetSystem;
+  }, [boundConnection, currentProfile.targetSystem]);
 
   const triggerActionNode = useCallback(
-    (action: GestureTriggerAction, source: TriggerSource) => {
-      if (action === 'none') return;
-      haptics.heavy();
+    (action: GestureTriggerAction | SensingMode, source: TriggerSource = 'manual_fab') => {
+      let matchedMode: SensingMode = 'expense';
+      if (action === 'task_expense' || action === 'expense') matchedMode = 'expense';
+      else if (action === 'task_inventory' || action === 'inventory') matchedMode = 'inventory';
+      else if (action === 'calendar') matchedMode = 'calendar';
+      else if (action === 'task_field' || action === 'field') matchedMode = 'field';
+      else if (action === 'quick_capture') matchedMode = activeProfile;
+
+      setActiveProfile(matchedMode);
       setCurrentTriggerSource(source);
 
-      if (action === 'task_expense') {
-        setActiveProfile('expense');
-      } else if (action === 'task_inventory') {
-        setActiveProfile('inventory');
-      } else if (action === 'task_field') {
-        setActiveProfile('field');
-      }
-      setSelectedTask(null);
+      const virtualTask: QuickTask = {
+        id: `virtual-${matchedMode}`,
+        templateId: matchedMode === 'field' ? 'expense' : matchedMode,
+        templateVersion: 1,
+        name: currentProfile.label,
+        pinned: false,
+        reviewBeforeRun: true,
+        includeNote: true,
+        feedbackEnabled: true,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      };
+
+      setSelectedTask(virtualTask);
       setTransmissionFeedback({ type: 'idle', message: '' });
       setConfirmationVisible(true);
     },
-    [],
+    [activeProfile, currentProfile.label],
   );
 
-  const handleViewfinderPress = useCallback(() => {
+  const handleDoubleTapViewfinder = useCallback(() => {
     const now = Date.now();
-    const DOUBLE_TAP_WINDOW = 350;
-    if (gestureSettings.doubleTapViewfinder && now - lastTapRef.current < DOUBLE_TAP_WINDOW) {
-      lastTapRef.current = 0;
+    const DOUBLE_TAP_DELAY = 350;
+    if (now - lastTapRef.current < DOUBLE_TAP_DELAY) {
+      haptics.heavy();
       triggerActionNode(gestureSettings.doubleTapAction, 'double_tap');
     } else {
       lastTapRef.current = now;
-      handleQuickCapture();
+      haptics.selection();
     }
-  }, [gestureSettings.doubleTapViewfinder, gestureSettings.doubleTapAction, triggerActionNode, handleQuickCapture]);
+  }, [gestureSettings.doubleTapAction, triggerActionNode]);
 
-  const handleMicPressIn = useCallback(() => {
-    if (!gestureSettings.holdToTalk) {
-      return;
-    }
-    haptics.heavy();
-    recordingStartRef.current = Date.now();
-    setIsRecording(true);
-  }, [gestureSettings.holdToTalk]);
-
-  const handleMicPressOut = useCallback(() => {
-    if (!gestureSettings.holdToTalk) return;
-    const duration = Date.now() - recordingStartRef.current;
-    setIsRecording(false);
-    if (duration > 350) {
-      haptics.success();
-      triggerActionNode(gestureSettings.holdToTalkAction, 'push_to_talk');
-    }
-  }, [gestureSettings.holdToTalk, gestureSettings.holdToTalkAction, triggerActionNode]);
-
-  const handleTriggerShake = useCallback(() => {
-    if (!gestureSettings.shakeToTrigger) return;
+  const handleTestShake = useCallback(() => {
     haptics.heavy();
     triggerActionNode(gestureSettings.shakeAction, 'shake_gesture');
-  }, [gestureSettings.shakeToTrigger, gestureSettings.shakeAction, triggerActionNode]);
+  }, [gestureSettings.shakeAction, triggerActionNode]);
 
-  const handleVoiceToggle = useCallback(() => {
-    haptics.heavy();
-    setIsRecording(prev => !prev);
-    if (!isRecording) {
-      setTimeout(() => {
-        setIsRecording(false);
-        setSelectedTask(null);
-        setCurrentTriggerSource('voice_wake');
-        setTransmissionFeedback({ type: 'idle', message: '' });
-        setConfirmationVisible(true);
-      }, 2000);
+  const handlePressInMic = useCallback(() => {
+    recordingStartRef.current = Date.now();
+    setIsRecording(true);
+    haptics.medium();
+  }, []);
+
+  const handlePressOutMic = useCallback(() => {
+    const duration = Date.now() - recordingStartRef.current;
+    setIsRecording(false);
+    haptics.medium();
+
+    if (duration > 300) {
+      triggerActionNode(activeProfile, 'push_to_talk');
     }
-  }, [isRecording]);
+  }, [activeProfile, triggerActionNode]);
 
-  const handleConfirmTransmission = useCallback(async () => {
-    setIsTransmitting(true);
-    setTransmissionFeedback({ type: 'idle', message: '' });
+  const handleConfirmTransmission = useCallback(
+    async (note?: string, imageUri?: string) => {
+      if (!selectedTask || !boundConnection) return;
+      setIsTransmitting(true);
+      setTransmissionFeedback({ type: 'idle', message: '' });
 
-    const taskToRun: QuickTask = selectedTask || {
-      id: `virtual-${currentProfile.id}`,
-      templateId: currentProfile.id === 'field' ? 'expense' : currentProfile.id,
-      templateVersion: 1,
-      name: currentProfile.label,
-      pinned: false,
-      reviewBeforeRun: false,
-      includeNote: true,
-      feedbackEnabled: true,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    };
+      try {
+        const result = await dispatchTaskEvent(
+          boundConnection,
+          selectedTask,
+          {
+            note,
+            imageUri,
+            triggerSource: currentTriggerSource,
+            sensorContext: {
+              motion:
+                currentTriggerSource === 'shake_gesture'
+                  ? 'shake_detected'
+                  : currentTriggerSource === 'double_tap'
+                  ? 'double_tap'
+                  : 'stationary',
+              batteryLevel: 98,
+              hapticFeedback: true,
+            },
+            data: {
+              category: selectedTask.templateId,
+              profileId: activeProfile,
+              destination: destinationLabel,
+            },
+          },
+        );
 
-    try {
-      const result = await dispatchTaskEvent(boundConnection, taskToRun, {
-        note: `Triggered via EveSense Hub (${currentProfile.label})`,
-        triggerSource: currentTriggerSource,
-        sensorContext: {
-          motion:
-            currentTriggerSource === 'shake_gesture'
-              ? 'shake_detected'
-              : currentTriggerSource === 'double_tap'
-              ? 'double_tap'
-              : 'stationary',
-          batteryLevel: 92,
-          hapticFeedback: true,
-          location: { lat: 10.7769, lng: 106.7009 },
-        },
-        capturedAt: new Date().toISOString(),
-      });
-
-      if (result.success) {
-        haptics.success();
-        setTransmissionFeedback({
-          type: 'success',
-          message:
-            result.message ||
-            t('evesense.connections.dispatchSuccess', 'Gửi sự kiện thành công'),
-        });
-        setTimeout(() => {
-          setIsTransmitting(false);
-          setConfirmationVisible(false);
-          setTransmissionFeedback({ type: 'idle', message: '' });
-        }, 1200);
-      } else {
+        if (result.success) {
+          haptics.success();
+          setTransmissionFeedback({
+            type: 'success',
+            message: result.message || 'Truyền tải thành công qua Action Node!',
+          });
+        } else {
+          haptics.warning();
+          setTransmissionFeedback({
+            type: 'error',
+            message: result.message || 'Không thể gửi gói tin. Vui lòng kiểm tra kết nối.',
+          });
+        }
+      } catch (err: unknown) {
         haptics.error();
-        setTransmissionFeedback({
-          type: 'error',
-          message:
-            result.message ||
-            t('evesense.connections.dispatchFailed', 'Gửi sự kiện thất bại'),
-        });
+        const msg = err instanceof Error ? err.message : 'Lỗi ngoại lệ khi phát sóng';
+        setTransmissionFeedback({ type: 'error', message: msg });
+      } finally {
         setIsTransmitting(false);
       }
-    } catch (err: unknown) {
-      haptics.error();
-      const message =
-        err instanceof Error
-          ? err.message
-          : t('evesense.connections.dispatchFailed', 'Gửi sự kiện thất bại');
-      setTransmissionFeedback({
-        type: 'error',
-        message,
-      });
-      setIsTransmitting(false);
-    }
-  }, [selectedTask, currentProfile, boundConnection, currentTriggerSource, t]);
-
-  const update = async (operation: () => Promise<void>) => {
-    if (pending.current) return;
-    pending.current = true;
-    setBusy(true);
-    setWriteError(false);
-    try {
-      await operation();
-    } catch {
-      setWriteError(true);
-    } finally {
-      pending.current = false;
-      setBusy(false);
-    }
-  };
+    },
+    [selectedTask, boundConnection, currentTriggerSource, activeProfile, destinationLabel],
+  );
 
   const ActiveIcon = currentProfile.icon;
 
@@ -380,8 +301,8 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
       bottomInset={false}
       contentContainerStyle={styles.contentContainer}
       header={{
-        title: t('evesense.hubTitle'),
-        subtitle: t('evesense.nodeReady', 'Node Sẵn Sàng'),
+        title: t('evesense.brand', 'EveSense AI'),
+        subtitle: t('evesense.hubTitle', 'Tác vụ nhanh'),
         leftAction: (
           <View
             style={[
@@ -392,434 +313,247 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
             <Sparkles size={18} color={theme.primary} strokeWidth={2.2} />
           </View>
         ),
-        leftContainerStyle: styles.headerLeftContainer,
         rightAction: (
-          <AppBadge
-            label={t('evesense.statusLive', 'Trực tiếp')}
-            variant="success"
-            size="sm"
-            shape="pill"
-            icon={<View style={styles.liveDot} />}
-          />
+          <TouchableOpacity
+            testID="open-template-library"
+            accessibilityLabel={t('evesense.templatesTitle', 'Mẫu tác vụ')}
+            onPress={() => navigation.navigate('TemplateLibrary')}
+            activeOpacity={0.7}
+          >
+            <AppBadge
+              label={t('evesense.statusLive', 'Trực tiếp')}
+              variant="success"
+              size="sm"
+              shape="pill"
+              icon={<View style={styles.liveDot} />}
+            />
+          </TouchableOpacity>
         ),
       }}
     >
-      {/* 2. SMART MULTIMODAL CAPTURE VIEWPORT (Apple Liquid Glass) */}
-      <AppCard surface="theme" variant="glass" style={styles.viewportCard}>
-        <View style={styles.viewportHeader}>
-          <View style={styles.viewportHeaderLeft}>
-            <ScanLine size={15} color={theme.primary} strokeWidth={2} />
-            <AppText style={styles.nodeTag}>
-              {t('evesense.sensorLink', 'MẮT XÍCH CẢM BIẾN THỊ GIÁC')}
-            </AppText>
-          </View>
-          <AppBadge
-            label={t('evesense.oneTapCapture', '1-CHẠM THU NHẬN')}
-            variant="success"
-            size="sm"
-          />
-        </View>
-
-        {/* Sensor-to-Action Node Status Bar */}
-        <View style={styles.sensorActionBar}>
-          <View style={styles.sensorPillsRow}>
-            {gestureSettings.shakeToTrigger && (
-              <View style={styles.sensorPill}>
-                <Smartphone size={11} color="#F59E0B" />
-                <AppText style={styles.sensorPillText}>
-                  Lắc:{' '}
-                  {gestureSettings.shakeAction === 'task_field'
-                    ? 'Báo sự cố'
-                    : gestureSettings.shakeAction === 'task_expense'
-                    ? 'Hóa đơn'
-                    : gestureSettings.shakeAction === 'task_inventory'
-                    ? 'Ghi nhớ'
-                    : 'Kích hoạt'}
-                </AppText>
-              </View>
-            )}
-            {gestureSettings.doubleTapViewfinder && (
-              <View style={styles.sensorPill}>
-                <Hand size={11} color="#10B981" />
-                <AppText style={styles.sensorPillText}>
-                  Đúp:{' '}
-                  {gestureSettings.doubleTapAction === 'task_inventory'
-                    ? 'Ghi nhớ'
-                    : gestureSettings.doubleTapAction === 'task_expense'
-                    ? 'Hóa đơn'
-                    : gestureSettings.doubleTapAction === 'task_field'
-                    ? 'Báo sự cố'
-                    : 'Chụp nhanh'}
-                </AppText>
-              </View>
-            )}
-          </View>
-          {gestureSettings.shakeToTrigger && (
-            <TouchableOpacity
-              activeOpacity={0.7}
-              onPress={handleTriggerShake}
-              style={styles.shakeTestBtn}
-            >
-              <Zap size={11} color={isDark ? '#FBBF24' : '#B45309'} />
-              <AppText style={styles.shakeTestText}>Thử lắc</AppText>
-            </TouchableOpacity>
-          )}
-        </View>
-
-        {/* Viewfinder with Laser Corner Frame & Double-Tap Detector */}
-        <TouchableOpacity
-          activeOpacity={0.9}
-          onPress={handleViewfinderPress}
-          style={styles.viewfinder}
-        >
-          <View style={styles.cornerTL} />
-          <View style={styles.cornerTR} />
-          <View style={styles.cornerBL} />
-          <View style={styles.cornerBR} />
-
-          <View style={styles.viewfinderCenter}>
-            <View style={styles.viewfinderIconCircle}>
-              {isRecording ? (
-                <Mic size={24} color="#EF4444" strokeWidth={2.2} />
-              ) : (
-                <ActiveIcon
-                  size={24}
-                  color={currentProfile.color}
-                  strokeWidth={2}
-                />
-              )}
-            </View>
-            <AppText style={styles.viewfinderPrompt} numberOfLines={2}>
-              {isRecording
-                ? t(
-                    'evesense.listeningContext',
-                    'Đang lắng nghe mô tả ngữ cảnh...',
-                  )
-                : currentProfile.prompt}
-            </AppText>
-            <AppText
-              style={styles.viewfinderSubPrompt}
-              color={theme.textSecondary}
-              numberOfLines={2}
-            >
-              {currentProfile.subPrompt}
-            </AppText>
-          </View>
-
-          <View style={styles.viewfinderSensorBadge}>
-            <Hand size={11} color={theme.primary} />
-            <AppText style={styles.viewfinderSensorText}>
-              Chạm đúp hoặc Lắc máy kích hoạt Action Node
-            </AppText>
-          </View>
-        </TouchableOpacity>
-
-        {/* Profile Carousel (Quick Mode Switching via Base AppChip) */}
+      {/* 1. TOP PROFILE MODE SELECTOR (Tối Giản & Trực Quan) */}
+      <View style={styles.profileScrollContainer}>
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={styles.profileScroll}
         >
           {profiles.map(p => {
-            const isSelected = p.id === activeProfile;
-            const Icon = p.icon;
+            const isSelected = activeProfile === p.id;
+            const PIcon = p.icon;
             return (
-              <AppChip
+              <TouchableOpacity
                 key={p.id}
-                label={p.label}
-                selected={isSelected}
-                size="sm"
-                icon={
-                  <Icon
-                    size={14}
-                    color={isSelected ? theme.primary : theme.textSecondary}
-                    strokeWidth={2}
-                  />
-                }
+                activeOpacity={0.7}
                 onPress={() => {
                   haptics.selection();
                   setActiveProfile(p.id);
                 }}
-              />
+                style={[
+                  styles.modeChip,
+                  isSelected && {
+                    backgroundColor: p.color,
+                    borderColor: p.color,
+                  },
+                ]}
+              >
+                <PIcon
+                  size={15}
+                  color={isSelected ? '#FFFFFF' : p.color}
+                  strokeWidth={2.2}
+                />
+                <AppText
+                  style={[
+                    styles.modeChipText,
+                    isSelected && styles.modeChipActiveText,
+                  ]}
+                >
+                  {p.label}
+                </AppText>
+              </TouchableOpacity>
             );
           })}
         </ScrollView>
+      </View>
 
-        <AppDivider />
-
-        {/* Multimodal Trigger Bar */}
-        <View style={styles.triggerBar}>
-          <AppButton
-            title={t('evesense.captureScan', 'Chụp ảnh quét')}
-            leftIcon={<Camera size={16} color="#FFFFFF" />}
-            variant="primary"
-            size="md"
-            borderRadius={BorderRadius.pill}
-            style={styles.triggerActionBtn}
-            textStyle={styles.triggerActionBtnText}
-            onPress={handleQuickCapture}
+      {/* 2. HERO SENSING CANVAS (Nhiều Diện Tích & Trọn Vẹn Nhất) */}
+      <AppCard surface="theme" variant="glass" style={styles.heroCanvasCard}>
+        {/* Canvas Header */}
+        <View style={styles.canvasHeader}>
+          <View style={styles.canvasHeaderLeft}>
+            <ScanLine size={16} color={currentProfile.color} strokeWidth={2.2} />
+            <AppText style={[styles.canvasHeaderTitle, { color: currentProfile.color }]}>
+              {currentProfile.label}
+            </AppText>
+          </View>
+          <AppBadge
+            label="1-Chạm Thu Nhận"
+            variant="neutral"
+            size="sm"
+            shape="pill"
           />
+        </View>
 
-          <View style={styles.orbTriggerContainer}>
-            <TouchableOpacity
-              activeOpacity={0.8}
-              onPressIn={handleMicPressIn}
-              onPressOut={handleMicPressOut}
-              onPress={handleVoiceToggle}
+        {/* Viewfinder Lens */}
+        <TouchableOpacity
+          activeOpacity={0.9}
+          onPress={handleDoubleTapViewfinder}
+          style={styles.viewfinder}
+        >
+          {/* 4-Corner Camera Reticle */}
+          <View style={[styles.cornerTL, { borderColor: currentProfile.color }]} />
+          <View style={[styles.cornerTR, { borderColor: currentProfile.color }]} />
+          <View style={[styles.cornerBL, { borderColor: currentProfile.color }]} />
+          <View style={[styles.cornerBR, { borderColor: currentProfile.color }]} />
+
+          {/* Center Focus Target */}
+          <View style={styles.viewfinderCenter}>
+            <View
               style={[
-                styles.orbTrigger,
-                isRecording && styles.orbTriggerActive,
+                styles.heroIconTile,
+                {
+                  backgroundColor: `${currentProfile.color}15`,
+                  borderColor: `${currentProfile.color}35`,
+                },
               ]}
             >
-              <Mic
-                size={20}
-                color={isRecording ? '#EF4444' : theme.text}
-                strokeWidth={2}
-              />
-            </TouchableOpacity>
+              <ActiveIcon size={32} color={currentProfile.color} strokeWidth={2.2} />
+            </View>
+            <AppText style={styles.heroPrompt}>
+              {currentProfile.prompt}
+            </AppText>
+            <AppText style={styles.heroSubPrompt}>
+              {currentProfile.subPrompt}
+            </AppText>
+
+            {/* Destination Pill */}
+            <View style={styles.destinationPill}>
+              <Sparkles size={11} color={theme.primary} strokeWidth={2} />
+              <AppText style={styles.destinationText}>
+                {destinationLabel}
+              </AppText>
+            </View>
+          </View>
+        </TouchableOpacity>
+
+        {/* Sensor Macro Hints */}
+        <View style={styles.gestureHintsRow}>
+          <View style={styles.gestureHintPill}>
+            <Hand size={12} color={theme.textSecondary} strokeWidth={2} />
+            <AppText style={styles.gestureHintText}>
+              Chạm đúp: Đối thoại
+            </AppText>
           </View>
 
+          <TouchableOpacity
+            activeOpacity={0.7}
+            style={styles.shakeTestBtn}
+            onPress={handleTestShake}
+          >
+            <Smartphone size={12} color={isDark ? '#FBBF24' : '#B45309'} strokeWidth={2} />
+            <AppText style={styles.shakeTestText}>
+              Lắc máy để quét
+            </AppText>
+          </TouchableOpacity>
+        </View>
+
+        {/* Multimodal Action Dock (Chân trang thu nhận) */}
+        <View style={styles.actionDock}>
           <AppButton
-            title={t('evesense.templatesTitle', 'Mẫu tác vụ')}
-            testID="open-template-library"
-            leftIcon={<Plus size={16} color={theme.primary} />}
-            variant="tonal"
-            size="md"
+            title="Chụp ảnh & Quét ngay"
+            variant="primary"
+            size="lg"
             borderRadius={BorderRadius.pill}
-            style={styles.triggerActionBtn}
-            onPress={() => navigation.navigate('TemplateLibrary')}
+            leftIcon={<Camera size={20} color="#FFFFFF" strokeWidth={2.2} />}
+            style={styles.mainScanBtn}
+            textStyle={styles.mainScanBtnText}
+            onPress={() => triggerActionNode(activeProfile as GestureTriggerAction, 'manual_fab')}
           />
+
+          {/* Press-to-Talk Mic */}
+          <TouchableOpacity
+            activeOpacity={0.7}
+            onPressIn={handlePressInMic}
+            onPressOut={handlePressOutMic}
+            style={[
+              styles.circularActionBtn,
+              isRecording && styles.circularActionBtnActive,
+            ]}
+            accessibilityLabel="Nhấn giữ để nói"
+          >
+            <Mic
+              size={22}
+              color={isRecording ? '#EF4444' : theme.text}
+              strokeWidth={2.2}
+            />
+          </TouchableOpacity>
+
+          {/* Multimodal Copilot Dialogue Trigger */}
+          <TouchableOpacity
+            activeOpacity={0.7}
+            onPress={() => triggerActionNode(activeProfile as GestureTriggerAction, 'quick_chip')}
+            style={styles.circularActionBtn}
+            accessibilityLabel="Mở đối thoại AI"
+          >
+            <MessageSquare size={20} color={theme.primary} strokeWidth={2.2} />
+          </TouchableOpacity>
         </View>
       </AppCard>
 
-      {/* 3. SAVED QUICK TASKS OR STARTER PRESETS */}
-      {hydration === 'loading' && (
-        <ActivityIndicator
-          accessibilityLabel={t('common.loading')}
-          color={theme.primary}
-        />
-      )}
-
-      {hydration === 'error' && (
-        <AppCard surface="theme" variant="glass" gap="md">
-          <AppText accessibilityRole="alert">{t('evesense.loadError')}</AppText>
-          <AppButton
-            title={t('evesense.retryLoad')}
-            borderRadius={BorderRadius.pill}
-            onPress={() => useAppStore.persist.rehydrate()}
-          />
-        </AppCard>
-      )}
-
-      {writeError && (
-        <AppText accessibilityRole="alert" style={styles.errorText}>
-          {t('evesense.storageError')}
-        </AppText>
-      )}
-
-      {/* IF USER HAS SAVED QUICK TASKS */}
-      {hydration === 'ready' && tasks.length > 0 && (
-        <View style={styles.section}>
-          <View style={styles.sectionHeader}>
-            <View style={styles.sectionTitleRow}>
+      {/* CONFIGURED CUSTOM TASKS (Chỉ xuất hiện khi người dùng đã lưu tác vụ tùy biến) */}
+      {tasks.length > 0 && (
+        <View style={styles.savedTasksSection}>
+          <View style={styles.savedTasksHeaderRow}>
+            <View style={styles.savedTasksTitleRow}>
               <Layers size={16} color={theme.primary} strokeWidth={2} />
-              <AppText variant="h3">
-                {t('evesense.quickTasksTitle', 'Tác vụ thường dùng')}
+              <AppText variant="h3" style={styles.savedTasksTitle}>
+                {t('evesense.tasksListTitle', 'Tác vụ đã cấu hình')}
               </AppText>
             </View>
-            <AppButton
-              title={t(managing ? 'evesense.done' : 'evesense.organize')}
-              variant={managing ? 'primary' : 'tonal'}
+            <AppBadge
+              label={`${tasks.length}`}
+              variant="neutral"
               size="sm"
-              borderRadius={BorderRadius.pill}
-              onPress={() => setManaging(!managing)}
-              disabled={busy}
+              shape="pill"
             />
           </View>
 
-          {tasks.map((task, index) => {
-            const Icon =
-              task.templateId === 'expense'
-                ? Receipt
-                : task.templateId === 'inventory'
-                ? Package
-                : CalendarDays;
-            const taskColor =
-              task.templateId === 'expense'
-                ? '#2563EB'
-                : task.templateId === 'inventory'
-                ? '#059669'
-                : '#7C3AED';
-            return (
-              <AppCard
-                key={task.id}
-                surface="theme"
-                variant="glass"
-                style={styles.taskCard}
-              >
-                <View style={styles.taskRow}>
-                  <TouchableOpacity
-                    style={styles.taskLeft}
-                    activeOpacity={0.7}
-                    testID={`edit-task-${task.id}`}
-                    onPress={() =>
-                      navigation.navigate('QuickTaskEditor', {
-                        templateId: task.templateId,
-                        taskId: task.id,
-                      })
-                    }
-                  >
-                    <View
-                      style={[
-                        styles.flatIconBadge,
-                        { backgroundColor: `${taskColor}14` },
-                      ]}
-                    >
-                      <Icon size={20} color={taskColor} strokeWidth={2} />
-                    </View>
-                    <View style={styles.taskMeta}>
-                      <AppText style={styles.taskTitle}>{task.name}</AppText>
-                      <View style={styles.taskSubtitleRow}>
-                        <AppText
-                          style={styles.taskSubtitle}
-                          color={theme.textSecondary}
-                        >
-                          {t(`evesense.templates.${task.templateId}.title`)}
-                        </AppText>
-                        {task.connectionId ? (
-                          <AppBadge
-                            label={
-                              connections.find(c => c.id === task.connectionId)
-                                ?.provider.toUpperCase() || 'WEBHOOK'
-                            }
-                            variant="info"
-                            size="sm"
-                            shape="pill"
-                          />
-                        ) : null}
-                      </View>
-                    </View>
-                  </TouchableOpacity>
-
-                  <AppButton
-                    title={t('evesense.run', 'Chạy')}
-                    size="sm"
-                    variant="tonal"
-                    borderRadius={BorderRadius.pill}
-                    leftIcon={<Zap size={14} />}
-                    onPress={() => handleRunTask(task)}
-                  />
-                </View>
-
-                {managing && (
-                  <View style={styles.taskActions}>
-                    <AppButton
-                      title={t(task.pinned ? 'evesense.unpin' : 'evesense.pin')}
-                      size="sm"
-                      variant="ghost"
-                      borderRadius={BorderRadius.pill}
-                      leftIcon={
-                        task.pinned ? <PinOff size={14} /> : <Pin size={14} />
-                      }
-                      disabled={busy}
-                      onPress={() =>
-                        update(() =>
-                          useAppStore
-                            .getState()
-                            .setQuickTaskPinned(task.id, !task.pinned),
-                        )
-                      }
-                    />
-                    <View style={styles.sectionTitleRow}>
-                      <AppButton
-                        leftIcon={<ArrowUp size={14} />}
-                        size="sm"
-                        variant="ghost"
-                        borderRadius={BorderRadius.pill}
-                        disabled={busy || index === 0}
-                        onPress={() =>
-                          update(() =>
-                            useAppStore.getState().moveQuickTask(task.id, -1),
-                          )
-                        }
-                      />
-                      <AppButton
-                        leftIcon={<ArrowDown size={14} />}
-                        size="sm"
-                        variant="ghost"
-                        borderRadius={BorderRadius.pill}
-                        disabled={busy || index === tasks.length - 1}
-                        onPress={() =>
-                          update(() =>
-                            useAppStore.getState().moveQuickTask(task.id, 1),
-                          )
-                        }
-                      />
-                    </View>
-                  </View>
-                )}
-              </AppCard>
-            );
-          })}
-        </View>
-      )}
-
-      {/* IF NO SAVED TASKS: SHOW HIGH-VALUE PLUG-AND-PLAY PRESETS */}
-      {hydration === 'ready' && tasks.length === 0 && (
-        <View style={styles.section}>
-          <View style={styles.sectionHeader}>
-            <View style={styles.sectionTitleRow}>
-              <LayoutGrid size={16} color={theme.primary} strokeWidth={2} />
-              <AppText variant="h3">
-                {t('evesense.availableTemplates', 'Mẫu sẵn sàng sử dụng')}
-              </AppText>
-            </View>
-            <AppButton
-              title={t('evesense.exploreMore', 'Khám phá thêm')}
-              variant="ghost"
-              size="sm"
-              borderRadius={BorderRadius.pill}
-              onPress={() => navigation.navigate('TemplateLibrary')}
-            />
-          </View>
-
-          <View style={styles.presetGrid}>
-            {profiles.slice(0, 3).map(preset => {
-              const Icon = preset.icon;
+          <View style={styles.savedTasksList}>
+            {tasks.map(task => {
               return (
                 <AppCard
-                  key={preset.id}
+                  key={task.id}
                   surface="theme"
                   variant="glass"
-                  style={styles.presetCard}
-                  onPress={() => {
-                    haptics.light();
-                    setActiveProfile(preset.id);
-                  }}
+                  style={styles.savedTaskCard}
                 >
-                  <View style={styles.presetCardTop}>
-                    <View style={styles.presetCardLeft}>
-                      <View
-                        style={[
-                          styles.flatIconBadge,
-                          { backgroundColor: `${preset.color}14` },
-                        ]}
+                  <View style={styles.savedTaskContent}>
+                    <View style={styles.savedTaskInfo}>
+                      <AppText variant="title" style={styles.savedTaskName}>
+                        {task.name}
+                      </AppText>
+                      <AppText
+                        color={theme.textSecondary}
+                        style={styles.savedTaskDesc}
                       >
-                        <Icon size={20} color={preset.color} strokeWidth={2} />
-                      </View>
-                      <View style={styles.taskMeta}>
-                        <AppText style={styles.taskTitle}>
-                          {preset.label}
-                        </AppText>
-                        <AppText
-                          style={styles.taskSubtitle}
-                          color={theme.textSecondary}
-                        >
-                          {preset.targetSystem}
-                        </AppText>
-                      </View>
+                        {t(`evesense.templates.${task.templateId}.title`, task.templateId)}
+                      </AppText>
                     </View>
-                    <ChevronRight size={16} color={theme.textSecondary} />
+                    <View style={styles.savedTaskActions}>
+                      <AppButton
+                        title={t('evesense.editTask', 'Cấu hình')}
+                        variant="tonal"
+                        size="sm"
+                        borderRadius={BorderRadius.pill}
+                        testID={`edit-task-${task.id}`}
+                        onPress={() =>
+                          navigation.navigate('QuickTaskEditor', {
+                            templateId: task.templateId,
+                            taskId: task.id,
+                          })
+                        }
+                      />
+                    </View>
                   </View>
                 </AppCard>
               );
@@ -828,7 +562,7 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
         </View>
       )}
 
-      {/* 4. MULTIMODAL AI INTERACTIVE DIALOGUE SHEET */}
+      {/* 3. MULTIMODAL AI INTERACTIVE DIALOGUE SHEET */}
       <MultimodalDialogueSheet
         visible={confirmationVisible}
         onClose={() => {
