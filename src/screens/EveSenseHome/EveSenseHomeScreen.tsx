@@ -556,6 +556,7 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
             size="md"
             borderRadius={BorderRadius.pill}
             style={styles.triggerActionBtn}
+            textStyle={styles.triggerActionBtnText}
             onPress={handleQuickCapture}
           />
 

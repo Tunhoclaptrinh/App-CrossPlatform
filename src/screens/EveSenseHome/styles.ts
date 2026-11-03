@@ -172,6 +172,10 @@ export const createStyles = (theme: ThemeColors, isDark: boolean) =>
     triggerActionBtn: {
       flex: 1,
     },
+    triggerActionBtnText: {
+      color: '#FFFFFF',
+      fontWeight: '700',
+    },
     orbTriggerContainer: {
       alignItems: 'center',
       justifyContent: 'center',
