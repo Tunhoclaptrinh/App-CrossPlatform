@@ -1,0 +1,17 @@
+import type { LucideIcon } from 'lucide-react-native';
+import type { InferredIntent } from '@/types/evesense';
+
+export interface SensingProfile {
+  id: InferredIntent;
+  label: string;
+  icon: LucideIcon;
+  color: string;
+  prompt: string;
+  subPrompt: string;
+}
+
+export interface CaptureDraft {
+  note: string;
+  imageBase64?: string;
+  imageMimeType?: 'image/jpeg' | 'image/png';
+}

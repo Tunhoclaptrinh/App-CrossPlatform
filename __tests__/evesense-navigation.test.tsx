@@ -1,5 +1,5 @@
 import React from 'react';
-import { TextInput } from 'react-native';
+import { Share, TextInput } from 'react-native';
 import TestRenderer, { act } from 'react-test-renderer';
 import {
   NavigationContainer,
@@ -14,6 +14,8 @@ import { linking } from '@/navigation/linking';
 import { useAppStore } from '@/hooks/useAppStore';
 import type { RootStackParamList } from '@/navigation/types';
 import i18n from '@/i18n';
+import { offlineQueue } from '@/services/evesense';
+import { createConfigurationBackup } from '@/services/evesense/configurationBackup';
 
 const navigation = createNavigationContainerRef<RootStackParamList>();
 let view: TestRenderer.ReactTestRenderer;
@@ -48,6 +50,7 @@ beforeEach(async () => {
     themeMode: 'light',
     themeStyle: 'default',
     reduceMotion: true,
+    routingMode: 'hybrid_auto',
   });
   await i18n.changeLanguage('vi');
   await act(async () => {
@@ -251,4 +254,130 @@ test('deep links resolve nested tabs and keep a back route under detail/editor s
       screen,
     ]);
   }
+});
+
+test('Auto detects the draft immediately and stays automatic on the next capture', async () => {
+  const profile = (id: string) => view.root.findAll(node => node.props.testID === `profile-${id}` && typeof node.props.onPress === 'function')[0];
+  expect(profile('auto').props.accessibilityState.selected).toBe(true);
+  await press('capture-task');
+  const note = () => view.root.findAll(node => node.props.testID === 'capture-note' && typeof node.props.onChangeText === 'function')[0];
+  await act(async () => note().props.onChangeText('Lưu hóa đơn ăn trưa 65000 đồng'));
+  expect(profile('expense').props.accessibilityState.selected).toBe(true);
+  const close = view.root.findAll(node => node.props.accessibilityLabel === 'Đóng' && typeof node.props.onPress === 'function')[0];
+  await act(async () => close.props.onPress());
+  await press('capture-task');
+  expect(profile('auto').props.accessibilityState.selected).toBe(true);
+  await act(async () => note().props.onChangeText('Ghi nhớ đồ: chìa khóa cất trong ngăn kéo'));
+  expect(profile('inventory').props.accessibilityState.selected).toBe(true);
+});
+
+test('manual override stays locked while editing a conflicting note', async () => {
+  await press('profile-calendar');
+  await press('capture-task');
+  const note = view.root.findAll(node => node.props.testID === 'capture-note' && typeof node.props.onChangeText === 'function')[0];
+  await act(async () => note.props.onChangeText('Lưu hóa đơn 65000 đồng'));
+  const calendar = view.root.findAll(node => node.props.testID === 'profile-calendar' && typeof node.props.onPress === 'function')[0];
+  expect(calendar.props.accessibilityState.selected).toBe(true);
+});
+
+test('Settings persists Edge mode and confirmation saves the unsent note without a network call', async () => {
+  await offlineQueue.clearAll();
+  const network = jest.spyOn(globalThis, 'fetch');
+  await press('tab-EveSenseSettings');
+  await press('routing-mode-edge_local');
+  expect(useAppStore.getState().routingMode).toBe('edge_local');
+  await act(async () => useAppStore.persist.rehydrate());
+  expect(useAppStore.getState().routingMode).toBe('edge_local');
+  await press('tab-EveSenseHome');
+  await press('capture-task');
+  const note = view.root.findAll(node => node.props.testID === 'capture-note' && typeof node.props.onChangeText === 'function')[0];
+  await act(async () => note.props.onChangeText('Lưu hóa đơn Highlands Coffee 65000 đồng'));
+  await press('confirm-capture');
+  expect(network).not.toHaveBeenCalled();
+  expect((await offlineQueue.getQueue())[0].payload).toMatchObject({ note: 'Lưu hóa đơn Highlands Coffee 65000 đồng', routingMode: 'edge_local', inferredIntent: 'expense' });
+  expect(JSON.stringify(view.toJSON())).toContain('Đã lưu trữ độc lập');
+});
+
+test('chat details can expand and collapse without clearing the composed note', async () => {
+  await press('capture-task');
+  const note = () => view.root.findAll(node => node.props.testID === 'capture-note' && typeof node.props.onChangeText === 'function')[0];
+  const details = () => view.root.findAll(node => node.props.testID === 'chat-routing-details' && typeof node.props.onPress === 'function')[0];
+  await act(async () => note().props.onChangeText('Ghi nhớ đồ: chìa khóa cất trong ngăn kéo'));
+  expect(details().props.accessibilityState.expanded).toBe(false);
+  await press('chat-routing-details');
+  expect(details().props.accessibilityState.expanded).toBe(true);
+  await press('chat-routing-details');
+  expect(details().props.accessibilityState.expanded).toBe(false);
+  expect(note().props.value).toBe('Ghi nhớ đồ: chìa khóa cất trong ngăn kéo');
+});
+
+test('wide chat composer retains submitted text, unsent text and a real image until explicit confirmation', async () => {
+  await offlineQueue.clearAll();
+  await act(async () => useAppStore.getState().setRoutingMode('edge_local'));
+  await press('capture-task');
+  const note = () => view.root.findAll(node => node.props.testID === 'capture-note' && typeof node.props.onChangeText === 'function')[0];
+  await act(async () => note().props.onChangeText('Lưu hóa đơn Highlands Coffee 65000 đồng'));
+  await press('chat-add-note');
+  expect(note().props.value).toBe('');
+  expect(await offlineQueue.getQueue()).toHaveLength(0);
+  await act(async () => note().props.onChangeText('Thanh toán bằng thẻ'));
+  await press('attach-image');
+  const base64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/fFoAAAAASUVORK5CYII=';
+  const image = view.root.findAll(node => node.props.testID === 'attachment-data-uri' && typeof node.props.onChangeText === 'function')[0];
+  await act(async () => image.props.onChangeText(`data:image/png;base64,${base64}`));
+  await press('use-attached-image');
+  await press('chat-routing-details');
+  await press('chat-routing-details');
+  await press('confirm-capture');
+  expect(await offlineQueue.getQueue()).toEqual([expect.objectContaining({ payload: expect.objectContaining({ note: 'Lưu hóa đơn Highlands Coffee 65000 đồng\nThanh toán bằng thẻ', imageBase64: base64, imageMimeType: 'image/png', routingMode: 'edge_local' }) })]);
+});
+
+test('backup sharing requires explicit private-data consent and never sends a webhook', async () => {
+  const share = jest.spyOn(Share, 'share').mockResolvedValue({ action: Share.sharedAction, activityType: undefined });
+  const network = jest.spyOn(globalThis, 'fetch');
+  await press('tab-EveSenseSettings');
+  const exportButton = () => view.root.findAll(node => node.props.testID === 'export-configuration' && typeof node.props.onPress === 'function')[0];
+  expect(exportButton().props.disabled).toBe(true);
+  await press('export-configuration');
+  expect(share).not.toHaveBeenCalled();
+  const consent = view.root.findAll(node => node.props.testID === 'backup-sensitive-consent' && typeof node.props.onValueChange === 'function')[0];
+  await act(async () => consent.props.onValueChange(true));
+  await press('export-configuration');
+  expect(share).toHaveBeenCalledTimes(1);
+  expect(JSON.parse(share.mock.calls[0][0].message!).format).toBe('evesense.configuration');
+  expect(network).not.toHaveBeenCalled();
+});
+
+test('backup restore previews configuration and changes nothing until explicit confirmation', async () => {
+  await act(async () => { await useAppStore.setState({ connections: [], fontScale: 'small', globalControlSize: 'sm', headerSize: 'sm' }); });
+  const original = createConfigurationBackup(useAppStore.getState());
+  await act(async () => { await useAppStore.setState({ fontScale: 'large', globalControlSize: 'lg', headerSize: 'lg' }); });
+  await press('tab-EveSenseSettings');
+  await press('open-configuration-import');
+  const input = () => view.root.findAll(node => node.props.testID === 'configuration-import-input' && typeof node.props.onChangeText === 'function')[0];
+  await act(async () => input().props.onChangeText(original));
+  await press('inspect-configuration');
+  expect(useAppStore.getState().fontScale).toBe('large');
+  await press('request-configuration-restore');
+  const dialog = view.root.findAll(node => node.props.visible && node.props.title === i18n.t('evesense.backup.restoreTitle') && typeof node.props.onConfirm === 'function')[0];
+  expect(dialog).toBeDefined();
+  expect(useAppStore.getState().fontScale).toBe('large');
+  await act(async () => dialog.props.onConfirm());
+  expect(useAppStore.getState()).toMatchObject({ fontScale: 'small', globalControlSize: 'sm', headerSize: 'sm' });
+  await act(async () => useAppStore.persist.rehydrate());
+  expect(useAppStore.getState().fontScale).toBe('small');
+});
+
+test('editing an import after inspection removes the restore action until revalidated', async () => {
+  const original = createConfigurationBackup(useAppStore.getState());
+  await press('tab-EveSenseSettings');
+  await press('open-configuration-import');
+  const input = () => view.root.findAll(node => node.props.testID === 'configuration-import-input' && typeof node.props.onChangeText === 'function')[0];
+  await act(async () => input().props.onChangeText(original));
+  await press('inspect-configuration');
+  expect(view.root.findAll(node => node.props.testID === 'request-configuration-restore').length).toBeGreaterThan(0);
+  await act(async () => input().props.onChangeText('{broken'));
+  expect(view.root.findAll(node => node.props.testID === 'request-configuration-restore')).toHaveLength(0);
+  await press('inspect-configuration');
+  expect(JSON.stringify(view.toJSON())).toContain('Không dùng được bản sao');
 });

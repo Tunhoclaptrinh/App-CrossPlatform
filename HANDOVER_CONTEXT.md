@@ -1,9 +1,9 @@
 # TÀI LIỆU BÀN GIAO NGỮ CẢNH DỰ ÁN (PROJECT HANDOVER CONTEXT)
 ## EveSense — Smart Task & Multimodal Sensing Mesh Node
 
-> **Thời điểm cập nhật:** 2026-11-03 (Phiên bản v1.3.0 Master)  
+> **Thời điểm cập nhật:** 2026-11-03 (Bổ sung triển khai Tri-Modal Router)
 > **Trạng thái Git:** Cả 2 nhánh `main` và `feat/evesense` đã được kiểm thử, hợp nhất và đẩy lên GitHub (`git@github.com:Tunhoclaptrinh/App-CrossPlatform.git`).  
-> **Trạng thái Quality Gates:** **100% ĐẠT** (14/14 Jest Test Suites — 106/106 Unit Tests Pass, 0 TypeScript Error, 0 ESLint Warning).  
+> **Trạng thái Quality Gates hiện tại:** **100% ĐẠT** (15/15 Jest Test Suites — 136/136 Unit Tests Pass, 0 TypeScript Error, 0 ESLint Warning).
 > **Thư mục làm việc chuẩn:** `/home/tuant-ubuntu-hp/Projects/Study/App-CrossPlatform` (Kho Git Mobile App: `app/`).
 
 ---
@@ -112,7 +112,7 @@ App-CrossPlatform/
 
 ---
 
-## 5. Nhiệm Vụ Tiếp Theo Cần Triển Khai (Roadmap Cho Codex)
+## 5. Roadmap bàn giao v1.3 (xem kết quả triển khai tại phần 6)
 
 1. **Bổ sung Chế độ `✨ Tự động (Auto Detect)` trên `EveSenseHomeScreen`:**
    - Thêm chip `✨ Tự động` làm lựa chọn đầu tiên trong mảng `profiles` của `EveSenseHomeScreen.tsx`.
@@ -123,3 +123,39 @@ App-CrossPlatform/
    - Cho phép người dùng chuyển đổi: `Hybrid Tự động (Khuyên dùng)`, `Chỉ dùng Make.com Cloud`, `Chỉ dùng Cục bộ Offline`.
 4. **Giữ Vững Quality Gates:**
    - Mỗi lần hoàn thành task, luôn chạy `cd app && npm run lint && npx tsc --noEmit && npm test` để đảm bảo 0 lỗi.
+
+## 6. Bổ sung từ lượt triển khai Codex ngày 03/11/2026
+
+Đã triển khai Auto Detect mặc định, chip nhận diện ghi chú cục bộ, khóa thủ công, bộ chọn ba mode trên Settings và lưu bền trong `useAppStore`. Dispatcher gửi ảnh JPEG/PNG thật cùng transcript/intent/mode/eventId; Edge không gửi mạng, REVIEW_REQUIRED giữ draft chỉnh sửa. Home có thông tin đích nhận, lịch sử cục bộ gần nhất; hộp thoại đã bỏ phản hồi AI mô phỏng và nối đúng ghi chú/ảnh khi xác nhận. Thư viện mẫu bổ sung luồng 05.
+
+Blueprint mới ở `deploy/make/workflows/05_gemini_universal_multimodal_router.json` và bản sao `server/deploy/make/workflows/`, kèm schema ví dụ, hướng dẫn cấu hình và script kiểm tra tĩnh. Dùng Flash model có thể cấu hình, không mặc định bảo đảm model 1.5 từ đặc tả cũ còn khả dụng.
+
+**Giới hạn còn lại:** camera/photo picker/STT native chưa tích hợp; hiện dùng transcript nhập/dictation bàn phím và ảnh data URI. Hàng đợi AsyncStorage chưa mã hóa và chưa có worker tự đồng bộ. Blueprint chưa chạy Make thực và cần cấu hình credentials/schema/đích, kiểm tra dữ liệu nghiệp vụ cùng ledger chống trùng. Kiểm tra trực quan emulator và đối chiếu web bổ sung bị automatic approval review chặn do token xác thực bị thu hồi.
+
+Chi tiết tiến độ, hành vi, kiểm thử và giới hạn: [TRI_MODAL_IMPLEMENTATION.md](docs/eveSense/TRI_MODAL_IMPLEMENTATION.md). Lượt này chưa commit/push; nhận xét hai nhánh đã đồng bộ ở đầu tài liệu là mốc bàn giao trước lượt thay đổi này.
+
+## 7. Launcher workspace local một lệnh (03/11/2026)
+
+Tại workspace gốc, `npm run dev` mở Android + Metro + Gateway Node, `dev:app/server/metro` chạy riêng; `dev:docker` thêm Gateway Docker/n8n và `dev:services` chỉ chạy stack Docker. Cấu hình cá nhân `.env.local` đã được tạo cho AVD `Small_Phone_20_9`, chỉ có cổng/AVD và được ignore; không ghi đè file cá nhân nếu có sẵn. Không đổi mobile dependencies, native hay `app/scripts/android.js`.
+
+Sửa build context của Compose trong `server/deploy` thành `..` để trỏ đúng repo server; Nest CLI copy/watch assets của Admin Dashboard. Launcher dùng health identity, chờ readiness, giữ dịch vụ có sẵn và chỉ cleanup tài nguyên phiên tạo.
+
+Đã xác minh launcher bằng 10 test hành vi, cú pháp Node, Compose config hợp lệ, Gateway build thành công và có `dist/public/index.html`; server test pass; app lint/tsc sạch, 15 suites / 134 tests pass. Chưa có runtime thành công: lệnh ADB/Docker/Gateway bị sandbox chặn, escalation bị automatic approval review từ chối thực thi do token bị thu hồi. Không báo app/server đang chạy. Hướng dẫn: [LOCAL_DEVELOPMENT.md](docs/LOCAL_DEVELOPMENT.md).
+
+## 8. Rà UI trên emulator thực tế (03/11/2026)
+
+ADB/escalation đã hoạt động trong lượt tiếp theo. `npm run dev:app` build/cài/mở Android thành công, tái sử dụng Metro 8081 đúng project. Đã phát hiện và sửa xuyên chữ qua nền modal Liquid Glass, tint vùng ngắm, căn mô tả, vùng chạm/disabled của nút thêm ghi chú và tự cuộn chip. Rà Light/Dark cùng modal có bàn phím ở 360dp/chữ 130%; xem thêm phần đầu Thư viện/Cử chỉ. Khôi phục cài đặt hiển thị ban đầu sau kiểm tra. Không thay Core/Base, không gửi webhook thật.
+
+Quality gates: lint 0 lỗi/cảnh báo, TypeScript 0 lỗi, 15 suites / 134 tests PASS. Ảnh và giới hạn kiểm chứng: [UI_REVIEW_2026-11-03.md](docs/eveSense/UI_REVIEW_2026-11-03.md). Thông tin trước đó về chưa mở được app là lịch sử của lượt bị sandbox/token chặn; trạng thái hiện tại đã mở app thành công. Gateway/Docker không được xác minh runtime trong lượt UI này.
+
+## 9. Modal chat rộng theo yêu cầu Telegram/Copilot (03/11/2026)
+
+Modal được nới gần toàn vùng khả dụng, max-width token 768dp và safe area; header/intent gọn, phần giải thích trong Chi tiết; composer đủ chiều ngang, công cụ hàng dưới, giữ nút bo tròn có viền. Tin phản hồi dài nằm trong body cuộn, không đẩy footer. Hai kiểm thử hành vi mới bảo vệ draft và payload text/ảnh. Đã kiểm tra emulator Light/Dark, 360dp/chữ 130% với bàn phím. Gates: 15 suites / 136 tests PASS, lint/tsc sạch. Chi tiết và ảnh: [CHAT_MODAL_REDESIGN_2026-11-03.md](docs/eveSense/CHAT_MODAL_REDESIGN_2026-11-03.md). Chỉ sửa component tính năng và i18n/tài liệu/test, không sửa Core.
+
+### Khôi phục cấu hình local sau phản ánh mất dữ liệu (03/11/2026)
+
+Đã khôi phục một kết nối Make từ cấu hình thật trong hội thoại Antigravity; không gọi webhook. Theo yêu cầu kích thước nhỏ nhất: font `small`, control/header `sm`; Android density272/font0.85 giữ nguyên. Kiểm tra đóng/mở app và Home xác nhận dữ liệu còn nguyên. Không sửa defaults/Core. Nguyên nhân mất dữ liệu trước đó chưa xác định; không kết luận do build/router. Bằng chứng, nguồn khôi phục và quy tắc bảo toàn dữ liệu: `docs/eveSense/LOCAL_DATA_RECOVERY_2026-11-03.md`. Gates chạy lại: lint/tsc sạch, 15 suites / 136 tests PASS.
+
+### Checkpoint commit — 03/11/2026
+
+Bản hiện tại bỏ URL Make cá nhân khỏi ConnectionManager và hướng dẫn; connection trên Android và `.env.local` riêng được giữ nguyên. App và Server có Git riêng, workspace root không có Git. Launcher `scripts/local-dev.cjs` cùng root package/config là tài nguyên local ngoài hai repo và chưa được version hóa trong checkpoint này. Ưu tiên tiếp theo từ giới hạn đã quan sát: backup/restore cấu hình, trạng thái xử lý Cloud thực thay vì chỉ HTTP 200, camera/photo picker/STT native, hàng đợi mã hóa và đồng bộ chống trùng. Các thay đổi Core/native mới vẫn cần phê duyệt theo Rule 0.

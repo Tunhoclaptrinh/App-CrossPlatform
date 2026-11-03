@@ -487,3 +487,38 @@ Use `readableAccentColor` for small accent labels on tonal surfaces: retain prim
 Glass card highlights must follow the same radius as the card, with pointerEvents="none" so the decorative layer never captures touches. OfflineBanner placement="inline" reserves layout space for navigation shells; existing floating placement remains the default. Preserve main's AppCard surface/gap/disabled/accessibility API, ScreenWrapper slots, AppScreenLayout, AppNavigationTabBar and AppSwipeableRow when backporting; do not replace these with older study-branch files.
 
 Validation messages (AppInput/AppSelect/AppDateTimeInput) and destructive list labels use errorText rather than fill-red; selected AppSelect/outline segments use readableAccentColor. Keep caller overrides available.
+## Tri-Modal router implementation (03/11/2026)
+
+`routingMode` thuộc unified store, mặc định `hybrid_auto`, lưu bền bằng action có kiểm tra hydration và rollback. UI phân biệt Auto với manual override; chip suy luận không khóa tác vụ tiếp theo. Xem [nhật ký triển khai](eveSense/TRI_MODAL_IMPLEMENTATION.md) để theo dõi tiến độ và giới hạn thực tế.
+
+Edge Local luôn bỏ qua webhook; Cloud Auto không chạy parser local. Draft nhập, đính kèm thật và phản hồi REVIEW_REQUIRED phải được giữ đúng qua bước xác nhận. Không dùng dữ liệu cảm biến, ảnh, transcript hoặc kết quả AI mô phỏng như kết quả thực. Hàng đợi phải báo lỗi lưu/đọc và không cắt mất bản ghi cũ khi đầy; không mô tả AsyncStorage là kho mã hóa hay khẳng định đã có tự đồng bộ.
+
+Xác minh router ngày 03/11/2026: lint 0 lỗi/cảnh báo, TypeScript 0 lỗi, Jest 15 suites / 134 tests PASS. Chi tiết và giới hạn kiểm tra thiết bị/Make trong nhật ký router.
+
+## Workspace local orchestration (03/11/2026)
+
+Launcher riêng `scripts/local-dev.cjs` ở workspace điều phối app/Gateway/Docker bằng Node built-ins. Giữ launcher Android của base và dependencies của app nguyên vẹn. Chờ health đúng EveSense trước khi mở app, chỉ tái sử dụng Metro đúng project, dừng các tiến trình/container do phiên tạo và giữ volume/dịch vụ có sẵn. Cấu hình cá nhân ở `.env.local` được bỏ qua trong Git; không ghi secret vào hướng dẫn. Chi tiết tại [LOCAL_DEVELOPMENT.md](LOCAL_DEVELOPMENT.md).
+
+### Rà giao diện thực tế trên Android (03/11/2026)
+
+Đã truy cập emulator và build/cài app thành công. Sửa cục bộ modal dùng nền đặc theo sáng/tối khi theme glass, trạng thái disabled của nút thêm ghi chú, tint vùng ngắm, căn mô tả kết nối và tự cuộn chip nhận diện vào vùng nhìn thấy. Không sửa Core/Base. Chi tiết ảnh và kết quả kiểm tra tại `docs/eveSense/UI_REVIEW_2026-11-03.md` (tính từ root mobile repo). Kiểm chứng cuối lượt được cập nhật tại tài liệu đó.
+
+Kết quả rà UI cuối lượt: Android emulator build/install và kiểm tra ảnh thực thành công; Light/Dark, modal có bàn phím, rộng 360dp và chữ 130%. Lint/TypeScript sạch, Jest 15 suites / 134 tests PASS. Đã khôi phục density 272, system font scale 0.85 và app Light Mode. Bằng chứng và phạm vi chưa kiểm tra trong `docs/eveSense/UI_REVIEW_2026-11-03.md`.
+
+### Modal chat rộng hơn theo Telegram/Copilot (03/11/2026)
+
+Giữ nút bo tròn có viền; modal gần toàn màn hình theo safe area, chat cuộn độc lập, header/ngữ cảnh gọn và composer đủ chiều ngang với hàng công cụ dưới. Hướng dẫn dài mở qua Chi tiết; phản hồi dài thuộc body chat. Chỉ sửa component tính năng. Tiến độ, nguồn tham khảo và xác minh tại `docs/eveSense/CHAT_MODAL_REDESIGN_2026-11-03.md` (tính từ root mobile repo).
+
+Modal chat mới đã kiểm tra bằng ảnh emulator Light/Dark, 360dp/chữ 130% với bàn phím: giữ viền nút pill/circle, composer đủ chiều ngang, phản hồi và Chi tiết cuộn trong body. Lint/TypeScript sạch, Jest 15 suites / 136 tests PASS. Hai test mới giữ draft qua Chi tiết và giữ text/ảnh đến xác nhận. Xem `docs/eveSense/CHAT_MODAL_REDESIGN_2026-11-03.md` để biết nguồn tham khảo và giới hạn.
+
+### Bảo toàn cấu hình trên emulator (03/11/2026)
+
+Khi rà UI, ghi nhận và khôi phục cả `fontScale`, `globalControlSize`, `headerSize` trong app cùng font/density Android; không dùng Reset Theme thay cho đổi Light/Dark. Dữ liệu Make thuộc package/AVD, không được tái tạo từ Git hoặc `.env.local`. Không dùng clear/uninstall để sửa build. Điều tra hoặc khôi phục storage phải có backup, tránh lộ credentials và dừng app trước khi ghi database bên ngoài Zustand. Xem `eveSense/LOCAL_DATA_RECOVERY_2026-11-03.md` để phân biệt bằng chứng, thao tác khôi phục và nguyên nhân chưa xác định.
+
+### Cấu hình cá nhân trong commit
+
+Không nhúng URL Make thật vào mẫu mặc định hoặc tài liệu versioned. ConnectionManager dùng URL nền `https://hook.eu1.make.com/`; URL thật do người dùng nhập trong Settings. Tệp `.env.local` tham chiếu của workspace được ignore và không tự import vào AsyncStorage. Thay URL mẫu trong source không đổi kết nối đã lưu trên thiết bị. Loại bỏ URL khỏi bản hiện tại không xóa URL đã có trong lịch sử Git.
+
+### Configuration backup and delivery receipts
+
+Backup chỉ dùng allowlist `configurationSchema`, format/version rõ ràng, không xuất login/media/chat/queue. JSON chứa thông tin kết nối chưa mã hóa: cần consent trước Share, preview hostname/counts trước import và xác nhận thay thế. Restore chỉ qua action store đã được phê duyệt, cùng mutation queue/validation/rollback; không ghi trực tiếp AsyncStorage từ màn hình. Ba preference contrast/shadow/control variant phải được persist. HTTP 2xx chỉ là accepted; completed đòi status nghiệp vụ cùng eventId khớp. Lỗi ghi lịch sử không được gây gửi lặp. Nhật ký metadata tối đa 100, không chứa nội dung thu nhận hoặc credentials.

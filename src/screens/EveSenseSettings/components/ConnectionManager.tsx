@@ -83,7 +83,7 @@ export const ConnectionManager: React.FC = () => {
     );
     setWebhookUrl(
       presetProvider === 'make'
-        ? 'https://hook.eu1.make.com/04a67iucw873l2xesbzjtxjd4b6ihtgm'
+        ? 'https://hook.eu1.make.com/'
         : presetProvider === 'n8n'
         ? 'https://n8n.example.com/webhook/'
         : presetProvider === 'gateway'

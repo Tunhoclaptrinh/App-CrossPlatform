@@ -1,14 +1,17 @@
-import React, { useState, useCallback, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useMemo } from 'react';
 import {
   View,
   ScrollView,
   TextInput,
   TouchableOpacity,
   TouchableWithoutFeedback,
-  Animated,
   Modal,
-  StyleSheet,
+  KeyboardAvoidingView,
+  Platform,
+  Image,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useTranslation } from 'react-i18next';
 import {
   Mic,
   ArrowUp,
@@ -19,250 +22,123 @@ import {
   Sparkles,
   Paperclip,
   Image as ImageIcon,
+  LockKeyhole,
+  Check,
+  ArrowUpRight,
+  Info,
+  ChevronDown,
+  ChevronUp,
 } from 'lucide-react-native';
-import {
-  AppText,
-  AppButton,
-} from '@/components';
+import { AppText, AppButton } from '@/components';
 import { useThemeMode } from '@/hooks';
-import { haptics } from '@/utils/haptics';
-import { BorderRadius } from '@/constants/theme';
-import type { AssistantMessage } from '@/types/evesense';
+import { BorderRadius, Palette } from '@/constants';
+import { readableAccentColor } from '@/utils/colorContrast';
 import { parseReceiptText } from '@/services/ai';
+import { parseImageDataUri } from '@/services/evesense/media';
+import type { ImageAttachment } from '@/services/evesense/media';
 import { createStyles } from './styles';
 import type { MultimodalDialogueSheetProps } from './types';
 
-export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = ({
+export const MultimodalDialogueSheet: React.FC<
+  MultimodalDialogueSheetProps
+> = ({
   visible,
   onClose,
   selectedTask,
   activeProfileLabel,
-  activeProfileColor: _activeProfileColor,
+  activeProfileColor,
   boundConnection,
   destinationLabel,
   triggerSource = 'manual_fab',
+  routingMode,
+  inferredIntent,
+  onDraftChange,
   onConfirmDispatch,
   isTransmitting,
   transmissionFeedback,
 }) => {
+  const { t } = useTranslation();
   const { theme, isDark } = useThemeMode();
-  const styles = createStyles(theme, isDark);
-
+  const insets = useSafeAreaInsets();
+  const accentColor = readableAccentColor(theme);
+  const styles = useMemo(
+    () => createStyles(theme, isDark, activeProfileColor, insets),
+    [theme, isDark, activeProfileColor, insets],
+  );
+  const inputRef = useRef<React.ComponentRef<typeof TextInput>>(null);
+  const chatRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const followLatest = useRef(true);
+  const readingEarlier = useRef(false);
   const [inputQuestion, setInputQuestion] = useState('');
-  const [isVoiceRecording, setIsVoiceRecording] = useState(false);
-  const [attachedFile, setAttachedFile] = useState<{
-    name: string;
-    size: string;
-    uri: string;
-  } | null>(null);
+  const [notes, setNotes] = useState<string[]>([]);
+  const [attachment, setAttachment] = useState<ImageAttachment>();
+  const [attachmentEditor, setAttachmentEditor] = useState(false);
+  const [imageInput, setImageInput] = useState('');
+  const [imageError, setImageError] = useState(false);
+  const [dictationHint, setDictationHint] = useState(false);
+  const [detailsVisible, setDetailsVisible] = useState(false);
+  const completed = transmissionFeedback.type === 'success';
+  const busy = isTransmitting || completed;
+  const note = [...notes, inputQuestion.trim()].filter(Boolean).join('\n');
+  const draft = useMemo(
+    () => ({
+      note,
+      imageBase64: attachment?.base64,
+      imageMimeType: attachment?.mimeType,
+    }),
+    [note, attachment],
+  );
+  const receipt = useMemo(
+    () =>
+      inferredIntent === 'expense' && routingMode !== 'cloud_ai'
+        ? parseReceiptText(note)
+        : undefined,
+    [inferredIntent, note, routingMode],
+  );
+  const local =
+    routingMode === 'edge_local' ||
+    (routingMode === 'hybrid_auto' && !boundConnection);
+  const canSend =
+    !busy &&
+    Boolean(note.trim() || attachment) &&
+    !imageError &&
+    !attachmentEditor;
 
-  // Initial conversational messages
-  const [messages, setMessages] = useState<AssistantMessage[]>([]);
-
-  // Mini Waveform loop animation (Native Driver for 60fps performance)
-  const miniWave1 = useRef(new Animated.Value(0.5)).current;
-  const miniWave2 = useRef(new Animated.Value(1.0)).current;
-  const miniWave3 = useRef(new Animated.Value(0.7)).current;
-  const miniWave4 = useRef(new Animated.Value(1.2)).current;
-
-  // Initialize dialogue thread when opening
   useEffect(() => {
     if (visible) {
-      const taskTitle = selectedTask ? selectedTask.name : activeProfileLabel;
-      const triggerBadgeText =
-        triggerSource === 'shake_gesture'
-          ? 'Cảm biến gia tốc: Lắc máy'
-          : triggerSource === 'double_tap'
-          ? 'Cử chỉ: Chạm đúp khung ngắm'
-          : triggerSource === 'push_to_talk'
-          ? 'Cảm biến âm thanh: Push-to-Talk'
-          : 'Nút thu nhận 1-chạm';
-
-      const initialUserMsg: AssistantMessage = {
-        id: `msg-user-init-${Date.now()}`,
-        role: 'user',
-        content: `Kích hoạt Action Node: "${taskTitle}" (${triggerBadgeText})`,
-        timestamp: 'Vừa xong',
-        multimodalType: 'image_ocr',
-      };
-
-      const initialAssistantMsg: AssistantMessage = {
-        id: `msg-ai-init-${Date.now()}`,
-        role: 'assistant',
-        content: `EveSense đã sẵn sàng kích hoạt Action Node. Dữ liệu cảm biến & ngữ cảnh đã được đóng gói bảo mật và chuẩn bị chuyển tiếp tới ${destinationLabel}.`,
-        timestamp: 'Vừa xong',
-        multimodalType: 'task_result',
-        quickReplies: [
-          'Gửi ngay vào hệ thống',
-          'Thêm ghi chú: "Chi phí quý 4"',
-          'Kiểm tra khóa mã hóa',
-        ],
-        metadata: {
-          taskName: taskTitle,
-          extractedAmount: taskTitle.toLowerCase().includes('hóa đơn') ? '185,000 đ' : undefined,
-          extractedVendor: taskTitle.toLowerCase().includes('hóa đơn') ? 'Highlands Coffee' : undefined,
-          destination: destinationLabel,
-        },
-      };
-
-      setMessages([initialUserMsg, initialAssistantMsg]);
+      setInputQuestion('');
+      setNotes([]);
+      setAttachment(undefined);
+      setAttachmentEditor(false);
+      setImageInput('');
+      setImageError(false);
+      setDictationHint(false);
+      setDetailsVisible(false);
+      followLatest.current = true;
+      readingEarlier.current = false;
     }
-  }, [visible, selectedTask, activeProfileLabel, destinationLabel, triggerSource]);
-
-  // Waveform animation
+  }, [visible, selectedTask?.id]);
   useEffect(() => {
-    let loop: Animated.CompositeAnimation | null = null;
-    if (visible || isVoiceRecording) {
-      const createBar = (anim: Animated.Value, min: number, max: number, duration: number) =>
-        Animated.loop(
-          Animated.sequence([
-            Animated.timing(anim, { toValue: max, duration, useNativeDriver: true }),
-            Animated.timing(anim, { toValue: min, duration, useNativeDriver: true }),
-          ]),
-        );
-      loop = Animated.parallel([
-        createBar(miniWave1, 0.45, 1.15, 380),
-        createBar(miniWave2, 0.55, 1.25, 430),
-        createBar(miniWave3, 0.40, 1.10, 320),
-        createBar(miniWave4, 0.50, 1.20, 390),
-      ]);
-      loop.start();
-    }
-    return () => loop?.stop();
-  }, [visible, isVoiceRecording, miniWave1, miniWave2, miniWave3, miniWave4]);
+    if (visible) onDraftChange(draft);
+  }, [visible, draft, onDraftChange]);
 
-  const handleToggleAttachment = useCallback(() => {
-    haptics.selection();
-    if (attachedFile) {
-      setAttachedFile(null);
-      const detachMsg: AssistantMessage = {
-        id: `msg-detach-${Date.now()}`,
-        role: 'assistant',
-        content: 'Đã gỡ file đính kèm.',
-        timestamp: 'Vừa xong',
-        multimodalType: 'text',
-      };
-      setMessages(prev => [...prev, detachMsg]);
-    } else {
-      const newFile = {
-        name: 'hoadon_petrolimex_vat.jpg',
-        size: '185 KB',
-        uri: 'file:///storage/emulated/0/DCIM/hoadon_petrolimex_vat.jpg',
-      };
-      setAttachedFile(newFile);
-      const attachMsg: AssistantMessage = {
-        id: `msg-attach-${Date.now()}`,
-        role: 'assistant',
-        content: '📎 Đã đính kèm ảnh hóa đơn: "hoadon_petrolimex_vat.jpg" (185 KB). Trợ lý Gemini Vision sẽ tự động bóc tách mã hóa đơn và đối soát thuế.',
-        timestamp: 'Vừa xong',
-        multimodalType: 'image_ocr',
-      };
-      setMessages(prev => [...prev, attachMsg]);
-    }
-  }, [attachedFile]);
-
-  const handleSendQuestion = useCallback(() => {
-    if (!inputQuestion.trim()) return;
-    haptics.selection();
-
-    const userText = inputQuestion.trim();
+  const sendQuestion = () => {
+    const text = inputQuestion.trim();
+    if (!text || busy) return;
+    followLatest.current = true;
+    readingEarlier.current = false;
+    setNotes(previous => [...previous, text]);
     setInputQuestion('');
-
-    const newMsg: AssistantMessage = {
-      id: `msg-user-${Date.now()}`,
-      role: 'user',
-      content: userText,
-      timestamp: 'Vừa xong',
-      multimodalType: 'text',
-    };
-
-    setMessages(prev => [...prev, newMsg]);
-
-    setTimeout(() => {
-      const localExtracted = parseReceiptText(userText);
-      let smartAnswer = `Đã cập nhật yêu cầu: "${userText}". Dữ liệu đã sẵn sàng chuyển tiếp tới ${destinationLabel}.`;
-      const lower = userText.toLowerCase();
-
-      if (localExtracted.totalAmount || localExtracted.vendor) {
-        const vendorStr = localExtracted.vendor ? `tại ${localExtracted.vendor}` : '';
-        const amountStr = localExtracted.formattedAmount ? `số tiền ${localExtracted.formattedAmount}` : '';
-        smartAnswer = `🤖 EveSense On-Device OCR: Đã bóc tách tức thì ${amountStr} ${vendorStr} (Độ tin cậy: ${localExtracted.confidence}%). Sẵn sàng chuyển tiếp tới ${destinationLabel}.`;
-      } else if (lower.includes('thuế') || lower.includes('vat') || lower.includes('hợp lệ')) {
-        smartAnswer = '🤖 EveSense Gemini Copilot: Hóa đơn điện tử có đầy đủ mã cơ quan thuế và thuế suất VAT 8%. Khoản chi này đủ điều kiện khấu trừ chi phí hợp lệ của doanh nghiệp!';
-      } else if (lower.includes('ngân sách') || lower.includes('hạn mức')) {
-        smartAnswer = '🤖 EveSense Gemini Copilot: Hạn mức công tác phí tháng này của phòng ban còn 8.250.000 đ. Khoản chi này hoàn toàn nằm trong hạn mức phê duyệt tự động.';
-      } else if (lower.includes('ảnh') || lower.includes('file') || lower.includes('đính kèm')) {
-        smartAnswer = attachedFile
-          ? `🤖 EveSense Gemini Copilot: Đã nhận diện tệp ảnh "${attachedFile.name}" (${attachedFile.size}). Trợ lý thị giác đã kiểm tra: ảnh rõ nét, mã số thuế và tổng thanh toán hoàn toàn khớp!`
-          : '🤖 EveSense Gemini Copilot: Bạn có thể bấm biểu tượng kẹp ghim (📎) ở thanh nhập bên dưới để đính kèm thêm ảnh chụp hóa đơn / chứng từ thực tế.';
-      } else if (lower.includes('xe') || lower.includes('xăng')) {
-        smartAnswer = '🤖 EveSense Gemini Copilot: Định mức tiêu hao nhiên liệu xe công vụ 51G-888.99 đã được ghi nhận vào nhật trình di chuyển và chuẩn bị đồng bộ Google Sheets.';
-      }
-
-      const aiReply: AssistantMessage = {
-        id: `msg-ai-${Date.now()}`,
-        role: 'assistant',
-        content: smartAnswer,
-        timestamp: 'Vừa xong',
-        multimodalType: 'task_result',
-        quickReplies: ['Gửi ngay vào Google Sheets', 'Kiểm tra hạn mức quý', 'Hóa đơn hợp lệ'],
-        metadata: {
-          extractedAmount: localExtracted.formattedAmount,
-          extractedVendor: localExtracted.vendor,
-          confidence: localExtracted.confidence,
-          destination: destinationLabel,
-        },
-      };
-      setMessages(prev => [...prev, aiReply]);
-      haptics.light();
-    }, 450);
-  }, [inputQuestion, destinationLabel, attachedFile]);
-
-  const handleQuickReplyPress = useCallback((replyText: string) => {
-    haptics.selection();
-    const userMsg: AssistantMessage = {
-      id: `msg-user-quick-${Date.now()}`,
-      role: 'user',
-      content: replyText,
-      timestamp: 'Vừa xong',
-      multimodalType: 'text',
-    };
-    setMessages(prev => [...prev, userMsg]);
-
-    setTimeout(() => {
-      const aiResponse: AssistantMessage = {
-        id: `msg-ai-resp-${Date.now()}`,
-        role: 'assistant',
-        content: `Đã áp dụng chỉ thị: "${replyText}".`,
-        timestamp: 'Vừa xong',
-        multimodalType: 'task_result',
-      };
-      setMessages(prev => [...prev, aiResponse]);
-      haptics.light();
-    }, 450);
-  }, []);
-
-  const handleVoiceMicToggle = useCallback(() => {
-    haptics.medium();
-    setIsVoiceRecording(prev => !prev);
-
-    if (!isVoiceRecording) {
-      setTimeout(() => {
-        setIsVoiceRecording(false);
-        const voiceText = 'Bổ sung ghi chú hóa đơn thanh toán bằng thẻ tín dụng';
-        setInputQuestion(voiceText);
-        haptics.success();
-      }, 2500);
-    }
-  }, [isVoiceRecording]);
-
-  const handleBackdropClose = () => {
-    if (!isTransmitting) {
-      haptics.light();
-      onClose();
-    }
   };
-
+  const close = () => {
+    if (!isTransmitting) onClose();
+  };
+  const quickReplies = [
+    'expense',
+    'inventory',
+    'calendar',
+    'incident',
+  ] as const;
   return (
     <Modal
       visible={visible}
@@ -270,250 +146,459 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
       statusBarTranslucent
       hardwareAccelerated
       animationType="fade"
-      onRequestClose={handleBackdropClose}
+      onRequestClose={close}
+      onShow={() => {
+        if (triggerSource === 'push_to_talk') {
+          inputRef.current?.focus();
+          setDictationHint(true);
+        }
+      }}
     >
-      <View style={styles.modalBackdrop}>
-        <TouchableWithoutFeedback onPress={handleBackdropClose}>
-          <View style={StyleSheet.absoluteFill} />
+      <KeyboardAvoidingView
+        style={styles.modalBackdrop}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      >
+        <TouchableWithoutFeedback onPress={close}>
+          <View style={styles.backdropTouch} />
         </TouchableWithoutFeedback>
-
         <View style={styles.modalCard}>
-          {/* STREAMLINED UNIFIED HEADER */}
           <View style={styles.modalHeader}>
             <View style={styles.headerLeft}>
               <View style={styles.headerIconBadge}>
-                <Sparkles size={16} color="#FFFFFF" strokeWidth={2.4} />
+                <Sparkles size={18} color={Palette.white} />
               </View>
               <View style={styles.headerTitleCol}>
-                <View style={styles.headerTitleRow}>
-                  <AppText style={styles.modalTitle}>EveSense Copilot</AppText>
-                  <View style={styles.waveBarsGroup}>
-                    <Animated.View style={[styles.miniWaveBar, { transform: [{ scaleY: miniWave1 }] }]} />
-                    <Animated.View style={[styles.miniWaveBar, styles.miniWaveBarCyan, { transform: [{ scaleY: miniWave2 }] }]} />
-                    <Animated.View style={[styles.miniWaveBar, styles.miniWaveBarPink, { transform: [{ scaleY: miniWave3 }] }]} />
-                    <Animated.View style={[styles.miniWaveBar, { transform: [{ scaleY: miniWave4 }] }]} />
-                  </View>
-                </View>
+                <AppText style={styles.modalTitle}>EveSense Copilot</AppText>
                 <AppText style={styles.modalSubtitle} numberOfLines={1}>
-                  {destinationLabel} • {boundConnection?.encryptionEnabled ? 'E2EE AES-256' : 'TLS Chuẩn'}
+                  {destinationLabel}
                 </AppText>
               </View>
             </View>
-
             <TouchableOpacity
-              accessibilityLabel="Đóng"
+              accessibilityLabel={t('evesense.router.close')}
               accessibilityRole="button"
-              activeOpacity={0.7}
+              disabled={isTransmitting}
+              onPress={close}
               style={styles.closeBtn}
-              onPress={handleBackdropClose}
             >
-              <X size={16} color={theme.textSecondary} />
+              <X size={18} color={theme.textSecondary} />
             </TouchableOpacity>
           </View>
-
-          {/* MAIN CONVERSATION AREA (SCROLLABLE HERO) */}
+          <View style={styles.contextBar}>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.contextChips}
+              style={styles.contextScroll}
+            >
+              <View style={styles.contextChip}>
+                <Sparkles size={13} color={accentColor} />
+                <AppText style={styles.contextChipText}>
+                  {t(`evesense.router.modes.${routingMode}.short`)}
+                </AppText>
+              </View>
+              <View style={styles.contextChip}>
+                {inferredIntent === 'auto' ? (
+                  <Bot size={13} color={accentColor} />
+                ) : (
+                  <Check size={13} color={accentColor} />
+                )}
+                <AppText
+                  testID="detected-intent"
+                  accessibilityLiveRegion="polite"
+                  style={styles.contextChipText}
+                >
+                  {activeProfileLabel}
+                </AppText>
+              </View>
+            </ScrollView>
+            <TouchableOpacity
+              testID="chat-routing-details"
+              accessibilityRole="button"
+              accessibilityLabel={t('evesense.router.chatDetails')}
+              accessibilityState={{ expanded: detailsVisible }}
+              style={styles.detailsButton}
+              onPress={() => {
+                readingEarlier.current = true;
+                followLatest.current = false;
+                setDetailsVisible(value => !value);
+                chatRef.current?.scrollTo({ y: 0, animated: false });
+              }}
+            >
+              <Info size={14} color={theme.textSecondary} />
+              <AppText style={styles.detailsText}>
+                {t('evesense.router.chatDetails')}
+              </AppText>
+              {detailsVisible ? (
+                <ChevronUp size={13} color={theme.textSecondary} />
+              ) : (
+                <ChevronDown size={13} color={theme.textSecondary} />
+              )}
+            </TouchableOpacity>
+          </View>
           <ScrollView
+            ref={chatRef}
             style={styles.modalBody}
             contentContainerStyle={styles.modalBodyContent}
-            showsVerticalScrollIndicator={false}
             keyboardShouldPersistTaps="handled"
+            keyboardDismissMode="on-drag"
+            scrollEventThrottle={100}
+            onScrollBeginDrag={() => {
+              readingEarlier.current = true;
+            }}
+            onScroll={({ nativeEvent }) => {
+              if (readingEarlier.current)
+                followLatest.current =
+                  nativeEvent.contentSize.height -
+                    nativeEvent.layoutMeasurement.height -
+                    nativeEvent.contentOffset.y <
+                  48;
+            }}
+            onContentSizeChange={() => {
+              if (followLatest.current)
+                chatRef.current?.scrollToEnd({ animated: false });
+            }}
           >
-            <View style={styles.chatThread}>
-              {messages.map(msg => {
-                if (msg.role === 'user') {
-                  return (
-                    <View key={msg.id} style={styles.userBubble}>
-                      <AppText style={styles.userBubbleText}>{msg.content}</AppText>
-                      <AppText style={styles.userBubbleMeta}>{msg.timestamp}</AppText>
-                    </View>
-                  );
-                }
-
-                return (
-                  <View key={msg.id} style={styles.assistantBubble}>
-                    <View style={styles.assistantHeader}>
-                      <Bot size={14} color="#6366F1" />
-                      <AppText style={styles.assistantName}>EveSense Assistant</AppText>
-                    </View>
-
-                    <AppText style={styles.assistantText}>{msg.content}</AppText>
-
-                    {/* STRUCTURED EXTRACTION CARD */}
-                    {msg.metadata?.extractedAmount && (
-                      <View style={styles.structuredCard}>
-                        <View style={styles.dataRow}>
-                          <AppText style={styles.dataLabel}>Số tiền bóc tách:</AppText>
-                          <AppText style={styles.dataValueAmount}>{msg.metadata.extractedAmount}</AppText>
-                        </View>
-                        {msg.metadata.extractedVendor && (
-                          <View style={styles.dataRow}>
-                            <AppText style={styles.dataLabel}>Địa điểm:</AppText>
-                            <AppText style={styles.dataValue}>{msg.metadata.extractedVendor}</AppText>
-                          </View>
-                        )}
-                        <View style={styles.dataRow}>
-                          <AppText style={styles.dataLabel}>Kênh đích:</AppText>
-                          <AppText style={styles.dataValueTarget}>{msg.metadata.destination}</AppText>
-                        </View>
-                      </View>
-                    )}
-
-                    {/* QUICK ACTION REPLIES */}
-                    {msg.quickReplies && msg.quickReplies.length > 0 && (
-                      <ScrollView
-                        horizontal
-                        showsHorizontalScrollIndicator={false}
-                        style={styles.quickRepliesScroll}
-                        contentContainerStyle={styles.quickRepliesContent}
-                      >
-                        {msg.quickReplies.map((reply, rIdx) => (
-                          <TouchableOpacity
-                            key={rIdx}
-                            activeOpacity={0.7}
-                            style={styles.replyChip}
-                            onPress={() => handleQuickReplyPress(reply)}
-                          >
-                            <CornerDownRight size={11} color={theme.primary} />
-                            <AppText style={styles.replyChipText}>{reply}</AppText>
-                          </TouchableOpacity>
-                        ))}
-                      </ScrollView>
-                    )}
-                  </View>
-                );
-              })}
+            {detailsVisible && (
+              <View style={styles.routingSummary}>
+                <View style={styles.routingLabel}>
+                  <Sparkles size={14} color={accentColor} />
+                  <AppText style={styles.routingLabelText}>
+                    {t(`evesense.router.modes.${routingMode}.short`)}
+                  </AppText>
+                  {inferredIntent !== 'auto' && (
+                    <Check size={14} color={theme.successText} />
+                  )}
+                </View>
+                <AppText
+                  accessibilityLiveRegion="polite"
+                  style={styles.intentTitle}
+                >
+                  {activeProfileLabel}
+                </AppText>
+                <AppText style={styles.assistantText}>
+                  {t(
+                    local
+                      ? 'evesense.router.dialogueLocal'
+                      : inferredIntent === 'auto'
+                      ? 'evesense.router.dialogueAuto'
+                      : 'evesense.router.dialogueDetected',
+                  )}
+                </AppText>
+                {notes.length > 0 && (
+                  <AppText style={styles.assistantText}>
+                    {t('evesense.router.reviewDescription')}
+                  </AppText>
+                )}
+              </View>
+            )}
+            <View
+              style={[
+                styles.assistantBubble,
+                notes.length === 0 &&
+                  !receipt?.totalAmount &&
+                  !attachmentEditor &&
+                  transmissionFeedback.type === 'idle' &&
+                  styles.emptyWelcome,
+              ]}
+            >
+              {notes.length === 0 && (
+                <View style={styles.assistantHeader}>
+                  <Bot size={16} color={accentColor} />
+                  <AppText style={styles.assistantName}>
+                    {t('evesense.router.reviewTitle')}
+                  </AppText>
+                </View>
+              )}
+              {notes.length === 0 && (
+                <AppText style={styles.assistantText}>
+                  {t('evesense.router.reviewDescription')}
+                </AppText>
+              )}
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                style={styles.quickRepliesScroll}
+                contentContainerStyle={styles.quickRepliesContent}
+              >
+                {quickReplies.map(intent => (
+                  <TouchableOpacity
+                    key={intent}
+                    accessibilityRole="button"
+                    disabled={busy}
+                    style={styles.replyChip}
+                    onPress={() =>
+                      setInputQuestion(t(`evesense.router.examples.${intent}`))
+                    }
+                  >
+                    <CornerDownRight size={12} color={accentColor} />
+                    <AppText style={styles.replyChipText}>
+                      {t(`evesense.router.intents.${intent}`)}
+                    </AppText>
+                  </TouchableOpacity>
+                ))}
+              </ScrollView>
             </View>
-          </ScrollView>
-
-          {/* DOCKED INTERACTION SECTION (PREVIEW + INPUT BAR) */}
-          <View style={styles.interactionSection}>
-            {/* FEEDBACK BANNER (If transmitting or done) */}
+            {notes.map((text, index) => (
+              <View key={index} style={styles.userBubble}>
+                <AppText selectable style={styles.userBubbleText}>
+                  {text}
+                </AppText>
+              </View>
+            ))}
+            {receipt?.totalAmount && (
+              <View style={styles.structuredCard}>
+                <AppText style={styles.dataLabel}>
+                  {t('evesense.router.localExtraction')}
+                </AppText>
+                <AppText style={styles.dataValueAmount}>
+                  {receipt.formattedAmount}
+                </AppText>
+                {receipt.vendor && (
+                  <AppText style={styles.assistantText}>
+                    {receipt.vendor}
+                  </AppText>
+                )}
+              </View>
+            )}
+            {attachment && (
+              <View style={styles.attachmentPreviewRow}>
+                <Image
+                  source={{ uri: attachment.uri }}
+                  style={styles.imagePreview}
+                  accessibilityLabel={t('evesense.router.attachmentPreview')}
+                />
+                <View style={styles.headerTitleCol}>
+                  <AppText style={styles.attachmentPreviewText}>
+                    {t('evesense.router.imageAttached')}
+                  </AppText>
+                  <AppText style={styles.modalSubtitle}>
+                    {attachment.mimeType === 'image/png' ? 'PNG' : 'JPEG'} ·{' '}
+                    {Math.ceil((attachment.base64.length * 3) / 4 / 1024)} KB
+                  </AppText>
+                </View>
+                <TouchableOpacity
+                  testID="remove-attachment"
+                  accessibilityLabel={t('evesense.router.removeAttachment')}
+                  accessibilityRole="button"
+                  disabled={busy}
+                  style={styles.closeBtn}
+                  onPress={() => {
+                    setAttachment(undefined);
+                    setImageInput('');
+                    setImageError(false);
+                  }}
+                >
+                  <X size={16} color={theme.textSecondary} />
+                </TouchableOpacity>
+              </View>
+            )}
+            {attachmentEditor && (
+              <View style={styles.structuredCard}>
+                <View style={styles.assistantHeader}>
+                  <ImageIcon size={16} color={accentColor} />
+                  <AppText style={styles.assistantName}>
+                    {t('evesense.router.attachTitle')}
+                  </AppText>
+                </View>
+                <AppText style={styles.assistantText}>
+                  {t('evesense.router.attachDescription')}
+                </AppText>
+                <TextInput
+                  testID="attachment-data-uri"
+                  accessibilityLabel={t('evesense.router.attachTitle')}
+                  value={imageInput}
+                  onChangeText={value => {
+                    setImageInput(value);
+                    setImageError(false);
+                  }}
+                  placeholder="data:image/jpeg;base64,…"
+                  placeholderTextColor={theme.textSecondary}
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  multiline
+                  style={styles.imageInput}
+                  editable={!busy}
+                />
+                {imageError && (
+                  <AppText accessibilityRole="alert" style={styles.errorText}>
+                    {t('evesense.router.imageError')}
+                  </AppText>
+                )}
+                <AppButton
+                  testID="use-attached-image"
+                  title={t('evesense.router.useImage')}
+                  variant="tonal"
+                  size="sm"
+                  disabled={busy}
+                  onPress={() => {
+                    const parsed = parseImageDataUri(imageInput);
+                    if (!parsed) {
+                      setImageError(true);
+                      return;
+                    }
+                    setAttachment(parsed);
+                    setImageError(false);
+                    setAttachmentEditor(false);
+                  }}
+                />
+              </View>
+            )}
             {transmissionFeedback.type !== 'idle' && (
               <View
+                accessibilityLiveRegion="polite"
                 style={[
                   styles.feedbackAlert,
-                  transmissionFeedback.type === 'success'
-                    ? styles.feedbackSuccess
-                    : styles.feedbackError,
+                  completed ? styles.feedbackSuccess : styles.feedbackError,
                 ]}
               >
                 <AppText
+                  selectable
                   style={[
                     styles.feedbackText,
-                    {
-                      color:
-                        transmissionFeedback.type === 'success'
-                          ? isDark
-                            ? '#34D399'
-                            : '#065F46'
-                          : isDark
-                          ? '#F87171'
-                          : '#991B1B',
-                    },
+                    completed ? styles.successText : styles.errorText,
                   ]}
                 >
                   {transmissionFeedback.message}
                 </AppText>
               </View>
             )}
-
-            {/* ATTACHMENT PREVIEW ROW (If file attached) */}
-            {attachedFile && (
-              <View style={styles.attachmentPreviewRow}>
-                <View style={styles.attachmentPreviewLeft}>
-                  <ImageIcon size={14} color={theme.primary} />
-                  <AppText style={styles.attachmentPreviewText} numberOfLines={1}>
-                    {attachedFile.name}
-                  </AppText>
-                  <AppText style={styles.attachmentSizeText}>({attachedFile.size})</AppText>
+          </ScrollView>
+          <View style={styles.interactionSection}>
+            {dictationHint && (
+              <AppText style={styles.modalSubtitle}>
+                {t('evesense.router.dictationHint')}
+              </AppText>
+            )}
+            <View style={styles.composer}>
+              <TextInput
+                ref={inputRef}
+                testID="capture-note"
+                accessibilityLabel={t('evesense.router.noteLabel')}
+                style={styles.textInput}
+                value={inputQuestion}
+                onChangeText={setInputQuestion}
+                placeholder={t('evesense.router.notePlaceholder')}
+                placeholderTextColor={theme.textSecondary}
+                editable={!busy}
+                multiline
+                maxLength={4000}
+              />
+              <View style={styles.inputBarContainer}>
+                <View style={styles.composerTools}>
+                  <TouchableOpacity
+                    testID="attach-image"
+                    accessibilityLabel={t('evesense.router.attachTitle')}
+                    accessibilityRole="button"
+                    disabled={busy}
+                    style={[
+                      styles.attachmentButton,
+                      attachment && styles.attachmentButtonActive,
+                    ]}
+                    onPress={() => {
+                      followLatest.current = true;
+                      readingEarlier.current = false;
+                      setAttachmentEditor(value => !value);
+                      setImageError(false);
+                    }}
+                  >
+                    <Paperclip size={20} color={accentColor} />
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    accessibilityLabel={t('evesense.router.dictate')}
+                    accessibilityRole="button"
+                    disabled={busy}
+                    style={styles.micButton}
+                    onPress={() => {
+                      inputRef.current?.focus();
+                      setDictationHint(true);
+                    }}
+                  >
+                    <Mic size={20} color={accentColor} />
+                  </TouchableOpacity>
                 </View>
                 <TouchableOpacity
-                  accessibilityLabel="Xóa file đính kèm"
-                  activeOpacity={0.7}
-                  style={styles.removeAttachmentBtn}
-                  onPress={() => setAttachedFile(null)}
+                  testID="chat-add-note"
+                  accessibilityLabel={t('evesense.router.addNote')}
+                  accessibilityRole="button"
+                  disabled={busy || !inputQuestion.trim()}
+                  accessibilityState={{
+                    disabled: busy || !inputQuestion.trim(),
+                  }}
+                  style={[
+                    styles.miniSendInsideInput,
+                    (busy || !inputQuestion.trim()) && styles.disabledControl,
+                  ]}
+                  onPress={sendQuestion}
                 >
-                  <X size={12} color={theme.textSecondary} />
+                  <ArrowUp size={17} color={Palette.white} />
                 </TouchableOpacity>
               </View>
-            )}
-
-            {/* MULTIMODAL INPUT BAR */}
-            <View style={styles.inputBarContainer}>
-              <TouchableOpacity
-                accessibilityLabel="Đính kèm file hoặc ảnh hóa đơn"
-                activeOpacity={0.8}
-                style={[styles.attachmentButton, attachedFile && styles.attachmentButtonActive]}
-                onPress={handleToggleAttachment}
-              >
-                <Paperclip size={18} color={attachedFile ? theme.primary : theme.textSecondary} />
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                activeOpacity={0.8}
-                style={[styles.micButton, isVoiceRecording && styles.micButtonRecording]}
-                onPress={handleVoiceMicToggle}
-              >
-                <Mic size={18} color={isVoiceRecording ? '#FFFFFF' : theme.primary} />
-              </TouchableOpacity>
-
-              <View style={styles.textInputWrapper}>
-                <TextInput
-                  style={styles.textInput}
-                  value={inputQuestion}
-                  onChangeText={setInputQuestion}
-                  placeholder={isVoiceRecording ? 'Đang lắng nghe...' : 'Hỏi tiếp hoặc chỉnh sửa ghi chú...'}
-                  placeholderTextColor={theme.textSecondary}
-                  onSubmitEditing={handleSendQuestion}
-                  returnKeyType="send"
-                />
-                {inputQuestion.trim().length > 0 && (
-                  <TouchableOpacity
-                    accessibilityLabel="Gửi câu hỏi"
-                    activeOpacity={0.8}
-                    style={styles.miniSendInsideInput}
-                    onPress={handleSendQuestion}
-                  >
-                    <ArrowUp size={16} color="#FFFFFF" strokeWidth={2.5} />
-                  </TouchableOpacity>
+            </View>
+            <View style={styles.privacyRow}>
+              <LockKeyhole size={12} color={theme.textSecondary} />
+              <AppText style={styles.privacyText}>
+                {t(
+                  local
+                    ? 'evesense.router.localPrivacy'
+                    : 'evesense.router.cloudPrivacy',
                 )}
-              </View>
+              </AppText>
+              <ArrowUpRight size={12} color={theme.textSecondary} />
             </View>
           </View>
-
-          {/* PINNED BOTTOM ACTION BUTTONS: CAN DEU SANG 2 BEN (50/50 SPLIT) */}
           <View style={styles.pinnedFooter}>
             <View style={styles.actionBtnCol}>
               <AppButton
-                title="Hủy"
+                title={t(
+                  completed
+                    ? 'evesense.router.close'
+                    : 'evesense.router.cancel',
+                )}
                 variant="outline"
-                size="md"
                 borderRadius={BorderRadius.pill}
-                style={styles.cancelBtn}
+                borderWidth={1}
+                borderColor={theme.primary}
                 textStyle={styles.cancelBtnText}
                 leftIcon={<X size={15} color={theme.text} />}
                 fullWidth
                 disabled={isTransmitting}
-                onPress={handleBackdropClose}
+                onPress={close}
               />
             </View>
             <View style={styles.actionBtnCol}>
               <AppButton
-                title={isTransmitting ? 'Đang gửi...' : 'Xác nhận gửi đi'}
+                testID="confirm-capture"
+                title={t(
+                  completed
+                    ? transmissionFeedback.processingState === 'accepted'
+                      ? 'evesense.delivery.closeReceipt'
+                      : 'evesense.router.done'
+                    : local
+                    ? 'evesense.router.saveLocal'
+                    : 'evesense.router.confirm',
+                )}
                 variant="primary"
-                size="md"
                 borderRadius={BorderRadius.pill}
-                style={styles.confirmBtn}
                 textStyle={styles.confirmBtnText}
-                leftIcon={isTransmitting ? undefined : <SendHorizontal size={15} color="#FFFFFF" strokeWidth={2.4} />}
+                leftIcon={
+                  completed ? (
+                    <Check size={16} color={Palette.white} />
+                  ) : (
+                    <SendHorizontal size={16} color={Palette.white} />
+                  )
+                }
                 loading={isTransmitting}
+                disabled={!canSend}
                 fullWidth
-                onPress={onConfirmDispatch}
+                onPress={async () => {
+                  if (canSend) await onConfirmDispatch(draft);
+                }}
               />
             </View>
           </View>
         </View>
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 };

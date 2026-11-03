@@ -110,7 +110,7 @@ describe('EveSense Self-Hosted Gateway & E2EE Security', () => {
 
       const result = await dispatchTaskEvent(connection, task, {
         note: 'Hóa đơn bảo mật nội bộ công ty',
-        imageBase64: 'data:image/jpeg;base64,mocked_base64_receipt',
+        imageBase64: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/fFoAAAAASUVORK5CYII=',
       });
 
       expect(result.success).toBe(true);
@@ -145,6 +145,8 @@ describe('EveSense Self-Hosted Gateway & E2EE Security', () => {
       expect(originalPayload.taskName).toBe('Báo cáo chi phí bảo mật');
       expect(originalPayload.note).toBe('Hóa đơn bảo mật nội bộ công ty');
       expect(originalPayload.hasImage).toBe(true);
+      expect(originalPayload.image.mimeType).toBe('image/png');
+      expect(originalPayload.image.base64).toContain('iVBORw0KGgo');
     });
 
     it('performs ping test successfully to Gateway', async () => {

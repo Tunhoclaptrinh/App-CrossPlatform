@@ -50,6 +50,13 @@ Mọi AI Agent làm việc trên mã nguồn ứng dụng (`app/`) **BẮT BUỘ
 
 ## 1. Project Directory Structure (`src/`)
 
+### Tri-Modal router implementation (2026-11-03)
+- Verified: lint zero errors/warnings, TypeScript zero errors, Jest 15 suites / 134 tests pass. No native camera/STT integration or live Make validation is claimed.
+- Keep `routingMode` in the existing unified store, with validated persistence and rollback. Keep Auto selection separate from the detected intent; manual selection locks the intent.
+- Track behavior, verification and remaining native integration in `docs/eveSense/TRI_MODAL_IMPLEMENTATION.md`. Do not present simulated attachments, STT, cloud analysis or fabricated financial checks as real results.
+- Home/Settings use feature-local styles and a radio mode picker. Edge must bypass network even if a remote connection exists; Cloud Auto bypasses local classification. REVIEW_REQUIRED leaves the draft editable.
+- Offline queue writes are serialized and must not overwrite unreadable storage or silently discard old records. The queue is not encrypted and has no automatic replay worker. Blueprint 05 requires credentials, data structures, target selection, validation and server-side deduplication before live use.
+
 - `src/assets/`: Static assets (images, custom icons, fonts). Export centrally via `src/assets/index.ts`.
 - `src/constants/`:
   - `colors.ts`: Semantic color system (Light & Dark mode) and Palette (50–950). Standardizes all 6 AccentPalettes (`cyan`, `blue`, `emerald`, `violet`, `amber`, `rose`) to WCAG AA compliant primary shades ($\ge 4.7:1$ contrast ratio against `#FFFFFF`) so solid primary buttons always display crisp white text.
@@ -488,3 +495,31 @@ Use `readableAccentColor` for small accent labels on tonal surfaces: retain prim
 Glass card highlights must follow the same radius as the card, with pointerEvents="none" so the decorative layer never captures touches. OfflineBanner placement="inline" reserves layout space for navigation shells; existing floating placement remains the default. Preserve main's AppCard surface/gap/disabled/accessibility API, ScreenWrapper slots, AppScreenLayout, AppNavigationTabBar and AppSwipeableRow when backporting; do not replace these with older study-branch files.
 
 Validation messages (AppInput/AppSelect/AppDateTimeInput) and destructive list labels use errorText rather than fill-red; selected AppSelect/outline segments use readableAccentColor. Keep caller overrides available.
+
+### Personal workspace launcher (2026-11-03)
+- In the workspace containing app/ and server/, npm run dev starts Android + Metro + the Node Gateway; dev:app/server/metro run individual parts, dev:docker/services run the Compose stack. See docs/LOCAL_DEVELOPMENT.md. The standalone mobile repo retains its original npm run android command.
+- Keep orchestration in workspace scripts/local-dev.cjs; do not edit shared mobile/native code or add global dependencies for local convenience. Use validated ports, health identity, optional .env.local, existing devices/AVDs, and ownership-aware process/container cleanup. Preserve external Metro/Gateway/containers and Docker volumes. Never report runtime success from syntax/unit checks alone.
+
+### Rà giao diện thực tế trên Android (03/11/2026)
+
+Đã truy cập emulator và build/cài app thành công. Sửa cục bộ modal dùng nền đặc theo sáng/tối khi theme glass, trạng thái disabled của nút thêm ghi chú, tint vùng ngắm, căn mô tả kết nối và tự cuộn chip nhận diện vào vùng nhìn thấy. Không sửa Core/Base. Chi tiết ảnh và kết quả kiểm tra tại `docs/eveSense/UI_REVIEW_2026-11-03.md` (tính từ root mobile repo). Kiểm chứng cuối lượt được cập nhật tại tài liệu đó.
+
+Kết quả rà UI cuối lượt: Android emulator build/install và kiểm tra ảnh thực thành công; Light/Dark, modal có bàn phím, rộng 360dp và chữ 130%. Lint/TypeScript sạch, Jest 15 suites / 134 tests PASS. Đã khôi phục density 272, system font scale 0.85 và app Light Mode. Bằng chứng và phạm vi chưa kiểm tra trong `docs/eveSense/UI_REVIEW_2026-11-03.md`.
+
+### Modal chat rộng hơn theo Telegram/Copilot (03/11/2026)
+
+Giữ nút bo tròn có viền; modal gần toàn màn hình theo safe area, chat cuộn độc lập, header/ngữ cảnh gọn và composer đủ chiều ngang với hàng công cụ dưới. Hướng dẫn dài mở qua Chi tiết; phản hồi dài thuộc body chat. Chỉ sửa component tính năng. Tiến độ, nguồn tham khảo và xác minh tại `docs/eveSense/CHAT_MODAL_REDESIGN_2026-11-03.md` (tính từ root mobile repo).
+
+Modal chat mới đã kiểm tra bằng ảnh emulator Light/Dark, 360dp/chữ 130% với bàn phím: giữ viền nút pill/circle, composer đủ chiều ngang, phản hồi và Chi tiết cuộn trong body. Lint/TypeScript sạch, Jest 15 suites / 136 tests PASS. Hai test mới giữ draft qua Chi tiết và giữ text/ảnh đến xác nhận. Xem `docs/eveSense/CHAT_MODAL_REDESIGN_2026-11-03.md` để biết nguồn tham khảo và giới hạn.
+
+### Emulator configuration preservation (2026-11-03)
+
+Before visual checks, record both in-app font/control/header settings and Android density/font scale; restore the exact user values afterward. Never use Reset Theme to switch appearance. Make credentials live in package/AVD storage, not Git or `.env.local`; do not clear/uninstall for build troubleshooting. External database recovery requires a private backup and a stopped app to avoid stale in-memory state overwriting restored values. Do not commit secrets or claim an unproven root cause. See `docs/eveSense/LOCAL_DATA_RECOVERY_2026-11-03.md`: one prior Make connection recovered, small font/control/header persist across restart; historical loss cause remains undetermined.
+
+### Personal webhook commit hygiene
+
+Keep actual Make webhook identifiers out of versioned defaults/docs. ConnectionManager starts with the provider base URL; existing persisted connections remain authoritative. Workspace `.env.local` is a private reference, not an automatic app configuration importer. Redacting current files does not rewrite existing Git history.
+
+### Configuration portability and delivery receipts (2026-11-03)
+
+User explicitly approved useAppStore-only changes for restoreConfiguration validation/rollback and persistence of globalContrast/globalShadow/globalControlVariant. Backup schema is an allowlist; raw JSON contains connection secrets, requires consent and private storage, excludes user/session/media/chat/queue/voice/gesture data. Restore previews hostname/counts then confirms replacement through the existing mutation queue; preserve optional override clearing and strip stale ping results. Do not use raw storage writes or the legacy XOR helper for backup security. dispatchTrackedTask records metadata only, once per result; HTTP 2xx means accepted unless a SUCCESS/COMPLETED response matches eventId. Do not retry delivery for a journal write failure. See docs/eveSense/BACKUP_AND_DELIVERY_2026-11-03.md.

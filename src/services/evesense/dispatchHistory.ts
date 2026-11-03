@@ -1,0 +1,60 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { z } from 'zod';
+import type { AutomationConnection, QuickTask } from '@/types/evesense';
+import { generateId } from '@/utils/id';
+import { dispatchTaskEvent } from './dispatcher';
+import type { DispatchTaskPayload, DispatchResult } from './dispatcher';
+
+const KEY = '@evesense_dispatch_history_v1';
+const entrySchema = z.object({
+  eventId: z.string().min(1).max(150),
+  taskName: z.string().max(200),
+  destination: z.string().max(100),
+  timestamp: z.string().datetime(),
+  processingState: z.enum(['accepted', 'completed', 'review_required', 'remote_error', 'unknown', 'local', 'queued']),
+  httpStatus: z.number().int().min(100).max(599).optional(),
+});
+export type DispatchHistoryEntry = z.infer<typeof entrySchema>;
+let writes: Promise<unknown> = Promise.resolve();
+
+export const dispatchHistory = {
+  async read(): Promise<DispatchHistoryEntry[]> {
+    const raw = await AsyncStorage.getItem(KEY);
+    return raw === null ? [] : z.array(entrySchema).max(100).parse(JSON.parse(raw));
+  },
+  record(entry: DispatchHistoryEntry): Promise<void> {
+    const next = writes.then(async () => {
+      const parsed = entrySchema.parse(entry);
+      const history = await dispatchHistory.read();
+      const updated = [parsed, ...history.filter(item => item.eventId !== parsed.eventId)].slice(0, 100);
+      await AsyncStorage.setItem(KEY, JSON.stringify(updated));
+    });
+    writes = next.catch(() => undefined);
+    return next;
+  },
+};
+
+/** A journal write failure must not resubmit an already delivered request. */
+export async function dispatchTrackedTask(
+  connection: AutomationConnection | undefined,
+  task: QuickTask,
+  payload: DispatchTaskPayload,
+): Promise<DispatchResult> {
+  const eventId = payload.eventId ?? generateId();
+  const result = await dispatchTaskEvent(connection, task, { ...payload, eventId });
+  try {
+    await dispatchHistory.record({
+      eventId,
+      taskName: task.name,
+      destination: result.delivery === 'local' ? 'device' : connection?.name ?? 'device',
+      timestamp: new Date().toISOString(),
+      processingState: result.processingState ?? (
+        result.delivery === 'local' ? 'local' : result.delivery === 'queued' ? 'queued' : 'unknown'
+      ),
+      httpStatus: result.status,
+    });
+    return { ...result, historySaved: true };
+  } catch {
+    return { ...result, historySaved: false };
+  }
+}

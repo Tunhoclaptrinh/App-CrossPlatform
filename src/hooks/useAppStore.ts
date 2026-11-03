@@ -12,10 +12,12 @@ import type {
   VoiceSettings,
   GestureSettings,
   AssistantMessage,
+  RoutingMode,
 } from '@/types/evesense';
 import {
   DEFAULT_VOICE_SETTINGS,
   DEFAULT_GESTURE_SETTINGS,
+  ROUTING_MODES,
 } from '@/types/evesense';
 import { getEveSenseTemplate } from '@/constants/evesenseTemplates';
 import { generateId } from '@/utils/id';
@@ -27,6 +29,7 @@ import {
   quickTaskSchema,
 } from '@/utils/evesense';
 import { testConnectionPing } from '@/services/evesense';
+import { parseConfigurationBackup, pickConfiguration } from '@/services/evesense/configurationBackup';
 import type { AccentColor } from '@/constants/colors';
 import type { RadiusPreset, ControlSizeKey } from '@/constants/theme';
 import type {
@@ -62,6 +65,9 @@ export const DEFAULT_SECURITY_CONFIG: SecurityConfig = {
 };
 
 export interface AppStoreState {
+  restoreConfiguration: (backup: string) => Promise<void>;
+  routingMode: RoutingMode;
+  setRoutingMode: (mode: RoutingMode) => Promise<void>;
   storeHydrationStatus: 'loading' | 'ready' | 'error';
   quickTasks: QuickTask[];
   saveQuickTask: (input: SaveQuickTaskInput) => Promise<string>;
@@ -181,7 +187,7 @@ const initializeAppStore: StateCreator<
   // Serialize store mutations so failed writes cannot roll back a newer edit.
   let storeWrites: Promise<unknown> = Promise.resolve();
   const mutateStore = <T,>(
-    mutation: () => { nextState: Partial<AppStoreState>; result: T },
+    mutation: () => { nextState: Partial<AppStoreState>; result: T; rollbackState?: Partial<AppStoreState> },
   ): Promise<T> => {
     const operation = storeWrites.then(async () => {
       if (getStore().storeHydrationStatus !== 'ready') {
@@ -189,12 +195,13 @@ const initializeAppStore: StateCreator<
       }
       const previousTasks = getStore().quickTasks;
       const previousConnections = getStore().connections;
-      const { nextState, result } = mutation();
+      const previousRoutingMode = getStore().routingMode;
+      const { nextState, result, rollbackState } = mutation();
       try {
         await api.setState(nextState);
       } catch {
         try {
-          await api.setState({ quickTasks: previousTasks, connections: previousConnections });
+          await api.setState({ quickTasks: previousTasks, connections: previousConnections, routingMode: previousRoutingMode, ...rollbackState });
         } catch {
           // In-memory rollback already happened; report original write failure.
         }
@@ -217,6 +224,18 @@ const initializeAppStore: StateCreator<
 
   return persist<AppStoreState, [], [], Partial<AppStoreState>>(
     (set, get) => ({
+      restoreConfiguration: async backup => {
+        await mutateStore(() => {
+          const nextState = parseConfigurationBackup(backup).configuration;
+          return { nextState, result: undefined, rollbackState: pickConfiguration(getStore()) };
+        });
+        await changeLanguage(getStore().language);
+      },
+      routingMode: 'hybrid_auto',
+      setRoutingMode: mode => mutateStore(() => {
+        if (!ROUTING_MODES.includes(mode)) throw new QuickTaskError('invalidSettings');
+        return { nextState: { routingMode: mode }, result: undefined };
+      }),
       storeHydrationStatus: 'loading',
       quickTasks: [],
       connections: [],
@@ -474,9 +493,13 @@ const initializeAppStore: StateCreator<
           throw new QuickTaskError('storageUnavailable');
         }
         const stored = persistedState as Partial<AppStoreState>;
+        if (stored.routingMode !== undefined && !ROUTING_MODES.includes(stored.routingMode)) {
+          throw new QuickTaskError('storageUnavailable');
+        }
         return {
           ...currentState,
           ...stored,
+          routingMode: stored.routingMode ?? 'hybrid_auto',
           quickTasks: parseStoredQuickTasks(stored.quickTasks),
           connections: parseStoredConnections(stored.connections),
           voiceSettings: { ...DEFAULT_VOICE_SETTINGS, ...(stored.voiceSettings || {}) },
@@ -486,6 +509,7 @@ const initializeAppStore: StateCreator<
         };
       },
       partialize: (state) => ({
+        routingMode: state.routingMode,
         quickTasks: state.quickTasks,
         connections: state.connections,
         voiceSettings: state.voiceSettings,
@@ -509,6 +533,9 @@ const initializeAppStore: StateCreator<
         radiusPreset: state.radiusPreset,
         globalControlSize: state.globalControlSize,
         fontScale: state.fontScale,
+        globalContrast: state.globalContrast,
+        globalShadow: state.globalShadow,
+        globalControlVariant: state.globalControlVariant,
         reduceMotion: state.reduceMotion,
         hapticsEnabled: state.hapticsEnabled,
         language: state.language,

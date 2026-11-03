@@ -18,6 +18,16 @@ export const AUTOMATION_PROVIDERS = [
 
 export type AutomationProvider = (typeof AUTOMATION_PROVIDERS)[number];
 
+export const ROUTING_MODES = ['hybrid_auto', 'cloud_ai', 'edge_local'] as const;
+export type RoutingMode = (typeof ROUTING_MODES)[number];
+export type InferredIntent = 'auto' | 'expense' | 'inventory' | 'calendar' | 'incident';
+
+export interface IntentDetection {
+  intent: InferredIntent;
+  confidence: number;
+  matchedKeywords: string[];
+}
+
 export interface AutomationConnection {
   id: string;
   name: string;

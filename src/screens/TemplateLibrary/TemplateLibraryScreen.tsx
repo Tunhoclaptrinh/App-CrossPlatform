@@ -82,6 +82,14 @@ export const TemplateLibraryScreen: React.FC<TemplateLibraryScreenProps> = ({
   const [searchQuery, setSearchQuery] = useState('');
   const [isSearching, setIsSearching] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
+  const blueprints = useMemo(() => [...AUTOMATION_BLUEPRINTS, {
+    id: 'bp-05',
+    name: '05. Gemini Universal Intent Router',
+    description: t('evesense.router.blueprintDescription'),
+    badges: ['Auto Detect', 'Sheets · Calendar', 'Drive · Slack'],
+    color: theme.primary,
+    filename: '05_gemini_universal_multimodal_router.json',
+  }], [t, theme.primary]);
 
   const CATEGORY_CHIPS = useMemo(
     () => [
@@ -249,7 +257,7 @@ export const TemplateLibraryScreen: React.FC<TemplateLibraryScreenProps> = ({
               </AppText>
             </View>
             <AppBadge
-              label="4 Luồng AI"
+              label={t('evesense.router.blueprintCount', { count: blueprints.length })}
               variant="neutral"
               size="sm"
               shape="pill"
@@ -262,7 +270,7 @@ export const TemplateLibraryScreen: React.FC<TemplateLibraryScreenProps> = ({
             )}
           </AppText>
 
-          {AUTOMATION_BLUEPRINTS.map(bp => (
+          {blueprints.map(bp => (
             <AppCard
               key={bp.id}
               surface="theme"

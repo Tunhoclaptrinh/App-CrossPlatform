@@ -4,6 +4,31 @@
  * Perfect for offline standalone mode, self-hosted deployments, and instant pre-dispatch extraction.
  */
 
+import type { IntentDetection, InferredIntent } from '@/types/evesense';
+
+/** Intent confidence is a heuristic score, not a calibrated probability. */
+export function detectLocalIntent(text: string): IntentDetection {
+  const normalized = text.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().trim();
+  if (/\b(khong|dung|chua|not|never)\b/.test(normalized)) {
+    return { intent: 'auto', confidence: 0, matchedKeywords: [] };
+  }
+  const rules: Array<{ intent: Exclude<InferredIntent, 'auto'>; pattern: RegExp }> = [
+    { intent: 'expense', pattern: /\b(hoa don|chi tieu|bien lai|thanh toan|chi phi|receipt|invoice|expense)\b/g },
+    { intent: 'inventory', pattern: /\b(ghi nho do|do dac|do vat|cat o|cat trong|cat vao|de o|chia khoa|luu vi tri|inventory|remember where|stored in)\b/g },
+    { intent: 'calendar', pattern: /\b(lich hen|cuoc hen|dat lich|them lich|nhac toi|cuoc hop|hen gap|appointment|schedule|meeting|remind me)\b/g },
+    { intent: 'incident', pattern: /\b(su co|hong hoc|bi hong|tai nan|ro ri|chay no|bao hong|incident|broken|accident|leak)\b/g },
+  ];
+  const matches = rules.map(rule => ({
+    intent: rule.intent,
+    keywords: normalized.match(rule.pattern) ?? [],
+  })).filter(match => match.keywords.length > 0);
+  if (matches.length !== 1) {
+    return { intent: 'auto', confidence: 0, matchedKeywords: matches.flatMap(match => match.keywords) };
+  }
+  return { intent: matches[0].intent, confidence: 0.94, matchedKeywords: matches[0].keywords };
+}
+
 export interface ParsedReceiptEntity {
   vendor?: string;
   totalAmount?: number;
