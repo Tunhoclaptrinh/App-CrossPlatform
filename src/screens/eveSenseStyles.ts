@@ -169,4 +169,36 @@ export const createEveSenseStyles = (theme: ThemeColors) =>
       fontSize: 12,
       color: theme.textSecondary,
     },
+    blueprintSection: {
+      marginTop: Spacing.lg,
+      gap: Spacing.sm,
+    },
+    blueprintHeaderRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      paddingHorizontal: Spacing.xs,
+    },
+    blueprintHeaderTitle: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: Spacing.xs,
+    },
+    blueprintCardRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: Spacing.md,
+    },
+    blueprintBadgeRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      flexWrap: 'wrap',
+      gap: Spacing.xs,
+      marginTop: 4,
+    },
+    blueprintFilenameText: {
+      fontSize: 11,
+      color: theme.textSecondary,
+      marginTop: 2,
+    },
   });

@@ -261,6 +261,53 @@ export const createStyles = (theme: ThemeColors, isDark: boolean) =>
     micButtonRecording: {
       backgroundColor: '#EF4444',
     },
+    attachmentButton: {
+      width: 44,
+      height: 44,
+      borderRadius: BorderRadius.full,
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.05)',
+    },
+    attachmentButtonActive: {
+      backgroundColor: isDark ? 'rgba(99, 102, 241, 0.28)' : 'rgba(99, 102, 241, 0.16)',
+      borderColor: theme.primary,
+      borderWidth: 1,
+    },
+    attachmentPreviewRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      paddingHorizontal: Spacing.md,
+      paddingVertical: Spacing.xs + 2,
+      borderRadius: BorderRadius.pill,
+      backgroundColor: isDark ? 'rgba(99, 102, 241, 0.18)' : 'rgba(99, 102, 241, 0.08)',
+      borderWidth: 1,
+      borderColor: isDark ? 'rgba(99, 102, 241, 0.35)' : 'rgba(99, 102, 241, 0.20)',
+    },
+    attachmentPreviewLeft: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: Spacing.xs + 2,
+      flex: 1,
+    },
+    attachmentPreviewText: {
+      fontSize: 12.5,
+      fontWeight: '600',
+      color: theme.primary,
+    },
+    attachmentSizeText: {
+      fontSize: 11,
+      color: theme.textSecondary,
+    },
+    removeAttachmentBtn: {
+      width: 22,
+      height: 22,
+      borderRadius: BorderRadius.full,
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: isDark ? 'rgba(255, 255, 255, 0.12)' : 'rgba(0, 0, 0, 0.08)',
+    },
     sendButton: {
       width: 44,
       height: 44,

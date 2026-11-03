@@ -1,7 +1,16 @@
 import React, { useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { CalendarDays, ChevronRight, Package, Receipt } from 'lucide-react-native';
+import {
+  CalendarDays,
+  ChevronRight,
+  Package,
+  Receipt,
+  Sparkles,
+  Cpu,
+  Bot,
+  Zap,
+} from 'lucide-react-native';
 import {
   AppBadge,
   AppCard,
@@ -14,6 +23,50 @@ import { EVE_SENSE_TEMPLATES } from '@/constants/evesenseTemplates';
 import { useThemeMode } from '@/hooks';
 import type { TemplateLibraryScreenProps } from '@/navigation/types';
 import { createStyles } from './styles';
+
+interface AutomationBlueprintItem {
+  id: string;
+  name: string;
+  description: string;
+  badges: string[];
+  color: string;
+  filename: string;
+}
+
+const AUTOMATION_BLUEPRINTS: AutomationBlueprintItem[] = [
+  {
+    id: 'bp-01',
+    name: '01. Gemini Smart Expense Copilot',
+    description: 'Trợ lý AI Gemini bóc tách hóa đơn, lọc bỏ Ping sạch sẽ, đối soát VAT 8% và ghi vào Google Sheets.',
+    badges: ['Gemini AI', 'Google Sheets', 'Lọc sạch Ping'],
+    color: '#2563EB',
+    filename: '01_gemini_smart_expense_copilot.json',
+  },
+  {
+    id: 'bp-02',
+    name: '02. Gemini Vision & Drive Assistant',
+    description: 'Nhận ảnh hóa đơn đính kèm từ điện thoại, upload Google Drive và phân tích thị giác.',
+    badges: ['Google Drive', 'Gemini Vision', 'Đính kèm ảnh'],
+    color: '#059669',
+    filename: '02_gemini_vision_drive_catalog.json',
+  },
+  {
+    id: 'bp-03',
+    name: '03. Field Incident Safety Copilot',
+    description: 'Lắc máy phát hiện sự cố, Gemini đánh giá rủi ro và gửi Gmail khẩn cấp kèm checklist an toàn.',
+    badges: ['Gmail Alert', 'Cảm biến lắc', 'Risk Analysis'],
+    color: '#D97706',
+    filename: '03_field_incident_gemini_copilot.json',
+  },
+  {
+    id: 'bp-04',
+    name: '04. Conversational AI Assistant',
+    description: 'Trợ lý ảo đối thoại 2 chiều hỏi đáp trực tiếp qua Webhook với lịch sử ngữ cảnh.',
+    badges: ['2-Way Chat', 'Interactive Q&A', 'Trợ lý số'],
+    color: '#7C3AED',
+    filename: '04_conversational_ai_chat.json',
+  },
+];
 
 export const TemplateLibraryScreen: React.FC<TemplateLibraryScreenProps> = ({
   navigation,
@@ -141,6 +194,88 @@ export const TemplateLibraryScreen: React.FC<TemplateLibraryScreenProps> = ({
           );
         })
       )}
+
+      {/* KHO BLUEPRINTS TỰ ĐỘNG HÓA CHO MAKE.COM */}
+      <View style={styles.blueprintSection}>
+        <View style={styles.blueprintHeaderRow}>
+          <View style={styles.blueprintHeaderTitle}>
+            <Sparkles size={16} color={theme.primary} strokeWidth={2.2} />
+            <AppText variant="h3">
+              {t('evesense.automationBlueprintsTitle', 'Kho Blueprint Tự Động Hóa (Make.com)')}
+            </AppText>
+          </View>
+          <AppBadge
+            label="4 Luồng AI Mẫu"
+            variant="neutral"
+            size="sm"
+            shape="pill"
+          />
+        </View>
+        <AppText color={theme.textSecondary} style={styles.templateCardSummary}>
+          {t(
+            'evesense.blueprintsIntro',
+            'Các kịch bản tự động hóa sẵn sàng Import vào Make.com với 1 click (nằm trong thư mục deploy/make/workflows/).',
+          )}
+        </AppText>
+
+        {AUTOMATION_BLUEPRINTS.map(bp => (
+          <AppCard
+            key={bp.id}
+            surface="theme"
+            variant="glass"
+            shadow="sm"
+            padding="base"
+          >
+            <View style={styles.blueprintCardRow}>
+              <View
+                style={[
+                  styles.flatIconBadge,
+                  {
+                    backgroundColor: `${bp.color}15`,
+                    borderColor: `${bp.color}35`,
+                  },
+                ]}
+              >
+                {bp.id === 'bp-01' ? (
+                  <Bot size={20} color={bp.color} strokeWidth={2} />
+                ) : bp.id === 'bp-02' ? (
+                  <Sparkles size={20} color={bp.color} strokeWidth={2} />
+                ) : bp.id === 'bp-03' ? (
+                  <Zap size={20} color={bp.color} strokeWidth={2} />
+                ) : (
+                  <Cpu size={20} color={bp.color} strokeWidth={2} />
+                )}
+              </View>
+              <View style={styles.templateCardContent}>
+                <AppText style={styles.templateCardTitle} numberOfLines={1}>
+                  {bp.name}
+                </AppText>
+                <AppText
+                  style={styles.templateCardSummary}
+                  color={theme.textSecondary}
+                  numberOfLines={2}
+                >
+                  {bp.description}
+                </AppText>
+                <View style={styles.blueprintBadgeRow}>
+                  {bp.badges.map((b, idx) => (
+                    <AppBadge
+                      key={idx}
+                      label={b}
+                      variant="info"
+                      size="sm"
+                      shape="pill"
+                    />
+                  ))}
+                </View>
+                <AppText style={styles.blueprintFilenameText}>
+                  📁 deploy/make/workflows/{bp.filename}
+                </AppText>
+              </View>
+            </View>
+          </AppCard>
+        ))}
+      </View>
     </AppScreenLayout>
   );
 };

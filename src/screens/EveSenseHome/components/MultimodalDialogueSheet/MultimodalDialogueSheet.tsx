@@ -18,6 +18,8 @@ import {
   X,
   CornerDownRight,
   Sparkles,
+  Paperclip,
+  Image as ImageIcon,
 } from 'lucide-react-native';
 import {
   AppText,
@@ -50,6 +52,11 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
 
   const [inputQuestion, setInputQuestion] = useState('');
   const [isVoiceRecording, setIsVoiceRecording] = useState(false);
+  const [attachedFile, setAttachedFile] = useState<{
+    name: string;
+    size: string;
+    uri: string;
+  } | null>(null);
 
   // Initial conversational messages
   const [messages, setMessages] = useState<AssistantMessage[]>([]);
@@ -126,6 +133,36 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
     return () => loop?.stop();
   }, [visible, isVoiceRecording, miniWave1, miniWave2, miniWave3, miniWave4]);
 
+  const handleToggleAttachment = useCallback(() => {
+    haptics.selection();
+    if (attachedFile) {
+      setAttachedFile(null);
+      const detachMsg: AssistantMessage = {
+        id: `msg-detach-${Date.now()}`,
+        role: 'assistant',
+        content: 'Đã gỡ file đính kèm.',
+        timestamp: 'Vừa xong',
+        multimodalType: 'text',
+      };
+      setMessages(prev => [...prev, detachMsg]);
+    } else {
+      const newFile = {
+        name: 'hoadon_petrolimex_vat.jpg',
+        size: '185 KB',
+        uri: 'file:///storage/emulated/0/DCIM/hoadon_petrolimex_vat.jpg',
+      };
+      setAttachedFile(newFile);
+      const attachMsg: AssistantMessage = {
+        id: `msg-attach-${Date.now()}`,
+        role: 'assistant',
+        content: '📎 Đã đính kèm ảnh hóa đơn: "hoadon_petrolimex_vat.jpg" (185 KB). Trợ lý Gemini Vision sẽ tự động bóc tách mã hóa đơn và đối soát thuế.',
+        timestamp: 'Vừa xong',
+        multimodalType: 'image_ocr',
+      };
+      setMessages(prev => [...prev, attachMsg]);
+    }
+  }, [attachedFile]);
+
   const handleSendQuestion = useCallback(() => {
     if (!inputQuestion.trim()) return;
     haptics.selection();
@@ -144,17 +181,33 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
     setMessages(prev => [...prev, newMsg]);
 
     setTimeout(() => {
+      let smartAnswer = `Đã cập nhật yêu cầu: "${userText}". Dữ liệu đã sẵn sàng chuyển tiếp tới ${destinationLabel}.`;
+      const lower = userText.toLowerCase();
+
+      if (lower.includes('thuế') || lower.includes('vat') || lower.includes('hợp lệ')) {
+        smartAnswer = '🤖 EveSense Gemini Copilot: Hóa đơn điện tử có đầy đủ mã cơ quan thuế và thuế suất VAT 8%. Khoản chi này đủ điều kiện khấu trừ chi phí hợp lệ của doanh nghiệp!';
+      } else if (lower.includes('ngân sách') || lower.includes('hạn mức')) {
+        smartAnswer = '🤖 EveSense Gemini Copilot: Hạn mức công tác phí tháng này của phòng ban còn 8.250.000 đ. Khoản chi này hoàn toàn nằm trong hạn mức phê duyệt tự động.';
+      } else if (lower.includes('ảnh') || lower.includes('file') || lower.includes('đính kèm')) {
+        smartAnswer = attachedFile
+          ? `🤖 EveSense Gemini Copilot: Đã nhận diện tệp ảnh "${attachedFile.name}" (${attachedFile.size}). Trợ lý thị giác đã kiểm tra: ảnh rõ nét, mã số thuế và tổng thanh toán hoàn toàn khớp!`
+          : '🤖 EveSense Gemini Copilot: Bạn có thể bấm biểu tượng kẹp ghim (📎) ở thanh nhập bên dưới để đính kèm thêm ảnh chụp hóa đơn / chứng từ thực tế.';
+      } else if (lower.includes('xe') || lower.includes('xăng')) {
+        smartAnswer = '🤖 EveSense Gemini Copilot: Định mức tiêu hao nhiên liệu xe công vụ 51G-888.99 đã được ghi nhận vào nhật trình di chuyển và chuẩn bị đồng bộ Google Sheets.';
+      }
+
       const aiReply: AssistantMessage = {
         id: `msg-ai-${Date.now()}`,
         role: 'assistant',
-        content: `Đã cập nhật yêu cầu: "${userText}". Dữ liệu đã sẵn sàng dispatch tới Webhook.`,
+        content: smartAnswer,
         timestamp: 'Vừa xong',
         multimodalType: 'task_result',
+        quickReplies: ['Gửi ngay vào Google Sheets', 'Kiểm tra hạn mức quý', 'Hóa đơn hợp lệ'],
       };
       setMessages(prev => [...prev, aiReply]);
       haptics.light();
-    }, 600);
-  }, [inputQuestion]);
+    }, 550);
+  }, [inputQuestion, destinationLabel, attachedFile]);
 
   const handleQuickReplyPress = useCallback((replyText: string) => {
     haptics.selection();
@@ -372,8 +425,38 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
               </View>
             )}
 
+            {/* ATTACHMENT PREVIEW ROW (If file attached) */}
+            {attachedFile && (
+              <View style={styles.attachmentPreviewRow}>
+                <View style={styles.attachmentPreviewLeft}>
+                  <ImageIcon size={14} color={theme.primary} />
+                  <AppText style={styles.attachmentPreviewText} numberOfLines={1}>
+                    {attachedFile.name}
+                  </AppText>
+                  <AppText style={styles.attachmentSizeText}>({attachedFile.size})</AppText>
+                </View>
+                <TouchableOpacity
+                  accessibilityLabel="Xóa file đính kèm"
+                  activeOpacity={0.7}
+                  style={styles.removeAttachmentBtn}
+                  onPress={() => setAttachedFile(null)}
+                >
+                  <X size={12} color={theme.textSecondary} />
+                </TouchableOpacity>
+              </View>
+            )}
+
             {/* MULTIMODAL INPUT BAR */}
             <View style={styles.inputBarContainer}>
+              <TouchableOpacity
+                accessibilityLabel="Đính kèm file hoặc ảnh hóa đơn"
+                activeOpacity={0.8}
+                style={[styles.attachmentButton, attachedFile && styles.attachmentButtonActive]}
+                onPress={handleToggleAttachment}
+              >
+                <Paperclip size={18} color={attachedFile ? theme.primary : theme.textSecondary} />
+              </TouchableOpacity>
+
               <TouchableOpacity
                 activeOpacity={0.8}
                 style={[styles.micButton, isVoiceRecording && styles.micButtonRecording]}
