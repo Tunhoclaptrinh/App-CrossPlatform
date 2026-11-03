@@ -1,5 +1,6 @@
 import React, { useState, useCallback, useEffect, useRef } from 'react';
 import { View, Animated, TouchableOpacity } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import {
   Mic,
   Volume2,
@@ -87,7 +88,8 @@ const VOICE_PERSONAS: Array<{
 export const GestureVoiceSettingsScreen: React.FC<GestureVoiceSettingsScreenProps> = ({
   navigation,
 }) => {
-  const { theme, isDark } = useThemeMode();
+  const { t } = useTranslation();
+  const { theme, isDark, reduceMotion } = useThemeMode();
   const styles = createStyles(theme, isDark);
 
   const voiceSettings = useAppStore(state => state.voiceSettings);
@@ -100,6 +102,12 @@ export const GestureVoiceSettingsScreen: React.FC<GestureVoiceSettingsScreenProp
 
   const [isListeningTest, setIsListeningTest] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const testTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => {
+    if (testTimer.current !== null) clearTimeout(testTimer.current);
+    if (toastTimer.current !== null) clearTimeout(toastTimer.current);
+  }, []);
 
   // Animated Waveform heights (Native Driver for 60fps performance)
   const waveAnim1 = useRef(new Animated.Value(0.3)).current;
@@ -113,7 +121,7 @@ export const GestureVoiceSettingsScreen: React.FC<GestureVoiceSettingsScreenProp
   // Waveform loop when listening test is active
   useEffect(() => {
     let animationLoop: Animated.CompositeAnimation | null = null;
-    if (isListeningTest) {
+    if (isListeningTest && !reduceMotion) {
       const createBarAnim = (anim: Animated.Value, min: number, max: number, duration: number) =>
         Animated.loop(
           Animated.sequence([
@@ -153,47 +161,51 @@ export const GestureVoiceSettingsScreen: React.FC<GestureVoiceSettingsScreenProp
     return () => {
       animationLoop?.stop();
     };
-  }, [isListeningTest, waveAnim1, waveAnim2, waveAnim3, waveAnim4, waveAnim5, waveAnim6, waveAnim7]);
+  }, [isListeningTest, reduceMotion, waveAnim1, waveAnim2, waveAnim3, waveAnim4, waveAnim5, waveAnim6, waveAnim7]);
 
   const showToast = useCallback((msg: string) => {
+    if (toastTimer.current !== null) clearTimeout(toastTimer.current);
     setToastMessage(msg);
-    setTimeout(() => {
+    toastTimer.current = setTimeout(() => {
+      toastTimer.current = null;
       setToastMessage(null);
     }, 3500);
   }, []);
 
   const handleTestMicToggle = useCallback(() => {
     haptics.heavy();
+    if (testTimer.current !== null) {
+      clearTimeout(testTimer.current);
+      testTimer.current = null;
+    }
     if (!isListeningTest) {
       setIsListeningTest(true);
-      showToast('Đang nghe: Nói thử "Hey Eve, quét hóa đơn này"...');
-      setTimeout(() => {
+      showToast(t('evesense.voiceLab.started'));
+      testTimer.current = setTimeout(() => {
+        testTimer.current = null;
         setIsListeningTest(false);
-        haptics.success();
         const action = ACTION_NODE_OPTIONS.find(a => a.id === gestureSettings.holdToTalkAction);
-        const actionName = action ? action.name : 'Trợ lý AI';
-        showToast(`Đã nhận diện lệnh thoại -> Kích hoạt Action Node: [${actionName}]`);
+        showToast(t('evesense.voiceLab.finished', { action: action?.name ?? 'EveSense' }));
       }, 3000);
     } else {
       setIsListeningTest(false);
-      setToastMessage(null);
+      showToast(t('evesense.voiceLab.cancelled'));
     }
-  }, [isListeningTest, gestureSettings.holdToTalkAction, showToast]);
+  }, [isListeningTest, gestureSettings.holdToTalkAction, showToast, t]);
 
   const handleSimulateShake = useCallback(() => {
     haptics.heavy();
     const action = ACTION_NODE_OPTIONS.find(a => a.id === gestureSettings.shakeAction);
-    const actionName = action ? action.name : 'Chưa gán';
-    showToast(`Cảm biến gia tốc phát hiện lắc máy -> Kích hoạt Action Node: [${actionName}]!`);
-  }, [gestureSettings.shakeAction, showToast]);
+    showToast(t('evesense.voiceLab.shakeMessage', { action: action?.name ?? 'EveSense' }));
+  }, [gestureSettings.shakeAction, showToast, t]);
 
   const handleSelectVoice = useCallback(
     (voiceId: AiVoicePersona) => {
       haptics.selection();
       setVoiceSettings({ aiVoice: voiceId });
-      showToast(`Đã chuyển sang giọng: ${VOICE_PERSONAS.find(p => p.id === voiceId)?.name}`);
+      showToast(t('evesense.voiceLab.voiceSaved', { voice: VOICE_PERSONAS.find(p => p.id === voiceId)?.name }));
     },
-    [setVoiceSettings, showToast],
+    [setVoiceSettings, showToast, t],
   );
 
   const handleResetAll = useCallback(() => {
@@ -229,21 +241,20 @@ export const GestureVoiceSettingsScreen: React.FC<GestureVoiceSettingsScreenProp
       <AppCard surface="theme" variant="glass" style={styles.heroCard}>
         <View style={styles.heroBadgeRow}>
           <AppBadge
-            label={isListeningTest ? 'Đang phân tích âm thanh' : 'Trực quan hóa sóng âm'}
+            label={t(isListeningTest ? 'evesense.voiceLab.active' : 'evesense.voiceLab.idle')}
             variant={isListeningTest ? 'error' : 'neutral'}
             size="sm"
             shape="pill"
             icon={<Radio size={12} color={isListeningTest ? '#EF4444' : theme.textSecondary} />}
           />
           <AppText variant="caption" color={theme.textSecondary}>
-            Độ trễ &lt; 250ms
+            {t('evesense.voiceLab.notRecording')}
           </AppText>
         </View>
 
-        <AppText style={styles.heroTitle}>Phản Hồi Giọng Nói & Cử Chỉ 2 Chiều</AppText>
+        <AppText style={styles.heroTitle}>{t('evesense.voiceLab.title')}</AppText>
         <AppText style={styles.heroDescription}>
-          Giao tiếp với EveSense thông qua từ khóa đánh thức, sóng âm thời gian thực và cử chỉ lắc
-          máy rảnh tay.
+          {t('evesense.voiceLab.description')}
         </AppText>
 
         {/* Live Audio Waveform */}
@@ -259,7 +270,8 @@ export const GestureVoiceSettingsScreen: React.FC<GestureVoiceSettingsScreenProp
 
         <View style={styles.heroActionRow}>
           <AppButton
-            title={isListeningTest ? 'Dừng test' : 'Thử Micro'}
+            testID="simulate-voice"
+            title={t(isListeningTest ? 'evesense.voiceLab.stop' : 'evesense.voiceLab.start')}
             variant={isListeningTest ? 'danger' : 'primary'}
             size="sm"
             borderRadius={BorderRadius.pill}
@@ -268,7 +280,8 @@ export const GestureVoiceSettingsScreen: React.FC<GestureVoiceSettingsScreenProp
             onPress={handleTestMicToggle}
           />
           <AppButton
-            title="Thử lắc máy"
+            testID="simulate-shake"
+            title={t('evesense.voiceLab.shake')}
             variant="tonal"
             size="sm"
             borderRadius={BorderRadius.pill}
@@ -347,7 +360,7 @@ export const GestureVoiceSettingsScreen: React.FC<GestureVoiceSettingsScreenProp
               <View style={styles.settingTextGroup}>
                 <AppText style={styles.settingTitle}>Từ khóa đánh thức "Hey Eve"</AppText>
                 <AppText style={styles.settingSubtitle}>
-                  Cho phép đánh thức ứng dụng và bắt đầu lệnh thu nhận rảnh tay.
+                  {t('evesense.voiceLab.wakePreference')}
                 </AppText>
               </View>
             </View>
@@ -370,7 +383,7 @@ export const GestureVoiceSettingsScreen: React.FC<GestureVoiceSettingsScreenProp
               <View style={styles.settingTextGroup}>
                 <AppText style={styles.settingTitle}>Tự động đọc phản hồi (Auto TTS)</AppText>
                 <AppText style={styles.settingSubtitle}>
-                  AI tự động đọc câu trả lời hoặc tóm tắt nội dung sau khi xử lý.
+                  {t('evesense.voiceLab.ttsPreference')}
                 </AppText>
               </View>
             </View>
@@ -393,7 +406,7 @@ export const GestureVoiceSettingsScreen: React.FC<GestureVoiceSettingsScreenProp
               <View style={styles.settingTextGroup}>
                 <AppText style={styles.settingTitle}>Hội thoại liên tục (Continuous Q&A)</AppText>
                 <AppText style={styles.settingSubtitle}>
-                  Giữ micro mở để bạn có thể hỏi tiếp các câu hỏi ngữ cảnh tiếp theo.
+                  {t('evesense.voiceLab.conversationPreference')}
                 </AppText>
               </View>
             </View>

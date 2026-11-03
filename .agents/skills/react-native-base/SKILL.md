@@ -519,3 +519,15 @@ Before visual checks, record both in-app font/control/header settings and Androi
 ### Personal webhook commit hygiene
 
 Keep actual Make webhook identifiers out of versioned defaults/docs. ConnectionManager starts with the provider base URL; existing persisted connections remain authoritative. Workspace `.env.local` is a private reference, not an automatic app configuration importer. Redacting current files does not rewrite existing Git history.
+
+### Configuration portability and delivery receipts (2026-11-03)
+
+User explicitly approved useAppStore-only changes for restoreConfiguration validation/rollback and persistence of globalContrast/globalShadow/globalControlVariant. Backup schema is an allowlist; raw JSON contains connection secrets, requires consent and private storage, excludes user/session/media/chat/queue/voice/gesture data. Restore previews hostname/counts then confirms replacement through the existing mutation queue; preserve optional override clearing and strip stale ping results. Do not use raw storage writes or the legacy XOR helper for backup security. dispatchTrackedTask records metadata only, once per result; HTTP 2xx means accepted unless a SUCCESS/COMPLETED response matches eventId. Do not retry delivery for a journal write failure. See docs/eveSense/BACKUP_AND_DELIVERY_2026-11-03.md.
+
+Legacy Make aiReply remains readable with an explicit unconfirmed receipt; never turn it into completion without correlated eventId. Blueprint 01–04 response templates now echo eventId after business actions. Updating repository JSON does not deploy the live Make scenario.
+
+Xác minh cuối lượt backup/delivery: app lint/TypeScript sạch, 17 suites / 165 tests PASS; Share sheet và restore snapshot qua UI Android đã kiểm tra, mở lại app giữ cấu hình/kích thước. Server test và blueprint validation PASS; không gửi Make thật. Bằng chứng và giới hạn trong `docs/eveSense/BACKUP_AND_DELIVERY_2026-11-03.md` (từ root mobile repo).
+
+### Device capability audit (2026-11-03)
+
+Do not claim mic recording, camera capture, document/photo selection, wakeword, TTS or real accelerometer detection from existing UI/settings. These native integrations are absent; Android APK lacks RECORD_AUDIO. Voice lab now explicitly simulates, cancels timers on stop/unmount, respects reduced motion and never fabricates recognition/sensor success. Modal manual data-URI images must pass native onLoad before their bytes enter the draft or confirmation enables; onError preserves notes and blocks send; version guards reject stale image events. Native runtime audit confirmed 112-byte PNG preservation in Edge; no live Make request. 17 suites/167 tests pass but hardware remains unimplemented. See docs/eveSense/FUNCTIONAL_AUDIT_2026-11-03.md before reporting readiness.

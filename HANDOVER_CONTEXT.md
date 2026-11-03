@@ -1,10 +1,11 @@
 # TÀI LIỆU BÀN GIAO NGỮ CẢNH DỰ ÁN (PROJECT HANDOVER CONTEXT)
 ## EveSense — Smart Task & Multimodal Sensing Mesh Node
 
-> **Thời điểm cập nhật:** 2026-11-03 (Bổ sung triển khai Tri-Modal Router)
-> **Trạng thái Git:** Cả 2 nhánh `main` và `feat/evesense` đã được kiểm thử, hợp nhất và đẩy lên GitHub (`git@github.com:Tunhoclaptrinh/App-CrossPlatform.git`).  
+> **Thời điểm cập nhật:** 2026-11-03 (Backup cấu hình, nhật ký gửi và hợp đồng phản hồi Make)
+> **Chức năng thiết bị:** Ghi âm/STT, camera, file/photo picker, wakeword/TTS và listener accelerometer chưa tích hợp. Gate pass không có nghĩa các chức năng này chạy thật; xem `docs/eveSense/FUNCTIONAL_AUDIT_2026-11-03.md`.
+> **Trạng thái Git:** Mobile ở `feat/evesense`; kiểm tra `git status`/`git log` trước khi commit hoặc đồng bộ. Các ghi chú đã push/merge ở các phần lịch sử không đại diện cho working tree hiện tại.
 > **Trạng thái Quality Gates hiện tại:** **100% ĐẠT** (15/15 Jest Test Suites — 136/136 Unit Tests Pass, 0 TypeScript Error, 0 ESLint Warning).
-> **Thư mục làm việc chuẩn:** `/home/tuant-ubuntu-hp/Projects/Study/App-CrossPlatform` (Kho Git Mobile App: `app/`).
+> **Thư mục làm việc hiện tại:** `/home/tuant-ubuntu-hp/Projects/Study/ReactNative` (Mobile Git: `app/`; Server Git: `server/`; workspace root ngoài hai repo).
 
 ---
 
@@ -159,3 +160,19 @@ Modal được nới gần toàn vùng khả dụng, max-width token 768dp và s
 ### Checkpoint commit — 03/11/2026
 
 Bản hiện tại bỏ URL Make cá nhân khỏi ConnectionManager và hướng dẫn; connection trên Android và `.env.local` riêng được giữ nguyên. App và Server có Git riêng, workspace root không có Git. Launcher `scripts/local-dev.cjs` cùng root package/config là tài nguyên local ngoài hai repo và chưa được version hóa trong checkpoint này. Ưu tiên tiếp theo từ giới hạn đã quan sát: backup/restore cấu hình, trạng thái xử lý Cloud thực thay vì chỉ HTTP 200, camera/photo picker/STT native, hàng đợi mã hóa và đồng bộ chống trùng. Các thay đổi Core/native mới vẫn cần phê duyệt theo Rule 0.
+
+## 10. Backup/restore và nhật ký gửi — 03/11/2026
+
+Settings → Sao lưu & khôi phục: Share JSON sau consent riêng tư; paste/validate/preview/xác nhận trước restore. Bản sao chỉ gồm connections/tasks/routing/language/appearance, có credentials chưa mã hóa; không có auth session, media/chat, voice/gesture, offline queue/history. Store action đã được người dùng phê duyệt rõ ràng: dùng mutation queue/validation/rollback, giữ state khác và xóa ping status cũ. Đã bổ sung persist globalContrast/globalShadow/globalControlVariant. Không sửa common/navigation/native/dependencies.
+
+Home → Nhật ký gửi: metadata tối đa 100 event, không lấy transcript/ảnh/URL/key. HTTP 2xx là accepted; completed cần status SUCCESS/COMPLETED và eventId khớp. Lỗi history không tự gửi lại. Câu trả lời AI từ scenario cũ vẫn hiện nhưng kèm nhãn chưa xác nhận; blueprint 01–04 đã echo eventId. Sửa repo không tự deploy scenario Make.
+
+Gates: app lint/tsc sạch, 17 suites / 165 tests PASS; server test và validator JSON/blueprint PASS. Runtime Android đã thử Share sheet rồi hủy và restore snapshot thật từ UI; đóng/mở app giữ connections cùng kích thước nhỏ. Density272/font0.85/Light giữ nguyên. Metro được mở lại sau khi phiên trước đã dừng, không reinstall/reset. Không gửi thêm task/ping Make. Bản riêng ngoài Git tại `.evesense-backups/` workspace root (chưa mã hóa, 700/600). Chi tiết/ảnh tại `docs/eveSense/BACKUP_AND_DELIVERY_2026-11-03.md`.
+
+Chưa có camera/STT native, backup mã hóa trong app, hàng đợi mã hóa/replay worker hoặc polling trạng thái Cloud. Không dùng helper XOR cũ làm nền cho tuyên bố AES an toàn. Native/dependency/Core ngoài phạm vi store đã duyệt vẫn cần approval Rule 0. Trong lượt kiểm tra có thay đổi HEAD/staging từ phía workspace; giữ nguyên staging có sẵn, không tự reset/rebase/push.
+
+## 11. Audit thực tế nút mic/đính kèm/camera — 03/11/2026
+
+Đã thử mic Home/modal và appops/file audio; app không có recorder/STT, chỉ focus bàn phím. Kẹp giấy không mở Files/Photo Picker, chỉ dán JPEG/PNG data URI. Camera chỉ mở Copilot. Voice lab trước audit có waveform/timer và thông báo như nhận diện thật; đã sửa nhãn mô phỏng/cancel timer/preference rõ ràng. Không thêm native/dependency hoặc mở rộng quyền Core.
+
+Đã test file URI/PDF bị từ chối, PNG thật112byte preview/lưu Edge đúng byte/note/intent/history; ảnh hỏng header-only từng được nhận nhầm, đã chặn bằng native decode gate trong modal. Chạm đúp mở tác vụ; sensor AVD bị disabled nên không tính shake hardware là pass. Dữ liệu thử được dọn riêng, mode Hybrid và toàn bộ cấu hình cũ giữ nguyên. Lượt này không gửi Make. Lint/tsc sạch,17 suites/167 tests PASS, không thay thế kiểm chứng hardware. Chi tiết case/ảnh/giới hạn: `docs/eveSense/FUNCTIONAL_AUDIT_2026-11-03.md`.

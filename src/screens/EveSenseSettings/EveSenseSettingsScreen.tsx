@@ -43,6 +43,7 @@ import type { EveSenseSettingsScreenProps } from '@/navigation/types';
 import type { ThemeMode, ThemeStyle } from '@/hooks/useAppStore';
 import { ConnectionManager } from './components/ConnectionManager';
 import { RoutingModePicker } from './components/RoutingModePicker';
+import { ConfigurationBackupPanel } from './components/ConfigurationBackupPanel/ConfigurationBackupPanel';
 import { createStyles } from './styles';
 
 const ACCENT_OPTIONS: Array<{ id: AccentColor; hex: string; label: string }> = [
@@ -117,6 +118,7 @@ export const EveSenseSettingsScreen: React.FC<EveSenseSettingsScreenProps> = ({
       )}
 
       <RoutingModePicker />
+      <View style={styles.section}><ConfigurationBackupPanel /></View>
 
       {/* 1. GIAO DIỆN & PHONG CÁCH BASE UI */}
       <View style={styles.section}>
@@ -304,14 +306,14 @@ export const EveSenseSettingsScreen: React.FC<EveSenseSettingsScreenProps> = ({
               <View style={styles.gestureTitleRow}>
                 <AppText style={styles.gestureTitle}>Cử chỉ & Giọng nói AI</AppText>
                 <AppBadge
-                  label={voiceSettings.wakeWordEnabled ? '"Hey Eve" BẬT' : 'Tùy chỉnh'}
+                  label={t(voiceSettings.wakeWordEnabled ? 'evesense.voiceLab.preferenceOn' : 'evesense.voiceLab.preferenceOff')}
                   variant="success"
                   size="sm"
                   shape="pill"
                 />
               </View>
               <AppText style={styles.gestureSubtitle} numberOfLines={2}>
-                Từ khóa "Hey Eve", Lắc máy để quét, Đối thoại hỏi đáp 2 chiều & Giọng AI Neural
+                {t('evesense.voiceLab.entryDescription')}
               </AppText>
             </View>
             <ChevronRight size={20} color={theme.textSecondary} />

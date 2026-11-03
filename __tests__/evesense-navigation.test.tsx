@@ -1,5 +1,5 @@
 import React from 'react';
-import { TextInput } from 'react-native';
+import { Share, TextInput } from 'react-native';
 import TestRenderer, { act } from 'react-test-renderer';
 import {
   NavigationContainer,
@@ -15,6 +15,7 @@ import { useAppStore } from '@/hooks/useAppStore';
 import type { RootStackParamList } from '@/navigation/types';
 import i18n from '@/i18n';
 import { offlineQueue } from '@/services/evesense';
+import { createConfigurationBackup } from '@/services/evesense/configurationBackup';
 
 const navigation = createNavigationContainerRef<RootStackParamList>();
 let view: TestRenderer.ReactTestRenderer;
@@ -325,8 +326,127 @@ test('wide chat composer retains submitted text, unsent text and a real image un
   const image = view.root.findAll(node => node.props.testID === 'attachment-data-uri' && typeof node.props.onChangeText === 'function')[0];
   await act(async () => image.props.onChangeText(`data:image/png;base64,${base64}`));
   await press('use-attached-image');
+  const confirm = view.root.findAll(node => node.props.testID === 'confirm-capture' && typeof node.props.onPress === 'function')[0];
+  expect(confirm.props.disabled).toBe(true);
+  const preview = view.root.findAll(node => node.props.accessibilityLabel === 'Ảnh đính kèm xem trước' && typeof node.props.onLoad === 'function')[0];
+  await act(async () => preview.props.onLoad());
   await press('chat-routing-details');
   await press('chat-routing-details');
   await press('confirm-capture');
   expect(await offlineQueue.getQueue()).toEqual([expect.objectContaining({ payload: expect.objectContaining({ note: 'Lưu hóa đơn Highlands Coffee 65000 đồng\nThanh toán bằng thẻ', imageBase64: base64, imageMimeType: 'image/png', routingMode: 'edge_local' }) })]);
+});
+
+test('backup sharing requires explicit private-data consent and never sends a webhook', async () => {
+  const share = jest.spyOn(Share, 'share').mockResolvedValue({ action: Share.sharedAction, activityType: undefined });
+  const network = jest.spyOn(globalThis, 'fetch');
+  await press('tab-EveSenseSettings');
+  const exportButton = () => view.root.findAll(node => node.props.testID === 'export-configuration' && typeof node.props.onPress === 'function')[0];
+  expect(exportButton().props.disabled).toBe(true);
+  await press('export-configuration');
+  expect(share).not.toHaveBeenCalled();
+  const consent = view.root.findAll(node => node.props.testID === 'backup-sensitive-consent' && typeof node.props.onValueChange === 'function')[0];
+  await act(async () => consent.props.onValueChange(true));
+  await press('export-configuration');
+  expect(share).toHaveBeenCalledTimes(1);
+  expect(JSON.parse(share.mock.calls[0][0].message!).format).toBe('evesense.configuration');
+  expect(network).not.toHaveBeenCalled();
+});
+
+test('backup restore previews configuration and changes nothing until explicit confirmation', async () => {
+  const network = jest.spyOn(globalThis, 'fetch');
+  await act(async () => { await useAppStore.setState({ connections: [], fontScale: 'small', globalControlSize: 'sm', headerSize: 'sm' }); });
+  const original = createConfigurationBackup(useAppStore.getState());
+  await act(async () => { await useAppStore.setState({ fontScale: 'large', globalControlSize: 'lg', headerSize: 'lg' }); });
+  await press('tab-EveSenseSettings');
+  await press('open-configuration-import');
+  const input = () => view.root.findAll(node => node.props.testID === 'configuration-import-input' && typeof node.props.onChangeText === 'function')[0];
+  await act(async () => input().props.onChangeText(original));
+  await press('inspect-configuration');
+  expect(useAppStore.getState().fontScale).toBe('large');
+  await press('request-configuration-restore');
+  const dialog = view.root.findAll(node => node.props.visible && node.props.title === i18n.t('evesense.backup.restoreTitle') && typeof node.props.onConfirm === 'function')[0];
+  expect(dialog).toBeDefined();
+  expect(useAppStore.getState().fontScale).toBe('large');
+  await act(async () => dialog.props.onConfirm());
+  expect(useAppStore.getState()).toMatchObject({ fontScale: 'small', globalControlSize: 'sm', headerSize: 'sm' });
+  await act(async () => useAppStore.persist.rehydrate());
+  expect(useAppStore.getState().fontScale).toBe('small');
+  expect(network).not.toHaveBeenCalled();
+});
+
+test('editing an import after inspection removes the restore action until revalidated', async () => {
+  const original = createConfigurationBackup(useAppStore.getState());
+  await press('tab-EveSenseSettings');
+  await press('open-configuration-import');
+  const input = () => view.root.findAll(node => node.props.testID === 'configuration-import-input' && typeof node.props.onChangeText === 'function')[0];
+  await act(async () => input().props.onChangeText(original));
+  await press('inspect-configuration');
+  expect(view.root.findAll(node => node.props.testID === 'request-configuration-restore').length).toBeGreaterThan(0);
+  await act(async () => input().props.onChangeText('{broken'));
+  expect(view.root.findAll(node => node.props.testID === 'request-configuration-restore')).toHaveLength(0);
+  await press('inspect-configuration');
+  expect(JSON.stringify(view.toJSON())).toContain('Không dùng được bản sao');
+});
+
+test('legacy AI replies remain visible while an uncorrelated HTTP receipt stays unconfirmed', async () => {
+  const network = jest.spyOn(globalThis, 'fetch').mockResolvedValue({
+    ok: true, status: 200,
+    json: async () => ({ status: 'SUCCESS', aiReply: 'Legacy assistant response' }),
+  } as Response);
+  await act(async () => {
+    await useAppStore.setState({ connections: [] });
+    await useAppStore.getState().saveConnection({ name: 'Make test', provider: 'make', webhookUrl: 'https://example.com/test' });
+  });
+  await press('capture-task');
+  const note = view.root.findAll(node => node.props.testID === 'capture-note' && typeof node.props.onChangeText === 'function')[0];
+  await act(async () => note.props.onChangeText('Ghi nhớ đồ: sổ tay trên bàn'));
+  await press('confirm-capture');
+  expect(network).toHaveBeenCalledTimes(1);
+  const rendered = JSON.stringify(view.toJSON());
+  expect(rendered).toContain('Legacy assistant response');
+  expect(rendered).toContain('Chưa có xác nhận xử lý nghiệp vụ');
+  expect(rendered).toContain('Đóng biên nhận');
+});
+
+test('native image decode failure blocks confirmation and preserves the composed note', async () => {
+  await offlineQueue.clearAll();
+  await press('capture-task');
+  const note = () => view.root.findAll(node => node.props.testID === 'capture-note' && typeof node.props.onChangeText === 'function')[0];
+  await act(async () => note().props.onChangeText('Keep this note even if the image is broken'));
+  await press('attach-image');
+  const image = view.root.findAll(node => node.props.testID === 'attachment-data-uri' && typeof node.props.onChangeText === 'function')[0];
+  await act(async () => image.props.onChangeText('data:image/png;base64,iVBORw0KGgoAAAAA'));
+  await press('use-attached-image');
+  const preview = view.root.findAll(node => node.props.accessibilityLabel === 'Ảnh đính kèm xem trước' && typeof node.props.onError === 'function')[0];
+  const oldLoad = preview.props.onLoad;
+  await act(async () => preview.props.onError());
+  const confirm = () => view.root.findAll(node => node.props.testID === 'confirm-capture' && typeof node.props.onPress === 'function')[0];
+  expect(confirm().props.disabled).toBe(true);
+  await press('confirm-capture');
+  expect(await offlineQueue.getQueue()).toHaveLength(0);
+  expect(note().props.value).toBe('Keep this note even if the image is broken');
+  expect(JSON.stringify(view.toJSON())).toContain('Ảnh chưa đọc được');
+  await press('remove-attachment');
+  await act(async () => oldLoad());
+  expect(view.root.findAll(node => node.props.testID === 'remove-attachment')).toHaveLength(0);
+  expect(note().props.value).toBe('Keep this note even if the image is broken');
+});
+
+test('voice simulation is labelled honestly and stopping cancels its pending result', async () => {
+  jest.useFakeTimers();
+  try {
+    await press('tab-GestureVoiceSettings');
+    expect(JSON.stringify(view.toJSON())).toContain('Không thu âm');
+    await press('simulate-voice');
+    await act(async () => { jest.advanceTimersByTime(1000); });
+    await press('simulate-voice');
+    await act(async () => { jest.advanceTimersByTime(2500); });
+    const rendered = JSON.stringify(view.toJSON());
+    expect(rendered).toContain('Đã dừng mô phỏng');
+    expect(rendered).not.toContain('Đã kết thúc mô phỏng. Kịch bản được gán:');
+    expect(rendered).not.toContain('Đã nhận diện lệnh thoại');
+  } finally {
+    jest.clearAllTimers();
+    jest.useRealTimers();
+  }
 });

@@ -397,3 +397,15 @@ Modal chat mới đã kiểm tra bằng ảnh emulator Light/Dark, 360dp/chữ 1
 ### Checkpoint chuẩn bị commit — 03/11/2026
 
 Mẫu kết nối Make dùng URL nền, không chứa hook cá nhân; nhập hook của bạn trong Settings. Bản tham chiếu riêng ở `.env.local` của workspace không tự đồng bộ sang app và không thuộc commit. Gates hiện tại: 15 suites / 136 tests; tài liệu trong `docs/eveSense/LOCAL_DATA_RECOVERY_2026-11-03.md` phân biệt ping, gửi tác vụ HTTP 200 và nghiệp vụ Cloud chưa được xác minh.
+
+### Backup cấu hình và nhật ký gửi
+
+Settings có xuất JSON qua Share sheet và khôi phục bản sao sau preview/xác nhận. Home có lịch sử theo eventId, phân biệt HTTP đã nhận với phản hồi xử lý xong. Bản sao có credentials chưa mã hóa, chỉ lưu ở nơi riêng; không bao gồm toàn bộ dữ liệu app. Xem [hành vi, quyền Core đã duyệt và giới hạn](docs/eveSense/BACKUP_AND_DELIVERY_2026-11-03.md).
+
+Các mẫu Make 01–04 đã bổ sung eventId trong phản hồi. App vẫn hiển thị câu trả lời AI từ scenario cũ, đồng thời ghi rõ chưa xác nhận xử lý khi thiếu mã đối chiếu; cần cập nhật module Response của scenario thực để nhận trạng thái hoàn tất.
+
+Xác minh cuối lượt backup/delivery: app lint/TypeScript sạch, 17 suites / 165 tests PASS; Share sheet và restore snapshot qua UI Android đã kiểm tra, mở lại app giữ cấu hình/kích thước. Server test và blueprint validation PASS; không gửi Make thật. Bằng chứng và giới hạn trong `docs/eveSense/BACKUP_AND_DELIVERY_2026-11-03.md` (từ root mobile repo).
+
+### Trạng thái chức năng thiết bị sau audit thực tế
+
+**Ghi âm/STT, camera và trình chọn file/ảnh native chưa được tích hợp.** Mic hiện focus bàn phím; kẹp giấy nhập JPEG/PNG data URI; lab giọng nói là mô phỏng. Đã sửa thông báo giả nhận diện và chặn ảnh chưa decode/ảnh hỏng trước gửi. [Bảng kiểm thử chức năng trên emulator](docs/eveSense/FUNCTIONAL_AUDIT_2026-11-03.md) phân biệt luồng thật, mô phỏng và phần chưa triển khai. Gates mới:17 suites/167 tests; không dùng kết quả Jest để khẳng định hardware đã hoạt động.

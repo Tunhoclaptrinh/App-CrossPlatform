@@ -75,6 +75,9 @@ export const MultimodalDialogueSheet: React.FC<
   const [attachmentEditor, setAttachmentEditor] = useState(false);
   const [imageInput, setImageInput] = useState('');
   const [imageError, setImageError] = useState(false);
+  const [attachmentReady, setAttachmentReady] = useState(false);
+  const imageVersion = useRef(0);
+  const previewVersion = imageVersion.current;
   const [dictationHint, setDictationHint] = useState(false);
   const [detailsVisible, setDetailsVisible] = useState(false);
   const completed = transmissionFeedback.type === 'success';
@@ -83,10 +86,10 @@ export const MultimodalDialogueSheet: React.FC<
   const draft = useMemo(
     () => ({
       note,
-      imageBase64: attachment?.base64,
-      imageMimeType: attachment?.mimeType,
+      imageBase64: attachmentReady ? attachment?.base64 : undefined,
+      imageMimeType: attachmentReady ? attachment?.mimeType : undefined,
     }),
-    [note, attachment],
+    [note, attachment, attachmentReady],
   );
   const receipt = useMemo(
     () =>
@@ -102,9 +105,12 @@ export const MultimodalDialogueSheet: React.FC<
     !busy &&
     Boolean(note.trim() || attachment) &&
     !imageError &&
+    (!attachment || attachmentReady) &&
     !attachmentEditor;
 
   useEffect(() => {
+    imageVersion.current += 1;
+    setAttachmentReady(false);
     if (visible) {
       setInputQuestion('');
       setNotes([]);
@@ -364,13 +370,22 @@ export const MultimodalDialogueSheet: React.FC<
             {attachment && (
               <View style={styles.attachmentPreviewRow}>
                 <Image
+                  key={previewVersion}
                   source={{ uri: attachment.uri }}
                   style={styles.imagePreview}
                   accessibilityLabel={t('evesense.router.attachmentPreview')}
+                  onLoad={() => {
+                    if (previewVersion === imageVersion.current) setAttachmentReady(true);
+                  }}
+                  onError={() => {
+                    if (previewVersion !== imageVersion.current) return;
+                    setAttachmentReady(false);
+                    setImageError(true);
+                  }}
                 />
                 <View style={styles.headerTitleCol}>
                   <AppText style={styles.attachmentPreviewText}>
-                    {t('evesense.router.imageAttached')}
+                    {t(imageError ? 'evesense.router.imageUnreadable' : attachmentReady ? 'evesense.router.imageAttached' : 'evesense.router.imageChecking')}
                   </AppText>
                   <AppText style={styles.modalSubtitle}>
                     {attachment.mimeType === 'image/png' ? 'PNG' : 'JPEG'} ·{' '}
@@ -384,6 +399,8 @@ export const MultimodalDialogueSheet: React.FC<
                   disabled={busy}
                   style={styles.closeBtn}
                   onPress={() => {
+                    imageVersion.current += 1;
+                    setAttachmentReady(false);
                     setAttachment(undefined);
                     setImageInput('');
                     setImageError(false);
@@ -392,6 +409,11 @@ export const MultimodalDialogueSheet: React.FC<
                   <X size={16} color={theme.textSecondary} />
                 </TouchableOpacity>
               </View>
+            )}
+            {imageError && !attachmentEditor && (
+              <AppText accessibilityRole="alert" style={styles.errorText}>
+                {t('evesense.router.imageError')}
+              </AppText>
             )}
             {attachmentEditor && (
               <View style={styles.structuredCard}>
@@ -437,6 +459,8 @@ export const MultimodalDialogueSheet: React.FC<
                       setImageError(true);
                       return;
                     }
+                    imageVersion.current += 1;
+                    setAttachmentReady(false);
                     setAttachment(parsed);
                     setImageError(false);
                     setAttachmentEditor(false);
@@ -571,7 +595,9 @@ export const MultimodalDialogueSheet: React.FC<
                 testID="confirm-capture"
                 title={t(
                   completed
-                    ? 'evesense.router.done'
+                    ? transmissionFeedback.processingState === 'accepted'
+                      ? 'evesense.delivery.closeReceipt'
+                      : 'evesense.router.done'
                     : local
                     ? 'evesense.router.saveLocal'
                     : 'evesense.router.confirm',

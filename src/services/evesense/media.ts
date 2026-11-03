@@ -6,7 +6,7 @@ export interface ImageAttachment {
   mimeType: ImageMimeType;
 }
 
-/** Accept real bytes only. A file:// path cannot be read by a remote webhook. */
+/** Parse bytes/header/size; native UI decoding and the server must validate content. */
 export function parseImageDataUri(value: string): ImageAttachment | undefined {
   const match = value
     .trim()

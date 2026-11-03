@@ -518,3 +518,15 @@ Khi rà UI, ghi nhận và khôi phục cả `fontScale`, `globalControlSize`, `
 ### Cấu hình cá nhân trong commit
 
 Không nhúng URL Make thật vào mẫu mặc định hoặc tài liệu versioned. ConnectionManager dùng URL nền `https://hook.eu1.make.com/`; URL thật do người dùng nhập trong Settings. Tệp `.env.local` tham chiếu của workspace được ignore và không tự import vào AsyncStorage. Thay URL mẫu trong source không đổi kết nối đã lưu trên thiết bị. Loại bỏ URL khỏi bản hiện tại không xóa URL đã có trong lịch sử Git.
+
+### Configuration backup and delivery receipts
+
+Backup chỉ dùng allowlist `configurationSchema`, format/version rõ ràng, không xuất login/media/chat/queue. JSON chứa thông tin kết nối chưa mã hóa: cần consent trước Share, preview hostname/counts trước import và xác nhận thay thế. Restore chỉ qua action store đã được phê duyệt, cùng mutation queue/validation/rollback; không ghi trực tiếp AsyncStorage từ màn hình. Ba preference contrast/shadow/control variant phải được persist. HTTP 2xx chỉ là accepted; completed đòi status nghiệp vụ cùng eventId khớp. Lỗi ghi lịch sử không được gây gửi lặp. Nhật ký metadata tối đa 100, không chứa nội dung thu nhận hoặc credentials.
+
+Phản hồi AI từ scenario cũ vẫn được hiển thị kèm trạng thái accepted/chưa xác nhận nghiệp vụ nếu thiếu eventId. Các mẫu 01–04 echo eventId sau action thật; chỉnh blueprint trong repo không tự cập nhật scenario Make. Chỉ status nghiệp vụ cùng eventId khớp mới được gắn completed.
+
+Xác minh cuối lượt backup/delivery: app lint/TypeScript sạch, 17 suites / 165 tests PASS; Share sheet và restore snapshot qua UI Android đã kiểm tra, mở lại app giữ cấu hình/kích thước. Server test và blueprint validation PASS; không gửi Make thật. Bằng chứng và giới hạn trong `docs/eveSense/BACKUP_AND_DELIVERY_2026-11-03.md` (từ root mobile repo).
+
+### Phân biệt UI mô phỏng và chức năng thiết bị thật
+
+Không gọi waveform Animated/timer là thu âm, nhận diện lệnh, phát hiện sensor hoặc engine realtime. Các lựa chọn giọng/wakeword/TTS chưa có engine phải ghi rõ preference/mô phỏng; stop/unmount hủy timer demo. Với ảnh thu nhận, parser header/size không đủ xác nhận tệp đọc được: chỉ bật gửi và đưa byte vào draft khi Native Image onLoad; onError giữ note/chặn gửi, callback preview cũ phải bị vô hiệu hóa. Không bỏ nút để che feature chưa tích hợp. QA phải báo hardware chưa triển khai và Cloud chưa xác minh tách khỏi lint/tsc/Jest.
