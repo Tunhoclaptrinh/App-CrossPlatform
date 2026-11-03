@@ -198,6 +198,27 @@ sequenceDiagram
 
 ---
 
+### Bước 4.3: Sử Dụng Blueprint Có Sẵn (Import Vào Make.com Trong 30 Giây)
+Bạn **hoàn toàn không cần phải tạo thủ công từng Node trên Make.com**. Dự án đã cấu hình sẵn 2 tệp Blueprint JSON chuẩn của Make.com tại `server/deploy/make/workflows/`:
+
+1. **`evesense_make_starter_blueprint.json` (Gói Khởi Động Nhanh):**
+   - Đã ghép sẵn: `Custom Webhook` $\rightarrow$ `Webhook Response (HTTP 200)`.
+   - Phản hồi tự động xác nhận mã `taskId`, tên tác vụ và timestamp về điện thoại.
+2. **`evesense_make_multimodal_router_blueprint.json` (Bộ Điều Phối 3 Nhánh Đa Năng):**
+   - Đã ghép sẵn: `Custom Webhook` $\rightarrow$ `Router`:
+     - **Nhánh 1 (Hóa đơn):** Bộ lọc `templateId = "expense"` $\rightarrow$ Trích xuất số tiền & nhà cung cấp $\rightarrow$ Phản hồi kết quả.
+     - **Nhánh 2 (Ghi nhớ đồ):** Bộ lọc `templateId = "inventory"` $\rightarrow$ Trích xuất vị trí cất $\rightarrow$ Phản hồi kết quả.
+     - **Nhánh 3 (Tác vụ khác):** Nhánh mặc định tiếp nhận mọi sự kiện Action Node.
+
+**Các bước Import trên giao diện Make.com:**
+1. Tạo Scenario mới trên Make.com.
+2. Nhìn xuống thanh công cụ dưới đáy màn hình, bấm vào biểu tượng ba chấm **`...`**.
+3. Chọn **"Import Blueprint"** ➔ Chọn tệp `evesense_make_starter_blueprint.json` (hoặc `evesense_make_multimodal_router_blueprint.json`).
+4. Toàn bộ các module và đường nối sẽ xuất hiện trên màn hình.
+5. Bấm vào module Webhook đầu tiên ➔ Chọn hoặc tạo Webhook URL ➔ Sao chép URL dán vào ứng dụng EveSense là xong!
+
+---
+
 ## 5. CẤU TRÚC DỮ LIỆU PAYLOAD CHUẨN
 
 Khi bạn kích hoạt bất kỳ Action Node nào, EveSense sẽ gửi một gói tin HTTP POST với định dạng JSON tiêu chuẩn như sau:

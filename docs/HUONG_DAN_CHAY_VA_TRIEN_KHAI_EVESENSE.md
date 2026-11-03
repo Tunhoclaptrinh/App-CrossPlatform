@@ -134,6 +134,11 @@ EveSense hỗ trợ thiết lập kết nối cực kỳ trực quan tại màn 
    - Ánh xạ: Cột Số tiền $\leftarrow$ `{{1.data.extractedAmount}}`, Cột Nơi chi $\leftarrow$ `{{1.data.extractedVendor}}`, Cột Cảm biến $\leftarrow$ `{{1.triggerSource}}`.
    - Thêm module **Webhook Response** với Status 200: `{"status": "SUCCESS"}` để phản hồi lại điện thoại.
    - Chi tiết 3 kịch bản mẫu xem tại [HUONG_DAN_TOAN_DIEN_EVESENSE_ACTION_NODE.md](eveSense/HUONG_DAN_TOAN_DIEN_EVESENSE_ACTION_NODE.md).
+5. **Cách Import Blueprint Có Sẵn Vào Make.com Trong 30 Giây (Zero-Config):**
+   - Dự án đã chuẩn bị sẵn 2 tệp Blueprint JSON tại `server/deploy/make/workflows/`:
+     - `evesense_make_starter_blueprint.json`: Tự động tiếp nhận Webhook và phản hồi HTTP 200 về app kèm timestamp.
+     - `evesense_make_multimodal_router_blueprint.json`: Sơ đồ Router 3 nhánh hoàn chỉnh (Phân loại Hóa đơn, Ghi nhớ đồ vật, và Tác vụ mặc định).
+   - **Thao tác:** Trên Make.com, tạo Scenario mới ➔ Bấm biểu tượng `...` (thanh công cụ dưới đáy) ➔ Chọn **Import Blueprint** ➔ Chọn tệp JSON ➔ Nhấn vào module Webhook đầu tiên để chọn hoặc tạo Webhook URL ➔ Sao chép URL dán vào app EveSense là chạy ngay!
 
 ---
 
