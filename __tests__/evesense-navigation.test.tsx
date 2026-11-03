@@ -1,5 +1,5 @@
 import React from 'react';
-import { TextInput } from 'react-native';
+import { Share, TextInput } from 'react-native';
 import TestRenderer, { act } from 'react-test-renderer';
 import {
   NavigationContainer,
@@ -15,6 +15,7 @@ import { useAppStore } from '@/hooks/useAppStore';
 import type { RootStackParamList } from '@/navigation/types';
 import i18n from '@/i18n';
 import { offlineQueue } from '@/services/evesense';
+import { createConfigurationBackup } from '@/services/evesense/configurationBackup';
 
 const navigation = createNavigationContainerRef<RootStackParamList>();
 let view: TestRenderer.ReactTestRenderer;
@@ -329,4 +330,54 @@ test('wide chat composer retains submitted text, unsent text and a real image un
   await press('chat-routing-details');
   await press('confirm-capture');
   expect(await offlineQueue.getQueue()).toEqual([expect.objectContaining({ payload: expect.objectContaining({ note: 'Lưu hóa đơn Highlands Coffee 65000 đồng\nThanh toán bằng thẻ', imageBase64: base64, imageMimeType: 'image/png', routingMode: 'edge_local' }) })]);
+});
+
+test('backup sharing requires explicit private-data consent and never sends a webhook', async () => {
+  const share = jest.spyOn(Share, 'share').mockResolvedValue({ action: Share.sharedAction, activityType: undefined });
+  const network = jest.spyOn(globalThis, 'fetch');
+  await press('tab-EveSenseSettings');
+  const exportButton = () => view.root.findAll(node => node.props.testID === 'export-configuration' && typeof node.props.onPress === 'function')[0];
+  expect(exportButton().props.disabled).toBe(true);
+  await press('export-configuration');
+  expect(share).not.toHaveBeenCalled();
+  const consent = view.root.findAll(node => node.props.testID === 'backup-sensitive-consent' && typeof node.props.onValueChange === 'function')[0];
+  await act(async () => consent.props.onValueChange(true));
+  await press('export-configuration');
+  expect(share).toHaveBeenCalledTimes(1);
+  expect(JSON.parse(share.mock.calls[0][0].message!).format).toBe('evesense.configuration');
+  expect(network).not.toHaveBeenCalled();
+});
+
+test('backup restore previews configuration and changes nothing until explicit confirmation', async () => {
+  await act(async () => { await useAppStore.setState({ connections: [], fontScale: 'small', globalControlSize: 'sm', headerSize: 'sm' }); });
+  const original = createConfigurationBackup(useAppStore.getState());
+  await act(async () => { await useAppStore.setState({ fontScale: 'large', globalControlSize: 'lg', headerSize: 'lg' }); });
+  await press('tab-EveSenseSettings');
+  await press('open-configuration-import');
+  const input = () => view.root.findAll(node => node.props.testID === 'configuration-import-input' && typeof node.props.onChangeText === 'function')[0];
+  await act(async () => input().props.onChangeText(original));
+  await press('inspect-configuration');
+  expect(useAppStore.getState().fontScale).toBe('large');
+  await press('request-configuration-restore');
+  const dialog = view.root.findAll(node => node.props.visible && node.props.title === i18n.t('evesense.backup.restoreTitle') && typeof node.props.onConfirm === 'function')[0];
+  expect(dialog).toBeDefined();
+  expect(useAppStore.getState().fontScale).toBe('large');
+  await act(async () => dialog.props.onConfirm());
+  expect(useAppStore.getState()).toMatchObject({ fontScale: 'small', globalControlSize: 'sm', headerSize: 'sm' });
+  await act(async () => useAppStore.persist.rehydrate());
+  expect(useAppStore.getState().fontScale).toBe('small');
+});
+
+test('editing an import after inspection removes the restore action until revalidated', async () => {
+  const original = createConfigurationBackup(useAppStore.getState());
+  await press('tab-EveSenseSettings');
+  await press('open-configuration-import');
+  const input = () => view.root.findAll(node => node.props.testID === 'configuration-import-input' && typeof node.props.onChangeText === 'function')[0];
+  await act(async () => input().props.onChangeText(original));
+  await press('inspect-configuration');
+  expect(view.root.findAll(node => node.props.testID === 'request-configuration-restore').length).toBeGreaterThan(0);
+  await act(async () => input().props.onChangeText('{broken'));
+  expect(view.root.findAll(node => node.props.testID === 'request-configuration-restore')).toHaveLength(0);
+  await press('inspect-configuration');
+  expect(JSON.stringify(view.toJSON())).toContain('Không dùng được bản sao');
 });

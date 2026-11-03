@@ -301,6 +301,60 @@
       "blueprintDescription": "Nhận diện ảnh và transcript, rẽ nhánh Sheets, Calendar, Drive, Slack. Mẫu cần cấu hình trước khi chạy.",
       "blueprintCount": "{{count}} Luồng AI",
       "chatDetails": "Chi tiết"
+    },
+    "backup": {
+      "title": "Sao lưu & khôi phục",
+      "description": "Giữ kết nối, tác vụ và giao diện bạn đã chọn khi chuyển máy hoặc cài lại app.",
+      "sensitiveNotice": "Bản sao JSON chứa URL webhook, token và khóa kết nối ở dạng chưa mã hóa. Chỉ lưu tại nơi riêng của bạn. Không gồm phiên đăng nhập, ảnh, nội dung chat hay hàng đợi offline.",
+      "consent": "Tôi hiểu bản sao có thông tin kết nối riêng tư",
+      "export": "Chia sẻ bản sao cấu hình",
+      "import": "Khôi phục từ bản sao",
+      "closeImport": "Đóng phần nhập bản sao",
+      "pasteLabel": "Dán nội dung JSON bản sao",
+      "inspect": "Kiểm tra bản sao",
+      "preview": "{{connections}} kết nối · {{tasks}} tác vụ",
+      "previewAppearance": "Font: {{font}} · Nút: {{controls}} · Header: {{header}}",
+      "restore": "Khôi phục cấu hình",
+      "restoreTitle": "Thay cấu hình hiện tại?",
+      "replaceWarning": "Kết nối, tác vụ và giao diện hiện tại sẽ được thay bằng bản sao đã kiểm tra. Hãy lưu bản sao hiện tại trước khi tiếp tục. Phiên đăng nhập, chat và hàng đợi không bị thay đổi. Thao tác này không gửi webhook.",
+      "invalid": "Không dùng được bản sao: kiểm tra định dạng, phiên bản, kết nối và tác vụ. Dữ liệu hiện tại chưa thay đổi.",
+      "restored": "Đã lưu cấu hình khôi phục. Kết nối cần được gửi thử lại để xác minh.",
+      "restoreError": "Khôi phục chưa thành công. App đã cố giữ lại cấu hình trước đó; chưa xác nhận dữ liệu đã lưu. Hãy giữ bản sao và kiểm tra lại.",
+      "exportError": "Không tạo hoặc mở chia sẻ được bản sao. Dữ liệu hiện tại được giữ nguyên.",
+      "shared": "Đã mở chia sẻ bản sao. Hãy kiểm tra bạn đã lưu tại nơi riêng trước khi cài lại app.",
+      "shareCancelled": "Đã hủy chia sẻ. Chưa xác nhận bản sao được lưu bên ngoài app.",
+      "sizes": {
+        "small": "Nhỏ (90%)",
+        "standard": "Chuẩn (100%)",
+        "large": "Lớn (115%)",
+        "sm": "Nhỏ",
+        "md": "Vừa",
+        "lg": "Lớn"
+      }
+    },
+    "delivery": {
+      "title": "Nhật ký gửi",
+      "description": "100 sự kiện gần nhất, chỉ lưu trạng thái và mã đối chiếu. HTTP 200 nghĩa là đích đã nhận; hoàn tất cần phản hồi có đúng mã sự kiện.",
+      "empty": "Chưa có lượt gửi được ghi nhận.",
+      "readError": "Chưa đọc được nhật ký. Các bản ghi đang có được giữ nguyên.",
+      "retryRead": "Đọc lại nhật ký",
+      "expand": "Xem {{count}} lượt gần nhất",
+      "collapse": "Thu gọn",
+      "notRecorded": "Chưa lưu được nhật ký của lượt này. Không gửi lại chỉ để ghi lịch sử.",
+      "closeReceipt": "Đóng biên nhận",
+      "states": {
+        "accepted": "Đích đã nhận · chưa xác nhận xử lý",
+        "completed": "Đích báo đã xử lý",
+        "review_required": "Cần bổ sung thông tin",
+        "remote_error": "Đích báo lỗi",
+        "unknown": "Chưa xác định kết quả",
+        "local": "Đã lưu trên thiết bị",
+        "queued": "Chưa xác nhận · có bản lưu cục bộ"
+      },
+      "acceptedResponse": "Webhook đã nhận (HTTP {{status}}). Chưa có xác nhận xử lý nghiệp vụ.",
+      "completedResponse": "Đích báo đã xử lý {{destination}} (HTTP {{status}})",
+      "mismatchResponse": "Đã gửi nhưng phản hồi không khớp mã sự kiện. Kiểm tra lịch sử Make trước khi gửi lại.",
+      "businessErrorResponse": "Webhook đã nhận nhưng đích báo xử lý lỗi. Kiểm tra lịch sử Make trước khi gửi lại."
     }
   },
   "common": {

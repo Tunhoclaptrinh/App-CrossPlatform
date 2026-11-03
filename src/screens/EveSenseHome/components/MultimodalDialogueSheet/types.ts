@@ -1,3 +1,4 @@
+import type { ProcessingState } from '@/services/evesense/deliveryStatus';
 import type {
   AutomationConnection,
   QuickTask,
@@ -24,6 +25,7 @@ export interface MultimodalDialogueSheetProps {
   transmissionFeedback: {
     type: 'idle' | 'success' | 'error';
     message: string;
+    processingState?: ProcessingState;
   };
 }
 

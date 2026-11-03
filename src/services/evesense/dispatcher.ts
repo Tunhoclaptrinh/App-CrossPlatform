@@ -7,6 +7,9 @@ import { resolveIntent } from './intentRouter';
 import { parseImageDataUri } from './media';
 import type { ImageMimeType } from './media';
 import { Platform } from 'react-native';
+import i18n from '@/i18n';
+import { classifyCloudResponse } from './deliveryStatus';
+import type { ProcessingState } from './deliveryStatus';
 
 export interface SensorContext {
   motion?: 'shake_detected' | 'stationary' | 'double_tap';
@@ -38,6 +41,8 @@ export interface DispatchResult {
   message: string;
   data?: unknown;
   delivery?: 'local' | 'remote' | 'queued';
+  processingState?: ProcessingState;
+  historySaved?: boolean;
 }
 
 /**
@@ -257,17 +262,30 @@ export async function dispatchTaskEvent(
     }
 
     if (response.ok || (response.status >= 200 && response.status < 300)) {
-      if (responseData && typeof responseData === 'object' && 'status' in responseData && responseData.status === 'REVIEW_REQUIRED') {
+      const processingState = classifyCloudResponse(responseData, eventId);
+      if (processingState === 'review_required') {
         return {
           success: false, status: response.status, delivery: 'remote', data: responseData,
+          processingState,
           message: 'Cần bổ sung thông tin trước khi thực hiện. Hãy xem phản hồi và chỉnh sửa nội dung.',
+        };
+      }
+      if (processingState === 'remote_error' || processingState === 'unknown') {
+        return {
+          success: false, status: response.status, delivery: 'remote', data: responseData, processingState,
+          message: processingState === 'unknown'
+            ? i18n.t('evesense.delivery.mismatchResponse')
+            : i18n.t('evesense.delivery.businessErrorResponse'),
         };
       }
       return {
         success: true,
         delivery: 'remote',
         status: response.status,
-        message: `Đã gửi thành công tới ${connection.name} (HTTP ${response.status})`,
+        processingState,
+        message: processingState === 'completed'
+          ? i18n.t('evesense.delivery.completedResponse', { destination: connection.name, status: response.status })
+          : i18n.t('evesense.delivery.acceptedResponse', { status: response.status }),
         data: responseData,
       };
     }
@@ -275,6 +293,7 @@ export async function dispatchTaskEvent(
     return {
       success: false,
       status: response.status,
+      processingState: 'remote_error',
       message: `Máy chủ ${connection.provider} trả về HTTP ${response.status}`,
       data: responseData,
     };

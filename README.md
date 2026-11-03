@@ -397,3 +397,7 @@ Modal chat mới đã kiểm tra bằng ảnh emulator Light/Dark, 360dp/chữ 1
 ### Checkpoint chuẩn bị commit — 03/11/2026
 
 Mẫu kết nối Make dùng URL nền, không chứa hook cá nhân; nhập hook của bạn trong Settings. Bản tham chiếu riêng ở `.env.local` của workspace không tự đồng bộ sang app và không thuộc commit. Gates hiện tại: 15 suites / 136 tests; tài liệu trong `docs/eveSense/LOCAL_DATA_RECOVERY_2026-11-03.md` phân biệt ping, gửi tác vụ HTTP 200 và nghiệp vụ Cloud chưa được xác minh.
+
+### Backup cấu hình và nhật ký gửi
+
+Settings có xuất JSON qua Share sheet và khôi phục bản sao sau preview/xác nhận. Home có lịch sử theo eventId, phân biệt HTTP đã nhận với phản hồi xử lý xong. Bản sao có credentials chưa mã hóa, chỉ lưu ở nơi riêng; không bao gồm toàn bộ dữ liệu app. Xem [hành vi, quyền Core đã duyệt và giới hạn](docs/eveSense/BACKUP_AND_DELIVERY_2026-11-03.md).

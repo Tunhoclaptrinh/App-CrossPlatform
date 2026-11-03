@@ -1,0 +1,120 @@
+import React, { useCallback, useRef, useState } from 'react';
+import { Share, View } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
+import { useTranslation } from 'react-i18next';
+import { AppButton, AppCard, AppInput, AppSwitch, AppText, ConfirmDialog } from '@/components';
+import { useAppStore, useThemeMode } from '@/hooks';
+import { createConfigurationBackup, MAX_BACKUP_LENGTH, parseConfigurationBackup } from '@/services/evesense/configurationBackup';
+import type { ConfigurationBackup } from '@/services/evesense/configurationBackup';
+import { createStyles } from './styles';
+
+export function ConfigurationBackupPanel() {
+  const { t } = useTranslation();
+  const { theme } = useThemeMode();
+  const styles = createStyles();
+  const hydration = useAppStore(state => state.storeHydrationStatus);
+  const restore = useAppStore(state => state.restoreConfiguration);
+  const [sensitiveConsent, setSensitiveConsent] = useState(false);
+  const [importVisible, setImportVisible] = useState(false);
+  const [text, setText] = useState('');
+  const [preview, setPreview] = useState<ConfigurationBackup>();
+  const [confirmVisible, setConfirmVisible] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState('');
+  const [error, setError] = useState(false);
+  const operation = useRef(false);
+  const disabled = busy || hydration !== 'ready';
+  useFocusEffect(useCallback(() => () => {
+    setText(''); setPreview(undefined); setConfirmVisible(false); setSensitiveConsent(false);
+  }, []));
+
+  const report = (key: string, failed = false) => { setMessage(t(key)); setError(failed); };
+  const exportBackup = async () => {
+    if (disabled || !sensitiveConsent || operation.current) return;
+    operation.current = true;
+    setBusy(true);
+    try {
+      const backup = createConfigurationBackup(useAppStore.getState());
+      const result = await Share.share({ title: t('evesense.backup.title'), message: backup });
+      report(result.action === Share.dismissedAction ? 'evesense.backup.shareCancelled' : 'evesense.backup.shared');
+    } catch { report('evesense.backup.exportError', true); }
+    finally { operation.current = false; setBusy(false); }
+  };
+  const inspectBackup = () => {
+    try { setPreview(parseConfigurationBackup(text)); setMessage(''); setError(false); }
+    catch { setPreview(undefined); report('evesense.backup.invalid', true); }
+  };
+  const restoreBackup = async () => {
+    if (disabled || !preview || operation.current) return;
+    operation.current = true;
+    setBusy(true);
+    try {
+      // Parse again in the store action; preview is never trusted as validation.
+      await restore(text);
+      setText(''); setPreview(undefined); setImportVisible(false); setConfirmVisible(false);
+      report('evesense.backup.restored');
+    } catch { report('evesense.backup.restoreError', true); setConfirmVisible(false); }
+    finally { operation.current = false; setBusy(false); }
+  };
+
+  return (
+    <AppCard surface="solid" gap="md" testID="configuration-backup-panel">
+      <AppText variant="subtitle">{t('evesense.backup.title')}</AppText>
+      <AppText color={theme.textSecondary}>{t('evesense.backup.description')}</AppText>
+      <AppText variant="caption" color={theme.textSecondary}>{t('evesense.backup.sensitiveNotice')}</AppText>
+      <AppSwitch
+        testID="backup-sensitive-consent"
+        label={t('evesense.backup.consent')}
+        value={sensitiveConsent}
+        onValueChange={setSensitiveConsent}
+        disabled={disabled}
+      />
+      <AppButton testID="export-configuration" title={t('evesense.backup.export')} variant="outline" onPress={exportBackup} disabled={disabled || !sensitiveConsent} />
+      <AppButton
+        testID="open-configuration-import"
+        title={t(importVisible ? 'evesense.backup.closeImport' : 'evesense.backup.import')}
+        variant="outline" disabled={disabled}
+        onPress={() => { setImportVisible(value => !value); setText(''); setPreview(undefined); setMessage(''); }}
+      />
+      {importVisible && (
+        <View style={styles.importSection}>
+          <AppInput
+            testID="configuration-import-input"
+            label={t('evesense.backup.pasteLabel')}
+            value={text} multiline autoCapitalize="none" autoCorrect={false}
+            maxLength={MAX_BACKUP_LENGTH + 1} disabled={disabled} style={styles.input}
+            onChangeText={value => { setText(value); setPreview(undefined); setMessage(''); }}
+          />
+          <AppButton testID="inspect-configuration" title={t('evesense.backup.inspect')} variant="tonal" disabled={disabled || !text.trim()} onPress={inspectBackup} />
+          {preview && (
+            <View style={styles.preview} testID="configuration-import-preview">
+              <AppText>{t('evesense.backup.preview', { connections: preview.configuration.connections.length, tasks: preview.configuration.quickTasks.length })}</AppText>
+              <AppText variant="caption">{t('evesense.backup.previewAppearance', {
+                font: t(`evesense.backup.sizes.${preview.configuration.fontScale}`),
+                controls: t(`evesense.backup.sizes.${preview.configuration.globalControlSize}`),
+                header: t(`evesense.backup.sizes.${preview.configuration.headerSize}`),
+              })}</AppText>
+              {preview.configuration.connections.map(connection => (
+                <AppText key={connection.id} variant="caption">
+                  {connection.name} · {connection.provider} · {connection.provider === 'device'
+                    ? t('evesense.router.localDestination')
+                    : new URL(connection.webhookUrl).origin}
+                </AppText>
+              ))}
+              <AppText variant="caption" color={theme.textSecondary}>{new Date(preview.exportedAt).toLocaleString()}</AppText>
+              <AppButton testID="request-configuration-restore" title={t('evesense.backup.restore')} disabled={disabled} onPress={() => setConfirmVisible(true)} />
+            </View>
+          )}
+        </View>
+      )}
+      {message !== '' && <AppText accessibilityRole={error ? 'alert' : undefined} accessibilityLiveRegion="polite">{message}</AppText>}
+      <ConfirmDialog
+        visible={confirmVisible} title={t('evesense.backup.restoreTitle')}
+        message={t('evesense.backup.replaceWarning')}
+        confirmText={t('evesense.backup.restore')} cancelText={t('common.cancel')}
+        destructive loading={busy} onConfirm={restoreBackup}
+        onCancel={() => { if (!busy) setConfirmVisible(false); }}
+      />
+    </AppCard>
+  );
+}

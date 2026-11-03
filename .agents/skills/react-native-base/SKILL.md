@@ -519,3 +519,7 @@ Before visual checks, record both in-app font/control/header settings and Androi
 ### Personal webhook commit hygiene
 
 Keep actual Make webhook identifiers out of versioned defaults/docs. ConnectionManager starts with the provider base URL; existing persisted connections remain authoritative. Workspace `.env.local` is a private reference, not an automatic app configuration importer. Redacting current files does not rewrite existing Git history.
+
+### Configuration portability and delivery receipts (2026-11-03)
+
+User explicitly approved useAppStore-only changes for restoreConfiguration validation/rollback and persistence of globalContrast/globalShadow/globalControlVariant. Backup schema is an allowlist; raw JSON contains connection secrets, requires consent and private storage, excludes user/session/media/chat/queue/voice/gesture data. Restore previews hostname/counts then confirms replacement through the existing mutation queue; preserve optional override clearing and strip stale ping results. Do not use raw storage writes or the legacy XOR helper for backup security. dispatchTrackedTask records metadata only, once per result; HTTP 2xx means accepted unless a SUCCESS/COMPLETED response matches eventId. Do not retry delivery for a journal write failure. See docs/eveSense/BACKUP_AND_DELIVERY_2026-11-03.md.

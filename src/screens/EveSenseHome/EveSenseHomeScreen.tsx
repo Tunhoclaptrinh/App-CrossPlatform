@@ -41,7 +41,6 @@ import {
 import { BorderRadius, Palette } from '@/constants';
 import { useAppStore, useThemeMode } from '@/hooks';
 import {
-  dispatchTaskEvent,
   offlineQueue,
   resolveIntent,
 } from '@/services/evesense';
@@ -56,6 +55,9 @@ import { haptics, generateId, readableAccentColor } from '@/utils';
 import type { EveSenseHomeScreenProps } from '@/navigation/types';
 import { MultimodalDialogueSheet } from './components/MultimodalDialogueSheet';
 import { createStyles, createProfileStyles } from './styles';
+import { dispatchTrackedTask } from '@/services/evesense/dispatchHistory';
+import type { ProcessingState } from '@/services/evesense/deliveryStatus';
+import { DispatchHistoryPanel } from './components/DispatchHistoryPanel/DispatchHistoryPanel';
 import type { SensingProfile, CaptureDraft } from './types';
 
 export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
@@ -79,9 +81,11 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
   const [selectedTask, setSelectedTask] = useState<QuickTask | null>(null);
   const [localEvents, setLocalEvents] = useState<QueuedOfflineEvent[]>([]);
   const [historyError, setHistoryError] = useState(false);
+  const [historyRevision, setHistoryRevision] = useState(0);
   const [transmissionFeedback, setTransmissionFeedback] = useState<{
     type: 'idle' | 'success' | 'error';
     message: string;
+    processingState?: ProcessingState;
   }>({ type: 'idle', message: '' });
   const lastTapRef = useRef(0);
   const profileScrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
@@ -272,7 +276,7 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
           activeProfile,
           capture.note,
         );
-        const result = await dispatchTaskEvent(boundConnection, selectedTask, {
+        const result = await dispatchTrackedTask(boundConnection, selectedTask, {
           ...capture,
           eventId: selectedTask.id,
           routingMode,
@@ -292,6 +296,7 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
           data: { profileId: activeProfile, destination: destinationLabel },
         });
         const cloudReply =
+          (result.processingState === 'completed' || result.processingState === 'review_required') &&
           result.data &&
           typeof result.data === 'object' &&
           'aiReply' in result.data &&
@@ -300,12 +305,14 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
             : undefined;
         setTransmissionFeedback({
           type: result.success ? 'success' : 'error',
-          message: cloudReply || result.message,
+          message: `${cloudReply ? `${result.message}\n${cloudReply}` : result.message}${result.historySaved === false ? `\n${t('evesense.delivery.notRecorded')}` : ''}`,
+          processingState: result.processingState,
         });
         if (hapticsEnabled) {
           if (result.success) haptics.success();
           else haptics.warning();
         }
+        setHistoryRevision(value => value + 1);
         await refreshHistory();
       } catch {
         setTransmissionFeedback({
@@ -598,6 +605,7 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
           </View>
         </AppCard>
       )}
+      <DispatchHistoryPanel refreshKey={historyRevision} />
       {(localEvents.length > 0 || historyError) && (
         <View style={styles.savedTasksSection}>
           <View style={styles.savedTasksTitleRow}>

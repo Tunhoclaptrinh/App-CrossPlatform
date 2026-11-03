@@ -571,7 +571,9 @@ export const MultimodalDialogueSheet: React.FC<
                 testID="confirm-capture"
                 title={t(
                   completed
-                    ? 'evesense.router.done'
+                    ? transmissionFeedback.processingState === 'accepted'
+                      ? 'evesense.delivery.closeReceipt'
+                      : 'evesense.router.done'
                     : local
                     ? 'evesense.router.saveLocal'
                     : 'evesense.router.confirm',

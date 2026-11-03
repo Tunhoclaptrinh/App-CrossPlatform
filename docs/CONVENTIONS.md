@@ -518,3 +518,7 @@ Khi rà UI, ghi nhận và khôi phục cả `fontScale`, `globalControlSize`, `
 ### Cấu hình cá nhân trong commit
 
 Không nhúng URL Make thật vào mẫu mặc định hoặc tài liệu versioned. ConnectionManager dùng URL nền `https://hook.eu1.make.com/`; URL thật do người dùng nhập trong Settings. Tệp `.env.local` tham chiếu của workspace được ignore và không tự import vào AsyncStorage. Thay URL mẫu trong source không đổi kết nối đã lưu trên thiết bị. Loại bỏ URL khỏi bản hiện tại không xóa URL đã có trong lịch sử Git.
+
+### Configuration backup and delivery receipts
+
+Backup chỉ dùng allowlist `configurationSchema`, format/version rõ ràng, không xuất login/media/chat/queue. JSON chứa thông tin kết nối chưa mã hóa: cần consent trước Share, preview hostname/counts trước import và xác nhận thay thế. Restore chỉ qua action store đã được phê duyệt, cùng mutation queue/validation/rollback; không ghi trực tiếp AsyncStorage từ màn hình. Ba preference contrast/shadow/control variant phải được persist. HTTP 2xx chỉ là accepted; completed đòi status nghiệp vụ cùng eventId khớp. Lỗi ghi lịch sử không được gây gửi lặp. Nhật ký metadata tối đa 100, không chứa nội dung thu nhận hoặc credentials.
