@@ -29,13 +29,16 @@ App-CrossPlatform/
 
 ---
 
-## 🔒 Quy Chuẩn Quản Lý Git (Git Isolation Rules)
+## 🔒 Quy Chuẩn Quản Lý Git & AI Agent (Workspace Rules)
 
-1. **Mobile App (`app/`):**
+1. **Quy Tắc Bất Khả Xâm Phạm Cho AI Agent (Cấm Tự Ý Sửa Core / Base):**
+   - Mọi AI Agent **TUYỆT ĐỐI KHÔNG ĐƯỢC TỰ Ý SỬA ĐỔI, XÓA BỎ HOẶC REFACTOR** mã nguồn Base hoặc các Component Core (`src/components/common/*`) khi chưa được người dùng cho phép rõ ràng.
+   - Nếu phát hiện vấn đề cần cải tiến ở tầng Core/Base, Agent **BẮT BUỘC PHẢI HỎI Ý KIẾN VÀ ĐƯỢC NGƯỜI DÙNG PHÊ DUYỆT RÕ RÀNG TRƯỚC**.
+2. **Mobile App (`app/`):**
    - Giữ nguyên 100% kho Git gốc `Tunhoclaptrinh/App-CrossPlatform.git` trên nhánh `feat/evesense`.
    - Toàn bộ mã nguồn Mobile App nguyên vẹn, không dính bất kỳ file server hay Docker nào.
    - Khi bạn `cd app && git push origin feat/evesense`, chỉ có ứng dụng di động được đẩy lên GitHub.
-2. **Gateway & Docker Deploy (`server/`):**
+3. **Gateway & Docker Deploy (`server/`):**
    - Quản lý toàn bộ phần mới (NestJS Gateway + Docker Deploy + n8n) trong 1 kho Git riêng (`server/.git`).
    - Sẵn sàng push lên repo backend riêng trên GitHub/GitLab khi cần.
 

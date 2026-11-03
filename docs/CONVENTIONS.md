@@ -53,7 +53,11 @@ Khi dùng lại Metro, giữ phiên Android sau khi CLI cài app kết thúc b�
 
 ## 1. 🚨 Quy Tắc Bảo Trì & Refactor Bắt Buộc
 
-Mỗi khi thêm mới tính năng, sửa đổi hoặc tái cấu trúc (refactor) mã nguồn:
+0. **Quy Tắc Bất Khả Xâm Phạm — Cấm Tự Ý Sửa Đổi Code Base / Component Core (Phải Xin Phép):**
+   * **TUYỆT ĐỐI KHÔNG TỰ Ý SỬA ĐỔI, XÓA BỎ HOẶC BIẾN ĐỔI HÀNH VI** của bất kỳ Component Core (`src/components/common/*`: `AppHeader`, `AppButton`, `AppScreenLayout`, `ScreenWrapper`, `AppBottomNav`, `AppSearchBar`...), các hooks nền tảng hoặc kiến trúc Base khi chưa được người dùng cho phép rõ ràng.
+   * Khi người dùng yêu cầu chỉnh sửa UI ở màn hình cụ thể, AI Agent **phải xử lý cục bộ** tại màn hình và file `styles.ts` đó.
+   * Nếu thấy có vấn đề hoặc giải pháp tối ưu cần can thiệp tầng Core/Base, AI Agent **BẮT BUỘC PHẢI HỎI Ý KIẾN VÀ ĐƯỢC NGƯỜI DÙNG PHÊ DUYỆT RÕ RÀNG TRƯỚC** rồi mới được phép tiến hành.
+
 1. **Bắt buộc cập nhật tài liệu:**
    * Cập nhật `README.md` (danh mục tính năng & hướng dẫn).
    * Cập nhật `docs/CONVENTIONS.md` (nếu có quy chuẩn mới).

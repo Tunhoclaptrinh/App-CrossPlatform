@@ -104,7 +104,6 @@ export const TemplateLibraryScreen: React.FC<TemplateLibraryScreenProps> = ({
         searchValue: searchQuery,
         onSearchChange: setSearchQuery,
         searchPlaceholder: t('evesense.searchTemplates'),
-        showSearchBackButton: false,
       }}
     >
       <AppText color={theme.textSecondary}>
