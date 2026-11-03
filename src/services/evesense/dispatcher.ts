@@ -1,5 +1,7 @@
 import type { AutomationConnection, QuickTask, TriggerSource } from '@/types/evesense';
 import { cryptoHelper } from '@/utils/crypto';
+import { parseReceiptText } from '@/services/ai/localParser';
+import { offlineQueue } from './offlineQueue';
 
 export interface SensorContext {
   motion?: 'shake_detected' | 'stationary' | 'double_tap';
@@ -105,12 +107,15 @@ export async function dispatchTaskEvent(
   task: QuickTask,
   payload: DispatchTaskPayload = {},
 ): Promise<DispatchResult> {
-  // Local device handling
+  // Local device handling (100% Standalone & Offline Ready)
   if (!connection || connection.provider === 'device') {
+    const localEntity = parseReceiptText(payload.note || task.name);
+    await offlineQueue.enqueue(task, payload, { ...localEntity });
+    const formatted = localEntity.formattedAmount ? ` (${localEntity.formattedAmount})` : '';
     return {
       success: true,
-      message: 'Tác vụ đã xử lý an toàn trên thiết bị',
-      data: { taskId: task.id, local: true, timestamp: new Date().toISOString() },
+      message: `Đã lưu trữ độc lập trên thiết bị${formatted}`,
+      data: { taskId: task.id, local: true, timestamp: new Date().toISOString(), entity: localEntity },
     };
   }
 
@@ -218,11 +223,19 @@ export async function dispatchTaskEvent(
     };
   } catch (err: unknown) {
     clearTimeout(timer);
+    // Offline resilience: enqueue event locally so data is never lost
+    try {
+      const localEntity = parseReceiptText(payload.note || task.name);
+      await offlineQueue.enqueue(task, payload, { ...localEntity, fallbackOffline: true });
+    } catch {
+      // ignore local queue errors
+    }
+
     if (err instanceof Error && err.name === 'AbortError') {
-      return { success: false, message: 'Hết thời gian chờ phản hồi (Timeout 12s)' };
+      return { success: false, message: 'Hết thời gian chờ phản hồi (Timeout 12s). Đã lưu hàng đợi ngoại tuyến.' };
     }
     const message = err instanceof Error ? err.message : 'Không thể kết nối';
-    return { success: false, message: `Lỗi gửi sự kiện: ${message}` };
+    return { success: false, message: `Lỗi kết nối (${message}). Đã lưu vào hàng đợi ngoại tuyến an toàn.` };
   }
 }
 

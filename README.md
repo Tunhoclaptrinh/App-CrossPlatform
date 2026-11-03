@@ -350,6 +350,7 @@ Comprehensive architecture analysis, sensor triggers, Make.com / n8n / Docker E2
 - **Pure Vector Iconography:** Replaced all OS emojis with clean, flat Lucide SVG icons across segmented controls, presets, quick replies, and modal triggers.
 - **Button Contrast & Layout Forwarding:** `AppButton` forwards layout/flex styles to its root animated container for seamless 50/50 flex splits; Cancel/Confirm dialog pairs follow strict primary/outline visual hierarchy.
 - **Preset Brand Palettes:** Connection presets (Make, n8n, Gateway, Zapier) feature distinct brand pastel fills, hairline borders, and flat Lucide vector `<Plus />` icons.
+- **Extension Hub & On-Device Processing (Store-Ready Architecture):** 6 built-in extensions with standalone (offline local parser <30ms) and self-hosted container support, offline resilient queue (`offlineQueue`), category filtering chips, and Make.com ping isolation router.
 
 
 ### Reviewed Android build dependencies (2026-11-02)

@@ -234,4 +234,56 @@ export const createEveSenseStyles = (theme: ThemeColors) =>
       color: '#FFFFFF',
       fontWeight: '700',
     },
+    categoryChipsScroll: {
+      flexDirection: 'row',
+      gap: Spacing.xs,
+      paddingVertical: Spacing.xs,
+      marginBottom: Spacing.xs,
+    },
+    extensionSectionHeader: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      paddingHorizontal: Spacing.xs,
+    },
+    extensionItemRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: Spacing.md,
+      paddingVertical: Spacing.xs,
+    },
+    extensionIconWrap: {
+      width: 40,
+      height: 40,
+      borderRadius: BorderRadius.md,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    extensionTextCol: {
+      flex: 1,
+      gap: 2,
+    },
+    extensionTitleRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      gap: Spacing.xs,
+    },
+    extensionTitle: {
+      fontSize: 14.5,
+      fontWeight: '600',
+      color: theme.text,
+      flex: 1,
+    },
+    extensionDesc: {
+      fontSize: 12,
+      color: theme.textSecondary,
+      lineHeight: 16,
+    },
+    extensionMetaRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: Spacing.xs,
+      marginTop: 2,
+    },
   });

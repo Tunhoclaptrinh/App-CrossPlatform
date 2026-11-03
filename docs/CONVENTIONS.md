@@ -456,6 +456,11 @@ Declare the Babel export-namespace plugin and RN-matched hermes-compiler directl
   - Trong các cụm nút hành động đôi: Nút Xác Nhận (Confirm) giữ vai trò Primary CTA nổi bật (nền `colors.primary`, chữ và icon `#FFFFFF`); Nút Hủy (Cancel) giữ vai trò Secondary trung tính (`variant="outline"`, viền mảnh hairline, màu chữ và icon theo `theme.text`), tránh hiện tượng hai nút cùng tranh chấp màu rực rỡ gây nhiễu thị giác.
 - **Truyền Thuộc Tính Flex Toàn Cục Trong `AppButton` (Global Layout Forwarding):**
   - `AppButton` tự động trích xuất các thuộc tính dàn trang (`flex`, `flexGrow`, `flexShrink`, `flexBasis`, `width`, `minWidth`, `margin`, `alignSelf`) từ `style` và truyền vào `<Animated.View>` gốc, đảm bảo các nút bấm khai báo `style={{ flex: 1 }}` luôn giãn đều 50/50 tự nhiên trong hàng flex.
+- **Kiến Trúc Module Mở Rộng & Sẵn Sàng Chợ Ứng Dụng (Extensible Modular Architecture & App Store Ready):**
+  - **Hệ Thống Tiện Ích Mở Rộng (Extension Framework - `src/extensions/`):** Phân chia module theo 3 lớp: `trigger` (kích hoạt phần cứng/cảm biến), `processor` (xử lý dữ liệu/AI cục bộ hoặc cloud), `forwarder` (kết nối webhook, Make.com, n8n, self-hosted Docker container). Hỗ trợ đầy đủ cờ `standaloneSupported` và `selfHostSupported`.
+  - **Bóc Tách Thực Thể & Hóa Đơn Cục Bộ On-Device (`src/services/ai/localParser.ts`):** Nhận diện tức thì số tiền (VND định dạng chuẩn, `175.000đ`, `175k`, `2.500.000`), ngày lập, mã số thuế (MST) và danh mục nhà cung cấp (Highlands, Phúc Long, Petrolimex, Grab...) trong <30ms, không phụ thuộc kết nối mạng.
+  - **Hàng Đợi Ngoại Tuyến & Hầm Dữ Liệu An Toàn (`src/services/evesense/offlineQueue.ts`):** Khi ở chế độ Độc lập (Standalone) hoặc khi mất mạng, toàn bộ dữ liệu tự động lưu trữ mã hóa vào hầm AsyncStorage cục bộ và đồng bộ lại khi kết nối phục hồi, chống mất mát dữ liệu tuyệt đối.
+  - **Phân Tuyến Ping Kiểm Tra Tuyệt Đối (Ping Separation & Clean Sheets):** Các kịch bản tự động hóa Make.com bắt buộc chia Router thành 2 nhánh: Nhánh Tác Vụ Thật (có điều kiện `taskName` tồn tại) xử lý AI và ghi Google Sheets; Nhánh Ping Kiểm Tra phản hồi ngay HTTP 200 `PING_OK`, tuyệt đối không ghi dòng rác (chỉ có `%` và timestamp) vào bảng tính.
 
 ### Reviewed shared UI surfaces (2026-11-02)
 

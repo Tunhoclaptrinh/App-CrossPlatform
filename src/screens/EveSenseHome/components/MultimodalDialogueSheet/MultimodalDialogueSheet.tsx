@@ -28,6 +28,7 @@ import { useThemeMode } from '@/hooks';
 import { haptics } from '@/utils/haptics';
 import { BorderRadius } from '@/constants/theme';
 import type { AssistantMessage } from '@/types/evesense';
+import { parseReceiptText } from '@/services/ai';
 import { createStyles } from './styles';
 import type { MultimodalDialogueSheetProps } from './types';
 
@@ -178,10 +179,15 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
     setMessages(prev => [...prev, newMsg]);
 
     setTimeout(() => {
+      const localExtracted = parseReceiptText(userText);
       let smartAnswer = `Đã cập nhật yêu cầu: "${userText}". Dữ liệu đã sẵn sàng chuyển tiếp tới ${destinationLabel}.`;
       const lower = userText.toLowerCase();
 
-      if (lower.includes('thuế') || lower.includes('vat') || lower.includes('hợp lệ')) {
+      if (localExtracted.totalAmount || localExtracted.vendor) {
+        const vendorStr = localExtracted.vendor ? `tại ${localExtracted.vendor}` : '';
+        const amountStr = localExtracted.formattedAmount ? `số tiền ${localExtracted.formattedAmount}` : '';
+        smartAnswer = `🤖 EveSense On-Device OCR: Đã bóc tách tức thì ${amountStr} ${vendorStr} (Độ tin cậy: ${localExtracted.confidence}%). Sẵn sàng chuyển tiếp tới ${destinationLabel}.`;
+      } else if (lower.includes('thuế') || lower.includes('vat') || lower.includes('hợp lệ')) {
         smartAnswer = '🤖 EveSense Gemini Copilot: Hóa đơn điện tử có đầy đủ mã cơ quan thuế và thuế suất VAT 8%. Khoản chi này đủ điều kiện khấu trừ chi phí hợp lệ của doanh nghiệp!';
       } else if (lower.includes('ngân sách') || lower.includes('hạn mức')) {
         smartAnswer = '🤖 EveSense Gemini Copilot: Hạn mức công tác phí tháng này của phòng ban còn 8.250.000 đ. Khoản chi này hoàn toàn nằm trong hạn mức phê duyệt tự động.';
@@ -200,10 +206,16 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
         timestamp: 'Vừa xong',
         multimodalType: 'task_result',
         quickReplies: ['Gửi ngay vào Google Sheets', 'Kiểm tra hạn mức quý', 'Hóa đơn hợp lệ'],
+        metadata: {
+          extractedAmount: localExtracted.formattedAmount,
+          extractedVendor: localExtracted.vendor,
+          confidence: localExtracted.confidence,
+          destination: destinationLabel,
+        },
       };
       setMessages(prev => [...prev, aiReply]);
       haptics.light();
-    }, 550);
+    }, 450);
   }, [inputQuestion, destinationLabel, attachedFile]);
 
   const handleQuickReplyPress = useCallback((replyText: string) => {

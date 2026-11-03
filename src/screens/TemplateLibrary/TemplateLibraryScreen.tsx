@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { View } from 'react-native';
+import { View, ScrollView } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import {
   CalendarDays,
@@ -15,6 +15,7 @@ import {
 import {
   AppBadge,
   AppCard,
+  AppChip,
   AppScreenLayout,
   AppText,
   EmptyState,
@@ -23,6 +24,7 @@ import { BorderRadius } from '@/constants';
 import { EVE_SENSE_TEMPLATES } from '@/constants/evesenseTemplates';
 import { useThemeMode, useToast } from '@/hooks';
 import { clipboardHelper } from '@/utils';
+import { haptics } from '@/utils/haptics';
 import type { TemplateLibraryScreenProps } from '@/navigation/types';
 import { createStyles } from './styles';
 
@@ -79,6 +81,18 @@ export const TemplateLibraryScreen: React.FC<TemplateLibraryScreenProps> = ({
   const styles = createStyles(theme);
   const [searchQuery, setSearchQuery] = useState('');
   const [isSearching, setIsSearching] = useState(false);
+  const [selectedCategory, setSelectedCategory] = useState<string>('all');
+
+  const CATEGORY_CHIPS = useMemo(
+    () => [
+      { id: 'all', label: t('common.all', 'Tất cả') },
+      { id: 'expense', label: 'Chi tiêu' },
+      { id: 'inventory', label: 'Kiểm kê' },
+      { id: 'calendar', label: 'Lịch hẹn' },
+      { id: 'blueprints', label: 'Make.com AI' },
+    ],
+    [t],
+  );
 
   const filteredTemplates = useMemo(() => {
     if (!searchQuery.trim()) return EVE_SENSE_TEMPLATES;
@@ -89,6 +103,12 @@ export const TemplateLibraryScreen: React.FC<TemplateLibraryScreenProps> = ({
         t(`evesense.templates.${template.id}.summary`).toLowerCase().includes(q),
     );
   }, [searchQuery, t]);
+
+  const displayedTemplates = useMemo(() => {
+    if (selectedCategory === 'blueprints') return [];
+    if (selectedCategory === 'all') return filteredTemplates;
+    return filteredTemplates.filter(tpl => tpl.id === selectedCategory);
+  }, [filteredTemplates, selectedCategory]);
 
   return (
     <AppScreenLayout
@@ -106,10 +126,30 @@ export const TemplateLibraryScreen: React.FC<TemplateLibraryScreenProps> = ({
         searchPlaceholder: t('evesense.searchTemplates'),
       }}
     >
+      {/* Category Filter Chips */}
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={styles.categoryChipsScroll}
+      >
+        {CATEGORY_CHIPS.map(chip => (
+          <AppChip
+            key={chip.id}
+            label={chip.label}
+            selected={selectedCategory === chip.id}
+            size="sm"
+            onPress={() => {
+              haptics.selection();
+              setSelectedCategory(chip.id);
+            }}
+          />
+        ))}
+      </ScrollView>
+
       <AppText color={theme.textSecondary}>
         {t('evesense.libraryIntro')}
       </AppText>
-      {filteredTemplates.length === 0 ? (
+      {displayedTemplates.length === 0 && selectedCategory !== 'blueprints' ? (
         <EmptyState
           size="sm"
           title={t('evesense.noTemplatesFound')}
@@ -119,7 +159,7 @@ export const TemplateLibraryScreen: React.FC<TemplateLibraryScreenProps> = ({
           onActionPress={() => setSearchQuery('')}
         />
       ) : (
-        filteredTemplates.map(template => {
+        displayedTemplates.map(template => {
           const Icon =
             template.id === 'expense'
               ? Receipt
@@ -199,94 +239,96 @@ export const TemplateLibraryScreen: React.FC<TemplateLibraryScreenProps> = ({
       )}
 
       {/* KHO BLUEPRINTS TỰ ĐỘNG HÓA CHO MAKE.COM */}
-      <View style={styles.blueprintSection}>
-        <View style={styles.blueprintHeaderRow}>
-          <View style={styles.blueprintHeaderTitle}>
-            <Sparkles size={16} color={theme.primary} strokeWidth={2.2} />
-            <AppText variant="h3" numberOfLines={1} style={styles.blueprintTitleText}>
-              {t('evesense.automationBlueprintsTitle', 'Kho Kịch Bản Make.com')}
-            </AppText>
-          </View>
-          <AppBadge
-            label="4 Luồng AI"
-            variant="neutral"
-            size="sm"
-            shape="pill"
-          />
-        </View>
-        <AppText color={theme.textSecondary} style={styles.templateCardSummary}>
-          {t(
-            'evesense.blueprintsIntro',
-            'Các kịch bản tự động hóa sẵn sàng Import vào Make.com với 1 click (nằm trong thư mục deploy/make/workflows/).',
-          )}
-        </AppText>
-
-        {AUTOMATION_BLUEPRINTS.map(bp => (
-          <AppCard
-            key={bp.id}
-            surface="theme"
-            variant="glass"
-            shadow="sm"
-            padding="base"
-            onPress={() => {
-              const path = `deploy/make/workflows/${bp.filename}`;
-              clipboardHelper.copy(path);
-              toast.show('success', t('evesense.blueprintCopied', 'Đã sao chép đường dẫn kịch bản vào bộ nhớ tạm!'));
-            }}
-          >
-            <View style={styles.blueprintCardRow}>
-              <View
-                style={[
-                  styles.flatIconBadge,
-                  {
-                    backgroundColor: `${bp.color}15`,
-                    borderColor: `${bp.color}35`,
-                  },
-                ]}
-              >
-                {bp.id === 'bp-01' ? (
-                  <Bot size={20} color={bp.color} strokeWidth={2} />
-                ) : bp.id === 'bp-02' ? (
-                  <Sparkles size={20} color={bp.color} strokeWidth={2} />
-                ) : bp.id === 'bp-03' ? (
-                  <Zap size={20} color={bp.color} strokeWidth={2} />
-                ) : (
-                  <Cpu size={20} color={bp.color} strokeWidth={2} />
-                )}
-              </View>
-              <View style={styles.templateCardContent}>
-                <View style={styles.blueprintCardHeader}>
-                  <AppText style={styles.templateCardTitle} numberOfLines={1}>
-                    {bp.name}
-                  </AppText>
-                  <Copy size={14} color={theme.textSecondary} strokeWidth={2} />
-                </View>
-                <AppText
-                  style={styles.templateCardSummary}
-                  color={theme.textSecondary}
-                  numberOfLines={2}
-                >
-                  {bp.description}
-                </AppText>
-                <View style={styles.blueprintBadgeRow}>
-                  {bp.badges.map((b, idx) => (
-                    <AppBadge
-                      key={idx}
-                      label={b}
-                      variant="info"
-                      size="sm"
-                      shape="pill"
-                    />
-                  ))}
-                </View>
-                <AppText style={styles.blueprintFilenameText}>
-                  📁 deploy/make/workflows/{bp.filename}
-                </AppText>
-              </View>
+      {(selectedCategory === 'all' || selectedCategory === 'blueprints') && (
+        <View style={styles.blueprintSection}>
+          <View style={styles.blueprintHeaderRow}>
+            <View style={styles.blueprintHeaderTitle}>
+              <Sparkles size={16} color={theme.primary} strokeWidth={2.2} />
+              <AppText variant="h3" numberOfLines={1} style={styles.blueprintTitleText}>
+                {t('evesense.automationBlueprintsTitle', 'Kho Kịch Bản Make.com')}
+              </AppText>
             </View>
-          </AppCard>
-        ))}
-      </View>
+            <AppBadge
+              label="4 Luồng AI"
+              variant="neutral"
+              size="sm"
+              shape="pill"
+            />
+          </View>
+          <AppText color={theme.textSecondary} style={styles.templateCardSummary}>
+            {t(
+              'evesense.blueprintsIntro',
+              'Các kịch bản tự động hóa sẵn sàng Import vào Make.com với 1 click (nằm trong thư mục deploy/make/workflows/).',
+            )}
+          </AppText>
+
+          {AUTOMATION_BLUEPRINTS.map(bp => (
+            <AppCard
+              key={bp.id}
+              surface="theme"
+              variant="glass"
+              shadow="sm"
+              padding="base"
+              onPress={() => {
+                const path = `deploy/make/workflows/${bp.filename}`;
+                clipboardHelper.copy(path);
+                toast.show('success', t('evesense.blueprintCopied', 'Đã sao chép đường dẫn kịch bản vào bộ nhớ tạm!'));
+              }}
+            >
+              <View style={styles.blueprintCardRow}>
+                <View
+                  style={[
+                    styles.flatIconBadge,
+                    {
+                      backgroundColor: `${bp.color}15`,
+                      borderColor: `${bp.color}35`,
+                    },
+                  ]}
+                >
+                  {bp.id === 'bp-01' ? (
+                    <Bot size={20} color={bp.color} strokeWidth={2} />
+                  ) : bp.id === 'bp-02' ? (
+                    <Sparkles size={20} color={bp.color} strokeWidth={2} />
+                  ) : bp.id === 'bp-03' ? (
+                    <Zap size={20} color={bp.color} strokeWidth={2} />
+                  ) : (
+                    <Cpu size={20} color={bp.color} strokeWidth={2} />
+                  )}
+                </View>
+                <View style={styles.templateCardContent}>
+                  <View style={styles.blueprintCardHeader}>
+                    <AppText style={styles.templateCardTitle} numberOfLines={1}>
+                      {bp.name}
+                    </AppText>
+                    <Copy size={14} color={theme.textSecondary} strokeWidth={2} />
+                  </View>
+                  <AppText
+                    style={styles.templateCardSummary}
+                    color={theme.textSecondary}
+                    numberOfLines={2}
+                  >
+                    {bp.description}
+                  </AppText>
+                  <View style={styles.blueprintBadgeRow}>
+                    {bp.badges.map((b, idx) => (
+                      <AppBadge
+                        key={idx}
+                        label={b}
+                        variant="info"
+                        size="sm"
+                        shape="pill"
+                      />
+                    ))}
+                  </View>
+                  <AppText style={styles.blueprintFilenameText}>
+                    📁 deploy/make/workflows/{bp.filename}
+                  </AppText>
+                </View>
+              </View>
+            </AppCard>
+          ))}
+        </View>
+      )}
     </AppScreenLayout>
   );
 };

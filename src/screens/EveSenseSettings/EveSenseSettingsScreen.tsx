@@ -13,6 +13,10 @@ import {
   LayoutGrid,
   Sun,
   Moon,
+  Zap,
+  Receipt,
+  Server,
+  Workflow,
   Globe,
   Languages,
 } from 'lucide-react-native';
@@ -32,6 +36,7 @@ import {
 } from '@/components';
 import { AppConfig, BorderRadius } from '@/constants';
 import type { AccentColor } from '@/constants/colors';
+import { BUILTIN_EXTENSIONS } from '@/extensions';
 import { useAppStore, useThemeMode } from '@/hooks';
 import { haptics } from '@/utils/haptics';
 import type { EveSenseSettingsScreenProps } from '@/navigation/types';
@@ -309,7 +314,123 @@ export const EveSenseSettingsScreen: React.FC<EveSenseSettingsScreenProps> = ({
       {/* 4. KẾT NỐI & TỰ ĐỘNG HÓA */}
       <ConnectionManager />
 
-      {/* 5. VỀ EVESENSE & BASE UI */}
+      {/* 5. TRUNG TÂM TIỆN ÍCH MỞ RỘNG (EXTENSION HUB) */}
+      <View style={styles.section}>
+        <View style={styles.extensionSectionHeader}>
+          <AppText variant="subtitle" color={theme.textSecondary}>
+            {t('evesense.extensionHubTitle', 'Trung tâm Tiện ích Mở rộng (Extensions)')}
+          </AppText>
+          <AppBadge
+            label={`${BUILTIN_EXTENSIONS.length} Đã cài`}
+            variant="neutral"
+            size="sm"
+            shape="pill"
+          />
+        </View>
+        <AppCard surface="theme" variant="glass" shadow="sm" gap="md">
+          <AppText color={theme.textSecondary} variant="caption">
+            {t(
+              'evesense.extensionHubSubtitle',
+              'Kiến trúc Module Extensible: Cho phép ứng dụng hoạt động độc lập (Offline), tự host (Private Docker) hoặc tích hợp Cloud (Make.com, Gemini).',
+            )}
+          </AppText>
+          <AppDivider />
+          {BUILTIN_EXTENSIONS.map((ext, idx) => {
+            const ExtIcon =
+              ext.icon === 'Receipt'
+                ? Receipt
+                : ext.icon === 'Zap'
+                ? Zap
+                : ext.icon === 'ShieldCheck'
+                ? ShieldCheck
+                : ext.icon === 'Server'
+                ? Server
+                : ext.icon === 'Workflow'
+                ? Workflow
+                : Sparkles;
+            const iconBg =
+              ext.runtime === 'local'
+                ? '#10B981'
+                : ext.runtime === 'hybrid'
+                ? '#3B82F6'
+                : '#8B5CF6';
+
+            return (
+              <React.Fragment key={ext.id}>
+                {idx > 0 && <AppDivider />}
+                <View style={styles.extensionItemRow}>
+                  <View
+                    style={[
+                      styles.extensionIconWrap,
+                      { backgroundColor: `${iconBg}18` },
+                    ]}
+                  >
+                    <ExtIcon size={20} color={iconBg} strokeWidth={2.2} />
+                  </View>
+                  <View style={styles.extensionTextCol}>
+                    <View style={styles.extensionTitleRow}>
+                      <AppText style={styles.extensionTitle} numberOfLines={1}>
+                        {language === 'vi' ? ext.nameVi : ext.name}
+                      </AppText>
+                      <AppBadge
+                        label={`v${ext.version}`}
+                        variant="neutral"
+                        size="sm"
+                        shape="pill"
+                      />
+                    </View>
+                    <AppText
+                      style={styles.extensionDesc}
+                      color={theme.textSecondary}
+                      numberOfLines={2}
+                    >
+                      {ext.description}
+                    </AppText>
+                    <View style={styles.extensionMetaRow}>
+                      <AppBadge
+                        label={
+                          ext.runtime === 'local'
+                            ? 'Độc lập (Local)'
+                            : ext.runtime === 'hybrid'
+                            ? 'Tự host (LAN Direct)'
+                            : 'Đám mây (Cloud)'
+                        }
+                        variant={
+                          ext.runtime === 'local'
+                            ? 'success'
+                            : ext.runtime === 'hybrid'
+                            ? 'info'
+                            : 'neutral'
+                        }
+                        size="sm"
+                        shape="pill"
+                      />
+                      {ext.standaloneSupported && (
+                        <AppBadge
+                          label="Offline Ready"
+                          variant="neutral"
+                          size="sm"
+                          shape="pill"
+                        />
+                      )}
+                      {ext.selfHostSupported && (
+                        <AppBadge
+                          label="Docker"
+                          variant="neutral"
+                          size="sm"
+                          shape="pill"
+                        />
+                      )}
+                    </View>
+                  </View>
+                </View>
+              </React.Fragment>
+            );
+          })}
+        </AppCard>
+      </View>
+
+      {/* 6. VỀ EVESENSE & BASE UI */}
       <AppListGroup title={t('evesense.settings.about')} surface="theme">
         <AppListItem
           title={t('evesense.brand')}
