@@ -55,3 +55,4 @@ Các thư mục và file sau đây được xem là **Core Nền Tảng Dùng Ch
    - `npx tsc --noEmit` -> Bắt buộc 0 lỗi (clean type check).
    - `npm test` -> Toàn bộ test suites phải PASS 100%.
 4. **Đồng Bộ Tài Liệu (Sync Docs):** Cập nhật `CONVENTIONS.md`, `README.md`, và `.agents/skills/react-native-base/SKILL.md`.
+
