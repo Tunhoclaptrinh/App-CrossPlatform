@@ -175,9 +175,10 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
 
   const boundConnection = useMemo(() => {
     if (selectedTask?.connectionId) {
-      return connections.find(c => c.id === selectedTask.connectionId);
+      const found = connections.find(c => c.id === selectedTask.connectionId);
+      if (found) return found;
     }
-    return undefined;
+    return connections.find(c => c.provider === 'make') || connections[0];
   }, [selectedTask, connections]);
 
   const destinationLabel = useMemo(() => {
