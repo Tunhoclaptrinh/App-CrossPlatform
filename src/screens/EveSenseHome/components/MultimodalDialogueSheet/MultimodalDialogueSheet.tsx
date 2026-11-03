@@ -260,7 +260,7 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
       transparent
       statusBarTranslucent
       hardwareAccelerated
-      animationType="slide"
+      animationType="fade"
       onRequestClose={handleBackdropClose}
     >
       <View style={styles.modalBackdrop}>
@@ -475,15 +475,17 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
                   onSubmitEditing={handleSendQuestion}
                   returnKeyType="send"
                 />
+                {inputQuestion.trim().length > 0 && (
+                  <TouchableOpacity
+                    accessibilityLabel="Gửi câu hỏi"
+                    activeOpacity={0.8}
+                    style={styles.miniSendInsideInput}
+                    onPress={handleSendQuestion}
+                  >
+                    <ArrowUp size={16} color="#FFFFFF" strokeWidth={2.5} />
+                  </TouchableOpacity>
+                )}
               </View>
-
-              <TouchableOpacity
-                activeOpacity={0.8}
-                style={styles.sendButton}
-                onPress={handleSendQuestion}
-              >
-                <ArrowUp size={20} color="#FFFFFF" strokeWidth={2.5} />
-              </TouchableOpacity>
             </View>
           </ScrollView>
 

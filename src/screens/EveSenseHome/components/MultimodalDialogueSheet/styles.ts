@@ -1,4 +1,4 @@
-import { StyleSheet, Platform } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { Spacing, BorderRadius } from '@/constants/theme';
 import type { ThemeColors } from '@/constants/colors';
 
@@ -6,23 +6,26 @@ export const createStyles = (theme: ThemeColors, isDark: boolean) =>
   StyleSheet.create({
     modalBackdrop: {
       flex: 1,
-      backgroundColor: isDark ? 'rgba(0, 0, 0, 0.78)' : 'rgba(15, 23, 42, 0.55)',
-      justifyContent: 'flex-end',
+      backgroundColor: isDark ? 'rgba(0, 0, 0, 0.78)' : 'rgba(15, 23, 42, 0.60)',
+      justifyContent: 'center',
+      alignItems: 'center',
+      paddingHorizontal: Spacing.md,
+      paddingVertical: Spacing.lg,
     },
     modalCard: {
       width: '100%',
-      maxHeight: '88%',
-      backgroundColor: isDark ? 'rgba(22, 27, 42, 0.96)' : '#FFFFFF',
-      borderTopLeftRadius: 28,
-      borderTopRightRadius: 28,
-      borderWidth: 1,
-      borderColor: isDark ? 'rgba(255, 255, 255, 0.15)' : 'rgba(0, 0, 0, 0.08)',
+      maxWidth: 440,
+      maxHeight: '84%',
+      backgroundColor: isDark ? 'rgba(22, 27, 42, 0.98)' : '#FFFFFF',
+      borderRadius: BorderRadius.xl,
+      borderWidth: 1.5,
+      borderColor: isDark ? 'rgba(255, 255, 255, 0.16)' : 'rgba(255, 255, 255, 0.95)',
       overflow: 'hidden',
       shadowColor: '#000000',
-      shadowOffset: { width: 0, height: -4 },
-      shadowOpacity: isDark ? 0.4 : 0.1,
-      shadowRadius: 16,
-      elevation: 12,
+      shadowOffset: { width: 0, height: 12 },
+      shadowOpacity: isDark ? 0.5 : 0.18,
+      shadowRadius: 28,
+      elevation: 20,
     },
     modalHeader: {
       flexDirection: 'row',
@@ -308,6 +311,15 @@ export const createStyles = (theme: ThemeColors, isDark: boolean) =>
       justifyContent: 'center',
       backgroundColor: isDark ? 'rgba(255, 255, 255, 0.12)' : 'rgba(0, 0, 0, 0.08)',
     },
+    miniSendInsideInput: {
+      width: 28,
+      height: 28,
+      borderRadius: BorderRadius.full,
+      backgroundColor: theme.primary,
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginLeft: Spacing.xs,
+    },
     sendButton: {
       width: 44,
       height: 44,
@@ -337,8 +349,7 @@ export const createStyles = (theme: ThemeColors, isDark: boolean) =>
       justifyContent: 'space-between',
       gap: Spacing.md,
       paddingHorizontal: Spacing.lg,
-      paddingTop: Spacing.md,
-      paddingBottom: Platform.OS === 'ios' ? 28 : 16,
+      paddingVertical: Spacing.md,
       borderTopWidth: 1,
       borderTopColor: isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.06)',
       backgroundColor: isDark ? '#161D2A' : '#FAFAFC',
