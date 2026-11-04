@@ -335,6 +335,26 @@
         "lg": "Large"
       }
     },
+    "chatDraft": {
+      "unsent": "Draft",
+      "confirmedContent": "Content for this request",
+      "messageActions": "Message options: {{text}}",
+      "edit": "Edit message",
+      "editing": "Editing message",
+      "saveEdit": "Save changes",
+      "cancelEdit": "Cancel edit and keep the original message",
+      "delete": "Delete message",
+      "keep": "Keep message",
+      "deleteQuestion": "Remove this message from the open draft? Delivery history and data at the destination are unchanged."
+    },
+    "photoViewer": {
+      "title": "Attached photo",
+      "description": "View the entire photo",
+      "open": "Open photo",
+      "close": "Back to content",
+      "retake": "Retake",
+      "replace": "Change photo"
+    },
     "delivery": {
       "title": "Recent activity",
       "description": "The latest 100 events, storing only status and correlation IDs. HTTP 200 acknowledges receipt; completion requires a matching event ID.",

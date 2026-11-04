@@ -8,6 +8,11 @@ import type {
 } from '@/types/evesense';
 import type { CaptureDraft } from '../../types';
 
+export interface DraftMessage {
+  id: string;
+  text: string;
+}
+
 export interface MultimodalDialogueSheetProps {
   visible: boolean;
   onClose: () => void;

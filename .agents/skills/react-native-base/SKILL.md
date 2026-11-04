@@ -5,6 +5,25 @@ description: Standard architectural patterns, unified state management, code con
 
 # React Native Universal Base App Skill
 
+### Photo and editable draft chat — 2026-11-04
+
+Keep chat draft state in EveSenseHome's useDialogueDraft, with stable local
+message IDs. Editing parks/restores unfinished composer text and replaces one
+message in order; do not concatenate the edited copy again. Delete requires an
+explicit local confirmation. Block final dispatch while editing/deleting/viewing
+photos; capture/audio busy or completed requests cannot be edited. Never treat
+draft actions as edits/deletions of delivered Cloud data.
+
+CapturePhotoViewer is an overlay inside the existing modal, not a second native
+modal. Hide background touch/accessibility, blur composer, and let Back close the
+viewer first. Native onLoad/version guards remain the acceptance gate for bytes.
+Cancelled camera/photo picker must retain photo and notes. Do not open the viewer
+while capture/audio is busy: keep stop-recording controls visible. Home's square dark
+frame launches the existing native camera; it is not a live embedded preview.
+Design references, Android evidence and limits:
+docs/eveSense/ho-so-du-an/bao-cao/ui-telegram-locket-2026-11-04/README.md.
+Current gates: 22 suites / 217 tests, lint/TypeScript clean. No Core/native changes.
+
 ### EveSense dispatch journal — 2026-11-04
 
 Home's feature-local DispatchHistoryPanel supports accent-insensitive metadata
@@ -22,7 +41,7 @@ status bar to keep its header/composer visible with the Android keyboard; do not
 propagate that change to common/native code. Short activity badges preserve long
 explanations and HTTP/event IDs in details. See the UI review at
 docs/eveSense/ho-so-du-an/bao-cao/ui-than-thien-2026-11-04/README.md.
-Behavioral tests: dispatch-history-panel.test.tsx and evesense-navigation.test.tsx. Full gates: 22 suites / 212 tests,
+Behavioral tests: dispatch-history-panel.test.tsx and evesense-navigation.test.tsx. Full gates: 22 suites / 217 tests,
 lint/tsc clean. Android evidence and limits live in
 docs/eveSense/ho-so-du-an/bao-cao/ui-nhat-ky-2026-11-04/README.md.
 

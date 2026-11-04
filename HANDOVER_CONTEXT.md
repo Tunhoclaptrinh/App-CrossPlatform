@@ -1,10 +1,10 @@
 # TÀI LIỆU BÀN GIAO NGỮ CẢNH DỰ ÁN (PROJECT HANDOVER CONTEXT)
 ## EveSense — Smart Task & Multimodal Sensing Mesh Node
 
-> **Thời điểm cập nhật:** 2026-11-04 (UI Tác vụ/Hoạt động thân thiện hơn và chat với bàn phím; native media giữ nguyên)
+> **Thời điểm cập nhật:** 2026-11-04 (UI tham khảo Telegram/Locket, sửa/xóa draft chat và xem ảnh lớn; native media giữ nguyên)
 > **Chức năng thiết bị:** Đã nối recorder/player, STT, camera/photo/document picker. Android build pass; đã xác minh M4A/AAC60s/489144bytes và ảnh picker decode thật. Camera, picker PDF/TXT/M4A và lưu/đọc lại offline đã kiểm chứng; STT phụ thuộc recognizer/model và đầu vào host; wakeword/TTS/accelerometer vẫn chưa có listener thật. Xem `docs/eveSense/NATIVE_MEDIA_VERIFICATION_2026-11-04.md`; audit03/11 là trạng thái trước bản native.
 > **Trạng thái Git:** Mobile ở `feat/evesense`; kiểm tra `git status`/`git log` trước khi commit hoặc đồng bộ. Các ghi chú đã push/merge ở các phần lịch sử không đại diện cho working tree hiện tại.
-> **Trạng thái Quality Gates hiện tại:** **100% ĐẠT** (22/22 Jest Test Suites — 212/212 Unit Tests Pass, 0 TypeScript Error, 0 ESLint Warning).
+> **Trạng thái Quality Gates hiện tại:** **100% ĐẠT** (22/22 Jest Test Suites — 217/217 Unit Tests Pass, 0 TypeScript Error, 0 ESLint Warning).
 > **Hồ sơ dự án:** [docs/eveSense/ho-so-du-an/README.md](docs/eveSense/ho-so-du-an/README.md) là chỉ mục chính tài liệu/báo cáo/biểu đồ/tài nguyên EveSense; có bản sao đầu ra BA độc lập với xưởng, trạng thái draft chưa owner duyệt.
 > **Thư mục làm việc hiện tại:** `/home/tuant-ubuntu-hp/Projects/Study/ReactNative` (Mobile Git: `app/`; Server Git: `server/`; workspace root là repo điều phối dùng Git submodules cho hai repo con).
 
@@ -224,3 +224,26 @@ Android Light/Dark, 360dp/system font 1.3, header/composer/footer với bàn ph�
 kiểm chứng. Đã trả Light/VI/font small/control sm/header sm, density272/font0.85;
 hash toàn bộ 2 key/value storage trước/sau khớp, không gửi Make. Workspace 17/17
 pass. Ảnh trước/sau trong hồ sơ app; commit local, không push nhánh BA master.
+
+## Ảnh và bản nháp theo tham khảo Telegram/Locket — 04/11/2026
+
+Home dùng khung vuông tối, giữ nút bo tròn và đủ ba hành động Chụp ảnh/Ghi âm/
+Viết lời nhắn. Chat có menu sửa/xóa từng lời nhắn chưa gửi; hook cục bộ
+`useDialogueDraft` giữ đoạn đang gõ khi sửa/hủy, lưu đúng vị trí và xác nhận xóa.
+Không sửa dữ liệu đã gửi hoặc thêm persistence. Nút gửi khóa khi đang sửa/xóa.
+
+`CapturePhotoViewer` xem toàn ảnh với Chụp lại/Đổi ảnh trong modal hiện có;
+ẩn chat phía sau khỏi touch/trợ năng, Back trở về bản nháp. Native decode/version
+guards giữ nguyên; hủy camera/picker giữ ảnh/note. Không mở viewer khi audio bận
+để nút dừng thu luôn truy cập được. Không sửa Core, store, navigation, native,
+dependencies hoặc server. Viewer chưa hỗ trợ pinch zoom/live camera feed.
+
+Năm test tích hợp mới nâng tổng lên **22 suites / 217 tests**, lint/tsc sạch;
+workspace **17/17**. Android đã bấm sửa/hủy/lưu/xóa, camera Shutter/Done, xem ảnh,
+Back và hủy chụp lại/đổi ảnh; Home Light/Dark và 360dp/font 1.3 đã rà. 8 ảnh thật
+và hướng dẫn sử dụng trong [báo cáo](docs/eveSense/ho-so-du-an/bao-cao/ui-telegram-locket-2026-11-04/README.md).
+
+Không gửi/ping Make hoặc reset/cài lại app. Hash toàn bộ 2 key/value AsyncStorage
+trước/sau khớp; giữ Light/VI/font small/control sm/header sm, system font 0.85,
+density 272. Chưa UAT iOS/thiết bị vật lý hoặc xác minh lại STT/Cloud đầu cuối
+trong đợt UI này. Commit local, không push nhánh BA master.

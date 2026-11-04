@@ -2,6 +2,7 @@
 
 | Phạm vi | Báo cáo |
 | --- | --- |
+| UI ảnh/bản nháp 04/11 | [Tham khảo Telegram/Locket, sửa/xóa và viewer](ui-telegram-locket-2026-11-04/README.md) · [8 ảnh Android](../tai-nguyen/ui-telegram-locket-2026-11-04/README.md) |
 | UI thân thiện 04/11 | [Tác vụ, Hoạt động và chat/bàn phím](ui-than-thien-2026-11-04/README.md) |
 | Tính năng/UI Nhật ký gửi 04/11 | [Tìm kiếm, bộ lọc, biên nhận và kết quả QA](ui-nhat-ky-2026-11-04/README.md) |
 | Nghiệp vụ chi tiết 04/11 | [Findings / kiểm chứng / nguồn](ba-2026-11-04-chi-tiet/README.md) · [ảnh](ba-2026-11-04-chi-tiet/preview/overview.png) |

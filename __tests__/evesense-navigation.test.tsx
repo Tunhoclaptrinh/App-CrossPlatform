@@ -1,5 +1,5 @@
 import React from 'react';
-import { Modal, Share, TextInput } from 'react-native';
+import { AppState, Modal, Share, TextInput } from 'react-native';
 import TestRenderer, { act } from 'react-test-renderer';
 import {
   NavigationContainer,
@@ -17,6 +17,7 @@ import i18n from '@/i18n';
 import { offlineQueue } from '@/services/evesense';
 import { createConfigurationBackup } from '@/services/evesense/configurationBackup';
 import * as nativeMedia from '@/services/evesense/nativeMedia';
+import type { RecordingPort } from '@/services/evesense/recordingSession';
 import { MultimodalDialogueSheet } from '@/screens/EveSenseHome/components/MultimodalDialogueSheet';
 
 const navigation = createNavigationContainerRef<RootStackParamList>();
@@ -41,6 +42,25 @@ async function openExpenseEditor() {
   expect(JSON.stringify(view.toJSON())).toContain('Gateway');
   await press('install-template');
   expect(navigation.getCurrentRoute()?.name).toBe('QuickTaskEditor');
+}
+
+const draftInput = () => view.root.findAll(node => node.props.testID === 'capture-note' && typeof node.props.onChangeText === 'function')[0];
+const messageMenus = () => [...new Set(view.root.findAll(node => typeof node.props.testID === 'string' && node.props.testID.startsWith('message-menu-') && typeof node.props.onPress === 'function').map(node => node.props.testID as string))];
+async function typeDraft(text: string) { await act(async () => draftInput().props.onChangeText(text)); }
+async function openLocalDraft() {
+  await offlineQueue.clearAll();
+  await act(async () => { await useAppStore.getState().setRoutingMode('edge_local'); });
+  await press('write-task');
+}
+const PHOTO_FIXTURE = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/fFoAAAAASUVORK5CYII=';
+async function attachDraftPhoto() {
+  await press('attach-image');
+  await press('advanced-attachment');
+  const input = view.root.findAll(node => node.props.testID === 'attachment-data-uri' && typeof node.props.onChangeText === 'function')[0];
+  await act(async () => input.props.onChangeText(`data:image/png;base64,${PHOTO_FIXTURE}`));
+  await press('use-attached-image');
+  const preview = view.root.findAll(node => node.props.accessibilityLabel === 'Ảnh đính kèm xem trước' && typeof node.props.onLoad === 'function')[0];
+  await act(async () => preview.props.onLoad());
 }
 
 beforeEach(async () => {
@@ -366,6 +386,131 @@ test('wide chat composer retains submitted text, unsent text and a real image un
   await press('chat-routing-details');
   await press('confirm-capture');
   expect(await offlineQueue.getQueue()).toEqual([expect.objectContaining({ payload: expect.objectContaining({ note: 'Lưu hóa đơn Highlands Coffee 65000 đồng\nThanh toán bằng thẻ', imageBase64: base64, imageMimeType: 'image/png', routingMode: 'edge_local' }) })]);
+});
+
+test('editing a draft message preserves pending text, supports cancellation and sends the revised order once', async () => {
+  const network = jest.spyOn(globalThis, 'fetch');
+  await openLocalDraft();
+  await typeDraft('Lưu hóa đơn 65000 đồng');
+  await press('chat-add-note');
+  await typeDraft('Thanh toán bằng thẻ');
+  const first = messageMenus()[0];
+  await press(first);
+  await press('edit-draft-message');
+  expect(draftInput().props.value).toBe('Lưu hóa đơn 65000 đồng');
+  await typeDraft('Lưu hóa đơn 75000 đồng');
+  const confirm = () => view.root.findAll(node => node.props.testID === 'confirm-capture' && typeof node.props.onPress === 'function')[0];
+  expect(confirm().props.disabled).toBe(true);
+  await press('cancel-edit-message');
+  expect(draftInput().props.value).toBe('Thanh toán bằng thẻ');
+  expect(JSON.stringify(view.toJSON())).toContain('Lưu hóa đơn 65000 đồng');
+  await press(first);
+  await press('edit-draft-message');
+  await typeDraft('Lưu hóa đơn 75000 đồng');
+  await press('chat-add-note');
+  expect(draftInput().props.value).toBe('Thanh toán bằng thẻ');
+  expect(await offlineQueue.getQueue()).toHaveLength(0);
+  await press('confirm-capture');
+  expect((await offlineQueue.getQueue())[0].payload.note).toBe('Lưu hóa đơn 75000 đồng\nThanh toán bằng thẻ');
+  const menu = view.root.findAll(node => node.props.testID === first && typeof node.props.onPress === 'function')[0];
+  expect(menu.props.disabled).toBe(true);
+  expect(network).not.toHaveBeenCalled();
+});
+
+test('deleting a draft message requires confirmation and preserves other messages and the composer', async () => {
+  const network = jest.spyOn(globalThis, 'fetch');
+  await openLocalDraft();
+  await typeDraft('ALPHA cần bỏ'); await press('chat-add-note');
+  await typeDraft('BETA cần giữ'); await press('chat-add-note');
+  await typeDraft('GAMMA đang gõ');
+  const first = messageMenus()[0];
+  await press(first); await press('delete-draft-message');
+  expect(view.root.findAll(node => node.props.testID === 'confirm-capture' && typeof node.props.onPress === 'function')[0].props.disabled).toBe(true);
+  expect(JSON.stringify(view.toJSON())).toContain('ALPHA cần bỏ');
+  await press('cancel-delete-message');
+  expect(draftInput().props.value).toBe('GAMMA đang gõ');
+  expect(messageMenus()).toHaveLength(2);
+  await press(first); await press('delete-draft-message'); await press('confirm-delete-message');
+  expect(messageMenus()).toHaveLength(1);
+  expect(draftInput().props.value).toBe('GAMMA đang gõ');
+  await press('confirm-capture');
+  expect((await offlineQueue.getQueue())[0].payload.note).toBe('BETA cần giữ\nGAMMA đang gõ');
+  expect(network).not.toHaveBeenCalled();
+});
+
+test('photo viewer and cancelled retake preserve bytes, messages and an unfinished composer', async () => {
+  AppState.currentState = 'active';
+  const pick = jest.spyOn(nativeMedia, 'pickNativeImage').mockResolvedValue(undefined);
+  const network = jest.spyOn(globalThis, 'fetch');
+  await openLocalDraft();
+  await typeDraft('Ghi nhớ đồ: chìa khóa'); await press('chat-add-note');
+  await typeDraft('Trong ngăn kéo');
+  await attachDraftPhoto();
+  await press('open-photo-viewer');
+  const viewer = () => view.root.findAll(node => node.props.testID === 'photo-viewer')[0];
+  expect(viewer()).toBeDefined();
+  expect(view.root.findAll(node => node.props.testID === 'confirm-capture' && typeof node.props.onPress === 'function')[0].props.disabled).toBe(true);
+  expect(view.root.findAll(node => node.type === Modal && node.props.visible)).toHaveLength(1);
+  expect(view.root.findAll(node => node.props.importantForAccessibility === 'no-hide-descendants').length).toBeGreaterThan(0);
+  const fullImage = viewer().findAll(node => typeof node.props.onError === 'function')[0];
+  await act(async () => fullImage.props.onError());
+  expect(JSON.stringify(view.toJSON())).toContain(i18n.t('evesense.router.imageUnreadable'));
+  await act(async () => view.root.findAll(node => node.type === Modal && node.props.visible)[0].props.onRequestClose());
+  expect(viewer()).toBeUndefined();
+  expect(draftInput().props.value).toBe('Trong ngăn kéo');
+  await press('open-photo-viewer'); await press('retake-photo');
+  expect(pick).toHaveBeenCalledWith('camera', expect.any(Function));
+  expect(draftInput().props.value).toBe('Trong ngăn kéo');
+  await press(messageMenus()[0]); await press('edit-draft-message');
+  await typeDraft('Ghi nhớ đồ: chìa khóa dự phòng'); await press('chat-add-note');
+  await press('confirm-capture');
+  expect((await offlineQueue.getQueue())[0].payload).toMatchObject({ note: 'Ghi nhớ đồ: chìa khóa dự phòng\nTrong ngăn kéo', imageBase64: PHOTO_FIXTURE, imageMimeType: 'image/png' });
+  expect(network).not.toHaveBeenCalled();
+});
+
+test('recording keeps the photo viewer closed and sending disabled until the recorder is stopped', async () => {
+  AppState.currentState = 'active';
+  const port: RecordingPort = {
+    requestPermission: jest.fn(async () => undefined),
+    start: jest.fn(async () => '/cache/evesense-test.m4a'),
+    stop: jest.fn(async () => '/cache/evesense-test.m4a'),
+    read: jest.fn(),
+    removeOwned: jest.fn(async () => undefined),
+    release: jest.fn(async () => undefined),
+  };
+  jest.spyOn(nativeMedia, 'requestCapturePermission').mockResolvedValue(undefined);
+  jest.spyOn(nativeMedia, 'createNativeRecordingPort').mockResolvedValue(port);
+  const network = jest.spyOn(globalThis, 'fetch');
+  await openLocalDraft();
+  await attachDraftPhoto();
+  const photoButton = () => view.root.findAll(node => node.props.testID === 'open-photo-viewer' && typeof node.props.onPress === 'function')[0];
+  expect(photoButton().props.disabled).toBe(false);
+  await press('record-audio');
+  expect(port.start).toHaveBeenCalledTimes(1);
+  expect(photoButton().props.disabled).toBe(true);
+  expect(view.root.findAll(node => node.props.testID === 'photo-viewer')).toHaveLength(0);
+  expect(view.root.findAll(node => node.props.testID === 'confirm-capture' && typeof node.props.onPress === 'function')[0].props.disabled).toBe(true);
+  const close = view.root.findAll(node => node.props.accessibilityLabel === 'Đóng' && typeof node.props.onPress === 'function')[0];
+  await act(async () => close.props.onPress());
+  expect(port.stop).toHaveBeenCalledTimes(1);
+  expect(port.read).not.toHaveBeenCalled();
+  expect(network).not.toHaveBeenCalled();
+});
+
+test('closing an edit and starting another capture does not leak its parked composer or message actions', async () => {
+  await openLocalDraft();
+  await typeDraft('Nội dung cũ'); await press('chat-add-note');
+  await typeDraft('Đang gõ trước đó');
+  await press(messageMenus()[0]); await press('edit-draft-message');
+  await typeDraft('Chưa lưu chỉnh sửa');
+  const close = view.root.findAll(node => node.props.accessibilityLabel === 'Đóng' && typeof node.props.onPress === 'function')[0];
+  await act(async () => close.props.onPress());
+  await press('write-task');
+  expect(draftInput().props.value).toBe('');
+  expect(messageMenus()).toHaveLength(0);
+  expect(view.root.findAll(node => node.props.testID === 'cancel-edit-message')).toHaveLength(0);
+  await typeDraft('Chỉ giữ lượt mới'); await press('confirm-capture');
+  expect((await offlineQueue.getQueue())[0].payload.note).toBe('Chỉ giữ lượt mới');
 });
 
 test('backup sharing requires explicit private-data consent and never sends a webhook', async () => {

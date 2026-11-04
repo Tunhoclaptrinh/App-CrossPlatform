@@ -143,8 +143,8 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
   const currentProfile =
     profiles.find(profile => profile.id === detection.intent) ?? profiles[0];
   const styles = useMemo(
-    () => createStyles(theme, isDark, currentProfile.color),
-    [theme, isDark, currentProfile.color],
+    () => createStyles(theme),
+    [theme],
   );
   const boundConnection = useMemo(() => {
     if (routingMode === 'edge_local') return undefined;
@@ -497,8 +497,8 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
           <View style={styles.viewfinderCenter}>
             <View key={detection.intent} style={styles.heroIconTile}>
               <ActiveIcon
-                size={32}
-                color={isDark ? accentColor : currentProfile.color}
+                size={36}
+                color={Palette.white}
                 strokeWidth={1.8}
               />
             </View>
@@ -509,7 +509,7 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
                 : currentProfile.subPrompt}
             </AppText>
             <View style={styles.destinationPill}>
-              <ArrowUpRight size={13} color={accentColor} />
+              <ArrowUpRight size={13} color={Palette.white} />
               <AppText style={styles.destinationText} numberOfLines={2}>
                 {destinationLabel}
               </AppText>

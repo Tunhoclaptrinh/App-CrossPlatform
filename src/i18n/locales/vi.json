@@ -335,6 +335,26 @@
         "lg": "Lớn"
       }
     },
+    "chatDraft": {
+      "unsent": "Bản nháp",
+      "confirmedContent": "Nội dung lượt này",
+      "messageActions": "Tùy chọn lời nhắn: {{text}}",
+      "edit": "Sửa lời nhắn",
+      "editing": "Đang sửa lời nhắn",
+      "saveEdit": "Lưu chỉnh sửa",
+      "cancelEdit": "Hủy sửa, giữ lời nhắn cũ",
+      "delete": "Xóa lời nhắn",
+      "keep": "Giữ lại",
+      "deleteQuestion": "Xóa lời nhắn khỏi bản nháp đang mở? Lịch sử và dữ liệu tại nơi nhận không thay đổi."
+    },
+    "photoViewer": {
+      "title": "Ảnh đính kèm",
+      "description": "Xem toàn bộ ảnh",
+      "open": "Xem ảnh lớn",
+      "close": "Quay lại nội dung",
+      "retake": "Chụp lại",
+      "replace": "Đổi ảnh"
+    },
     "delivery": {
       "title": "Hoạt động gần đây",
       "description": "100 sự kiện gần nhất, chỉ lưu trạng thái và mã đối chiếu. HTTP 200 nghĩa là đích đã nhận; hoàn tất cần phản hồi có đúng mã sự kiện.",

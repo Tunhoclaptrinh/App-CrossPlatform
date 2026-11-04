@@ -9,6 +9,7 @@ import {
   KeyboardAvoidingView,
   Platform,
   Image,
+  Keyboard,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
@@ -33,6 +34,10 @@ import {
   Play,
   Square,
   AudioLines,
+  Ellipsis,
+  Maximize2,
+  Pencil,
+  Trash2,
 } from 'lucide-react-native';
 import { AppText, AppButton } from '@/components';
 import { useThemeMode } from '@/hooks';
@@ -43,6 +48,8 @@ import { parseImageDataUri } from '@/services/evesense/media';
 import type { ImageAttachment } from '@/services/evesense/media';
 import { createStyles } from './styles';
 import { useNativeCapture } from './useNativeCapture';
+import { useDialogueDraft } from './useDialogueDraft';
+import { CapturePhotoViewer } from '../CapturePhotoViewer';
 import type { MultimodalDialogueSheetProps } from './types';
 
 export const MultimodalDialogueSheet: React.FC<
@@ -75,8 +82,18 @@ export const MultimodalDialogueSheet: React.FC<
   const chatRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const followLatest = useRef(true);
   const readingEarlier = useRef(false);
-  const [inputQuestion, setInputQuestion] = useState('');
-  const [notes, setNotes] = useState<string[]>([]);
+  const dialogue = useDialogueDraft();
+  const {
+    composer: inputQuestion,
+    setComposer: setInputQuestion,
+    messages: notes,
+    editingId,
+    note,
+    reset: resetDialogue,
+  } = dialogue;
+  const [messageMenu, setMessageMenu] = useState<string | null>(null);
+  const [deleteMessageId, setDeleteMessageId] = useState<string | null>(null);
+  const [photoVisible, setPhotoVisible] = useState(false);
   const [attachment, setAttachment] = useState<ImageAttachment>();
   const [attachmentEditor, setAttachmentEditor] = useState(false);
   const [imageInput, setImageInput] = useState('');
@@ -91,6 +108,7 @@ export const MultimodalDialogueSheet: React.FC<
     selectedTask?.id,
     routingMode === 'edge_local',
     image => {
+      setPhotoVisible(false);
       imageVersion.current += 1;
       setAttachmentReady(false);
       setAttachment(image);
@@ -105,7 +123,6 @@ export const MultimodalDialogueSheet: React.FC<
   const [detailsVisible, setDetailsVisible] = useState(false);
   const completed = transmissionFeedback.type === 'success';
   const busy = isTransmitting || completed;
-  const note = [...notes, inputQuestion.trim()].filter(Boolean).join('\n');
   const draft = useMemo(
     () => ({
       note,
@@ -127,19 +144,29 @@ export const MultimodalDialogueSheet: React.FC<
     (routingMode === 'hybrid_auto' && !boundConnection);
   const canSend =
     !busy &&
+    !photoVisible &&
+    editingId === null &&
+    deleteMessageId === null &&
     Boolean(note.trim() || attachment || media.files.length) &&
     !imageError &&
     (!attachment || attachmentReady) &&
     !attachmentEditor &&
     !media.picking &&
     !media.audioBusy;
+  const canCommitNote =
+    !busy &&
+    Boolean(inputQuestion.trim()) &&
+    !media.audioBusy &&
+    !media.picking;
 
   useEffect(() => {
     imageVersion.current += 1;
     setAttachmentReady(false);
     if (visible) {
-      setInputQuestion('');
-      setNotes([]);
+      resetDialogue();
+      setMessageMenu(null);
+      setDeleteMessageId(null);
+      setPhotoVisible(false);
       setAttachment(undefined);
       setAttachmentEditor(false);
       setImageInput('');
@@ -149,21 +176,48 @@ export const MultimodalDialogueSheet: React.FC<
       followLatest.current = true;
       readingEarlier.current = false;
     }
-  }, [visible, selectedTask?.id]);
+  }, [visible, selectedTask?.id, resetDialogue]);
   useEffect(() => {
     if (visible) onDraftChange(draft);
   }, [visible, draft, onDraftChange]);
 
   const sendQuestion = () => {
-    const text = inputQuestion.trim();
-    if (!text || busy) return;
+    if (!canCommitNote) return;
     followLatest.current = true;
     readingEarlier.current = false;
-    setNotes(previous => [...previous, text]);
-    setInputQuestion('');
+    dialogue.submit();
+    setMessageMenu(null);
+    setDeleteMessageId(null);
   };
   const close = () => {
     if (!isTransmitting) onClose();
+  };
+  const handleBack = () => {
+    if (photoVisible) {
+      setPhotoVisible(false);
+      return;
+    }
+    if (messageMenu !== null) {
+      setMessageMenu(null);
+      setDeleteMessageId(null);
+      return;
+    }
+    if (editingId !== null && !media.audioBusy && !media.picking) {
+      dialogue.cancelEdit();
+      return;
+    }
+    close();
+  };
+  const canChangeMessages =
+    !busy && !media.audioBusy && !media.picking && editingId === null;
+  const openMessageMenu = (id: string) => {
+    if (!canChangeMessages) return;
+    inputRef.current?.blur();
+    Keyboard.dismiss();
+    readingEarlier.current = true;
+    followLatest.current = false;
+    setMessageMenu(current => (current === id ? null : id));
+    setDeleteMessageId(null);
   };
   const quickReplies = [
     'expense',
@@ -178,7 +232,7 @@ export const MultimodalDialogueSheet: React.FC<
       statusBarTranslucent={false}
       hardwareAccelerated
       animationType="fade"
-      onRequestClose={close}
+      onRequestClose={handleBack}
       onShow={() => {
         if (triggerSource === 'push_to_talk') {
           media.toggleRecording();
@@ -193,649 +247,834 @@ export const MultimodalDialogueSheet: React.FC<
         style={styles.modalBackdrop}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       >
-        <TouchableWithoutFeedback onPress={close}>
+        <TouchableWithoutFeedback onPress={handleBack}>
           <View style={styles.backdropTouch} />
         </TouchableWithoutFeedback>
         <View style={styles.modalCard}>
-          <View style={styles.modalHeader}>
-            <View style={styles.headerLeft}>
-              <View style={styles.headerIconBadge}>
-                <Sparkles size={18} color={Palette.white} />
-              </View>
-              <View style={styles.headerTitleCol}>
-                <AppText style={styles.modalTitle}>EveSense Copilot</AppText>
-                <AppText style={styles.modalSubtitle} numberOfLines={1}>
-                  {destinationLabel}
-                </AppText>
-              </View>
-            </View>
-            <TouchableOpacity
-              accessibilityLabel={t('evesense.router.close')}
-              accessibilityRole="button"
-              disabled={isTransmitting}
-              onPress={close}
-              style={styles.closeBtn}
-            >
-              <X size={18} color={theme.textSecondary} />
-            </TouchableOpacity>
-          </View>
-          <View style={styles.contextBar}>
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={styles.contextChips}
-              style={styles.contextScroll}
-            >
-              <View style={styles.contextChip}>
-                <Sparkles size={13} color={accentColor} />
-                <AppText style={styles.contextChipText}>
-                  {t(`evesense.router.modes.${routingMode}.short`)}
-                </AppText>
-              </View>
-              <View style={styles.contextChip}>
-                {inferredIntent === 'auto' ? (
-                  <Bot size={13} color={accentColor} />
-                ) : (
-                  <Check size={13} color={accentColor} />
-                )}
-                <AppText
-                  testID="detected-intent"
-                  accessibilityLiveRegion="polite"
-                  style={styles.contextChipText}
-                >
-                  {activeProfileLabel}
-                </AppText>
-              </View>
-            </ScrollView>
-            <TouchableOpacity
-              testID="chat-routing-details"
-              accessibilityRole="button"
-              accessibilityLabel={t('evesense.router.chatDetails')}
-              accessibilityState={{ expanded: detailsVisible }}
-              style={styles.detailsButton}
-              onPress={() => {
-                readingEarlier.current = true;
-                followLatest.current = false;
-                setDetailsVisible(value => !value);
-                chatRef.current?.scrollTo({ y: 0, animated: false });
-              }}
-            >
-              <Info size={14} color={theme.textSecondary} />
-              <AppText style={styles.detailsText}>
-                {t('evesense.router.chatDetails')}
-              </AppText>
-              {detailsVisible ? (
-                <ChevronUp size={13} color={theme.textSecondary} />
-              ) : (
-                <ChevronDown size={13} color={theme.textSecondary} />
-              )}
-            </TouchableOpacity>
-          </View>
-          <ScrollView
-            ref={chatRef}
-            style={styles.modalBody}
-            contentContainerStyle={styles.modalBodyContent}
-            keyboardShouldPersistTaps="handled"
-            keyboardDismissMode="on-drag"
-            scrollEventThrottle={100}
-            onScrollBeginDrag={() => {
-              readingEarlier.current = true;
-            }}
-            onScroll={({ nativeEvent }) => {
-              if (readingEarlier.current)
-                followLatest.current =
-                  nativeEvent.contentSize.height -
-                    nativeEvent.layoutMeasurement.height -
-                    nativeEvent.contentOffset.y <
-                  48;
-            }}
-            onContentSizeChange={() => {
-              if (followLatest.current)
-                chatRef.current?.scrollToEnd({ animated: false });
-            }}
+          <View
+            style={[styles.dialogueContent, photoVisible && styles.hiddenDialogue]}
+            collapsable={false}
+            importantForAccessibility={
+              photoVisible ? 'no-hide-descendants' : 'auto'
+            }
+            accessibilityElementsHidden={photoVisible}
+            pointerEvents={photoVisible ? 'none' : 'auto'}
           >
-            {detailsVisible && (
-              <View style={styles.routingSummary}>
-                <View style={styles.routingLabel}>
-                  <Sparkles size={14} color={accentColor} />
-                  <AppText style={styles.routingLabelText}>
+            <View style={styles.modalHeader}>
+              <View style={styles.headerLeft}>
+                <View style={styles.headerIconBadge}>
+                  <Sparkles size={18} color={Palette.white} />
+                </View>
+                <View style={styles.headerTitleCol}>
+                  <AppText style={styles.modalTitle}>EveSense Copilot</AppText>
+                  <AppText style={styles.modalSubtitle} numberOfLines={1}>
+                    {destinationLabel}
+                  </AppText>
+                </View>
+              </View>
+              <TouchableOpacity
+                accessibilityLabel={t('evesense.router.close')}
+                accessibilityRole="button"
+                disabled={isTransmitting}
+                onPress={close}
+                style={styles.closeBtn}
+              >
+                <X size={18} color={theme.textSecondary} />
+              </TouchableOpacity>
+            </View>
+            <View style={styles.contextBar}>
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.contextChips}
+                style={styles.contextScroll}
+              >
+                <View style={styles.contextChip}>
+                  <Sparkles size={13} color={accentColor} />
+                  <AppText style={styles.contextChipText}>
                     {t(`evesense.router.modes.${routingMode}.short`)}
                   </AppText>
-                  {inferredIntent !== 'auto' && (
-                    <Check size={14} color={theme.successText} />
+                </View>
+                <View style={styles.contextChip}>
+                  {inferredIntent === 'auto' ? (
+                    <Bot size={13} color={accentColor} />
+                  ) : (
+                    <Check size={13} color={accentColor} />
+                  )}
+                  <AppText
+                    testID="detected-intent"
+                    accessibilityLiveRegion="polite"
+                    style={styles.contextChipText}
+                  >
+                    {activeProfileLabel}
+                  </AppText>
+                </View>
+              </ScrollView>
+              <TouchableOpacity
+                testID="chat-routing-details"
+                accessibilityRole="button"
+                accessibilityLabel={t('evesense.router.chatDetails')}
+                accessibilityState={{ expanded: detailsVisible }}
+                style={styles.detailsButton}
+                onPress={() => {
+                  readingEarlier.current = true;
+                  followLatest.current = false;
+                  setDetailsVisible(value => !value);
+                  chatRef.current?.scrollTo({ y: 0, animated: false });
+                }}
+              >
+                <Info size={14} color={theme.textSecondary} />
+                <AppText style={styles.detailsText}>
+                  {t('evesense.router.chatDetails')}
+                </AppText>
+                {detailsVisible ? (
+                  <ChevronUp size={13} color={theme.textSecondary} />
+                ) : (
+                  <ChevronDown size={13} color={theme.textSecondary} />
+                )}
+              </TouchableOpacity>
+            </View>
+            <ScrollView
+              ref={chatRef}
+              style={styles.modalBody}
+              contentContainerStyle={styles.modalBodyContent}
+              keyboardShouldPersistTaps="handled"
+              keyboardDismissMode="on-drag"
+              scrollEventThrottle={100}
+              onScrollBeginDrag={() => {
+                readingEarlier.current = true;
+              }}
+              onScroll={({ nativeEvent }) => {
+                if (readingEarlier.current)
+                  followLatest.current =
+                    nativeEvent.contentSize.height -
+                      nativeEvent.layoutMeasurement.height -
+                      nativeEvent.contentOffset.y <
+                    48;
+              }}
+              onContentSizeChange={() => {
+                if (followLatest.current)
+                  chatRef.current?.scrollToEnd({ animated: false });
+              }}
+            >
+              {detailsVisible && (
+                <View style={styles.routingSummary}>
+                  <View style={styles.routingLabel}>
+                    <Sparkles size={14} color={accentColor} />
+                    <AppText style={styles.routingLabelText}>
+                      {t(`evesense.router.modes.${routingMode}.short`)}
+                    </AppText>
+                    {inferredIntent !== 'auto' && (
+                      <Check size={14} color={theme.successText} />
+                    )}
+                  </View>
+                  <AppText
+                    accessibilityLiveRegion="polite"
+                    style={styles.intentTitle}
+                  >
+                    {activeProfileLabel}
+                  </AppText>
+                  <AppText style={styles.assistantText}>
+                    {t(
+                      local
+                        ? 'evesense.router.dialogueLocal'
+                        : inferredIntent === 'auto'
+                        ? 'evesense.router.dialogueAuto'
+                        : 'evesense.router.dialogueDetected',
+                    )}
+                  </AppText>
+                  {notes.length > 0 && (
+                    <AppText style={styles.assistantText}>
+                      {t('evesense.router.reviewDescription')}
+                    </AppText>
                   )}
                 </View>
-                <AppText
-                  accessibilityLiveRegion="polite"
-                  style={styles.intentTitle}
-                >
-                  {activeProfileLabel}
-                </AppText>
-                <AppText style={styles.assistantText}>
-                  {t(
-                    local
-                      ? 'evesense.router.dialogueLocal'
-                      : inferredIntent === 'auto'
-                      ? 'evesense.router.dialogueAuto'
-                      : 'evesense.router.dialogueDetected',
-                  )}
-                </AppText>
-                {notes.length > 0 && (
+              )}
+              <View
+                style={[
+                  styles.assistantBubble,
+                  notes.length === 0 &&
+                    !receipt?.totalAmount &&
+                    !attachmentEditor &&
+                    transmissionFeedback.type === 'idle' &&
+                    styles.emptyWelcome,
+                ]}
+              >
+                {notes.length === 0 && (
+                  <View style={styles.assistantHeader}>
+                    <Bot size={16} color={accentColor} />
+                    <AppText style={styles.assistantName}>
+                      {t('evesense.router.reviewTitle')}
+                    </AppText>
+                  </View>
+                )}
+                {notes.length === 0 && (
                   <AppText style={styles.assistantText}>
                     {t('evesense.router.reviewDescription')}
                   </AppText>
                 )}
-              </View>
-            )}
-            <View
-              style={[
-                styles.assistantBubble,
-                notes.length === 0 &&
-                  !receipt?.totalAmount &&
-                  !attachmentEditor &&
-                  transmissionFeedback.type === 'idle' &&
-                  styles.emptyWelcome,
-              ]}
-            >
-              {notes.length === 0 && (
-                <View style={styles.assistantHeader}>
-                  <Bot size={16} color={accentColor} />
-                  <AppText style={styles.assistantName}>
-                    {t('evesense.router.reviewTitle')}
-                  </AppText>
-                </View>
-              )}
-              {notes.length === 0 && (
-                <AppText style={styles.assistantText}>
-                  {t('evesense.router.reviewDescription')}
-                </AppText>
-              )}
-              <ScrollView
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                style={styles.quickRepliesScroll}
-                contentContainerStyle={styles.quickRepliesContent}
-              >
-                {quickReplies.map(intent => (
-                  <TouchableOpacity
-                    key={intent}
-                    accessibilityRole="button"
-                    disabled={busy}
-                    style={styles.replyChip}
-                    onPress={() =>
-                      setInputQuestion(t(`evesense.router.examples.${intent}`))
-                    }
-                  >
-                    <CornerDownRight size={12} color={accentColor} />
-                    <AppText style={styles.replyChipText}>
-                      {t(`evesense.router.intents.${intent}`)}
-                    </AppText>
-                  </TouchableOpacity>
-                ))}
-              </ScrollView>
-            </View>
-            {notes.map((text, index) => (
-              <View key={index} style={styles.userBubble}>
-                <AppText selectable style={styles.userBubbleText}>
-                  {text}
-                </AppText>
-              </View>
-            ))}
-            {receipt?.totalAmount && (
-              <View style={styles.structuredCard}>
-                <AppText style={styles.dataLabel}>
-                  {t('evesense.router.localExtraction')}
-                </AppText>
-                <AppText style={styles.dataValueAmount}>
-                  {receipt.formattedAmount}
-                </AppText>
-                {receipt.vendor && (
-                  <AppText style={styles.assistantText}>
-                    {receipt.vendor}
-                  </AppText>
-                )}
-              </View>
-            )}
-            {attachment && (
-              <View style={styles.attachmentPreviewRow}>
-                <Image
-                  key={previewVersion}
-                  source={{ uri: attachment.uri }}
-                  style={styles.imagePreview}
-                  accessibilityLabel={t('evesense.router.attachmentPreview')}
-                  onLoad={() => {
-                    if (previewVersion === imageVersion.current)
-                      setAttachmentReady(true);
-                  }}
-                  onError={() => {
-                    if (previewVersion !== imageVersion.current) return;
-                    setAttachmentReady(false);
-                    setImageError(true);
-                  }}
-                />
-                <View style={styles.headerTitleCol}>
-                  <AppText style={styles.attachmentPreviewText}>
-                    {t(
-                      imageError
-                        ? 'evesense.router.imageUnreadable'
-                        : attachmentReady
-                        ? 'evesense.router.imageAttached'
-                        : 'evesense.router.imageChecking',
-                    )}
-                  </AppText>
-                  <AppText style={styles.modalSubtitle}>
-                    {attachment.mimeType === 'image/png' ? 'PNG' : 'JPEG'} ·{' '}
-                    {Math.ceil((attachment.base64.length * 3) / 4 / 1024)} KB
-                  </AppText>
-                </View>
-                <TouchableOpacity
-                  testID="remove-attachment"
-                  accessibilityLabel={t('evesense.router.removeAttachment')}
-                  accessibilityRole="button"
-                  disabled={busy}
-                  style={styles.closeBtn}
-                  onPress={() => {
-                    imageVersion.current += 1;
-                    setAttachmentReady(false);
-                    setAttachment(undefined);
-                    setImageInput('');
-                    setImageError(false);
-                  }}
+                <ScrollView
+                  horizontal
+                  showsHorizontalScrollIndicator={false}
+                  style={styles.quickRepliesScroll}
+                  contentContainerStyle={styles.quickRepliesContent}
                 >
-                  <X size={16} color={theme.textSecondary} />
-                </TouchableOpacity>
+                  {quickReplies.map(intent => (
+                    <TouchableOpacity
+                      key={intent}
+                      accessibilityRole="button"
+                      disabled={busy}
+                      style={styles.replyChip}
+                      onPress={() =>
+                        setInputQuestion(
+                          t(`evesense.router.examples.${intent}`),
+                        )
+                      }
+                    >
+                      <CornerDownRight size={12} color={accentColor} />
+                      <AppText style={styles.replyChipText}>
+                        {t(`evesense.router.intents.${intent}`)}
+                      </AppText>
+                    </TouchableOpacity>
+                  ))}
+                </ScrollView>
               </View>
-            )}
-            {media.files.map(file => (
-              <View key={file.id} style={styles.attachmentPreviewRow}>
-                {file.mimeType.startsWith('audio/') ? (
-                  <AudioLines size={20} color={accentColor} />
-                ) : (
-                  <FileText size={20} color={accentColor} />
-                )}
-                <View style={styles.headerTitleCol}>
-                  <AppText
-                    numberOfLines={2}
-                    style={styles.attachmentPreviewText}
-                  >
-                    {file.name}
-                  </AppText>
-                  <AppText style={styles.modalSubtitle}>
-                    {Math.ceil(file.byteLength / 1024)} KB
-                    {file.durationMs !== undefined
-                      ? ` · ${(file.durationMs / 1000).toFixed(1)} s`
-                      : ''}
-                  </AppText>
-                </View>
-                {file.mimeType.startsWith('audio/') && (
+              {notes.map(message => (
+                <View key={message.id} style={styles.messageRow}>
                   <TouchableOpacity
-                    testID="play-audio"
+                    activeOpacity={1}
+                    accessible={false}
+                    onLongPress={() => openMessageMenu(message.id)}
+                    style={[
+                      styles.userBubble,
+                      messageMenu === message.id && styles.selectedBubble,
+                    ]}
+                  >
+                    <AppText selectable style={styles.userBubbleText}>
+                      {message.text}
+                    </AppText>
+                    <View style={styles.messageFooter}>
+                      <AppText style={styles.messageCaption}>
+                        {t(
+                          completed
+                            ? 'evesense.chatDraft.confirmedContent'
+                            : 'evesense.chatDraft.unsent',
+                        )}
+                      </AppText>
+                      <TouchableOpacity
+                        testID={`message-menu-${message.id}`}
+                        accessibilityRole="button"
+                        accessibilityLabel={t(
+                          'evesense.chatDraft.messageActions',
+                          { text: message.text.slice(0, 80) },
+                        )}
+                        accessibilityState={{
+                          expanded: messageMenu === message.id,
+                          disabled: !canChangeMessages,
+                        }}
+                        disabled={!canChangeMessages}
+                        style={styles.messageMenuButton}
+                        onPress={() => openMessageMenu(message.id)}
+                      >
+                        <Ellipsis size={18} color={Palette.white} />
+                      </TouchableOpacity>
+                    </View>
+                  </TouchableOpacity>
+                  {messageMenu === message.id && (
+                    <View style={styles.messageActions}>
+                      {deleteMessageId === message.id ? (
+                        <>
+                          <AppText
+                            accessibilityRole="alert"
+                            style={styles.assistantText}
+                          >
+                            {t('evesense.chatDraft.deleteQuestion')}
+                          </AppText>
+                          <View style={styles.messageActionButtons}>
+                            <AppButton
+                              testID="cancel-delete-message"
+                              title={t('evesense.chatDraft.keep')}
+                              variant="outline"
+                              size="sm"
+                              onPress={() => {
+                                setDeleteMessageId(null);
+                                setMessageMenu(null);
+                              }}
+                            />
+                            <AppButton
+                              testID="confirm-delete-message"
+                              title={t('evesense.chatDraft.delete')}
+                              variant="danger"
+                              size="sm"
+                              disabled={!canChangeMessages}
+                              onPress={() => {
+                                dialogue.remove(message.id);
+                                setDeleteMessageId(null);
+                                setMessageMenu(null);
+                              }}
+                            />
+                          </View>
+                        </>
+                      ) : (
+                        <View style={styles.messageActionButtons}>
+                          <AppButton
+                            testID="edit-draft-message"
+                            title={t('evesense.chatDraft.edit')}
+                            variant="tonal"
+                            size="sm"
+                            leftIcon={<Pencil size={15} color={accentColor} />}
+                            disabled={!canChangeMessages}
+                            onPress={() => {
+                              dialogue.edit(message.id);
+                              setMessageMenu(null);
+                              inputRef.current?.focus();
+                            }}
+                          />
+                          <AppButton
+                            testID="delete-draft-message"
+                            title={t('evesense.chatDraft.delete')}
+                            variant="outline"
+                            size="sm"
+                            leftIcon={
+                              <Trash2 size={15} color={theme.errorText} />
+                            }
+                            textStyle={styles.errorText}
+                            disabled={!canChangeMessages}
+                            onPress={() => setDeleteMessageId(message.id)}
+                          />
+                        </View>
+                      )}
+                    </View>
+                  )}
+                </View>
+              ))}
+              {receipt?.totalAmount && (
+                <View style={styles.structuredCard}>
+                  <AppText style={styles.dataLabel}>
+                    {t('evesense.router.localExtraction')}
+                  </AppText>
+                  <AppText style={styles.dataValueAmount}>
+                    {receipt.formattedAmount}
+                  </AppText>
+                  {receipt.vendor && (
+                    <AppText style={styles.assistantText}>
+                      {receipt.vendor}
+                    </AppText>
+                  )}
+                </View>
+              )}
+              {attachment && (
+                <View style={styles.photoCard}>
+                  <TouchableOpacity
+                    testID="open-photo-viewer"
                     accessibilityRole="button"
-                    accessibilityLabel={t(
-                      media.playingId === file.id
-                        ? 'evesense.nativeMedia.stopPlayback'
-                        : 'evesense.nativeMedia.play',
-                    )}
+                    accessibilityLabel={t('evesense.photoViewer.open')}
+                    disabled={
+                      !attachmentReady ||
+                      imageError ||
+                      isTransmitting ||
+                      media.audioBusy ||
+                      media.picking
+                    }
+                    style={styles.photoButton}
+                    onPress={() => {
+                      inputRef.current?.blur();
+                      Keyboard.dismiss();
+                      setPhotoVisible(true);
+                    }}
+                  >
+                    <Image
+                      key={previewVersion}
+                      source={{ uri: attachment.uri }}
+                      style={styles.imagePreview}
+                      accessibilityLabel={t(
+                        'evesense.router.attachmentPreview',
+                      )}
+                      onLoad={() => {
+                        if (previewVersion === imageVersion.current)
+                          setAttachmentReady(true);
+                      }}
+                      onError={() => {
+                        if (previewVersion !== imageVersion.current) return;
+                        setAttachmentReady(false);
+                        setImageError(true);
+                      }}
+                    />
+                    <View pointerEvents="none" style={styles.photoOpenLabel}>
+                      <Maximize2 size={14} color={Palette.white} />
+                      <AppText style={styles.photoOpenText}>
+                        {t('evesense.photoViewer.open')}
+                      </AppText>
+                    </View>
+                  </TouchableOpacity>
+                  <View style={styles.attachmentPreviewRow}>
+                    <View style={styles.headerTitleCol}>
+                      <AppText style={styles.attachmentPreviewText}>
+                        {t(
+                          imageError
+                            ? 'evesense.router.imageUnreadable'
+                            : attachmentReady
+                            ? 'evesense.router.imageAttached'
+                            : 'evesense.router.imageChecking',
+                        )}
+                      </AppText>
+                      <AppText style={styles.modalSubtitle}>
+                        {attachment.mimeType === 'image/png' ? 'PNG' : 'JPEG'} ·{' '}
+                        {Math.ceil((attachment.base64.length * 3) / 4 / 1024)}{' '}
+                        KB
+                      </AppText>
+                    </View>
+                    <TouchableOpacity
+                      testID="remove-attachment"
+                      accessibilityLabel={t('evesense.router.removeAttachment')}
+                      accessibilityRole="button"
+                      disabled={busy}
+                      style={styles.closeBtn}
+                      onPress={() => {
+                        imageVersion.current += 1;
+                        setAttachmentReady(false);
+                        setAttachment(undefined);
+                        setImageInput('');
+                        setImageError(false);
+                      }}
+                    >
+                      <X size={16} color={theme.textSecondary} />
+                    </TouchableOpacity>
+                  </View>
+                </View>
+              )}
+              {media.files.map(file => (
+                <View key={file.id} style={styles.attachmentPreviewRow}>
+                  {file.mimeType.startsWith('audio/') ? (
+                    <AudioLines size={20} color={accentColor} />
+                  ) : (
+                    <FileText size={20} color={accentColor} />
+                  )}
+                  <View style={styles.headerTitleCol}>
+                    <AppText
+                      numberOfLines={2}
+                      style={styles.attachmentPreviewText}
+                    >
+                      {file.name}
+                    </AppText>
+                    <AppText style={styles.modalSubtitle}>
+                      {Math.ceil(file.byteLength / 1024)} KB
+                      {file.durationMs !== undefined
+                        ? ` · ${(file.durationMs / 1000).toFixed(1)} s`
+                        : ''}
+                    </AppText>
+                  </View>
+                  {file.mimeType.startsWith('audio/') && (
+                    <TouchableOpacity
+                      testID="play-audio"
+                      accessibilityRole="button"
+                      accessibilityLabel={t(
+                        media.playingId === file.id
+                          ? 'evesense.nativeMedia.stopPlayback'
+                          : 'evesense.nativeMedia.play',
+                      )}
+                      disabled={busy || media.audioBusy}
+                      style={styles.closeBtn}
+                      onPress={() => {
+                        media.play(file);
+                      }}
+                    >
+                      {media.playingId === file.id ? (
+                        <Square size={16} color={accentColor} />
+                      ) : (
+                        <Play size={16} color={accentColor} />
+                      )}
+                    </TouchableOpacity>
+                  )}
+                  <TouchableOpacity
+                    testID="remove-file"
+                    accessibilityRole="button"
+                    accessibilityLabel={t('evesense.nativeMedia.removeFile', {
+                      name: file.name,
+                    })}
                     disabled={busy || media.audioBusy}
                     style={styles.closeBtn}
                     onPress={() => {
-                      media.play(file);
+                      media.remove(file);
                     }}
                   >
-                    {media.playingId === file.id ? (
-                      <Square size={16} color={accentColor} />
-                    ) : (
-                      <Play size={16} color={accentColor} />
-                    )}
+                    <X size={16} color={theme.textSecondary} />
                   </TouchableOpacity>
-                )}
-                <TouchableOpacity
-                  testID="remove-file"
-                  accessibilityRole="button"
-                  accessibilityLabel={t('evesense.nativeMedia.removeFile', {
-                    name: file.name,
-                  })}
-                  disabled={busy || media.audioBusy}
-                  style={styles.closeBtn}
-                  onPress={() => {
-                    media.remove(file);
-                  }}
-                >
-                  <X size={16} color={theme.textSecondary} />
-                </TouchableOpacity>
-              </View>
-            ))}
-            {imageError && !attachmentEditor && (
-              <AppText accessibilityRole="alert" style={styles.errorText}>
-                {t('evesense.router.imageError')}
-              </AppText>
-            )}
-            {attachmentEditor && (
-              <View style={styles.structuredCard}>
-                <View style={styles.assistantHeader}>
-                  <ImageIcon size={16} color={accentColor} />
-                  <AppText style={styles.assistantName}>
-                    {t('evesense.router.attachTitle')}
-                  </AppText>
                 </View>
-                <AppText style={styles.assistantText}>
-                  {t('evesense.router.attachDescription')}
+              ))}
+              {imageError && !attachmentEditor && (
+                <AppText accessibilityRole="alert" style={styles.errorText}>
+                  {t('evesense.router.imageError')}
                 </AppText>
-                <TextInput
-                  testID="attachment-data-uri"
-                  accessibilityLabel={t('evesense.router.attachTitle')}
-                  value={imageInput}
-                  onChangeText={value => {
-                    setImageInput(value);
-                    setImageError(false);
-                  }}
-                  placeholder="data:image/jpeg;base64,…"
-                  placeholderTextColor={theme.textSecondary}
-                  autoCapitalize="none"
-                  autoCorrect={false}
-                  multiline
-                  style={styles.imageInput}
-                  editable={!busy}
-                />
-                {imageError && (
-                  <AppText accessibilityRole="alert" style={styles.errorText}>
-                    {t('evesense.router.imageError')}
+              )}
+              {attachmentEditor && (
+                <View style={styles.structuredCard}>
+                  <View style={styles.assistantHeader}>
+                    <ImageIcon size={16} color={accentColor} />
+                    <AppText style={styles.assistantName}>
+                      {t('evesense.router.attachTitle')}
+                    </AppText>
+                  </View>
+                  <AppText style={styles.assistantText}>
+                    {t('evesense.router.attachDescription')}
                   </AppText>
-                )}
-                <AppButton
-                  testID="use-attached-image"
-                  title={t('evesense.router.useImage')}
-                  variant="tonal"
-                  size="sm"
-                  disabled={busy}
-                  onPress={() => {
-                    const parsed = parseImageDataUri(imageInput);
-                    if (!parsed) {
-                      setImageError(true);
-                      return;
-                    }
-                    imageVersion.current += 1;
-                    setAttachmentReady(false);
-                    setAttachment(parsed);
-                    setImageError(false);
-                    setAttachmentEditor(false);
-                  }}
-                />
-              </View>
-            )}
-            {transmissionFeedback.type !== 'idle' && (
-              <View
-                accessibilityLiveRegion="polite"
-                style={[
-                  styles.feedbackAlert,
-                  completed ? styles.feedbackSuccess : styles.feedbackError,
-                ]}
-              >
-                <AppText
-                  selectable
-                  style={[
-                    styles.feedbackText,
-                    completed ? styles.successText : styles.errorText,
-                  ]}
-                >
-                  {transmissionFeedback.message}
-                </AppText>
-              </View>
-            )}
-          </ScrollView>
-          <View style={styles.interactionSection}>
-            {attachmentMenu && (
-              <View style={styles.mediaPanel}>
-                <View style={styles.mediaToolbar}>
-                  <AppButton
-                    testID="pick-camera"
-                    title={t('evesense.nativeMedia.camera')}
-                    size="sm"
-                    variant="tonal"
-                    leftIcon={<Camera size={16} color={accentColor} />}
-                    disabled={busy || media.picking || media.audioBusy}
-                    onPress={() => {
-                      setAttachmentMenu(false);
-                      media.select('camera');
-                    }}
-                  />
-                  <AppButton
-                    testID="pick-photos"
-                    title={t('evesense.nativeMedia.photos')}
-                    size="sm"
-                    variant="tonal"
-                    leftIcon={<ImageIcon size={16} color={accentColor} />}
-                    disabled={busy || media.picking || media.audioBusy}
-                    onPress={() => {
-                      setAttachmentMenu(false);
-                      media.select('photos');
-                    }}
-                  />
-                  <AppButton
-                    testID="pick-document"
-                    title={t('evesense.nativeMedia.document')}
-                    size="sm"
-                    variant="tonal"
-                    leftIcon={<FileText size={16} color={accentColor} />}
-                    disabled={busy || media.picking || media.audioBusy}
-                    onPress={() => {
-                      setAttachmentMenu(false);
-                      media.select('document');
-                    }}
-                  />
-                  <AppButton
-                    testID="advanced-attachment"
-                    title={t('evesense.nativeMedia.advanced')}
-                    size="sm"
-                    variant="outline"
-                    disabled={busy || media.picking || media.audioBusy}
-                    onPress={() => {
-                      setAttachmentMenu(false);
-                      setAttachmentEditor(value => !value);
-                    }}
-                  />
-                </View>
-                <AppText style={styles.modalSubtitle}>
-                  {t('evesense.nativeMedia.fileLimit')}
-                </AppText>
-              </View>
-            )}
-            {media.error ? (
-              <AppText
-                accessibilityRole="alert"
-                testID="capture-error"
-                style={styles.errorText}
-              >
-                {media.error}
-              </AppText>
-            ) : null}
-            {(media.audioBusy || media.picking) && (
-              <AppText
-                accessibilityLiveRegion="polite"
-                testID="capture-status"
-                style={styles.modalSubtitle}
-              >
-                {media.picking
-                  ? t('evesense.nativeMedia.loading')
-                  : media.dictating
-                  ? t('evesense.nativeMedia.listening')
-                  : media.phase === 'recording'
-                  ? t('evesense.nativeMedia.recording', {
-                      seconds: (media.durationMs / 1000).toFixed(1),
-                    })
-                  : t('evesense.nativeMedia.preparing')}
-              </AppText>
-            )}
-            <AppText style={styles.modalSubtitle}>
-              {t('evesense.nativeMedia.voiceHint')}
-            </AppText>
-            <View style={styles.composer}>
-              <TextInput
-                ref={inputRef}
-                testID="capture-note"
-                accessibilityLabel={t('evesense.router.noteLabel')}
-                style={styles.textInput}
-                value={inputQuestion}
-                onChangeText={setInputQuestion}
-                placeholder={t('evesense.router.notePlaceholder')}
-                placeholderTextColor={theme.textSecondary}
-                editable={!busy && !media.dictating}
-                multiline
-                maxLength={4000}
-              />
-              <View style={styles.inputBarContainer}>
-                <View style={styles.composerTools}>
-                  <TouchableOpacity
-                    testID="attach-image"
+                  <TextInput
+                    testID="attachment-data-uri"
                     accessibilityLabel={t('evesense.router.attachTitle')}
-                    accessibilityRole="button"
-                    disabled={busy || media.picking || media.audioBusy}
-                    style={[
-                      styles.attachmentButton,
-                      attachment && styles.attachmentButtonActive,
-                    ]}
-                    onPress={() => {
-                      followLatest.current = true;
-                      readingEarlier.current = false;
-                      setAttachmentMenu(value => !value);
+                    value={imageInput}
+                    onChangeText={value => {
+                      setImageInput(value);
                       setImageError(false);
                     }}
+                    placeholder="data:image/jpeg;base64,…"
+                    placeholderTextColor={theme.textSecondary}
+                    autoCapitalize="none"
+                    autoCorrect={false}
+                    multiline
+                    style={styles.imageInput}
+                    editable={!busy}
+                  />
+                  {imageError && (
+                    <AppText accessibilityRole="alert" style={styles.errorText}>
+                      {t('evesense.router.imageError')}
+                    </AppText>
+                  )}
+                  <AppButton
+                    testID="use-attached-image"
+                    title={t('evesense.router.useImage')}
+                    variant="tonal"
+                    size="sm"
+                    disabled={busy}
+                    onPress={() => {
+                      const parsed = parseImageDataUri(imageInput);
+                      if (!parsed) {
+                        setImageError(true);
+                        return;
+                      }
+                      imageVersion.current += 1;
+                      setAttachmentReady(false);
+                      setAttachment(parsed);
+                      setImageError(false);
+                      setAttachmentEditor(false);
+                    }}
+                  />
+                </View>
+              )}
+              {transmissionFeedback.type !== 'idle' && (
+                <View
+                  accessibilityLiveRegion="polite"
+                  style={[
+                    styles.feedbackAlert,
+                    completed ? styles.feedbackSuccess : styles.feedbackError,
+                  ]}
+                >
+                  <AppText
+                    selectable
+                    style={[
+                      styles.feedbackText,
+                      completed ? styles.successText : styles.errorText,
+                    ]}
                   >
-                    <Paperclip size={20} color={accentColor} />
-                  </TouchableOpacity>
+                    {transmissionFeedback.message}
+                  </AppText>
+                </View>
+              )}
+            </ScrollView>
+            <View style={styles.interactionSection}>
+              {editingId !== null && (
+                <View style={styles.editingBanner}>
+                  <Pencil size={15} color={accentColor} />
+                  <AppText style={styles.editingText}>
+                    {t('evesense.chatDraft.editing')}
+                  </AppText>
+                  <AppButton
+                    testID="cancel-edit-message"
+                    variant="ghost"
+                    size="sm"
+                    style={styles.messageMenuButton}
+                    accessibilityLabel={t('evesense.chatDraft.cancelEdit')}
+                    leftIcon={<X size={18} color={theme.textSecondary} />}
+                    disabled={media.audioBusy || media.picking}
+                    onPress={dialogue.cancelEdit}
+                  />
+                </View>
+              )}
+              {attachmentMenu && (
+                <View style={styles.mediaPanel}>
+                  <View style={styles.mediaToolbar}>
+                    <AppButton
+                      testID="pick-camera"
+                      title={t('evesense.nativeMedia.camera')}
+                      size="sm"
+                      variant="tonal"
+                      leftIcon={<Camera size={16} color={accentColor} />}
+                      disabled={busy || media.picking || media.audioBusy}
+                      onPress={() => {
+                        setAttachmentMenu(false);
+                        media.select('camera');
+                      }}
+                    />
+                    <AppButton
+                      testID="pick-photos"
+                      title={t('evesense.nativeMedia.photos')}
+                      size="sm"
+                      variant="tonal"
+                      leftIcon={<ImageIcon size={16} color={accentColor} />}
+                      disabled={busy || media.picking || media.audioBusy}
+                      onPress={() => {
+                        setAttachmentMenu(false);
+                        media.select('photos');
+                      }}
+                    />
+                    <AppButton
+                      testID="pick-document"
+                      title={t('evesense.nativeMedia.document')}
+                      size="sm"
+                      variant="tonal"
+                      leftIcon={<FileText size={16} color={accentColor} />}
+                      disabled={busy || media.picking || media.audioBusy}
+                      onPress={() => {
+                        setAttachmentMenu(false);
+                        media.select('document');
+                      }}
+                    />
+                    <AppButton
+                      testID="advanced-attachment"
+                      title={t('evesense.nativeMedia.advanced')}
+                      size="sm"
+                      variant="outline"
+                      disabled={busy || media.picking || media.audioBusy}
+                      onPress={() => {
+                        setAttachmentMenu(false);
+                        setAttachmentEditor(value => !value);
+                      }}
+                    />
+                  </View>
+                  <AppText style={styles.modalSubtitle}>
+                    {t('evesense.nativeMedia.fileLimit')}
+                  </AppText>
+                </View>
+              )}
+              {media.error ? (
+                <AppText
+                  accessibilityRole="alert"
+                  testID="capture-error"
+                  style={styles.errorText}
+                >
+                  {media.error}
+                </AppText>
+              ) : null}
+              {(media.audioBusy || media.picking) && (
+                <AppText
+                  accessibilityLiveRegion="polite"
+                  testID="capture-status"
+                  style={styles.modalSubtitle}
+                >
+                  {media.picking
+                    ? t('evesense.nativeMedia.loading')
+                    : media.dictating
+                    ? t('evesense.nativeMedia.listening')
+                    : media.phase === 'recording'
+                    ? t('evesense.nativeMedia.recording', {
+                        seconds: (media.durationMs / 1000).toFixed(1),
+                      })
+                    : t('evesense.nativeMedia.preparing')}
+                </AppText>
+              )}
+              <AppText style={styles.modalSubtitle}>
+                {t('evesense.nativeMedia.voiceHint')}
+              </AppText>
+              <View style={styles.composer}>
+                <TextInput
+                  ref={inputRef}
+                  testID="capture-note"
+                  accessibilityLabel={t('evesense.router.noteLabel')}
+                  style={styles.textInput}
+                  value={inputQuestion}
+                  onChangeText={setInputQuestion}
+                  placeholder={t('evesense.router.notePlaceholder')}
+                  placeholderTextColor={theme.textSecondary}
+                  editable={!busy && !media.dictating}
+                  multiline
+                  maxLength={4000}
+                />
+                <View style={styles.inputBarContainer}>
+                  <View style={styles.composerTools}>
+                    <TouchableOpacity
+                      testID="attach-image"
+                      accessibilityLabel={t('evesense.router.attachTitle')}
+                      accessibilityRole="button"
+                      disabled={busy || media.picking || media.audioBusy}
+                      style={[
+                        styles.attachmentButton,
+                        attachment && styles.attachmentButtonActive,
+                      ]}
+                      onPress={() => {
+                        followLatest.current = true;
+                        readingEarlier.current = false;
+                        setAttachmentMenu(value => !value);
+                        setImageError(false);
+                      }}
+                    >
+                      <Paperclip size={20} color={accentColor} />
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                      testID="record-audio"
+                      accessibilityLabel={t(
+                        media.phase === 'recording'
+                          ? 'evesense.nativeMedia.stopRecording'
+                          : 'evesense.nativeMedia.record',
+                      )}
+                      accessibilityRole="button"
+                      disabled={
+                        busy ||
+                        media.picking ||
+                        media.dictating ||
+                        media.phase === 'starting' ||
+                        media.phase === 'stopping'
+                      }
+                      style={[
+                        styles.micButton,
+                        media.phase === 'recording' &&
+                          styles.attachmentButtonActive,
+                      ]}
+                      onPress={() => {
+                        media.toggleRecording();
+                      }}
+                    >
+                      {media.phase === 'recording' ? (
+                        <Square size={18} color={theme.errorText} />
+                      ) : (
+                        <Mic size={20} color={accentColor} />
+                      )}
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                      testID="dictate-speech"
+                      accessibilityLabel={t(
+                        media.dictating
+                          ? 'evesense.nativeMedia.stopDictation'
+                          : 'evesense.nativeMedia.dictate',
+                      )}
+                      accessibilityRole="button"
+                      disabled={busy || media.picking || media.phase !== 'idle'}
+                      style={[
+                        styles.micButton,
+                        media.dictating && styles.attachmentButtonActive,
+                      ]}
+                      onPress={() => {
+                        if (!media.dictating)
+                          dictationBase.current = inputQuestion.trim();
+                        media.toggleDictation();
+                      }}
+                    >
+                      <AudioLines size={20} color={accentColor} />
+                    </TouchableOpacity>
+                  </View>
                   <TouchableOpacity
-                    testID="record-audio"
+                    testID="chat-add-note"
                     accessibilityLabel={t(
-                      media.phase === 'recording'
-                        ? 'evesense.nativeMedia.stopRecording'
-                        : 'evesense.nativeMedia.record',
+                      editingId !== null
+                        ? 'evesense.chatDraft.saveEdit'
+                        : 'evesense.router.addNote',
                     )}
                     accessibilityRole="button"
-                    disabled={
-                      busy ||
-                      media.picking ||
-                      media.dictating ||
-                      media.phase === 'starting' ||
-                      media.phase === 'stopping'
-                    }
-                    style={[
-                      styles.micButton,
-                      media.phase === 'recording' &&
-                        styles.attachmentButtonActive,
-                    ]}
-                    onPress={() => {
-                      media.toggleRecording();
+                    disabled={!canCommitNote}
+                    accessibilityState={{
+                      disabled: !canCommitNote,
                     }}
+                    style={[
+                      styles.miniSendInsideInput,
+                      !canCommitNote && styles.disabledControl,
+                    ]}
+                    onPress={sendQuestion}
                   >
-                    {media.phase === 'recording' ? (
-                      <Square size={18} color={theme.errorText} />
+                    {editingId !== null ? (
+                      <Check size={17} color={Palette.white} />
                     ) : (
-                      <Mic size={20} color={accentColor} />
+                      <ArrowUp size={17} color={Palette.white} />
                     )}
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    testID="dictate-speech"
-                    accessibilityLabel={t(
-                      media.dictating
-                        ? 'evesense.nativeMedia.stopDictation'
-                        : 'evesense.nativeMedia.dictate',
-                    )}
-                    accessibilityRole="button"
-                    disabled={busy || media.picking || media.phase !== 'idle'}
-                    style={[
-                      styles.micButton,
-                      media.dictating && styles.attachmentButtonActive,
-                    ]}
-                    onPress={() => {
-                      if (!media.dictating)
-                        dictationBase.current = inputQuestion.trim();
-                      media.toggleDictation();
-                    }}
-                  >
-                    <AudioLines size={20} color={accentColor} />
                   </TouchableOpacity>
                 </View>
-                <TouchableOpacity
-                  testID="chat-add-note"
-                  accessibilityLabel={t('evesense.router.addNote')}
-                  accessibilityRole="button"
-                  disabled={busy || !inputQuestion.trim()}
-                  accessibilityState={{
-                    disabled: busy || !inputQuestion.trim(),
-                  }}
-                  style={[
-                    styles.miniSendInsideInput,
-                    (busy || !inputQuestion.trim()) && styles.disabledControl,
-                  ]}
-                  onPress={sendQuestion}
-                >
-                  <ArrowUp size={17} color={Palette.white} />
-                </TouchableOpacity>
+              </View>
+              <View style={styles.privacyRow}>
+                <LockKeyhole size={12} color={theme.textSecondary} />
+                <AppText style={styles.privacyText}>
+                  {t(
+                    local
+                      ? 'evesense.router.localPrivacy'
+                      : 'evesense.router.cloudPrivacy',
+                  )}
+                </AppText>
+                <ArrowUpRight size={12} color={theme.textSecondary} />
               </View>
             </View>
-            <View style={styles.privacyRow}>
-              <LockKeyhole size={12} color={theme.textSecondary} />
-              <AppText style={styles.privacyText}>
-                {t(
-                  local
-                    ? 'evesense.router.localPrivacy'
-                    : 'evesense.router.cloudPrivacy',
-                )}
-              </AppText>
-              <ArrowUpRight size={12} color={theme.textSecondary} />
+            <View style={styles.pinnedFooter}>
+              <View style={styles.actionBtnCol}>
+                <AppButton
+                  title={t(
+                    completed
+                      ? 'evesense.router.close'
+                      : 'evesense.router.cancel',
+                  )}
+                  variant="outline"
+                  borderRadius={BorderRadius.pill}
+                  borderWidth={1}
+                  borderColor={theme.primary}
+                  textStyle={styles.cancelBtnText}
+                  leftIcon={<X size={15} color={theme.text} />}
+                  fullWidth
+                  disabled={isTransmitting}
+                  onPress={close}
+                />
+              </View>
+              <View style={styles.actionBtnCol}>
+                <AppButton
+                  testID="confirm-capture"
+                  title={t(
+                    completed
+                      ? transmissionFeedback.processingState === 'accepted'
+                        ? 'evesense.delivery.closeReceipt'
+                        : 'evesense.router.done'
+                      : local
+                      ? 'evesense.router.saveLocal'
+                      : 'evesense.router.confirm',
+                  )}
+                  variant="primary"
+                  borderRadius={BorderRadius.pill}
+                  textStyle={styles.confirmBtnText}
+                  leftIcon={
+                    completed ? (
+                      <Check size={16} color={Palette.white} />
+                    ) : (
+                      <SendHorizontal size={16} color={Palette.white} />
+                    )
+                  }
+                  loading={isTransmitting}
+                  disabled={!completed && !canSend}
+                  fullWidth
+                  onPress={async () => {
+                    if (completed) close();
+                    else if (canSend) await onConfirmDispatch(draft);
+                  }}
+                />
+              </View>
             </View>
           </View>
-          <View style={styles.pinnedFooter}>
-            <View style={styles.actionBtnCol}>
-              <AppButton
-                title={t(
-                  completed
-                    ? 'evesense.router.close'
-                    : 'evesense.router.cancel',
-                )}
-                variant="outline"
-                borderRadius={BorderRadius.pill}
-                borderWidth={1}
-                borderColor={theme.primary}
-                textStyle={styles.cancelBtnText}
-                leftIcon={<X size={15} color={theme.text} />}
-                fullWidth
-                disabled={isTransmitting}
-                onPress={close}
-              />
-            </View>
-            <View style={styles.actionBtnCol}>
-              <AppButton
-                testID="confirm-capture"
-                title={t(
-                  completed
-                    ? transmissionFeedback.processingState === 'accepted'
-                      ? 'evesense.delivery.closeReceipt'
-                      : 'evesense.router.done'
-                    : local
-                    ? 'evesense.router.saveLocal'
-                    : 'evesense.router.confirm',
-                )}
-                variant="primary"
-                borderRadius={BorderRadius.pill}
-                textStyle={styles.confirmBtnText}
-                leftIcon={
-                  completed ? (
-                    <Check size={16} color={Palette.white} />
-                  ) : (
-                    <SendHorizontal size={16} color={Palette.white} />
-                  )
-                }
-                loading={isTransmitting}
-                disabled={!completed && !canSend}
-                fullWidth
-                onPress={async () => {
-                  if (completed) close();
-                  else if (canSend) await onConfirmDispatch(draft);
-                }}
-              />
-            </View>
-          </View>
+          {photoVisible && attachment && (
+            <CapturePhotoViewer
+              uri={attachment.uri}
+              editable={!busy && !media.picking && !media.audioBusy}
+              onClose={() => setPhotoVisible(false)}
+              onRetake={() => {
+                setPhotoVisible(false);
+                media.select('camera');
+              }}
+              onReplace={() => {
+                setPhotoVisible(false);
+                media.select('photos');
+              }}
+            />
+          )}
         </View>
       </KeyboardAvoidingView>
     </Modal>

@@ -1,5 +1,22 @@
 # Quy Chuẩn Lập Trình & Bảo Trì (Code Conventions & Maintenance Rules)
 
+## Chat dạng bản nháp và ảnh — 04/11/2026
+
+`useDialogueDraft` chỉ giữ state cục bộ của modal; ID message ổn định trong phiên,
+không dùng làm eventId giao thức và không ghi AsyncStorage. Khi sửa message,
+giữ composer đang gõ riêng rồi phục hồi sau lưu/hủy; payload note thay đúng vị
+trí, không nhân đôi bản cũ. Chưa được gửi khi đang sửa hoặc xác nhận xóa. Xóa chỉ
+sau lựa chọn rõ ràng, không sửa nhật ký hoặc xóa tại dịch vụ đích.
+
+Preview ảnh vẫn phải qua native onLoad và guard version. Viewer hiển thị contain
+trong modal hiện có, ẩn nội dung phía sau khỏi touch/trợ năng và blur input; Back
+đóng viewer trước. Hủy camera/photos giữ ảnh cũ. Không mở viewer khi capture/audio
+bận, để điều khiển dừng thu không bị che. Sau xác nhận gửi, thao tác chỉnh sửa bị
+khóa; viewer còn xem được dưới dạng chỉ đọc.
+Home dùng frame vuông tối; đó là launcher cho camera native, không phải feed
+camera đang chạy. Không thay store/common/navigation/native/dependencies.
+[Nguồn thiết kế và kiểm chứng](eveSense/ho-so-du-an/bao-cao/ui-telegram-locket-2026-11-04/README.md).
+
 ## Nhật ký gửi có tìm kiếm và lọc — 04/11/2026
 
 `EveSenseHome/components/DispatchHistoryPanel` chỉ đọc metadata hiện có, không

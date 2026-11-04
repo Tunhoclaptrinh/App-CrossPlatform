@@ -1,0 +1,1 @@
+export { CapturePhotoViewer } from './CapturePhotoViewer';

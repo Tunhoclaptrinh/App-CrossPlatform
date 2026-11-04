@@ -11,6 +11,7 @@ Thư mục này thuộc repo mobile, dùng được khi chỉ clone app; không 
 
 ## Phát triển ứng dụng — 04/11/2026
 
+- [Đợt tham khảo Telegram/Locket: ảnh lớn và sửa bản nháp](bao-cao/ui-telegram-locket-2026-11-04/README.md) — Android và giữ dữ liệu đã kiểm chứng; lint/tsc sạch, 22 suites / 217 tests pass; kèm 8 ảnh thật.
 - [UI thân thiện hơn: Tác vụ và Hoạt động](bao-cao/ui-than-thien-2026-11-04/README.md) — Android Light/Dark/chữ lớn và chat với bàn phím đã rà; 22 suites / 212 tests pass.
 - [Nhật ký gửi: tìm kiếm, lọc trạng thái và chi tiết biên nhận](bao-cao/ui-nhat-ky-2026-11-04/README.md) — Android đã rà; lint/tsc sạch, 22 suites / 210 tests pass; cấu hình và nhật ký cũ giữ nguyên.
 

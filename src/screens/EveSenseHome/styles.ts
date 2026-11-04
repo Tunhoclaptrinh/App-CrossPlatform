@@ -5,25 +5,21 @@ import {
   Typography,
   ControlSize,
   Palette,
+  Colors,
 } from '@/constants';
 import type { ThemeColors } from '@/constants/colors';
-import { readableAccentColor } from '@/utils/colorContrast';
 
 export const createProfileStyles = (color: string) =>
   StyleSheet.create({
     selected: { backgroundColor: color, borderColor: color },
   });
 
-export const createStyles = (
-  theme: ThemeColors,
-  isDark: boolean,
-  color = theme.primary,
-) => {
+export const createStyles = (theme: ThemeColors) => {
   const corner = {
     position: 'absolute' as const,
     width: Spacing.xl,
     height: Spacing.xl,
-    borderColor: isDark ? readableAccentColor(theme) : color,
+    borderColor: Palette.slate[500],
   };
   return StyleSheet.create({
     contentContainer: {
@@ -94,10 +90,10 @@ export const createStyles = (
       fontWeight: '600',
     },
     viewfinder: {
-      flexGrow: 1,
-      minHeight: Spacing.massive * 2 + Spacing.huge,
+      width: '100%',
+      aspectRatio: 1,
       borderRadius: BorderRadius.md,
-      backgroundColor: `${color}${isDark ? '16' : '08'}`,
+      backgroundColor: Colors.dark.background,
       position: 'relative',
       alignItems: 'center',
       justifyContent: 'center',
@@ -143,10 +139,12 @@ export const createStyles = (
       width: '100%',
     },
     heroIconTile: {
-      width: Spacing.huge,
-      height: Spacing.huge,
-      borderRadius: BorderRadius.xl,
-      backgroundColor: theme.card,
+      width: Spacing.huge + Spacing.xl,
+      height: Spacing.huge + Spacing.xl,
+      borderRadius: BorderRadius.circle,
+      backgroundColor: Colors.dark.surface,
+      borderWidth: 1,
+      borderColor: Colors.dark.borderStrong,
       alignItems: 'center',
       justifyContent: 'center',
       marginBottom: Spacing.xs,
@@ -155,11 +153,11 @@ export const createStyles = (
       ...Typography.h2,
       fontWeight: '700',
       textAlign: 'center',
-      color: theme.text,
+      color: Palette.white,
     },
     heroSubPrompt: {
       ...Typography.body2,
-      color: theme.textSecondary,
+      color: Palette.slate[300],
       textAlign: 'center',
       flexShrink: 1,
     },
@@ -170,14 +168,14 @@ export const createStyles = (
       paddingHorizontal: Spacing.md,
       paddingVertical: Spacing.sm,
       borderRadius: BorderRadius.pill,
-      backgroundColor: theme.card,
+      backgroundColor: Colors.dark.surface,
       marginTop: Spacing.xs,
       maxWidth: '100%',
     },
     destinationText: {
       ...Typography.caption,
       fontWeight: '600',
-      color: theme.text,
+      color: Palette.slate[200],
       flexShrink: 1,
     },
     detectionText: {

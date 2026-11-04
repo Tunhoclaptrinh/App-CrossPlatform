@@ -1,5 +1,14 @@
 # Quy Chuẩn Hệ Thống Thiết Kế & Base Components (Design System Standards)
 
+## Photo và draft chat — 04/11/2026
+
+Home/preview dùng frame vuông với tokens hiện có; viewer dùng nền tối và ảnh
+contain để xem toàn ảnh, không crop như thumbnail. Giữ pill controls, min 44dp,
+VI/EN và font/control preferences. Bubble có nhãn Bản nháp và nút menu trợ năng;
+sửa/xóa hiển thị hành động trong body cuộn, composer có banner sửa và nút hủy.
+Không dùng checkmark giao nhận hoặc phản hồi AI giả cho thao tác thêm note local.
+Các thay đổi chỉ ở component tính năng, không đổi design tokens hoặc Base.
+
 ## Áp dụng tại Nhật ký gửi — 04/11/2026
 
 Màn Tác vụ tái sử dụng Base qua props có sẵn; không thay API/common components.
