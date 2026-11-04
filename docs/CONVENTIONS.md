@@ -1,5 +1,14 @@
 # Quy Chuẩn Lập Trình & Bảo Trì (Code Conventions & Maintenance Rules)
 
+## Hồ sơ dự án EveSense
+
+Đầu ra tài liệu/BA riêng của app đặt tại `docs/eveSense/ho-so-du-an/`: `tai-lieu/`,
+`bao-cao/`, `bieu-do/`, `tai-nguyen/`. Cập nhật chỉ mục khi thêm đầu ra, ghi version,
+nguồn/hash, giả định và trạng thái review. Giữ tài liệu gốc hiện có làm nguồn duy
+nhất, dùng link trong chỉ mục. Không đưa mã xưởng/skill/vendor, tiêu chuẩn có giấy
+phép riêng, credentials hoặc dữ liệu người dùng vào hồ sơ Git. Biểu đồ đã sửa phải
+export/rà ảnh mới. Asset chạy trong app vẫn thuộc `src/assets/`.
+
 ## 0. Quy Tắc Bất Khả Xâm Phạm: Không Tự Ý Sửa Đổi Code Base & Component Core (Phải Xin Phép Trước)
 
 - **TUYỆT ĐỐI KHÔNG TỰ Ý SỬA ĐỔI, XÓA BỎ HOẶC THAY ĐỔI HÀNH VI** của các Component Core (`src/components/common/`: `AppHeader`, `AppButton`, `AppScreenLayout`, `ScreenWrapper`, `AppCard`, `AppText`, `AppInput`, `AppBottomNav`, `AppSearchBar`...), các hooks nền tảng hoặc cấu trúc Base khi chưa được người dùng cho phép rõ ràng.

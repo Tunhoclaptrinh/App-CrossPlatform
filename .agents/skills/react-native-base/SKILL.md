@@ -5,6 +5,12 @@ description: Standard architectural patterns, unified state management, code con
 
 # React Native Universal Base App Skill
 
+EveSense project dossier: use `docs/eveSense/ho-so-du-an/README.md` as the main index
+for app documents, reports, editable diagrams/exports and presentation resources.
+Put new project outputs in its tai-lieu/bao-cao/bieu-do/tai-nguyen groups with dated
+baselines, provenance and review status. Keep original BRD/SRS paths linked from
+the index, and keep skill source/vendor/private factory inputs outside the app.
+
 This skill documents the conventions, directory structure, state protocols, and development workflows for this project. Any AI assistant or developer working on this codebase must follow these guidelines.
 
 ## 0. Intact Mobile Repository & Decoupled Architecture

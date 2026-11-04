@@ -434,3 +434,11 @@ Mô tả mới phân biệt ghi âm thật ở Tác vụ với mô phỏng tại
 Mobile vẫn là repo độc lập trên `feat/evesense`; repo workspace cha ghim `app/` và `server/` bằng Git submodules. Khi có workspace, đọc `docs/TEAM_SETUP.md` tại workspace root và chạy `npm run setup`, sau đó `npm run dev` tại root. Nếu chỉ clone mobile, dùng hướng dẫn mobile hiện có. Commit/push repo con trước rồi mới cập nhật con trỏ repo cha; không commit trong detached HEAD. Credentials và dữ liệu app/AVD không được chuyển bằng Git.
 
 Workspace và Gateway đã có remote GitHub: [EveSense-Workspace](https://github.com/Tunhoclaptrinh/EveSense-Workspace), [EveSense-Gateway](https://github.com/Tunhoclaptrinh/EveSense-Gateway). Hướng dẫn clone/setup cho team: [TEAM_SETUP.md](https://github.com/Tunhoclaptrinh/EveSense-Workspace/blob/main/docs/TEAM_SETUP.md). Git dùng SSH; không cần gh auth login để push khi SSH key đã hoạt động.
+
+## Hồ sơ dự án EveSense
+
+[docs/eveSense/ho-so-du-an/](docs/eveSense/ho-so-du-an/README.md) là điểm vào chính
+cho tài liệu, báo cáo, biểu đồ và tài nguyên của app. Có bộ Use Case / ERD / BPMN
+chỉnh sửa được, PNG/SVG/PDF, gallery và form BA; mở được khi chỉ clone mobile.
+Hồ sơ BA hiện là snapshot draft 04/11, chưa owner duyệt hoặc UAT. Mã nguồn skill
+và môi trường phát triển vẫn ở xưởng riêng.

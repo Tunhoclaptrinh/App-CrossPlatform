@@ -1,0 +1,15 @@
+# Tài nguyên hồ sơ EveSense
+
+- [Gallery Use Case / ERD / BPMN](preview-bieu-do-2026-11-04/index.html): HTML/CSS và
+  ảnh nội bộ, không tải CDN; mở trực tiếp trong trình duyệt.
+- [Ảnh chụp gallery](../bao-cao/ba-2026-11-04/preview/overview.png)
+- [Ảnh rà giao diện app hiện có](../../ui-review/)
+
+Lưu hình minh họa, preview, style trình bày tài liệu và danh mục tham khảo ở đây.
+Asset được import bởi ứng dụng vẫn thuộc `src/assets/`, không tự đưa vào bundle.
+Mỗi tài nguyên ngoài dự án cần ghi nguồn/quyền sử dụng; không sao chép tiêu chuẩn
+trả phí hoặc tài liệu xưởng private vào repo app.
+
+Nguồn notation và theme được dẫn tại phần giải thích biểu đồ. Các tên công cụ chỉ
+là tham khảo: palette xanh/trung tính và phong cách Fluent-inspired là cấu hình
+trình bày local, không phải sản phẩm được OMG/Microsoft/Bizagi chứng nhận.
