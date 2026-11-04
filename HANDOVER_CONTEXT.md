@@ -266,3 +266,23 @@ picker; Light và Dark 360dp/font 1.3 đã rà. 4 ảnh và thứ tự việc c�
 hash toàn bộ 2 key/value AsyncStorage trước/sau khớp. Không gửi Make/reset/cài lại
 app. Fixture TXT riêng đã xóa, không động tệp người dùng. Chưa lưu nháp qua app
 bị tắt/restart, chưa UAT iOS/thiết bị thật/STT/Cloud trong đợt này. Commit local.
+
+## Đề xuất kho hội thoại/minh chứng Local + Drive — 05/11/2026
+
+Người dùng chọn lưu cả Drive và bộ nhớ ứng dụng. Đã chuẩn bị
+[thiết kế/form/Core patch review](docs/eveSense/ho-so-du-an/tai-lieu/kho-minh-chung-2026-11-05/README.md)
+cho 4 mẫu mới: expense_evidence, conversation_journal, document_archive,
+field_report. Patch 4 file types/constants/schema/store **chưa áp dụng**, cần
+duyệt Rule 0; runtime app vẫn là bản draft-close guard. Proposal TypeScript
+in-memory 0 diagnostics, git apply --check đạt, chưa phải migration/UAT thật.
+
+Repo Gateway có mẫu 06: opt-in policy → Gemini → Drive ảnh/request snapshot →
+Sheets 10 cột kèm hai link → receipt eventId. Offline validator 18 modules và 6
+tests/7 mutation cases đạt; chưa import/deploy Make, chưa có ledger thực. Legacy
+app thiếu archive opt-in sẽ review/no-write. Snapshot chưa là toàn hội thoại;
+local archive và video chưa triển khai. Video cần direct/resumable upload, không
+nhét base64 qua webhook 5 MB. Chênh timeout app 12s/Gemini 40s cần xử lý receipt.
+
+App lint/tsc sạch, 22 suites/221 tests; workspace 17/17, validator 05 vẫn đạt.
+Không đổi app/src, Core, native, dependencies, AVD hoặc credentials/Make thật.
+Chỉ commit local các artifact để review, không push nhánh BA master.

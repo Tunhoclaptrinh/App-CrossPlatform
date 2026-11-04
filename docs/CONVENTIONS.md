@@ -1,5 +1,14 @@
 # Quy Chuẩn Lập Trình & Bảo Trì (Code Conventions & Maintenance Rules)
 
+## Đề xuất kho hội thoại/minh chứng — 05/11/2026
+
+Chủ app chọn Local + Drive. [Thiết kế và patch review](eveSense/ho-so-du-an/tai-lieu/kho-minh-chung-2026-11-05/README.md)
+chưa áp dụng: không sửa store protocol/constants trước duyệt Rule 0. Khi triển
+khai, dùng persistent private files cho media/messages, unified store chỉ giữ
+index metadata; rollback file/index cùng nhau, không xóa file gốc. Giữ archive
+OFF cho cấu hình cũ, Edge Local không gọi Cloud; snapshot request trong blueprint
+06 không được gọi là full conversation. Video không đi qua webhook base64.
+
 ## Bảo vệ bản nháp khi đóng — 05/11/2026
 
 `MultimodalDialogueSheet` kiểm tra nội dung chưa gửi trước khi đóng: message,

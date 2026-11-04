@@ -1,5 +1,7 @@
 # Tài liệu EveSense
 
+- [Kho hội thoại/minh chứng Local + Drive, 4 mẫu mới và patch chờ duyệt](kho-minh-chung-2026-11-05/README.md).
+
 Đợt mới: [đề xuất quyết định, ma trận UAT và pilot forms](ba-2026-11-04-chi-tiet/README.md).
 Tám câu hỏi có phương án để review, chưa tự ký thay owner.
 

@@ -2,6 +2,10 @@
 
 ## Cập nhật app — 05/11/2026
 
+[Đề xuất tiếp theo: kho hội thoại/minh chứng Local + Drive và 4 mẫu mới](docs/eveSense/ho-so-du-an/tai-lieu/kho-minh-chung-2026-11-05/README.md).
+Có form cấu hình và Core patch review, **chưa áp dụng vào app**. Blueprint 06
+trong repo Gateway là mẫu hóa đơn/ảnh/snapshot/Sheets, chưa import hoặc chạy Make.
+
 Chat hỏi trước khi bỏ bản nháp có nội dung. **Tiếp tục sửa** hoặc Back từ bước
 xác nhận giữ nguyên chữ đang sửa/đang gõ, ảnh và tệp; **Bỏ bản nháp** mới đóng và
 hủy phiên thu. Bản nháp trống hoặc biên nhận đã lưu/gửi đóng ngay. Đây là bảo vệ

@@ -5,6 +5,17 @@ description: Standard architectural patterns, unified state management, code con
 
 # React Native Universal Base App Skill
 
+### Evidence archive proposal — 2026-11-05
+
+The owner selected local + Drive archiving. The project dossier contains a
+review-only four-file Core/protocol patch and four proposed template IDs; it is
+not applied. Do not activate archive settings/index/templates without explicit
+Rule 0 approval. Keep bytes/conversation in private persistent files, metadata
+in unified Zustand, old tasks archive-OFF, Edge Local network-free and backup
+configuration-only. Blueprint 06 is an opt-in expense proof + request snapshot
+sample, not full conversation/video storage or a deployed scenario. See
+docs/eveSense/ho-so-du-an/tai-lieu/kho-minh-chung-2026-11-05/README.md.
+
 ### Unsent draft close protection — 2026-11-05
 
 EveSenseHome requests explicit discard consent for unsent text/messages, images,

@@ -1,0 +1,30 @@
+{
+  "status": "design_only_not_app_import_format",
+  "localArchive": {
+    "root": "<private documents>/EveSense/archives",
+    "maxTotalBytes": 268435456,
+    "maxSessions": 200,
+    "autoDelete": false
+  },
+  "quickTaskArchive": {
+    "enabled": false,
+    "destination": "both",
+    "policyId": "expense-evidence-v1",
+    "includeConversation": true,
+    "includeImages": true
+  },
+  "cloudPolicy": {
+    "configuredIn": "Make_or_Gateway_not_arbitrary_client_folder",
+    "policyId": "expense-evidence-v1",
+    "driveFolderId": "REPLACE_WITH_APPROVED_EXPENSE_FOLDER_ID",
+    "spreadsheetId": "REPLACE_WITH_SPREADSHEET_ID",
+    "sheetName": "ChiTieu",
+    "publicSharing": false
+  },
+  "shortVideo": {
+    "status": "planned_not_supported_in_06",
+    "uploadTransport": "authenticated_direct_or_resumable_upload",
+    "maxDurationSeconds": 15,
+    "maxBytes": 20971520
+  }
+}
