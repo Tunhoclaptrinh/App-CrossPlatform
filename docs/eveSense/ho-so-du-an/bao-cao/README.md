@@ -2,6 +2,7 @@
 
 | Phạm vi | Báo cáo |
 | --- | --- |
+| Nghiệp vụ chi tiết 04/11 | [Findings / kiểm chứng / nguồn](ba-2026-11-04-chi-tiet/README.md) · [ảnh](ba-2026-11-04-chi-tiet/preview/overview.png) |
 | Biểu đồ BA 04/11 | [Báo cáo chuyển hồ sơ](ba-2026-11-04/README.md) · [PDF hồ sơ BA](ba-2026-11-04/ho-so-ba.pdf) |
 | Native media / STT / giới hạn | [Kiểm chứng 04/11](../../NATIVE_MEDIA_VERIFICATION_2026-11-04.md) |
 | Chức năng trước native | [Audit 03/11](../../FUNCTIONAL_AUDIT_2026-11-03.md) |

@@ -11,6 +11,11 @@ Put new project outputs in its tai-lieu/bao-cao/bieu-do/tai-nguyen groups with d
 baselines, provenance and review status. Keep original BRD/SRS paths linked from
 the index, and keep skill source/vendor/private factory inputs outside the app.
 
+The 2026-11-04-chi-tiet dossier adds five BPMN views and local filter probes with
+findings. Keep AS-IS code views separate from undeployed blueprint views; mocked
+Jest evidence, static probes, UAT and independent model evaluation are distinct.
+Owner proposals/signoff forms remain pending until real decisions are supplied.
+
 This skill documents the conventions, directory structure, state protocols, and development workflows for this project. Any AI assistant or developer working on this codebase must follow these guidelines.
 
 ## 0. Intact Mobile Repository & Decoupled Architecture

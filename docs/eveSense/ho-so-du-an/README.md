@@ -9,6 +9,18 @@ Thư mục này thuộc repo mobile, dùng được khi chỉ clone app; không 
 - [Báo cáo và ảnh preview](bao-cao/README.md)
 - [Tài nguyên trình bày và nguồn tham khảo](tai-nguyen/README.md)
 
+## Đợt chi tiết mới nhất — 04/11/2026
+
+- [5 view nghiệp vụ chi tiết: resolver, chi tiêu, đồ đạc, lịch hẹn, sự cố](bieu-do/2026-11-04-chi-tiet/README.md)
+- [Gallery mới](tai-nguyen/preview-2026-11-04-chi-tiet/index.html) · [Ảnh chụp thật](bao-cao/ba-2026-11-04-chi-tiet/preview/overview.png)
+- [Findings từ 34 probe filter local](bao-cao/ba-2026-11-04-chi-tiet/FINDINGS.md)
+- [Đề xuất cho 8 câu hỏi nghiệp vụ](tai-lieu/ba-2026-11-04-chi-tiet/DECISIONS.md)
+- [Ma trận UAT và chuẩn bị pilot độc lập](tai-lieu/ba-2026-11-04-chi-tiet/README.md)
+
+Hiện có tổng **8 view, 16 nguồn .drawio thường/màu**, cùng PNG/SVG/PDF. Đợt mới
+phân biệt resolver AS-IS và nhánh blueprint mẫu chưa deploy. 4 phản ví dụ filter
+được ghi thành findings; chưa vá runtime/blueprint, chưa UAT đích hoặc chạy model eval.
+
 ```text
 ho-so-du-an/
 ├── README.md

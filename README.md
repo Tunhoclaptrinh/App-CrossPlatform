@@ -442,3 +442,8 @@ cho tài liệu, báo cáo, biểu đồ và tài nguyên của app. Có bộ Us
 chỉnh sửa được, PNG/SVG/PDF, gallery và form BA; mở được khi chỉ clone mobile.
 Hồ sơ BA hiện là snapshot draft 04/11, chưa owner duyệt hoặc UAT. Mã nguồn skill
 và môi trường phát triển vẫn ở xưởng riêng.
+
+Đợt [nghiệp vụ chi tiết](docs/eveSense/ho-so-du-an/bieu-do/2026-11-04-chi-tiet/README.md)
+thêm 5 BPMN view và ảnh thật; có 34 probe filter offline, findings, đề xuất cho 8
+câu hỏi và ma trận UAT 18 dòng. App lint/TypeScript và 203 tests pass; tests có mocks
+không thay UAT thiết bị/đích Make. Source app và blueprint không sửa ở đợt tài liệu này.

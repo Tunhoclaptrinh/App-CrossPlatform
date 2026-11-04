@@ -1,0 +1,202 @@
+{
+  "jest_suites": 21,
+  "jest_tests": 203,
+  "failed": 0,
+  "source_jest_sha256": "95b8c14e57013c04202e22c969548e9083318dcb9dd49004e470f72be37f65b3",
+  "checks": [
+    {
+      "id": "AC-01",
+      "scenario": "Manual intent / Cloud bypass",
+      "method": "Jest with mocks",
+      "assertions": [
+        {
+          "file": "__tests__/tri-modal-router.test.ts",
+          "name": "Cloud bypasses the local classifier and manual selection stays locked",
+          "status": "passed"
+        }
+      ],
+      "local_result": "pass",
+      "uat_status": "not_run"
+    },
+    {
+      "id": "AC-02",
+      "scenario": "Auto mơ hồ / phủ định",
+      "method": "Jest with mocks",
+      "assertions": [
+        {
+          "file": "__tests__/tri-modal-router.test.ts",
+          "name": "leaves ambiguous or negated input for review: ",
+          "status": "passed"
+        },
+        {
+          "file": "__tests__/tri-modal-router.test.ts",
+          "name": "leaves ambiguous or negated input for review: ngày mai 9 giờ",
+          "status": "passed"
+        },
+        {
+          "file": "__tests__/tri-modal-router.test.ts",
+          "name": "leaves ambiguous or negated input for review: Xin chào",
+          "status": "passed"
+        },
+        {
+          "file": "__tests__/tri-modal-router.test.ts",
+          "name": "leaves ambiguous or negated input for review: Lưu hóa đơn và thêm lịch hẹn",
+          "status": "passed"
+        },
+        {
+          "file": "__tests__/tri-modal-router.test.ts",
+          "name": "leaves ambiguous or negated input for review: Không phải hóa đơn",
+          "status": "passed"
+        },
+        {
+          "file": "__tests__/tri-modal-router.test.ts",
+          "name": "leaves ambiguous or negated input for review: This is not a receipt",
+          "status": "passed"
+        }
+      ],
+      "local_result": "pass",
+      "uat_status": "not_run"
+    },
+    {
+      "id": "AC-03",
+      "scenario": "Edge không dispatch mạng",
+      "method": "Jest with mocks",
+      "assertions": [
+        {
+          "file": "__tests__/tri-modal-router.test.ts",
+          "name": "Edge never calls the network even with a configured webhook",
+          "status": "passed"
+        }
+      ],
+      "local_result": "pass",
+      "uat_status": "not_run"
+    },
+    {
+      "id": "AC-04",
+      "scenario": "Cloud thiếu kết nối",
+      "method": "Jest with mocks",
+      "assertions": [
+        {
+          "file": "__tests__/tri-modal-router.test.ts",
+          "name": "Cloud requires a remote connection, while Hybrid can save locally",
+          "status": "passed"
+        }
+      ],
+      "local_result": "pass",
+      "uat_status": "not_run"
+    },
+    {
+      "id": "AC-05",
+      "scenario": "Queue fallback và write fail",
+      "method": "Jest with mocks",
+      "assertions": [
+        {
+          "file": "__tests__/tri-modal-router.test.ts",
+          "name": "network failure queues the actual draft and reports a failed queue write honestly",
+          "status": "passed"
+        }
+      ],
+      "local_result": "pass",
+      "uat_status": "not_run"
+    },
+    {
+      "id": "AC-06",
+      "scenario": "HTTP nhận khác hoàn tất",
+      "method": "Jest with mocks",
+      "assertions": [
+        {
+          "file": "__tests__/dispatch-history.test.ts",
+          "name": "records receipt rather than business completion for plain HTTP 200 without storing content or credentials",
+          "status": "passed"
+        }
+      ],
+      "local_result": "pass",
+      "uat_status": "not_run"
+    },
+    {
+      "id": "AC-07",
+      "scenario": "Ghi âm một phiên khi bấm lặp",
+      "method": "Jest with mocks",
+      "assertions": [
+        {
+          "file": "__tests__/recording-session.test.ts",
+          "name": "records once on duplicate starts/stops and transfers the resulting file to the draft",
+          "status": "passed"
+        }
+      ],
+      "local_result": "pass",
+      "uat_status": "not_run"
+    },
+    {
+      "id": "AC-08",
+      "scenario": "Từ chối quyền mic",
+      "method": "Jest with mocks",
+      "assertions": [
+        {
+          "file": "__tests__/recording-session.test.ts",
+          "name": "denied permission never starts hardware",
+          "status": "passed"
+        }
+      ],
+      "local_result": "pass",
+      "uat_status": "not_run"
+    },
+    {
+      "id": "AC-09",
+      "scenario": "File sai size/header/ID",
+      "method": "Jest with mocks",
+      "assertions": [
+        {
+          "file": "__tests__/file-attachments.test.ts",
+          "name": "bounds files before sending and rejects mismatched sizes, PDF headers and duplicate identities",
+          "status": "passed"
+        }
+      ],
+      "local_result": "pass",
+      "uat_status": "not_run"
+    },
+    {
+      "id": "AC-10",
+      "scenario": "Body vượt 5MiB",
+      "method": "Jest with mocks",
+      "assertions": [
+        {
+          "file": "__tests__/tri-modal-router.test.ts",
+          "name": "blocks oversized serialized webhook requests before any fetch",
+          "status": "passed"
+        }
+      ],
+      "local_result": "pass",
+      "uat_status": "not_run"
+    },
+    {
+      "id": "AC-11",
+      "scenario": "STT im lặng báo thiếu lời nói",
+      "method": "Jest with mocks",
+      "assertions": [
+        {
+          "file": "__tests__/native-media.test.ts",
+          "name": "a silent speech session reports no result instead of ending without feedback",
+          "status": "passed"
+        }
+      ],
+      "local_result": "pass",
+      "uat_status": "not_run"
+    },
+    {
+      "id": "AC-12",
+      "scenario": "Đóng draft khi chờ permission",
+      "method": "Jest with mocks",
+      "assertions": [
+        {
+          "file": "__tests__/native-capture-lifecycle.test.tsx",
+          "name": "closing the draft while its permission prompt is pending never starts a recorder later",
+          "status": "passed"
+        }
+      ],
+      "local_result": "pass",
+      "uat_status": "not_run"
+    }
+  ],
+  "limits": "Mocked tests do not execute hardware or production destinations"
+}

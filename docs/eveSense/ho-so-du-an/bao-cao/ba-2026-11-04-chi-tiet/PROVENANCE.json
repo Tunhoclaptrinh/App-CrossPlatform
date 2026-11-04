@@ -1,0 +1,329 @@
+{
+  "source_case": "bai-tap/evesense-business-flows/bai-lam/by-codex/final",
+  "source_manifest": [
+    {
+      "id": "APP-01",
+      "repo": "app",
+      "path": "src/services/evesense/intentRouter.ts",
+      "commit": "baf46d6623ad96358bce469b3ed69850f65f6a32",
+      "sha256": "8c4e8eb7680033618b362bfe89bc2e1d5491f3b149b68a97a737885591094145",
+      "locator": "resolveIntent"
+    },
+    {
+      "id": "APP-02",
+      "repo": "app",
+      "path": "src/services/ai/localParser.ts",
+      "commit": "baf46d6623ad96358bce469b3ed69850f65f6a32",
+      "sha256": "22fbab27e791403f3bd0b7da41fb8cdc5a998dc4af5c1e39a3d549951b1e3b86",
+      "locator": "detectLocalIntent"
+    },
+    {
+      "id": "APP-03",
+      "repo": "app",
+      "path": "src/services/evesense/dispatcher.ts",
+      "commit": "baf46d6623ad96358bce469b3ed69850f65f6a32",
+      "sha256": "85c423d6ebb5c7bf96d99d27e14261b2ee6e8243e8c3806a5dd521bec8477ded",
+      "locator": "dispatchTaskEvent"
+    },
+    {
+      "id": "APP-04",
+      "repo": "app",
+      "path": "src/services/evesense/deliveryStatus.ts",
+      "commit": "baf46d6623ad96358bce469b3ed69850f65f6a32",
+      "sha256": "87ba27daa864ded5be9a654a89ab465bf03a2c174c94c59d1796729fc2aa3b27",
+      "locator": "classifyCloudResponse"
+    },
+    {
+      "id": "APP-05",
+      "repo": "app",
+      "path": "src/screens/EveSenseHome/EveSenseHomeScreen.tsx",
+      "commit": "baf46d6623ad96358bce469b3ed69850f65f6a32",
+      "sha256": "8fa21c3111896704aba89689fa23f5a92209c3df8346673e6c6ecf303ff945d0",
+      "locator": "handleConfirmTransmission; UI selected vs inferred intent"
+    },
+    {
+      "id": "APP-06",
+      "repo": "app",
+      "path": "src/services/evesense/offlineQueue.ts",
+      "commit": "baf46d6623ad96358bce469b3ed69850f65f6a32",
+      "sha256": "1ee86e71b6595e059b1e7611fc44f721f40ccda29907e409ebca74e79ce387de",
+      "locator": "enqueue; snapshot; no worker"
+    },
+    {
+      "id": "APP-07",
+      "repo": "app",
+      "path": "__tests__/tri-modal-router.test.ts",
+      "commit": "baf46d6623ad96358bce469b3ed69850f65f6a32",
+      "sha256": "2d90c71afa6175053041b084e7d74466611f4e257ab4403a9da08afdcde5a0a8",
+      "locator": "mocked behavior assertions"
+    },
+    {
+      "id": "APP-08",
+      "repo": "app",
+      "path": "docs/eveSense/NATIVE_MEDIA_VERIFICATION_2026-11-04.md",
+      "commit": "baf46d6623ad96358bce469b3ed69850f65f6a32",
+      "sha256": "01e85c2fe01ac8124c9733500ea697931e32df595e149381ab130870171eff09",
+      "locator": "historical hardware evidence and limits"
+    },
+    {
+      "id": "MAKE-01",
+      "repo": "server",
+      "path": "deploy/make/workflows/05_gemini_universal_multimodal_router.json",
+      "commit": "2acd897f2e69f253f5f1bb55c030cb66a45db048",
+      "sha256": "a50a9cec85eebd5dcd73a80500cf5e0f7d963986b840fe7061596266b6f80286",
+      "locator": "modules 1–22; conditions and response contracts"
+    },
+    {
+      "id": "MAKE-02",
+      "repo": "server",
+      "path": "deploy/make/validate_universal_router.py",
+      "commit": "2acd897f2e69f253f5f1bb55c030cb66a45db048",
+      "sha256": "47fe78ac95600a7f391b984f732ddd354f685803d7d303154c86ba698d5d5c06",
+      "locator": "existing static blueprint validator"
+    }
+  ],
+  "copied_files": [
+    {
+      "path": "bieu-do/2026-11-04-chi-tiet/01-intent-routing/README.md",
+      "source_case_path": "01-intent-routing/README.md",
+      "sha256": "b5c7d541bccc8232368b7d9cc27d69fafdd5f229b5c6d4b2727f785c8a83b60b"
+    },
+    {
+      "path": "bieu-do/2026-11-04-chi-tiet/01-intent-routing/normal.drawio",
+      "source_case_path": "01-intent-routing/normal.drawio",
+      "sha256": "597a5714639f4493d472cddccf175a1a64f9b531adad6d92b1b1b1cb24a604d4"
+    },
+    {
+      "path": "bieu-do/2026-11-04-chi-tiet/01-intent-routing/render-normal/01-evesense-phan-loai-y-dinh-theo-mode-as-is.pdf",
+      "source_case_path": "01-intent-routing/render-normal/01-evesense-phan-loai-y-dinh-theo-mode-as-is.pdf",
+      "sha256": "49eca6e7ec8244b6c1833b2f09196466666060ac228bb0615c6e8156ec68f40c"
+    },
+    {
+      "path": "bieu-do/2026-11-04-chi-tiet/01-intent-routing/render-normal/01-evesense-phan-loai-y-dinh-theo-mode-as-is.png",
+      "source_case_path": "01-intent-routing/render-normal/01-evesense-phan-loai-y-dinh-theo-mode-as-is.png",
+      "sha256": "102810eca578a7442d632d09718592e614e863e4925666b3539559a95fcc87a9"
+    },
+    {
+      "path": "bieu-do/2026-11-04-chi-tiet/01-intent-routing/render-normal/01-evesense-phan-loai-y-dinh-theo-mode-as-is.svg",
+      "source_case_path": "01-intent-routing/render-normal/01-evesense-phan-loai-y-dinh-theo-mode-as-is.svg",
+      "sha256": "c75290630e32d83e13005d900da42edd2ee465d1eb73302270869db48f44d0b7"
+    },
+    {
+      "path": "bieu-do/2026-11-04-chi-tiet/01-intent-routing/color.drawio",
+      "source_case_path": "01-intent-routing/color.drawio",
+      "sha256": "929965d3e94afc4a234887fbfb45c96cf581565d7195413d947820247ccdb698"
+    },
+    {
+      "path": "bieu-do/2026-11-04-chi-tiet/01-intent-routing/render-color/01-evesense-phan-loai-y-dinh-theo-mode-as-is.pdf",
+      "source_case_path": "01-intent-routing/render-color/01-evesense-phan-loai-y-dinh-theo-mode-as-is.pdf",
+      "sha256": "6378094f1fbdc5f458a9f67c92a20f6c7a5e43df170e28a1b544267c41cb8b96"
+    },
+    {
+      "path": "bieu-do/2026-11-04-chi-tiet/01-intent-routing/render-color/01-evesense-phan-loai-y-dinh-theo-mode-as-is.png",
+      "source_case_path": "01-intent-routing/render-color/01-evesense-phan-loai-y-dinh-theo-mode-as-is.png",
+      "sha256": "ff38f9334b58304618be8b054ac7378940c75565e7987abebe1bdf1017a9cbff"
+    },
+    {
+      "path": "bieu-do/2026-11-04-chi-tiet/01-intent-routing/render-color/01-evesense-phan-loai-y-dinh-theo-mode-as-is.svg",
+      "source_case_path": "01-intent-routing/render-color/01-evesense-phan-loai-y-dinh-theo-mode-as-is.svg",
+      "sha256": "b4683c17e644b1b118de28d6087c643a9eea7430c235642b3b6eaf354788686b"
+    },
+    {
+      "path": "bieu-do/2026-11-04-chi-tiet/02-expense/README.md",
+      "source_case_path": "02-expense/README.md",
+      "sha256": "d77968e67b6b13f261dba8b6389579b90d3bb23331140637b01cc104be327d8e"
+    },
+    {
+      "path": "bieu-do/2026-11-04-chi-tiet/02-expense/normal.drawio",
+      "source_case_path": "02-expense/normal.drawio",
+      "sha256": "102405204ede3bba6b9564c86b0e754ece4661f2721cbbb5c031bb8b95a2dbcd"
+    },
+    {
+      "path": "bieu-do/2026-11-04-chi-tiet/02-expense/render-normal/01-evesense-chi-tieu-google-sheets-view-blueprint-05.pdf",
+      "source_case_path": "02-expense/render-normal/01-evesense-chi-tieu-google-sheets-view-blueprint-05.pdf",
+      "sha256": "722ce09ceb4ac90bb07c3ada50aaed01de1ce2881ac83f36867873cede3ee05f"
+    },
+    {
+      "path": "bieu-do/2026-11-04-chi-tiet/02-expense/render-normal/01-evesense-chi-tieu-google-sheets-view-blueprint-05.png",
+      "source_case_path": "02-expense/render-normal/01-evesense-chi-tieu-google-sheets-view-blueprint-05.png",
+      "sha256": "be5d7665e3eb5335698113d1ecc93b726ecf2f90bc64ea61a510b2d4e3af6192"
+    },
+    {
+      "path": "bieu-do/2026-11-04-chi-tiet/02-expense/render-normal/01-evesense-chi-tieu-google-sheets-view-blueprint-05.svg",
+      "source_case_path": "02-expense/render-normal/01-evesense-chi-tieu-google-sheets-view-blueprint-05.svg",
+      "sha256": "e1494bc9033a61a0037f293e75a59ab289eca95c8c3cbb9d53f53f0adcf17d3f"
+    },
+    {
+      "path": "bieu-do/2026-11-04-chi-tiet/02-expense/color.drawio",
+      "source_case_path": "02-expense/color.drawio",
+      "sha256": "c319365578c45b597865ceed853b6f6be479b67801ccf7fefc251edd178e6911"
+    },
+    {
+      "path": "bieu-do/2026-11-04-chi-tiet/02-expense/render-color/01-evesense-chi-tieu-google-sheets-view-blueprint-05.pdf",
+      "source_case_path": "02-expense/render-color/01-evesense-chi-tieu-google-sheets-view-blueprint-05.pdf",
+      "sha256": "b3558f890f7984e8461d67bdaf9b64479bc977dd334621dd4c36778d40f075b9"
+    },
+    {
+      "path": "bieu-do/2026-11-04-chi-tiet/02-expense/render-color/01-evesense-chi-tieu-google-sheets-view-blueprint-05.png",
+      "source_case_path": "02-expense/render-color/01-evesense-chi-tieu-google-sheets-view-blueprint-05.png",
+      "sha256": "5caf117db3d64b3438b738546c4049857dced845b65340eb3bf312376f0d1c07"
+    },
+    {
+      "path": "bieu-do/2026-11-04-chi-tiet/02-expense/render-color/01-evesense-chi-tieu-google-sheets-view-blueprint-05.svg",
+      "source_case_path": "02-expense/render-color/01-evesense-chi-tieu-google-sheets-view-blueprint-05.svg",
+      "sha256": "47af2b84b8ca683dce5e44c1720f6c9e3a3e385415b693f0c0ceab29dead7524"
+    },
+    {
+      "path": "bieu-do/2026-11-04-chi-tiet/03-inventory/README.md",
+      "source_case_path": "03-inventory/README.md",
+      "sha256": "2fa52e71005a980ae971810556f1b76a2810e530ef6969970e4e81cc25feb840"
+    },
+    {
+      "path": "bieu-do/2026-11-04-chi-tiet/03-inventory/normal.drawio",
+      "source_case_path": "03-inventory/normal.drawio",
+      "sha256": "fcbb27ef8150b02c5af660a74e8a2f33aa845fc2a06603233ee947944b4ca0f3"
+    },
+    {
+      "path": "bieu-do/2026-11-04-chi-tiet/03-inventory/render-normal/01-evesense-luu-do-dac-google-drive-view-blueprint-05.pdf",
+      "source_case_path": "03-inventory/render-normal/01-evesense-luu-do-dac-google-drive-view-blueprint-05.pdf",
+      "sha256": "0d634538ad937b13b5c9f8559f271946d5d71f5a918a715e0fce90335a1d62ef"
+    },
+    {
+      "path": "bieu-do/2026-11-04-chi-tiet/03-inventory/render-normal/01-evesense-luu-do-dac-google-drive-view-blueprint-05.png",
+      "source_case_path": "03-inventory/render-normal/01-evesense-luu-do-dac-google-drive-view-blueprint-05.png",
+      "sha256": "5c0357daef6ba656e6104abc99511c8ad5335d665e1d6912191dae52c9ef1a94"
+    },
+    {
+      "path": "bieu-do/2026-11-04-chi-tiet/03-inventory/render-normal/01-evesense-luu-do-dac-google-drive-view-blueprint-05.svg",
+      "source_case_path": "03-inventory/render-normal/01-evesense-luu-do-dac-google-drive-view-blueprint-05.svg",
+      "sha256": "d9494283078f0bff5bb4dd06b4efa492e5d917f08e24167197076e863481b850"
+    },
+    {
+      "path": "bieu-do/2026-11-04-chi-tiet/03-inventory/color.drawio",
+      "source_case_path": "03-inventory/color.drawio",
+      "sha256": "bddd8587cf40ab56386738964eb7fb06854fc6f2f23cedd7fc5c7680d62f5807"
+    },
+    {
+      "path": "bieu-do/2026-11-04-chi-tiet/03-inventory/render-color/01-evesense-luu-do-dac-google-drive-view-blueprint-05.pdf",
+      "source_case_path": "03-inventory/render-color/01-evesense-luu-do-dac-google-drive-view-blueprint-05.pdf",
+      "sha256": "aad8ff2132ed28d9e226fa40f0cb09114a4205ed1ebebed1289547de4a453e8b"
+    },
+    {
+      "path": "bieu-do/2026-11-04-chi-tiet/03-inventory/render-color/01-evesense-luu-do-dac-google-drive-view-blueprint-05.png",
+      "source_case_path": "03-inventory/render-color/01-evesense-luu-do-dac-google-drive-view-blueprint-05.png",
+      "sha256": "626e82ce1816fcb39886a0de082adc46c91a65809781db64c06b6fbff7745c51"
+    },
+    {
+      "path": "bieu-do/2026-11-04-chi-tiet/03-inventory/render-color/01-evesense-luu-do-dac-google-drive-view-blueprint-05.svg",
+      "source_case_path": "03-inventory/render-color/01-evesense-luu-do-dac-google-drive-view-blueprint-05.svg",
+      "sha256": "ddab260d17d896b63ef7be45987d5f60fa43fbe986e130ac57cc9ca0ac568c46"
+    },
+    {
+      "path": "bieu-do/2026-11-04-chi-tiet/04-calendar/README.md",
+      "source_case_path": "04-calendar/README.md",
+      "sha256": "ca026a5c79ea277d496d77363bfc249176457be70d91c0a7ec6b86ea072e7eab"
+    },
+    {
+      "path": "bieu-do/2026-11-04-chi-tiet/04-calendar/normal.drawio",
+      "source_case_path": "04-calendar/normal.drawio",
+      "sha256": "886bdb35403ffb840ec24ccb637595feaee3905da4f88bc07e234816dd2226c9"
+    },
+    {
+      "path": "bieu-do/2026-11-04-chi-tiet/04-calendar/render-normal/01-evesense-lich-hen-google-calendar-view-blueprint-05.pdf",
+      "source_case_path": "04-calendar/render-normal/01-evesense-lich-hen-google-calendar-view-blueprint-05.pdf",
+      "sha256": "27c2dd8e00729a9d4cf3f3e5fac74e78f0ad927e08217ecee4c07cf579a255fb"
+    },
+    {
+      "path": "bieu-do/2026-11-04-chi-tiet/04-calendar/render-normal/01-evesense-lich-hen-google-calendar-view-blueprint-05.png",
+      "source_case_path": "04-calendar/render-normal/01-evesense-lich-hen-google-calendar-view-blueprint-05.png",
+      "sha256": "e69a6eebca9ad697b470af4df27b7fa5da387a0bfa59837aa34cd37f14d54d3f"
+    },
+    {
+      "path": "bieu-do/2026-11-04-chi-tiet/04-calendar/render-normal/01-evesense-lich-hen-google-calendar-view-blueprint-05.svg",
+      "source_case_path": "04-calendar/render-normal/01-evesense-lich-hen-google-calendar-view-blueprint-05.svg",
+      "sha256": "35cbeb6831ba7e8d4942a6c15504b08acb1a2ce8723a073bdb9eb4adcc7f3397"
+    },
+    {
+      "path": "bieu-do/2026-11-04-chi-tiet/04-calendar/color.drawio",
+      "source_case_path": "04-calendar/color.drawio",
+      "sha256": "f32085e663782cc919c1ea7149b1aaad957f84b4c680ed6aa3863a22d3345231"
+    },
+    {
+      "path": "bieu-do/2026-11-04-chi-tiet/04-calendar/render-color/01-evesense-lich-hen-google-calendar-view-blueprint-05.pdf",
+      "source_case_path": "04-calendar/render-color/01-evesense-lich-hen-google-calendar-view-blueprint-05.pdf",
+      "sha256": "a2b2e639e45004665ada4407c756b8f78e650d7555fdf5c162abe8a09563f89a"
+    },
+    {
+      "path": "bieu-do/2026-11-04-chi-tiet/04-calendar/render-color/01-evesense-lich-hen-google-calendar-view-blueprint-05.png",
+      "source_case_path": "04-calendar/render-color/01-evesense-lich-hen-google-calendar-view-blueprint-05.png",
+      "sha256": "0874a2717783e934555afe23bacbc5de275112b8a9d7acdc3bc228d1b803c6ac"
+    },
+    {
+      "path": "bieu-do/2026-11-04-chi-tiet/04-calendar/render-color/01-evesense-lich-hen-google-calendar-view-blueprint-05.svg",
+      "source_case_path": "04-calendar/render-color/01-evesense-lich-hen-google-calendar-view-blueprint-05.svg",
+      "sha256": "3079bbcb18f3a6024f30b34451772163ba96fc75ab6406ef45ddf52bed279e43"
+    },
+    {
+      "path": "bieu-do/2026-11-04-chi-tiet/05-incident/README.md",
+      "source_case_path": "05-incident/README.md",
+      "sha256": "57e42cf4da93114e8e86ad2b3f7c158fe26e4ee45484460144625172bc609538"
+    },
+    {
+      "path": "bieu-do/2026-11-04-chi-tiet/05-incident/normal.drawio",
+      "source_case_path": "05-incident/normal.drawio",
+      "sha256": "a3d4bfcf2b5067edd6aea2a5b722fa04b7f8cf974ab69e360e73c91932439699"
+    },
+    {
+      "path": "bieu-do/2026-11-04-chi-tiet/05-incident/render-normal/01-evesense-bao-su-co-slack-view-blueprint-05.pdf",
+      "source_case_path": "05-incident/render-normal/01-evesense-bao-su-co-slack-view-blueprint-05.pdf",
+      "sha256": "9b951aebb9b5bf6f6f1000a2f16771ad6dce2b43bee8b11a676cdfed8f59276b"
+    },
+    {
+      "path": "bieu-do/2026-11-04-chi-tiet/05-incident/render-normal/01-evesense-bao-su-co-slack-view-blueprint-05.png",
+      "source_case_path": "05-incident/render-normal/01-evesense-bao-su-co-slack-view-blueprint-05.png",
+      "sha256": "a22167b06fde547c6c333160021300e904d954d840379c24a60a168e7d139666"
+    },
+    {
+      "path": "bieu-do/2026-11-04-chi-tiet/05-incident/render-normal/01-evesense-bao-su-co-slack-view-blueprint-05.svg",
+      "source_case_path": "05-incident/render-normal/01-evesense-bao-su-co-slack-view-blueprint-05.svg",
+      "sha256": "8faf26dd3e3804adf6253f7a82e2e452aaf292d3cd8f54b74159f998b39cb24d"
+    },
+    {
+      "path": "bieu-do/2026-11-04-chi-tiet/05-incident/color.drawio",
+      "source_case_path": "05-incident/color.drawio",
+      "sha256": "0c7b73b96f647351baaef5eb1a2b0eb00e266899ecba7eaf03c3d69c97299c65"
+    },
+    {
+      "path": "bieu-do/2026-11-04-chi-tiet/05-incident/render-color/01-evesense-bao-su-co-slack-view-blueprint-05.pdf",
+      "source_case_path": "05-incident/render-color/01-evesense-bao-su-co-slack-view-blueprint-05.pdf",
+      "sha256": "60d560a356605dff28f10cd0f6c8a6fe75d41de3b7d6eaed8dc1b5bc45a37e70"
+    },
+    {
+      "path": "bieu-do/2026-11-04-chi-tiet/05-incident/render-color/01-evesense-bao-su-co-slack-view-blueprint-05.png",
+      "source_case_path": "05-incident/render-color/01-evesense-bao-su-co-slack-view-blueprint-05.png",
+      "sha256": "6709993721f24f5bc8a05fef69ebf667cf757f685158de002acdb55a5af3cf6f"
+    },
+    {
+      "path": "bieu-do/2026-11-04-chi-tiet/05-incident/render-color/01-evesense-bao-su-co-slack-view-blueprint-05.svg",
+      "source_case_path": "05-incident/render-color/01-evesense-bao-su-co-slack-view-blueprint-05.svg",
+      "sha256": "3d41edba6a17796433234b82c163cc8338ae9ae1d36e7b941a465ec8f30ac074"
+    },
+    {
+      "path": "tai-lieu/ba-2026-11-04-chi-tiet/sources.json",
+      "source_case_path": "sources.json",
+      "sha256": "248292a41cd85591902278daaec742103845ca0ba784ddc063ae0f6023f7e645"
+    },
+    {
+      "path": "bao-cao/ba-2026-11-04-chi-tiet/filter-probes.json",
+      "source_case_path": "probes/filter-probes.json",
+      "sha256": "47305fa221125e5f0fba0cafdec5a897096d77171753d5ba52def4ddad0cc658"
+    }
+  ],
+  "adaptations": [
+    "audit source path rewritten relative to diagram root",
+    "gallery contains only app-owned links"
+  ],
+  "business_approval": "pending",
+  "uat": "not_run",
+  "model_eval": "not_run"
+}

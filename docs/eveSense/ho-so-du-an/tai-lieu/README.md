@@ -1,5 +1,8 @@
 # Tài liệu EveSense
 
+Đợt mới: [đề xuất quyết định, ma trận UAT và pilot forms](ba-2026-11-04-chi-tiet/README.md).
+Tám câu hỏi có phương án để review, chưa tự ký thay owner.
+
 Các tài liệu sản phẩm có sẵn được giữ nguyên đường dẫn:
 
 | Nhóm | Tài liệu gốc |

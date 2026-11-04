@@ -9,6 +9,11 @@ nhất, dùng link trong chỉ mục. Không đưa mã xưởng/skill/vendor, ti
 phép riêng, credentials hoặc dữ liệu người dùng vào hồ sơ Git. Biểu đồ đã sửa phải
 export/rà ảnh mới. Asset chạy trong app vẫn thuộc `src/assets/`.
 
+Đợt `2026-11-04-chi-tiet` phân biệt view AS-IS từ code và view blueprint mẫu chưa
+deploy. Báo cáo filter probe phải ghi rõ diễn giải local/typed inputs, counterexample
+và giới hạn, không ghi là Make runtime test. UAT matrix tách local evidence có mocks
+khỏi thực thi thật; quyết định đề xuất không tự trở thành approved baseline.
+
 ## 0. Quy Tắc Bất Khả Xâm Phạm: Không Tự Ý Sửa Đổi Code Base & Component Core (Phải Xin Phép Trước)
 
 - **TUYỆT ĐỐI KHÔNG TỰ Ý SỬA ĐỔI, XÓA BỎ HOẶC THAY ĐỔI HÀNH VI** của các Component Core (`src/components/common/`: `AppHeader`, `AppButton`, `AppScreenLayout`, `ScreenWrapper`, `AppCard`, `AppText`, `AppInput`, `AppBottomNav`, `AppSearchBar`...), các hooks nền tảng hoặc cấu trúc Base khi chưa được người dùng cho phép rõ ràng.

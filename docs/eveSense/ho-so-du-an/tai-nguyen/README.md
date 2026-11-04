@@ -1,5 +1,8 @@
 # Tài nguyên hồ sơ EveSense
 
+- [Gallery năm view nghiệp vụ chi tiết](preview-2026-11-04-chi-tiet/index.html) ·
+  [ảnh chụp](../bao-cao/ba-2026-11-04-chi-tiet/preview/overview.png).
+
 - [Gallery Use Case / ERD / BPMN](preview-bieu-do-2026-11-04/index.html): HTML/CSS và
   ảnh nội bộ, không tải CDN; mở trực tiếp trong trình duyệt.
 - [Ảnh chụp gallery](../bao-cao/ba-2026-11-04/preview/overview.png)
