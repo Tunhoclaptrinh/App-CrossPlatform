@@ -360,7 +360,7 @@
     },
     "voiceLab": {
       "title": "Giọng nói & cử chỉ · mô phỏng",
-      "description": "Các lựa chọn bên dưới được lưu. Ghi âm, từ khóa đánh thức và đọc bằng giọng nói chưa được tích hợp; nút thử chỉ mô phỏng giao diện.",
+      "description": "Ghi âm thật ở Tác vụ. Các nút thử tại đây chỉ mô phỏng; từ khóa đánh thức và đọc phản hồi chưa được tích hợp.",
       "idle": "Sóng âm mô phỏng",
       "active": "Đang mô phỏng",
       "notRecording": "Không thu âm",
@@ -376,9 +376,15 @@
       "wakePreference": "Lưu lựa chọn từ khóa; hiện chưa nghe micro hoặc đánh thức ứng dụng.",
       "ttsPreference": "Lưu lựa chọn đọc phản hồi; hiện chưa phát âm thanh.",
       "conversationPreference": "Lưu lựa chọn hội thoại liên tục; hiện chưa giữ micro hoặc đối thoại bằng giọng nói.",
-      "entryDescription": "Lưu cấu hình và mô phỏng. Ghi âm, wakeword và đọc bằng giọng nói chưa tích hợp.",
+      "entryDescription": "Lưu cấu hình và mô phỏng cử chỉ; ghi âm thật ở Tác vụ. Wakeword và đọc phản hồi chưa tích hợp.",
       "preferenceOn": "Cấu hình bật",
-      "preferenceOff": "Cấu hình tắt"
+      "preferenceOff": "Cấu hình tắt",
+      "mappingTitle": "Tác vụ được gán",
+      "sensitivityTitle": "Độ nhạy lắc máy",
+      "shakePreference": "Lưu tác vụ cho thao tác lắc. Hiện có nút thử; chưa đọc cảm biến vật lý.",
+      "doubleTapPreference": "Chạm đúp khung ngắm ở Tác vụ để mở tác vụ đã gán. Luôn xem lại trước khi gửi.",
+      "holdTitle": "Phím Micro ở Tác vụ",
+      "holdPreference": "Nhấn phím Micro ở Tác vụ để mở ghi âm. Dừng, nghe lại rồi xác nhận gửi."
     },
     "nativeMedia": {
       "camera": "Chụp ảnh",

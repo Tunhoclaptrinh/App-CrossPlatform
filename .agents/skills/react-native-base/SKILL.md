@@ -542,3 +542,10 @@ Tối đa 3 tệp, 2 MiB/tệp; provider không báo kích thước cần tải 
 Kết quả byte, giới hạn STT/host microphone và ảnh UI: `docs/eveSense/NATIVE_MEDIA_VERIFICATION_2026-11-04.md` (đường dẫn tính từ root mobile repo). Ba gates cuối: lint/TypeScript sạch, 21 suites / 203 tests pass. Không thay common/navigation/store; toàn bộ cấu hình cá nhân được đối chiếu giống bản trước khi cài APK.
 
 Launcher workspace dev mặc định thêm `--active-arch-only` để build đúng kiến trúc thiết bị đang kết nối, giảm tải khi thử native. Giữ nguyên lựa chọn `reactNativeArchitectures` rõ ràng hoặc APK `--binary-path`; không đổi cấu hình ABI/release của mobile repo. Script workspace là cấu hình local ngoài hai Git repo; hướng dẫn trong `docs/LOCAL_DEVELOPMENT.md`.
+
+
+## Rà giao diện Cử chỉ — 04/11/2026
+
+Đối chiếu Home, hộp thoại native và màn Cử chỉ trên emulator với cấu hình cỡ chữ nhỏ hiện có. Chỉnh cục bộ GestureVoiceSettings: chip tác vụ/độ nhạy có vùng chạm tối thiểu44dp, nhãn/trạng thái có thể xuống dòng, thẻ giọng có khoảng cách cho badge. Dùng Typography/Colors/ControlSize từ tokens, đưa toàn bộ motion/tone style vào styles.ts qua StyleSheet.create; không sửa common/store/navigation/native/dependencies. Giữ đủ nút mô phỏng, các lựa chọn giọng và ánh xạ cử chỉ.
+
+Mô tả mới phân biệt ghi âm thật ở Tác vụ với mô phỏng tại màn Cử chỉ, không nói buông micro sẽ gửi ngay. Tiêu đề giọng nêu rõ chưa phát âm thanh; wakeword/TTS/accelerometer vẫn cần tích hợp như báo cáo native. Bằng chứng/QA mới nằm trong docs/eveSense/UI_POLISH_2026-11-04.md.

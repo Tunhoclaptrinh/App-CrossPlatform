@@ -183,3 +183,8 @@ Chưa có camera/STT native, backup mã hóa trong app, hàng đợi mã hóa/re
 Đã cài 6 package đúng phạm vi phê duyệt; Android build/install-r pass. Camera chụp JPEG thật25KB, photo picker decode; PDF599bytes/TXT63bytes/M4A489144bytes đọc và gửi đúng bytes. Ghi âm dừng tay khoảng3.3s/31KB, tự giới hạn60s/489KB, nghe lại; đóng draft dọn cache sở hữu. Edge lưu ảnh +3file vào archive riêng, index361bytes; khởi động lại Home đọc được nội dung. Đã xóa đúng event thử/fixture/archive theo ID, không reset app. Toàn bộ unified_store sau restore Hybrid giống bản sao trước cài APK (bao gồm Make và UI size).
 
 Launcher workspace bật2camera emulated; Dev Settings của app đã lưu localhost:8081 để dùng adb reverse thay10.0.2.2 không kết nối được trên máy này. Micro laptop là tùy chọn `EVESENSE_HOST_AUDIO=1` trong .env.local riêng, chỉ bật sau người dùng phê duyệt; .env.local không vào Git. Wakeword/TTS/accelerometer vẫn là phần chưa tích hợp, demo được ghi rõ. iOS và side effects Make thật chưa xác minh. Xem báo cáo native và LOCAL_DEVELOPMENT; không dùng gates để thay bằng chứng hardware.
+
+
+## Rà UI tiếp theo — 04/11/2026
+
+Đã rà màn Cử chỉ trên emulator với font nhỏ hiện tại, chỉnh styles cục bộ: min44dp cho chip, Typography/Colors tokens, tách animated/tone style ra styles.ts, wrap/gap cho badge và header. Giữ nút tròn/viền cùng toàn bộ lựa chọn; không sửa common, store, navigation, native hoặc dependencies. Mô tả nói rõ ghi âm thật ở Tác vụ và lab Cử chỉ mô phỏng; bỏ lời khẳng định buông mic tự gửi. Xem docs/eveSense/UI_POLISH_2026-11-04.md và ảnh trong ui-review.

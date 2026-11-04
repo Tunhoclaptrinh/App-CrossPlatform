@@ -360,7 +360,7 @@
     },
     "voiceLab": {
       "title": "Voice & gestures · simulation",
-      "description": "Preferences below are saved. Recording, wake-word detection and spoken replies are not integrated; test buttons only simulate the interface.",
+      "description": "Real recording is available in Tasks. Tests here are simulations; wake word and spoken responses are not integrated yet.",
       "idle": "Simulated waveform",
       "active": "Simulating",
       "notRecording": "No recording",
@@ -376,9 +376,15 @@
       "wakePreference": "Saves the wake-word preference; microphone listening and wake-up are not active.",
       "ttsPreference": "Saves the spoken-reply preference; no audio is played yet.",
       "conversationPreference": "Saves the continuous-conversation preference; no open microphone or spoken dialogue yet.",
-      "entryDescription": "Save preferences and simulate interactions. Recording, wake-word detection and spoken replies are not integrated.",
+      "entryDescription": "Save preferences and simulate gestures; real recording is in Tasks. Wake word and spoken responses are not integrated yet.",
       "preferenceOn": "Preference on",
-      "preferenceOff": "Preference off"
+      "preferenceOff": "Preference off",
+      "mappingTitle": "Assigned task",
+      "sensitivityTitle": "Shake sensitivity",
+      "shakePreference": "Save the task assigned to shaking. A test button is available; the physical sensor is not connected yet.",
+      "doubleTapPreference": "Double-tap the Tasks viewfinder to open the assigned task. Review before sending.",
+      "holdTitle": "Microphone shortcut in Tasks",
+      "holdPreference": "Press the Tasks microphone to open recording. Stop, listen back and confirm before sending."
     },
     "nativeMedia": {
       "camera": "Camera",

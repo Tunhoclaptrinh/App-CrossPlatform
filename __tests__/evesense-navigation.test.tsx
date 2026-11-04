@@ -445,6 +445,8 @@ test('voice simulation is labelled honestly and stopping cancels its pending res
   try {
     await press('tab-GestureVoiceSettings');
     expect(JSON.stringify(view.toJSON())).toContain('Không thu âm');
+    expect(JSON.stringify(view.toJSON())).toContain('Ghi âm thật ở Tác vụ');
+    expect(JSON.stringify(view.toJSON())).not.toContain('buông tay để gửi ngay');
     await press('simulate-voice');
     await act(async () => { jest.advanceTimersByTime(1000); });
     await press('simulate-voice');
