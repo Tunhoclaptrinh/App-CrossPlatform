@@ -1,6 +1,12 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { DispatchTaskPayload } from './dispatcher';
 import type { QuickTask } from '@/types/evesense';
+import { offlinePayloadArchive } from './offlinePayloadArchive';
+import {
+  INLINE_QUEUE_PAYLOAD_BYTES,
+  MAX_QUEUE_INDEX_BYTES,
+  utf8ByteLength,
+} from './payloadLimits';
 
 export interface QueuedOfflineEvent {
   id: string;
@@ -12,6 +18,7 @@ export interface QueuedOfflineEvent {
   retryCount: number;
   status: 'pending' | 'syncing' | 'synced' | 'failed';
   localResult?: Record<string, unknown>;
+  payloadFile?: string;
 }
 
 const OFFLINE_QUEUE_STORAGE_KEY = '@evesense_offline_queue_v1';
@@ -23,20 +30,47 @@ function serializeQueueWrite<T>(operation: () => Promise<T>): Promise<T> {
   return next;
 }
 
+async function readIndex(): Promise<QueuedOfflineEvent[]> {
+  const raw = await AsyncStorage.getItem(OFFLINE_QUEUE_STORAGE_KEY);
+  if (!raw) return [];
+  const parsed: unknown = JSON.parse(raw);
+  if (
+    !Array.isArray(parsed) ||
+    parsed.some(
+      entry =>
+        !entry ||
+        typeof entry !== 'object' ||
+        typeof entry.id !== 'string' ||
+        typeof entry.taskId !== 'string' ||
+        typeof entry.taskName !== 'string' ||
+        typeof entry.templateId !== 'string' ||
+        typeof entry.queuedAt !== 'string' ||
+        !entry.payload ||
+        typeof entry.payload !== 'object' ||
+        Array.isArray(entry.payload) ||
+        !['pending', 'syncing', 'synced', 'failed'].includes(entry.status),
+    )
+  ) {
+    throw new Error(
+      'Không đọc được hàng đợi cục bộ. Dữ liệu hiện có được giữ nguyên.',
+    );
+  }
+  return parsed as QueuedOfflineEvent[];
+}
+
 export const offlineQueue = {
   async getQueue(): Promise<QueuedOfflineEvent[]> {
-    const raw = await AsyncStorage.getItem(OFFLINE_QUEUE_STORAGE_KEY);
-    if (!raw) return [];
-    const parsed: unknown = JSON.parse(raw);
-    if (!Array.isArray(parsed) || parsed.some(entry =>
-      !entry || typeof entry !== 'object' || typeof entry.id !== 'string'
-      || typeof entry.taskId !== 'string' || typeof entry.taskName !== 'string'
-      || typeof entry.templateId !== 'string' || typeof entry.queuedAt !== 'string'
-      || !entry.payload || typeof entry.payload !== 'object' || Array.isArray(entry.payload)
-      || !['pending', 'syncing', 'synced', 'failed'].includes(entry.status))) {
-      throw new Error('Không đọc được hàng đợi cục bộ. Dữ liệu hiện có được giữ nguyên.');
-    }
-    return parsed as QueuedOfflineEvent[];
+    const queue = await readIndex();
+    return Promise.all(
+      queue.map(async item =>
+        item.payloadFile
+          ? {
+              ...item,
+              payload: await offlinePayloadArchive.read(item.payloadFile),
+            }
+          : item,
+      ),
+    );
   },
 
   async enqueue(
@@ -45,45 +79,85 @@ export const offlineQueue = {
     localResult?: Record<string, unknown>,
   ): Promise<QueuedOfflineEvent> {
     return serializeQueueWrite(async () => {
-    const queue = await this.getQueue();
-    if (queue.length >= 50) throw new Error('Hàng đợi cục bộ đã đầy. Không ghi đè bản ghi cũ.');
-    const item: QueuedOfflineEvent = {
-      id: payload.eventId ?? `queue-${Date.now()}-${Math.random().toString(36).substring(2, 8)}`,
-      taskId: task.id,
-      taskName: task.name,
-      templateId: task.templateId,
-      payload,
-      queuedAt: new Date().toISOString(),
-      retryCount: 0,
-      status: 'pending',
-      localResult,
-    };
+      const queue = await readIndex();
+      if (queue.length >= 50)
+        throw new Error('Hàng đợi cục bộ đã đầy. Không ghi đè bản ghi cũ.');
+      const item: QueuedOfflineEvent = {
+        id:
+          payload.eventId ??
+          `queue-${Date.now()}-${Math.random().toString(36).substring(2, 8)}`,
+        taskId: task.id,
+        taskName: task.name,
+        templateId: task.templateId,
+        payload,
+        queuedAt: new Date().toISOString(),
+        retryCount: 0,
+        status: 'pending',
+        localResult,
+      };
 
-    queue.unshift(item);
-    await AsyncStorage.setItem(OFFLINE_QUEUE_STORAGE_KEY, JSON.stringify(queue));
-    return item;
+      const large =
+        utf8ByteLength(JSON.stringify(payload)) > INLINE_QUEUE_PAYLOAD_BYTES;
+      const payloadFile = large
+        ? await offlinePayloadArchive.write(payload)
+        : undefined;
+      queue.unshift(payloadFile ? { ...item, payload: {}, payloadFile } : item);
+      try {
+        const index = JSON.stringify(queue);
+        if (utf8ByteLength(index) > MAX_QUEUE_INDEX_BYTES)
+          throw new Error(
+            'Hàng đợi đã đạt giới hạn dung lượng. Không ghi đè dữ liệu cũ.',
+          );
+        await AsyncStorage.setItem(OFFLINE_QUEUE_STORAGE_KEY, index);
+      } catch (error) {
+        if (payloadFile)
+          await offlinePayloadArchive
+            .remove(payloadFile)
+            .catch(() => undefined);
+        throw error;
+      }
+      return item;
     });
   },
 
   async markSynced(id: string): Promise<void> {
     return serializeQueueWrite(async () => {
-    const queue = await this.getQueue();
-    const updated = queue.map(item =>
-      item.id === id ? { ...item, status: 'synced' as const } : item,
-    );
-    await AsyncStorage.setItem(OFFLINE_QUEUE_STORAGE_KEY, JSON.stringify(updated));
+      const queue = await readIndex();
+      const updated = queue.map(item =>
+        item.id === id ? { ...item, status: 'synced' as const } : item,
+      );
+      await AsyncStorage.setItem(
+        OFFLINE_QUEUE_STORAGE_KEY,
+        JSON.stringify(updated),
+      );
     });
   },
 
   async clearSynced(): Promise<void> {
     return serializeQueueWrite(async () => {
-    const queue = await this.getQueue();
-    const active = queue.filter(item => item.status !== 'synced');
-    await AsyncStorage.setItem(OFFLINE_QUEUE_STORAGE_KEY, JSON.stringify(active));
+      const queue = await readIndex();
+      const active = queue.filter(item => item.status !== 'synced');
+      await AsyncStorage.setItem(
+        OFFLINE_QUEUE_STORAGE_KEY,
+        JSON.stringify(active),
+      );
+      await Promise.all(
+        queue
+          .filter(item => item.status === 'synced' && item.payloadFile)
+          .map(item => offlinePayloadArchive.remove(item.payloadFile!)),
+      );
     });
   },
 
   async clearAll(): Promise<void> {
-    return serializeQueueWrite(() => AsyncStorage.removeItem(OFFLINE_QUEUE_STORAGE_KEY));
+    return serializeQueueWrite(async () => {
+      const queue = await readIndex();
+      await AsyncStorage.removeItem(OFFLINE_QUEUE_STORAGE_KEY);
+      await Promise.all(
+        queue
+          .filter(item => item.payloadFile)
+          .map(item => offlinePayloadArchive.remove(item.payloadFile!)),
+      );
+    });
   },
 };

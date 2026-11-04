@@ -249,6 +249,8 @@ export const createStyles = (
       gap: Spacing.sm,
       backgroundColor: surface.card,
     },
+    mediaPanel: { gap: Spacing.xs },
+    mediaToolbar: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
     composer: {
       borderWidth: 1,
       borderColor: surface.borderStrong,

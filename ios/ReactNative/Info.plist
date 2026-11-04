@@ -38,6 +38,10 @@
 	<false/>
 	<key>NSCameraUsageDescription</key>
 	<string>EveSense sử dụng máy ảnh để quét văn bản, nhận diện tài liệu và chụp ảnh đa phương thức phục vụ tự động hóa.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>EveSense cho phép bạn chọn ảnh để đính kèm tác vụ khi bạn yêu cầu.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>EveSense chuyển giọng nói thành văn bản khi bạn bật nhập bằng giọng nói.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>EveSense sử dụng micro để thu âm giọng nói ghi chú nhanh cho các tác vụ.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>

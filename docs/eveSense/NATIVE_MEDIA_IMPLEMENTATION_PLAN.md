@@ -1,6 +1,6 @@
-# Triển khai native media — bản đề xuất cần duyệt Rule0
+# Triển khai native media — phạm vi đã được duyệt Rule0
 
-Người dùng yêu cầu hoàn thiện chức năng thật và cho phép tự commit khi cần. Checkpoint audit:17 suites/167 tests, camera/recorder/picker chưa có. Bản đề xuất cấu hình cụ thể: `/tmp/evesense-native-integration-proposal.patch`, chưa áp dụng.
+Người dùng yêu cầu hoàn thiện chức năng thật và cho phép tự commit khi cần. Checkpoint audit:17 suites/167 tests, camera/recorder/picker chưa có. Bản đề xuất cấu hình cụ thể: `/tmp/evesense-native-integration-proposal.patch`, đã áp dụng sau phê duyệt rõ ràng ngày 04/11/2026.
 
 ## Phạm vi Core xin duyệt
 
@@ -39,4 +39,4 @@ Peer NitroSound>=0.36.5 phù hợp NitroModules0.37.1; Node hiện tại22.23.4 
 - Recorder/player: https://github.com/hyochan/react-native-nitro-sound
 - STT: https://github.com/NotGeorgeMessier/nitro-speech
 
-Đây là kế hoạch/patch reviewable, không phải tuyên bố native đã được cài hoặc đang hoạt động. Toàn bộ phần Core nêu trên chỉ được áp dụng sau người dùng phê duyệt rõ ràng theo `app/.agents/rules/codebase-protection.md`.
+Người dùng đã duyệt đúng phạm vi native/dependency ngày 04/11/2026. Sáu package đã cài và lockfile cập nhật; build/runtime đang kiểm chứng. Kết quả thực tế được ghi tiếp trong nhật ký native, không suy diễn từ việc cài package.

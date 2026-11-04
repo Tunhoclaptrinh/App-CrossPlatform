@@ -260,7 +260,7 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
   const handleConfirmTransmission = useCallback(
     async (capture: CaptureDraft) => {
       if (!selectedTask || sendingRef.current || hydration !== 'ready') return;
-      if (!capture.note.trim() && !capture.imageBase64) {
+      if (!capture.note.trim() && !capture.imageBase64 && !capture.files?.length) {
         setTransmissionFeedback({
           type: 'error',
           message: t('evesense.router.emptyInput'),
@@ -548,7 +548,7 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
           />
           <TouchableOpacity
             accessibilityRole="button"
-            accessibilityLabel={t('evesense.router.dictate')}
+            accessibilityLabel={t('evesense.nativeMedia.record')}
             disabled={disabled || !gestureSettings.holdToTalk}
             onPressIn={() => setIsRecording(true)}
             onPressOut={() => {

@@ -1,4 +1,10 @@
-import type { AutomationConnection, QuickTask, TriggerSource, RoutingMode, InferredIntent } from '@/types/evesense';
+import type {
+  AutomationConnection,
+  QuickTask,
+  TriggerSource,
+  RoutingMode,
+  InferredIntent,
+} from '@/types/evesense';
 import { cryptoHelper } from '@/utils/crypto';
 import { parseReceiptText } from '@/services/ai/localParser';
 import { offlineQueue } from './offlineQueue';
@@ -10,6 +16,9 @@ import { Platform } from 'react-native';
 import i18n from '@/i18n';
 import { classifyCloudResponse } from './deliveryStatus';
 import type { ProcessingState } from './deliveryStatus';
+import { serializeFileAttachments, fileGeminiParts } from './fileAttachments';
+import type { AttachmentBytes } from './fileAttachments';
+import { MAX_WEBHOOK_BYTES, utf8ByteLength } from './payloadLimits';
 
 export interface SensorContext {
   motion?: 'shake_detected' | 'stationary' | 'double_tap';
@@ -33,6 +42,7 @@ export interface DispatchTaskPayload {
   imageUri?: string;
   imageBase64?: string;
   imageMimeType?: ImageMimeType;
+  files?: AttachmentBytes[];
 }
 
 export interface DispatchResult {
@@ -49,7 +59,10 @@ export interface DispatchResult {
  * Performs a lightweight HTTP POST test ping to verify endpoint reachability and credentials.
  */
 export async function testConnectionPing(
-  connection: Pick<AutomationConnection, 'provider' | 'webhookUrl' | 'authHeaderKey' | 'authHeaderValue'>,
+  connection: Pick<
+    AutomationConnection,
+    'provider' | 'webhookUrl' | 'authHeaderKey' | 'authHeaderValue'
+  >,
 ): Promise<{ success: boolean; status?: number; message: string }> {
   if (connection.provider === 'device') {
     return { success: true, message: 'Thiết bị cục bộ luôn sẵn sàng' };
@@ -59,7 +72,8 @@ export async function testConnectionPing(
   if (!url || (!url.startsWith('http://') && !url.startsWith('https://'))) {
     return {
       success: false,
-      message: 'URL webhook không hợp lệ (cần bắt đầu bằng http:// hoặc https://)',
+      message:
+        'URL webhook không hợp lệ (cần bắt đầu bằng http:// hoặc https://)',
     };
   }
 
@@ -73,7 +87,8 @@ export async function testConnectionPing(
     };
 
     if (connection.authHeaderKey && connection.authHeaderValue) {
-      headers[connection.authHeaderKey.trim()] = connection.authHeaderValue.trim();
+      headers[connection.authHeaderKey.trim()] =
+        connection.authHeaderValue.trim();
     }
 
     const payload = {
@@ -104,14 +119,20 @@ export async function testConnectionPing(
     return {
       success: false,
       status: response.status,
-      message: `Máy chủ trả về HTTP ${response.status} (${response.statusText || 'Lỗi'})`,
+      message: `Máy chủ trả về HTTP ${response.status} (${
+        response.statusText || 'Lỗi'
+      })`,
     };
   } catch (err: unknown) {
     clearTimeout(timer);
     if (err instanceof Error && err.name === 'AbortError') {
-      return { success: false, message: 'Hết thời gian chờ phản hồi (Timeout 8s)' };
+      return {
+        success: false,
+        message: 'Hết thời gian chờ phản hồi (Timeout 8s)',
+      };
     }
-    const message = err instanceof Error ? err.message : 'Không thể gửi request';
+    const message =
+      err instanceof Error ? err.message : 'Không thể gửi request';
     return { success: false, message: `Lỗi kết nối: ${message}` };
   }
 }
@@ -126,37 +147,90 @@ export async function dispatchTaskEvent(
 ): Promise<DispatchResult> {
   const routingMode = payload.routingMode ?? 'hybrid_auto';
   const transcript = payload.transcript?.trim() || payload.note?.trim() || '';
-  const detection = resolveIntent(routingMode, payload.inferredIntent ?? 'auto', transcript);
+  const detection = resolveIntent(
+    routingMode,
+    payload.inferredIntent ?? 'auto',
+    transcript,
+  );
   const eventId = payload.eventId ?? generateId();
   const inputImage = payload.imageBase64
-    ? payload.imageBase64.startsWith('data:') ? payload.imageBase64 : `data:${payload.imageMimeType ?? 'image/jpeg'};base64,${payload.imageBase64}`
+    ? payload.imageBase64.startsWith('data:')
+      ? payload.imageBase64
+      : `data:${payload.imageMimeType ?? 'image/jpeg'};base64,${
+          payload.imageBase64
+        }`
     : payload.imageUri;
   const image = inputImage ? parseImageDataUri(inputImage) : undefined;
   if (inputImage && !image) {
-    return { success: false, message: 'Ảnh cần dữ liệu JPEG/PNG base64 hợp lệ, tối đa 5 MB. Đường dẫn trên máy chưa thể gửi tới Cloud.' };
+    return {
+      success: false,
+      message:
+        'Ảnh cần dữ liệu JPEG/PNG base64 hợp lệ, tối đa 5 MB. Đường dẫn trên máy chưa thể gửi tới Cloud.',
+    };
+  }
+  let files: ReturnType<typeof serializeFileAttachments>;
+  try {
+    files = serializeFileAttachments(payload.files ?? []);
+  } catch {
+    return {
+      success: false,
+      message: 'Tệp đính kèm không hợp lệ hoặc vượt giới hạn 3 tệp, 2 MB/tệp.',
+    };
   }
   const routedPayload: DispatchTaskPayload = {
-    ...payload, eventId, routingMode, inferredIntent: detection.intent,
+    ...payload,
+    eventId,
+    routingMode,
+    inferredIntent: detection.intent,
     confidenceScore: payload.confidenceScore ?? detection.confidence,
-    transcript, imageUri: undefined, imageBase64: image?.base64, imageMimeType: image?.mimeType,
+    transcript,
+    imageUri: undefined,
+    imageBase64: image?.base64,
+    imageMimeType: image?.mimeType,
+    files,
   };
   // Local device handling (100% Standalone & Offline Ready)
-  if (routingMode === 'edge_local' || !connection || connection.provider === 'device') {
+  if (
+    routingMode === 'edge_local' ||
+    !connection ||
+    connection.provider === 'device'
+  ) {
     if (routingMode === 'cloud_ai') {
-      return { success: false, message: 'Chế độ Cloud cần kết nối webhook. Hãy cấu hình kết nối trong Cài đặt.' };
+      return {
+        success: false,
+        message:
+          'Chế độ Cloud cần kết nối webhook. Hãy cấu hình kết nối trong Cài đặt.',
+      };
     }
-    const localEntity = detection.intent === 'expense' ? parseReceiptText(transcript) : undefined;
+    const localEntity =
+      detection.intent === 'expense' ? parseReceiptText(transcript) : undefined;
     try {
-      await offlineQueue.enqueue(task, routedPayload, { ...localEntity, inferredIntent: detection.intent, localOnly: true });
+      await offlineQueue.enqueue(task, routedPayload, {
+        ...localEntity,
+        inferredIntent: detection.intent,
+        localOnly: true,
+      });
     } catch {
-      return { success: false, message: 'Chưa lưu được trên thiết bị. Hãy giữ nội dung và thử lại.' };
+      return {
+        success: false,
+        message: 'Chưa lưu được trên thiết bị. Hãy giữ nội dung và thử lại.',
+      };
     }
-    const formatted = localEntity?.formattedAmount ? ` (${localEntity.formattedAmount})` : '';
+    const formatted = localEntity?.formattedAmount
+      ? ` (${localEntity.formattedAmount})`
+      : '';
     return {
       success: true,
       message: `Đã lưu trữ độc lập trên thiết bị${formatted}`,
       delivery: 'local',
-      data: { eventId, taskId: task.id, local: true, inferredIntent: detection.intent, timestamp: new Date().toISOString(), entity: localEntity },
+      data: {
+        eventId,
+        taskId: task.id,
+        local: true,
+        inferredIntent: detection.intent,
+        timestamp: new Date().toISOString(),
+        entity: localEntity,
+      },
     };
   }
 
@@ -168,8 +242,16 @@ export async function dispatchTaskEvent(
     };
   }
 
-  if (connection.provider === 'gateway' && connection.encryptionEnabled && !connection.encryptionKey?.trim()) {
-    return { success: false, message: 'Kết nối Gateway bật mã hóa nhưng chưa có khóa. Hãy kiểm tra cấu hình.' };
+  if (
+    connection.provider === 'gateway' &&
+    connection.encryptionEnabled &&
+    !connection.encryptionKey?.trim()
+  ) {
+    return {
+      success: false,
+      message:
+        'Kết nối Gateway bật mã hóa nhưng chưa có khóa. Hãy kiểm tra cấu hình.',
+    };
   }
 
   const controller = new AbortController();
@@ -182,7 +264,8 @@ export async function dispatchTaskEvent(
     };
 
     if (connection.authHeaderKey && connection.authHeaderValue) {
-      headers[connection.authHeaderKey.trim()] = connection.authHeaderValue.trim();
+      headers[connection.authHeaderKey.trim()] =
+        connection.authHeaderValue.trim();
     }
 
     if (connection.deviceId) {
@@ -194,14 +277,32 @@ export async function dispatchTaskEvent(
       routingMode,
       inferredIntent: detection.intent,
       confidenceScore: routedPayload.confidenceScore,
-      context: { platform: Platform.OS, deviceId: connection.deviceId, ...payload.sensorContext },
-      image: image ? { base64: image.base64, mimeType: image.mimeType } : undefined,
+      context: {
+        platform: Platform.OS,
+        deviceId: connection.deviceId,
+        ...payload.sensorContext,
+      },
+      image: image
+        ? { base64: image.base64, mimeType: image.mimeType }
+        : undefined,
       imageBase64: image?.base64,
       imageMimeType: image?.mimeType,
       voice: transcript ? { transcript } : undefined,
+      files,
       geminiParts: [
-        { text: JSON.stringify({ transcript, inferredIntent: detection.intent, taskName: task.name, timestamp: new Date().toISOString(), timezone: Intl.DateTimeFormat().resolvedOptions().timeZone }) },
-        ...(image ? [{ inlineData: { mimeType: image.mimeType, data: image.base64 } }] : []),
+        {
+          text: JSON.stringify({
+            transcript,
+            inferredIntent: detection.intent,
+            taskName: task.name,
+            timestamp: new Date().toISOString(),
+            timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+          }),
+        },
+        ...(image
+          ? [{ inlineData: { mimeType: image.mimeType, data: image.base64 } }]
+          : []),
+        ...fileGeminiParts(payload.files ?? []),
       ],
       event: 'evesense.task.triggered',
       taskId: task.id,
@@ -224,9 +325,13 @@ export async function dispatchTaskEvent(
     // Hỗ trợ mã hóa đầu cuối E2EE cho EveSense Gateway Container
     if (connection.provider === 'gateway' && connection.encryptionEnabled) {
       const secretKey = connection.encryptionKey!;
-      const encrypted = cryptoHelper.encryptForServer(JSON.stringify(dispatchBody), secretKey);
+      const encrypted = cryptoHelper.encryptForServer(
+        JSON.stringify(dispatchBody),
+        secretKey,
+      );
       const timestamp = Date.now();
-      const nonce = Math.random().toString(36).substring(2, 12) + Date.now().toString(36);
+      const nonce =
+        Math.random().toString(36).substring(2, 12) + Date.now().toString(36);
 
       headers['x-evesense-encrypted'] = 'true';
       headers['x-evesense-timestamp'] = String(timestamp);
@@ -245,10 +350,19 @@ export async function dispatchTaskEvent(
       };
     }
 
+    const serialized = JSON.stringify(bodyToSend);
+    if (utf8ByteLength(serialized) > MAX_WEBHOOK_BYTES) {
+      clearTimeout(timer);
+      return {
+        success: false,
+        message:
+          'Gói gửi vượt 5 MB sau mã hóa base64. Hãy giảm kích thước ảnh hoặc gỡ bớt tệp; nội dung đang soạn được giữ lại.',
+      };
+    }
     const response = await fetch(url, {
       method: 'POST',
       headers,
-      body: JSON.stringify(bodyToSend),
+      body: serialized,
       signal: controller.signal,
     });
 
@@ -265,17 +379,26 @@ export async function dispatchTaskEvent(
       const processingState = classifyCloudResponse(responseData, eventId);
       if (processingState === 'review_required') {
         return {
-          success: false, status: response.status, delivery: 'remote', data: responseData,
+          success: false,
+          status: response.status,
+          delivery: 'remote',
+          data: responseData,
           processingState,
-          message: 'Cần bổ sung thông tin trước khi thực hiện. Hãy xem phản hồi và chỉnh sửa nội dung.',
+          message:
+            'Cần bổ sung thông tin trước khi thực hiện. Hãy xem phản hồi và chỉnh sửa nội dung.',
         };
       }
       if (processingState === 'remote_error' || processingState === 'unknown') {
         return {
-          success: false, status: response.status, delivery: 'remote', data: responseData, processingState,
-          message: processingState === 'unknown'
-            ? i18n.t('evesense.delivery.mismatchResponse')
-            : i18n.t('evesense.delivery.businessErrorResponse'),
+          success: false,
+          status: response.status,
+          delivery: 'remote',
+          data: responseData,
+          processingState,
+          message:
+            processingState === 'unknown'
+              ? i18n.t('evesense.delivery.mismatchResponse')
+              : i18n.t('evesense.delivery.businessErrorResponse'),
         };
       }
       return {
@@ -283,9 +406,15 @@ export async function dispatchTaskEvent(
         delivery: 'remote',
         status: response.status,
         processingState,
-        message: processingState === 'completed'
-          ? i18n.t('evesense.delivery.completedResponse', { destination: connection.name, status: response.status })
-          : i18n.t('evesense.delivery.acceptedResponse', { status: response.status }),
+        message:
+          processingState === 'completed'
+            ? i18n.t('evesense.delivery.completedResponse', {
+                destination: connection.name,
+                status: response.status,
+              })
+            : i18n.t('evesense.delivery.acceptedResponse', {
+                status: response.status,
+              }),
         data: responseData,
       };
     }
@@ -302,17 +431,34 @@ export async function dispatchTaskEvent(
     // Offline resilience: enqueue event locally so data is never lost
     let queued = false;
     try {
-      const localEntity = routingMode !== 'cloud_ai' && detection.intent === 'expense' ? parseReceiptText(transcript) : undefined;
-      await offlineQueue.enqueue(task, routedPayload, { ...localEntity, fallbackOffline: true });
+      const localEntity =
+        routingMode !== 'cloud_ai' && detection.intent === 'expense'
+          ? parseReceiptText(transcript)
+          : undefined;
+      await offlineQueue.enqueue(task, routedPayload, {
+        ...localEntity,
+        fallbackOffline: true,
+      });
       queued = true;
-    } catch { /* Report the failed save honestly below. */ }
-    const suffix = queued ? 'Đã lưu hàng đợi cục bộ; chưa gửi thành công. Không tự gửi lại.' : 'Chưa lưu được hàng đợi. Hãy giữ nội dung và thử lại.';
+    } catch {
+      /* Report the failed save honestly below. */
+    }
+    const suffix = queued
+      ? 'Đã lưu hàng đợi cục bộ; chưa gửi thành công. Không tự gửi lại.'
+      : 'Chưa lưu được hàng đợi. Hãy giữ nội dung và thử lại.';
 
     if (err instanceof Error && err.name === 'AbortError') {
-      return { success: false, delivery: queued ? 'queued' : undefined, message: `Hết thời gian chờ phản hồi (Timeout 12s). ${suffix}` };
+      return {
+        success: false,
+        delivery: queued ? 'queued' : undefined,
+        message: `Hết thời gian chờ phản hồi (Timeout 12s). ${suffix}`,
+      };
     }
     const message = err instanceof Error ? err.message : 'Không thể kết nối';
-    return { success: false, delivery: queued ? 'queued' : undefined, message: `Lỗi kết nối (${message}). ${suffix}` };
+    return {
+      success: false,
+      delivery: queued ? 'queued' : undefined,
+      message: `Lỗi kết nối (${message}). ${suffix}`,
+    };
   }
 }
-

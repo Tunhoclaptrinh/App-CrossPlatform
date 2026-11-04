@@ -531,3 +531,12 @@ Xác minh cuối lượt backup/delivery: app lint/TypeScript sạch, 17 suites 
 ### Device capability audit (2026-11-03)
 
 Do not claim mic recording, camera capture, document/photo selection, wakeword, TTS or real accelerometer detection from existing UI/settings. These native integrations are absent; Android APK lacks RECORD_AUDIO. Voice lab now explicitly simulates, cancels timers on stop/unmount, respects reduced motion and never fabricates recognition/sensor success. Modal manual data-URI images must pass native onLoad before their bytes enter the draft or confirmation enables; onError preserves notes and blocks send; version guards reject stale image events. Native runtime audit confirmed 112-byte PNG preservation in Edge; no live Make request. 17 suites/167 tests pass but hardware remains unimplemented. See docs/eveSense/FUNCTIONAL_AUDIT_2026-11-03.md before reporting readiness.
+
+
+## Native capture — 04/11/2026
+
+Sáu dependency và quyền native đã được người dùng duyệt. Android đã build/cài và kiểm tra camera chụp ảnh thật, photo picker, PDF/TXT/M4A, ghi âm/dừng/nghe lại. Nút micro ghi M4A/AAC tối đa 60 giây; nút sóng âm chuyển lời nói thành chữ qua recognizer hệ điều hành. Edge chỉ chấp nhận model ngoại tuyến đã cài, không tự tải hoặc fallback mạng. iOS chưa được build/runtime trên Linux.
+
+Tối đa 3 tệp, 2 MiB/tệp; provider không báo kích thước cần tải tệp về máy trước. JSON gửi webhook tối đa 5 MiB theo byte UTF-8, không gửi URI/cache path. Payload offline trên 16 KiB được lưu trong Documents riêng, index AsyncStorage bị giới hạn 1 MiB để tránh tràn SQLite CursorWindow. Hàng đợi là plaintext, không tự gửi lại. `recordingSession.ts` và hook cục bộ quản lý quyền/start/stop/background, dọn đúng file app sở hữu và tránh callback của bản nháp cũ can thiệp bản mới. Nút hoàn tất/đóng biên nhận đóng dialog mà không gửi lại tác vụ.
+
+Kết quả byte, giới hạn STT/host microphone và ảnh UI: `docs/eveSense/NATIVE_MEDIA_VERIFICATION_2026-11-04.md` (đường dẫn tính từ root mobile repo). Ba gates cuối: lint/TypeScript sạch, 21 suites / 203 tests pass. Không thay common/navigation/store; toàn bộ cấu hình cá nhân được đối chiếu giống bản trước khi cài APK.

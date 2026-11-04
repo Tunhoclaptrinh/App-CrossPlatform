@@ -28,6 +28,11 @@ import {
   Info,
   ChevronDown,
   ChevronUp,
+  Camera,
+  FileText,
+  Play,
+  Square,
+  AudioLines,
 } from 'lucide-react-native';
 import { AppText, AppButton } from '@/components';
 import { useThemeMode } from '@/hooks';
@@ -37,6 +42,7 @@ import { parseReceiptText } from '@/services/ai';
 import { parseImageDataUri } from '@/services/evesense/media';
 import type { ImageAttachment } from '@/services/evesense/media';
 import { createStyles } from './styles';
+import { useNativeCapture } from './useNativeCapture';
 import type { MultimodalDialogueSheetProps } from './types';
 
 export const MultimodalDialogueSheet: React.FC<
@@ -78,7 +84,24 @@ export const MultimodalDialogueSheet: React.FC<
   const [attachmentReady, setAttachmentReady] = useState(false);
   const imageVersion = useRef(0);
   const previewVersion = imageVersion.current;
-  const [dictationHint, setDictationHint] = useState(false);
+  const [attachmentMenu, setAttachmentMenu] = useState(false);
+  const dictationBase = useRef('');
+  const media = useNativeCapture(
+    visible,
+    selectedTask?.id,
+    routingMode === 'edge_local',
+    image => {
+      imageVersion.current += 1;
+      setAttachmentReady(false);
+      setAttachment(image);
+      setAttachmentEditor(false);
+      setImageError(false);
+    },
+    text =>
+      setInputQuestion(
+        [dictationBase.current, text].filter(Boolean).join(' ').slice(0, 4000),
+      ),
+  );
   const [detailsVisible, setDetailsVisible] = useState(false);
   const completed = transmissionFeedback.type === 'success';
   const busy = isTransmitting || completed;
@@ -86,10 +109,11 @@ export const MultimodalDialogueSheet: React.FC<
   const draft = useMemo(
     () => ({
       note,
+      files: media.files,
       imageBase64: attachmentReady ? attachment?.base64 : undefined,
       imageMimeType: attachmentReady ? attachment?.mimeType : undefined,
     }),
-    [note, attachment, attachmentReady],
+    [note, attachment, attachmentReady, media.files],
   );
   const receipt = useMemo(
     () =>
@@ -103,10 +127,12 @@ export const MultimodalDialogueSheet: React.FC<
     (routingMode === 'hybrid_auto' && !boundConnection);
   const canSend =
     !busy &&
-    Boolean(note.trim() || attachment) &&
+    Boolean(note.trim() || attachment || media.files.length) &&
     !imageError &&
     (!attachment || attachmentReady) &&
-    !attachmentEditor;
+    !attachmentEditor &&
+    !media.picking &&
+    !media.audioBusy;
 
   useEffect(() => {
     imageVersion.current += 1;
@@ -118,7 +144,7 @@ export const MultimodalDialogueSheet: React.FC<
       setAttachmentEditor(false);
       setImageInput('');
       setImageError(false);
-      setDictationHint(false);
+      setAttachmentMenu(false);
       setDetailsVisible(false);
       followLatest.current = true;
       readingEarlier.current = false;
@@ -155,8 +181,9 @@ export const MultimodalDialogueSheet: React.FC<
       onRequestClose={close}
       onShow={() => {
         if (triggerSource === 'push_to_talk') {
-          inputRef.current?.focus();
-          setDictationHint(true);
+          media.toggleRecording();
+        } else if (triggerSource === 'manual_fab') {
+          media.select('camera');
         }
       }}
     >
@@ -375,7 +402,8 @@ export const MultimodalDialogueSheet: React.FC<
                   style={styles.imagePreview}
                   accessibilityLabel={t('evesense.router.attachmentPreview')}
                   onLoad={() => {
-                    if (previewVersion === imageVersion.current) setAttachmentReady(true);
+                    if (previewVersion === imageVersion.current)
+                      setAttachmentReady(true);
                   }}
                   onError={() => {
                     if (previewVersion !== imageVersion.current) return;
@@ -385,7 +413,13 @@ export const MultimodalDialogueSheet: React.FC<
                 />
                 <View style={styles.headerTitleCol}>
                   <AppText style={styles.attachmentPreviewText}>
-                    {t(imageError ? 'evesense.router.imageUnreadable' : attachmentReady ? 'evesense.router.imageAttached' : 'evesense.router.imageChecking')}
+                    {t(
+                      imageError
+                        ? 'evesense.router.imageUnreadable'
+                        : attachmentReady
+                        ? 'evesense.router.imageAttached'
+                        : 'evesense.router.imageChecking',
+                    )}
                   </AppText>
                   <AppText style={styles.modalSubtitle}>
                     {attachment.mimeType === 'image/png' ? 'PNG' : 'JPEG'} ·{' '}
@@ -410,6 +444,65 @@ export const MultimodalDialogueSheet: React.FC<
                 </TouchableOpacity>
               </View>
             )}
+            {media.files.map(file => (
+              <View key={file.id} style={styles.attachmentPreviewRow}>
+                {file.mimeType.startsWith('audio/') ? (
+                  <AudioLines size={20} color={accentColor} />
+                ) : (
+                  <FileText size={20} color={accentColor} />
+                )}
+                <View style={styles.headerTitleCol}>
+                  <AppText
+                    numberOfLines={2}
+                    style={styles.attachmentPreviewText}
+                  >
+                    {file.name}
+                  </AppText>
+                  <AppText style={styles.modalSubtitle}>
+                    {Math.ceil(file.byteLength / 1024)} KB
+                    {file.durationMs !== undefined
+                      ? ` · ${(file.durationMs / 1000).toFixed(1)} s`
+                      : ''}
+                  </AppText>
+                </View>
+                {file.mimeType.startsWith('audio/') && (
+                  <TouchableOpacity
+                    testID="play-audio"
+                    accessibilityRole="button"
+                    accessibilityLabel={t(
+                      media.playingId === file.id
+                        ? 'evesense.nativeMedia.stopPlayback'
+                        : 'evesense.nativeMedia.play',
+                    )}
+                    disabled={busy || media.audioBusy}
+                    style={styles.closeBtn}
+                    onPress={() => {
+                      media.play(file);
+                    }}
+                  >
+                    {media.playingId === file.id ? (
+                      <Square size={16} color={accentColor} />
+                    ) : (
+                      <Play size={16} color={accentColor} />
+                    )}
+                  </TouchableOpacity>
+                )}
+                <TouchableOpacity
+                  testID="remove-file"
+                  accessibilityRole="button"
+                  accessibilityLabel={t('evesense.nativeMedia.removeFile', {
+                    name: file.name,
+                  })}
+                  disabled={busy || media.audioBusy}
+                  style={styles.closeBtn}
+                  onPress={() => {
+                    media.remove(file);
+                  }}
+                >
+                  <X size={16} color={theme.textSecondary} />
+                </TouchableOpacity>
+              </View>
+            ))}
             {imageError && !attachmentEditor && (
               <AppText accessibilityRole="alert" style={styles.errorText}>
                 {t('evesense.router.imageError')}
@@ -489,11 +582,91 @@ export const MultimodalDialogueSheet: React.FC<
             )}
           </ScrollView>
           <View style={styles.interactionSection}>
-            {dictationHint && (
-              <AppText style={styles.modalSubtitle}>
-                {t('evesense.router.dictationHint')}
+            {attachmentMenu && (
+              <View style={styles.mediaPanel}>
+                <View style={styles.mediaToolbar}>
+                  <AppButton
+                    testID="pick-camera"
+                    title={t('evesense.nativeMedia.camera')}
+                    size="sm"
+                    variant="tonal"
+                    leftIcon={<Camera size={16} color={accentColor} />}
+                    disabled={busy || media.picking || media.audioBusy}
+                    onPress={() => {
+                      setAttachmentMenu(false);
+                      media.select('camera');
+                    }}
+                  />
+                  <AppButton
+                    testID="pick-photos"
+                    title={t('evesense.nativeMedia.photos')}
+                    size="sm"
+                    variant="tonal"
+                    leftIcon={<ImageIcon size={16} color={accentColor} />}
+                    disabled={busy || media.picking || media.audioBusy}
+                    onPress={() => {
+                      setAttachmentMenu(false);
+                      media.select('photos');
+                    }}
+                  />
+                  <AppButton
+                    testID="pick-document"
+                    title={t('evesense.nativeMedia.document')}
+                    size="sm"
+                    variant="tonal"
+                    leftIcon={<FileText size={16} color={accentColor} />}
+                    disabled={busy || media.picking || media.audioBusy}
+                    onPress={() => {
+                      setAttachmentMenu(false);
+                      media.select('document');
+                    }}
+                  />
+                  <AppButton
+                    testID="advanced-attachment"
+                    title={t('evesense.nativeMedia.advanced')}
+                    size="sm"
+                    variant="outline"
+                    disabled={busy || media.picking || media.audioBusy}
+                    onPress={() => {
+                      setAttachmentMenu(false);
+                      setAttachmentEditor(value => !value);
+                    }}
+                  />
+                </View>
+                <AppText style={styles.modalSubtitle}>
+                  {t('evesense.nativeMedia.fileLimit')}
+                </AppText>
+              </View>
+            )}
+            {media.error ? (
+              <AppText
+                accessibilityRole="alert"
+                testID="capture-error"
+                style={styles.errorText}
+              >
+                {media.error}
+              </AppText>
+            ) : null}
+            {(media.audioBusy || media.picking) && (
+              <AppText
+                accessibilityLiveRegion="polite"
+                testID="capture-status"
+                style={styles.modalSubtitle}
+              >
+                {media.picking
+                  ? t('evesense.nativeMedia.loading')
+                  : media.dictating
+                  ? t('evesense.nativeMedia.listening')
+                  : media.phase === 'recording'
+                  ? t('evesense.nativeMedia.recording', {
+                      seconds: (media.durationMs / 1000).toFixed(1),
+                    })
+                  : t('evesense.nativeMedia.preparing')}
               </AppText>
             )}
+            <AppText style={styles.modalSubtitle}>
+              {t('evesense.nativeMedia.voiceHint')}
+            </AppText>
             <View style={styles.composer}>
               <TextInput
                 ref={inputRef}
@@ -504,7 +677,7 @@ export const MultimodalDialogueSheet: React.FC<
                 onChangeText={setInputQuestion}
                 placeholder={t('evesense.router.notePlaceholder')}
                 placeholderTextColor={theme.textSecondary}
-                editable={!busy}
+                editable={!busy && !media.dictating}
                 multiline
                 maxLength={4000}
               />
@@ -514,7 +687,7 @@ export const MultimodalDialogueSheet: React.FC<
                     testID="attach-image"
                     accessibilityLabel={t('evesense.router.attachTitle')}
                     accessibilityRole="button"
-                    disabled={busy}
+                    disabled={busy || media.picking || media.audioBusy}
                     style={[
                       styles.attachmentButton,
                       attachment && styles.attachmentButtonActive,
@@ -522,23 +695,62 @@ export const MultimodalDialogueSheet: React.FC<
                     onPress={() => {
                       followLatest.current = true;
                       readingEarlier.current = false;
-                      setAttachmentEditor(value => !value);
+                      setAttachmentMenu(value => !value);
                       setImageError(false);
                     }}
                   >
                     <Paperclip size={20} color={accentColor} />
                   </TouchableOpacity>
                   <TouchableOpacity
-                    accessibilityLabel={t('evesense.router.dictate')}
+                    testID="record-audio"
+                    accessibilityLabel={t(
+                      media.phase === 'recording'
+                        ? 'evesense.nativeMedia.stopRecording'
+                        : 'evesense.nativeMedia.record',
+                    )}
                     accessibilityRole="button"
-                    disabled={busy}
-                    style={styles.micButton}
+                    disabled={
+                      busy ||
+                      media.picking ||
+                      media.dictating ||
+                      media.phase === 'starting' ||
+                      media.phase === 'stopping'
+                    }
+                    style={[
+                      styles.micButton,
+                      media.phase === 'recording' &&
+                        styles.attachmentButtonActive,
+                    ]}
                     onPress={() => {
-                      inputRef.current?.focus();
-                      setDictationHint(true);
+                      media.toggleRecording();
                     }}
                   >
-                    <Mic size={20} color={accentColor} />
+                    {media.phase === 'recording' ? (
+                      <Square size={18} color={theme.errorText} />
+                    ) : (
+                      <Mic size={20} color={accentColor} />
+                    )}
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    testID="dictate-speech"
+                    accessibilityLabel={t(
+                      media.dictating
+                        ? 'evesense.nativeMedia.stopDictation'
+                        : 'evesense.nativeMedia.dictate',
+                    )}
+                    accessibilityRole="button"
+                    disabled={busy || media.picking || media.phase !== 'idle'}
+                    style={[
+                      styles.micButton,
+                      media.dictating && styles.attachmentButtonActive,
+                    ]}
+                    onPress={() => {
+                      if (!media.dictating)
+                        dictationBase.current = inputQuestion.trim();
+                      media.toggleDictation();
+                    }}
+                  >
+                    <AudioLines size={20} color={accentColor} />
                   </TouchableOpacity>
                 </View>
                 <TouchableOpacity
@@ -613,10 +825,11 @@ export const MultimodalDialogueSheet: React.FC<
                   )
                 }
                 loading={isTransmitting}
-                disabled={!canSend}
+                disabled={!completed && !canSend}
                 fullWidth
                 onPress={async () => {
-                  if (canSend) await onConfirmDispatch(draft);
+                  if (completed) close();
+                  else if (canSend) await onConfirmDispatch(draft);
                 }}
               />
             </View>

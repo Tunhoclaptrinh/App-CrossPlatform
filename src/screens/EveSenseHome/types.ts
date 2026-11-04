@@ -12,6 +12,7 @@ export interface SensingProfile {
 
 export interface CaptureDraft {
   note: string;
+  files?: import('@/services/evesense/fileAttachments').CapturedFile[];
   imageBase64?: string;
   imageMimeType?: 'image/jpeg' | 'image/png';
 }

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Share, TextInput } from 'react-native';
+import { Modal, Share, TextInput } from 'react-native';
 import TestRenderer, { act } from 'react-test-renderer';
 import {
   NavigationContainer,
@@ -322,6 +322,7 @@ test('wide chat composer retains submitted text, unsent text and a real image un
   expect(await offlineQueue.getQueue()).toHaveLength(0);
   await act(async () => note().props.onChangeText('Thanh toán bằng thẻ'));
   await press('attach-image');
+  await press('advanced-attachment');
   const base64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/fFoAAAAASUVORK5CYII=';
   const image = view.root.findAll(node => node.props.testID === 'attachment-data-uri' && typeof node.props.onChangeText === 'function')[0];
   await act(async () => image.props.onChangeText(`data:image/png;base64,${base64}`));
@@ -406,6 +407,12 @@ test('legacy AI replies remain visible while an uncorrelated HTTP receipt stays 
   expect(rendered).toContain('Legacy assistant response');
   expect(rendered).toContain('Chưa có xác nhận xử lý nghiệp vụ');
   expect(rendered).toContain('Đóng biên nhận');
+  const closeReceipt = view.root.findAll(node => node.props.testID === 'confirm-capture' && typeof node.props.onPress === 'function')[0];
+  expect(closeReceipt.props.disabled).toBe(false);
+  expect(view.root.findAll(node => node.type === Modal && node.props.visible).length).toBe(1);
+  await press('confirm-capture');
+  expect(network).toHaveBeenCalledTimes(1);
+  expect(view.root.findAll(node => node.type === Modal && node.props.visible).length).toBe(0);
 });
 
 test('native image decode failure blocks confirmation and preserves the composed note', async () => {
@@ -414,6 +421,7 @@ test('native image decode failure blocks confirmation and preserves the composed
   const note = () => view.root.findAll(node => node.props.testID === 'capture-note' && typeof node.props.onChangeText === 'function')[0];
   await act(async () => note().props.onChangeText('Keep this note even if the image is broken'));
   await press('attach-image');
+  await press('advanced-attachment');
   const image = view.root.findAll(node => node.props.testID === 'attachment-data-uri' && typeof node.props.onChangeText === 'function')[0];
   await act(async () => image.props.onChangeText('data:image/png;base64,iVBORw0KGgoAAAAA'));
   await press('use-attached-image');

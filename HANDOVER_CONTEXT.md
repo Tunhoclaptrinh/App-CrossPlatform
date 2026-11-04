@@ -1,10 +1,10 @@
 # TÀI LIỆU BÀN GIAO NGỮ CẢNH DỰ ÁN (PROJECT HANDOVER CONTEXT)
 ## EveSense — Smart Task & Multimodal Sensing Mesh Node
 
-> **Thời điểm cập nhật:** 2026-11-03 (Backup cấu hình, nhật ký gửi và hợp đồng phản hồi Make)
-> **Chức năng thiết bị:** Ghi âm/STT, camera, file/photo picker, wakeword/TTS và listener accelerometer chưa tích hợp. Gate pass không có nghĩa các chức năng này chạy thật; xem `docs/eveSense/FUNCTIONAL_AUDIT_2026-11-03.md`.
+> **Thời điểm cập nhật:** 2026-11-04 (native media Android, kiểm thử byte/picker/offline và cấu hình local)
+> **Chức năng thiết bị:** Đã nối recorder/player, STT, camera/photo/document picker. Android build pass; đã xác minh M4A/AAC60s/489144bytes và ảnh picker decode thật. Camera, picker PDF/TXT/M4A và lưu/đọc lại offline đã kiểm chứng; STT phụ thuộc recognizer/model và đầu vào host; wakeword/TTS/accelerometer vẫn chưa có listener thật. Xem `docs/eveSense/NATIVE_MEDIA_VERIFICATION_2026-11-04.md`; audit03/11 là trạng thái trước bản native.
 > **Trạng thái Git:** Mobile ở `feat/evesense`; kiểm tra `git status`/`git log` trước khi commit hoặc đồng bộ. Các ghi chú đã push/merge ở các phần lịch sử không đại diện cho working tree hiện tại.
-> **Trạng thái Quality Gates hiện tại:** **100% ĐẠT** (15/15 Jest Test Suites — 136/136 Unit Tests Pass, 0 TypeScript Error, 0 ESLint Warning).
+> **Trạng thái Quality Gates hiện tại:** **100% ĐẠT** (21/21 Jest Test Suites — 203/203 Unit Tests Pass, 0 TypeScript Error, 0 ESLint Warning).
 > **Thư mục làm việc hiện tại:** `/home/tuant-ubuntu-hp/Projects/Study/ReactNative` (Mobile Git: `app/`; Server Git: `server/`; workspace root ngoài hai repo).
 
 ---
@@ -176,3 +176,10 @@ Chưa có camera/STT native, backup mã hóa trong app, hàng đợi mã hóa/re
 Đã thử mic Home/modal và appops/file audio; app không có recorder/STT, chỉ focus bàn phím. Kẹp giấy không mở Files/Photo Picker, chỉ dán JPEG/PNG data URI. Camera chỉ mở Copilot. Voice lab trước audit có waveform/timer và thông báo như nhận diện thật; đã sửa nhãn mô phỏng/cancel timer/preference rõ ràng. Không thêm native/dependency hoặc mở rộng quyền Core.
 
 Đã test file URI/PDF bị từ chối, PNG thật112byte preview/lưu Edge đúng byte/note/intent/history; ảnh hỏng header-only từng được nhận nhầm, đã chặn bằng native decode gate trong modal. Chạm đúp mở tác vụ; sensor AVD bị disabled nên không tính shake hardware là pass. Dữ liệu thử được dọn riêng, mode Hybrid và toàn bộ cấu hình cũ giữ nguyên. Lượt này không gửi Make. Lint/tsc sạch,17 suites/167 tests PASS, không thay thế kiểm chứng hardware. Chi tiết case/ảnh/giới hạn: `docs/eveSense/FUNCTIONAL_AUDIT_2026-11-03.md`.
+
+
+## Native media — 04/11/2026
+
+Đã cài 6 package đúng phạm vi phê duyệt; Android build/install-r pass. Camera chụp JPEG thật25KB, photo picker decode; PDF599bytes/TXT63bytes/M4A489144bytes đọc và gửi đúng bytes. Ghi âm dừng tay khoảng3.3s/31KB, tự giới hạn60s/489KB, nghe lại; đóng draft dọn cache sở hữu. Edge lưu ảnh +3file vào archive riêng, index361bytes; khởi động lại Home đọc được nội dung. Đã xóa đúng event thử/fixture/archive theo ID, không reset app. Toàn bộ unified_store sau restore Hybrid giống bản sao trước cài APK (bao gồm Make và UI size).
+
+Launcher workspace bật2camera emulated; Dev Settings của app đã lưu localhost:8081 để dùng adb reverse thay10.0.2.2 không kết nối được trên máy này. Micro laptop là tùy chọn `EVESENSE_HOST_AUDIO=1` trong .env.local riêng, chỉ bật sau người dùng phê duyệt; .env.local không vào Git. Wakeword/TTS/accelerometer vẫn là phần chưa tích hợp, demo được ghi rõ. iOS và side effects Make thật chưa xác minh. Xem báo cáo native và LOCAL_DEVELOPMENT; không dùng gates để thay bằng chứng hardware.
