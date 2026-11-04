@@ -19,6 +19,8 @@ import type { ProcessingState } from './deliveryStatus';
 import { serializeFileAttachments, fileGeminiParts } from './fileAttachments';
 import type { AttachmentBytes } from './fileAttachments';
 import { MAX_WEBHOOK_BYTES, utf8ByteLength } from './payloadLimits';
+import type { ArchiveMessage } from './evidenceArchive';
+import { serializeArchiveConversation } from './evidenceArchive';
 
 export interface SensorContext {
   motion?: 'shake_detected' | 'stationary' | 'double_tap';
@@ -29,6 +31,7 @@ export interface SensorContext {
 }
 
 export interface DispatchTaskPayload {
+  conversation?: ArchiveMessage[];
   eventId?: string;
   routingMode?: RoutingMode;
   inferredIntent?: InferredIntent;
@@ -46,6 +49,8 @@ export interface DispatchTaskPayload {
 }
 
 export interface DispatchResult {
+  remoteAttempted?: boolean;
+  archive?: { id: string; localSaved: boolean; cloudSaved: boolean; pending: boolean };
   success: boolean;
   status?: number;
   message: string;
@@ -169,8 +174,11 @@ export async function dispatchTaskEvent(
     };
   }
   let files: ReturnType<typeof serializeFileAttachments>;
+  let conversation: ArchiveMessage[] | undefined;
   try {
     files = serializeFileAttachments(payload.files ?? []);
+    if (task.archive?.enabled && task.archive.includeConversation)
+      conversation = serializeArchiveConversation(payload.conversation ?? []);
   } catch {
     return {
       success: false,
@@ -180,6 +188,7 @@ export async function dispatchTaskEvent(
   const routedPayload: DispatchTaskPayload = {
     ...payload,
     eventId,
+    conversation,
     routingMode,
     inferredIntent: detection.intent,
     confidenceScore: payload.confidenceScore ?? detection.confidence,
@@ -256,6 +265,7 @@ export async function dispatchTaskEvent(
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 12000);
+  let remoteAttempted = false;
 
   try {
     const headers: Record<string, string> = {
@@ -273,6 +283,13 @@ export async function dispatchTaskEvent(
     }
 
     const dispatchBody = {
+      archive: task.archive?.enabled && task.archive.destination !== 'local' ? {
+        enabled: true, policyId: task.archive.policyId,
+        includeConversation: task.archive.includeConversation, includeImages: task.archive.includeImages,
+        extraFileCount: files.length,
+      } : undefined,
+      conversation: task.archive?.enabled && task.archive.destination !== 'local' && task.archive.includeConversation
+        ? conversation : undefined,
       eventId,
       routingMode,
       inferredIntent: detection.intent,
@@ -359,6 +376,7 @@ export async function dispatchTaskEvent(
           'Gói gửi vượt 5 MB sau mã hóa base64. Hãy giảm kích thước ảnh hoặc gỡ bớt tệp; nội dung đang soạn được giữ lại.',
       };
     }
+    remoteAttempted = true;
     const response = await fetch(url, {
       method: 'POST',
       headers,
@@ -383,7 +401,7 @@ export async function dispatchTaskEvent(
           status: response.status,
           delivery: 'remote',
           data: responseData,
-          processingState,
+          processingState, remoteAttempted,
           message:
             'Cần bổ sung thông tin trước khi thực hiện. Hãy xem phản hồi và chỉnh sửa nội dung.',
         };
@@ -394,7 +412,7 @@ export async function dispatchTaskEvent(
           status: response.status,
           delivery: 'remote',
           data: responseData,
-          processingState,
+          processingState, remoteAttempted,
           message:
             processingState === 'unknown'
               ? i18n.t('evesense.delivery.mismatchResponse')
@@ -405,7 +423,7 @@ export async function dispatchTaskEvent(
         success: true,
         delivery: 'remote',
         status: response.status,
-        processingState,
+        processingState, remoteAttempted,
         message:
           processingState === 'completed'
             ? i18n.t('evesense.delivery.completedResponse', {
@@ -422,7 +440,7 @@ export async function dispatchTaskEvent(
     return {
       success: false,
       status: response.status,
-      processingState: 'remote_error',
+      processingState: 'remote_error', remoteAttempted,
       message: `Máy chủ ${connection.provider} trả về HTTP ${response.status}`,
       data: responseData,
     };
@@ -450,14 +468,14 @@ export async function dispatchTaskEvent(
     if (err instanceof Error && err.name === 'AbortError') {
       return {
         success: false,
-        delivery: queued ? 'queued' : undefined,
+        delivery: queued ? 'queued' : undefined, remoteAttempted,
         message: `Hết thời gian chờ phản hồi (Timeout 12s). ${suffix}`,
       };
     }
     const message = err instanceof Error ? err.message : 'Không thể kết nối';
     return {
       success: false,
-      delivery: queued ? 'queued' : undefined,
+      delivery: queued ? 'queued' : undefined, remoteAttempted,
       message: `Lỗi kết nối (${message}). ${suffix}`,
     };
   }

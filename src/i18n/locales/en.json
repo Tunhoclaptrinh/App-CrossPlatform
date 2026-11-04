@@ -6,6 +6,7 @@
     "hubSubtitle": "Choose a template, make it yours, and organize your tasks. This version prepares your configuration before connections and execution are available.",
     "addTask": "Add a task from a template",
     "templatesTitle": "Template library",
+    "tasksListTitle": "Your tasks",
     "libraryIntro": "Choose a template and make it your own.",
     "seeTemplate": "View template details",
     "templateDetails": "Template details",
@@ -71,7 +72,9 @@
     "inputs": {
       "photo": "One photo that you actively capture",
       "itemDetails": "Item name and a specific storage location",
-      "calendarForm": "Title, start/end date and time, and time zone"
+      "calendarForm": "Title, start/end date and time, and time zone",
+      "file": "PDF/text/audio file",
+      "conversation": "Conversation message"
     },
     "templates": {
       "expense": {
@@ -116,6 +119,38 @@
         "prompt": "Capture machine fault code & describe incident",
         "subPrompt": "Auto-generate maintenance ticket on Jira / Slack",
         "targetSystem": "n8n Webhook → Jira Ticket"
+      },
+      "expense_evidence": {
+        "title": "Expense with evidence",
+        "summary": "Receipt photo and conversation, local/Drive archive and linked Sheets row.",
+        "output": "Original photo, messages and receipt; Sheets row when configured.",
+        "destination": "Private app folder and selected Drive policy.",
+        "requirements": "Enable archiving and attach a receipt photo. Drive requires workflow 06 and a deduplication ledger.",
+        "costs": "Local archive does not call AI. Cloud costs depend on your Make/AI account."
+      },
+      "conversation_journal": {
+        "title": "Conversation journal",
+        "summary": "Retain messages in order and actual AI replies.",
+        "output": "Readable, shareable conversation with optional attached files.",
+        "destination": "Local; Drive when the connection supports conversation archival.",
+        "requirements": "Enable archiving and enter a message. Cloud requires conversation-v1 support; workflow 06 handles expenses only.",
+        "costs": "Local saving uses no Cloud runs. AI/Drive follow your connection setup."
+      },
+      "document_archive": {
+        "title": "Document archive",
+        "summary": "Keep a PDF, text or audio file with notes and receipts.",
+        "output": "Persistent file copy, metadata and opted-in notes.",
+        "destination": "Local; Drive through the connection document policy.",
+        "requirements": "Choose a supported file. Cloud requires documents-v1; workflow 06 does not archive PDF/audio.",
+        "costs": "Local makes no Cloud call; connection charges apply when sending."
+      },
+      "field_report": {
+        "title": "Field report",
+        "summary": "Photo and incident description with per-event evidence.",
+        "output": "Photo, conversation and archival state; video is a separate phase.",
+        "destination": "Local; configured field evidence Drive policy.",
+        "requirements": "Requires a photo and description. Cloud needs field-evidence-v1; local saving sends no alerts.",
+        "costs": "Local storage uses no Cloud AI; external costs follow your connection."
       }
     },
     "nodeReady": "Node Ready",
@@ -485,6 +520,85 @@
         "fileSizeUnknown": "File size is unavailable. Download it to your device and select it again (up to 2 MB).",
         "noSpeechDetected": "No speech was recognized. Speak near the microphone or record an audio note instead."
       }
+    },
+    "archive": {
+      "title": "Conversation & evidence archive",
+      "category": "Archives",
+      "run": "Run",
+      "settingsTitle": "Save conversation and evidence",
+      "reviewRequired": "Review the content before saving or sending with this template.",
+      "enable": "Enable archiving for this template",
+      "enableHint": "Saves only after you confirm. Discarded drafts are not kept automatically.",
+      "destination": "Evidence destination",
+      "destinations": {
+        "local": "On device",
+        "drive": "Google Drive",
+        "both": "Device and Google Drive"
+      },
+      "keepConversation": "Keep messages and AI replies",
+      "conversationHint": "Keeps your messages and actual replies. Turn off to retain files and record metadata only.",
+      "keepImages": "Keep evidence photos",
+      "imagesHint": "Copies attached photos; selected files are also kept with the record.",
+      "localHint": "Private app folder · 256 MiB/200 records, no automatic deletion. Uninstalling removes local records; configuration backups exclude them.",
+      "cloudHint": "Drive needs a Make/Gateway connection with a configured folder and matching workflow. Confirmation requires evidence receipts. Edge Local never uses the network.",
+      "captureTarget": "Evidence archive: {{destination}} · saves after confirmation.",
+      "templateBadge": "Local · Cloud setup required",
+      "blueprintDescription": "Opt-in sample: save photo and request conversation to Drive, then link them in Sheets. Connections, folders and deduplication need setup; not automatically deployed.",
+      "required": {
+        "photo": "Attach a receipt photo for this template.",
+        "text": "Enter a message to save a conversation.",
+        "file": "Select a PDF, text or audio file for this record.",
+        "field": "A field report needs a photo and a description."
+      },
+      "errors": {
+        "archiveCloudUnavailable": "Drive-only needs a Cloud-capable mode and connection. Select Both to retain a local copy while offline.",
+        "archiveNotFound": "This record is not in the archive index.",
+        "archiveFull": "The archive or device is full. Manage records; existing data and your draft are retained.",
+        "archiveAlreadyAttempted": "This event was sent or is awaiting a result. Reconcile its event ID before sending again to avoid duplicates.",
+        "archiveTooLarge": "The conversation exceeds the archive limit. Split it into smaller sessions.",
+        "archiveCorrupt": "The record is unreadable or a file checksum does not match. Other records remain unchanged.",
+        "archiveSaveFailed": "Could not save the record. Your draft is retained; no Cloud task was sent.",
+        "archiveReadFailed": "The archive operation did not finish. Try reading again; Cloud is never resent automatically."
+      },
+      "pending": "Drive archival is not confirmed. The app will not resend automatically.",
+      "localSaved": "Saved in the private on-device archive.",
+      "cloudSaved": "Drive evidence receipt confirmed.",
+      "receiptWarning": "Could not save the archive receipt. Saved content is retained; reconcile before resending.",
+      "galleryHint": "Review confirmed saved content. Configuration backups exclude records; deleting here removes only the local copy.",
+      "empty": "No saved records yet. Install an evidence template, enable archiving and run it from your task list.",
+      "fileCount": "{{count}} files",
+      "fileCount_one": "{{count}} file",
+      "fileCount_other": "{{count}} files",
+      "open": "View record",
+      "remove": "Delete local",
+      "confirmRemove": "Delete local copy",
+      "removeQuestion": "Delete this record and its files from the device? Drive copies and original selected files are unaffected.",
+      "noLocalConversation": "This record does not keep messages on the device.",
+      "binarySaved": "The original file is copied into the private folder. In-app PDF/audio preview will be added later.",
+      "cloudOnlyMedia": "Drive mode: only file metadata and receipts are kept on the device, without media bytes.",
+      "savedPhoto": "Saved evidence photo",
+      "shareText": "Share conversation",
+      "openDrive": "Open Drive evidence {{number}}",
+      "showMore": "More records",
+      "eventId": "Event ID",
+      "roles": {
+        "user": "You",
+        "assistant": "AI"
+      },
+      "states": {
+        "draft": "Saved draft",
+        "local_saved": "Saved on device",
+        "cloud_pending": "Drive confirmation pending",
+        "cloud_saved": "Saved to Drive",
+        "error": "Needs attention",
+        "both_pending": "Saved locally · Drive confirmation pending",
+        "both_saved": "Saved locally and on Drive"
+      },
+      "saveOnly": "Save archive on this device",
+      "edgePending": "This mode saves locally. Drive remains pending and is not sent automatically.",
+      "loading": "Reading archive…",
+      "saveLocalAction": "Save record",
+      "receiptState": "Task result: {{state}}"
     }
   },
   "common": {

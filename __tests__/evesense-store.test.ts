@@ -3,8 +3,15 @@ import { EVE_SENSE_TEMPLATES } from '@/constants/evesenseTemplates';
 import { useAppStore } from '@/hooks/useAppStore';
 import { parseStoredQuickTasks } from '@/utils/evesense';
 import type { EveSenseTemplateId } from '@/types/evesense';
+import type { EvidenceArchiveEntry } from '@/types/evesense';
+import { createConfigurationBackup } from '@/services/evesense/configurationBackup';
 
 const storageKey = '@app/unified_store';
+const archiveEntry: EvidenceArchiveEntry = {
+  id: 'session-12345678', revisionId: 'rev-12345678', eventId: 'qa-event', title: 'Private content title',
+  createdAt: '2026-11-05T03:00:00.000Z', updatedAt: '2026-11-05T03:00:00.000Z',
+  status: 'cloud_pending', bytes: 1024, fileCount: 1,
+};
 const settings = (
   name: string,
   templateId: EveSenseTemplateId = 'expense',
@@ -20,7 +27,61 @@ const settings = (
 beforeEach(async () => {
   jest.restoreAllMocks();
   await useAppStore.persist.rehydrate();
-  await useAppStore.setState({ quickTasks: [], storeHydrationStatus: 'ready' });
+  await useAppStore.setState({ quickTasks: [], evidenceArchiveEntries: [], storeHydrationStatus: 'ready' });
+});
+
+test('version 1 migrates to 2 preserving linked tasks, connections and display settings', async () => {
+  const id = await useAppStore.getState().saveQuickTask(settings('Legacy task'));
+  const previous = useAppStore.getState().quickTasks;
+  await AsyncStorage.setItem(storageKey, JSON.stringify({ version: 1, state: {
+    quickTasks: previous, connections: [], themeMode: 'dark', language: 'vi',
+    fontScale: 'small', globalControlSize: 'sm', headerSize: 'sm',
+  } }));
+  await useAppStore.persist.rehydrate();
+  expect(useAppStore.getState()).toMatchObject({ themeMode: 'dark', fontScale: 'small', globalControlSize: 'sm', headerSize: 'sm', evidenceArchiveEntries: [] });
+  expect(useAppStore.getState().quickTasks[0]).toMatchObject({ id, name: 'Legacy task' });
+  expect(useAppStore.getState().quickTasks[0].archive).toBeUndefined();
+  expect(JSON.parse((await AsyncStorage.getItem(storageKey))!).version).toBe(2);
+});
+
+test('all four new templates install with archive OFF, both suggested and explicit review', async () => {
+  for (const id of ['expense_evidence', 'conversation_journal', 'document_archive', 'field_report'] as const) {
+    await useAppStore.getState().saveQuickTask(settings(id, id));
+  }
+  expect(useAppStore.getState().quickTasks).toHaveLength(4);
+  for (const task of useAppStore.getState().quickTasks) {
+    expect(task.archive).toMatchObject({ enabled: false, destination: 'both' });
+    expect(task.reviewBeforeRun).toBe(true);
+  }
+});
+
+test('archive metadata survives rehydration and rolls back failed persistence', async () => {
+  await useAppStore.getState().replaceEvidenceArchiveEntries([archiveEntry]);
+  await useAppStore.persist.rehydrate();
+  expect(useAppStore.getState().evidenceArchiveEntries).toEqual([archiveEntry]);
+  jest.mocked(AsyncStorage.setItem).mockRejectedValueOnce(new Error('full'));
+  await expect(useAppStore.getState().replaceEvidenceArchiveEntries([])).rejects.toMatchObject({ code: 'storageUnavailable' });
+  expect(useAppStore.getState().evidenceArchiveEntries).toEqual([archiveEntry]);
+  await useAppStore.persist.rehydrate();
+  expect(useAppStore.getState().evidenceArchiveEntries).toEqual([archiveEntry]);
+});
+
+test('configuration backup keeps archive settings but excludes session metadata and body', async () => {
+  const preset = settings('Evidence', 'expense_evidence');
+  await useAppStore.getState().saveQuickTask({ ...preset, settings: { ...preset.settings, archive: { ...preset.settings.archive!, enabled: true } } });
+  await useAppStore.getState().replaceEvidenceArchiveEntries([archiveEntry]);
+  const backup = createConfigurationBackup(useAppStore.getState());
+  expect(backup).toContain('expense-evidence-v1');
+  expect(backup).not.toContain('evidenceArchiveEntries');
+  expect(backup).not.toContain('Private content title');
+});
+
+test('invalid metadata paths and future store versions are rejected without data loss', async () => {
+  await useAppStore.getState().replaceEvidenceArchiveEntries([archiveEntry]);
+  await expect(useAppStore.getState().replaceEvidenceArchiveEntries([{ ...archiveEntry, revisionId: '../other' }])).rejects.toThrow();
+  expect(useAppStore.getState().evidenceArchiveEntries).toEqual([archiveEntry]);
+  const migrate = useAppStore.persist.getOptions().migrate!;
+  await expect(Promise.resolve().then(() => migrate({}, 3))).rejects.toMatchObject({ code: 'storageUnavailable' });
 });
 
 test('installs the same template independently and restores edits, pins and order from storage', async () => {
@@ -65,7 +126,7 @@ test('migrates base version 0 preferences without inventing tasks or losing exis
     storeHydrationStatus: 'ready',
   });
   expect(typeof useAppStore.getState().saveQuickTask).toBe('function');
-  expect(JSON.parse((await AsyncStorage.getItem(storageKey))!).version).toBe(1);
+  expect(JSON.parse((await AsyncStorage.getItem(storageKey))!).version).toBe(2);
 });
 
 test('rejects invalid names, incompatible template settings and mismatched edits before writing', async () => {

@@ -53,8 +53,12 @@ import type { EveSenseHomeScreenProps } from '@/navigation/types';
 import { MultimodalDialogueSheet } from './components/MultimodalDialogueSheet';
 import { createStyles, createProfileStyles } from './styles';
 import { dispatchTrackedTask } from '@/services/evesense/dispatchHistory';
+import { dispatchWithArchive } from '@/services/evesense/archiveDispatch';
+import type { DispatchTaskPayload } from '@/services/evesense/dispatcher';
 import type { ProcessingState } from '@/services/evesense/deliveryStatus';
 import { DispatchHistoryPanel } from './components/DispatchHistoryPanel';
+import { EvidenceArchivePanel } from './components/EvidenceArchivePanel/EvidenceArchivePanel';
+import { missingCaptureInput } from './captureRequirements';
 import type { SensingProfile, CaptureDraft } from './types';
 
 export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
@@ -76,6 +80,7 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
   const [confirmationVisible, setConfirmationVisible] = useState(false);
   const [isTransmitting, setIsTransmitting] = useState(false);
   const [selectedTask, setSelectedTask] = useState<QuickTask | null>(null);
+  const captureEventId = useRef<string | undefined>(undefined);
   const [localEvents, setLocalEvents] = useState<QueuedOfflineEvent[]>([]);
   const [historyError, setHistoryError] = useState(false);
   const [historyRevision, setHistoryRevision] = useState(0);
@@ -148,14 +153,17 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
   );
   const boundConnection = useMemo(() => {
     if (routingMode === 'edge_local') return undefined;
+    if (selectedTask && tasks.some(task => task.id === selectedTask.id)) {
+      return connections.find(connection => connection.id === selectedTask.connectionId);
+    }
     return (
       connections.find(connection => connection.provider === 'make') ??
       connections.find(connection => connection.provider !== 'device')
     );
-  }, [connections, routingMode]);
+  }, [connections, routingMode, selectedTask, tasks]);
   const destinationLabel =
     routingMode === 'edge_local' ||
-    (routingMode === 'hybrid_auto' && !boundConnection)
+    (routingMode === 'hybrid_auto' && (!boundConnection || boundConnection.provider === 'device'))
       ? t('evesense.router.localDestination')
       : boundConnection?.name ?? t('evesense.router.connectionRequired');
   const disabled = hydration !== 'ready' || isTransmitting;
@@ -222,8 +230,10 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
       setDraft({ note: '' });
       setCurrentTriggerSource(source);
       const now = new Date().toISOString();
+      const eventId = generateId();
+      captureEventId.current = eventId;
       setSelectedTask({
-        id: generateId(),
+        id: eventId,
         templateId:
           matchedMode === 'calendar' || matchedMode === 'inventory'
             ? matchedMode
@@ -243,6 +253,19 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
     [disabled, activeProfile, profiles],
   );
 
+  const openSavedTask = (task: QuickTask) => {
+    if (disabled) return;
+    captureEventId.current = generateId();
+    setSelectedTask(task);
+    setActiveProfile(task.templateId === 'expense' || task.templateId === 'expense_evidence' ? 'expense'
+      : task.templateId === 'inventory' ? 'inventory' : task.templateId === 'calendar' ? 'calendar'
+      : task.templateId === 'field_report' ? 'incident' : 'auto');
+    setDraft({ note: '' });
+    setCurrentTriggerSource('quick_chip');
+    setTransmissionFeedback({ type: 'idle', message: '' });
+    setConfirmationVisible(true);
+  };
+
   const handleDoubleTapViewfinder = useCallback(() => {
     if (!gestureSettings.doubleTapViewfinder) return;
     const now = Date.now();
@@ -255,8 +278,13 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
   }, [gestureSettings, triggerActionNode]);
 
   const handleConfirmTransmission = useCallback(
-    async (capture: CaptureDraft) => {
+    async (capture: CaptureDraft, archiveOnly = false) => {
       if (!selectedTask || sendingRef.current || hydration !== 'ready') return;
+      const missing = missingCaptureInput(selectedTask.templateId, capture);
+      if (missing) {
+        setTransmissionFeedback({ type: 'error', message: t(`evesense.archive.required.${missing}`) });
+        return;
+      }
       if (
         !capture.note.trim() &&
         !capture.imageBase64 &&
@@ -277,12 +305,9 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
           activeProfile,
           capture.note,
         );
-        const result = await dispatchTrackedTask(
-          boundConnection,
-          selectedTask,
-          {
+        const payload: DispatchTaskPayload = {
             ...capture,
-            eventId: selectedTask.id,
+            eventId: captureEventId.current ?? selectedTask.id,
             routingMode,
             inferredIntent: inferred.intent,
             confidenceScore: inferred.confidence,
@@ -298,8 +323,13 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
               hapticFeedback: hapticsEnabled,
             },
             data: { profileId: activeProfile, destination: destinationLabel },
-          },
-        );
+          };
+        const saveLocally = archiveOnly || (selectedTask.archive?.enabled &&
+          (routingMode === 'edge_local' || !boundConnection || boundConnection.provider === 'device'));
+        const result = saveLocally
+          ? await dispatchWithArchive(undefined, selectedTask, { ...payload, routingMode: 'edge_local' },
+              async () => ({ success: true, delivery: 'local', processingState: 'local', message: t('evesense.archive.localSaved') }))
+          : await dispatchTrackedTask(boundConnection, selectedTask, payload);
         const cloudReply =
           (result.processingState === 'accepted' ||
             result.processingState === 'completed' ||
@@ -631,6 +661,7 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
         </AppCard>
       )}
       <DispatchHistoryPanel refreshKey={historyRevision} />
+      <EvidenceArchivePanel />
       {(localEvents.length > 0 || historyError) && (
         <View style={styles.savedTasksSection}>
           <View style={styles.savedTasksTitleRow}>
@@ -708,6 +739,14 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
                     </AppText>
                   </View>
                   <AppButton
+                    title={t('evesense.archive.run')}
+                    variant="primary"
+                    size="sm"
+                    testID={`run-task-${task.id}`}
+                    disabled={disabled}
+                    onPress={() => openSavedTask(task)}
+                  />
+                  <AppButton
                     title={t('evesense.editTask')}
                     variant="tonal"
                     size="sm"
@@ -741,6 +780,7 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
         inferredIntent={detection.intent}
         onDraftChange={handleDraftChange}
         onConfirmDispatch={handleConfirmTransmission}
+        onSaveArchive={capture => handleConfirmTransmission(capture, true)}
         isTransmitting={isTransmitting}
         transmissionFeedback={transmissionFeedback}
       />

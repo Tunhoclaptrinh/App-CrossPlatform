@@ -2,9 +2,15 @@
 
 ## Cập nhật app — 05/11/2026
 
-[Đề xuất tiếp theo: kho hội thoại/minh chứng Local + Drive và 4 mẫu mới](docs/eveSense/ho-so-du-an/tai-lieu/kho-minh-chung-2026-11-05/README.md).
-Có form cấu hình và Core patch review, **chưa áp dụng vào app**. Blueprint 06
-trong repo Gateway là mẫu hóa đơn/ảnh/snapshot/Sheets, chưa import hoặc chạy Make.
+[Kho hội thoại/minh chứng Local + Drive và 4 mẫu mới](docs/eveSense/ho-so-du-an/tai-lieu/kho-minh-chung-2026-11-05/IMPLEMENTATION_STATUS.md).
+Thư viện có Hóa đơn có minh chứng, Nhật ký hội thoại, Lưu hồ sơ tài liệu và Báo cáo
+hiện trường. Bật lưu riêng từng tác vụ, chọn Thiết bị/Drive/Cả hai; mặc định OFF.
+Dùng **Chạy** ở tác vụ đã cài, nhập lời nhắn/đính kèm ảnh hoặc tệp, rồi xác nhận.
+**Lưu hồ sơ** ở chế độ local không gửi Cloud; kho trên Home đọc lại ảnh/TXT/hội thoại,
+chia sẻ văn bản hoặc xóa riêng bản local. Dữ liệu đã lưu tồn tại qua restart app.
+Drive chỉ được xác nhận khi nhận đủ receipt; cần cấu hình Make theo guide 06/07
+trong repo Gateway, chưa triển khai Google thật. Không có tự sync lại, preview
+PDF/audio hoặc video trong đợt này. Lint/tsc sạch, **24 suites / 255 tests**.
 
 Chat hỏi trước khi bỏ bản nháp có nội dung. **Tiếp tục sửa** hoặc Back từ bước
 xác nhận giữ nguyên chữ đang sửa/đang gõ, ảnh và tệp; **Bỏ bản nháp** mới đóng và

@@ -398,6 +398,8 @@ export const createStyles = (
     feedbackText: { ...Typography.body, fontWeight: '500' },
     successText: { color: theme.successText },
     errorText: { ...Typography.body2, color: theme.errorText },
+    archiveSaveButton: { minHeight: ControlSize.md.height },
+    archiveInfo: { ...Typography.caption, color: theme.textSecondary },
     discardNotice: {
       marginHorizontal: Spacing.md,
       marginTop: Spacing.sm,

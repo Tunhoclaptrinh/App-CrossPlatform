@@ -4,13 +4,47 @@ import {
   QUICK_TASK_NAME_MAX_LENGTH,
 } from '@/constants/evesenseTemplates';
 import { AUTOMATION_PROVIDERS, EVE_SENSE_TEMPLATE_IDS } from '@/types/evesense';
-import type { AutomationConnection, QuickTask, QuickTaskErrorCode } from '@/types/evesense';
+import type { AutomationConnection, EvidenceArchiveEntry, QuickTask, QuickTaskErrorCode } from '@/types/evesense';
 
 export class QuickTaskError extends Error {
   constructor(public readonly code: QuickTaskErrorCode) {
     super(code);
     this.name = 'QuickTaskError';
   }
+}
+
+export const evidenceArchiveSettingsSchema = z.object({
+  enabled: z.boolean(),
+  destination: z.enum(['local', 'drive', 'both']),
+  policyId: z.enum(['expense-evidence-v1', 'conversation-v1', 'documents-v1', 'field-evidence-v1']),
+  includeConversation: z.boolean(),
+  includeImages: z.boolean(),
+});
+
+const ARCHIVE_QUOTA_BYTES = 256 * 1024 * 1024;
+const evidenceArchiveEntrySchema = z.object({
+  id: z.string().regex(/^session-[a-f0-9-]{8,64}$/),
+  destination: z.enum(['local', 'drive', 'both']).optional(),
+  revisionId: z.string().regex(/^rev-[a-f0-9-]{8,64}$/),
+  receiptId: z.string().regex(/^receipt-[a-f0-9-]{8,64}$/).optional(),
+  attempted: z.boolean().optional(),
+  title: z.string().trim().min(1).max(120),
+  createdAt: z.string().datetime(),
+  updatedAt: z.string().datetime(),
+  status: z.enum(['draft', 'local_saved', 'cloud_pending', 'cloud_saved', 'error']),
+  bytes: z.number().int().nonnegative().max(ARCHIVE_QUOTA_BYTES),
+  fileCount: z.number().int().min(0).max(50),
+  eventId: z.string().min(1).max(120).optional(),
+  cloudFileIds: z.array(z.string().regex(/^[A-Za-z0-9_-]{3,200}$/)).max(50).optional(),
+});
+
+export function parseStoredEvidenceArchiveEntries(value: unknown): EvidenceArchiveEntry[] {
+  const entries = z.array(evidenceArchiveEntrySchema).max(200).parse(value ?? []);
+  if (new Set(entries.map(entry => entry.id)).size !== entries.length ||
+      entries.reduce((sum, entry) => sum + entry.bytes, 0) > ARCHIVE_QUOTA_BYTES) {
+    throw new QuickTaskError('invalidSettings');
+  }
+  return entries;
 }
 
 export const quickTaskSettingsSchema = z.object({
@@ -20,6 +54,7 @@ export const quickTaskSettingsSchema = z.object({
   includeNote: z.boolean(),
   feedbackEnabled: z.boolean(),
   connectionId: z.string().optional(),
+  archive: evidenceArchiveSettingsSchema.optional(),
 });
 
 export const automationConnectionSchema = z.object({
@@ -63,6 +98,11 @@ export const quickTaskSchema = quickTaskSettingsSchema
       (template.requiresReview && !task.reviewBeforeRun) ||
       (!template.allowsNote && task.includeNote)
     ) {
+      context.addIssue({ code: 'custom', message: 'invalidSettings' });
+    }
+    if (task.archive?.enabled && (!task.reviewBeforeRun ||
+        (task.archive.policyId === 'expense-evidence-v1' && !task.archive.includeImages) ||
+        (template.defaults.archive && task.archive.policyId !== template.defaults.archive.policyId))) {
       context.addIssue({ code: 'custom', message: 'invalidSettings' });
     }
   });

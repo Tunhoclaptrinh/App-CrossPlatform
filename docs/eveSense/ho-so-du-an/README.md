@@ -11,7 +11,7 @@ Thư mục này thuộc repo mobile, dùng được khi chỉ clone app; không 
 
 ## Phát triển ứng dụng — 05/11/2026
 
-- [Đề xuất kho hội thoại/minh chứng Local + Drive, form và Core patch review](tai-lieu/kho-minh-chung-2026-11-05/README.md) — 4 mẫu mới đang ở thiết kế; chưa áp dụng runtime.
+- [Kho hội thoại/minh chứng Local + Drive: triển khai và kiểm chứng](tai-lieu/kho-minh-chung-2026-11-05/IMPLEMENTATION_STATUS.md) — 4 mẫu opt-in, lưu bền ảnh/TXT/hội thoại; 24 suites / 255 tests.
 - [Bảo vệ bản nháp khi đóng chat](bao-cao/ui-bao-ve-ban-nhap-2026-11-05/README.md) — giữ chữ/ảnh/tệp, xác nhận bỏ; lint/tsc sạch, 22 suites / 221 tests pass.
 - [Đợt tham khảo Telegram/Locket: ảnh lớn và sửa bản nháp](bao-cao/ui-telegram-locket-2026-11-04/README.md) — Android và giữ dữ liệu đã kiểm chứng; lint/tsc sạch, 22 suites / 217 tests pass; kèm 8 ảnh thật.
 - [UI thân thiện hơn: Tác vụ và Hoạt động](bao-cao/ui-than-thien-2026-11-04/README.md) — Android Light/Dark/chữ lớn và chat với bàn phím đã rà; 22 suites / 212 tests pass.

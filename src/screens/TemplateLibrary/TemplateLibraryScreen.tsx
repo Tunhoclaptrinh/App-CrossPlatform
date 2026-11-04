@@ -2,10 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { View, ScrollView } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import {
-  CalendarDays,
   ChevronRight,
-  Package,
-  Receipt,
   Sparkles,
   Cpu,
   Bot,
@@ -22,6 +19,7 @@ import {
 } from '@/components';
 import { BorderRadius } from '@/constants';
 import { EVE_SENSE_TEMPLATES } from '@/constants/evesenseTemplates';
+import { templatePresentation } from './presentation';
 import { useThemeMode, useToast } from '@/hooks';
 import { clipboardHelper } from '@/utils';
 import { haptics } from '@/utils/haptics';
@@ -89,6 +87,10 @@ export const TemplateLibraryScreen: React.FC<TemplateLibraryScreenProps> = ({
     badges: ['Auto Detect', 'Sheets · Calendar', 'Drive · Slack'],
     color: theme.primary,
     filename: '05_gemini_universal_multimodal_router.json',
+  }, {
+    id: 'bp-06', name: '06. Expense Evidence · Drive + Sheets',
+    description: t('evesense.archive.blueprintDescription'), badges: ['Drive', 'Sheets', 'Opt-in'],
+    color: theme.primary, filename: '06_expense_evidence_drive_sheets.json',
   }], [t, theme.primary]);
 
   const CATEGORY_CHIPS = useMemo(
@@ -97,6 +99,7 @@ export const TemplateLibraryScreen: React.FC<TemplateLibraryScreenProps> = ({
       { id: 'expense', label: 'Chi tiêu' },
       { id: 'inventory', label: 'Kiểm kê' },
       { id: 'calendar', label: 'Lịch hẹn' },
+      { id: 'archive', label: t('evesense.archive.category') },
       { id: 'blueprints', label: 'Make.com AI' },
     ],
     [t],
@@ -115,7 +118,7 @@ export const TemplateLibraryScreen: React.FC<TemplateLibraryScreenProps> = ({
   const displayedTemplates = useMemo(() => {
     if (selectedCategory === 'blueprints') return [];
     if (selectedCategory === 'all') return filteredTemplates;
-    return filteredTemplates.filter(tpl => tpl.id === selectedCategory);
+    return filteredTemplates.filter(tpl => templatePresentation(tpl.id).category === selectedCategory);
   }, [filteredTemplates, selectedCategory]);
 
   return (
@@ -137,6 +140,7 @@ export const TemplateLibraryScreen: React.FC<TemplateLibraryScreenProps> = ({
       {/* Category Filter Chips */}
       <ScrollView
         horizontal
+        style={styles.categoryRail}
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={styles.categoryChipsScroll}
       >
@@ -168,22 +172,12 @@ export const TemplateLibraryScreen: React.FC<TemplateLibraryScreenProps> = ({
         />
       ) : (
         displayedTemplates.map(template => {
-          const Icon =
-            template.id === 'expense'
-              ? Receipt
-              : template.id === 'inventory'
-              ? Package
-              : CalendarDays;
-          const iconColor =
-            template.id === 'expense'
-              ? '#2563EB'
-              : template.id === 'inventory'
-              ? '#059669'
-              : '#7C3AED';
+          const { Icon, category } = templatePresentation(template.id);
+          const iconColor = theme.primary;
           const badgeStyle =
-            template.id === 'expense'
+            category === 'expense'
               ? styles.flatIconBadgeExpense
-              : template.id === 'inventory'
+              : category === 'inventory'
               ? styles.flatIconBadgeInventory
               : styles.flatIconBadgeCalendar;
           return (
@@ -221,7 +215,9 @@ export const TemplateLibraryScreen: React.FC<TemplateLibraryScreenProps> = ({
                   <View style={styles.badgeRow}>
                     <AppBadge
                       label={t(
-                        template.handler === 'gateway'
+                        template.defaults.archive
+                          ? 'evesense.archive.templateBadge'
+                          : template.handler === 'gateway'
                           ? 'evesense.automationReady'
                           : 'evesense.deviceOnly',
                       )}

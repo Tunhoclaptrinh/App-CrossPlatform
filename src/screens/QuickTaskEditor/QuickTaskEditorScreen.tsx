@@ -25,6 +25,7 @@ import type { QuickTaskSettings } from '@/types/evesense';
 import { QuickTaskError, quickTaskSettingsSchema } from '@/utils/evesense';
 import type { QuickTaskEditorScreenProps } from '@/navigation/types';
 import { createStyles } from './styles';
+import { ArchiveSettings } from './ArchiveSettings';
 
 export const QuickTaskEditorScreen: React.FC<QuickTaskEditorScreenProps> = ({
   navigation,
@@ -64,6 +65,7 @@ export const QuickTaskEditorScreen: React.FC<QuickTaskEditorScreenProps> = ({
           includeNote: existing.includeNote,
           feedbackEnabled: existing.feedbackEnabled,
           connectionId: existing.connectionId,
+          archive: existing.archive,
         }
       : {
           name: t(`evesense.templates.${template.id}.title`),
@@ -246,6 +248,8 @@ export const QuickTaskEditorScreen: React.FC<QuickTaskEditorScreenProps> = ({
               setDraft({ ...draft, connectionId: value || undefined })
             }
           />
+          {draft.archive && <ArchiveSettings value={draft.archive} disabled={saving}
+            onChange={archive => setDraft({ ...draft, archive })} />}
           <AppCard surface="theme" variant="glass" shadow="sm" gap="md">
             <AppSwitch
               label={t('evesense.pinLabel')}
@@ -260,7 +264,9 @@ export const QuickTaskEditorScreen: React.FC<QuickTaskEditorScreenProps> = ({
               label={t('evesense.reviewLabel')}
               sublabel={t(
                 template.requiresReview
-                  ? 'evesense.reviewRequired'
+                  ? template.defaults.archive
+                    ? 'evesense.archive.reviewRequired'
+                    : 'evesense.reviewRequired'
                   : 'evesense.reviewDescription',
               )}
               accessibilityLabel={t('evesense.reviewLabel')}

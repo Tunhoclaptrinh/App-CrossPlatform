@@ -4,6 +4,7 @@ import type { AutomationConnection, QuickTask } from '@/types/evesense';
 import { generateId } from '@/utils/id';
 import { dispatchTaskEvent } from './dispatcher';
 import type { DispatchTaskPayload, DispatchResult } from './dispatcher';
+import { dispatchWithArchive } from './archiveDispatch';
 
 const KEY = '@evesense_dispatch_history_v1';
 const entrySchema = z.object({
@@ -41,7 +42,9 @@ export async function dispatchTrackedTask(
   payload: DispatchTaskPayload,
 ): Promise<DispatchResult> {
   const eventId = payload.eventId ?? generateId();
-  const result = await dispatchTaskEvent(connection, task, { ...payload, eventId });
+  const routed = { ...payload, eventId };
+  const result = await dispatchWithArchive(connection, task, routed,
+    () => dispatchTaskEvent(connection, task, routed));
   try {
     await dispatchHistory.record({
       eventId,

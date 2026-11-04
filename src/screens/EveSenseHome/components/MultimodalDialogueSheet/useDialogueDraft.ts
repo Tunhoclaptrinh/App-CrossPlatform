@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
 import type { DraftMessage } from './types';
+import type { ArchiveMessage } from '@/services/evesense/evidenceArchive';
 
 /** A chat-shaped draft, never a record of delivered messages. */
 export function useDialogueDraft() {
@@ -36,7 +37,7 @@ export function useDialogueDraft() {
       setEditingId(null);
     } else {
       const id = `draft-${sequence.current++}`;
-      setMessages(previous => [...previous, { id, text }]);
+      setMessages(previous => [...previous, { id, text, timestamp: new Date().toISOString() }]);
       setComposer('');
     }
     return true;
@@ -67,7 +68,16 @@ export function useDialogueDraft() {
     setEditingId(null);
   }, []);
 
+  const conversation = useMemo<ArchiveMessage[]>(() => {
+    const pending = editingId === null ? composer.trim() : parkedComposer.current.trim();
+    return [
+      ...messages.map(message => ({ ...message, role: 'user' as const,
+        text: message.id === editingId ? composer.trim() : message.text })),
+      ...(pending ? [{ id: 'composer', role: 'user' as const, text: pending, timestamp: new Date().toISOString() }] : []),
+    ].filter(message => message.text);
+  }, [messages, composer, editingId]);
   return {
+    conversation,
     messages,
     composer,
     setComposer,

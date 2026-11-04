@@ -286,3 +286,31 @@ nhét base64 qua webhook 5 MB. Chênh timeout app 12s/Gemini 40s cần xử lý 
 App lint/tsc sạch, 22 suites/221 tests; workspace 17/17, validator 05 vẫn đạt.
 Không đổi app/src, Core, native, dependencies, AVD hoặc credentials/Make thật.
 Chỉ commit local các artifact để review, không push nhánh BA master.
+
+## Kho hội thoại/minh chứng đã triển khai — 05/11/2026
+
+Mục proposal ngay trên là lịch sử trước duyệt. Người dùng đã cho phép đúng bốn
+file Core types/templates/schema/store. App nay có bảy mẫu (bốn mới), archive
+mặc định OFF, cấu hình Thiết bị/Drive/Cả hai; Chạy tác vụ đã cài với eventId mới
+và kết nối riêng. Lưu hồ sơ local không gọi Cloud/queue/history. Gallery đọc ảnh,
+TXT và hội thoại, chia sẻ văn bản/xóa bản local có xác nhận. Lời nhắn là lượt
+capture hiện tại, reply AI có eventId khớp, không dựng lịch sử hoặc AI giả.
+
+Store v2 migrate v0/v1, index nhỏ; private immutable revision/receipt + SHA-256,
+quota200/256MiB, rollback file/index. Backup cấu hình giữ task options, loại index/
+media/messages. Không tự replay sau mất receipt; chỉ cloud_saved khi event/policy
+và đủ file IDs khớp. Không đổi common/navigation/native/dependencies. Video và
+preview PDF/audio tách sau; raw PDF/audio lưu được theo giới hạn file hiện có.
+
+Android đã lưu qua UI hai lời nhắn + JPEG23651bytes + TXT123bytes, mở lại sau
+force-stop/start đọc đủ, SHA/size giữ nguyên. Store cũ/connections/history/UI
+được so sánh độc lập với backup trước migration. Chi tiết ảnh/cleanup/gates ở
+[báo cáo kho](docs/eveSense/ho-so-du-an/bao-cao/kho-minh-chung-2026-11-05/README.md)
+và [hướng dẫn](docs/eveSense/ho-so-du-an/tai-lieu/kho-minh-chung-2026-11-05/IMPLEMENTATION_STATUS.md).
+
+Gates app24suites/255tests, lint0warnings/tsc0; workspace17/17. Gateway06 bổ sung
+opt-in messages/privacy flags, từ chối extra files:18modules,8tests/8mutationcases;
+05 giữ22modules. Guide07 hướng dẫn policy còn lại, không phải scenario deployed.
+Chưa import Make/Google/OCR UAT; cần credentials/folders/sheet RAW/ledger/receipt
+async trước production. Không gửi hook người dùng trong đợt này. Commit local,
+không push BA master; xưởng/private resources không bị thay đổi.

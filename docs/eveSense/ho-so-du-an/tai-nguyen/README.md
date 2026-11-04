@@ -24,3 +24,5 @@ trả phí hoặc tài liệu xưởng private vào repo app.
 Nguồn notation và theme được dẫn tại phần giải thích biểu đồ. Các tên công cụ chỉ
 là tham khảo: palette xanh/trung tính và phong cách Fluent-inspired là cấu hình
 trình bày local, không phải sản phẩm được OMG/Microsoft/Bizagi chứng nhận.
+
+- [7 ảnh Android kho hội thoại/minh chứng và SHA/bytes thực](kho-minh-chung-2026-11-05/README.md).

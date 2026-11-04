@@ -1,13 +1,27 @@
 # Quy Chuẩn Lập Trình & Bảo Trì (Code Conventions & Maintenance Rules)
 
-## Đề xuất kho hội thoại/minh chứng — 05/11/2026
+## Kho hội thoại/minh chứng — 05/11/2026
 
-Chủ app chọn Local + Drive. [Thiết kế và patch review](eveSense/ho-so-du-an/tai-lieu/kho-minh-chung-2026-11-05/README.md)
-chưa áp dụng: không sửa store protocol/constants trước duyệt Rule 0. Khi triển
-khai, dùng persistent private files cho media/messages, unified store chỉ giữ
-index metadata; rollback file/index cùng nhau, không xóa file gốc. Giữ archive
-OFF cho cấu hình cũ, Edge Local không gọi Cloud; snapshot request trong blueprint
-06 không được gọi là full conversation. Video không đi qua webhook base64.
+Người dùng đã duyệt đúng 4 file types/templates/schema/store. Store persist v2
+migrate v0/v1, chỉ giữ index metadata; binary/messages nằm trong private Documents.
+Không đổi common/navigation/native/dependencies. 4 preset mới mặc định archive OFF;
+config cũ không phát sinh lưu/gửi mới. Backup cấu hình giữ tùy chọn archive của task,
+không xuất index, hội thoại hoặc tệp. Xem
+[triển khai và kiểm chứng](eveSense/ho-so-du-an/tai-lieu/kho-minh-chung-2026-11-05/IMPLEMENTATION_STATUS.md).
+
+Archive service dùng immutable revision + receipt riêng, SHA-256 media và serialized
+index commit/rollback. Kiểm quota cả orphan/trash, 200 hồ sơ/256 MiB; không tự xóa.
+Lưu local trước Cloud; attempted event không được tự gửi lại sau timeout/mất receipt.
+Chỉ cloud_saved khi event/policy và đủ file IDs khớp; HTTP 200 riêng lẻ chưa đủ.
+Local-only/Edge không gọi Cloud để lưu hồ sơ; Drive-only cần kết nối Cloud. Lựa chọn
+Chỉ lưu hồ sơ trên máy bỏ qua business dispatch/queue/history. Không tự đồng bộ lại.
+
+UI/style mới nằm trong màn tính năng, styles.ts/StyleSheet và tokens. TemplateLibrary
+rail ngang flexGrow 0 để không kéo giãn khi lọc ít thẻ. Không dùng hint Calendar cho
+preset archive. Gallery đọc ảnh/TXT và hội thoại; PDF/audio giữ raw, chưa có preview.
+Chỉ lưu khi xác nhận, không lưu nháp đã bỏ, không tự ghi âm/video. Privacy flags của
+archive không thay đổi nội dung cần gửi cho tác vụ nghiệp vụ. Các workflow Cloud cần
+cấu hình/UAT riêng; blueprint 06 chỉ xử lý hóa đơn + ảnh/snapshot/Sheets.
 
 ## Bảo vệ bản nháp khi đóng — 05/11/2026
 

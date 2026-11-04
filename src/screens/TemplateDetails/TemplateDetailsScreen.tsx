@@ -1,7 +1,7 @@
 import React from 'react';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { CalendarDays, Package, Receipt, Plus, Camera, FileText } from 'lucide-react-native';
+import { Plus, Camera, FileText, MessageSquare } from 'lucide-react-native';
 import {
   AppBadge,
   AppButton,
@@ -15,6 +15,7 @@ import { getEveSenseTemplate } from '@/constants/evesenseTemplates';
 import { useAppStore, useThemeMode } from '@/hooks';
 import type { TemplateDetailsScreenProps } from '@/navigation/types';
 import { createStyles } from './styles';
+import { templatePresentation } from '../TemplateLibrary/presentation';
 
 export const TemplateDetailsScreen: React.FC<TemplateDetailsScreenProps> = ({
   navigation,
@@ -25,22 +26,12 @@ export const TemplateDetailsScreen: React.FC<TemplateDetailsScreenProps> = ({
   const styles = createStyles(theme);
   const hydration = useAppStore(state => state.storeHydrationStatus);
   const template = getEveSenseTemplate(route.params.templateId);
-  const Icon =
-    template?.id === 'expense'
-      ? Receipt
-      : template?.id === 'inventory'
-      ? Package
-      : CalendarDays;
-  const iconColor =
-    template?.id === 'expense'
-      ? '#2563EB'
-      : template?.id === 'inventory'
-      ? '#059669'
-      : '#7C3AED';
+  const { Icon, category } = templatePresentation(template?.id ?? 'expense');
+  const iconColor = theme.primary;
   const badgeStyle =
-    template?.id === 'expense'
+    category === 'expense'
       ? styles.flatIconBadgeExpense
-      : template?.id === 'inventory'
+      : category === 'inventory'
       ? styles.flatIconBadgeInventory
       : styles.flatIconBadgeCalendar;
 
@@ -127,7 +118,9 @@ export const TemplateDetailsScreen: React.FC<TemplateDetailsScreenProps> = ({
             {template.requiredInputs.map(input => (
               <View key={input} style={styles.inputItemRow}>
                 <View style={styles.inputItemIconWrap}>
-                  <Camera size={15} color={theme.primary} strokeWidth={2.2} />
+                  {input === 'file' ? <FileText size={15} color={theme.primary} strokeWidth={2.2} />
+                    : input === 'conversation' ? <MessageSquare size={15} color={theme.primary} strokeWidth={2.2} />
+                    : <Camera size={15} color={theme.primary} strokeWidth={2.2} />}
                 </View>
                 <AppText color={theme.text} style={styles.inputItemText}>
                   {t(`evesense.inputs.${input}`)}

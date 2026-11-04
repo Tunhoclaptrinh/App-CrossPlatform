@@ -1,5 +1,9 @@
 # Kho hội thoại và minh chứng — đề xuất 05/11/2026
 
+**Cập nhật triển khai:** Người dùng đã duyệt đúng 4 file Core/protocol ngày
+05/11/2026. Runtime đã triển khai; proposal patch và các đoạn “chưa áp dụng” bên
+dưới là hồ sơ lịch sử trước duyệt, không áp dụng lại patch. Xem [nhật ký triển khai](IMPLEMENTATION_STATUS.md).
+
 Người dùng chọn **cả Drive và bộ nhớ ứng dụng**. Baseline mobile `eb363a6`,
 workspace `fa5f981`. Trạng thái: thiết kế/form và blueprint mẫu đã chuẩn bị;
 **chưa thay runtime mobile hoặc áp dụng Core patch**. Không gửi Make/Drive.

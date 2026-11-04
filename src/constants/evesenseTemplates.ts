@@ -45,6 +45,100 @@ export const EVE_SENSE_TEMPLATES: readonly EveSenseTemplate[] = [
       feedbackEnabled: true,
     },
   },
+  // New archive templates remain OFF until explicitly configured.
+  {
+    "id": "expense_evidence",
+    "version": 1,
+    "handler": "gateway",
+    "requiredInputs": [
+      "photo"
+    ],
+    "allowsNote": true,
+    "requiresReview": true,
+    "defaults": {
+      "pinned": true,
+      "reviewBeforeRun": true,
+      "includeNote": true,
+      "feedbackEnabled": true,
+      "archive": {
+        "enabled": false,
+        "destination": "both",
+        "policyId": "expense-evidence-v1",
+        "includeConversation": true,
+        "includeImages": true
+      }
+    }
+  },
+  {
+    "id": "conversation_journal",
+    "version": 1,
+    "handler": "gateway",
+    "requiredInputs": [
+      "conversation"
+    ],
+    "allowsNote": true,
+    "requiresReview": true,
+    "defaults": {
+      "pinned": true,
+      "reviewBeforeRun": true,
+      "includeNote": true,
+      "feedbackEnabled": true,
+      "archive": {
+        "enabled": false,
+        "destination": "both",
+        "policyId": "conversation-v1",
+        "includeConversation": true,
+        "includeImages": true
+      }
+    }
+  },
+  {
+    "id": "document_archive",
+    "version": 1,
+    "handler": "gateway",
+    "requiredInputs": [
+      "file"
+    ],
+    "allowsNote": true,
+    "requiresReview": true,
+    "defaults": {
+      "pinned": true,
+      "reviewBeforeRun": true,
+      "includeNote": true,
+      "feedbackEnabled": true,
+      "archive": {
+        "enabled": false,
+        "destination": "both",
+        "policyId": "documents-v1",
+        "includeConversation": true,
+        "includeImages": false
+      }
+    }
+  },
+  {
+    "id": "field_report",
+    "version": 1,
+    "handler": "gateway",
+    "requiredInputs": [
+      "photo",
+      "itemDetails"
+    ],
+    "allowsNote": true,
+    "requiresReview": true,
+    "defaults": {
+      "pinned": true,
+      "reviewBeforeRun": true,
+      "includeNote": true,
+      "feedbackEnabled": true,
+      "archive": {
+        "enabled": false,
+        "destination": "both",
+        "policyId": "field-evidence-v1",
+        "includeConversation": true,
+        "includeImages": true
+      }
+    }
+  },
 ];
 
 // Runtime guards also handle unsupported IDs from deep links or stored data.

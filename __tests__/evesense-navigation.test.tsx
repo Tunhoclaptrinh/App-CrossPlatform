@@ -19,6 +19,9 @@ import { createConfigurationBackup } from '@/services/evesense/configurationBack
 import * as nativeMedia from '@/services/evesense/nativeMedia';
 import type { RecordingPort } from '@/services/evesense/recordingSession';
 import { MultimodalDialogueSheet } from '@/screens/EveSenseHome/components/MultimodalDialogueSheet';
+import { EVE_SENSE_TEMPLATES } from '@/constants/evesenseTemplates';
+import { evidenceArchive } from '@/services/evesense/evidenceArchiveStorage';
+import type { EvidenceArchiveEntry, SaveQuickTaskInput, SaveConnectionInput } from '@/types/evesense';
 
 const navigation = createNavigationContainerRef<RootStackParamList>();
 let view: TestRenderer.ReactTestRenderer;
@@ -67,6 +70,7 @@ beforeEach(async () => {
   await useAppStore.persist.rehydrate();
   await useAppStore.setState({
     quickTasks: [],
+    evidenceArchiveEntries: [],
     storeHydrationStatus: 'ready',
     language: 'vi',
     themeMode: 'light',
@@ -603,6 +607,117 @@ test('closing an edit and starting another capture does not leak its parked comp
   expect(view.root.findAll(node => node.props.testID === 'cancel-edit-message')).toHaveLength(0);
   await typeDraft('Chỉ giữ lượt mới'); await press('confirm-capture');
   expect((await offlineQueue.getQueue())[0].payload.note).toBe('Chỉ giữ lượt mới');
+});
+
+
+async function saveTask(input: SaveQuickTaskInput) {
+  let id = '';
+  await act(async () => { id = await useAppStore.getState().saveQuickTask(input); });
+  return id;
+}
+async function saveConnection(input: SaveConnectionInput) {
+  let id = '';
+  await act(async () => { id = await useAppStore.getState().saveConnection(input); });
+  return id;
+}
+
+test('all seven templates are discoverable and archive controls persist only after saving', async () => {
+  await press('open-template-library');
+  for (const template of EVE_SENSE_TEMPLATES) {
+    expect(view.root.findAll(node => node.props.testID === `view-template-${template.id}`).length).toBeGreaterThan(0);
+  }
+  await press('view-template-conversation_journal'); await press('install-template');
+  expect(useAppStore.getState().quickTasks).toHaveLength(0);
+  const toggle = view.root.findAll(node => node.props.testID === 'archive-enabled' && typeof node.props.onValueChange === 'function')[0];
+  expect(toggle.props.value).toBe(false);
+  await act(async () => toggle.props.onValueChange(true));
+  const destination = view.root.findAll(node => node.props.label === i18n.t('evesense.archive.destination') && typeof node.props.onSelect === 'function')[0];
+  await act(async () => destination.props.onSelect('local'));
+  await press('save-quick-task');
+  await act(async () => useAppStore.persist.rehydrate());
+  expect(useAppStore.getState().quickTasks[0].archive).toMatchObject({ enabled: true, destination: 'local', policyId: 'conversation-v1' });
+});
+
+test('save-only archives ordered messages without queue/network and gallery sharing/deletion requires actions', async () => {
+  await offlineQueue.clearAll();
+  const network = jest.spyOn(globalThis, 'fetch');
+  const preset = EVE_SENSE_TEMPLATES.find(item => item.id === 'conversation_journal')!;
+  const id = await saveTask({ templateId: preset.id, settings: {
+    ...preset.defaults, name: 'QA Conversation', archive: { ...preset.defaults.archive!, enabled: true },
+  } });
+  let saved: Parameters<typeof evidenceArchive.save>[0] | undefined;
+  const entry: EvidenceArchiveEntry = { id: 'session-12345678', revisionId: 'rev-12345678', title: 'QA Conversation',
+    createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(), status: 'cloud_pending', bytes: 400, fileCount: 0 };
+  jest.spyOn(evidenceArchive, 'save').mockImplementation(async input => {
+    saved = input; entry.eventId = input.eventId;
+    await useAppStore.getState().replaceEvidenceArchiveEntries([entry]); return entry;
+  });
+  jest.spyOn(evidenceArchive, 'finish').mockResolvedValue(entry);
+  jest.spyOn(evidenceArchive, 'read').mockImplementation(async () => ({ entry,
+    manifest: { version: 1, eventId: saved!.eventId, title: entry.title, timestamp: entry.createdAt,
+      destination: 'both', policyId: 'conversation-v1', keepsConversation: true, messages: saved!.conversation!, files: [] },
+    receipt: undefined, files: [], messages: saved!.conversation!,
+  }));
+  const remove = jest.spyOn(evidenceArchive, 'remove').mockImplementation(async () => { await useAppStore.getState().replaceEvidenceArchiveEntries([]); });
+  const share = jest.spyOn(Share, 'share').mockResolvedValue({ action: Share.sharedAction, activityType: undefined });
+  await press(`run-task-${id}`);
+  await typeDraft('Lời nhắn thứ nhất'); await press('chat-add-note'); await typeDraft('Đoạn đang gõ');
+  await press('confirm-capture');
+  expect(saved!.conversation?.map(m => m.text)).toEqual(['Lời nhắn thứ nhất', 'Đoạn đang gõ']);
+  expect(await offlineQueue.getQueue()).toHaveLength(0);
+  expect(network).not.toHaveBeenCalled();
+  await press('cancel-capture');
+  await act(async () => useAppStore.persist.rehydrate());
+  await press(`open-archive-${entry.id}`);
+  expect(JSON.stringify(view.toJSON())).toContain('Lời nhắn thứ nhất');
+  await press('share-archive-conversation');
+  expect(share).toHaveBeenCalledWith({ message: expect.stringContaining('Đoạn đang gõ') });
+  await press(`remove-archive-${entry.id}`);
+  expect(remove).not.toHaveBeenCalled();
+  await press(`confirm-remove-archive-${entry.id}`);
+  expect(remove).toHaveBeenCalledTimes(1);
+  expect(useAppStore.getState().evidenceArchiveEntries).toHaveLength(0);
+  expect(network).not.toHaveBeenCalled();
+});
+
+test('expense evidence requires an actual decoded image before confirmation', async () => {
+  const preset = EVE_SENSE_TEMPLATES.find(item => item.id === 'expense_evidence')!;
+  const id = await saveTask({ templateId: preset.id, settings: { ...preset.defaults, name: 'Receipt evidence' } });
+  await press(`run-task-${id}`); await typeDraft('Hoa don 65000 VND');
+  const confirm = () => view.root.findAll(node => node.props.testID === 'confirm-capture' && typeof node.props.onPress === 'function')[0];
+  expect(confirm().props.disabled).toBe(true);
+  await attachDraftPhoto();
+  expect(confirm().props.disabled).toBe(false);
+  expect(view.root.findAll(node => node.props.testID === 'save-capture-archive')).toHaveLength(0); // archive is OFF
+});
+
+test('installed tasks use their chosen connection and a fresh event ID for every run', async () => {
+  await saveConnection({ name: 'Default endpoint', provider: 'make', webhookUrl: 'https://example.invalid/default' });
+  const connectionId = await saveConnection({ name: 'Chosen endpoint', provider: 'make', webhookUrl: 'https://example.invalid/chosen' });
+  const preset = EVE_SENSE_TEMPLATES.find(item => item.id === 'conversation_journal')!;
+  const id = await saveTask({ templateId: preset.id, settings: {
+    ...preset.defaults, name: 'Cloud journal', connectionId, archive: { ...preset.defaults.archive!, enabled: true },
+  } });
+  const entry: EvidenceArchiveEntry = { id: 'session-abcdef12', revisionId: 'rev-abcdef12', title: 'Cloud journal',
+    createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(), bytes: 300, fileCount: 0, status: 'cloud_pending' };
+  jest.spyOn(evidenceArchive, 'save').mockResolvedValue(entry);
+  jest.spyOn(evidenceArchive, 'markAttempted').mockResolvedValue(undefined);
+  jest.spyOn(evidenceArchive, 'finish').mockResolvedValue(entry);
+  const events: string[] = [];
+  const fetch = jest.spyOn(globalThis, 'fetch').mockImplementation(async (_url, init) => {
+    const body = JSON.parse(String(init?.body)); events.push(body.eventId);
+    expect(body.archive).toMatchObject({ enabled: true, policyId: 'conversation-v1', extraFileCount: 0 });
+    expect(body.conversation).toEqual([expect.objectContaining({ role: 'user', text: expect.stringContaining('Run') })]);
+    return { ok: true, status: 200, json: async () => ({ status: 'SUCCESS', eventId: body.eventId, aiReply: 'Confirmed reply',
+      evidence: { policyId: 'conversation-v1', requestSnapshot: { id: 'conversation_drive_id' } } }) } as Response;
+  });
+  for (const text of ['Run one', 'Run two']) {
+    await press(`run-task-${id}`); await typeDraft(text); await press('confirm-capture'); await press('cancel-capture');
+  }
+  expect(fetch).toHaveBeenCalledTimes(2);
+  expect(fetch.mock.calls.every(([url]) => url === 'https://example.invalid/chosen')).toBe(true);
+  expect(new Set(events).size).toBe(2);
+  expect(events).not.toContain(id);
 });
 
 test('backup sharing requires explicit private-data consent and never sends a webhook', async () => {

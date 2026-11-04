@@ -50,6 +50,7 @@ import { createStyles } from './styles';
 import { useNativeCapture } from './useNativeCapture';
 import { useDialogueDraft } from './useDialogueDraft';
 import { CapturePhotoViewer } from '../CapturePhotoViewer';
+import { missingCaptureInput } from '../../captureRequirements';
 import type { MultimodalDialogueSheetProps } from './types';
 
 export const MultimodalDialogueSheet: React.FC<
@@ -67,6 +68,7 @@ export const MultimodalDialogueSheet: React.FC<
   inferredIntent,
   onDraftChange,
   onConfirmDispatch,
+  onSaveArchive,
   isTransmitting,
   transmissionFeedback,
 }) => {
@@ -127,11 +129,12 @@ export const MultimodalDialogueSheet: React.FC<
   const draft = useMemo(
     () => ({
       note,
+      conversation: dialogue.conversation,
       files: media.files,
       imageBase64: attachmentReady ? attachment?.base64 : undefined,
       imageMimeType: attachmentReady ? attachment?.mimeType : undefined,
     }),
-    [note, attachment, attachmentReady, media.files],
+    [note, dialogue.conversation, attachment, attachmentReady, media.files],
   );
   const receipt = useMemo(
     () =>
@@ -142,7 +145,7 @@ export const MultimodalDialogueSheet: React.FC<
   );
   const local =
     routingMode === 'edge_local' ||
-    (routingMode === 'hybrid_auto' && !boundConnection);
+    (routingMode === 'hybrid_auto' && (!boundConnection || boundConnection.provider === 'device'));
   const canSend =
     !busy &&
     !closeConfirmation &&
@@ -154,7 +157,9 @@ export const MultimodalDialogueSheet: React.FC<
     (!attachment || attachmentReady) &&
     !attachmentEditor &&
     !media.picking &&
-    !media.audioBusy;
+    !media.audioBusy &&
+    !missingCaptureInput(selectedTask?.templateId, draft) &&
+    !(selectedTask?.archive?.enabled && selectedTask.archive.destination === 'drive' && local);
   const canCommitNote =
     !busy &&
     Boolean(inputQuestion.trim()) &&
@@ -292,7 +297,9 @@ export const MultimodalDialogueSheet: React.FC<
                   <Sparkles size={18} color={Palette.white} />
                 </View>
                 <View style={styles.headerTitleCol}>
-                  <AppText style={styles.modalTitle}>EveSense Copilot</AppText>
+                  <AppText style={styles.modalTitle} numberOfLines={2}>
+                    {selectedTask?.archive ? selectedTask.name : 'EveSense Copilot'}
+                  </AppText>
                   <AppText style={styles.modalSubtitle} numberOfLines={1}>
                     {destinationLabel}
                   </AppText>
@@ -385,6 +392,7 @@ export const MultimodalDialogueSheet: React.FC<
             >
               {detailsVisible && (
                 <View style={styles.routingSummary}>
+                  {selectedTask?.archive?.enabled && <AppText style={styles.modalSubtitle}>{t('evesense.nativeMedia.voiceHint')}</AppText>}
                   <View style={styles.routingLabel}>
                     <Sparkles size={14} color={accentColor} />
                     <AppText style={styles.routingLabelText}>
@@ -805,6 +813,25 @@ export const MultimodalDialogueSheet: React.FC<
                   </AppText>
                 </View>
               )}
+              {selectedTask?.archive?.enabled && (
+                <AppText testID="capture-archive-target" style={styles.archiveInfo}>
+                  {t('evesense.archive.captureTarget', { destination: t(`evesense.archive.destinations.${selectedTask.archive.destination}`) })}
+                </AppText>
+              )}
+              {selectedTask?.archive?.enabled && local && selectedTask.archive.destination !== 'local' && (
+                <AppText style={styles.archiveInfo}>
+                  {t(selectedTask.archive.destination === 'drive' ? 'evesense.archive.errors.archiveCloudUnavailable' : 'evesense.archive.edgePending')}
+                </AppText>
+              )}
+              {selectedTask?.archive?.enabled && selectedTask.archive.destination !== 'drive' && !local && onSaveArchive && (
+                <AppButton testID="save-capture-archive" title={t('evesense.archive.saveOnly')}
+                  variant="tonal" fullWidth disabled={!canSend} style={styles.archiveSaveButton}
+                  onPress={async () => {
+                    if (!canSend) return;
+                    inputRef.current?.blur(); Keyboard.dismiss();
+                    await onSaveArchive(draft);
+                  }} />
+              )}
             </ScrollView>
             <View style={styles.interactionSection}>
               {editingId !== null && (
@@ -907,9 +934,9 @@ export const MultimodalDialogueSheet: React.FC<
                     : t('evesense.nativeMedia.preparing')}
                 </AppText>
               )}
-              <AppText style={styles.modalSubtitle}>
+              {!selectedTask?.archive?.enabled && <AppText style={styles.modalSubtitle}>
                 {t('evesense.nativeMedia.voiceHint')}
-              </AppText>
+              </AppText>}
               <View style={styles.composer}>
                 <TextInput
                   ref={inputRef}
@@ -1033,6 +1060,11 @@ export const MultimodalDialogueSheet: React.FC<
                 </AppText>
                 <ArrowUpRight size={12} color={theme.textSecondary} />
               </View>
+              {missingCaptureInput(selectedTask?.templateId, draft) && (
+                <AppText style={styles.archiveInfo}>
+                  {t(`evesense.archive.required.${missingCaptureInput(selectedTask?.templateId, draft)}`)}
+                </AppText>
+              )}
             </View>
             {closeConfirmation && (
               <View style={styles.discardNotice} testID="discard-draft-notice">
@@ -1108,6 +1140,8 @@ export const MultimodalDialogueSheet: React.FC<
                         ? transmissionFeedback.processingState === 'accepted'
                           ? 'evesense.delivery.closeReceipt'
                           : 'evesense.router.done'
+                        : selectedTask?.archive?.enabled && local && selectedTask.archive.destination !== 'drive'
+                        ? 'evesense.archive.saveLocalAction'
                         : local
                         ? 'evesense.router.saveLocal'
                         : 'evesense.router.confirm',
