@@ -5,6 +5,20 @@ description: Standard architectural patterns, unified state management, code con
 
 # React Native Universal Base App Skill
 
+### EveSense dispatch journal — 2026-11-04
+
+Home's feature-local DispatchHistoryPanel supports accent-insensitive metadata
+search, five counted status filters and one expanded receipt. Reuse existing
+AppInput/AppButton/AppBadge/AppCard; preserve shared components and store. Its
+query/filter/page/selection are transient React state, with a 3-entry preview and
+10-entry increments. Do not add network calls or replay to the read-only panel.
+Only completed belongs in completion; accepted/queued remain unconfirmed.
+Receipt explanations and selectable event IDs are bilingual. Keep 44dp controls,
+wrapping filters and auto-height status badges in the companion styles file.
+Behavioral tests: dispatch-history-panel.test.tsx. Full gates: 22 suites / 210 tests,
+lint/tsc clean. Android evidence and limits live in
+docs/eveSense/ho-so-du-an/bao-cao/ui-nhat-ky-2026-11-04/README.md.
+
 EveSense project dossier: use `docs/eveSense/ho-so-du-an/README.md` as the main index
 for app documents, reports, editable diagrams/exports and presentation resources.
 Put new project outputs in its tai-lieu/bao-cao/bieu-do/tai-nguyen groups with dated

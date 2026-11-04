@@ -9,6 +9,10 @@ Thư mục này thuộc repo mobile, dùng được khi chỉ clone app; không 
 - [Báo cáo và ảnh preview](bao-cao/README.md)
 - [Tài nguyên trình bày và nguồn tham khảo](tai-nguyen/README.md)
 
+## Phát triển ứng dụng — 04/11/2026
+
+- [Nhật ký gửi: tìm kiếm, lọc trạng thái và chi tiết biên nhận](bao-cao/ui-nhat-ky-2026-11-04/README.md) — Android đã rà; lint/tsc sạch, 22 suites / 210 tests pass; cấu hình và nhật ký cũ giữ nguyên.
+
 ## Đợt chi tiết mới nhất — 04/11/2026
 
 - [5 view nghiệp vụ chi tiết: resolver, chi tiêu, đồ đạc, lịch hẹn, sự cố](bieu-do/2026-11-04-chi-tiet/README.md)

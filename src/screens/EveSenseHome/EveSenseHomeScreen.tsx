@@ -57,7 +57,7 @@ import { MultimodalDialogueSheet } from './components/MultimodalDialogueSheet';
 import { createStyles, createProfileStyles } from './styles';
 import { dispatchTrackedTask } from '@/services/evesense/dispatchHistory';
 import type { ProcessingState } from '@/services/evesense/deliveryStatus';
-import { DispatchHistoryPanel } from './components/DispatchHistoryPanel/DispatchHistoryPanel';
+import { DispatchHistoryPanel } from './components/DispatchHistoryPanel';
 import type { SensingProfile, CaptureDraft } from './types';
 
 export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({

@@ -1,5 +1,20 @@
 # Quy Chuẩn Lập Trình & Bảo Trì (Code Conventions & Maintenance Rules)
 
+## Nhật ký gửi có tìm kiếm và lọc — 04/11/2026
+
+`EveSenseHome/components/DispatchHistoryPanel` chỉ đọc metadata hiện có, không
+ghi store, sửa queue hoặc gọi mạng khi tìm/lọc/xem chi tiết/đọc lại. Tìm kiếm
+chuẩn hóa NFC và bỏ dấu bằng helper sẵn có, kết hợp mọi từ khóa với bộ lọc.
+Nhóm completed chỉ nhận `completed`; accepted/queued thuộc chưa xác nhận,
+review/error/unknown thuộc cần xem lại. Nhãn VI/EN và giải thích từng trạng thái
+không được suy diễn kết quả nghiệp vụ từ HTTP 2xx.
+
+State từ khóa/bộ lọc/biên nhận mở/phân trang nằm trong component; không lưu bền
+hoặc thêm storage listener. Giữ thứ tự từ journal, xem trước 3/tăng thêm 10, hủy cập nhật
+async sau blur/unmount. Tái sử dụng AppInput/AppButton/AppBadge/AppCard; style
+cục bộ với token, tối thiểu 44dp cho nút và badge tự tăng chiều cao khi chữ xuống dòng.
+Xem [báo cáo triển khai](eveSense/ho-so-du-an/bao-cao/ui-nhat-ky-2026-11-04/README.md).
+
 ## Hồ sơ dự án EveSense
 
 Đầu ra tài liệu/BA riêng của app đặt tại `docs/eveSense/ho-so-du-an/`: `tai-lieu/`,

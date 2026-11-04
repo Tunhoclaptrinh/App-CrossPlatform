@@ -1,10 +1,10 @@
 # TÀI LIỆU BÀN GIAO NGỮ CẢNH DỰ ÁN (PROJECT HANDOVER CONTEXT)
 ## EveSense — Smart Task & Multimodal Sensing Mesh Node
 
-> **Thời điểm cập nhật:** 2026-11-04 (native media Android, kiểm thử byte/picker/offline và cấu hình local)
+> **Thời điểm cập nhật:** 2026-11-04 (Nhật ký gửi có tìm kiếm/lọc/biên nhận; native media giữ nguyên)
 > **Chức năng thiết bị:** Đã nối recorder/player, STT, camera/photo/document picker. Android build pass; đã xác minh M4A/AAC60s/489144bytes và ảnh picker decode thật. Camera, picker PDF/TXT/M4A và lưu/đọc lại offline đã kiểm chứng; STT phụ thuộc recognizer/model và đầu vào host; wakeword/TTS/accelerometer vẫn chưa có listener thật. Xem `docs/eveSense/NATIVE_MEDIA_VERIFICATION_2026-11-04.md`; audit03/11 là trạng thái trước bản native.
 > **Trạng thái Git:** Mobile ở `feat/evesense`; kiểm tra `git status`/`git log` trước khi commit hoặc đồng bộ. Các ghi chú đã push/merge ở các phần lịch sử không đại diện cho working tree hiện tại.
-> **Trạng thái Quality Gates hiện tại:** **100% ĐẠT** (21/21 Jest Test Suites — 203/203 Unit Tests Pass, 0 TypeScript Error, 0 ESLint Warning).
+> **Trạng thái Quality Gates hiện tại:** **100% ĐẠT** (22/22 Jest Test Suites — 210/210 Unit Tests Pass, 0 TypeScript Error, 0 ESLint Warning).
 > **Hồ sơ dự án:** [docs/eveSense/ho-so-du-an/README.md](docs/eveSense/ho-so-du-an/README.md) là chỉ mục chính tài liệu/báo cáo/biểu đồ/tài nguyên EveSense; có bản sao đầu ra BA độc lập với xưởng, trạng thái draft chưa owner duyệt.
 > **Thư mục làm việc hiện tại:** `/home/tuant-ubuntu-hp/Projects/Study/ReactNative` (Mobile Git: `app/`; Server Git: `server/`; workspace root là repo điều phối dùng Git submodules cho hai repo con).
 
@@ -189,3 +189,18 @@ Launcher workspace bật2camera emulated; Dev Settings của app đã lưu local
 ## Rà UI tiếp theo — 04/11/2026
 
 Đã rà màn Cử chỉ trên emulator với font nhỏ hiện tại, chỉnh styles cục bộ: min44dp cho chip, Typography/Colors tokens, tách animated/tone style ra styles.ts, wrap/gap cho badge và header. Giữ nút tròn/viền cùng toàn bộ lựa chọn; không sửa common, store, navigation, native hoặc dependencies. Mô tả nói rõ ghi âm thật ở Tác vụ và lab Cử chỉ mô phỏng; bỏ lời khẳng định buông mic tự gửi. Xem docs/eveSense/UI_POLISH_2026-11-04.md và ảnh trong ui-review.
+
+## Phát triển tính năng/UI Nhật ký gửi — 04/11/2026
+
+Tác vụ → Nhật ký gửi có tìm kiếm không dấu theo metadata, 5 nhóm trạng thái đếm
+riêng, một biên nhận mở với giải thích và mã sự kiện selectable. Giữ preview 3,
+xem thêm 10/thu gọn, có loading/rỗng/không kết quả/đọc lại. Nút và badge wrap theo
+màn hình; viền neutral dùng borderStrong trên nền solid. State cục bộ, không
+thêm lưu trữ, mạng, replay hoặc sửa Core/Base/native/dependencies.
+
+Lint/tsc sạch, 22 suites / 210 tests pass. Android đã thử accepted có sẵn, lọc hoàn
+tất 0/bỏ lọc, gõ Make/xóa, Light/Dark, 360dp/system font 1.3 và đóng/mở app. Không gửi
+Make; so sánh toàn bộ 2 key/value trong database trước/sau bằng hash giống nhau.
+Đã trả Light/font small/control sm/header sm/VI, density272/font0.85. Metro chạy nền
+2 worker sau khi phiên cũ nhận SIGTERM. Ảnh thật, giới hạn và checklist:
+[báo cáo Nhật ký gửi](docs/eveSense/ho-so-du-an/bao-cao/ui-nhat-ky-2026-11-04/README.md).

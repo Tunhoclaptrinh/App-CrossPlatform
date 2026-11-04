@@ -1,5 +1,13 @@
 # Quy Chuẩn Hệ Thống Thiết Kế & Base Components (Design System Standards)
 
+## Áp dụng tại Nhật ký gửi — 04/11/2026
+
+Màn Tác vụ tái sử dụng Base qua props có sẵn; không thay API/common components.
+Bộ lọc và nút icon dùng min-height 44dp từ `ControlSize.md`, viền/bo pill và màu
+theo theme. Filter wrap theo chiều ngang; badge có min-height theo token và
+height tự động để nhãn dài/chữ lớn không bị cắt. Chi tiết biên nhận mở trong
+dòng cuộn của ScreenWrapper, không tạo modal chồng lên composer.
+
 > **Phiên bản:** v2.0  
 > **Áp dụng cho:** Toàn bộ Base Components trong `src/components/common`, màn hình ứng dụng và Storybook Showcase.
 

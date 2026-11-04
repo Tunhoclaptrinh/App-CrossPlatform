@@ -1,66 +1,163 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { useIsFocused } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
-import { AppBadge, AppButton, AppCard, AppText } from '@/components';
+import { ChevronDown, ChevronUp, History, RefreshCw, Search, X } from 'lucide-react-native';
+import { AppBadge, AppButton, AppCard, AppInput, AppText } from '@/components';
+import { BorderRadius } from '@/constants';
 import { useThemeMode } from '@/hooks';
+import { readableAccentColor } from '@/utils';
 import { dispatchHistory } from '@/services/evesense/dispatchHistory';
 import type { DispatchHistoryEntry } from '@/services/evesense/dispatchHistory';
 import { createStyles } from './styles';
+import { HISTORY_FILTERS, HISTORY_PAGE_SIZE, HISTORY_PREVIEW_SIZE, matchesHistoryFilter, matchesHistoryQuery } from './historyFilters';
+import type { DispatchHistoryPanelProps, HistoryFilter } from './types';
 
-export function DispatchHistoryPanel({ refreshKey }: { refreshKey: number }) {
-  const { t } = useTranslation();
+export function DispatchHistoryPanel({ refreshKey }: DispatchHistoryPanelProps) {
+  const { t, i18n } = useTranslation();
   const { theme } = useThemeMode();
-  const styles = createStyles(theme);
+  const styles = useMemo(() => createStyles(theme), [theme]);
+  const accentColor = readableAccentColor(theme);
   const [entries, setEntries] = useState<DispatchHistoryEntry[]>([]);
   const [error, setError] = useState(false);
-  const [expanded, setExpanded] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [query, setQuery] = useState('');
+  const [filter, setFilter] = useState<HistoryFilter>('all');
+  const [limit, setLimit] = useState(HISTORY_PREVIEW_SIZE);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [retryKey, setRetryKey] = useState(0);
   const focused = useIsFocused();
   useEffect(() => {
     if (!focused) return;
     let active = true;
+    setLoading(true);
     dispatchHistory.read().then(value => {
       if (active) { setEntries(value); setError(false); }
-    }).catch(() => { if (active) setError(true); });
+    }).catch(() => { if (active) setError(true); })
+      .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, [focused, refreshKey, retryKey]);
 
+  const destinationLabel = (entry: DispatchHistoryEntry) => entry.destination === 'device'
+    ? t('evesense.router.localDestination') : entry.destination;
+  const results = entries.filter(entry => matchesHistoryFilter(entry, filter) && matchesHistoryQuery(
+    entry, query, `${destinationLabel(entry)} ${t(`evesense.delivery.states.${entry.processingState}`)}`,
+  ));
+  const resetSelection = () => { setLimit(HISTORY_PREVIEW_SIZE); setSelectedId(null); };
+  const resetFilters = () => { setQuery(''); setFilter('all'); resetSelection(); };
+  const locale = i18n.resolvedLanguage === 'vi' ? 'vi-VN' : 'en-US';
+
   return (
-    <AppCard surface="solid" gap="md" testID="dispatch-history">
-      <AppText variant="subtitle">{t('evesense.delivery.title')}</AppText>
-      <AppText variant="caption" color={theme.textSecondary}>{t('evesense.delivery.description')}</AppText>
+    <AppCard surface="solid" shadow="none" gap="md" testID="dispatch-history">
+      <View style={styles.header}>
+        <View style={styles.heading}>
+          <View style={styles.iconTile}><History size={20} color={accentColor} /></View>
+          <View style={styles.headingText}>
+            <AppText variant="subtitle" accessibilityRole="header">{t('evesense.delivery.title')}</AppText>
+            <AppText variant="caption" color={theme.textSecondary}>{t('evesense.delivery.subtitle')}</AppText>
+          </View>
+        </View>
+        <AppButton
+          testID="history-refresh"
+          accessibilityLabel={t('evesense.delivery.retryRead')}
+          variant="outline" size="sm" style={styles.iconButton}
+          borderRadius={BorderRadius.pill} disabled={loading}
+          borderColor={theme.borderStrong}
+          leftIcon={<RefreshCw size={18} color={theme.textSecondary} />}
+          onPress={() => setRetryKey(value => value + 1)}
+        />
+      </View>
+      {loading && <AppText accessibilityLiveRegion="polite" variant="caption">{t('evesense.delivery.loading')}</AppText>}
       {error ? (
         <>
           <AppText accessibilityRole="alert">{t('evesense.delivery.readError')}</AppText>
           <AppButton title={t('evesense.delivery.retryRead')} variant="outline" onPress={() => setRetryKey(value => value + 1)} />
         </>
-      ) : entries.length === 0 ? (
-        <AppText color={theme.textSecondary}>{t('evesense.delivery.empty')}</AppText>
+      ) : entries.length === 0 ? !loading && (
+        <View style={styles.empty}>
+          <AppText>{t('evesense.delivery.empty')}</AppText>
+          <AppText variant="caption" color={theme.textSecondary}>{t('evesense.delivery.emptyHint')}</AppText>
+        </View>
       ) : (
         <>
-          {(expanded ? entries : entries.slice(0, 3)).map(entry => (
+          <AppInput
+            testID="history-search"
+            accessibilityLabel={t('evesense.delivery.searchLabel')}
+            placeholder={t('evesense.delivery.searchPlaceholder')}
+            value={query} size="md" returnKeyType="search"
+            autoCorrect={false} autoCapitalize="none"
+            leftIcon={<Search size={18} color={theme.textSecondary} />}
+            onChangeText={value => { setQuery(value); resetSelection(); }}
+            rightIcon={query ? <AppButton
+              testID="history-clear-search" accessibilityLabel={t('evesense.delivery.clearSearch')}
+              variant="ghost" size="sm" style={styles.iconButton}
+              leftIcon={<X size={16} color={theme.textSecondary} />}
+              onPress={() => { setQuery(''); resetSelection(); }}
+            /> : undefined}
+          />
+          <View style={styles.filters}>
+            {HISTORY_FILTERS.map(value => (
+              <AppButton
+                key={value} testID={`history-filter-${value}`}
+                title={t(`evesense.delivery.filters.${value}`, { count: entries.filter(entry => matchesHistoryFilter(entry, value)).length })}
+                variant={filter === value ? 'tonal' : 'outline'} size="sm"
+                borderRadius={BorderRadius.pill} style={styles.filter}
+                borderColor={filter === value ? theme.primary : theme.borderStrong}
+                textStyle={filter === value ? undefined : styles.inactiveFilterText}
+                accessibilityState={{ selected: filter === value }}
+                onPress={() => { setFilter(value); resetSelection(); }}
+              />
+            ))}
+          </View>
+          <AppText testID="history-result-count" variant="caption" color={theme.textSecondary} accessibilityLiveRegion="polite">
+            {t('evesense.delivery.resultCount', { shown: Math.min(limit, results.length), count: results.length, total: entries.length })}
+          </AppText>
+          {results.length === 0 && <View style={styles.empty}>
+            <AppText>{t('evesense.delivery.noResults')}</AppText>
+            <AppButton testID="history-reset-filters" title={t('evesense.delivery.resetFilters')} variant="outline" onPress={resetFilters} />
+          </View>}
+          {results.slice(0, limit).map(entry => (
             <View key={entry.eventId} style={styles.entry}>
-              <AppText numberOfLines={2}>{entry.taskName}</AppText>
+              <AppText style={styles.taskName} numberOfLines={selectedId === entry.eventId ? undefined : 2}>{entry.taskName}</AppText>
               <View style={styles.metadata}>
                 <AppBadge
                   label={t(`evesense.delivery.states.${entry.processingState}`)}
-                  variant={entry.processingState === 'completed' ? 'success' : entry.processingState === 'remote_error' ? 'error' : 'neutral'}
+                  variant={entry.processingState === 'completed' ? 'success' : entry.processingState === 'remote_error' ? 'error' : ['review_required', 'unknown', 'queued'].includes(entry.processingState) ? 'warning' : 'neutral'}
                   size="sm"
+                  style={styles.statusBadge}
                 />
                 {entry.httpStatus !== undefined && <AppText variant="caption">HTTP {entry.httpStatus}</AppText>}
               </View>
               <AppText variant="caption" color={theme.textSecondary}>
-                {entry.destination === 'device' ? t('evesense.router.localDestination') : entry.destination} · {new Date(entry.timestamp).toLocaleString()}
+                {destinationLabel(entry)} · {new Date(entry.timestamp).toLocaleString(locale)}
               </AppText>
-              <AppText selectable variant="caption" color={theme.textSecondary}>{entry.eventId}</AppText>
+              <AppButton
+                testID={`history-details-${entry.eventId}`}
+                title={t(selectedId === entry.eventId ? 'evesense.delivery.hideDetails' : 'evesense.delivery.showDetails')}
+                variant="ghost" size="sm" style={styles.detailButton}
+                accessibilityLabel={t('evesense.delivery.detailsFor', { name: entry.taskName })}
+                accessibilityState={{ expanded: selectedId === entry.eventId }}
+                rightIcon={selectedId === entry.eventId ? <ChevronUp size={16} color={accentColor} /> : <ChevronDown size={16} color={accentColor} />}
+                onPress={() => setSelectedId(current => current === entry.eventId ? null : entry.eventId)}
+              />
+              {selectedId === entry.eventId && <View style={styles.details} testID={`history-receipt-${entry.eventId}`}>
+                <AppText>{t(`evesense.delivery.explanations.${entry.processingState}`)}</AppText>
+                <AppText variant="caption" color={theme.textSecondary}>{t('evesense.delivery.eventId')}</AppText>
+                <AppText selectable variant="caption">{entry.eventId}</AppText>
+              </View>}
             </View>
           ))}
-          {entries.length > 3 && <AppButton
-            title={t(expanded ? 'evesense.delivery.collapse' : 'evesense.delivery.expand', { count: entries.length })}
+          {results.length > limit && <AppButton
+            testID="history-show-more"
+            title={t('evesense.delivery.showMore', { count: Math.min(HISTORY_PAGE_SIZE, results.length - limit) })}
             variant="outline"
-            onPress={() => setExpanded(value => !value)}
+            onPress={() => setLimit(value => value + HISTORY_PAGE_SIZE)}
           />}
+          {limit > HISTORY_PREVIEW_SIZE && <AppButton
+            testID="history-collapse" title={t('evesense.delivery.collapse')} variant="ghost"
+            onPress={resetSelection}
+          />}
+          <AppText variant="caption" color={theme.textSecondary}>{t('evesense.delivery.description')}</AppText>
         </>
       )}
     </AppCard>
