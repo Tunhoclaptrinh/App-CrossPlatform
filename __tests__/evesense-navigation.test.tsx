@@ -314,6 +314,7 @@ test('a cancelled mic touch leaves capture closed and labelled actions open the 
   expect(permission).toHaveBeenCalledWith('microphone');
   const close = view.root.findAll(node => node.props.accessibilityLabel === 'Đóng' && typeof node.props.onPress === 'function')[0];
   await act(async () => close.props.onPress());
+  await press('discard-capture-draft');
   await press('write-task');
   expect(view.root.findByType(MultimodalDialogueSheet).props).toMatchObject({ visible: true, triggerSource: 'quick_chip' });
   await act(async () => {
@@ -492,9 +493,99 @@ test('recording keeps the photo viewer closed and sending disabled until the rec
   expect(view.root.findAll(node => node.props.testID === 'confirm-capture' && typeof node.props.onPress === 'function')[0].props.disabled).toBe(true);
   const close = view.root.findAll(node => node.props.accessibilityLabel === 'Đóng' && typeof node.props.onPress === 'function')[0];
   await act(async () => close.props.onPress());
+  expect(port.stop).not.toHaveBeenCalled();
+  expect(view.root.findAll(node => node.props.testID === 'record-audio' && typeof node.props.onPress === 'function')[0].props.disabled).toBe(false);
+  expect(JSON.stringify(view.toJSON())).toContain(i18n.t('evesense.chatDraft.discardWhileRecording'));
+  await press('discard-capture-draft');
   expect(port.stop).toHaveBeenCalledTimes(1);
   expect(port.read).not.toHaveBeenCalled();
   expect(network).not.toHaveBeenCalled();
+});
+
+test('keeping an unsent draft preserves edited and parked text, photo bytes and the final payload', async () => {
+  const network = jest.spyOn(globalThis, 'fetch');
+  await openLocalDraft();
+  await typeDraft('Ghi nhớ đồ: chìa khóa'); await press('chat-add-note');
+  await typeDraft('Trong ngăn kéo');
+  await attachDraftPhoto();
+  await press(messageMenus()[0]); await press('edit-draft-message');
+  await typeDraft('Ghi nhớ đồ: chìa khóa dự phòng');
+  await press('cancel-capture');
+  expect(JSON.stringify(view.toJSON())).toContain(i18n.t('evesense.chatDraft.discardTitle'));
+  expect(view.root.findByType(MultimodalDialogueSheet).props.visible).toBe(true);
+  expect(view.root.findAll(node => node.props.testID === 'confirm-capture')).toHaveLength(0);
+  expect(view.root.findAll(node => node.type === Modal && node.props.visible)).toHaveLength(1);
+  expect(await offlineQueue.getQueue()).toHaveLength(0);
+  await press('open-photo-viewer');
+  await act(async () => view.root.findAll(node => node.type === Modal && node.props.visible)[0].props.onRequestClose());
+  expect(view.root.findAll(node => node.props.testID === 'photo-viewer')).toHaveLength(0);
+  expect(JSON.stringify(view.toJSON())).toContain(i18n.t('evesense.chatDraft.discardTitle'));
+  await press('keep-capture-draft');
+  expect(draftInput().props.value).toBe('Ghi nhớ đồ: chìa khóa dự phòng');
+  await press('chat-add-note');
+  expect(draftInput().props.value).toBe('Trong ngăn kéo');
+  await press('confirm-capture');
+  expect((await offlineQueue.getQueue())[0].payload).toMatchObject({
+    note: 'Ghi nhớ đồ: chìa khóa dự phòng\nTrong ngăn kéo',
+    imageBase64: PHOTO_FIXTURE,
+  });
+  await press('cancel-capture'); // an already saved receipt needs no discard step
+  expect(view.root.findByType(MultimodalDialogueSheet).props.visible).toBe(false);
+  expect(network).not.toHaveBeenCalled();
+});
+
+test('Back cancels the discard choice and an empty draft closes without a prompt', async () => {
+  const network = jest.spyOn(globalThis, 'fetch');
+  await openLocalDraft();
+  await typeDraft('   ');
+  await act(async () => view.root.findAll(node => node.type === Modal && node.props.visible)[0].props.onRequestClose());
+  expect(view.root.findByType(MultimodalDialogueSheet).props.visible).toBe(false);
+  await press('write-task');
+  await typeDraft('Chưa thêm vào bong bóng');
+  const back = async () => act(async () => view.root.findAll(node => node.type === Modal && node.props.visible)[0].props.onRequestClose());
+  await back();
+  expect(JSON.stringify(view.toJSON())).toContain(i18n.t('evesense.chatDraft.discardTitle'));
+  await back();
+  expect(view.root.findAll(node => node.props.testID === 'discard-draft-notice')).toHaveLength(0);
+  expect(draftInput().props.value).toBe('Chưa thêm vào bong bóng');
+  await press('cancel-capture');
+  await press('discard-capture-draft');
+  expect(view.root.findByType(MultimodalDialogueSheet).props.visible).toBe(false);
+  await press('write-task');
+  expect(draftInput().props.value).toBe('');
+  expect(view.root.findAll(node => node.props.testID === 'discard-draft-notice')).toHaveLength(0);
+  expect(await offlineQueue.getQueue()).toHaveLength(0);
+  expect(network).not.toHaveBeenCalled();
+});
+
+test('a file-only draft requires discard consent and keeps the owned attachment on cancellation', async () => {
+  AppState.currentState = 'active';
+  jest.spyOn(nativeMedia, 'pickNativeDocument').mockResolvedValue({
+    id: 'draft-test-file', name: 'ghi-chu.txt', mimeType: 'text/plain',
+    byteLength: 4, base64: 'dGVzdA==', textContent: 'test',
+    uri: 'file:///cache/evesense-test.txt', ownedCachePath: '/cache/evesense-test.txt',
+  });
+  const remove = jest.spyOn(nativeMedia, 'removeOwnedMedia').mockResolvedValue(undefined);
+  const network = jest.spyOn(globalThis, 'fetch');
+  await openLocalDraft();
+  await press('attach-image'); await press('pick-document');
+  await press('cancel-capture'); await press('keep-capture-draft');
+  expect(JSON.stringify(view.toJSON())).toContain('ghi-chu.txt');
+  expect(remove).not.toHaveBeenCalled();
+  await press('cancel-capture'); await press('discard-capture-draft');
+  expect(remove).toHaveBeenCalledWith('/cache/evesense-test.txt');
+  expect(await offlineQueue.getQueue()).toHaveLength(0);
+  expect(network).not.toHaveBeenCalled();
+});
+
+test('an unfinished advanced attachment is protected even before bytes are accepted', async () => {
+  await openLocalDraft();
+  await press('attach-image'); await press('advanced-attachment');
+  const input = view.root.findAll(node => node.props.testID === 'attachment-data-uri' && typeof node.props.onChangeText === 'function')[0];
+  await act(async () => input.props.onChangeText('data:image/png;base64,chua-nhap-xong'));
+  await press('cancel-capture'); await press('keep-capture-draft');
+  expect(input.props.value).toBe('data:image/png;base64,chua-nhap-xong');
+  expect(await offlineQueue.getQueue()).toHaveLength(0);
 });
 
 test('closing an edit and starting another capture does not leak its parked composer or message actions', async () => {
@@ -505,6 +596,7 @@ test('closing an edit and starting another capture does not leak its parked comp
   await typeDraft('Chưa lưu chỉnh sửa');
   const close = view.root.findAll(node => node.props.accessibilityLabel === 'Đóng' && typeof node.props.onPress === 'function')[0];
   await act(async () => close.props.onPress());
+  await press('discard-capture-draft');
   await press('write-task');
   expect(draftInput().props.value).toBe('');
   expect(messageMenus()).toHaveLength(0);

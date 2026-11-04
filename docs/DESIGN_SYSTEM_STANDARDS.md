@@ -1,5 +1,13 @@
 # Quy Chuẩn Hệ Thống Thiết Kế & Base Components (Design System Standards)
 
+## Xác nhận bỏ bản nháp — 05/11/2026
+
+Chat dùng notice màu warning theo theme ở chân modal, chữ rõ và hai nút bo pill:
+Tiếp tục sửa / Bỏ bản nháp (danger, tự tính màu chữ bằng Base). Không chồng thêm
+dialog che recorder, không đổi tokens/common. Dismiss bàn phím khi yêu cầu đóng;
+composer và nút dừng thu/nhập giọng nói vẫn hiện. Back hủy lựa chọn bỏ trước khi
+đóng chat; khi đang xem ảnh, Back đóng viewer trước.
+
 ## Photo và draft chat — 04/11/2026
 
 Home/preview dùng frame vuông với tokens hiện có; viewer dùng nền tối và ảnh

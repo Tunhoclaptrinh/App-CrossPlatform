@@ -1,5 +1,16 @@
 # Quy Chuẩn Lập Trình & Bảo Trì (Code Conventions & Maintenance Rules)
 
+## Bảo vệ bản nháp khi đóng — 05/11/2026
+
+`MultimodalDialogueSheet` kiểm tra nội dung chưa gửi trước khi đóng: message,
+composer, ảnh/tệp, Data URI chưa hoàn tất và phiên capture. Notice/nút Tiếp tục
+sửa/Bỏ bản nháp ở chân modal hiện có; không thêm Modal hoặc che điều khiển dừng
+thu/nhập giọng nói. Giữ lại không reset draft; Back ưu tiên đóng viewer, hủy notice,
+đóng menu, hủy edit rồi mới yêu cầu đóng draft. Gửi bị khóa trong bước xác nhận.
+Discard rõ ràng mới gọi onClose để cleanup native hiện có; draft trống hoặc
+receipt thành công đóng ngay. Không lưu qua restart/đóng app hoặc đổi store.
+[Hướng dẫn và kiểm chứng](eveSense/ho-so-du-an/bao-cao/ui-bao-ve-ban-nhap-2026-11-05/README.md).
+
 ## Chat dạng bản nháp và ảnh — 04/11/2026
 
 `useDialogueDraft` chỉ giữ state cục bộ của modal; ID message ổn định trong phiên,

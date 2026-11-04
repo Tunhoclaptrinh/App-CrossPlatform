@@ -336,6 +336,11 @@
       }
     },
     "chatDraft": {
+      "discardTitle": "Bỏ bản nháp chưa gửi?",
+      "discardDescription": "Chữ, ảnh và tệp trong lượt này sẽ bị bỏ khi đóng. Chọn tiếp tục sửa để giữ nội dung.",
+      "discardWhileRecording": "Phiên thu âm hoặc nhập giọng nói chưa kết thúc. Bỏ bản nháp sẽ hủy phiên và bỏ nội dung lượt này.",
+      "keepEditing": "Tiếp tục sửa",
+      "discard": "Bỏ bản nháp",
       "unsent": "Bản nháp",
       "confirmedContent": "Nội dung lượt này",
       "messageActions": "Tùy chọn lời nhắn: {{text}}",

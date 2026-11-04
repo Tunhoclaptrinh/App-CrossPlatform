@@ -336,6 +336,11 @@
       }
     },
     "chatDraft": {
+      "discardTitle": "Discard the unsent draft?",
+      "discardDescription": "Closing will discard this draft's text, photo and files. Keep editing to retain your content.",
+      "discardWhileRecording": "Audio capture or dictation is still in progress. Discarding cancels the session and removes this draft.",
+      "keepEditing": "Keep editing",
+      "discard": "Discard draft",
       "unsent": "Draft",
       "confirmedContent": "Content for this request",
       "messageActions": "Message options: {{text}}",

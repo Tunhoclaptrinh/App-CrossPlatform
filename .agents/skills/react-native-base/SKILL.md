@@ -5,6 +5,18 @@ description: Standard architectural patterns, unified state management, code con
 
 # React Native Universal Base App Skill
 
+### Unsent draft close protection — 2026-11-05
+
+EveSenseHome requests explicit discard consent for unsent text/messages, images,
+files, unfinished advanced input or active/pending capture. Keep editing and Back
+from this notice preserve the draft and parked composer; viewer Back has priority.
+Use an inline footer notice in the existing modal. Never cover stop-recording/
+dictation controls with another modal. Explicit discard delegates to existing
+onClose/media cleanup; an empty draft or completed receipt closes normally.
+This is transient close protection, not persistent draft storage. No Core changes.
+Gates: 22 suites / 221 tests, lint/TypeScript clean.
+Evidence: docs/eveSense/ho-so-du-an/bao-cao/ui-bao-ve-ban-nhap-2026-11-05/README.md.
+
 ### Photo and editable draft chat — 2026-11-04
 
 Keep chat draft state in EveSenseHome's useDialogueDraft, with stable local
@@ -22,7 +34,7 @@ while capture/audio is busy: keep stop-recording controls visible. Home's square
 frame launches the existing native camera; it is not a live embedded preview.
 Design references, Android evidence and limits:
 docs/eveSense/ho-so-du-an/bao-cao/ui-telegram-locket-2026-11-04/README.md.
-Current gates: 22 suites / 217 tests, lint/TypeScript clean. No Core/native changes.
+Photo checkpoint gates: 22 suites / 217 tests, lint/TypeScript clean. No Core/native changes.
 
 ### EveSense dispatch journal — 2026-11-04
 

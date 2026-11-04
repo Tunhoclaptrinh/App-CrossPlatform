@@ -1,5 +1,7 @@
 # Tài nguyên hồ sơ EveSense
 
+- [Ảnh Android bảo vệ bản nháp khi đóng chat](ui-bao-ve-ban-nhap-2026-11-05/README.md).
+
 - [Ảnh Android Home, sửa/xóa bản nháp và xem ảnh lớn](ui-telegram-locket-2026-11-04/README.md).
 
 - [Ảnh trước/sau UI thân thiện: Home, hoạt động, chat/bàn phím](../bao-cao/ui-than-thien-2026-11-04/README.md).

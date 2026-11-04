@@ -398,6 +398,20 @@ export const createStyles = (
     feedbackText: { ...Typography.body, fontWeight: '500' },
     successText: { color: theme.successText },
     errorText: { ...Typography.body2, color: theme.errorText },
+    discardNotice: {
+      marginHorizontal: Spacing.md,
+      marginTop: Spacing.sm,
+      padding: Spacing.md,
+      gap: Spacing.xs,
+      borderRadius: BorderRadius.md,
+      backgroundColor: theme.warningLight,
+    },
+    discardTitle: {
+      ...Typography.body2,
+      fontWeight: '700',
+      color: theme.warningText,
+    },
+    discardDescription: { ...Typography.caption, color: theme.warningText },
     pinnedFooter: {
       flexDirection: 'row',
       gap: Spacing.sm,

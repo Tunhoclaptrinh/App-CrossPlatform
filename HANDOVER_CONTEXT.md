@@ -1,10 +1,10 @@
 # TÀI LIỆU BÀN GIAO NGỮ CẢNH DỰ ÁN (PROJECT HANDOVER CONTEXT)
 ## EveSense — Smart Task & Multimodal Sensing Mesh Node
 
-> **Thời điểm cập nhật:** 2026-11-04 (UI tham khảo Telegram/Locket, sửa/xóa draft chat và xem ảnh lớn; native media giữ nguyên)
+> **Thời điểm cập nhật:** 2026-11-05 (Bảo vệ bản nháp khi đóng chat; UI ảnh/sửa/xóa và native media giữ nguyên)
 > **Chức năng thiết bị:** Đã nối recorder/player, STT, camera/photo/document picker. Android build pass; đã xác minh M4A/AAC60s/489144bytes và ảnh picker decode thật. Camera, picker PDF/TXT/M4A và lưu/đọc lại offline đã kiểm chứng; STT phụ thuộc recognizer/model và đầu vào host; wakeword/TTS/accelerometer vẫn chưa có listener thật. Xem `docs/eveSense/NATIVE_MEDIA_VERIFICATION_2026-11-04.md`; audit03/11 là trạng thái trước bản native.
 > **Trạng thái Git:** Mobile ở `feat/evesense`; kiểm tra `git status`/`git log` trước khi commit hoặc đồng bộ. Các ghi chú đã push/merge ở các phần lịch sử không đại diện cho working tree hiện tại.
-> **Trạng thái Quality Gates hiện tại:** **100% ĐẠT** (22/22 Jest Test Suites — 217/217 Unit Tests Pass, 0 TypeScript Error, 0 ESLint Warning).
+> **Trạng thái Quality Gates hiện tại:** **100% ĐẠT** (22/22 Jest Test Suites — 221/221 Unit Tests Pass, 0 TypeScript Error, 0 ESLint Warning).
 > **Hồ sơ dự án:** [docs/eveSense/ho-so-du-an/README.md](docs/eveSense/ho-so-du-an/README.md) là chỉ mục chính tài liệu/báo cáo/biểu đồ/tài nguyên EveSense; có bản sao đầu ra BA độc lập với xưởng, trạng thái draft chưa owner duyệt.
 > **Thư mục làm việc hiện tại:** `/home/tuant-ubuntu-hp/Projects/Study/ReactNative` (Mobile Git: `app/`; Server Git: `server/`; workspace root là repo điều phối dùng Git submodules cho hai repo con).
 
@@ -247,3 +247,22 @@ Không gửi/ping Make hoặc reset/cài lại app. Hash toàn bộ 2 key/value 
 trước/sau khớp; giữ Light/VI/font small/control sm/header sm, system font 0.85,
 density 272. Chưa UAT iOS/thiết bị vật lý hoặc xác minh lại STT/Cloud đầu cuối
 trong đợt UI này. Commit local, không push nhánh BA master.
+
+## Bảo vệ bản nháp khi đóng chat — 05/11/2026
+
+Đóng/Hủy/Back không bỏ ngay nội dung chưa gửi. Khi có message/composer, ảnh/tệp,
+Data URI chưa hoàn tất hoặc capture đang mở, notice trong modal hiện có cho chọn
+Tiếp tục sửa / Bỏ bản nháp. Giữ hoặc Back từ notice bảo toàn edit/parked composer
+và tệp; viewer Back đóng ảnh trước. Nút dừng thu/nhập giọng nói vẫn truy cập được.
+Chỉ đồng ý bỏ mới gọi onClose/cleanup; draft trống hoặc receipt đã lưu/gửi đóng
+ngay. Không thêm persistence, store protocol, native module hoặc sửa Core.
+
+Bốn test mới nâng tổng lên **22 suites / 221 tests**, lint/tsc sạch; workspace
+**17/17**. Android đã bấm giữ/bỏ/Back, draft trống và chọn TXT thật qua document
+picker; Light và Dark 360dp/font 1.3 đã rà. 4 ảnh và thứ tự việc còn lại tại
+[báo cáo](docs/eveSense/ho-so-du-an/bao-cao/ui-bao-ve-ban-nhap-2026-11-05/README.md).
+
+Đã trả Light/VI/font small/control sm/header sm, system font 0.85/density 272;
+hash toàn bộ 2 key/value AsyncStorage trước/sau khớp. Không gửi Make/reset/cài lại
+app. Fixture TXT riêng đã xóa, không động tệp người dùng. Chưa lưu nháp qua app
+bị tắt/restart, chưa UAT iOS/thiết bị thật/STT/Cloud trong đợt này. Commit local.

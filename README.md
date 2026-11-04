@@ -1,6 +1,12 @@
 # EveSense — Multi-Repo Decoupled Workspace
 
-## Cập nhật app — 04/11/2026
+## Cập nhật app — 05/11/2026
+
+Chat hỏi trước khi bỏ bản nháp có nội dung. **Tiếp tục sửa** hoặc Back từ bước
+xác nhận giữ nguyên chữ đang sửa/đang gõ, ảnh và tệp; **Bỏ bản nháp** mới đóng và
+hủy phiên thu. Bản nháp trống hoặc biên nhận đã lưu/gửi đóng ngay. Đây là bảo vệ
+khi đóng chat, chưa lưu nháp qua tắt/khởi động lại app.
+[Hướng dẫn và kiểm chứng](docs/eveSense/ho-so-du-an/bao-cao/ui-bao-ve-ban-nhap-2026-11-05/README.md).
 
 Trang **Tác vụ** có khung vuông tập trung vào ảnh và ba nút Chụp ảnh, Ghi âm,
 Viết lời nhắn. Copilot cho **sửa/xóa lời nhắn trong bản nháp**, giữ đoạn đang gõ
@@ -10,7 +16,7 @@ biểu tượng và trạng thái ngắn. Chi tiết giữ đầy đủ mã HTTP
 Hiển thị 3 lượt trước, xem thêm từng 10 lượt; đọc lại chỉ đọc dữ liệu trên máy.
 Không coi HTTP 200 là hoàn tất nghiệp vụ.
 Kiểm định: `pnpm run lint --max-warnings=0`, `pnpm exec tsc --noEmit`,
-`pnpm test --runInBand` — **22 suites / 217 tests pass**.
+`pnpm test --runInBand` — **22 suites / 221 tests pass**.
 [Tham khảo Telegram/Locket, ảnh và kiểm chứng](docs/eveSense/ho-so-du-an/bao-cao/ui-telegram-locket-2026-11-04/README.md).
 
 Các số lượng test trong các mục lịch sử bên dưới thuộc các mốc cũ.

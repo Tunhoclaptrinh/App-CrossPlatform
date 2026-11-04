@@ -94,6 +94,7 @@ export const MultimodalDialogueSheet: React.FC<
   const [messageMenu, setMessageMenu] = useState<string | null>(null);
   const [deleteMessageId, setDeleteMessageId] = useState<string | null>(null);
   const [photoVisible, setPhotoVisible] = useState(false);
+  const [closeConfirmation, setCloseConfirmation] = useState(false);
   const [attachment, setAttachment] = useState<ImageAttachment>();
   const [attachmentEditor, setAttachmentEditor] = useState(false);
   const [imageInput, setImageInput] = useState('');
@@ -144,6 +145,7 @@ export const MultimodalDialogueSheet: React.FC<
     (routingMode === 'hybrid_auto' && !boundConnection);
   const canSend =
     !busy &&
+    !closeConfirmation &&
     !photoVisible &&
     editingId === null &&
     deleteMessageId === null &&
@@ -167,6 +169,7 @@ export const MultimodalDialogueSheet: React.FC<
       setMessageMenu(null);
       setDeleteMessageId(null);
       setPhotoVisible(false);
+      setCloseConfirmation(false);
       setAttachment(undefined);
       setAttachmentEditor(false);
       setImageInput('');
@@ -190,11 +193,31 @@ export const MultimodalDialogueSheet: React.FC<
     setDeleteMessageId(null);
   };
   const close = () => {
-    if (!isTransmitting) onClose();
+    if (isTransmitting) return;
+    const hasUnsentContent = Boolean(
+      notes.length ||
+        inputQuestion.trim() ||
+        attachment ||
+        media.files.length ||
+        imageInput.trim() ||
+        media.audioBusy ||
+        media.picking,
+    );
+    if (completed || !hasUnsentContent) {
+      onClose();
+      return;
+    }
+    inputRef.current?.blur();
+    Keyboard.dismiss();
+    setCloseConfirmation(true);
   };
   const handleBack = () => {
     if (photoVisible) {
       setPhotoVisible(false);
+      return;
+    }
+    if (closeConfirmation) {
+      setCloseConfirmation(false);
       return;
     }
     if (messageMenu !== null) {
@@ -252,7 +275,10 @@ export const MultimodalDialogueSheet: React.FC<
         </TouchableWithoutFeedback>
         <View style={styles.modalCard}>
           <View
-            style={[styles.dialogueContent, photoVisible && styles.hiddenDialogue]}
+            style={[
+              styles.dialogueContent,
+              photoVisible && styles.hiddenDialogue,
+            ]}
             collapsable={false}
             importantForAccessibility={
               photoVisible ? 'no-hide-descendants' : 'auto'
@@ -1008,11 +1034,34 @@ export const MultimodalDialogueSheet: React.FC<
                 <ArrowUpRight size={12} color={theme.textSecondary} />
               </View>
             </View>
+            {closeConfirmation && (
+              <View style={styles.discardNotice} testID="discard-draft-notice">
+                <AppText
+                  style={styles.discardTitle}
+                  accessibilityRole="alert"
+                  accessibilityLiveRegion="polite"
+                >
+                  {t('evesense.chatDraft.discardTitle')}
+                </AppText>
+                <AppText style={styles.discardDescription}>
+                  {t(
+                    media.audioBusy
+                      ? 'evesense.chatDraft.discardWhileRecording'
+                      : 'evesense.chatDraft.discardDescription',
+                  )}
+                </AppText>
+              </View>
+            )}
             <View style={styles.pinnedFooter}>
               <View style={styles.actionBtnCol}>
                 <AppButton
+                  testID={
+                    closeConfirmation ? 'keep-capture-draft' : 'cancel-capture'
+                  }
                   title={t(
-                    completed
+                    closeConfirmation
+                      ? 'evesense.chatDraft.keepEditing'
+                      : completed
                       ? 'evesense.router.close'
                       : 'evesense.router.cancel',
                   )}
@@ -1021,42 +1070,67 @@ export const MultimodalDialogueSheet: React.FC<
                   borderWidth={1}
                   borderColor={theme.primary}
                   textStyle={styles.cancelBtnText}
-                  leftIcon={<X size={15} color={theme.text} />}
+                  leftIcon={
+                    closeConfirmation ? (
+                      <Pencil size={15} color={theme.text} />
+                    ) : (
+                      <X size={15} color={theme.text} />
+                    )
+                  }
                   fullWidth
                   disabled={isTransmitting}
-                  onPress={close}
+                  onPress={
+                    closeConfirmation
+                      ? () => setCloseConfirmation(false)
+                      : close
+                  }
                 />
               </View>
               <View style={styles.actionBtnCol}>
-                <AppButton
-                  testID="confirm-capture"
-                  title={t(
-                    completed
-                      ? transmissionFeedback.processingState === 'accepted'
-                        ? 'evesense.delivery.closeReceipt'
-                        : 'evesense.router.done'
-                      : local
-                      ? 'evesense.router.saveLocal'
-                      : 'evesense.router.confirm',
-                  )}
-                  variant="primary"
-                  borderRadius={BorderRadius.pill}
-                  textStyle={styles.confirmBtnText}
-                  leftIcon={
-                    completed ? (
-                      <Check size={16} color={Palette.white} />
-                    ) : (
-                      <SendHorizontal size={16} color={Palette.white} />
-                    )
-                  }
-                  loading={isTransmitting}
-                  disabled={!completed && !canSend}
-                  fullWidth
-                  onPress={async () => {
-                    if (completed) close();
-                    else if (canSend) await onConfirmDispatch(draft);
-                  }}
-                />
+                {closeConfirmation ? (
+                  <AppButton
+                    testID="discard-capture-draft"
+                    title={t('evesense.chatDraft.discard')}
+                    variant="danger"
+                    borderRadius={BorderRadius.pill}
+                    leftIcon={<Trash2 size={16} />}
+                    fullWidth
+                    disabled={isTransmitting}
+                    onPress={() => {
+                      if (!isTransmitting) onClose();
+                    }}
+                  />
+                ) : (
+                  <AppButton
+                    testID="confirm-capture"
+                    title={t(
+                      completed
+                        ? transmissionFeedback.processingState === 'accepted'
+                          ? 'evesense.delivery.closeReceipt'
+                          : 'evesense.router.done'
+                        : local
+                        ? 'evesense.router.saveLocal'
+                        : 'evesense.router.confirm',
+                    )}
+                    variant="primary"
+                    borderRadius={BorderRadius.pill}
+                    textStyle={styles.confirmBtnText}
+                    leftIcon={
+                      completed ? (
+                        <Check size={16} color={Palette.white} />
+                      ) : (
+                        <SendHorizontal size={16} color={Palette.white} />
+                      )
+                    }
+                    loading={isTransmitting}
+                    disabled={!completed && !canSend}
+                    fullWidth
+                    onPress={async () => {
+                      if (completed) close();
+                      else if (canSend) await onConfirmDispatch(draft);
+                    }}
+                  />
+                )}
               </View>
             </View>
           </View>
