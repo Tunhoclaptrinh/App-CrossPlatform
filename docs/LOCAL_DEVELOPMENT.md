@@ -148,3 +148,5 @@ Ghi âm cần cấp Microphone khi bấm; chuyển lời nói thành chữ còn 
 ### Micro laptop cho AVD
 
 `EVESENSE_HOST_AUDIO=1` trong workspace `.env.local` cho phép launcher truyền `-allow-host-audio` khi tự boot emulator; mặc định0 và không dùng webcam host. Với máy ảo đang chạy, `adb -s emulator-5554 emu avd hostmicon` bật input, `hostmicoff` tắt. Người dùng đã duyệt bật trên máy local này. Không upload/commit bản ghi thật hoặc .env.local. Có file M4A không đồng nghĩa đã thu được lời nói nếu input host đang tắt; STT còn phụ thuộc engine/model ngôn ngữ.
+
+Dev launcher tự thêm `--active-arch-only` khi bạn không chỉ định kiến trúc hoặc APK có sẵn. Vì vậy `npm run dev`/`npm run dev:app` mặc định chỉ build ABI cần cho thiết bị đang online; build release vẫn theo cấu hình Android gốc. Khi chỉ cần mở lại APK native đã build, có thể chạy một lệnh: `npm run dev:app -- --binary-path android/app/build/outputs/apk/debug/app-debug.apk`. Cần build lại nếu đổi dependency/native.
