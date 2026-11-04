@@ -2,6 +2,7 @@
 
 | Phạm vi | Báo cáo |
 | --- | --- |
+| UI thân thiện 04/11 | [Tác vụ, Hoạt động và chat/bàn phím](ui-than-thien-2026-11-04/README.md) |
 | Tính năng/UI Nhật ký gửi 04/11 | [Tìm kiếm, bộ lọc, biên nhận và kết quả QA](ui-nhat-ky-2026-11-04/README.md) |
 | Nghiệp vụ chi tiết 04/11 | [Findings / kiểm chứng / nguồn](ba-2026-11-04-chi-tiet/README.md) · [ảnh](ba-2026-11-04-chi-tiet/preview/overview.png) |
 | Biểu đồ BA 04/11 | [Báo cáo chuyển hồ sơ](ba-2026-11-04/README.md) · [PDF hồ sơ BA](ba-2026-11-04/ho-so-ba.pdf) |

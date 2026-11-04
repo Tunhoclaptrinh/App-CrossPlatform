@@ -14,8 +14,15 @@ query/filter/page/selection are transient React state, with a 3-entry preview an
 10-entry increments. Do not add network calls or replay to the read-only panel.
 Only completed belongs in completion; accepted/queued remain unconfirmed.
 Receipt explanations and selectable event IDs are bilingual. Keep 44dp controls,
-wrapping filters and auto-height status badges in the companion styles file.
-Behavioral tests: dispatch-history-panel.test.tsx. Full gates: 22 suites / 210 tests,
+horizontal filters and auto-height status badges in the companion styles file.
+Home's labelled photo/record/write actions preserve all triggers. Start recording
+on a completed press; press-out alone must not activate capture. The write action
+focuses the composer on Modal.onShow. This feature modal uses a non-translucent
+status bar to keep its header/composer visible with the Android keyboard; do not
+propagate that change to common/native code. Short activity badges preserve long
+explanations and HTTP/event IDs in details. See the UI review at
+docs/eveSense/ho-so-du-an/bao-cao/ui-than-thien-2026-11-04/README.md.
+Behavioral tests: dispatch-history-panel.test.tsx and evesense-navigation.test.tsx. Full gates: 22 suites / 212 tests,
 lint/tsc clean. Android evidence and limits live in
 docs/eveSense/ho-so-du-an/bao-cao/ui-nhat-ky-2026-11-04/README.md.
 

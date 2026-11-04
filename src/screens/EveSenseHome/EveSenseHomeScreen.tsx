@@ -40,10 +40,7 @@ import {
 } from '@/components';
 import { BorderRadius, Palette } from '@/constants';
 import { useAppStore, useThemeMode } from '@/hooks';
-import {
-  offlineQueue,
-  resolveIntent,
-} from '@/services/evesense';
+import { offlineQueue, resolveIntent } from '@/services/evesense';
 import type { QueuedOfflineEvent } from '@/services/evesense';
 import type {
   QuickTask,
@@ -260,7 +257,11 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
   const handleConfirmTransmission = useCallback(
     async (capture: CaptureDraft) => {
       if (!selectedTask || sendingRef.current || hydration !== 'ready') return;
-      if (!capture.note.trim() && !capture.imageBase64 && !capture.files?.length) {
+      if (
+        !capture.note.trim() &&
+        !capture.imageBase64 &&
+        !capture.files?.length
+      ) {
         setTransmissionFeedback({
           type: 'error',
           message: t('evesense.router.emptyInput'),
@@ -276,27 +277,33 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
           activeProfile,
           capture.note,
         );
-        const result = await dispatchTrackedTask(boundConnection, selectedTask, {
-          ...capture,
-          eventId: selectedTask.id,
-          routingMode,
-          inferredIntent: inferred.intent,
-          confidenceScore: inferred.confidence,
-          transcript: capture.note,
-          triggerSource: currentTriggerSource,
-          sensorContext: {
-            motion:
-              currentTriggerSource === 'shake_gesture'
-                ? 'shake_detected'
-                : currentTriggerSource === 'double_tap'
-                ? 'double_tap'
-                : 'stationary',
-            hapticFeedback: hapticsEnabled,
+        const result = await dispatchTrackedTask(
+          boundConnection,
+          selectedTask,
+          {
+            ...capture,
+            eventId: selectedTask.id,
+            routingMode,
+            inferredIntent: inferred.intent,
+            confidenceScore: inferred.confidence,
+            transcript: capture.note,
+            triggerSource: currentTriggerSource,
+            sensorContext: {
+              motion:
+                currentTriggerSource === 'shake_gesture'
+                  ? 'shake_detected'
+                  : currentTriggerSource === 'double_tap'
+                  ? 'double_tap'
+                  : 'stationary',
+              hapticFeedback: hapticsEnabled,
+            },
+            data: { profileId: activeProfile, destination: destinationLabel },
           },
-          data: { profileId: activeProfile, destination: destinationLabel },
-        });
+        );
         const cloudReply =
-          (result.processingState === 'accepted' || result.processingState === 'completed' || result.processingState === 'review_required') &&
+          (result.processingState === 'accepted' ||
+            result.processingState === 'completed' ||
+            result.processingState === 'review_required') &&
           result.data &&
           typeof result.data === 'object' &&
           'aiReply' in result.data &&
@@ -305,7 +312,13 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
             : undefined;
         setTransmissionFeedback({
           type: result.success ? 'success' : 'error',
-          message: `${cloudReply ? `${result.message}\n${cloudReply}` : result.message}${result.historySaved === false ? `\n${t('evesense.delivery.notRecorded')}` : ''}`,
+          message: `${
+            cloudReply ? `${result.message}\n${cloudReply}` : result.message
+          }${
+            result.historySaved === false
+              ? `\n${t('evesense.delivery.notRecorded')}`
+              : ''
+          }`,
           processingState: result.processingState,
         });
         if (hapticsEnabled) {
@@ -511,6 +524,63 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
             {t('evesense.router.detected', { intent: currentProfile.label })}
           </AppText>
         )}
+        <View style={styles.actionDock}>
+          <AppButton
+            testID="capture-task"
+            title={t('evesense.router.capture')}
+            variant="primary"
+            size="lg"
+            borderRadius={BorderRadius.pill}
+            leftIcon={<Camera size={20} color={Palette.white} />}
+            style={styles.mainScanBtn}
+            textStyle={styles.mainScanBtnText}
+            disabled={disabled}
+            onPress={() => triggerActionNode(activeProfile, 'manual_fab')}
+          />
+          <View style={styles.secondaryActions}>
+            <TouchableOpacity
+              testID="record-task"
+              accessibilityRole="button"
+              accessibilityLabel={t('evesense.nativeMedia.record')}
+              disabled={disabled || !gestureSettings.holdToTalk}
+              onPressIn={() => setIsRecording(true)}
+              onPressOut={() => {
+                setIsRecording(false);
+              }}
+              onPress={() => {
+                triggerActionNode(
+                  gestureSettings.holdToTalkAction,
+                  'push_to_talk',
+                );
+              }}
+              style={[
+                styles.circularActionBtn,
+                isRecording && styles.circularActionBtnActive,
+              ]}
+            >
+              <Mic size={22} color={isRecording ? theme.primary : theme.text} />
+              <AppText style={styles.secondaryActionText}>
+                {t('evesense.nativeMedia.record')}
+              </AppText>
+            </TouchableOpacity>
+            <TouchableOpacity
+              testID="write-task"
+              accessibilityRole="button"
+              accessibilityLabel={t('evesense.router.chat')}
+              disabled={disabled}
+              onPress={() => triggerActionNode(activeProfile, 'quick_chip')}
+              style={styles.circularActionBtn}
+            >
+              <MessageSquare size={20} color={accentColor} />
+              <AppText style={styles.secondaryActionText}>
+                {t('evesense.router.writeMessage')}
+              </AppText>
+            </TouchableOpacity>
+          </View>
+        </View>
+        <AppText style={styles.captureHint}>
+          {t('evesense.router.captureHint')}
+        </AppText>
         <View style={styles.gestureHintsRow}>
           <View style={styles.gestureHintPill}>
             <Hand size={12} color={theme.textSecondary} />
@@ -533,51 +603,6 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
             </AppText>
           </TouchableOpacity>
         </View>
-        <View style={styles.actionDock}>
-          <AppButton
-            testID="capture-task"
-            title={t('evesense.router.capture')}
-            variant="primary"
-            size="lg"
-            borderRadius={BorderRadius.pill}
-            leftIcon={<Camera size={20} color={Palette.white} />}
-            style={styles.mainScanBtn}
-            textStyle={styles.mainScanBtnText}
-            disabled={disabled}
-            onPress={() => triggerActionNode(activeProfile, 'manual_fab')}
-          />
-          <TouchableOpacity
-            accessibilityRole="button"
-            accessibilityLabel={t('evesense.nativeMedia.record')}
-            disabled={disabled || !gestureSettings.holdToTalk}
-            onPressIn={() => setIsRecording(true)}
-            onPressOut={() => {
-              setIsRecording(false);
-              triggerActionNode(
-                gestureSettings.holdToTalkAction,
-                'push_to_talk',
-              );
-            }}
-            style={[
-              styles.circularActionBtn,
-              isRecording && styles.circularActionBtnActive,
-            ]}
-          >
-            <Mic size={22} color={isRecording ? theme.primary : theme.text} />
-          </TouchableOpacity>
-          <TouchableOpacity
-            accessibilityRole="button"
-            accessibilityLabel={t('evesense.router.chat')}
-            disabled={disabled}
-            onPress={() => triggerActionNode(activeProfile, 'quick_chip')}
-            style={styles.circularActionBtn}
-          >
-            <MessageSquare size={20} color={accentColor} />
-          </TouchableOpacity>
-        </View>
-        <AppText style={styles.captureHint}>
-          {t('evesense.router.captureHint')}
-        </AppText>
       </AppCard>
       {!boundConnection && routingMode !== 'edge_local' && (
         <AppCard

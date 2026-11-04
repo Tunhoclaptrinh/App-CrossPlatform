@@ -1,5 +1,7 @@
 # Tài nguyên hồ sơ EveSense
 
+- [Ảnh trước/sau UI thân thiện: Home, hoạt động, chat/bàn phím](../bao-cao/ui-than-thien-2026-11-04/README.md).
+
 - [Ảnh UI Nhật ký gửi 04/11: Light/Dark, tìm kiếm và chữ lớn](../bao-cao/ui-nhat-ky-2026-11-04/README.md).
 
 - [Gallery năm view nghiệp vụ chi tiết](preview-2026-11-04-chi-tiet/index.html) ·

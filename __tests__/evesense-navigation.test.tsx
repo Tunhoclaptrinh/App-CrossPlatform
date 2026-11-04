@@ -16,6 +16,8 @@ import type { RootStackParamList } from '@/navigation/types';
 import i18n from '@/i18n';
 import { offlineQueue } from '@/services/evesense';
 import { createConfigurationBackup } from '@/services/evesense/configurationBackup';
+import * as nativeMedia from '@/services/evesense/nativeMedia';
+import { MultimodalDialogueSheet } from '@/screens/EveSenseHome/components/MultimodalDialogueSheet';
 
 const navigation = createNavigationContainerRef<RootStackParamList>();
 let view: TestRenderer.ReactTestRenderer;
@@ -269,6 +271,35 @@ test('Auto detects the draft immediately and stays automatic on the next capture
   expect(profile('auto').props.accessibilityState.selected).toBe(true);
   await act(async () => note().props.onChangeText('Ghi nhớ đồ: chìa khóa cất trong ngăn kéo'));
   expect(profile('inventory').props.accessibilityState.selected).toBe(true);
+});
+
+test('a cancelled mic touch leaves capture closed and labelled actions open the right draft', async () => {
+  const permission = jest.spyOn(nativeMedia, 'requestCapturePermission').mockImplementation(() => new Promise(() => {}));
+  const network = jest.spyOn(globalThis, 'fetch');
+  await act(async () => { await useAppStore.setState({
+    gestureSettings: { ...useAppStore.getState().gestureSettings, holdToTalk: true, holdToTalkAction: 'voice_assistant' },
+  }); });
+  const mic = () => view.root.findAll(node => node.props.testID === 'record-task' && typeof node.props.onPress === 'function')[0];
+  await act(async () => {
+    mic().props.onPressIn();
+    mic().props.onPressOut(); // cancelled touch / scrolling: no completed press
+  });
+  expect(view.root.findByType(MultimodalDialogueSheet).props.visible).toBe(false);
+  expect(permission).not.toHaveBeenCalled();
+  await press('record-task');
+  expect(view.root.findByType(MultimodalDialogueSheet).props).toMatchObject({ visible: true, triggerSource: 'push_to_talk' });
+  await act(async () => {
+    view.root.findAll(node => node.type === Modal && node.props.visible)[0].props.onShow();
+  });
+  expect(permission).toHaveBeenCalledWith('microphone');
+  const close = view.root.findAll(node => node.props.accessibilityLabel === 'Đóng' && typeof node.props.onPress === 'function')[0];
+  await act(async () => close.props.onPress());
+  await press('write-task');
+  expect(view.root.findByType(MultimodalDialogueSheet).props).toMatchObject({ visible: true, triggerSource: 'quick_chip' });
+  await act(async () => {
+    view.root.findAll(node => node.type === Modal && node.props.visible)[0].props.onShow();
+  });
+  expect(network).not.toHaveBeenCalled();
 });
 
 test('manual override stays locked while editing a conflicting note', async () => {

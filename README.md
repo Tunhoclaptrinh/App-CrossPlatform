@@ -2,12 +2,14 @@
 
 ## Cập nhật app — 04/11/2026
 
-Trang **Tác vụ → Nhật ký gửi** có tìm kiếm không dấu, lọc trạng thái, xem chi tiết
-biên nhận và mã sự kiện để đối chiếu. Hiển thị 3 lượt trước, xem thêm từng 10 lượt;
-nút đọc lại chỉ đọc dữ liệu trên máy. Không coi HTTP 200 là hoàn tất nghiệp vụ.
+Trang **Tác vụ** có ba nút rõ chức năng: Chụp ảnh, Ghi âm, Viết lời nhắn; chat mở
+sẵn bàn phím để nhập. **Hoạt động gần đây** có tìm không dấu, 5 bộ lọc cuộn ngang,
+biểu tượng và trạng thái ngắn. Chi tiết giữ đầy đủ mã HTTP, giải thích và mã sự kiện.
+Hiển thị 3 lượt trước, xem thêm từng 10 lượt; đọc lại chỉ đọc dữ liệu trên máy.
+Không coi HTTP 200 là hoàn tất nghiệp vụ.
 Kiểm định: `pnpm run lint --max-warnings=0`, `pnpm exec tsc --noEmit`,
-`pnpm test --runInBand` — **22 suites / 210 tests pass**.
-[Hướng dẫn, ảnh Android và giới hạn kiểm chứng](docs/eveSense/ho-so-du-an/bao-cao/ui-nhat-ky-2026-11-04/README.md).
+`pnpm test --runInBand` — **22 suites / 212 tests pass**.
+[Ảnh UI mới và kiểm chứng](docs/eveSense/ho-so-du-an/bao-cao/ui-than-thien-2026-11-04/README.md).
 
 Các số lượng test trong các mục lịch sử bên dưới thuộc các mốc cũ.
 

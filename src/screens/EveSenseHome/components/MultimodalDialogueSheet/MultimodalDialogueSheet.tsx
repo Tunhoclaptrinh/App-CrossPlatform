@@ -175,7 +175,7 @@ export const MultimodalDialogueSheet: React.FC<
     <Modal
       visible={visible}
       transparent
-      statusBarTranslucent
+      statusBarTranslucent={false}
       hardwareAccelerated
       animationType="fade"
       onRequestClose={close}
@@ -184,6 +184,8 @@ export const MultimodalDialogueSheet: React.FC<
           media.toggleRecording();
         } else if (triggerSource === 'manual_fab') {
           media.select('camera');
+        } else if (triggerSource === 'quick_chip') {
+          inputRef.current?.focus();
         }
       }}
     >

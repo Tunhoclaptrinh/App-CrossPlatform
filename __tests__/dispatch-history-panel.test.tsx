@@ -1,5 +1,5 @@
 import React from 'react';
-import { TextInput } from 'react-native';
+import { Text, TextInput } from 'react-native';
 import TestRenderer, { act } from 'react-test-renderer';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AppBadge } from '@/components';
@@ -22,6 +22,7 @@ const entries: DispatchHistoryEntry[] = states.map((processingState, index) => (
   timestamp: '2026-11-04T10:00:00.000Z', processingState, httpStatus: index === 5 ? undefined : 200,
 }));
 const text = () => JSON.stringify(view.toJSON());
+const nativeTexts = () => view.root.findAllByType(Text).map(node => React.Children.toArray(node.props.children).join(''));
 const Badge = (AppBadge as unknown as { type: typeof AppBadge }).type;
 const receipts = () => view.root.findAllByType(Badge).map(node => node.props.label);
 async function render() { await act(async () => { view = TestRenderer.create(<DispatchHistoryPanel refreshKey={0} />); }); }
@@ -48,19 +49,19 @@ test('keeps accepted and queued out of completed and separates review states fro
   await render();
   expect(receipts()).toHaveLength(3);
   await press('history-filter-completed');
-  expect(receipts()).toEqual([i18n.t('evesense.delivery.states.completed')]);
+  expect(receipts()).toEqual([i18n.t('evesense.delivery.shortStates.completed')]);
   await press('history-filter-pending');
-  expect(receipts()).toEqual(['accepted', 'queued'].map(state => i18n.t(`evesense.delivery.states.${state}`)));
+  expect(receipts()).toEqual(['accepted', 'queued'].map(state => i18n.t(`evesense.delivery.shortStates.${state}`)));
   await press('history-filter-attention');
-  expect(receipts()).toEqual(['review_required', 'remote_error', 'unknown'].map(state => i18n.t(`evesense.delivery.states.${state}`)));
+  expect(receipts()).toEqual(['review_required', 'remote_error', 'unknown'].map(state => i18n.t(`evesense.delivery.shortStates.${state}`)));
   await press('history-filter-local');
-  expect(receipts()).toEqual([i18n.t('evesense.delivery.states.local')]);
+  expect(receipts()).toEqual([i18n.t('evesense.delivery.shortStates.local')]);
 });
 
 test('combines accent-insensitive search with status filters, destination, HTTP and correlation ID', async () => {
   await render();
   await search('  HOA DON  da nang make 200 receipt-1  ');
-  expect(receipts()).toEqual([i18n.t('evesense.delivery.states.completed')]);
+  expect(receipts()).toEqual([i18n.t('evesense.delivery.shortStates.completed')]);
   await press('history-filter-pending');
   expect(receipts()).toHaveLength(0);
   expect(text()).toContain('Không có lượt gửi phù hợp');
@@ -68,7 +69,7 @@ test('combines accent-insensitive search with status filters, destination, HTTP 
   expect(receipts()).toHaveLength(3);
   expect(view.root.findByType(TextInput).props.value).toBe('');
   await search('tren thiet bi');
-  expect(receipts()).toEqual([i18n.t('evesense.delivery.states.local')]);
+  expect(receipts()).toEqual([i18n.t('evesense.delivery.shortStates.local')]);
   await press('history-clear-search');
   await search('Hóa đơn Đà Nẵng'.normalize('NFD'));
   expect(receipts()).toHaveLength(3);
@@ -76,7 +77,9 @@ test('combines accent-insensitive search with status filters, destination, HTTP 
 
 test('opens one receipt at a time with a truthful explanation and selectable event ID', async () => {
   await render();
+  expect(nativeTexts()).not.toContain('HTTP 200');
   await press('history-details-receipt-0');
+  expect(nativeTexts()).toContain('HTTP 200');
   expect(text()).toContain('chưa xác nhận kết quả nghiệp vụ');
   expect(view.root.findAll(node => node.props.selectable && node.props.children === 'receipt-0').length).toBeGreaterThan(0);
   await press('history-details-receipt-1');
@@ -124,13 +127,13 @@ test('read failure can be retried without mutating or resubmitting any event', a
 test('renders a first-use empty state and localizes searching and receipts in English', async () => {
   await AsyncStorage.removeItem('@evesense_dispatch_history_v1');
   await render();
-  expect(text()).toContain('Chưa có lượt gửi');
+  expect(text()).toContain('Hoạt động đầu tiên sẽ xuất hiện');
   expect(view.root.findAllByType(TextInput)).toHaveLength(0);
   await AsyncStorage.setItem('@evesense_dispatch_history_v1', JSON.stringify(entries));
   await act(async () => { await i18n.changeLanguage('en'); });
   await press('history-refresh');
   await search('completion');
-  expect(receipts()).toEqual([i18n.t('evesense.delivery.states.completed')]);
+  expect(receipts()).toEqual([i18n.t('evesense.delivery.shortStates.completed')]);
   await press('history-details-receipt-1');
   expect(text()).toContain('matching event ID');
 });
@@ -143,4 +146,15 @@ test('ignores a stale read after the panel is unmounted', async () => {
   await act(async () => view.unmount());
   await act(async () => resolveRead(entries));
   expect(view.toJSON()).toBeNull();
+});
+
+test('keeps technical history guidance available behind an accessible disclosure', async () => {
+  await render();
+  const guidance = i18n.t('evesense.delivery.description');
+  expect(text()).not.toContain(guidance);
+  await press('history-info');
+  expect(text()).toContain(guidance);
+  await press('history-info');
+  expect(text()).not.toContain(guidance);
+  expect(receipts()).toHaveLength(3);
 });

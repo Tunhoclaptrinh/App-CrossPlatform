@@ -1,10 +1,10 @@
 # TÀI LIỆU BÀN GIAO NGỮ CẢNH DỰ ÁN (PROJECT HANDOVER CONTEXT)
 ## EveSense — Smart Task & Multimodal Sensing Mesh Node
 
-> **Thời điểm cập nhật:** 2026-11-04 (Nhật ký gửi có tìm kiếm/lọc/biên nhận; native media giữ nguyên)
+> **Thời điểm cập nhật:** 2026-11-04 (UI Tác vụ/Hoạt động thân thiện hơn và chat với bàn phím; native media giữ nguyên)
 > **Chức năng thiết bị:** Đã nối recorder/player, STT, camera/photo/document picker. Android build pass; đã xác minh M4A/AAC60s/489144bytes và ảnh picker decode thật. Camera, picker PDF/TXT/M4A và lưu/đọc lại offline đã kiểm chứng; STT phụ thuộc recognizer/model và đầu vào host; wakeword/TTS/accelerometer vẫn chưa có listener thật. Xem `docs/eveSense/NATIVE_MEDIA_VERIFICATION_2026-11-04.md`; audit03/11 là trạng thái trước bản native.
 > **Trạng thái Git:** Mobile ở `feat/evesense`; kiểm tra `git status`/`git log` trước khi commit hoặc đồng bộ. Các ghi chú đã push/merge ở các phần lịch sử không đại diện cho working tree hiện tại.
-> **Trạng thái Quality Gates hiện tại:** **100% ĐẠT** (22/22 Jest Test Suites — 210/210 Unit Tests Pass, 0 TypeScript Error, 0 ESLint Warning).
+> **Trạng thái Quality Gates hiện tại:** **100% ĐẠT** (22/22 Jest Test Suites — 212/212 Unit Tests Pass, 0 TypeScript Error, 0 ESLint Warning).
 > **Hồ sơ dự án:** [docs/eveSense/ho-so-du-an/README.md](docs/eveSense/ho-so-du-an/README.md) là chỉ mục chính tài liệu/báo cáo/biểu đồ/tài nguyên EveSense; có bản sao đầu ra BA độc lập với xưởng, trạng thái draft chưa owner duyệt.
 > **Thư mục làm việc hiện tại:** `/home/tuant-ubuntu-hp/Projects/Study/ReactNative` (Mobile Git: `app/`; Server Git: `server/`; workspace root là repo điều phối dùng Git submodules cho hai repo con).
 
@@ -204,3 +204,23 @@ Make; so sánh toàn bộ 2 key/value trong database trước/sau bằng hash gi
 Đã trả Light/font small/control sm/header sm/VI, density272/font0.85. Metro chạy nền
 2 worker sau khi phiên cũ nhận SIGTERM. Ảnh thật, giới hạn và checklist:
 [báo cáo Nhật ký gửi](docs/eveSense/ho-so-du-an/bao-cao/ui-nhat-ky-2026-11-04/README.md).
+
+## UI thân thiện hơn — 04/11/2026
+
+Sau phản hồi của người dùng: Home có câu hỏi dễ hiểu, khung ngắm gọn và ba nút
+Chụp ảnh/Ghi âm/Viết lời nhắn. Giữ profile/mode/cử chỉ; mic không mở từ touch
+release bị hủy, chỉ mở từ `onPress`. Chat quick_chip focus ô nhập sau onShow.
+Modal dùng statusBarTranslucent=false để giữ cả header và composer khi mở bàn
+phím trên Android; không sửa native hoặc keyboard behavior của Base.
+
+Hoạt động gần đây dùng icon semantic, badge ngắn, nơi nhận và thời gian gọn.
+Tìm kiếm vẫn nhận nhãn cũ và mới; 5 filter cuộn ngang, HTTP/mã sự kiện/diễn giải
+ở Chi tiết, hướng dẫn dài ở nút Về lịch sử hoạt động. Không bỏ dữ liệu hoặc
+chức năng. Lint/tsc sạch, 22 suites / 212 tests pass; hai test mới bảo vệ disclosure
+và thao tác mic hủy/record/write. Báo cáo và ảnh:
+[UI thân thiện](docs/eveSense/ho-so-du-an/bao-cao/ui-than-thien-2026-11-04/README.md).
+
+Android Light/Dark, 360dp/system font 1.3, header/composer/footer với bàn phím đã
+kiểm chứng. Đã trả Light/VI/font small/control sm/header sm, density272/font0.85;
+hash toàn bộ 2 key/value storage trước/sau khớp, không gửi Make. Workspace 17/17
+pass. Ảnh trước/sau trong hồ sơ app; commit local, không push nhánh BA master.

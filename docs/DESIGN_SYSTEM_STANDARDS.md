@@ -4,9 +4,14 @@
 
 Màn Tác vụ tái sử dụng Base qua props có sẵn; không thay API/common components.
 Bộ lọc và nút icon dùng min-height 44dp từ `ControlSize.md`, viền/bo pill và màu
-theo theme. Filter wrap theo chiều ngang; badge có min-height theo token và
+theo theme. Filter cuộn ngang một hàng; badge có min-height theo token và
 height tự động để nhãn dài/chữ lớn không bị cắt. Chi tiết biên nhận mở trong
 dòng cuộn của ScreenWrapper, không tạo modal chồng lên composer.
+
+Home ưu tiên một CTA chụp ảnh và hai nút phụ có cả icon/nhãn. Nút phụ cho chữ
+co/xuống dòng khi cần. Tên, nơi nhận, thời gian của hoạt động tạo thành một nhóm;
+icon/badge dùng màu semantic, dữ liệu HTTP chuyển vào phần mở rộng. Không đổi
+font/control size đã lưu chỉ để có ảnh demo đẹp hơn.
 
 > **Phiên bản:** v2.0  
 > **Áp dụng cho:** Toàn bộ Base Components trong `src/components/common`, màn hình ứng dụng và Storybook Showcase.

@@ -15,6 +15,18 @@ async sau blur/unmount. Tái sử dụng AppInput/AppButton/AppBadge/AppCard; st
 cục bộ với token, tối thiểu 44dp cho nút và badge tự tăng chiều cao khi chữ xuống dòng.
 Xem [báo cáo triển khai](eveSense/ho-so-du-an/bao-cao/ui-nhat-ky-2026-11-04/README.md).
 
+Đợt UI thân thiện tiếp theo: nhãn hiển thị là Hoạt động gần đây, badge dùng
+`shortStates`; tìm kiếm vẫn nhận cả `states` cũ. Filter cuộn ngang một hàng;
+HTTP và diễn giải dài nằm trong Chi tiết/Về lịch sử hoạt động. Không ẩn dữ liệu
+khỏi khả năng tra cứu. Home đặt ba hành động có nhãn riêng; mic chỉ kích hoạt
+ở `onPress`, không chạy từ `onPressOut` khi hủy chạm hoặc cuộn.
+
+Copilot focus ô nhập từ `Modal.onShow` khi nguồn là `quick_chip`. Riêng modal
+này dùng `statusBarTranslucent=false` để tránh dịch khung chat trên Android khi
+bàn phím mở; giữ KeyboardAvoidingView và safe area hiện có. Đây là xử lý cục bộ,
+không đổi ScreenWrapper, native hoặc mẫu keyboard avoidance của Base. Xem
+[ảnh và kiểm chứng](eveSense/ho-so-du-an/bao-cao/ui-than-thien-2026-11-04/README.md).
+
 ## Hồ sơ dự án EveSense
 
 Đầu ra tài liệu/BA riêng của app đặt tại `docs/eveSense/ho-so-du-an/`: `tai-lieu/`,
