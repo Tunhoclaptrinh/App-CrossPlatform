@@ -31,3 +31,5 @@ chưa gán. Các CSV gốc giữ provenance của workspace cũ; `source-index.j
 đường dẫn gốc; nếu cập nhật snapshot BA thì tạo một đợt mới.
 
 - [Kho workflow mở rộng và trạng thái model native — 05/11/2026](workflow-catalog-2026-11-05/README.md) — metadata/API, Android QA; native deferred.
+
+- [Native runtime được duyệt: bridge thật và chặn tải/chạy trên máy yếu](native-runtime-2026-11-05/README.md) — module integration, chưa có model.

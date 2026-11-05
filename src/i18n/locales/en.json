@@ -626,7 +626,9 @@
         "availableMemoryLow": "Available RAM is too low. Close other apps and check again.",
         "diskUnknown": "Free model storage could not be measured.",
         "diskLow": "There is not enough free space to download, verify and store the model safely."
-      }
+      },
+      "runtimeLinked": "llama.rn {{version}} is linked (experimental). No model is installed; downloads and inference remain disabled. Built-in recognition stays active.",
+      "runtimeUnavailable": "The native runtime could not initialize. Use a build containing the module and recheck; built-in recognition remains available."
     },
     "workflowCatalog": {
       "title": "Workflow catalog",

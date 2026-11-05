@@ -59,7 +59,7 @@ export interface LocalAiAssessment {
   reasons: CompatibilityReason[];
   hardwareEligible: boolean;
   canInstall: false;
-  runtimeStatus: 'not_integrated';
+  runtimeStatus: 'not_integrated' | 'ready' | 'unavailable' | 'unsupported';
 }
 
 const validBytes = (value: number | undefined): value is number =>
@@ -70,6 +70,7 @@ export function assessLocalAi(
   snapshot: DeviceAiSnapshot,
   language: string,
   now = Date.now(),
+  runtimeStatus: LocalAiAssessment['runtimeStatus'] = 'not_integrated',
 ): LocalAiAssessment {
   const languageCode = language.toLowerCase().split(/[-_]/)[0];
   const suggestedModel = LOCAL_MODEL_PROFILES.find(model =>
@@ -112,7 +113,7 @@ export function assessLocalAi(
     hardwareEligible: reasons.length === 0,
     // Hardware fit alone must never expose a non-functional installer.
     canInstall: false,
-    runtimeStatus: 'not_integrated',
+    runtimeStatus,
   };
 }
 

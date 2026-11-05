@@ -59,3 +59,5 @@ database, ghi âm thật và backup cấu hình không được đưa vào Git. 
 trong app tiếp tục đặt ở `src/assets/`; thư mục này phục vụ tài liệu dự án.
 
 - [Kho workflow mở rộng và trạng thái model native — 05/11/2026](bao-cao/workflow-catalog-2026-11-05/README.md) — metadata/API, Android QA; native deferred.
+
+- [Native runtime được duyệt: bridge thật và chặn tải/chạy trên máy yếu](tai-lieu/native-runtime-2026-11-05/README.md) — module integration, chưa có model.

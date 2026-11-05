@@ -5,11 +5,16 @@ import { useAppStore } from '@/hooks/useAppStore';
 import i18n from '@/i18n';
 import { GIB } from '@/services/ai/onDevice/compatibility';
 import { readDeviceAiSnapshot } from '@/services/ai/onDevice/deviceProbe';
+import { readNativeRuntimeSnapshot } from '@/services/ai/onDevice/runtimeProbe';
 import { OnDeviceAiPanel } from '@/screens/EveSenseSettings/components/OnDeviceAiPanel/OnDeviceAiPanel';
 
 jest.mock('@/services/ai/onDevice/deviceProbe', () => ({
   readDeviceAiSnapshot: jest.fn(),
 }));
+jest.mock('@/services/ai/onDevice/runtimeProbe', () => ({
+  readNativeRuntimeSnapshot: jest.fn(),
+}));
+const runtimeProbe = jest.mocked(readNativeRuntimeSnapshot);
 const probe = jest.mocked(readDeviceAiSnapshot);
 let view: TestRenderer.ReactTestRenderer;
 const capable = () => ({
@@ -45,6 +50,8 @@ beforeEach(async () => {
   });
   probe.mockReset();
   probe.mockResolvedValue(capable());
+  runtimeProbe.mockReset();
+  runtimeProbe.mockResolvedValue({status: 'ready', version: '0.13.0-rc.9', backendCount: 1});
 });
 afterEach(async () => {
   if (view) await act(async () => view.unmount());
@@ -61,7 +68,8 @@ test('real low-RAM values produce warnings, retain the existing engine and show 
   expect(text()).toContain('Chưa đề xuất cài model AI');
   expect(text()).toContain('RAM khả dụng hiện quá thấp');
   expect(text()).toContain('Đang dùng bộ nhận diện gọn nhẹ');
-  expect(text()).toContain('chưa tích hợp bộ chạy model');
+  expect(text()).toContain('đã liên kết (thử nghiệm)');
+  expect(text()).toContain('Chưa có model');
   expect(
     view.root.findAll(
       node =>
@@ -81,14 +89,23 @@ test('recheck refreshes volatile memory without writing preferences or calling a
   expect(await AsyncStorage.getItem('@app/unified_store')).toBe(storeBefore);
   expect(fetch).not.toHaveBeenCalled();
 });
-test('sufficient resources still show the runtime prerequisite and truthful text-only model details', async () => {
+test('sufficient resources and a linked runtime still do not enable downloads or inference', async () => {
   await render();
   expect(text()).toContain('Đạt ngưỡng tài nguyên ban đầu');
-  expect(text()).toContain('chưa tích hợp bộ chạy model');
+  expect(text()).toContain('chưa bật tải hoặc suy luận');
   await press('local-ai-details');
   expect(text()).toContain('Qwen3 0.6B');
   expect(text()).toContain('chỉ xử lý chữ');
   expect(text()).toContain('chưa phải benchmark');
+});
+test('a missing native module reports recovery instead of claiming a working runtime', async () => {
+  runtimeProbe.mockResolvedValue({status: 'unavailable', version: '0.13.0-rc.9', backendCount: 0});
+  await render();
+  expect(text()).toContain('Chưa khởi tạo được bộ chạy native');
+  expect(text()).not.toContain('đã liên kết (thử nghiệm)');
+  runtimeProbe.mockResolvedValue({status: 'ready', version: '0.13.0-rc.9', backendCount: 1});
+  await press('recheck-local-ai');
+  expect(text()).toContain('đã liên kết (thử nghiệm)');
 });
 test('probe failure is recoverable and never presents an eligible device', async () => {
   probe.mockRejectedValue(new Error('native unavailable'));

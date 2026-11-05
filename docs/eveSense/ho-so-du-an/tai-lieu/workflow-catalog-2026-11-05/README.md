@@ -1,5 +1,7 @@
 # Workflow và gói model: trạng thái triển khai
 
+> Cập nhật sau đợt catalog: người dùng đã duyệt lại runtime native. Xem [trạng thái mới](../native-runtime-2026-11-05/README.md); phần deferred dưới đây ghi lịch sử trước duyệt.
+
 Ngày 05/11/2026. Người dùng **chưa cho phép sửa dependencies/native**. Không áp dụng
 native-runtime.patch, không thêm llama.rn/lockfile/Gradle/Pods, không tải weights,
 không load LLM và không đổi router/store/common/navigation. Máy ảo1,44GiB RAM vẫn

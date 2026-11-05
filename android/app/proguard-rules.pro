@@ -31,4 +31,5 @@
 # React Native Screens & Safe Area Context
 -keep class com.swmansion.rnscreens.** { *; }
 -keep class com.th3rdwave.safeareacontext.** { *; }
-
+# Optional on-device model runtime; CPU first, capability-gated.
+-keep class com.rnllama.** { *; }

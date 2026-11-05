@@ -626,7 +626,9 @@
         "availableMemoryLow": "RAM khả dụng hiện quá thấp. Đóng bớt ứng dụng rồi kiểm tra lại.",
         "diskUnknown": "Chưa đo được dung lượng trống dành cho model.",
         "diskLow": "Dung lượng trống chưa đủ để tải, kiểm tra và lưu model an toàn."
-      }
+      },
+      "runtimeLinked": "Bộ chạy llama.rn {{version}} đã liên kết (thử nghiệm). Chưa có model; chưa bật tải hoặc suy luận. Bộ nhận diện gọn nhẹ vẫn đang hoạt động.",
+      "runtimeUnavailable": "Chưa khởi tạo được bộ chạy native. Hãy dùng bản app đã build đủ module rồi kiểm tra lại; nhận diện gọn nhẹ vẫn dùng được."
     },
     "workflowCatalog": {
       "title": "Kho workflow",

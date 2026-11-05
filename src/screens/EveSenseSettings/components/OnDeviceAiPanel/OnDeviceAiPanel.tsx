@@ -7,6 +7,8 @@ import { useThemeMode } from '@/hooks';
 import { assessLocalAi, GIB } from '@/services/ai/onDevice/compatibility';
 import type { DeviceAiSnapshot } from '@/services/ai/onDevice/compatibility';
 import { readDeviceAiSnapshot } from '@/services/ai/onDevice/deviceProbe';
+import { readNativeRuntimeSnapshot } from '@/services/ai/onDevice/runtimeProbe';
+import type { NativeRuntimeSnapshot } from '@/services/ai/onDevice/runtimeProbe';
 import { createStyles } from './styles';
 
 export function OnDeviceAiPanel() {
@@ -14,6 +16,7 @@ export function OnDeviceAiPanel() {
   const { theme } = useThemeMode();
   const styles = createStyles(theme);
   const [snapshot, setSnapshot] = useState<DeviceAiSnapshot>();
+  const [runtime, setRuntime] = useState<NativeRuntimeSnapshot>();
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
   const [details, setDetails] = useState(false);
@@ -24,11 +27,18 @@ export function OnDeviceAiPanel() {
     setLoading(true);
     setFailed(false);
     try {
-      const next = await readDeviceAiSnapshot();
-      if (alive.current && request === sequence.current) setSnapshot(next);
+      const [next, nativeRuntime] = await Promise.all([
+        readDeviceAiSnapshot(),
+        readNativeRuntimeSnapshot(),
+      ]);
+      if (alive.current && request === sequence.current) {
+        setSnapshot(next);
+        setRuntime(nativeRuntime);
+      }
     } catch {
       if (alive.current && request === sequence.current) {
         setSnapshot(undefined);
+        setRuntime(undefined);
         setFailed(true);
       }
     } finally {
@@ -47,7 +57,12 @@ export function OnDeviceAiPanel() {
     };
   }, [refresh]);
   const assessment = snapshot
-    ? assessLocalAi(snapshot, i18n.resolvedLanguage ?? i18n.language)
+    ? assessLocalAi(
+        snapshot,
+        i18n.resolvedLanguage ?? i18n.language,
+        Date.now(),
+        runtime?.status ?? 'unavailable',
+      )
     : undefined;
   const format = (bytes: number | undefined) =>
     bytes === undefined
@@ -104,8 +119,13 @@ export function OnDeviceAiPanel() {
                 ))}
               </View>
             )}
-            <AppText style={styles.text}>
-              {t('evesense.localAi.runtimePending')}
+            <AppText testID="local-ai-runtime-status" style={styles.text}>
+              {t(
+                runtime?.status === 'ready'
+                  ? 'evesense.localAi.runtimeLinked'
+                  : 'evesense.localAi.runtimeUnavailable',
+                { version: runtime?.version },
+              )}
             </AppText>
           </>
         )}

@@ -56,6 +56,15 @@ test('storage space accounts for safe download and verification headroom', () =>
     assessLocalAi({ ...capable, freeDiskBytes: GIB }, 'vi', now).reasons,
   ).toEqual(['diskLow']);
 });
+test('a linked runtime never bypasses hardware safety or enables an unwired installer', () => {
+  expect(assessLocalAi(capable, 'vi', now, 'ready')).toMatchObject({
+    runtimeStatus: 'ready', hardwareEligible: true, canInstall: false,
+    selectedEngine: 'builtin_rules',
+  });
+  expect(assessLocalAi({...capable, availableMemoryBytes: 0.25 * GIB}, 'vi', now, 'ready')).toMatchObject({
+    runtimeStatus: 'ready', hardwareEligible: false, canInstall: false,
+  });
+});
 test.each([undefined, NaN, -1, Infinity, 1.5])(
   'invalid memory %s fails closed',
   bytes => {

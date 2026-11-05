@@ -1,6 +1,6 @@
-# Runtime on-device — proposal chưa áp dụng
+# Runtime on-device — proposal đã được duyệt
 
-**Quyết định mới nhất 05/11/2026:** người dùng chưa cho phép sửa dependencies/native. Proposal và patch giữ để tham khảo, không áp dụng; không tiếp tục cài runtime hoặc tải weights trong phạm vi hiện tại.
+**Quyết định mới nhất 05/11/2026:** người dùng xác nhận lần chọn trước là chưa cho phép, sau đó đã phê duyệt rõ ràng **đúng phạm vi proposal runtime**. Đã áp dụng dependency/lock/ProGuard, build/cài Android và kiểm chứng JSI thật thành công. Không tự tải model. Các mục “chưa áp dụng” bên dưới là lịch sử của proposal trước duyệt; trạng thái cuối ở báo cáo runtime mới.
 
 Ngày 05/11/2026. Phần kiểm tra RAM/disk/ngôn ngữ đã viết riêng, không sửa Core.
 Máy hiện tại chỉ khoảng1,44 GiB RAM, dưới ngưỡng thử nghiệm của app; không tải
@@ -54,3 +54,5 @@ Cập nhật cuối đợt catalog: registry/metadata upstream đã đọc đư�
 package được kiểm tra riêng trong /tmp. Không cài vào app; package.json/pnpm-lock
 và native vẫn nguyên vẹn. Model manifest pin và installer mock-port là chuẩn bị
 logic riêng, không đổi quyết định deferred hoặc bật tải/chạy cho người dùng.
+
+[Báo cáo sau duyệt](../../bao-cao/native-runtime-2026-11-05/README.md):30suites/309tests, native linked, storage giữ nguyên; chưa tải/chạy model.

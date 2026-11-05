@@ -21,3 +21,5 @@ spoken STT, phản hồi webhook và kết quả nghiệp vụ tại đích là 
 nhau. Báo cáo BA chưa tạo điểm chất lượng model hoặc chữ ký phê duyệt.
 
 - [Kho workflow mở rộng và trạng thái model native — 05/11/2026](workflow-catalog-2026-11-05/README.md) — metadata/API, Android QA; native deferred.
+
+- [Native runtime được duyệt: bridge thật và chặn tải/chạy trên máy yếu](native-runtime-2026-11-05/README.md) — module integration, chưa có model.
