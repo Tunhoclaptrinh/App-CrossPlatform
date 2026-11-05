@@ -29,3 +29,5 @@ Các tài liệu sản phẩm có sẵn được giữ nguyên đường dẫn:
 chưa gán. Các CSV gốc giữ provenance của workspace cũ; `source-index.json` cung cấp
 đường dẫn tương đối repo mobile để tra trên máy khác. Sửa tài liệu sản phẩm tại
 đường dẫn gốc; nếu cập nhật snapshot BA thì tạo một đợt mới.
+
+- [Kho workflow mở rộng và trạng thái model native — 05/11/2026](workflow-catalog-2026-11-05/README.md) — metadata/API, Android QA; native deferred.

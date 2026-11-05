@@ -19,3 +19,5 @@
 Phân biệt ngày/baseline của báo cáo với hiện trạng mới. Unit tests, ghi file audio,
 spoken STT, phản hồi webhook và kết quả nghiệp vụ tại đích là các lớp bằng chứng khác
 nhau. Báo cáo BA chưa tạo điểm chất lượng model hoặc chữ ký phê duyệt.
+
+- [Kho workflow mở rộng và trạng thái model native — 05/11/2026](workflow-catalog-2026-11-05/README.md) — metadata/API, Android QA; native deferred.

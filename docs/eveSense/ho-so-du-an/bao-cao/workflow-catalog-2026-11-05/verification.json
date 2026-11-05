@@ -1,0 +1,66 @@
+{
+  "date": "2026-11-05",
+  "app": {
+    "lint": {
+      "errors": 0,
+      "warnings": 0,
+      "command": "pnpm run lint --max-warnings=0"
+    },
+    "typescript": {
+      "errors": 0,
+      "command": "pnpm exec tsc --noEmit"
+    },
+    "jest": {
+      "suites": 29,
+      "tests": 301,
+      "failed": 0,
+      "command": "pnpm test --runInBand"
+    },
+    "catalog_recheck": {
+      "suites": 2,
+      "tests": 10,
+      "failed": 0
+    }
+  },
+  "gateway": {
+    "build": "passed",
+    "typescript": "passed",
+    "tests": 13,
+    "failed": 0
+  },
+  "workspace": {
+    "tests": 17,
+    "failed": 0,
+    "catalog_artifact_snapshot_check": "passed"
+  },
+  "blueprints": {
+    "universal_router_modules": 22,
+    "evidence_router_modules": 18,
+    "evidence_tests": 8,
+    "failed": 0
+  },
+  "android": {
+    "device": "emulator-5554",
+    "api": 34,
+    "catalog_http": "passed",
+    "offline_retention": "passed_after_cache_expiry",
+    "system_share_sheet": "opened_and_dismissed",
+    "temporary_connection_removed": true,
+    "temporary_server_stopped": true,
+    "persisted_key_values_compared": 2,
+    "all_storage_hashes_unchanged": true
+  },
+  "runtime": {
+    "native_dependency_approval": "declined_for_now",
+    "native_patch_applied": false,
+    "weights_downloaded": false,
+    "llm_inference_run": false,
+    "model_installer_tests": "11 mocked-port tests, not real downloads"
+  },
+  "limitations": [
+    "Cloud scenarios not deployed/UAT",
+    "No new execution engine or durable ledger",
+    "No new iOS/physical-device/Dark/large-font panel QA",
+    "No store release"
+  ]
+}

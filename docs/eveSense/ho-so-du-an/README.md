@@ -57,3 +57,5 @@ Mã nguồn skill, scripts phát triển, vendor, bài tập và tài liệu chu
 riêng thuộc xưởng BA-Exam, không lưu vào hồ sơ app. Credentials, webhook cá nhân,
 database, ghi âm thật và backup cấu hình không được đưa vào Git. Tài nguyên chạy
 trong app tiếp tục đặt ở `src/assets/`; thư mục này phục vụ tài liệu dự án.
+
+- [Kho workflow mở rộng và trạng thái model native — 05/11/2026](bao-cao/workflow-catalog-2026-11-05/README.md) — metadata/API, Android QA; native deferred.

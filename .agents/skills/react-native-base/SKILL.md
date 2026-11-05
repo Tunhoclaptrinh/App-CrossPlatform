@@ -648,3 +648,23 @@ Mô tả mới phân biệt ghi âm thật ở Tác vụ với mô phỏng tại
 Mobile vẫn là repo độc lập trên `feat/evesense`; repo workspace cha ghim `app/` và `server/` bằng Git submodules. Khi có workspace, đọc `docs/TEAM_SETUP.md` tại workspace root và chạy `npm run setup`, sau đó `npm run dev` tại root. Nếu chỉ clone mobile, dùng hướng dẫn mobile hiện có. Commit/push repo con trước rồi mới cập nhật con trỏ repo cha; không commit trong detached HEAD. Credentials và dữ liệu app/AVD không được chuyển bằng Git.
 
 Workspace và Gateway đã có remote GitHub: [EveSense-Workspace](https://github.com/Tunhoclaptrinh/EveSense-Workspace), [EveSense-Gateway](https://github.com/Tunhoclaptrinh/EveSense-Gateway). Hướng dẫn clone/setup cho team: [TEAM_SETUP.md](https://github.com/Tunhoclaptrinh/EveSense-Workspace/blob/main/docs/TEAM_SETUP.md). Git dùng SSH; không cần gh auth login để push khi SSH key đã hoạt động.
+
+
+### Workflow catalog and deferred model artifacts — 2026-11-05
+
+WorkflowCatalogPanel is feature-local to TemplateLibrary; styles use tokens in
+styles.ts. Bundled manifests are generated from server/src/modules/workflows/catalog
+by root pnpm workflows:sync; workflows:check verifies canonical blueprint hashes,
+Gateway asset copies and app snapshot. Validate strict bounded schemas; metadata
+cannot define executable/credential fields or mutate global routing/connections.
+Keep Cloud setup_required until independently configured/UAT. GET catalog is public
+reviewed metadata; manual reads never forward saved auth, cookies/device IDs or task
+payloads. Retain current catalog on failure; remote state stays screen-local.
+Sharing paths uses OS Share because existing Base clipboard is in-memory only.
+
+Native dependency/runtime proposal is deferred by explicit user decision. No weights
+or module integration. modelInstaller is an unwired port/guard factory with pinned
+package revisions, consent, fresh checks, size/hash verification, partial/atomic
+commit and scoped cancellation/removal; mock tests are not inference benchmarks.
+Preserve current Core/store/native/dependencies; broader past archive approval does
+not authorize this runtime. See the app dossier workflow-catalog-2026-11-05 report.

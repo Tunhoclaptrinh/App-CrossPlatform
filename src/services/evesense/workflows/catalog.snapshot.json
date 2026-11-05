@@ -1,0 +1,438 @@
+{
+  "schemaVersion": 1,
+  "revision": "3c4a3024eba90739fc76014b0bc72549097423139d92039386ba25d0102edf5e",
+  "workflows": [
+    {
+      "schemaVersion": 1,
+      "id": "conversational-assistant",
+      "version": "1.0.0",
+      "provider": "make",
+      "readiness": "setup_required",
+      "templateId": "conversation_journal",
+      "name": {
+        "vi": "Trợ lý hội thoại",
+        "en": "Conversational assistant"
+      },
+      "summary": {
+        "vi": "Hỏi đáp qua workflow AI đã kết nối; cần kiểm tra thời gian phản hồi.",
+        "en": "Use a configured conversational AI workflow with explicit response handling."
+      },
+      "category": "assistant",
+      "inputs": [
+        "text"
+      ],
+      "requiredInputs": [
+        "text"
+      ],
+      "inputPolicy": "all_required",
+      "outputs": [
+        "ai_reply"
+      ],
+      "requirements": [
+        "gemini"
+      ],
+      "reviewRequired": true,
+      "offlineSupported": false,
+      "model": {
+        "execution": "external_workflow",
+        "capabilities": [
+          "text"
+        ],
+        "configurable": true
+      },
+      "artifact": {
+        "path": "deploy/make/workflows/04_conversational_ai_chat.json",
+        "sha256": "3e6550bdcc7e6deac6f42fa2472301f2c0d736edb430b07b78bb20d4b1a3ca7e"
+      },
+      "guidePath": "deploy/make/05_UNIVERSAL_ROUTER_SETUP.md",
+      "setup": [
+        {
+          "vi": "Import vào scenario thử riêng và chọn webhook; chưa thay kết nối đang dùng.",
+          "en": "Import into a separate test scenario and choose its webhook."
+        },
+        {
+          "vi": "Chọn tài khoản/quyền, model được cấp quyền và nơi lưu dữ liệu của bạn.",
+          "en": "Configure authorized accounts, model access and destination resources."
+        },
+        {
+          "vi": "Kiểm tra dữ liệu mẫu, chống trùng và receipt trước khi dùng dữ liệu thật.",
+          "en": "Verify fixtures, duplicate handling and receipts before using real data."
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "expense-copilot",
+      "version": "1.0.0",
+      "provider": "make",
+      "readiness": "setup_required",
+      "templateId": "expense",
+      "name": {
+        "vi": "Hóa đơn thông minh",
+        "en": "Smart expense"
+      },
+      "summary": {
+        "vi": "Trích xuất hóa đơn và ghi chi tiêu sau khi cấu hình Make/Sheets.",
+        "en": "Extract receipt data with a configured Make/Sheets workflow."
+      },
+      "category": "expense",
+      "inputs": [
+        "text",
+        "image"
+      ],
+      "requiredInputs": [
+        "image"
+      ],
+      "inputPolicy": "all_required",
+      "outputs": [
+        "sheets_row",
+        "ai_reply"
+      ],
+      "requirements": [
+        "gemini",
+        "google_sheets"
+      ],
+      "reviewRequired": true,
+      "offlineSupported": false,
+      "model": {
+        "execution": "external_workflow",
+        "capabilities": [
+          "text",
+          "image"
+        ],
+        "configurable": true
+      },
+      "artifact": {
+        "path": "deploy/make/workflows/01_gemini_smart_expense_copilot.json",
+        "sha256": "14148b16dc196ab26178a9e6f6c2d65827ab065659d0461249dcbebf9ab7323b"
+      },
+      "guidePath": "deploy/make/05_UNIVERSAL_ROUTER_SETUP.md",
+      "setup": [
+        {
+          "vi": "Import vào scenario thử riêng và chọn webhook; chưa thay kết nối đang dùng.",
+          "en": "Import into a separate test scenario and choose its webhook."
+        },
+        {
+          "vi": "Chọn tài khoản/quyền, model được cấp quyền và nơi lưu dữ liệu của bạn.",
+          "en": "Configure authorized accounts, model access and destination resources."
+        },
+        {
+          "vi": "Kiểm tra dữ liệu mẫu, chống trùng và receipt trước khi dùng dữ liệu thật.",
+          "en": "Verify fixtures, duplicate handling and receipts before using real data."
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "expense-evidence",
+      "version": "1.0.0",
+      "provider": "make",
+      "readiness": "setup_required",
+      "templateId": "expense_evidence",
+      "name": {
+        "vi": "Hóa đơn kèm minh chứng",
+        "en": "Expense evidence"
+      },
+      "summary": {
+        "vi": "Ảnh và snapshot Drive, dòng Sheets kèm liên kết và receipt.",
+        "en": "Drive image/snapshot and a Sheets row with correlated evidence receipts."
+      },
+      "category": "expense",
+      "inputs": [
+        "image",
+        "text"
+      ],
+      "requiredInputs": [
+        "image"
+      ],
+      "inputPolicy": "all_required",
+      "outputs": [
+        "drive_file",
+        "sheets_row",
+        "ai_reply"
+      ],
+      "requirements": [
+        "gemini",
+        "google_drive",
+        "google_sheets"
+      ],
+      "reviewRequired": true,
+      "offlineSupported": false,
+      "model": {
+        "execution": "external_workflow",
+        "capabilities": [
+          "text",
+          "image"
+        ],
+        "configurable": true
+      },
+      "artifact": {
+        "path": "deploy/make/workflows/06_expense_evidence_drive_sheets.json",
+        "sha256": "159b365d0ee42725443cb5700cfda31604ed93a2a605525bd93aa7dacdeb181e"
+      },
+      "guidePath": "deploy/make/06_EVIDENCE_SETUP.md",
+      "setup": [
+        {
+          "vi": "Import vào scenario thử riêng và chọn webhook; chưa thay kết nối đang dùng.",
+          "en": "Import into a separate test scenario and choose its webhook."
+        },
+        {
+          "vi": "Chọn tài khoản/quyền, model được cấp quyền và nơi lưu dữ liệu của bạn.",
+          "en": "Configure authorized accounts, model access and destination resources."
+        },
+        {
+          "vi": "Kiểm tra dữ liệu mẫu, chống trùng và receipt trước khi dùng dữ liệu thật.",
+          "en": "Verify fixtures, duplicate handling and receipts before using real data."
+        },
+        {
+          "vi": "Chỉ một ảnh hóa đơn; không thêm PDF/audio. Cần ledger bền và xử lý timeout.",
+          "en": "One receipt image only; no extra PDF/audio. Configure durable deduplication and timeout recovery."
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "field-incident",
+      "version": "1.0.0",
+      "provider": "make",
+      "readiness": "setup_required",
+      "templateId": "field_report",
+      "name": {
+        "vi": "Báo cáo sự cố",
+        "en": "Field incident"
+      },
+      "summary": {
+        "vi": "Ảnh/mô tả hiện trường và luồng cảnh báo đã cấu hình.",
+        "en": "Capture field context for a configured alert workflow."
+      },
+      "category": "incident",
+      "inputs": [
+        "image",
+        "text"
+      ],
+      "requiredInputs": [
+        "image",
+        "text"
+      ],
+      "inputPolicy": "all_required",
+      "outputs": [
+        "email",
+        "ai_reply"
+      ],
+      "requirements": [
+        "gemini",
+        "gmail"
+      ],
+      "reviewRequired": true,
+      "offlineSupported": false,
+      "model": {
+        "execution": "external_workflow",
+        "capabilities": [
+          "text",
+          "image"
+        ],
+        "configurable": true
+      },
+      "artifact": {
+        "path": "deploy/make/workflows/03_field_incident_gemini_copilot.json",
+        "sha256": "ede5af551d2888185918d19607efdf8c8a5890f8ef08accbd00feaeb68519058"
+      },
+      "guidePath": "deploy/make/05_UNIVERSAL_ROUTER_SETUP.md",
+      "setup": [
+        {
+          "vi": "Import vào scenario thử riêng và chọn webhook; chưa thay kết nối đang dùng.",
+          "en": "Import into a separate test scenario and choose its webhook."
+        },
+        {
+          "vi": "Chọn tài khoản/quyền, model được cấp quyền và nơi lưu dữ liệu của bạn.",
+          "en": "Configure authorized accounts, model access and destination resources."
+        },
+        {
+          "vi": "Kiểm tra dữ liệu mẫu, chống trùng và receipt trước khi dùng dữ liệu thật.",
+          "en": "Verify fixtures, duplicate handling and receipts before using real data."
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "local-journal",
+      "version": "1.0.0",
+      "provider": "device",
+      "readiness": "available",
+      "templateId": "conversation_journal",
+      "name": {
+        "vi": "Hồ sơ trên thiết bị",
+        "en": "Local evidence journal"
+      },
+      "summary": {
+        "vi": "Lưu lời nhắn, ảnh/tệp vào vùng riêng của app; không cần gọi Cloud.",
+        "en": "Save captured messages and media in private app storage without Cloud dispatch."
+      },
+      "category": "archive",
+      "inputs": [
+        "text",
+        "image",
+        "files"
+      ],
+      "requiredInputs": [
+        "text"
+      ],
+      "inputPolicy": "all_required",
+      "outputs": [
+        "local_archive"
+      ],
+      "requirements": [],
+      "reviewRequired": true,
+      "offlineSupported": true,
+      "model": {
+        "execution": "builtin_rules",
+        "capabilities": [
+          "text"
+        ],
+        "configurable": false
+      },
+      "guidePath": "docs/eveSense/ho-so-du-an/tai-lieu/kho-minh-chung-2026-11-05/IMPLEMENTATION_STATUS.md",
+      "setup": [
+        {
+          "vi": "Cài mẫu Nhật ký hội thoại và bật lưu hồ sơ.",
+          "en": "Install Conversation journal and enable evidence archiving."
+        },
+        {
+          "vi": "Chọn lưu trên thiết bị; để kết nối Trên thiết bị rồi Chạy.",
+          "en": "Choose local storage and device destination, then Run."
+        },
+        {
+          "vi": "Nhập lời nhắn, thêm ảnh/tệp rồi xác nhận Lưu hồ sơ.",
+          "en": "Enter a message, optionally attach media, and confirm Save evidence."
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "universal-router",
+      "version": "1.0.0",
+      "provider": "make",
+      "readiness": "setup_required",
+      "templateId": "expense",
+      "name": {
+        "vi": "Điều hướng đa phương thức",
+        "en": "Universal multimodal router"
+      },
+      "summary": {
+        "vi": "Phân loại ý định rồi đi tới nhánh nghiệp vụ phù hợp.",
+        "en": "Classify an intent and route to a configured business action."
+      },
+      "category": "router",
+      "inputs": [
+        "text",
+        "image"
+      ],
+      "requiredInputs": [],
+      "inputPolicy": "any_supported",
+      "outputs": [
+        "sheets_row",
+        "calendar_event",
+        "drive_file",
+        "slack_message"
+      ],
+      "requirements": [
+        "gemini",
+        "google_sheets",
+        "google_calendar",
+        "google_drive",
+        "slack"
+      ],
+      "reviewRequired": true,
+      "offlineSupported": false,
+      "model": {
+        "execution": "external_workflow",
+        "capabilities": [
+          "text",
+          "image"
+        ],
+        "configurable": true
+      },
+      "artifact": {
+        "path": "deploy/make/workflows/05_gemini_universal_multimodal_router.json",
+        "sha256": "a50a9cec85eebd5dcd73a80500cf5e0f7d963986b840fe7061596266b6f80286"
+      },
+      "guidePath": "deploy/make/05_UNIVERSAL_ROUTER_SETUP.md",
+      "setup": [
+        {
+          "vi": "Import vào scenario thử riêng và chọn webhook; chưa thay kết nối đang dùng.",
+          "en": "Import into a separate test scenario and choose its webhook."
+        },
+        {
+          "vi": "Chọn tài khoản/quyền, model được cấp quyền và nơi lưu dữ liệu của bạn.",
+          "en": "Configure authorized accounts, model access and destination resources."
+        },
+        {
+          "vi": "Kiểm tra dữ liệu mẫu, chống trùng và receipt trước khi dùng dữ liệu thật.",
+          "en": "Verify fixtures, duplicate handling and receipts before using real data."
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "vision-drive",
+      "version": "1.0.0",
+      "provider": "make",
+      "readiness": "setup_required",
+      "templateId": "inventory",
+      "name": {
+        "vi": "Ảnh và hồ sơ Drive",
+        "en": "Vision and Drive"
+      },
+      "summary": {
+        "vi": "Lưu ảnh, phân tích nội dung và trả thông tin minh chứng.",
+        "en": "Store an image, analyze its content and return evidence metadata."
+      },
+      "category": "inventory",
+      "inputs": [
+        "image",
+        "text"
+      ],
+      "requiredInputs": [
+        "image"
+      ],
+      "inputPolicy": "all_required",
+      "outputs": [
+        "drive_file",
+        "ai_reply"
+      ],
+      "requirements": [
+        "gemini",
+        "google_drive"
+      ],
+      "reviewRequired": true,
+      "offlineSupported": false,
+      "model": {
+        "execution": "external_workflow",
+        "capabilities": [
+          "text",
+          "image"
+        ],
+        "configurable": true
+      },
+      "artifact": {
+        "path": "deploy/make/workflows/02_gemini_vision_drive_catalog.json",
+        "sha256": "5c04104df4c8909dbf440c7004a25a6b5e9856e5481d806403e86ac74fd06b82"
+      },
+      "guidePath": "deploy/make/05_UNIVERSAL_ROUTER_SETUP.md",
+      "setup": [
+        {
+          "vi": "Import vào scenario thử riêng và chọn webhook; chưa thay kết nối đang dùng.",
+          "en": "Import into a separate test scenario and choose its webhook."
+        },
+        {
+          "vi": "Chọn tài khoản/quyền, model được cấp quyền và nơi lưu dữ liệu của bạn.",
+          "en": "Configure authorized accounts, model access and destination resources."
+        },
+        {
+          "vi": "Kiểm tra dữ liệu mẫu, chống trùng và receipt trước khi dùng dữ liệu thật.",
+          "en": "Verify fixtures, duplicate handling and receipts before using real data."
+        }
+      ]
+    }
+  ]
+}

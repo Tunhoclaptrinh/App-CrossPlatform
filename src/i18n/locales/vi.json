@@ -627,6 +627,49 @@
         "diskUnknown": "Chưa đo được dung lượng trống dành cho model.",
         "diskLow": "Dung lượng trống chưa đủ để tải, kiểm tra và lưu model an toàn."
       }
+    },
+    "workflowCatalog": {
+      "title": "Kho workflow",
+      "category": "Workflow",
+      "intro": "Chọn một luồng, xem đầu vào/đầu ra và các bước cấu hình. Blueprint Cloud cần kết nối và kiểm chứng riêng trước khi dùng dữ liệu thật.",
+      "bundledSource": "Danh mục đi kèm app · đọc được khi offline",
+      "remoteSource": "Danh mục từ Gateway: {{name}}",
+      "gateway": "Gateway cung cấp danh mục",
+      "refresh": "Đọc từ Gateway",
+      "restoreBundled": "Dùng danh mục đi kèm",
+      "noGateway": "Có thể xem toàn bộ mẫu đi kèm ngay. Thêm kết nối Gateway nếu muốn đọc danh mục mới mà không cập nhật app.",
+      "loadFailed": "Chưa đọc được danh mục hợp lệ từ Gateway. Danh mục trước đó được giữ nguyên.",
+      "empty": "Chưa có workflow phù hợp bộ lọc này.",
+      "setup": "Cách thiết lập",
+      "copyBlueprint": "Chia sẻ đường dẫn blueprint",
+      "copyGuide": "Chia sẻ đường dẫn hướng dẫn",
+      "shareFailed": "Chưa mở được trình chia sẻ. Bạn có thể thử lại.",
+      "inputs": "Đầu vào hỗ trợ: {{value}}",
+      "outputs": "Kết quả dự kiến: {{value}}",
+      "offline": "Luồng này có thể lưu trên máy, không cần gọi Cloud.",
+      "online": "Luồng này cần mạng và tài khoản/dịch vụ bạn đã cấu hình.",
+      "modelConfig": "Model chạy ở workflow bên ngoài. Chọn model thực sự được cấp quyền khi thiết lập; app không tự chọn tài khoản hoặc API key.",
+      "review": "Cần xem lại và xác nhận trước thao tác ghi dữ liệu.",
+      "readiness": {
+        "available": "Có thể dùng trên máy",
+        "setup_required": "Cần cấu hình và kiểm chứng",
+        "experimental": "Thử nghiệm"
+      },
+      "inputKinds": {
+        "text": "Lời nhắn",
+        "image": "Ảnh",
+        "files": "Tệp"
+      },
+      "outputKinds": {
+        "sheets_row": "Dòng Sheets",
+        "drive_file": "Tệp Drive",
+        "calendar_event": "Lịch hẹn",
+        "slack_message": "Thông báo Slack",
+        "email": "Email",
+        "ai_reply": "Phản hồi AI",
+        "local_archive": "Hồ sơ local"
+      },
+      "all": "Tất cả"
     }
   },
   "common": {

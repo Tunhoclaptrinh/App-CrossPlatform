@@ -627,6 +627,49 @@
         "diskUnknown": "Free model storage could not be measured.",
         "diskLow": "There is not enough free space to download, verify and store the model safely."
       }
+    },
+    "workflowCatalog": {
+      "title": "Workflow catalog",
+      "category": "Workflows",
+      "intro": "Choose a workflow and review its inputs, outputs and setup. Cloud blueprints need configured connections and verification before using real data.",
+      "bundledSource": "Bundled catalog · available offline",
+      "remoteSource": "Catalog from Gateway: {{name}}",
+      "gateway": "Catalog Gateway",
+      "refresh": "Read from Gateway",
+      "restoreBundled": "Use bundled catalog",
+      "noGateway": "Bundled templates are available now. Add a Gateway connection to read new catalog entries without updating the app.",
+      "loadFailed": "Could not read a valid Gateway catalog. The previous catalog has been retained.",
+      "empty": "No workflows match these filters.",
+      "setup": "Setup steps",
+      "copyBlueprint": "Share blueprint path",
+      "copyGuide": "Share guide path",
+      "shareFailed": "Could not open the share sheet. Please try again.",
+      "inputs": "Supported inputs: {{value}}",
+      "outputs": "Expected outputs: {{value}}",
+      "offline": "This workflow can save on the device without Cloud dispatch.",
+      "online": "This workflow needs network access and your configured services.",
+      "modelConfig": "The model runs in the external workflow. Choose an authorized model during setup; the app does not select accounts or API keys.",
+      "review": "Review and confirm before data is written.",
+      "readiness": {
+        "available": "Available on device",
+        "setup_required": "Setup and verification required",
+        "experimental": "Experimental"
+      },
+      "inputKinds": {
+        "text": "Message",
+        "image": "Image",
+        "files": "Files"
+      },
+      "outputKinds": {
+        "sheets_row": "Sheets row",
+        "drive_file": "Drive file",
+        "calendar_event": "Calendar event",
+        "slack_message": "Slack notification",
+        "email": "Email",
+        "ai_reply": "AI reply",
+        "local_archive": "Local evidence"
+      },
+      "all": "All"
     }
   },
   "common": {

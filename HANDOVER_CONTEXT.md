@@ -329,3 +329,21 @@ ngưỡng/giới hạn và proposal native đang xin duyệt:
 [on-device preflight](docs/eveSense/ho-so-du-an/bao-cao/on-device-ai-2026-11-05/README.md).
 Chưa chạy LLM/benchmark; keyword parser không được gọi là foundation model.
 Các bản đọc riêng ở root `.local/` vẫn ignored, không thêm vào commit.
+
+
+## Kho workflow mở rộng — 05/11/2026
+
+Thư viện → Workflow nay đọc7 manifest phiên bản từ snapshot offline hoặc Gateway
+khi bấm; tìm không dấu/lọc provider, setup, inputs/outputs và OS Share sheet đường
+dẫn blueprint/guide. Cloud ghi setup_required; metadata không tự thực thi/cài scenario.
+Gateway có catalog/manifest/blueprint SHA256 và plan metadata not_executed. Không gửi
+credentials hoặc payload khi đọc danh mục. Runtime LLM native/dependencies **chưa
+được người dùng cho phép**, không cài llama.rn hoặc tải weights; parser giữ nguyên.
+Logic artifact pin/consent/guard/hash/cancel đã có11 tests mock, chưa nối UI/native.
+
+[Báo cáo và ảnh Android](docs/eveSense/ho-so-du-an/bao-cao/workflow-catalog-2026-11-05/README.md),
+[hành vi/việc tiếp theo](docs/eveSense/ho-so-du-an/tai-lieu/workflow-catalog-2026-11-05/README.md). Android đã thử HTTP local/Share/setup/filter và
+lỗi giữ danh mục; xóa QA, dừng server, hash toàn bộ2key/value storage khớp baseline.
+Không gọi Make/Gemini/Google thật, không đổi Core/common/store/native/dependencies.
+
+Kiểm định đợt catalog: lint0warnings/tsc0; app29suites/301tests; workspace17tests; Gateway13tests; blueprint06 thêm8tests đều pass. Commit local, không push master.

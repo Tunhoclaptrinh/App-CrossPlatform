@@ -1,5 +1,7 @@
 # Runtime on-device — proposal chưa áp dụng
 
+**Quyết định mới nhất 05/11/2026:** người dùng chưa cho phép sửa dependencies/native. Proposal và patch giữ để tham khảo, không áp dụng; không tiếp tục cài runtime hoặc tải weights trong phạm vi hiện tại.
+
 Ngày 05/11/2026. Phần kiểm tra RAM/disk/ngôn ngữ đã viết riêng, không sửa Core.
 Máy hiện tại chỉ khoảng1,44 GiB RAM, dưới ngưỡng thử nghiệm của app; không tải
 model để ép chạy. Đây là proposal cho bước tích hợp bộ chạy khi được duyệt.
@@ -47,3 +49,8 @@ model hoặc credentials vào Git. Trên máy yếu vẫn chặn load model sau 
 Điều kiện hoàn thành bước runtime: pnpm resolve/build được, native module load,
 thiết bị đủ ngưỡng chạy model thật và có output/time/memory được đo; máy hiện tại
 thiếu RAM thì vẫn fallback/cảnh báo. Không dùng mock output làm bằng chứng suy luận.
+
+Cập nhật cuối đợt catalog: registry/metadata upstream đã đọc được và candidate
+package được kiểm tra riêng trong /tmp. Không cài vào app; package.json/pnpm-lock
+và native vẫn nguyên vẹn. Model manifest pin và installer mock-port là chuẩn bị
+logic riêng, không đổi quyết định deferred hoặc bật tải/chạy cho người dùng.
