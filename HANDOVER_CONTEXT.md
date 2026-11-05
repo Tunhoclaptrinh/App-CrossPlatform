@@ -374,3 +374,20 @@ vẫn hiện dữ liệu cũ. Header thích ứng chữ lớn, không sửa Core
 workspace17tests pass. Android Light/Dark/360dp/font1.3 và keyboard đã rà; trả đúng
 Light/VI/small/control sm/header sm/272/0.85, hash toàn bộ2key/value giữ nguyên.
 Không gọi Make, không ghi fixture vào thiết bị; commit local, không push master.
+
+
+## Kho hội thoại & minh chứng gọn và rõ — 05/11/2026
+
+Đợt feature-local tiếp sau Recent activity: tìm metadata, size B/KiB/MiB,
+xem/đóng, phân trang lời nhắn, full Share text; lỗi đọc/xóa/Share/Drive riêng,
+khóa thao tác/lifecycle/revision guards, giữ A khi xóa/lỗi đọc B. Empty CTA mở
+thư viện. Search dùng scrollRef/viewportTop để nằm trên IME; không sửa Base.
+Không đổi Core/store/schema/navigation/native/deps.
+
+[Báo cáo, gallery 10 ảnh và giới hạn](docs/eveSense/ho-so-du-an/bao-cao/ui-archive-refinement-2026-11-05/README.md).
+Android local QA: 2 tin + PNG/TXT chọn thật, lưu/restart/đọc/hash/Share/cancel-delete/
+confirm-delete, Light/Dark/360dp/font1,3. Không camera/Cloud/model; Share đã đóng,
+không chọn recipient. Đã dọn đúng tác vụ/hồ sơ/nguồn QA; PNG/TXT gốc giữ nguyên sau
+archive delete. Sau cleanup toàn bộ2key/value hashes khớp baseline, UI nhỏ/Light/VI/
+272/font0,85 được trả đúng. Lint0warnings/tsc0;31suites/324tests;workspace17 pass.
+Commit local, không push master; bản đọc riêng ở root .local vẫn ignored.

@@ -38,7 +38,7 @@ import {
   AppScreenLayout,
   AppText,
 } from '@/components';
-import { BorderRadius, Palette } from '@/constants';
+import { BorderRadius, Palette, Spacing } from '@/constants';
 import { useAppStore, useThemeMode } from '@/hooks';
 import { offlineQueue, resolveIntent } from '@/services/evesense';
 import type { QueuedOfflineEvent } from '@/services/evesense';
@@ -91,6 +91,18 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
   }>({ type: 'idle', message: '' });
   const lastTapRef = useRef(0);
   const profileScrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const contentScrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const revealArchiveSearch = useCallback((target: React.ComponentRef<typeof View>) => {
+    const scroll = contentScrollRef.current;
+    scroll?.measureInWindow((_x, viewportTop) => {
+      // The fixed Home header sits above this scroll viewport.
+      scroll.scrollResponderScrollNativeHandleToKeyboard(
+        target,
+        viewportTop + Spacing.lg,
+        true,
+      );
+    });
+  }, []);
   const profileLayouts = useRef(
     new Map<InferredIntent, { x: number; width: number }>(),
   );
@@ -384,6 +396,7 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
   const ActiveIcon = currentProfile.icon;
   return (
     <AppScreenLayout
+      scrollRef={contentScrollRef}
       surface="theme"
       bottomInset={false}
       contentContainerStyle={styles.contentContainer}
@@ -661,7 +674,10 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
         </AppCard>
       )}
       <DispatchHistoryPanel refreshKey={historyRevision} />
-      <EvidenceArchivePanel />
+      <EvidenceArchivePanel
+        onOpenTemplates={() => navigation.navigate('TemplateLibrary')}
+        onRevealSearch={revealArchiveSearch}
+      />
       {(localEvents.length > 0 || historyError) && (
         <View style={styles.savedTasksSection}>
           <View style={styles.savedTasksTitleRow}>
