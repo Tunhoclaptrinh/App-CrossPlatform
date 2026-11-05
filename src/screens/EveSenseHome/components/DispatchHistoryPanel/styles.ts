@@ -8,14 +8,27 @@ import {
 } from '@/constants';
 import type { ThemeColors } from '@/constants/colors';
 
-export const createStyles = (theme: ThemeColors, isDark: boolean) =>
+export const createStyles = (
+  theme: ThemeColors,
+  isDark: boolean,
+  stackHeader = false,
+) =>
   StyleSheet.create({
-    header: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
+    header: {
+      flexDirection: stackHeader ? 'column' : 'row',
+      alignItems: stackHeader ? 'stretch' : 'center',
+      gap: Spacing.sm,
+    },
+    headerActions: {
+      flexDirection: 'row',
+      gap: Spacing.xs,
+      alignSelf: stackHeader ? 'flex-end' : 'center',
+    },
     heading: {
-      flex: 1,
+      flex: stackHeader ? undefined : 1,
       flexDirection: 'row',
       alignItems: 'center',
-      gap: Spacing.md,
+      gap: Spacing.sm,
     },
     headingText: { flex: 1, gap: Spacing.xs },
     titleRow: {
@@ -33,10 +46,8 @@ export const createStyles = (theme: ThemeColors, isDark: boolean) =>
       borderRadius: BorderRadius.pill,
     },
     iconTile: {
-      width: ControlSize.sm.height,
-      height: ControlSize.sm.height,
-      borderRadius: BorderRadius.md,
-      backgroundColor: theme.primaryLight,
+      width: Spacing.xl,
+      height: Spacing.xl,
       alignItems: 'center',
       justifyContent: 'center',
     },
@@ -45,7 +56,13 @@ export const createStyles = (theme: ThemeColors, isDark: boolean) =>
       minHeight: ControlSize.md.height,
     },
     searchContainer: { marginBottom: Spacing.none },
-    filters: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs },
+    filterRail: { flexGrow: 0 },
+    filters: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: Spacing.xs,
+      paddingBottom: Spacing.xs,
+    },
     filter: { minHeight: ControlSize.md.height, maxWidth: '100%' },
     inactiveFilterText: { color: theme.textSecondary },
     empty: {
@@ -63,19 +80,27 @@ export const createStyles = (theme: ThemeColors, isDark: boolean) =>
     },
     entry: {
       gap: Spacing.sm,
-      borderTopWidth: StyleSheet.hairlineWidth,
-      borderTopColor: theme.borderStrong,
-      paddingTop: Spacing.base,
+      borderBottomWidth: StyleSheet.hairlineWidth,
+      borderBottomColor: theme.border,
+      paddingVertical: Spacing.sm,
     },
-    entryHeading: {
+    lastEntry: { borderBottomWidth: 0, paddingBottom: Spacing.none },
+    dayGroup: { gap: Spacing.xs },
+    dayTitle: {
+      fontWeight: Typography.title.fontWeight,
+      color: theme.textSecondary,
+    },
+    errorNotice: { gap: Spacing.sm },
+    entryMain: {
       flexDirection: 'row',
       alignItems: 'flex-start',
       gap: Spacing.md,
     },
-    entryContent: { flex: 1, minWidth: 0, gap: Spacing.xs },
+    entryHeading: { minHeight: ControlSize.md.height, gap: Spacing.xxs },
+    entryContent: { flex: 1, minWidth: 0 },
     statusIcon: {
-      width: ControlSize.md.height,
-      height: ControlSize.md.height,
+      width: ControlSize.sm.height,
+      height: ControlSize.sm.height,
       borderRadius: BorderRadius.md,
       alignItems: 'center',
       justifyContent: 'center',
@@ -92,15 +117,14 @@ export const createStyles = (theme: ThemeColors, isDark: boolean) =>
       alignItems: 'center',
       justifyContent: 'space-between',
       gap: Spacing.xs,
-      paddingLeft: ControlSize.md.height + Spacing.md,
     },
     statusBadge: {
-    alignSelf: 'center',
+      alignSelf: 'center',
       maxWidth: '100%',
       flexShrink: 1,
       height: 'auto',
       minHeight: ControlSize.badgeHeightSm,
-      paddingVertical: Spacing.xs,
+      paddingVertical: Spacing.xxs,
     },
     detailButton: {
       alignSelf: 'flex-start',
@@ -115,6 +139,7 @@ export const createStyles = (theme: ThemeColors, isDark: boolean) =>
         ? Colors.dark.background
         : Colors.light.background,
     },
+    detailTitle: { ...Typography.subtitle2, color: theme.text },
     infoButton: {
       alignSelf: 'flex-start',
       minHeight: ControlSize.md.height,

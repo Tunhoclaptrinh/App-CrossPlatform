@@ -28,3 +28,5 @@ trình bày local, không phải sản phẩm được OMG/Microsoft/Bizagi ch�
 - [7 ảnh Android kho hội thoại/minh chứng và SHA/bytes thực](kho-minh-chung-2026-11-05/README.md).
 
 - [Ảnh cảnh báo RAM và model candidate trên AVD](on-device-ai-2026-11-05/README.md).
+
+- [Hoạt động gần đây gọn và đồng bộ —05/11/2026](../bao-cao/ui-activity-refinement-2026-11-05/index.html) — nhóm ngày, tìm kiếm on-demand, Light/Dark/chữ lớn; dữ liệu giữ nguyên.

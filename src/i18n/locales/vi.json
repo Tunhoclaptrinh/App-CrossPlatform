@@ -405,10 +405,10 @@
       "collapse": "Thu gọn",
       "notRecorded": "Chưa lưu được nhật ký của lượt này. Không gửi lại chỉ để ghi lịch sử.",
       "closeReceipt": "Đóng biên nhận",
-      "subtitle": "Những việc bạn đã gửi hoặc lưu trên máy",
+      "subtitle": "Nhật ký gửi và lưu trên máy",
       "loading": "Đang đọc nhật ký…",
       "emptyHint": "Thu nhận ảnh, ghi âm hoặc nhập lời nhắn để bắt đầu tác vụ đầu tiên.",
-      "searchLabel": "Tìm trong nhật ký gửi",
+      "searchLabel": "Tìm hoạt động",
       "searchPlaceholder": "Tìm hoạt động…",
       "clearSearch": "Xóa từ khóa tìm nhật ký",
       "filters": {
@@ -419,7 +419,7 @@
         "local": "Trên máy · {{count}}"
       },
       "resultCount": "Hiển thị {{shown}}/{{count}} kết quả · {{total}} lượt đã lưu",
-      "noResults": "Không có lượt gửi phù hợp.",
+      "noResults": "Không có hoạt động phù hợp.",
       "resetFilters": "Bỏ lọc và từ khóa",
       "showDetails": "Chi tiết",
       "hideDetails": "Thu gọn",
@@ -457,7 +457,14 @@
       "acceptedResponse": "Webhook đã nhận (HTTP {{status}}). Chưa có xác nhận xử lý nghiệp vụ.",
       "completedResponse": "Đích báo đã xử lý {{destination}} (HTTP {{status}})",
       "mismatchResponse": "Đã gửi nhưng phản hồi không khớp mã sự kiện. Kiểm tra lịch sử Make trước khi gửi lại.",
-      "businessErrorResponse": "Webhook đã nhận nhưng đích báo xử lý lỗi. Kiểm tra lịch sử Make trước khi gửi lại."
+      "businessErrorResponse": "Webhook đã nhận nhưng đích báo xử lý lỗi. Kiểm tra lịch sử Make trước khi gửi lại.",
+      "closeSearch": "Đóng tìm kiếm và xóa từ khóa",
+      "today": "Hôm nay",
+      "yesterday": "Hôm qua",
+      "unnamedTask": "Tác vụ chưa đặt tên",
+      "openActivity": "{{name}}. {{status}}. {{destination}}. Mở chi tiết.",
+      "activityDetails": "Thông tin hoạt động",
+      "recordedAt": "Thời điểm: {{value}}"
     },
     "voiceLab": {
       "title": "Giọng nói & cử chỉ · mô phỏng",

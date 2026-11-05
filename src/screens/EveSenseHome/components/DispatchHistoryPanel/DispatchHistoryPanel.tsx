@@ -1,24 +1,17 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { ScrollView, useWindowDimensions, View } from 'react-native';
 import { useIsFocused } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
-import {
-  ChevronDown,
-  ChevronUp,
-  History,
-  Info,
-  RefreshCw,
-  Search,
-  X,
-} from 'lucide-react-native';
-import { AppBadge, AppButton, AppCard, AppInput, AppText } from '@/components';
+import { History, Info, RefreshCw, Search, X } from 'lucide-react-native';
+import { AppButton, AppCard, AppInput, AppText } from '@/components';
 import { BorderRadius, Colors } from '@/constants';
 import { useThemeMode } from '@/hooks';
 import { readableAccentColor } from '@/utils';
 import { dispatchHistory } from '@/services/evesense/dispatchHistory';
 import type { DispatchHistoryEntry } from '@/services/evesense/dispatchHistory';
 import { createStyles } from './styles';
-import { historyPresentation } from './presentation';
+import { DispatchHistoryRow } from './DispatchHistoryRow';
+import { groupHistoryByDay, newestHistoryFirst } from './historyDates';
 import {
   HISTORY_FILTERS,
   HISTORY_PAGE_SIZE,
@@ -32,18 +25,26 @@ export function DispatchHistoryPanel({
   refreshKey,
 }: DispatchHistoryPanelProps) {
   const { t, i18n } = useTranslation();
-  const { theme, isDark } = useThemeMode();
-  const styles = useMemo(() => createStyles(theme, isDark), [theme, isDark]);
+  const { theme, isDark, fontScale } = useThemeMode();
+  const window = useWindowDimensions();
+  const stackHeader =
+    window.fontScale > 1.1 || fontScale === 'large' || window.width < 360;
+  const styles = useMemo(
+    () => createStyles(theme, isDark, stackHeader),
+    [theme, isDark, stackHeader],
+  );
   const accentColor = readableAccentColor(theme);
   const [entries, setEntries] = useState<DispatchHistoryEntry[]>([]);
   const [error, setError] = useState(false);
   const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState('');
+  const [searchVisible, setSearchVisible] = useState(false);
   const [filter, setFilter] = useState<HistoryFilter>('all');
   const [limit, setLimit] = useState(HISTORY_PREVIEW_SIZE);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [showInfo, setShowInfo] = useState(false);
   const [retryKey, setRetryKey] = useState(0);
+  const filtersRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const focused = useIsFocused();
   useEffect(() => {
     if (!focused) return;
@@ -54,6 +55,9 @@ export function DispatchHistoryPanel({
       .then(value => {
         if (active) {
           setEntries(value);
+          setSelectedId(current =>
+            value.some(entry => entry.eventId === current) ? current : null,
+          );
           setError(false);
         }
       })
@@ -72,7 +76,8 @@ export function DispatchHistoryPanel({
     entry.destination === 'device'
       ? t('evesense.router.localDestination')
       : entry.destination;
-  const results = entries.filter(
+  const orderedEntries = useMemo(() => newestHistoryFirst(entries), [entries]);
+  const results = orderedEntries.filter(
     entry =>
       matchesHistoryFilter(entry, filter) &&
       matchesHistoryQuery(
@@ -89,13 +94,19 @@ export function DispatchHistoryPanel({
   };
   const resetFilters = () => {
     setQuery('');
+    setSearchVisible(false);
     setFilter('all');
+    filtersRef.current?.scrollTo({ x: 0, animated: false });
     resetSelection();
   };
-  const locale = i18n.resolvedLanguage === 'vi' ? 'vi-VN' : 'en-US';
+  const locale = i18n.resolvedLanguage?.startsWith('vi') ? 'vi-VN' : 'en-US';
+  const groups = groupHistoryByDay(results.slice(0, limit), locale, {
+    today: t('evesense.delivery.today'),
+    yesterday: t('evesense.delivery.yesterday'),
+  });
 
   return (
-    <AppCard surface="solid" shadow="none" gap="md" testID="dispatch-history">
+    <AppCard surface="theme" shadow="none" gap="md" testID="dispatch-history">
       <View style={styles.header}>
         <View style={styles.heading}>
           <View style={styles.iconTile}>
@@ -110,7 +121,7 @@ export function DispatchHistoryPanel({
               >
                 {t('evesense.delivery.title')}
               </AppText>
-              {!loading && !error && (
+              {entries.length > 0 && (
                 <AppText variant="caption" style={styles.total}>
                   {entries.length}
                 </AppText>
@@ -121,37 +132,71 @@ export function DispatchHistoryPanel({
             </AppText>
           </View>
         </View>
-        <AppButton
-          testID="history-refresh"
-          accessibilityLabel={t('evesense.delivery.retryRead')}
-          variant="ghost"
-          size="sm"
-          style={styles.iconButton}
-          borderRadius={BorderRadius.pill}
-          disabled={loading}
-          borderColor={theme.borderStrong}
-          leftIcon={<RefreshCw size={18} color={theme.textSecondary} />}
-          onPress={() => setRetryKey(value => value + 1)}
-        />
+        <View style={styles.headerActions}>
+          {entries.length > 0 && (
+            <AppButton
+              testID="history-toggle-search"
+              accessibilityLabel={t(
+                searchVisible
+                  ? 'evesense.delivery.closeSearch'
+                  : 'evesense.delivery.searchLabel',
+              )}
+              accessibilityState={{ expanded: searchVisible }}
+              variant={searchVisible ? 'tonal' : 'ghost'}
+              size="sm"
+              style={styles.iconButton}
+              borderRadius={BorderRadius.pill}
+              leftIcon={
+                searchVisible ? (
+                  <X size={18} color={accentColor} />
+                ) : (
+                  <Search size={18} color={theme.textSecondary} />
+                )
+              }
+              onPress={() => {
+                if (searchVisible) {
+                  setQuery('');
+                  resetSelection();
+                }
+                setSearchVisible(value => !value);
+              }}
+            />
+          )}
+          <AppButton
+            testID="history-refresh"
+            accessibilityLabel={t('evesense.delivery.retryRead')}
+            variant="ghost"
+            size="sm"
+            style={styles.iconButton}
+            borderRadius={BorderRadius.pill}
+            disabled={loading}
+            borderColor={theme.borderStrong}
+            leftIcon={<RefreshCw size={18} color={theme.textSecondary} />}
+            onPress={() => setRetryKey(value => value + 1)}
+          />
+        </View>
       </View>
       {loading && (
         <AppText accessibilityLiveRegion="polite" variant="caption">
           {t('evesense.delivery.loading')}
         </AppText>
       )}
-      {error ? (
-        <>
+      {error && (
+        <View style={styles.errorNotice}>
           <AppText accessibilityRole="alert">
             {t('evesense.delivery.readError')}
           </AppText>
           <AppButton
             title={t('evesense.delivery.retryRead')}
             variant="outline"
+            disabled={loading}
             onPress={() => setRetryKey(value => value + 1)}
           />
-        </>
-      ) : entries.length === 0 ? (
-        !loading && (
+        </View>
+      )}
+      {entries.length === 0 ? (
+        !loading &&
+        !error && (
           <View style={styles.empty}>
             <View style={styles.emptyIcon}>
               <History size={26} color={accentColor} />
@@ -164,48 +209,53 @@ export function DispatchHistoryPanel({
         )
       ) : (
         <>
-          <AppInput
-            testID="history-search"
-            accessibilityLabel={t('evesense.delivery.searchLabel')}
-            placeholder={t('evesense.delivery.searchPlaceholder')}
-            value={query}
-            size="md"
-            returnKeyType="search"
-            variant="filled"
-            shadow="none"
-            borderRadius={BorderRadius.md}
-            borderWidth={0}
-            backgroundColor={
-              isDark ? theme.surfaceSubtle : Colors.light.background
-            }
-            containerStyle={styles.searchContainer}
-            autoCorrect={false}
-            autoCapitalize="none"
-            leftIcon={<Search size={18} color={theme.textSecondary} />}
-            onChangeText={value => {
-              setQuery(value);
-              resetSelection();
-            }}
-            rightIcon={
-              query ? (
-                <AppButton
-                  testID="history-clear-search"
-                  accessibilityLabel={t('evesense.delivery.clearSearch')}
-                  variant="ghost"
-                  size="sm"
-                  style={styles.iconButton}
-                  leftIcon={<X size={16} color={theme.textSecondary} />}
-                  onPress={() => {
-                    setQuery('');
-                    resetSelection();
-                  }}
-                />
-              ) : undefined
-            }
-          />
+          {searchVisible && (
+            <AppInput
+              testID="history-search"
+              accessibilityLabel={t('evesense.delivery.searchLabel')}
+              placeholder={t('evesense.delivery.searchPlaceholder')}
+              value={query}
+              autoFocus
+              size="md"
+              returnKeyType="search"
+              variant="filled"
+              shadow="none"
+              borderRadius={BorderRadius.md}
+              borderWidth={0}
+              backgroundColor={
+                isDark ? theme.surfaceSubtle : Colors.light.background
+              }
+              containerStyle={styles.searchContainer}
+              autoCorrect={false}
+              autoCapitalize="none"
+              leftIcon={<Search size={18} color={theme.textSecondary} />}
+              onChangeText={value => {
+                setQuery(value);
+                resetSelection();
+              }}
+              rightIcon={
+                query ? (
+                  <AppButton
+                    testID="history-clear-search"
+                    accessibilityLabel={t('evesense.delivery.clearSearch')}
+                    variant="ghost"
+                    size="sm"
+                    style={styles.iconButton}
+                    leftIcon={<X size={16} color={theme.textSecondary} />}
+                    onPress={() => {
+                      setQuery('');
+                      resetSelection();
+                    }}
+                  />
+                ) : undefined
+              }
+            />
+          )}
           <ScrollView
+            ref={filtersRef}
             horizontal
-            showsHorizontalScrollIndicator={false}
+            showsHorizontalScrollIndicator
+            style={styles.filterRail}
             contentContainerStyle={styles.filters}
           >
             {HISTORY_FILTERS.map(value => (
@@ -217,7 +267,7 @@ export function DispatchHistoryPanel({
                     matchesHistoryFilter(entry, value),
                   ).length,
                 })}
-                variant={filter === value ? 'tonal' : 'ghost'}
+                variant={filter === value ? 'tonal' : 'outline'}
                 size="sm"
                 borderRadius={BorderRadius.pill}
                 style={styles.filter}
@@ -260,111 +310,34 @@ export function DispatchHistoryPanel({
               />
             </View>
           )}
-          {results.slice(0, limit).map(entry => {
-            const { Icon, tone } = historyPresentation[entry.processingState];
-            const open = selectedId === entry.eventId;
-            return (
-              <View key={entry.eventId} style={styles.entry}>
-                <View style={styles.entryHeading}>
-                  <View style={[styles.statusIcon, styles[tone]]}>
-                    <Icon
-                      size={20}
-                      color={
-                        tone === 'success'
-                          ? theme.successText
-                          : tone === 'error'
-                          ? theme.errorText
-                          : tone === 'warning'
-                          ? theme.warningText
-                          : accentColor
-                      }
-                    />
-                  </View>
-                  <View style={styles.entryContent}>
-                    <AppText
-                      style={styles.taskName}
-                      numberOfLines={open ? undefined : 2}
-                    >
-                      {entry.taskName}
-                    </AppText>
-                    <AppText variant="caption" color={theme.textSecondary}>
-                      {destinationLabel(entry)}
-                    </AppText>
-                    <AppText variant="caption" color={theme.textSecondary}>
-                      {new Date(entry.timestamp).toLocaleString(locale, {
-                        day: 'numeric',
-                        month: 'short',
-                        hour: '2-digit',
-                        minute: '2-digit',
-                      })}
-                    </AppText>
-                  </View>
-                </View>
-                <View style={styles.metadata}>
-                  <AppBadge
-                    label={t(
-                      `evesense.delivery.shortStates.${entry.processingState}`,
-                    )}
-                    variant={tone}
-                    size="sm"
-                    style={styles.statusBadge}
-                  />
-                  <AppButton
-                    testID={`history-details-${entry.eventId}`}
-                    title={t(
-                      selectedId === entry.eventId
-                        ? 'evesense.delivery.hideDetails'
-                        : 'evesense.delivery.showDetails',
-                    )}
-                    variant="ghost"
-                    size="sm"
-                    style={styles.detailButton}
-                    accessibilityLabel={t('evesense.delivery.detailsFor', {
-                      name: entry.taskName,
-                    })}
-                    accessibilityState={{
-                      expanded: selectedId === entry.eventId,
-                    }}
-                    rightIcon={
-                      selectedId === entry.eventId ? (
-                        <ChevronUp size={16} color={accentColor} />
-                      ) : (
-                        <ChevronDown size={16} color={accentColor} />
-                      )
-                    }
-                    onPress={() =>
-                      setSelectedId(current =>
-                        current === entry.eventId ? null : entry.eventId,
-                      )
-                    }
-                  />
-                </View>
-                {selectedId === entry.eventId && (
-                  <View
-                    style={styles.details}
-                    testID={`history-receipt-${entry.eventId}`}
-                  >
-                    <AppText>
-                      {t(
-                        `evesense.delivery.explanations.${entry.processingState}`,
-                      )}
-                    </AppText>
-                    {entry.httpStatus !== undefined && (
-                      <AppText variant="caption" color={theme.textSecondary}>
-                        HTTP {entry.httpStatus}
-                      </AppText>
-                    )}
-                    <AppText variant="caption" color={theme.textSecondary}>
-                      {t('evesense.delivery.eventId')}
-                    </AppText>
-                    <AppText selectable variant="caption">
-                      {entry.eventId}
-                    </AppText>
-                  </View>
-                )}
-              </View>
-            );
-          })}
+          {groups.map(group => (
+            <View
+              key={group.key}
+              style={styles.dayGroup}
+              testID={`history-day-${group.key}`}
+            >
+              <AppText
+                variant="caption"
+                style={styles.dayTitle}
+                accessibilityRole="header"
+              >
+                {group.title}
+              </AppText>
+              {group.entries.map((entry, index) => (
+                <DispatchHistoryRow
+                  key={entry.eventId}
+                  entry={entry}
+                  expanded={selectedId === entry.eventId}
+                  last={index === group.entries.length - 1}
+                  onToggle={() =>
+                    setSelectedId(current =>
+                      current === entry.eventId ? null : entry.eventId,
+                    )
+                  }
+                />
+              ))}
+            </View>
+          ))}
           {results.length > limit && (
             <AppButton
               testID="history-show-more"

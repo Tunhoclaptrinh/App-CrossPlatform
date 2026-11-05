@@ -61,3 +61,5 @@ trong app tiếp tục đặt ở `src/assets/`; thư mục này phục vụ tà
 - [Kho workflow mở rộng và trạng thái model native — 05/11/2026](bao-cao/workflow-catalog-2026-11-05/README.md) — metadata/API, Android QA; native deferred.
 
 - [Native runtime được duyệt: bridge thật và chặn tải/chạy trên máy yếu](tai-lieu/native-runtime-2026-11-05/README.md) — module integration, chưa có model.
+
+- [Hoạt động gần đây gọn và đồng bộ —05/11/2026](bao-cao/ui-activity-refinement-2026-11-05/README.md) — nhóm ngày, tìm kiếm on-demand, Light/Dark/chữ lớn; dữ liệu giữ nguyên.

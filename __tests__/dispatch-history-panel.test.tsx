@@ -8,6 +8,7 @@ import i18n from '@/i18n';
 import { dispatchHistory } from '@/services/evesense/dispatchHistory';
 import type { DispatchHistoryEntry } from '@/services/evesense/dispatchHistory';
 import { DispatchHistoryPanel } from '@/screens/EveSenseHome/components/DispatchHistoryPanel';
+import { groupHistoryByDay, newestHistoryFirst } from '@/screens/EveSenseHome/components/DispatchHistoryPanel/historyDates';
 
 jest.mock('@react-navigation/native', () => ({
   ...jest.requireActual('@react-navigation/native'), useIsFocused: () => true,
@@ -31,7 +32,10 @@ async function press(id: string) {
   expect(button).toBeDefined();
   await act(async () => { await button.props.onPress(); });
 }
-async function search(query: string) { await act(async () => view.root.findByType(TextInput).props.onChangeText(query)); }
+async function search(query: string) {
+  if (view.root.findAllByType(TextInput).length === 0) await press('history-toggle-search');
+  await act(async () => view.root.findByType(TextInput).props.onChangeText(query));
+}
 
 beforeEach(async () => {
   await AsyncStorage.clear();
@@ -64,10 +68,10 @@ test('combines accent-insensitive search with status filters, destination, HTTP 
   expect(receipts()).toEqual([i18n.t('evesense.delivery.shortStates.completed')]);
   await press('history-filter-pending');
   expect(receipts()).toHaveLength(0);
-  expect(text()).toContain('Không có lượt gửi phù hợp');
+  expect(text()).toContain('Không có hoạt động phù hợp');
   await press('history-reset-filters');
   expect(receipts()).toHaveLength(3);
-  expect(view.root.findByType(TextInput).props.value).toBe('');
+  expect(view.root.findAllByType(TextInput)).toHaveLength(0);
   await search('tren thiet bi');
   expect(receipts()).toEqual([i18n.t('evesense.delivery.shortStates.local')]);
   await press('history-clear-search');
@@ -157,4 +161,62 @@ test('keeps technical history guidance available behind an accessible disclosure
   await press('history-info');
   expect(text()).not.toContain(guidance);
   expect(receipts()).toHaveLength(3);
+});
+
+test('search opens on demand and closing it clears keywords while retaining the status filter', async () => {
+  await render();
+  expect(view.root.findAllByType(TextInput)).toHaveLength(0);
+  await press('history-filter-attention');
+  await search('receipt-3');
+  expect(receipts()).toEqual([i18n.t('evesense.delivery.shortStates.remote_error')]);
+  expect(view.root.findByType(TextInput).props.autoFocus).toBe(true);
+  await press('history-toggle-search');
+  expect(view.root.findAllByType(TextInput)).toHaveLength(0);
+  expect(receipts()).toEqual(['review_required', 'remote_error', 'unknown'].map(state => i18n.t(`evesense.delivery.shortStates.${state}`)));
+});
+
+test('tapping the activity heading and its explicit details button share one expanded receipt', async () => {
+  await render();
+  await press('history-open-receipt-0');
+  expect(text()).toContain(i18n.t('evesense.delivery.activityDetails'));
+  expect(text()).toContain('2026');
+  expect(nativeTexts()).toContain('HTTP 200');
+  await press('history-open-receipt-1');
+  expect(view.root.findAll(node => node.props.testID === 'history-receipt-receipt-0')).toHaveLength(0);
+  await press('history-details-receipt-1');
+  expect(view.root.findAll(node => node.props.testID === 'history-receipt-receipt-1')).toHaveLength(0);
+});
+
+test('a failed refresh keeps the loaded list and selected receipt visible and searchable', async () => {
+  await render();
+  await press('history-details-receipt-0');
+  const read = jest.spyOn(dispatchHistory, 'read').mockRejectedValueOnce(new Error('disk unavailable'));
+  await press('history-refresh');
+  expect(text()).toContain('Chưa đọc được nhật ký');
+  expect(receipts()).toHaveLength(3);
+  expect(view.root.findAll(node => node.props.testID === 'history-receipt-receipt-0').length).toBeGreaterThan(0);
+  await search('receipt-1');
+  expect(receipts()).toEqual([i18n.t('evesense.delivery.shortStates.completed')]);
+  await press('history-refresh');
+  expect(read).toHaveBeenCalledTimes(2);
+  expect(text()).not.toContain('Chưa đọc được nhật ký');
+});
+
+test('sorts without mutating storage order and groups by local calendar day across a year boundary', () => {
+  const now = new Date(2026, 0, 1, 12);
+  const dated = [
+    {...entries[0], eventId: 'older', timestamp: new Date(2024, 11, 31, 23).toISOString()},
+    {...entries[0], eventId: 'yesterday', timestamp: new Date(2025, 11, 31, 23, 59).toISOString()},
+    {...entries[0], eventId: 'today', timestamp: new Date(2026, 0, 1, 0, 1).toISOString()},
+  ];
+  const original = JSON.stringify(dated);
+  const ordered = newestHistoryFirst(dated);
+  const groups = groupHistoryByDay(ordered, 'en-US', {today: 'Today', yesterday: 'Yesterday'}, now);
+  expect(ordered.map(entry => entry.eventId)).toEqual(['today', 'yesterday', 'older']);
+  expect(groups.map(group => group.entries[0].eventId)).toEqual(['today', 'yesterday', 'older']);
+  expect(groups[0].title).toBe('Today');
+  expect(groups[1].title).toBe('Yesterday');
+  expect(groups[2].title).toContain('2024');
+  expect(JSON.stringify(dated)).toBe(original);
+  expect(groupHistoryByDay([], 'vi-VN', {today: 'Hôm nay', yesterday: 'Hôm qua'}, now)).toEqual([]);
 });

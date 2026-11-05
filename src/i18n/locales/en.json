@@ -405,10 +405,10 @@
       "collapse": "Show less",
       "notRecorded": "Could not save this history entry. Do not resend just to record history.",
       "closeReceipt": "Close receipt",
-      "subtitle": "Things you have sent or saved on this device",
+      "subtitle": "Sends and saves on this device",
       "loading": "Loading history…",
       "emptyHint": "Capture a photo, record audio or write a message to start your first task.",
-      "searchLabel": "Search dispatch history",
+      "searchLabel": "Search activity",
       "searchPlaceholder": "Search activity…",
       "clearSearch": "Clear history search",
       "filters": {
@@ -419,7 +419,7 @@
         "local": "On device · {{count}}"
       },
       "resultCount": "Showing {{shown}}/{{count}} matches · {{total}} saved events",
-      "noResults": "No matching dispatches.",
+      "noResults": "No matching activity.",
       "resetFilters": "Clear filters and search",
       "showDetails": "Details",
       "hideDetails": "Hide details",
@@ -457,7 +457,14 @@
       "acceptedResponse": "Webhook received the request (HTTP {{status}}). Business processing is not confirmed.",
       "completedResponse": "Destination reports completion: {{destination}} (HTTP {{status}})",
       "mismatchResponse": "Sent, but the response does not match the event ID. Check Make history before resending.",
-      "businessErrorResponse": "Webhook received the request but reported a processing error. Check Make history before resending."
+      "businessErrorResponse": "Webhook received the request but reported a processing error. Check Make history before resending.",
+      "closeSearch": "Close search and clear keywords",
+      "today": "Today",
+      "yesterday": "Yesterday",
+      "unnamedTask": "Unnamed task",
+      "openActivity": "{{name}}. {{status}}. {{destination}}. Open details.",
+      "activityDetails": "Activity details",
+      "recordedAt": "Recorded at: {{value}}"
     },
     "voiceLab": {
       "title": "Voice & gestures · simulation",
