@@ -314,3 +314,18 @@ opt-in messages/privacy flags, từ chối extra files:18modules,8tests/8mutatio
 Chưa import Make/Google/OCR UAT; cần credentials/folders/sheet RAW/ledger/receipt
 async trước production. Không gửi hook người dùng trong đợt này. Commit local,
 không push BA master; xưởng/private resources không bị thay đổi.
+
+
+## On-device AI preflight — 05/11/2026
+
+Cài đặt nay có mục AI trên thiết bị, đọc RAM tổng/MemAvailable và disk, candidate
+model theo ngôn ngữ. Android AVD API34 hiện1,44GiB RAM, sample khả dụng0,27GiB;
+app cảnh báo thiếu RAM, giữ parser. Không tải model/gọi Cloud/đổi mode. iOS chưa
+có RAM probe thì unknown/fail-closed. Không sửa Core/common/navigation/native/
+dependencies/store. Quyền archive bốn file không mở rộng sang runtime mới.
+
+25 case mới, gates26suites/280tests, lint0warnings/tsc0, workspace17/17. Ảnh,
+ngưỡng/giới hạn và proposal native đang xin duyệt:
+[on-device preflight](docs/eveSense/ho-so-du-an/bao-cao/on-device-ai-2026-11-05/README.md).
+Chưa chạy LLM/benchmark; keyword parser không được gọi là foundation model.
+Các bản đọc riêng ở root `.local/` vẫn ignored, không thêm vào commit.

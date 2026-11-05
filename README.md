@@ -1,5 +1,14 @@
 # EveSense — Multi-Repo Decoupled Workspace
 
+## AI trên thiết bị: kiểm tra cấu hình — 05/11/2026
+
+Cài đặt có **AI trên thiết bị**: đo RAM/dung lượng, đề xuất candidate theo ngôn
+ngữ, cảnh báo máy yếu và kiểm tra lại. Máy ảo hiện1,44GiB RAM bị chặn; parser
+nhẹ hiện có tiếp tục dùng, không tải model hay tự chuyển Cloud. Phần runtime LLM
+và installer **chưa tích hợp**, cần duyệt native riêng. Lint/tsc sạch, **26 suites /
+280 tests**. [Ảnh và giới hạn](docs/eveSense/ho-so-du-an/bao-cao/on-device-ai-2026-11-05/README.md).
+
+
 ## Cập nhật app — 05/11/2026
 
 [Kho hội thoại/minh chứng Local + Drive và 4 mẫu mới](docs/eveSense/ho-so-du-an/tai-lieu/kho-minh-chung-2026-11-05/IMPLEMENTATION_STATUS.md).

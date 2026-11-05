@@ -599,6 +599,34 @@
       "loading": "Đang đọc hồ sơ…",
       "saveLocalAction": "Lưu hồ sơ",
       "receiptState": "Kết quả tác vụ: {{state}}"
+    },
+    "localAi": {
+      "title": "AI trên thiết bị",
+      "builtin": "Đang dùng bộ nhận diện gọn nhẹ",
+      "description": "Nhận diện từ khóa đang chạy trên máy. App kiểm tra bộ nhớ và ngôn ngữ để đề xuất model phù hợp; không tự chuyển sang Cloud.",
+      "checking": "Đang kiểm tra cấu hình máy…",
+      "unknown": "Chưa đo được",
+      "probeFailed": "Chưa kiểm tra được cấu hình. Giữ bộ nhận diện hiện có; bạn có thể thử lại.",
+      "measurements": "RAM: {{total}} · Khả dụng: {{available}} · Bộ nhớ trống: {{disk}}",
+      "hardwareBlocked": "Chưa đề xuất cài model AI trên máy này",
+      "hardwareEligible": "Đạt ngưỡng tài nguyên ban đầu",
+      "runtimePending": "Bản app này chưa tích hợp bộ chạy model tải thêm. Nhận diện từ khóa, lưu ảnh và hồ sơ local vẫn dùng được.",
+      "recheck": "Kiểm tra lại",
+      "details": "Chi tiết model",
+      "requirements": "Ngưỡng ban đầu: RAM {{total}}, khả dụng {{available}}, bộ nhớ trống {{disk}}.",
+      "policy": "Đây là ngưỡng an toàn của app, chưa phải benchmark. Cần kiểm tra runtime, model, hiệu năng và nhiệt độ trên máy thật trước khi bật suy luận.",
+      "textOnly": "Các model gọn đang xem xét chỉ xử lý chữ; đọc ảnh và chuyển giọng nói cần bộ xử lý phù hợp riêng. Model nhỏ nhất chưa chắc hỗ trợ tốt tiếng Việt.",
+      "privacy": "Kiểm tra này không tải model, gửi ảnh/giọng nói, đổi mode hay lưu thêm cấu hình. Dung lượng RAM thay đổi theo ứng dụng đang mở.",
+      "reasons": {
+        "unsupportedPlatform": "Nền tảng hiện tại chưa được hỗ trợ.",
+        "unknownLanguage": "Chưa có model đã chọn cho ngôn ngữ này.",
+        "staleMeasurement": "Kết quả đo đã cũ; hãy kiểm tra lại trước khi chọn model.",
+        "memoryUnknown": "Chưa đo đủ RAM tổng và RAM khả dụng; không suy đoán máy đủ bộ nhớ.",
+        "memoryLow": "RAM tổng thấp hơn ngưỡng đề xuất cho model phù hợp ngôn ngữ.",
+        "availableMemoryLow": "RAM khả dụng hiện quá thấp. Đóng bớt ứng dụng rồi kiểm tra lại.",
+        "diskUnknown": "Chưa đo được dung lượng trống dành cho model.",
+        "diskLow": "Dung lượng trống chưa đủ để tải, kiểm tra và lưu model an toàn."
+      }
     }
   },
   "common": {

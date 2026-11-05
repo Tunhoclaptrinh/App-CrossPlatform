@@ -599,6 +599,34 @@
       "loading": "Reading archive…",
       "saveLocalAction": "Save record",
       "receiptState": "Task result: {{state}}"
+    },
+    "localAi": {
+      "title": "On-device AI",
+      "builtin": "Using the lightweight recognizer",
+      "description": "Keyword recognition runs on your device. Memory and language checks suggest a suitable model; they never switch to Cloud.",
+      "checking": "Checking this device…",
+      "unknown": "Unavailable",
+      "probeFailed": "Device checks could not finish. The existing recognizer is retained; try again.",
+      "measurements": "RAM: {{total}} · Available: {{available}} · Free storage: {{disk}}",
+      "hardwareBlocked": "No AI model installation recommended yet",
+      "hardwareEligible": "Meets initial resource budgets",
+      "runtimePending": "This app build does not yet include a runtime for downloadable models. Keyword recognition, photos and local evidence remain available.",
+      "recheck": "Check again",
+      "details": "Model details",
+      "requirements": "Initial budgets: {{total}} RAM, {{available}} available, {{disk}} free storage.",
+      "policy": "These are app safety budgets, not benchmark results. Runtime, model, performance and thermal behavior need testing on actual devices before enabling inference.",
+      "textOnly": "The small models under consideration handle text only. Vision and speech require suitable processors. The smallest model may not support your language well.",
+      "privacy": "These checks do not download models, transmit media, change routing or save preferences. Available RAM varies with running apps.",
+      "reasons": {
+        "unsupportedPlatform": "This platform is not supported yet.",
+        "unknownLanguage": "No model has been selected for this language.",
+        "staleMeasurement": "Measurements are stale; check again before selecting a model.",
+        "memoryUnknown": "Total or available RAM could not be measured; compatibility is not assumed.",
+        "memoryLow": "Total RAM is below the initial budget for a model supporting this language.",
+        "availableMemoryLow": "Available RAM is too low. Close other apps and check again.",
+        "diskUnknown": "Free model storage could not be measured.",
+        "diskLow": "There is not enough free space to download, verify and store the model safely."
+      }
     }
   },
   "common": {

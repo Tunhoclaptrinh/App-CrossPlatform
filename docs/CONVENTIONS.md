@@ -1,5 +1,18 @@
 # Quy Chuẩn Lập Trình & Bảo Trì (Code Conventions & Maintenance Rules)
 
+## Kiểm tra AI trên thiết bị — 05/11/2026
+
+OnDeviceAiPanel ở Settings dùng snapshot read-only trong component, không tạo
+persist/global store khác. DeviceProbe đọc Android /proc/meminfo + FileAccess.df,
+không có RAM iOS thì unknown/fail-closed. Probe timeout3s, chặn dữ liệu sai/cũ,
+recheck/foreground mới đọc lại. Không tải model, đổi routing hoặc gửi Cloud.
+Candidate ngôn ngữ/RAM/disk là ngân sách an toàn ban đầu, chưa phải benchmark.
+`hardwareEligible` không đủ để mở installer; runtime hiện not_integrated nên
+canInstall=false. Không gọi keyword parser là LLM; text model không nhận ảnh/
+audio. Thêm engine/dependency/native cần duyệt Rule0 riêng, không kế thừa quyền
+bốn file Core của archive. [Báo cáo](eveSense/ho-so-du-an/bao-cao/on-device-ai-2026-11-05/README.md).
+
+
 ## Kho hội thoại/minh chứng — 05/11/2026
 
 Người dùng đã duyệt đúng 4 file types/templates/schema/store. Store persist v2
