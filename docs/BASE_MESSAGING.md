@@ -175,3 +175,7 @@ Metro có một cảnh báo exports của ReactNativeFeatureFlags từ dependenc
 User.profileComplete reflects Database profile existence for repair flows. AppAuthForm/Composer support optional inputVariant to make controls clear on solid surfaces while preserving inherited defaults. Presence stop waits for pending setup and checks identity before cleanup writes; onDisconnect handles a connection already retired after offline logout. Rules integration now runs with firebase.test.json on Database 9001/Hub 4401/logging 4501 and demo-base-messaging-rules so live development emulators on 9000/9099 are unaffected.
 
 Follow-up verification: lint zero errors/warnings, TypeScript clean, Jest 12 suites / 82 tests, isolated Database Emulator 13 tests pass. No product screens are part of this base commit.
+
+### Messaging UI polish (2026-11-16)
+
+Shared composer supports `compact` with accessible Lucide camera/location/send actions and a growing draft; `AppInput.multilineDensity="compact"` is opt-in, preserving ordinary textareas. Inbox rows accept `previewIcon`; location bubbles use vector icons and coordinates. Messaging labels contain text only; emoji remain for reactions. Storybook MessagingPreview demonstrates the compact composer on the inherited theme. Keep spacing/color rules in companion styles and preserve Theme Studio preferences.

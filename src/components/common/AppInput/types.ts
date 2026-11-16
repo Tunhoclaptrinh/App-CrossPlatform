@@ -13,4 +13,6 @@ export interface AppInputProps extends TextInputProps, SurfaceControlProps {
   containerStyle?: ViewStyle;
   isPassword?: boolean;
   disabled?: boolean;
+  /** Compact multiline field for chat/toolbars; regular textareas keep their height. */
+  multilineDensity?: 'comfortable' | 'compact';
 }

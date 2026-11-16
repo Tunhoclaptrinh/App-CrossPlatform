@@ -12,6 +12,7 @@ import { styles } from './styles';
 export function AppInboxItem({
   title,
   preview,
+  previewIcon,
   timeLabel,
   avatarUrl,
   online,
@@ -23,7 +24,22 @@ export function AppInboxItem({
   return (
     <AppListItem
       title={title}
-      subtitle={preview}
+      subtitle={
+        previewIcon ? (
+          <View style={styles.preview}>
+            {previewIcon}
+            <AppText
+              variant="caption"
+              numberOfLines={1}
+              style={styles.previewText}
+            >
+              {preview}
+            </AppText>
+          </View>
+        ) : (
+          preview
+        )
+      }
       numberOfLinesTitle={1}
       numberOfLinesSubtitle={1}
       showChevron={false}

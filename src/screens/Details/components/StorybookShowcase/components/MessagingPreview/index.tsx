@@ -18,7 +18,7 @@ export function MessagingPreview() {
   const [sent, setSent] = useState<ChatMessage | null>(null);
   const [unread, setUnread] = useState(2);
   return (
-    <AppCard surface="solid">
+    <AppCard>
       <View style={styles.container}>
         <AppText variant="h3">{t('messaging.demoTitle')}</AppText>
         <AppText>{t('messaging.demoDescription')}</AppText>
@@ -55,6 +55,7 @@ export function MessagingPreview() {
           />
         )}
         <AppMessageComposer
+          compact
           value={draft}
           onChangeText={setDraft}
           onSend={text => {

@@ -7,55 +7,61 @@ import {
   AppAuthForm,
 } from '@/components';
 
-test('composer blocks whitespace and busy submissions and trims valid content', async () => {
-  const onSend = jest.fn();
-  let renderer: ReactTestRenderer.ReactTestRenderer;
-  await act(async () => {
-    renderer = ReactTestRenderer.create(
-      <AppMessageComposer
-        value="   "
-        onChangeText={jest.fn()}
-        onSend={onSend}
-      />,
-    );
-  });
-  let button = renderer!.root.findByProps({ testID: 'message-send' });
-  expect(button.props.disabled).toBe(true);
-  await act(async () => {
-    button.props.onPress();
-  });
-  expect(onSend).not.toHaveBeenCalled();
-  await act(async () => {
-    renderer!.update(
-      <AppMessageComposer
-        value=" Hi "
-        onChangeText={jest.fn()}
-        onSend={onSend}
-      />,
-    );
-  });
-  button = renderer!.root.findByProps({ testID: 'message-send' });
-  await act(async () => {
-    button.props.onPress();
-  });
-  expect(onSend).toHaveBeenCalledWith('Hi');
-  await act(async () => {
-    renderer!.update(
-      <AppMessageComposer
-        value="Hi"
-        busy
-        onChangeText={jest.fn()}
-        onSend={onSend}
-      />,
-    );
-  });
-  expect(
-    renderer!.root.findByProps({ testID: 'message-send' }).props.disabled,
-  ).toBe(true);
-  await act(async () => {
-    renderer!.unmount();
-  });
-});
+test.each([false, true])(
+  'composer (compact=%s) blocks whitespace and busy submissions and trims valid content',
+  async compact => {
+    const onSend = jest.fn();
+    let renderer: ReactTestRenderer.ReactTestRenderer;
+    await act(async () => {
+      renderer = ReactTestRenderer.create(
+        <AppMessageComposer
+          compact={compact}
+          value="   "
+          onChangeText={jest.fn()}
+          onSend={onSend}
+        />,
+      );
+    });
+    let button = renderer!.root.findByProps({ testID: 'message-send' });
+    expect(button.props.disabled).toBe(true);
+    await act(async () => {
+      button.props.onPress();
+    });
+    expect(onSend).not.toHaveBeenCalled();
+    await act(async () => {
+      renderer!.update(
+        <AppMessageComposer
+          compact={compact}
+          value=" Hi "
+          onChangeText={jest.fn()}
+          onSend={onSend}
+        />,
+      );
+    });
+    button = renderer!.root.findByProps({ testID: 'message-send' });
+    await act(async () => {
+      button.props.onPress();
+    });
+    expect(onSend).toHaveBeenCalledWith('Hi');
+    await act(async () => {
+      renderer!.update(
+        <AppMessageComposer
+          compact={compact}
+          value="Hi"
+          busy
+          onChangeText={jest.fn()}
+          onSend={onSend}
+        />,
+      );
+    });
+    expect(
+      renderer!.root.findByProps({ testID: 'message-send' }).props.disabled,
+    ).toBe(true);
+    await act(async () => {
+      renderer!.unmount();
+    });
+  },
+);
 
 test('recalled image bubble hides image and reactions and never opens its old attachment', async () => {
   const onImagePress = jest.fn();

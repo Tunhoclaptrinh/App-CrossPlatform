@@ -421,3 +421,7 @@ Validation messages (AppInput/AppSelect/AppDateTimeInput) and destructive list l
 - User.profileComplete is derived from Database profile existence; cached user is still not an authentication proof. Common auth form/composer expose optional inputVariant without changing defaults.
 - Presence cleanup awaits in-flight setup before removing nodes, ignores stale setup after stop, and skips writes when Auth identity changed (server onDisconnect owns cleanup). Regression tests cover cleanup racing connection initialization.
 - Rules integration uses firebase.test.json on isolated ports 9001/4401/4501 and demo-base-messaging-rules, separate from live local app emulators. No product navigation, config or domain state is included in this base follow-up.
+
+### Messaging UI polish (2026-11-16)
+
+Shared composer supports `compact` with accessible Lucide camera/location/send actions and a growing draft; `AppInput.multilineDensity="compact"` is opt-in, preserving ordinary textareas. Inbox rows accept `previewIcon`; location bubbles use vector icons and coordinates. Messaging labels contain text only; emoji remain for reactions. Storybook MessagingPreview demonstrates the compact composer on the inherited theme. Keep spacing/color rules in companion styles and preserve Theme Studio preferences.
