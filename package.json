@@ -11,7 +11,7 @@
     "lint": "eslint .",
     "start": "react-native start",
     "test": "jest",
-    "test:firebase": "firebase emulators:exec --only database --project demo-base-messaging \"node --test integration/firebase-rules.test.cjs\""
+    "test:firebase": "firebase emulators:exec --config firebase.test.json --only database --project demo-base-messaging-rules \"node --test integration/firebase-rules.test.cjs\""
   },
   "dependencies": {
     "@op-engineering/op-sqlite": "^18.2.5",

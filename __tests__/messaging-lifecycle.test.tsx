@@ -27,7 +27,8 @@ const client = {
   auth: { currentUser: { uid: 'alice' } },
   database: {},
 } as unknown as FirebaseClient;
-const snapshot = (value: unknown) => ({ val: () => value } as DataSnapshot);
+const snapshot = (value: unknown) =>
+  ({ val: () => value, exists: () => value !== null } as DataSnapshot);
 
 beforeEach(() => {
   jest.clearAllMocks();
@@ -143,4 +144,30 @@ test('hydration never restores a forged session status or overwrites a live auth
     { ...store, sessionStatus: 'idle' },
   );
   expect(cold.sessionStatus).toBe('idle');
+});
+
+test('presence cleanup waits for pending setup and cannot publish online after stop', async () => {
+  const stop = jest.fn();
+  jest.mocked(onValue).mockReturnValue(stop);
+  let finishRegistration: () => void = () => {};
+  const registration = new Promise<void>(resolve => {
+    finishRegistration = resolve;
+  });
+  let calls = 0;
+  jest.mocked(onDisconnect).mockImplementation(() => ({
+    remove: jest.fn(() => (calls++ === 0 ? registration : Promise.resolve())),
+    set: jest.fn(async () => {}),
+    cancel: jest.fn(async () => {}),
+    update: jest.fn(async () => {}),
+    setWithPriority: jest.fn(async () => {}),
+  }));
+  const cleanup = createPresenceService(client).start(jest.fn());
+  jest.mocked(onValue).mock.calls[0][1](snapshot(true));
+  const completion = cleanup();
+  finishRegistration();
+  await completion;
+  expect(stop).toHaveBeenCalledTimes(1);
+  expect(jest.mocked(set).mock.calls.some(([, value]) => value === true)).toBe(
+    false,
+  );
 });

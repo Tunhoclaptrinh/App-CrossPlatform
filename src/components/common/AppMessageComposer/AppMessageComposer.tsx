@@ -9,6 +9,7 @@ import { styles } from './styles';
 /** Controlled draft; the caller owns async send/retry and clears text only after success. */
 export function AppMessageComposer({
   value,
+  inputVariant,
   onChangeText,
   onSend,
   onImagePress,
@@ -20,6 +21,7 @@ export function AppMessageComposer({
   return (
     <View style={styles.container}>
       <AppInput
+        variant={inputVariant}
         multiline
         maxLength={4000}
         label={t('messaging.message')}

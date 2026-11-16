@@ -236,3 +236,8 @@ Use `readableAccentColor` for small accent labels on tonal surfaces: retain prim
 Glass card highlights must follow the same radius as the card, with pointerEvents="none" so the decorative layer never captures touches. OfflineBanner placement="inline" reserves layout space for navigation shells; existing floating placement remains the default. Preserve main's AppCard surface/gap/disabled/accessibility API, ScreenWrapper slots, AppScreenLayout, AppNavigationTabBar and AppSwipeableRow when backporting; do not replace these with older study-branch files.
 
 Validation messages (AppInput/AppSelect/AppDateTimeInput) and destructive list labels use errorText rather than fill-red; selected AppSelect/outline segments use readableAccentColor. Keep caller overrides available.
+
+
+## Messaging foundation follow-up
+
+Auth sessions expose optional `User.profileComplete` for profile repair. AppAuthForm and AppMessageComposer accept optional `inputVariant` while retaining inherited defaults. Presence cleanup drains pending setup and refuses writes after identity changes. Rules tests use separate ports (9001/4401/4501) so they can run alongside a live emulator app. See [BASE_MESSAGING.md](docs/BASE_MESSAGING.md).

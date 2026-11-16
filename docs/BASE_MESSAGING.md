@@ -168,3 +168,10 @@ Metro có một cảnh báo exports của ReactNativeFeatureFlags từ dependenc
 - [Image Picker](https://github.com/react-native-image-picker/react-native-image-picker)
 - [Native Geolocation](https://github.com/michalchudziak/react-native-geolocation)
 - [Cloudinary unsigned upload](https://cloudinary.com/documentation/react_native_image_and_video_upload)
+
+
+## Foundation follow-up (2026-11-16)
+
+User.profileComplete reflects Database profile existence for repair flows. AppAuthForm/Composer support optional inputVariant to make controls clear on solid surfaces while preserving inherited defaults. Presence stop waits for pending setup and checks identity before cleanup writes; onDisconnect handles a connection already retired after offline logout. Rules integration now runs with firebase.test.json on Database 9001/Hub 4401/logging 4501 and demo-base-messaging-rules so live development emulators on 9000/9099 are unaffected.
+
+Follow-up verification: lint zero errors/warnings, TypeScript clean, Jest 12 suites / 82 tests, isolated Database Emulator 13 tests pass. No product screens are part of this base commit.

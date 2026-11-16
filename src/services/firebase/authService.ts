@@ -91,6 +91,7 @@ export function createAuthService({ auth, database }: FirebaseClient) {
               const profile = snapshot.val();
               onSession({
                 id: user.uid,
+                profileComplete: snapshot.exists(),
                 name: profile?.name ?? user.displayName ?? '',
                 email: user.email ?? '',
                 ...(profile?.avatarUrl ?? user.photoURL

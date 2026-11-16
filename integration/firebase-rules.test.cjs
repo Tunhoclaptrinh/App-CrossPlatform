@@ -33,7 +33,7 @@ const conversation = {
 
 before(async () => {
   environment = await initializeTestEnvironment({
-    projectId: 'demo-base-messaging',
+    projectId: process.env.GCLOUD_PROJECT || 'demo-base-messaging-rules',
     database: { rules: readFileSync('database.rules.json', 'utf8') },
   });
 });

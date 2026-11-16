@@ -18,6 +18,7 @@ export function AppAuthForm({
   mode,
   busy = false,
   error,
+  inputVariant,
   onSubmit,
 }: AppAuthFormProps) {
   const { t } = useTranslation();
@@ -61,6 +62,7 @@ export function AppAuthForm({
     <View style={styles.form}>
       {mode === 'register' && (
         <AppInput
+          variant={inputVariant}
           label={t('messaging.auth.name')}
           accessibilityLabel={t('messaging.auth.name')}
           value={values.name}
@@ -72,6 +74,7 @@ export function AppAuthForm({
         />
       )}
       <AppInput
+        variant={inputVariant}
         label={t('messaging.auth.email')}
         accessibilityLabel={t('messaging.auth.email')}
         value={values.email}
@@ -83,6 +86,7 @@ export function AppAuthForm({
         disabled={busy}
       />
       <AppInput
+        variant={inputVariant}
         label={t('messaging.auth.password')}
         accessibilityLabel={t('messaging.auth.password')}
         value={values.password}
@@ -95,6 +99,7 @@ export function AppAuthForm({
       />
       {mode === 'register' && (
         <AppInput
+          variant={inputVariant}
           label={t('messaging.auth.confirmation')}
           accessibilityLabel={t('messaging.auth.confirmation')}
           value={values.confirmation}
