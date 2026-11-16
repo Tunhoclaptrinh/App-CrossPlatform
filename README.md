@@ -1,5 +1,13 @@
 # React Native Universal Base App (Starter Template)
 
+## Nhánh TH5 — Chat 1-1 Firebase
+
+`feat/practice-05-firebase-chat` kế thừa base `c71efe3`: đăng ký/đăng nhập Firebase, danh bạ realtime, Home/unread, chat văn bản/vị trí, session restore, đăng xuất và thông báo mẫu. Android cài riêng dưới tên **Chat TH5** (`com.reactnative.practice05`).
+
+- [Hướng dẫn tạo Firebase và chạy Android từng bước](docs/practice-05-firebase-setup.md)
+- [Đối chiếu yêu cầu và bằng chứng kiểm chứng](docs/practice-05-verification.md)
+- `npm run package:th5`: xuất source ZIP từ commit TH5, loại dependency/build/Pods/cấu hình riêng. Chưa thay thế bộ ảnh/video nộp bài.
+
 ## Nền tảng hội thoại dùng lại (TH5 → TH6)
 
 Nhánh `base/pre-evesense` từ base `4687f80` có form xác thực, UI tin nhắn/composer/inbox/image viewer, adapter Firebase tùy chọn, presence/readStatus/typing, notification feed, picker/GPS thật, Cloudinary unsigned upload và clipboard hệ điều hành. Base chạy không cần cloud; demo UI tại **Home → Storybook → Bộ giao diện hội thoại dùng chung**.

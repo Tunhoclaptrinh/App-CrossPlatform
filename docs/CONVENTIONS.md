@@ -1,5 +1,11 @@
 # Quy Chuẩn Lập Trình & Bảo Trì (Code Conventions & Maintenance Rules)
 
+## Tích hợp TH5 trên nhánh riêng
+
+Luồng bài ở `src/features/practiceChat/` và `src/screens/Chat/`, tái sử dụng common components/services. App.tsx chỉ đổi composition root trên nhánh TH5; package Android riêng bảo vệ dữ liệu app base. Cấu hình cloud và dữ liệu dùng chung tiếp tục ở useAppStore; không tạo store khác. Config parser không eval JavaScript, chỉ nhận object cấu hình và HTTPS Realtime Database URL. Tên Firebase client ổn định theo project/mode; serialize dispose trước thay cấu hình, không recreate khi đổi ngôn ngữ.
+
+Xử lý profile chưa hoàn thiện sau Auth thành công bằng màn repair; chỉ mở chat khi session được SDK xác nhận và profile tồn tại. Các feed/presence/preview listener phải cleanup theo UID/focus/foreground. Common auth form/composer có inputVariant tùy chọn, giữ default kế thừa theme; screen TH5 chọn outline để input rõ trên solid surface. Không coi Firebase Emulator hoặc client SDK thử là ảnh/video cloud hai thiết bị. Xem [báo cáo TH5](practice-05-verification.md).
+
 ## Module xác thực/hội thoại/media tùy chọn
 
 - Xem [BASE_MESSAGING.md](BASE_MESSAGING.md) và [đề nguyên văn](assignments/README.md). Làm base trước trên `base/pre-evesense`, tạo TH5 từ base, TH6 từ bản TH5 đã chốt; không đưa sản phẩm khác vào module.

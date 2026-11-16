@@ -5,6 +5,14 @@ description: Standard architectural patterns, unified state management, code con
 
 # React Native Universal Base App Skill
 
+## Practice 05 integration branch
+
+- Continue TH5 on `feat/practice-05-firebase-chat` from base `c71efe3`, then create TH6 from the frozen TH5 commit. Original briefs remain in docs/assignments/. See docs/practice-05-firebase-setup.md and docs/practice-05-verification.md for configuration, real verification and remaining evidence.
+- Product composition is features/practiceChat + screens/Chat; App.tsx mounts it on this branch. Android applicationId com.reactnative.practice05 keeps existing app data intact. Base navigation files remain available but are not the TH5 startup flow.
+- Use unified store for Firebase config, directory/presence/inbox; keep live feeds transient and clear on account changes. Config parsing never evaluates JavaScript; client names stay stable for Auth persistence and do not depend on language. Dispose resource instances in order when changing config.
+- Guard private routes by Firebase session + profileComplete; repair incomplete Database profiles rather than creating another Auth account. Cleanup listeners by UID/focus/foreground, preserve drafts on failure and remove rolled-back optimistic messages from current query windows. Common AppAuthForm/Composer inputVariant is optional; products may choose outline on solid surfaces.
+- Firebase project/config from user is still required for cloud proof. Existing low-resource AVD Small_Phone_20_9 has density 272/font_scale 0.85; preserve those values. Emulator and fixture SDK peer tests are not a two-device cloud submission video. Do not freeze a submission tag until evidence is actually complete.
+
 ## Optional messaging/auth/media foundation (2026-11-16)
 
 - User explicitly requested base-first reusable infrastructure on `base/pre-evesense` from `4687f80`, before product merges. No product app or assignment routes are adopted. See `docs/BASE_MESSAGING.md` for API/configuration/limitations and `docs/assignments/README.md` for verbatim TH5/TH6 requirements. Never rewrite the original briefs as progress changes.

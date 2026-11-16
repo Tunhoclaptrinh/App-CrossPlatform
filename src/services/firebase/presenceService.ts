@@ -18,6 +18,7 @@ export function createPresenceService({ auth, database }: FirebaseClient) {
       if (!uid) throw new Error('Authentication required');
       let stopped = false;
       const connections = new Set<ReturnType<typeof push>>();
+      const pending = new Set<Promise<void>>();
       const unsubscribe = onValue(
         ref(database, '.info/connected'),
         snapshot => {
@@ -31,13 +32,24 @@ export function createPresenceService({ auth, database }: FirebaseClient) {
             if (!stopped) await set(connection, true);
             else await onDisconnect(connection).cancel();
           };
-          establish().catch(onError);
+          const task = establish();
+          pending.add(task);
+          task.then(
+            () => pending.delete(task),
+            error => {
+              pending.delete(task);
+              if (!stopped) onError(error);
+            },
+          );
         },
         onError,
       );
       return async () => {
         stopped = true;
         unsubscribe();
+        await Promise.allSettled([...pending]);
+        // onDisconnect owns server cleanup if an offline logout already changed identity.
+        if (auth.currentUser?.uid !== uid) return;
         await Promise.all(
           [...connections].map(async connection => {
             await remove(connection);

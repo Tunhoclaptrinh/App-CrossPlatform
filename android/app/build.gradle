@@ -80,7 +80,7 @@ android {
 
     namespace "com.reactnative"
     defaultConfig {
-        applicationId "com.reactnative"
+        applicationId "com.reactnative.practice05"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1

@@ -7,7 +7,7 @@ import {
   DarkTheme,
 } from '@react-navigation/native';
 import { PaperProvider, MD3DarkTheme, MD3LightTheme } from 'react-native-paper';
-import { AppNavigator, linking } from '@/navigation';
+import { Practice05App } from '@/features/practiceChat/Practice05App';
 import {
   ToastProvider,
   ErrorBoundary,
@@ -40,8 +40,8 @@ function AppContent(): React.JSX.Element {
     <PaperProvider theme={paperTheme}>
       <ToastProvider>
         <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
-        <NavigationContainer linking={linking} theme={navigationTheme}>
-          <AppNavigator />
+        <NavigationContainer theme={navigationTheme}>
+          <Practice05App />
         </NavigationContainer>
         {!isConnected && <OfflineBanner onRetry={checkConnection} />}
       </ToastProvider>

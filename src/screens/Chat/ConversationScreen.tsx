@@ -1,0 +1,298 @@
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import {
+  ActivityIndicator,
+  AppState,
+  FlatList,
+  Linking,
+  Platform,
+  View,
+} from 'react-native';
+import { useIsFocused } from '@react-navigation/native';
+import { useTranslation } from 'react-i18next';
+import {
+  AppScreenLayout,
+  AppMessageBubble,
+  AppMessageComposer,
+  AppText,
+  AppButton,
+  EmptyState,
+} from '@/components';
+import { useAppStore, useThemeMode } from '@/hooks';
+import { useChatRuntime } from '@/features/practiceChat/runtime';
+import type { ConversationScreenProps } from '@/features/practiceChat/types';
+import {
+  formatChatTime,
+  reconcileWindow,
+} from '@/features/practiceChat/helpers';
+import { mergeMessages } from '@/services/messaging';
+import { mediaService, MediaError } from '@/services/media';
+import type { ChatMessage, MessageCursor } from '@/types/messaging';
+import { createChatStyles } from './styles';
+
+const maintainPosition = { minIndexForVisible: 0 };
+export function ConversationScreen({
+  route,
+  navigation,
+}: ConversationScreenProps) {
+  const { convId, peerId } = route.params;
+  const runtime = useChatRuntime();
+  const { t, i18n } = useTranslation();
+  const { theme, reduceMotion } = useThemeMode();
+  const styles = useMemo(() => createChatStyles(theme), [theme]);
+  const uid = useAppStore(state => state.user?.id);
+  const profiles = useAppStore(state => state.chatProfiles);
+  const presence = useAppStore(state => state.chatPresence[peerId]);
+  const focused = useIsFocused();
+  const [foreground, setForeground] = useState(
+    AppState.currentState === 'active',
+  );
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [draft, setDraft] = useState('');
+  const [sending, setSending] = useState(false);
+  const [locating, setLocating] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [cursor, setCursor] = useState<MessageCursor | null>(null);
+  const [hasMore, setHasMore] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [retry, setRetry] = useState(0);
+  const list = useRef<FlatList<ChatMessage>>(null);
+  const nearBottom = useRef(true);
+  const latestWindow = useRef(new Set<string>());
+  const paging = useRef(false);
+  const mounted = useRef(true);
+  const busy = useRef(false);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', state =>
+      setForeground(state === 'active'),
+    );
+    return () => subscription.remove();
+  }, []);
+  useEffect(() => {
+    if (!focused || !foreground) return;
+    let active = true;
+    setLoading(true);
+    const onData = (records: ChatMessage[]) => {
+      if (!active) return;
+      const previous = latestWindow.current;
+      latestWindow.current = new Set(records.map(message => message.id));
+      setMessages(current => reconcileWindow(current, records, previous));
+      setLoading(false);
+      if (!cursor) setHasMore(records.length === 20);
+    };
+    const onError = () => {
+      if (active) {
+        setLoading(false);
+        setError(t('practiceChat.dataError'));
+      }
+    };
+    const stop = cursor
+      ? runtime.chat.subscribeLoadedRange(convId, cursor, onData, onError)
+      : runtime.chat.subscribeLatest(convId, onData, onError);
+    return () => {
+      active = false;
+      stop();
+    };
+  }, [runtime, convId, focused, foreground, cursor, retry, t]);
+  useEffect(() => {
+    if (!focused || !foreground || loading) return;
+    let active = true;
+    runtime.chat.markRead(convId).catch(() => {
+      if (active) setError(t('practiceChat.dataError'));
+    });
+    return () => {
+      active = false;
+    };
+  }, [runtime, convId, focused, foreground, loading, messages, t]);
+  useEffect(() => {
+    if (nearBottom.current && messages.length)
+      requestAnimationFrame(() =>
+        list.current?.scrollToOffset({ offset: 0, animated: !reduceMotion }),
+      );
+  }, [messages.length, reduceMotion]);
+  const older = useCallback(async () => {
+    if (!hasMore || paging.current || !messages[0]) return;
+    paging.current = true;
+    setLoadingMore(true);
+    try {
+      const records = await runtime.chat.loadOlder(convId, {
+        createdAt: messages[0].createdAt,
+        id: messages[0].id,
+      });
+      if (mounted.current) {
+        setHasMore(records.length === 20);
+        if (records.length) {
+          setMessages(current => mergeMessages(current, records));
+          setCursor({ createdAt: records[0].createdAt, id: records[0].id });
+        }
+      }
+    } catch {
+      if (mounted.current) setError(t('practiceChat.dataError'));
+    } finally {
+      paging.current = false;
+      if (mounted.current) setLoadingMore(false);
+    }
+  }, [runtime, convId, hasMore, messages, t]);
+  const sendText = async (text: string) => {
+    if (busy.current || !text.trim()) return;
+    busy.current = true;
+    setSending(true);
+    setError('');
+    try {
+      await runtime.chat.sendMessage(convId, { type: 'text', text });
+      if (mounted.current) {
+        setDraft('');
+        nearBottom.current = true;
+        list.current?.scrollToOffset({ offset: 0, animated: !reduceMotion });
+      }
+    } catch {
+      if (mounted.current) setError(t('practiceChat.sendError'));
+    } finally {
+      busy.current = false;
+      if (mounted.current) setSending(false);
+    }
+  };
+  const sendLocation = async () => {
+    if (busy.current) return;
+    busy.current = true;
+    setLocating(true);
+    setError('');
+    try {
+      const location = await mediaService.getCurrentLocation();
+      if (mounted.current) {
+        await runtime.chat.sendMessage(convId, {
+          type: 'location',
+          ...location,
+        });
+        nearBottom.current = true;
+        list.current?.scrollToOffset({ offset: 0, animated: !reduceMotion });
+      }
+    } catch (failure) {
+      if (mounted.current)
+        setError(
+          t(
+            failure instanceof MediaError &&
+              failure.code === 'permission-denied'
+              ? 'practiceChat.locationDenied'
+              : 'practiceChat.locationError',
+          ),
+        );
+    } finally {
+      busy.current = false;
+      if (mounted.current) setLocating(false);
+    }
+  };
+  const ordered = useMemo(() => [...messages].reverse(), [messages]);
+  const name =
+    profiles.find(profile => profile.id === peerId)?.name ?? route.params.name;
+  return (
+    <AppScreenLayout
+      header={{
+        title: name,
+        subtitle: t(
+          presence?.online ? 'practiceChat.online' : 'practiceChat.offline',
+        ),
+        showBack: true,
+        onBack: () => navigation.goBack(),
+      }}
+      scrollable={false}
+      disableKeyboardDismiss
+      surface="solid"
+      contentContainerStyle={styles.fill}
+      footer={
+        <View style={styles.stack}>
+          {locating && <AppText>{t('practiceChat.locating')}</AppText>}
+          <AppMessageComposer
+            inputVariant="outline"
+            value={draft}
+            onChangeText={setDraft}
+            onSend={sendText}
+            onLocationPress={sendLocation}
+            busy={sending || locating}
+            error={error || undefined}
+          />
+        </View>
+      }
+    >
+      {loading && !messages.length ? (
+        <ActivityIndicator color={theme.primary} />
+      ) : !messages.length ? (
+        <EmptyState
+          title={t('practiceChat.startConversation')}
+          description={t('practiceChat.emptyChatBody')}
+        />
+      ) : (
+        <FlatList
+          ref={list}
+          data={ordered}
+          inverted
+          style={styles.fill}
+          contentContainerStyle={styles.messageList}
+          keyExtractor={item => item.id}
+          maintainVisibleContentPosition={maintainPosition}
+          keyboardShouldPersistTaps="handled"
+          onScroll={event => {
+            nearBottom.current = event.nativeEvent.contentOffset.y < 80;
+          }}
+          scrollEventThrottle={16}
+          ListFooterComponent={
+            loadingMore ? (
+              <ActivityIndicator color={theme.primary} />
+            ) : hasMore ? (
+              <AppButton
+                title={t('practiceChat.older')}
+                variant="ghost"
+                onPress={older}
+              />
+            ) : undefined
+          }
+          renderItem={({ item }) => (
+            <AppMessageBubble
+              message={item}
+              own={item.senderId === uid}
+              timeLabel={formatChatTime(item.createdAt, i18n.language)}
+              onLocationPress={async (lat, lng) => {
+                const web = `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
+                try {
+                  const native =
+                    Platform.OS === 'android'
+                      ? `geo:${lat},${lng}?q=${lat},${lng}`
+                      : web;
+                  await Linking.openURL(native);
+                } catch {
+                  try {
+                    await Linking.openURL(web);
+                  } catch {
+                    setError(t('practiceChat.mapError'));
+                  }
+                }
+              }}
+            />
+          )}
+        />
+      )}
+      {!!error && (
+        <AppButton
+          title={t('common.retry')}
+          variant="ghost"
+          onPress={() => {
+            setError('');
+            setRetry(value => value + 1);
+          }}
+        />
+      )}
+    </AppScreenLayout>
+  );
+}

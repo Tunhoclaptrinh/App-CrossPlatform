@@ -4,6 +4,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { changeLanguage } from '@/i18n';
 import type { User } from '@/types';
 import type { AppNotification } from '@/types/messaging';
+import type { ChatFirebaseConfig } from '@/features/practiceChat/config';
+import { emptyChatData, type ChatDataState } from '@/features/practiceChat/types';
 import type { AccentColor } from '@/constants/colors';
 import type { RadiusPreset, ControlSizeKey } from '@/constants/theme';
 import type {
@@ -38,7 +40,7 @@ export const DEFAULT_SECURITY_CONFIG: SecurityConfig = {
   autoEnrollBiometrics: true,
 };
 
-export interface AppStoreState {
+export interface AppStoreState extends ChatDataState {
   // Theme & Appearance
   themeMode: ThemeMode;
   setThemeMode: (mode: ThemeMode) => void;
@@ -113,6 +115,10 @@ export interface AppStoreState {
   setSessionStatus: (status: AppStoreState['sessionStatus']) => void;
   notifications: AppNotification[];
   setNotifications: (notifications: AppNotification[]) => void;
+  chatFirebaseConfig: ChatFirebaseConfig | null;
+  setChatFirebaseConfig: (config: ChatFirebaseConfig | null) => void;
+  setChatData: (data: Partial<ChatDataState>) => void;
+  retryChatData: () => void;
 
   // Global Metrics / Counter
   counter: number;
@@ -239,12 +245,17 @@ export const useAppStore = create<AppStoreState>()(
       },
 
       user: null,
-      setUser: (user: User | null) => set({ user }),
-      logout: () => set({ user: null, sessionStatus: 'anonymous', notifications: [] }),
+      setUser: (user: User | null) => set(state => ({ ...(state.user?.id !== user?.id ? emptyChatData : {}), user })),
+      logout: () => set({ ...emptyChatData, user: null, sessionStatus: 'anonymous', notifications: [] }),
       sessionStatus: 'idle',
       setSessionStatus: sessionStatus => set({ sessionStatus }),
       notifications: [],
       setNotifications: notifications => set({ notifications }),
+      chatFirebaseConfig: null,
+      setChatFirebaseConfig: chatFirebaseConfig => set({ chatFirebaseConfig }),
+      ...emptyChatData,
+      setChatData: data => set(data),
+      retryChatData: () => set(state => ({ chatDataRetry: state.chatDataRetry + 1 })),
 
       counter: 0,
       increment: () => set((state) => ({ counter: state.counter + 1 })),
@@ -270,6 +281,7 @@ export const useAppStore = create<AppStoreState>()(
           // Hydration cannot authenticate a cached user or replace a live session.
           sessionStatus: currentState.sessionStatus,
           notifications: currentState.notifications,
+          ...emptyChatData,
           user: currentState.sessionStatus === 'idle' ? saved.user ?? null : currentState.user,
         };
       },
@@ -296,6 +308,7 @@ export const useAppStore = create<AppStoreState>()(
         hapticsEnabled: state.hapticsEnabled,
         language: state.language,
         user: state.user,
+        chatFirebaseConfig: state.chatFirebaseConfig,
         counter: state.counter,
         securityConfig: state.securityConfig,
       }),
