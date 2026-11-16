@@ -1,7 +1,10 @@
 import { StyleSheet, ViewStyle } from 'react-native';
 import { Spacing, RadiusPresetConfig, ControlSize } from '@/constants/theme';
 import type { ThemeColors } from '@/constants/colors';
-import { getControlSurfaceStyle, type GetControlSurfaceOptions } from '../surfaceUtils';
+import {
+  getControlSurfaceStyle,
+  type GetControlSurfaceOptions,
+} from '../surfaceUtils';
 import type { AppInputSize } from './types';
 
 export const styles = StyleSheet.create({
@@ -25,6 +28,14 @@ export const styles = StyleSheet.create({
   multilineInput: {
     minHeight: ControlSize.lg.height * 2 - Spacing.xl,
     textAlignVertical: 'top',
+  },
+  compactMultilineContainer: {
+    minHeight: ControlSize.md.height,
+    paddingVertical: Spacing.sm,
+  },
+  compactMultilineInput: {
+    minHeight: ControlSize.md.height - Spacing.sm * 2,
+    maxHeight: ControlSize.lg.height * 3,
   },
   sizeSm: {
     height: ControlSize.sm.height,
@@ -76,6 +87,9 @@ export const styles = StyleSheet.create({
   },
 });
 
+export const getInputColorStyle = (color: string) =>
+  StyleSheet.create({ text: { color } }).text;
+
 export const getInputSizeStyle = (size: AppInputSize = 'md') => {
   switch (size) {
     case 'sm':
@@ -104,7 +118,7 @@ export function getInputStateStyle(
   colorsOrOptions: ThemeColors | GetControlSurfaceOptions,
   isFocused?: boolean,
   hasError?: boolean,
-  radius?: RadiusPresetConfig
+  radius?: RadiusPresetConfig,
 ): ViewStyle {
   if (typeof colorsOrOptions === 'object' && 'colors' in colorsOrOptions) {
     return getControlSurfaceStyle(colorsOrOptions as GetControlSurfaceOptions);

@@ -19,7 +19,16 @@ export const createMessageBubbleStyles = (theme: ThemeColors) =>
       borderColor: theme.border,
       gap: Spacing.xs,
     },
-    ownBubble: { backgroundColor: theme.primaryLight },
+    ownBubble: {
+      backgroundColor: theme.primaryLight,
+      borderBottomRightRadius: Spacing.xs,
+    },
+    location: { gap: Spacing.sm, paddingVertical: Spacing.xs },
+    locationHeading: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: Spacing.sm,
+    },
     image: {
       width: Spacing.massive * 3,
       height: Spacing.massive * 3,

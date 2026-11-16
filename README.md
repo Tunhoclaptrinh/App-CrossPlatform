@@ -249,3 +249,7 @@ Validation messages (AppInput/AppSelect/AppDateTimeInput) and destructive list l
 ## Messaging foundation follow-up
 
 Auth sessions expose optional `User.profileComplete` for profile repair. AppAuthForm and AppMessageComposer accept optional `inputVariant` while retaining inherited defaults. Presence cleanup drains pending setup and refuses writes after identity changes. Rules tests use separate ports (9001/4401/4501) so they can run alongside a live emulator app. See [BASE_MESSAGING.md](docs/BASE_MESSAGING.md).
+
+### Messaging UI polish (2026-11-16)
+
+Shared composer supports `compact` with accessible Lucide camera/location/send actions and a growing draft; `AppInput.multilineDensity="compact"` is opt-in, preserving ordinary textareas. Inbox rows accept `previewIcon`; location bubbles use vector icons and coordinates. Messaging labels contain text only; emoji remain for reactions. Storybook MessagingPreview demonstrates the compact composer on the inherited theme. Keep spacing/color rules in companion styles and preserve Theme Studio preferences.

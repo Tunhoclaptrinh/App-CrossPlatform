@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import { ActivityIndicator, Image, Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { MapPin, ArrowUpRight } from 'lucide-react-native';
 import { useThemeMode } from '@/hooks/useThemeMode';
 import { AppText } from '../AppText';
 import { AppButton } from '../AppButton';
@@ -70,10 +71,16 @@ export function AppMessageBubble({
             accessibilityLabel={t('messaging.image')}
           />
         ) : (
-          <AppText>
-            {t('messaging.location')} · {message.lat.toFixed(5)},{' '}
-            {message.lng.toFixed(5)}
-          </AppText>
+          <View style={styles.location}>
+            <View style={styles.locationHeading}>
+              <MapPin size={20} color={theme.text} />
+              <AppText variant="subtitle">{t('messaging.location')}</AppText>
+              <ArrowUpRight size={16} color={theme.textSecondary} />
+            </View>
+            <AppText variant="caption" style={styles.meta}>
+              {message.lat.toFixed(5)}, {message.lng.toFixed(5)}
+            </AppText>
+          </View>
         )}
         <AppText variant="caption" style={styles.meta}>
           {timeLabel}

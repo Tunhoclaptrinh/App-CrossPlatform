@@ -389,3 +389,7 @@ Validation messages (AppInput/AppSelect/AppDateTimeInput) and destructive list l
 ## Messaging resource lifecycle follow-up
 
 Presence stop must await pending onDisconnect/online setup before removing nodes; after an identity change it must leave cleanup to server onDisconnect instead of writing another account’s paths. Use optional User.profileComplete to guard incomplete profiles. Auth forms/composers may accept inputVariant for solid surfaces; defaults still inherit the theme. npm run test:firebase uses isolated demo project/ports and never clears a development app’s live database.
+
+### Messaging UI polish (2026-11-16)
+
+Shared composer supports `compact` with accessible Lucide camera/location/send actions and a growing draft; `AppInput.multilineDensity="compact"` is opt-in, preserving ordinary textareas. Inbox rows accept `previewIcon`; location bubbles use vector icons and coordinates. Messaging labels contain text only; emoji remain for reactions. Storybook MessagingPreview demonstrates the compact composer on the inherited theme. Keep spacing/color rules in companion styles and preserve Theme Studio preferences.
