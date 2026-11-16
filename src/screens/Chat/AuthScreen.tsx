@@ -1,9 +1,10 @@
+import { ChatScreenLayout } from './ChatScreenLayout';
 import React, { useMemo, useState } from 'react';
 import { View } from 'react-native';
+import { MessageCircle } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import {
-  AppScreenLayout,
   AppCard,
   AppAuthForm,
   AppText,
@@ -28,7 +29,7 @@ export function ChatAuthScreen({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   return (
-    <AppScreenLayout
+    <ChatScreenLayout
       header={{
         title: t(
           register ? 'messaging.auth.register' : 'messaging.auth.signIn',
@@ -37,9 +38,11 @@ export function ChatAuthScreen({
         onBack: () => navigation.goBack(),
       }}
       contentContainerStyle={styles.content}
-      surface="solid"
     >
       <View style={styles.heading}>
+        <View style={styles.brandMark}>
+          <MessageCircle size={32} color={theme.primary} strokeWidth={1.6} />
+        </View>
         <AppText variant="h1">
           {t(
             register
@@ -51,7 +54,7 @@ export function ChatAuthScreen({
           {t(register ? 'practiceChat.registerBody' : 'practiceChat.loginBody')}
         </AppText>
       </View>
-      <AppCard surface="solid" gap="md">
+      <AppCard gap="md">
         <AppAuthForm
           inputVariant="outline"
           mode={register ? 'register' : 'signIn'}
@@ -89,7 +92,7 @@ export function ChatAuthScreen({
           onPress={() => useAppStore.getState().setChatFirebaseConfig(null)}
         />
       )}
-    </AppScreenLayout>
+    </ChatScreenLayout>
   );
 }
 
@@ -101,11 +104,8 @@ export function CompleteProfileScreen() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   return (
-    <AppScreenLayout
-      header={{ title: t('practiceChat.completeProfile') }}
-      surface="solid"
-    >
-      <AppCard surface="solid" gap="md">
+    <ChatScreenLayout header={{ title: t('practiceChat.completeProfile') }}>
+      <AppCard gap="md">
         <AppText>{t('practiceChat.completeProfileBody')}</AppText>
         <AppInput
           variant="outline"
@@ -145,6 +145,6 @@ export function CompleteProfileScreen() {
           }}
         />
       </AppCard>
-    </AppScreenLayout>
+    </ChatScreenLayout>
   );
 }

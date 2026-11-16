@@ -1,13 +1,8 @@
+import { ChatScreenLayout } from './ChatScreenLayout';
 import React, { useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import {
-  AppScreenLayout,
-  AppCard,
-  AppText,
-  AppInput,
-  AppButton,
-} from '@/components';
+import { AppCard, AppText, AppInput, AppButton } from '@/components';
 import { useThemeMode, useAppStore } from '@/hooks';
 import {
   parseChatConfig,
@@ -22,19 +17,18 @@ export function SetupScreen({ error: initialError }: { error?: string }) {
   const [config, setConfig] = useState('');
   const [error, setError] = useState(initialError ?? '');
   return (
-    <AppScreenLayout
+    <ChatScreenLayout
       header={{
         title: t('practiceChat.title'),
         subtitle: t('practiceChat.setupTitle'),
       }}
       contentContainerStyle={styles.content}
-      surface="solid"
     >
       <View style={styles.heading}>
         <AppText variant="h1">{t('practiceChat.setupHeading')}</AppText>
         <AppText style={styles.muted}>{t('practiceChat.setupBody')}</AppText>
       </View>
-      <AppCard surface="solid" gap="md">
+      <AppCard gap="md">
         <AppInput
           variant="outline"
           label={t('practiceChat.configLabel')}
@@ -68,7 +62,7 @@ export function SetupScreen({ error: initialError }: { error?: string }) {
         />
       </AppCard>
       {__DEV__ && (
-        <AppCard surface="solid" gap="md">
+        <AppCard gap="md">
           <AppText variant="subtitle">
             {t('practiceChat.emulatorTitle')}
           </AppText>
@@ -85,6 +79,6 @@ export function SetupScreen({ error: initialError }: { error?: string }) {
           />
         </AppCard>
       )}
-    </AppScreenLayout>
+    </ChatScreenLayout>
   );
 }

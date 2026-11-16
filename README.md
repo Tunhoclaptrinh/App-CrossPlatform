@@ -6,6 +6,8 @@
 
 - [Hướng dẫn tạo Firebase và chạy Android từng bước](docs/practice-05-firebase-setup.md)
 - [Đối chiếu yêu cầu và bằng chứng kiểm chứng](docs/practice-05-verification.md)
+- [Checklist nộp riêng TH5/TH6 và kịch bản quay](docs/practice-submission-checklist.md)
+- Cấu hình cá nhân dán nhanh nằm trong `docs/local/` (Git ignore). Giao diện TH5 kế thừa Theme Studio/Lab, header nổi, dock kính, icon Lucide và composer gọn từ base.
 - `npm run package:th5`: xuất source ZIP từ commit TH5, loại dependency/build/Pods/cấu hình riêng. Chưa thay thế bộ ảnh/video nộp bài.
 
 ## Nền tảng hội thoại dùng lại (TH5 → TH6)

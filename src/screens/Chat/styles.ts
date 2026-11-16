@@ -6,6 +6,12 @@ export const createChatStyles = (theme: ThemeColors) =>
     content: { padding: Spacing.base, gap: Spacing.base },
     stack: { gap: Spacing.md },
     row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md },
+    brandMark: {
+      alignSelf: 'flex-start',
+      padding: Spacing.base,
+      borderRadius: BorderRadius.xl,
+      backgroundColor: theme.primaryLight,
+    },
     heading: { gap: Spacing.sm, paddingVertical: Spacing.xl },
     error: { color: theme.errorText },
     muted: { color: theme.textSecondary },

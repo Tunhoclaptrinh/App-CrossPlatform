@@ -1,7 +1,7 @@
+import { ChatScreenLayout } from './ChatScreenLayout';
 import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
-  AppScreenLayout,
   AppCard,
   AppText,
   AppButton,
@@ -27,13 +27,12 @@ export function ChatSettingsScreen() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   return (
-    <AppScreenLayout
+    <ChatScreenLayout
       header={{ title: t('practiceChat.tabs.ChatSettings') }}
       bottomInset={false}
-      surface="solid"
       contentContainerStyle={styles.content}
     >
-      <AppCard surface="solid" gap="md">
+      <AppCard gap="md">
         <AppAvatar name={user?.name} source={user?.avatarUrl} />
         <AppText variant="h2">{user?.name}</AppText>
         <AppText style={styles.muted}>{user?.email}</AppText>
@@ -90,6 +89,6 @@ export function ChatSettingsScreen() {
         }}
       />
       <ThemeStudioModal visible={studio} onClose={() => setStudio(false)} />
-    </AppScreenLayout>
+    </ChatScreenLayout>
   );
 }

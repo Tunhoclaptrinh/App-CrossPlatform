@@ -43,9 +43,9 @@ Máy kiểm tra: AVD **Small_Phone_20_9**, 2 CPU, RAM 1024 MB, 720×1600, densit
 
 ## Còn cần cho bản nộp
 
-- Người dùng đang tạo Firebase project thật và cần cung cấp config client; chưa có kiểm chứng cloud.
+- Firebase client config đã được cung cấp và người dùng đã Publish Rules. Kiểm chứng service cloud đã đạt; xem phần bên dưới. Ảnh Console và video vẫn là hạng mục riêng.
 - Chưa có bộ rules giảng viên nhắc trong TH5 hoặc màn hình Thông báo Bài 4 tương ứng trong base. Màn Thông báo hiện là mẫu mới theo UI base, được ghi rõ.
-- Cần ảnh Console Data và video 1–2 phút quay hai thiết bị Android/iOS thật hoặc hai emulator. Một Android + client SDK chỉ phục vụ kiểm thử, không thay video hai thiết bị.
+- Đã có video hai app Android trên cloud và ảnh màn hình mới (xem cuối trang). Còn ảnh Console Data do người dùng chụp trong phiên Firebase Console của mình.
 - Chưa tạo tag nộp TH5. Sau khi chốt mới tạo TH6 từ đúng commit TH5, không tạo lại từ main.
 
 ## Ảnh kiểm chứng — Firebase Emulator cục bộ
@@ -62,3 +62,35 @@ Các ảnh dưới đây không phải bằng chứng Firebase cloud và không 
 | Giữ phiên sau khởi động lại | [restore](assets/practice-05/local-emulator/session-restored.png) |
 | Firebase trả lỗi mật khẩu sai | [login error](assets/practice-05/local-emulator/login-error.png) |
 | Hồ sơ và chế độ cục bộ | [settings](assets/practice-05/local-emulator/settings.png) |
+
+## Firebase cloud và UI mới — 16/11/2026
+
+- Dùng chính `createChatService` với hai Firebase Auth client thật: đăng nhập/đăng ký Email/Password, công bố hai hồ sơ, tạo cuộc trò chuyện, listener B nhận ngay tin A, B trả lời, unread tăng và markRead về 0 đều đạt.
+- Ghi trạng thái typing của tài khoản khác bị `PERMISSION_DENIED` đúng dự kiến. Lần thử trước Publish Rules bị từ chối profile; chạy lại sau Publish đạt. Không dùng Admin SDK để vượt Rules.
+- Cấu hình, tài khoản và báo cáo chi tiết được giữ ở `docs/local/` (Git ignore), không có trong source ZIP.
+- Common UI được cải tiến trên base commit `089f2b7` rồi merge sang TH5: composer compact, icon Lucide, preview icon và location card. TH5 dùng header theo cấu hình Theme Studio, mesh/cards/dock kế thừa theme.
+- Lint sạch, TypeScript sạch, Jest **15 suites / 88 tests đạt**; APK standalone arm64 + x86_64 build thành công.
+
+Kết quả SDK cloud không thay thế video hai thiết bị hoặc ảnh Firebase Console. Xem [checklist nộp bài](practice-submission-checklist.md) trước khi chốt bộ nộp.
+
+### Kiểm thử hai app Android trên Firebase cloud
+
+- APK standalone đã cài trên AVD Small_Phone_20_9 và Samsung Galaxy A05s (USB), dùng hai tài khoản riêng. Không dùng client SDK thay cho thiết bị thứ hai trong video.
+- Đã gửi/nhận hai chiều giữa hai app, peer online cập nhật realtime. Tin đến khi ở Home tăng badge; mở chat rồi về Home đưa badge về 0 (có ảnh trước/sau trên điện thoại).
+- Native geolocation của AVD gửi location 37.422/-122.084 (tọa độ mô phỏng AVD); bấm tin mở Maps. Không thu thập GPS thật trên điện thoại.
+- Đã xem Home light/dark qua Theme Studio và khôi phục light; density 272/font_scale 0.85 của AVD vẫn giữ nguyên.
+- Bộ ảnh mới ở `build/submissions/screenshots/TH5/`. Video `build/submissions/TH5-two-devices.mp4` là hai màn hình quay đồng thời ghép cạnh nhau, dài **86,13 giây**, H.264 1152×1328/24fps, không thu âm; đã giải mã kiểm tra toàn bộ file và xem mẫu đầu/cuối. Video cho thấy chat hai chiều, tin vị trí và badge tăng; ảnh phone-home-read bổ sung bằng chứng badge về 0.
+- Bộ Rules Emulator **13/13 đạt** sau kiểm tra cloud.
+
+Ảnh Firebase Console vẫn cần người dùng tự chụp trong phiên Console của mình: Realtime Database → Data → mở messages của cuộc trò chuyện vừa thử. Bộ nộp vẫn là candidate đến khi bổ sung ảnh này và đối chiếu Rules/màn Thông báo Bài 4 nếu giảng viên cung cấp riêng.
+
+### Ảnh cloud từ app Android
+
+| Yêu cầu | Ảnh |
+|---|---|
+| Đăng ký bốn trường | [Đăng ký](assets/practice-05/firebase-cloud/register.png) |
+| Home có unread | [Home](assets/practice-05/firebase-cloud/home-unread.png) |
+| Danh bạ online | [Danh bạ](assets/practice-05/firebase-cloud/contacts-online.png) |
+| Chat hai chiều và vị trí AVD | [Chat](assets/practice-05/firebase-cloud/chat-text-location.png) |
+
+- Bổ sung: đăng ký tài khoản C qua form Android với đủ họ tên/email/mật khẩu/nhập lại đã thành công trên Firebase cloud và vào Home. Tài khoản này được giữ để dùng kiểm thử nhóm TH6. Logout A về Login làm Danh bạ điện thoại chuyển A sang offline (có ảnh phone-contact-offline).

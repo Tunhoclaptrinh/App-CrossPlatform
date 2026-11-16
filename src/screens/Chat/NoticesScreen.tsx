@@ -1,7 +1,8 @@
+import { ChatScreenLayout } from './ChatScreenLayout';
 import React, { useMemo } from 'react';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { AppScreenLayout, AppText } from '@/components';
+import { AppText } from '@/components';
 import { useThemeMode } from '@/hooks';
 import { createChatStyles } from './styles';
 
@@ -11,10 +12,9 @@ export function NoticesScreen() {
   const { theme } = useThemeMode();
   const styles = useMemo(() => createChatStyles(theme), [theme]);
   return (
-    <AppScreenLayout
+    <ChatScreenLayout
       header={{ title: t('practiceChat.tabs.Notices') }}
       bottomInset={false}
-      surface="solid"
       contentContainerStyle={styles.content}
     >
       <View style={styles.banner}>
@@ -32,6 +32,6 @@ export function NoticesScreen() {
           {t('practiceChat.noticePrivacyBody')}
         </AppText>
       </View>
-    </AppScreenLayout>
+    </ChatScreenLayout>
   );
 }

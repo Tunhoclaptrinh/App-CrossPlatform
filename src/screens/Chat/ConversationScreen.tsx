@@ -1,3 +1,4 @@
+import { ChatScreenLayout } from './ChatScreenLayout';
 import React, {
   useCallback,
   useEffect,
@@ -16,7 +17,6 @@ import {
 import { useIsFocused } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
 import {
-  AppScreenLayout,
   AppMessageBubble,
   AppMessageComposer,
   AppText,
@@ -198,7 +198,7 @@ export function ConversationScreen({
   const name =
     profiles.find(profile => profile.id === peerId)?.name ?? route.params.name;
   return (
-    <AppScreenLayout
+    <ChatScreenLayout
       header={{
         title: name,
         subtitle: t(
@@ -209,12 +209,12 @@ export function ConversationScreen({
       }}
       scrollable={false}
       disableKeyboardDismiss
-      surface="solid"
       contentContainerStyle={styles.fill}
       footer={
         <View style={styles.stack}>
           {locating && <AppText>{t('practiceChat.locating')}</AppText>}
           <AppMessageComposer
+            compact
             inputVariant="outline"
             value={draft}
             onChangeText={setDraft}
@@ -293,6 +293,6 @@ export function ConversationScreen({
           }}
         />
       )}
-    </AppScreenLayout>
+    </ChatScreenLayout>
   );
 }

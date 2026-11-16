@@ -23,6 +23,7 @@ const files = git(['ls-tree', '-r', '--name-only', '-z', 'HEAD'])
     const parts = file.split('/');
     const name = parts.at(-1);
     return (
+      !file.startsWith('docs/local/') &&
       !parts.some(part =>
         ['node_modules', 'build', 'Pods', '.git'].includes(part),
       ) &&

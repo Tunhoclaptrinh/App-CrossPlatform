@@ -1,15 +1,11 @@
+import { ChatScreenLayout } from './ChatScreenLayout';
 import React, { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, FlatList } from 'react-native';
+import { Camera, MapPin, MessageCircle } from 'lucide-react-native';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
-import {
-  AppScreenLayout,
-  AppInboxItem,
-  AppText,
-  AppButton,
-  EmptyState,
-} from '@/components';
+import { AppInboxItem, AppText, AppButton, EmptyState } from '@/components';
 import { useAppStore, useThemeMode } from '@/hooks';
 import { useChatRuntime } from '@/features/practiceChat/runtime';
 import type { ChatRootParams } from '@/features/practiceChat/types';
@@ -21,6 +17,7 @@ import { createChatStyles } from './styles';
 function ConversationRow({ item }: { item: UserChat }) {
   const runtime = useChatRuntime();
   const { t, i18n } = useTranslation();
+  const { theme } = useThemeMode();
   const navigation = useNavigation<NativeStackNavigationProp<ChatRootParams>>();
   const uid = useAppStore(state => state.user?.id);
   const profiles = useAppStore(state => state.chatProfiles);
@@ -74,6 +71,13 @@ function ConversationRow({ item }: { item: UserChat }) {
       title={title}
       avatarUrl={peer?.avatarUrl}
       online={peerId ? presence[peerId]?.online : undefined}
+      previewIcon={
+        !message?.recalled && message?.type === 'image' ? (
+          <Camera size={14} color={theme.textSecondary} />
+        ) : !message?.recalled && message?.type === 'location' ? (
+          <MapPin size={14} color={theme.textSecondary} />
+        ) : undefined
+      }
       preview={
         failed
           ? t('practiceChat.dataError')
@@ -106,14 +110,13 @@ export function InboxScreen() {
   const loading = useAppStore(state => state.chatInboxLoading);
   const error = useAppStore(state => state.chatDataError);
   return (
-    <AppScreenLayout
+    <ChatScreenLayout
       header={{
         title: t('practiceChat.tabs.Inbox'),
         subtitle: t('practiceChat.inboxBody'),
       }}
       scrollable={false}
       bottomInset={false}
-      surface="solid"
       contentContainerStyle={styles.content}
     >
       {error && (
@@ -137,12 +140,19 @@ export function InboxScreen() {
           renderItem={({ item }) => <ConversationRow item={item} />}
           ListEmptyComponent={
             <EmptyState
+              icon={
+                <MessageCircle
+                  size={60}
+                  color={theme.primary}
+                  strokeWidth={1.3}
+                />
+              }
               title={t('practiceChat.emptyInbox')}
               description={t('practiceChat.emptyInboxBody')}
             />
           }
         />
       )}
-    </AppScreenLayout>
+    </ChatScreenLayout>
   );
 }

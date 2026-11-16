@@ -4,7 +4,7 @@
 
 Luồng bài ở `src/features/practiceChat/` và `src/screens/Chat/`, tái sử dụng common components/services. App.tsx chỉ đổi composition root trên nhánh TH5; package Android riêng bảo vệ dữ liệu app base. Cấu hình cloud và dữ liệu dùng chung tiếp tục ở useAppStore; không tạo store khác. Config parser không eval JavaScript, chỉ nhận object cấu hình và HTTPS Realtime Database URL. Tên Firebase client ổn định theo project/mode; serialize dispose trước thay cấu hình, không recreate khi đổi ngôn ngữ.
 
-Xử lý profile chưa hoàn thiện sau Auth thành công bằng màn repair; chỉ mở chat khi session được SDK xác nhận và profile tồn tại. Các feed/presence/preview listener phải cleanup theo UID/focus/foreground. Common auth form/composer có inputVariant tùy chọn, giữ default kế thừa theme; screen TH5 chọn outline để input rõ trên solid surface. Không coi Firebase Emulator hoặc client SDK thử là ảnh/video cloud hai thiết bị. Xem [báo cáo TH5](practice-05-verification.md).
+Xử lý profile chưa hoàn thiện sau Auth thành công bằng màn repair; chỉ mở chat khi session được SDK xác nhận và profile tồn tại. Các feed/presence/preview listener phải cleanup theo UID/focus/foreground. Common auth form/composer có inputVariant tùy chọn, giữ default kế thừa theme; screen TH5 chọn outline để input rõ trên bề mặt kế thừa theme. ChatScreenLayout chỉ ghép API của base với các lựa chọn header đã lưu; không sao chép chrome hoặc reset Theme Studio. Không coi Firebase Emulator hoặc client SDK thử là ảnh/video cloud hai thiết bị. Xem [báo cáo TH5](practice-05-verification.md).
 
 ## Module xác thực/hội thoại/media tùy chọn
 
@@ -393,3 +393,7 @@ Presence stop must await pending onDisconnect/online setup before removing nodes
 ### Messaging UI polish (2026-11-16)
 
 Shared composer supports `compact` with accessible Lucide camera/location/send actions and a growing draft; `AppInput.multilineDensity="compact"` is opt-in, preserving ordinary textareas. Inbox rows accept `previewIcon`; location bubbles use vector icons and coordinates. Messaging labels contain text only; emoji remain for reactions. Storybook MessagingPreview demonstrates the compact composer on the inherited theme. Keep spacing/color rules in companion styles and preserve Theme Studio preferences.
+
+## Cấu hình riêng và bằng chứng nộp bài
+
+Lưu JSON Firebase, tài khoản kiểm thử và hướng dẫn cá nhân ở `docs/local/` (Git ignore). Không hardcode config của người dùng vào source; ZIP chủ động loại cả thư mục này. Ghi rõ kiểm chứng SDK, Android hai thiết bị và Console/video là các loại bằng chứng khác nhau. Checklist tại [practice-submission-checklist.md](practice-submission-checklist.md).

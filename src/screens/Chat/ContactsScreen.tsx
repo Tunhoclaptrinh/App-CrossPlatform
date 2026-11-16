@@ -1,10 +1,11 @@
+import { ChatScreenLayout } from './ChatScreenLayout';
 import React, { useMemo, useState } from 'react';
 import { ActivityIndicator, FlatList } from 'react-native';
+import { Users } from 'lucide-react-native';
 import { useNavigation, useIsFocused } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
 import {
-  AppScreenLayout,
   AppSearchBar,
   AppInboxItem,
   AppText,
@@ -41,14 +42,13 @@ export function ContactsScreen() {
     [profiles, search],
   );
   return (
-    <AppScreenLayout
+    <ChatScreenLayout
       header={{
         title: t('practiceChat.tabs.Contacts'),
         subtitle: t('practiceChat.contactsBody'),
       }}
       scrollable={false}
       bottomInset={false}
-      surface="solid"
       contentContainerStyle={styles.content}
     >
       <AppSearchBar
@@ -77,6 +77,7 @@ export function ContactsScreen() {
           keyboardShouldPersistTaps="handled"
           ListEmptyComponent={
             <EmptyState
+              icon={<Users size={60} color={theme.primary} strokeWidth={1.3} />}
               title={t(
                 search ? 'practiceChat.noMatches' : 'practiceChat.noContacts',
               )}
@@ -120,6 +121,6 @@ export function ContactsScreen() {
           )}
         />
       )}
-    </AppScreenLayout>
+    </ChatScreenLayout>
   );
 }

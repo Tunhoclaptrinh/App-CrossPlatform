@@ -11,7 +11,7 @@ description: Standard architectural patterns, unified state management, code con
 - Product composition is features/practiceChat + screens/Chat; App.tsx mounts it on this branch. Android applicationId com.reactnative.practice05 keeps existing app data intact. Base navigation files remain available but are not the TH5 startup flow.
 - Use unified store for Firebase config, directory/presence/inbox; keep live feeds transient and clear on account changes. Config parsing never evaluates JavaScript; client names stay stable for Auth persistence and do not depend on language. Dispose resource instances in order when changing config.
 - Guard private routes by Firebase session + profileComplete; repair incomplete Database profiles rather than creating another Auth account. Cleanup listeners by UID/focus/foreground, preserve drafts on failure and remove rolled-back optimistic messages from current query windows. Common AppAuthForm/Composer inputVariant is optional; products may choose outline on solid surfaces.
-- Firebase project/config from user is still required for cloud proof. Existing low-resource AVD Small_Phone_20_9 has density 272/font_scale 0.85; preserve those values. Emulator and fixture SDK peer tests are not a two-device cloud submission video. Do not freeze a submission tag until evidence is actually complete.
+- Firebase cloud config is supplied and saved only under ignored docs/local/. Cloud SDK checks passed after user published repository Rules; two-device UI/video evidence remains independently required. Existing low-resource AVD Small_Phone_20_9 has density 272/font_scale 0.85; preserve those values. Emulator and fixture SDK peer tests are not a two-device cloud submission video. Do not freeze a submission tag until evidence is actually complete.
 
 ## Optional messaging/auth/media foundation (2026-11-16)
 
@@ -433,3 +433,7 @@ Validation messages (AppInput/AppSelect/AppDateTimeInput) and destructive list l
 ### Messaging UI polish (2026-11-16)
 
 Shared composer supports `compact` with accessible Lucide camera/location/send actions and a growing draft; `AppInput.multilineDensity="compact"` is opt-in, preserving ordinary textareas. Inbox rows accept `previewIcon`; location bubbles use vector icons and coordinates. Messaging labels contain text only; emoji remain for reactions. Storybook MessagingPreview demonstrates the compact composer on the inherited theme. Keep spacing/color rules in companion styles and preserve Theme Studio preferences.
+
+### TH5 cloud and theme integration (2026-11-16)
+- ChatScreenLayout composes the base shell with saved header preferences, inherited mesh/cards and themed dock; compact shared composer and vector preview icons are used by TH5. No Theme Studio or AVD settings are reset.
+- Personal configuration, test credentials and cloud report belong in ignored docs/local/; packaging explicitly excludes that directory. Public docs contain placeholders and verification summaries only. See docs/practice-submission-checklist.md for the two separate submission sets and original deadlines.

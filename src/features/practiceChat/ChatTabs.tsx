@@ -15,26 +15,29 @@ import { ChatSettingsScreen } from '@/screens/Chat/SettingsScreen';
 
 const Tabs = createBottomTabNavigator<ChatTabParams>();
 const icons = {
-  Inbox: MessageCircle,
-  Contacts: Users,
-  Notices: Bell,
-  ChatSettings: Settings,
+  Inbox: ({ size, color }: IconProps) => (
+    <MessageCircle size={size} color={color} />
+  ),
+  Contacts: ({ size, color }: IconProps) => <Users size={size} color={color} />,
+  Notices: ({ size, color }: IconProps) => <Bell size={size} color={color} />,
+  ChatSettings: ({ size, color }: IconProps) => (
+    <Settings size={size} color={color} />
+  ),
 };
+type IconProps = { size: number; color: string };
 function ChatTabBar(props: BottomTabBarProps) {
   const { t } = useTranslation();
-  const { theme } = useThemeMode();
+  const { themeStyle } = useThemeMode();
   return (
     <AppNavigationTabBar
       {...props}
-      surface="solid"
-      variant="standard"
+      variant={themeStyle === 'apple-glass' ? 'floating-pill' : 'standard'}
       items={props.state.routes.map(route => {
         const name = route.name as keyof ChatTabParams;
-        const Icon = icons[name];
         return {
           key: name,
           label: t(`practiceChat.tabs.${name}`),
-          icon: <Icon size={20} color={theme.text} />,
+          icon: icons[name],
           accessibilityLabel: t(`practiceChat.tabs.${name}`),
         };
       })}
