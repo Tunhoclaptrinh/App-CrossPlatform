@@ -423,3 +423,9 @@ Use `readableAccentColor` for small accent labels on tonal surfaces: retain prim
 Glass card highlights must follow the same radius as the card, with pointerEvents="none" so the decorative layer never captures touches. OfflineBanner placement="inline" reserves layout space for navigation shells; existing floating placement remains the default. Preserve main's AppCard surface/gap/disabled/accessibility API, ScreenWrapper slots, AppScreenLayout, AppNavigationTabBar and AppSwipeableRow when backporting; do not replace these with older study-branch files.
 
 Validation messages (AppInput/AppSelect/AppDateTimeInput) and destructive list labels use errorText rather than fill-red; selected AppSelect/outline segments use readableAccentColor. Keep caller overrides available.
+
+
+### Messaging foundation follow-up (2026-11-16)
+- User.profileComplete is derived from Database profile existence; cached user is still not an authentication proof. Common auth form/composer expose optional inputVariant without changing defaults.
+- Presence cleanup awaits in-flight setup before removing nodes, ignores stale setup after stop, and skips writes when Auth identity changed (server onDisconnect owns cleanup). Regression tests cover cleanup racing connection initialization.
+- Rules integration uses firebase.test.json on isolated ports 9001/4401/4501 and demo-base-messaging-rules, separate from live local app emulators. No product navigation, config or domain state is included in this base follow-up.

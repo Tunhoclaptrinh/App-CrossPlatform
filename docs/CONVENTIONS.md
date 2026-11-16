@@ -384,3 +384,8 @@ Use `readableAccentColor` for small accent labels on tonal surfaces: retain prim
 Glass card highlights must follow the same radius as the card, with pointerEvents="none" so the decorative layer never captures touches. OfflineBanner placement="inline" reserves layout space for navigation shells; existing floating placement remains the default. Preserve main's AppCard surface/gap/disabled/accessibility API, ScreenWrapper slots, AppScreenLayout, AppNavigationTabBar and AppSwipeableRow when backporting; do not replace these with older study-branch files.
 
 Validation messages (AppInput/AppSelect/AppDateTimeInput) and destructive list labels use errorText rather than fill-red; selected AppSelect/outline segments use readableAccentColor. Keep caller overrides available.
+
+
+## Messaging resource lifecycle follow-up
+
+Presence stop must await pending onDisconnect/online setup before removing nodes; after an identity change it must leave cleanup to server onDisconnect instead of writing another account’s paths. Use optional User.profileComplete to guard incomplete profiles. Auth forms/composers may accept inputVariant for solid surfaces; defaults still inherit the theme. npm run test:firebase uses isolated demo project/ports and never clears a development app’s live database.
