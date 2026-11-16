@@ -298,7 +298,7 @@ export const PreviewCanvasCard: React.FC<PreviewCanvasCardProps> = React.memo(({
           {component.id === 'header' && (
             <View style={styles.headerWrapper}>
               <AppHeader
-                title="EveSense Hub"
+                title="Base App Hub"
                 subtitle="Node điều phối cảm biến"
                 placement={headerPlacement}
                 variant={headerVariant}
@@ -347,9 +347,9 @@ export const PreviewCanvasCard: React.FC<PreviewCanvasCardProps> = React.memo(({
                       backgroundColor="transparent"
                       borderWidth={0}
                       options={[
-                        { label: 'EveSense Node #01', value: '1', sublabel: 'Phòng Server' },
-                        { label: 'EveSense Node #02', value: '2', sublabel: 'Phòng Thí Nghiệm' },
-                        { label: 'EveSense Node #03', value: '3', sublabel: 'Kho Trung Tâm' },
+                        { label: 'Base App Node #01', value: '1', sublabel: 'Phòng Server' },
+                        { label: 'Base App Node #02', value: '2', sublabel: 'Phòng Thí Nghiệm' },
+                        { label: 'Base App Node #03', value: '3', sublabel: 'Kho Trung Tâm' },
                       ]}
                       value="1"
                       onSelect={() => haptics.light()}
@@ -1065,7 +1065,7 @@ export const PreviewCanvasCard: React.FC<PreviewCanvasCardProps> = React.memo(({
                 size={controlSize}
                 contrast={controlContrast}
                 borderRadius={activeRadiusTokens.card}
-                title="EveSense System"
+                title="Base App System"
                 message="Dữ liệu cảm biến đã được đồng bộ an toàn!"
                 onDismiss={() => setIsToastOpen(false)}
               />
@@ -1078,7 +1078,7 @@ export const PreviewCanvasCard: React.FC<PreviewCanvasCardProps> = React.memo(({
                 size={controlSize}
                 contrast={controlContrast}
                 borderRadius={activeRadiusTokens.card}
-                title="Cảm biến EveSense hoạt động thế nào?"
+                title="Cảm biến Base App hoạt động thế nào?"
                 subtitle="Thông tin giao thức kết nối BLE & Mesh"
                 icon={<Shield size={controlSize === 'lg' ? 18 : controlSize === 'sm' ? 14 : 16} color={themeColors.primary} />}
                 expanded={accordionExpanded}

@@ -1,4 +1,14 @@
 // Mock react-native-screens
+jest.mock('@react-native-clipboard/clipboard', () => {
+  let value = '';
+  return { __esModule: true, default: {
+    setString: jest.fn(text => { value = text; }),
+    getString: jest.fn(async () => value),
+  } };
+});
+
+jest.mock('@react-native-community/geolocation', () => ({ __esModule: true, default: { getCurrentPosition: jest.fn() } }));
+jest.mock('react-native-image-picker', () => ({ launchCamera: jest.fn(), launchImageLibrary: jest.fn() }));
 try {
   require('react-native-screens/mock');
 } catch (e) {}

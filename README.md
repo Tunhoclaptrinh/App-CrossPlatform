@@ -1,5 +1,16 @@
 # React Native Universal Base App (Starter Template)
 
+## Nền tảng hội thoại dùng lại (TH5 → TH6)
+
+Nhánh `base/pre-evesense` từ base `4687f80` có form xác thực, UI tin nhắn/composer/inbox/image viewer, adapter Firebase tùy chọn, presence/readStatus/typing, notification feed, picker/GPS thật, Cloudinary unsigned upload và clipboard hệ điều hành. Base chạy không cần cloud; demo UI tại **Home → Storybook → Bộ giao diện hội thoại dùng chung**.
+
+- [API, cấu hình, giới hạn và bảng đối chiếu](docs/BASE_MESSAGING.md)
+- [Đề TH5 nguyên văn](docs/assignments/practice-05-original.md)
+- [Đề TH6 nguyên văn](docs/assignments/practice-06-original.md)
+- `npm run test:firebase`: kiểm thử Rules bằng Database Emulator project demo; không deploy.
+
+Cần rebuild native sau cài dependency (iOS: pod install/build trên macOS). TH5/TH6 có nhánh và bộ nộp riêng; module nền/demo không thay thế kiểm chứng chat nhiều thiết bị.
+
 > Bộ khung ứng dụng di động đa nền tảng (React Native 0.87+ New Architecture & TypeScript) chuẩn công nghiệp, sẵn sàng cho mọi thể loại đồ án và dự án thực tế: **App Local Offline**, **App Kết nối Server REST API**, hoặc **App Trợ lý AI**.
 
 ---

@@ -22,6 +22,7 @@ import {
 import { haptics } from '@/utils';
 import { BaseLayoutPreview } from './components/BaseLayoutPreview';
 import { SwipeableRowPreview } from './components/SwipeableRowPreview';
+import { MessagingPreview } from './components/MessagingPreview';
 
 export const StorybookShowcase: React.FC<StorybookShowcaseProps> = React.memo(({
   themeColors,
@@ -218,6 +219,7 @@ export const StorybookShowcase: React.FC<StorybookShowcaseProps> = React.memo(({
 
       <BaseLayoutPreview styles={styles} />
       <SwipeableRowPreview />
+      <MessagingPreview />
 
       {/* Category Filter Chips */}
       <CategoryFilterChips

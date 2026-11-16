@@ -161,7 +161,7 @@ export const generateSnippet = ({
       const customSnippet = headerCustomMode
         ? '\n  isCustomMode={true}\n  renderCustomHeader={({ close }) => <CustomToolbar onDismiss={close} />}'
         : '';
-      return `<AppHeader\n  title="EveSense Hub"\n  subtitle="Node điều phối cảm biến"\n  variant="${headerVariant}"${placementSnippet}\n  actionStyle="${headerActionStyle}"${contrastSnippet}${centerSnippet}${expansionSnippet}${customSnippet}\n  searchable\n  suggestions={[\n    { id: '1', label: 'Cảm biến nhiệt độ DHT22', sublabel: 'Node #01', onPress: () => {} },\n    { id: '2', label: 'Cảm biến khí BME688', sublabel: 'Node #02', onPress: () => {} },\n  ]}\n  showBack\n  showMore\n  onBack={() => {}}\n/>`;
+      return `<AppHeader\n  title="Base App Hub"\n  subtitle="Node điều phối cảm biến"\n  variant="${headerVariant}"${placementSnippet}\n  actionStyle="${headerActionStyle}"${contrastSnippet}${centerSnippet}${expansionSnippet}${customSnippet}\n  searchable\n  suggestions={[\n    { id: '1', label: 'Cảm biến nhiệt độ DHT22', sublabel: 'Node #01', onPress: () => {} },\n    { id: '2', label: 'Cảm biến khí BME688', sublabel: 'Node #02', onPress: () => {} },\n  ]}\n  showBack\n  showMore\n  onBack={() => {}}\n/>`;
     }
     case 'bottom-nav': {
       const placementSnippet = bottomNavPlacement !== 'bottom' ? `\n  placement="${bottomNavPlacement}"` : '';

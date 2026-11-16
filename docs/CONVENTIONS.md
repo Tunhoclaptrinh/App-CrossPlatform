@@ -1,5 +1,15 @@
 # Quy Chuẩn Lập Trình & Bảo Trì (Code Conventions & Maintenance Rules)
 
+## Module xác thực/hội thoại/media tùy chọn
+
+- Xem [BASE_MESSAGING.md](BASE_MESSAGING.md) và [đề nguyên văn](assignments/README.md). Làm base trước trên `base/pre-evesense`, tạo TH5 từ base, TH6 từ bản TH5 đã chốt; không đưa sản phẩm khác vào module.
+- Common UI (`AppAuthForm`, `AppMessageBubble`, `AppMessageComposer`, `AppInboxItem`, `AppImageViewer`) chỉ nhận props/callback; styles.ts, tokens, i18n; không import Firebase.
+- Factory cloud khởi tạo tường minh; không cấu hình/khởi tạo Firebase trong import chung. Import các hook cloud qua đường dẫn riêng. Base phải chạy khi chưa có credential.
+- Phiên và notification feed ở `useAppStore`; không persist token/password, realtime status/feed. Guard bằng sessionStatus, không tin user cache. Hủy listener theo owner, chống callback sau đổi account; await presence/activity cleanup trước Firebase signOut/dispose.
+- Gửi tin dùng một multi-path update với increment(1). Preview trỏ message ID chuẩn để phản ánh thu hồi. Dùng cursor timestamp + key và merge theo ID; UI giữ vị trí scroll, chỉ đánh dấu đã đọc khi thực sự hiển thị.
+- Media: native GPS không giả tọa độ; ảnh resize ≤1024px trước upload; Cloudinary chỉ file/preset, URL HTTPS; caller sở hữu draft/retry. Clipboard là native, cần rebuild app.
+- Rules đi cùng schema và test Emulator; không cấp ghi ở node messages cha. Chạy `npm run test:firebase` ngoài lint/tsc/Jest khi sửa dữ liệu/quyền. Demo không được coi là bằng chứng tích hợp Firebase thật.
+
 Tài liệu này định nghĩa toàn bộ quy chuẩn lập trình, đặt tên file, cấu trúc mã nguồn, quản lý state tập trung, xử lý hiệu năng, validation và quy tắc bảo trì bắt buộc áp dụng cho dự án React Native này.
 
 ## Android development command

@@ -3,6 +3,7 @@ import { persist, createJSONStorage } from 'zustand/middleware';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { changeLanguage } from '@/i18n';
 import type { User } from '@/types';
+import type { AppNotification } from '@/types/messaging';
 import type { AccentColor } from '@/constants/colors';
 import type { RadiusPreset, ControlSizeKey } from '@/constants/theme';
 import type {
@@ -108,6 +109,10 @@ export interface AppStoreState {
   user: User | null;
   setUser: (user: User | null) => void;
   logout: () => void;
+  sessionStatus: 'idle' | 'restoring' | 'authenticated' | 'anonymous' | 'error';
+  setSessionStatus: (status: AppStoreState['sessionStatus']) => void;
+  notifications: AppNotification[];
+  setNotifications: (notifications: AppNotification[]) => void;
 
   // Global Metrics / Counter
   counter: number;
@@ -235,7 +240,11 @@ export const useAppStore = create<AppStoreState>()(
 
       user: null,
       setUser: (user: User | null) => set({ user }),
-      logout: () => set({ user: null }),
+      logout: () => set({ user: null, sessionStatus: 'anonymous', notifications: [] }),
+      sessionStatus: 'idle',
+      setSessionStatus: sessionStatus => set({ sessionStatus }),
+      notifications: [],
+      setNotifications: notifications => set({ notifications }),
 
       counter: 0,
       increment: () => set((state) => ({ counter: state.counter + 1 })),
@@ -251,6 +260,19 @@ export const useAppStore = create<AppStoreState>()(
     {
       name: '@app/unified_store',
       storage: createJSONStorage(() => AsyncStorage),
+      merge: (persistedState, currentState) => {
+        const saved = persistedState && typeof persistedState === 'object'
+          ? persistedState as Partial<AppStoreState>
+          : {};
+        return {
+          ...currentState,
+          ...saved,
+          // Hydration cannot authenticate a cached user or replace a live session.
+          sessionStatus: currentState.sessionStatus,
+          notifications: currentState.notifications,
+          user: currentState.sessionStatus === 'idle' ? saved.user ?? null : currentState.user,
+        };
+      },
       partialize: (state) => ({
         themeMode: state.themeMode,
         themeStyle: state.themeStyle,

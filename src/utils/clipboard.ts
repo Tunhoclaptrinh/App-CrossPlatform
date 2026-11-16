@@ -1,17 +1,16 @@
+import Clipboard from '@react-native-clipboard/clipboard';
 import { haptics } from './haptics';
 
-let inMemoryClipboard = '';
 
 /**
- * Universal In-App Clipboard Helper
- * Hỗ trợ sao chép chuỗi ký tự kèm phản hồi Haptic và ghi nhớ nội dung.
+ * Native system clipboard with haptic feedback. Requires a rebuilt native app.
  */
 export const clipboardHelper = {
   /**
    * Sao chép nội dung văn bản
    */
   async setString(text: string): Promise<boolean> {
-    inMemoryClipboard = text;
+    Clipboard.setString(text);
     haptics.light();
     return true;
   },
@@ -27,6 +26,6 @@ export const clipboardHelper = {
    * Lấy nội dung đã sao chép gần nhất
    */
   async getString(): Promise<string> {
-    return inMemoryClipboard;
+    return Clipboard.getString();
   },
 };

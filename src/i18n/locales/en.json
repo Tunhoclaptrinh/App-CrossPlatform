@@ -1,4 +1,27 @@
 {
+  "messaging": {
+    "auth": {
+      "errors": { "invalidCredential": "Incorrect email or password", "emailUsed": "This email is already registered", "weakPassword": "Choose a stronger password", "network": "Unable to connect. Please try again", "tooMany": "Too many attempts. Please try again later", "unknown": "Unable to complete authentication. Please try again" },
+      "name": "Full name", "email": "Email", "password": "Password", "confirmation": "Confirm password",
+      "signIn": "Sign in", "register": "Create account",
+      "invalid": { "name": "Enter a name (up to 80 characters)", "email": "Enter a valid email", "password": "Enter a password (at least 6 characters for registration)", "confirmation": "Passwords must match" }
+    },
+    "message": "Message",
+    "send": "Send",
+    "image": "📷 Image",
+    "location": "📍 Location",
+    "recalled": "This message was recalled",
+    "uploading": "Uploading image",
+    "unread_one": "{{count}} unread item",
+    "unread_other": "{{count}} unread items",
+    "demoTitle": "Reusable messaging components",
+    "demoDescription": "Local UI demonstration. No Firebase connection or real message delivery.",
+    "demoSender": "Alex",
+    "demoMessage": "These components work with your choice of data service.",
+    "sent": "Sent",
+    "seen": "Seen",
+    "resetDemo": "Reset demonstration"
+  },
   "common": {
     "welcome": "Welcome to Universal Base App",
     "save": "Save",

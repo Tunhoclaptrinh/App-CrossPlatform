@@ -1,4 +1,27 @@
 {
+  "messaging": {
+    "auth": {
+      "errors": { "invalidCredential": "Email hoặc mật khẩu không đúng", "emailUsed": "Email này đã được đăng ký", "weakPassword": "Vui lòng chọn mật khẩu mạnh hơn", "network": "Không thể kết nối. Vui lòng thử lại", "tooMany": "Thử quá nhiều lần. Vui lòng thử lại sau", "unknown": "Chưa thể hoàn tất xác thực. Vui lòng thử lại" },
+      "name": "Họ tên", "email": "Email", "password": "Mật khẩu", "confirmation": "Nhập lại mật khẩu",
+      "signIn": "Đăng nhập", "register": "Đăng ký",
+      "invalid": { "name": "Nhập họ tên (tối đa 80 ký tự)", "email": "Nhập email hợp lệ", "password": "Nhập mật khẩu (đăng ký cần ít nhất 6 ký tự)", "confirmation": "Mật khẩu nhập lại chưa khớp" }
+    },
+    "message": "Tin nhắn",
+    "send": "Gửi",
+    "image": "📷 Hình ảnh",
+    "location": "📍 Vị trí",
+    "recalled": "Tin nhắn đã được thu hồi",
+    "uploading": "Đang tải ảnh lên",
+    "unread_one": "{{count}} mục chưa đọc",
+    "unread_other": "{{count}} mục chưa đọc",
+    "demoTitle": "Bộ giao diện hội thoại dùng chung",
+    "demoDescription": "Demo UI cục bộ. Không kết nối Firebase hay gửi tin nhắn thật.",
+    "demoSender": "Minh",
+    "demoMessage": "Các component này dùng được với nhiều nguồn dữ liệu.",
+    "sent": "Đã gửi",
+    "seen": "Đã xem",
+    "resetDemo": "Đặt lại demo"
+  },
   "common": {
     "welcome": "Chào mừng đến với Universal Base App",
     "save": "Lưu",

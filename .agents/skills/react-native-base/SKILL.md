@@ -5,6 +5,18 @@ description: Standard architectural patterns, unified state management, code con
 
 # React Native Universal Base App Skill
 
+## Optional messaging/auth/media foundation (2026-11-16)
+
+- User explicitly requested base-first reusable infrastructure on `base/pre-evesense` from `4687f80`, before product merges. No product app or assignment routes are adopted. See `docs/BASE_MESSAGING.md` for API/configuration/limitations and `docs/assignments/README.md` for verbatim TH5/TH6 requirements. Never rewrite the original briefs as progress changes.
+- Common `AppAuthForm`, `AppMessageBubble`, `AppMessageComposer`, `AppInboxItem`, `AppImageViewer` use props, theme/tokens/i18n and companion styles, without Firebase imports. Storybook MessagingPreview is explicitly local UI demo.
+- Firebase factories under `src/services/firebase/` initialize only on explicit createFirebaseClient. Cloud hooks are direct imports, not the global hooks barrel. useFirebaseSession binds Auth/profile to existing useAppStore; sessionStatus/notifications are transient, user/preferences retain existing persistence. Guard auth with sessionStatus, never cached user alone. Never persist raw Firebase User/password/token objects.
+- Own unsubscribe callbacks; clear account-scoped state on account change. Stop/await presence and conversation activity before Firebase signOut/dispose. Typing expires in 3 seconds and on send/blur/background. Presence and activeChats have per-session nodes; typing currently shares a UID node across devices.
+- createChatService uses one update for message + userChats preview + increment(1) unread + message notifications. lastMessage is a canonical message ID, resolved via subscribeMessage/messagePreview so recall updates Home. Queries use 20-item timestamp/key cursors; merge loaded pages by ID and subscribeLoadedRange for historical edits. Products own scrolling, visible-read policy and race reconciliation.
+- Rules default deny, gate conversation membership and sender-only recall/owner-only reactions/typing/readStatus. Immutable members plus memberIds validate minimum participants; advanced group management needs new rules. Test with npm run test:firebase (Database Emulator demo project; no cloud deployment).
+- services/media provides native GPS, image picker resizing ≤1024px and optional Cloudinary unsigned upload (file/preset only, HTTPS URL, timeout/abort). Retain old location helper for compatibility but do not use its IP/default fallback as assignment GPS. clipboardHelper now uses native OS clipboard. Rebuild native after dependency changes; iOS privacy strings are configured, pod install/build still needs macOS.
+- Do not claim full TH5/TH6 completion from base APIs/unit tests. Product screens/navigation, real cloud configuration, multi-device evidence and submission artifacts remain separate. Known limits: no durable JS SDK outbox, active-chat snapshot race, two-stage Auth/profile and reaction/notification writes, no Notifee push or advanced group administration.
+- Verification 2026-11-16: lint/TypeScript clean, Jest 12 suites/81 tests, Database Emulator 13 tests, Android x86_64 debug APK build and optional Firebase/media Metro bundle passed. No real cloud/device camera/GPS or iOS validation is claimed; see docs/BASE_MESSAGING.md for warnings and remaining work.
+
 This skill documents the conventions, directory structure, state protocols, and development workflows for this project. Any AI assistant or developer working on this codebase must follow these guidelines.
 
 ## 1. Project Directory Structure
