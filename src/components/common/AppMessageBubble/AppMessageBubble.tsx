@@ -1,7 +1,9 @@
 import React, { useMemo } from 'react';
 import { ActivityIndicator, Image, Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { MapPin, ArrowUpRight } from 'lucide-react-native';
+import { MapPin, ArrowUpRight, Check, CheckCheck } from 'lucide-react-native';
+import { BorderRadius } from '@/constants';
+import { readableOnColor } from '@/utils/colorContrast';
 import { useThemeMode } from '@/hooks/useThemeMode';
 import { AppText } from '../AppText';
 import { AppButton } from '../AppButton';
@@ -15,6 +17,7 @@ export function AppMessageBubble({
   senderName,
   timeLabel,
   statusLabel,
+  status,
   delivery = 'sent',
   onLongPress,
   onImagePress,
@@ -25,6 +28,7 @@ export function AppMessageBubble({
   const { theme } = useThemeMode();
   const { t } = useTranslation();
   const styles = useMemo(() => createMessageBubbleStyles(theme), [theme]);
+  const onOwn = readableOnColor(theme.primary);
   const reactions = Object.values(message.reactions ?? {}).reduce<
     Partial<Record<MessageReaction, number>>
   >((counts, reaction) => {
@@ -35,6 +39,31 @@ export function AppMessageBubble({
     !message.recalled &&
     ((message.type === 'image' && !!onImagePress) ||
       (message.type === 'location' && !!onLocationPress));
+  const inline = message.recalled || message.type === 'text';
+  const footerNode = (
+    <View style={inline ? styles.footerInline : styles.footer}>
+      <AppText variant="caption" style={own ? styles.ownMeta : styles.meta}>
+        {timeLabel}
+      </AppText>
+      {own && !!status && !message.recalled && delivery === 'sent' && (
+        <View
+          accessible
+          accessibilityLabel={statusLabel}
+          testID={`message-status-${status}`}
+        >
+          {status === 'seen' ? (
+            <CheckCheck size={14} color={onOwn} />
+          ) : (
+            <Check size={14} color={onOwn} />
+          )}
+        </View>
+      )}
+    </View>
+  );
+  // Invisible trailing spaces reserve room for the absolutely placed time/ticks (Telegram trick).
+  const spacer = '\u00A0'.repeat(
+    Math.ceil(timeLabel.length * 2.2) + (own && status ? 7 : 0) + 3,
+  );
   return (
     <View style={[styles.row, own && styles.own]}>
       {!!senderName && !own && (
@@ -43,7 +72,11 @@ export function AppMessageBubble({
         </AppText>
       )}
       <Pressable
-        style={[styles.bubble, own && styles.ownBubble]}
+        style={[
+          styles.bubble,
+          own && styles.ownBubble,
+          message.recalled && styles.recalledBubble,
+        ]}
         accessibilityRole={canPress ? 'button' : undefined}
         accessibilityLabel={
           message.recalled
@@ -61,9 +94,21 @@ export function AppMessageBubble({
         }}
       >
         {message.recalled ? (
-          <AppText style={styles.meta}>{t('messaging.recalled')}</AppText>
+          <View style={styles.inline}>
+            <AppText style={styles.recalledText}>
+              {t('messaging.recalled')}
+              <AppText style={styles.spacer}>{spacer}</AppText>
+            </AppText>
+            {footerNode}
+          </View>
         ) : message.type === 'text' ? (
-          <AppText>{message.text}</AppText>
+          <View style={styles.inline}>
+            <AppText style={own ? styles.ownText : undefined}>
+              {message.text}
+              <AppText style={styles.spacer}>{spacer}</AppText>
+            </AppText>
+            {footerNode}
+          </View>
         ) : message.type === 'image' ? (
           <Image
             source={{ uri: message.imageUrl }}
@@ -73,18 +118,28 @@ export function AppMessageBubble({
         ) : (
           <View style={styles.location}>
             <View style={styles.locationHeading}>
-              <MapPin size={20} color={theme.text} />
-              <AppText variant="subtitle">{t('messaging.location')}</AppText>
-              <ArrowUpRight size={16} color={theme.textSecondary} />
+              <MapPin size={20} color={own ? onOwn : theme.text} />
+              <AppText
+                variant="subtitle"
+                numberOfLines={1}
+                style={[styles.locationTitle, own && styles.ownText]}
+              >
+                {t('messaging.location')}
+              </AppText>
+              <ArrowUpRight
+                size={16}
+                color={own ? onOwn : theme.textSecondary}
+              />
             </View>
-            <AppText variant="caption" style={styles.meta}>
+            <AppText
+              variant="caption"
+              style={own ? styles.ownMeta : styles.meta}
+            >
               {message.lat.toFixed(5)}, {message.lng.toFixed(5)}
             </AppText>
           </View>
         )}
-        <AppText variant="caption" style={styles.meta}>
-          {timeLabel}
-        </AppText>
+        {!inline && footerNode}
         {delivery === 'uploading' && (
           <ActivityIndicator
             accessibilityLabel={t('messaging.uploading')}
@@ -95,6 +150,8 @@ export function AppMessageBubble({
           <AppButton
             title={t('common.retry')}
             variant="outline"
+            size="sm"
+            borderRadius={BorderRadius.pill}
             onPress={onRetry}
             disabled={!onRetry}
           />
@@ -121,7 +178,7 @@ export function AppMessageBubble({
           ))}
         </View>
       )}
-      {!!statusLabel && own && delivery === 'sent' && (
+      {!!statusLabel && !status && own && delivery === 'sent' && (
         <AppText variant="caption" style={styles.meta}>
           {statusLabel}
         </AppText>

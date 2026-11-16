@@ -184,5 +184,8 @@ export * from './AppSwipeableRow';
 export * from './AppMessageBubble';
 export * from './AppMessageComposer';
 export * from './AppInboxItem';
+export * from './AppTypingIndicator';
+export * from './AppChatHeaderTitle';
+export * from './AppRecentContacts';
 export * from './AppImageViewer';
 export * from './AppAuthForm';

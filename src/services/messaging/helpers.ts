@@ -72,3 +72,16 @@ export function messagePreview(
   if (message.type === 'location') return labels.location;
   return message.text;
 }
+
+/** Inverse of `directConversationId`; null for groups or malformed ids. */
+export function directPeerId(convId: string, uid: string): string | null {
+  const match = /^direct_(\d+)_(.+)$/.exec(convId);
+  if (!match) return null;
+  const length = Number(match[1]);
+  const body = match[2];
+  const first = body.slice(0, length);
+  const second = body.slice(length);
+  if (first === uid) return second || null;
+  if (second === uid) return first || null;
+  return null;
+}

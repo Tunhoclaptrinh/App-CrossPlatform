@@ -17,13 +17,16 @@ import {
 import { useIsFocused } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
 import {
+  AppActionSheet,
+  AppChatHeaderTitle,
   AppMessageBubble,
   AppMessageComposer,
+  AppTypingIndicator,
   AppText,
   AppButton,
   EmptyState,
 } from '@/components';
-import { useAppStore, useThemeMode } from '@/hooks';
+import { useAppStore, useThemeMode, useConversationActivity } from '@/hooks';
 import { useChatRuntime } from '@/features/practiceChat/runtime';
 import type { ConversationScreenProps } from '@/features/practiceChat/types';
 import {
@@ -32,10 +35,18 @@ import {
 } from '@/features/practiceChat/helpers';
 import { mergeMessages } from '@/services/messaging';
 import { mediaService, MediaError } from '@/services/media';
-import type { ChatMessage, MessageCursor } from '@/types/messaging';
+import { MESSAGE_REACTIONS } from '@/types/messaging';
+import type {
+  ChatMessage,
+  MessageCursor,
+  MessageReaction,
+} from '@/types/messaging';
 import { createChatStyles } from './styles';
 
-const maintainPosition = { minIndexForVisible: 0 };
+const maintainPosition = {
+  minIndexForVisible: 0,
+  autoscrollToTopThreshold: 80,
+};
 export function ConversationScreen({
   route,
   navigation,
@@ -58,6 +69,9 @@ export function ConversationScreen({
   const [locating, setLocating] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [target, setTarget] = useState<ChatMessage | null>(null);
+  const [peerTyping, setPeerTyping] = useState(false);
+  const [peerReadAt, setPeerReadAt] = useState(0);
   const [cursor, setCursor] = useState<MessageCursor | null>(null);
   const [hasMore, setHasMore] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -122,6 +136,30 @@ export function ConversationScreen({
         list.current?.scrollToOffset({ offset: 0, animated: !reduceMotion }),
       );
   }, [messages.length, reduceMotion]);
+  const notifyTyping = useConversationActivity(
+    runtime.chat,
+    convId,
+    focused,
+    useCallback(() => setError(t('practiceChat.dataError')), [t]),
+  );
+  useEffect(() => {
+    if (!focused || !foreground) return;
+    const stopTyping = runtime.chat.subscribeTyping(
+      convId,
+      uids => setPeerTyping(uids.includes(peerId)),
+      () => setPeerTyping(false),
+    );
+    const stopRead = runtime.chat.subscribeReadStatus(
+      convId,
+      status => setPeerReadAt(status[peerId] ?? 0),
+      () => setPeerReadAt(0),
+    );
+    return () => {
+      stopTyping();
+      stopRead();
+      setPeerTyping(false);
+    };
+  }, [runtime, convId, peerId, focused, foreground]);
   const older = useCallback(async () => {
     if (!hasMore || paging.current || !messages[0]) return;
     paging.current = true;
@@ -154,6 +192,7 @@ export function ConversationScreen({
       await runtime.chat.sendMessage(convId, { type: 'text', text });
       if (mounted.current) {
         setDraft('');
+        notifyTyping('');
         nearBottom.current = true;
         list.current?.scrollToOffset({ offset: 0, animated: !reduceMotion });
       }
@@ -194,22 +233,72 @@ export function ConversationScreen({
       if (mounted.current) setLocating(false);
     }
   };
+  const react = async (message: ChatMessage, reaction: MessageReaction) => {
+    setTarget(null);
+    try {
+      await runtime.chat.react(
+        convId,
+        message.id,
+        message.reactions?.[uid ?? ''] === reaction ? null : reaction,
+      );
+    } catch {
+      if (mounted.current) setError(t('practiceChat.dataError'));
+    }
+  };
+  const recall = async (message: ChatMessage) => {
+    setTarget(null);
+    try {
+      await runtime.chat.recall(convId, message.id);
+    } catch {
+      if (mounted.current) setError(t('practiceChat.dataError'));
+    }
+  };
+  const sheetActions = target
+    ? [
+        ...MESSAGE_REACTIONS.map(reaction => ({
+          id: reaction,
+          label: `${reaction}  ${t(`messaging.reactionLabels.${reaction}`)}`,
+          onPress: () => react(target, reaction),
+        })),
+        ...(target.senderId === uid
+          ? [
+              {
+                id: 'recall',
+                label: t('messaging.recall'),
+                description: t('messaging.recallConfirm'),
+                destructive: true,
+                onPress: () => recall(target),
+              },
+            ]
+          : []),
+      ]
+    : [];
   const ordered = useMemo(() => [...messages].reverse(), [messages]);
-  const name =
-    profiles.find(profile => profile.id === peerId)?.name ?? route.params.name;
+  const peer = profiles.find(profile => profile.id === peerId);
+  const name = peer?.name ?? route.params.name;
+  const online = presence?.online ?? false;
   return (
     <ChatScreenLayout
       header={{
-        title: name,
-        subtitle: t(
-          presence?.online ? 'practiceChat.online' : 'practiceChat.offline',
+        centerContent: (
+          <AppChatHeaderTitle
+            name={name}
+            avatarUrl={peer?.avatarUrl}
+            online={online}
+            typing={peerTyping}
+            onlineLabel={t('practiceChat.online')}
+            offlineLabel={t('practiceChat.offline')}
+            typingLabel={t('messaging.typing')}
+          />
         ),
+        titleAlign: 'left',
         showBack: true,
         onBack: () => navigation.goBack(),
       }}
       scrollable={false}
+      footerVariant="floating"
       disableKeyboardDismiss
-      contentContainerStyle={styles.fill}
+      contentContainerStyle={styles.chatArea}
       footer={
         <View style={styles.stack}>
           {locating && <AppText>{t('practiceChat.locating')}</AppText>}
@@ -217,7 +306,10 @@ export function ConversationScreen({
             compact
             inputVariant="outline"
             value={draft}
-            onChangeText={setDraft}
+            onChangeText={text => {
+              setDraft(text);
+              notifyTyping(text);
+            }}
             onSend={sendText}
             onLocationPress={sendLocation}
             busy={sending || locating}
@@ -238,7 +330,7 @@ export function ConversationScreen({
           ref={list}
           data={ordered}
           inverted
-          style={styles.fill}
+          style={styles.chatList}
           contentContainerStyle={styles.messageList}
           keyExtractor={item => item.id}
           maintainVisibleContentPosition={maintainPosition}
@@ -247,6 +339,7 @@ export function ConversationScreen({
             nearBottom.current = event.nativeEvent.contentOffset.y < 80;
           }}
           scrollEventThrottle={16}
+          ListHeaderComponent={peerTyping ? <AppTypingIndicator /> : undefined}
           ListFooterComponent={
             loadingMore ? (
               <ActivityIndicator color={theme.primary} />
@@ -261,8 +354,22 @@ export function ConversationScreen({
           renderItem={({ item }) => (
             <AppMessageBubble
               message={item}
+              onLongPress={() => setTarget(item)}
+              onReactionPress={reaction => react(item, reaction)}
               own={item.senderId === uid}
               timeLabel={formatChatTime(item.createdAt, i18n.language)}
+              status={
+                item.senderId === uid
+                  ? peerReadAt >= item.createdAt
+                    ? 'seen'
+                    : 'sent'
+                  : undefined
+              }
+              statusLabel={
+                peerReadAt >= item.createdAt
+                  ? t('messaging.seen')
+                  : t('messaging.sent')
+              }
               onLocationPress={async (lat, lng) => {
                 const web = `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
                 try {
@@ -293,6 +400,13 @@ export function ConversationScreen({
           }}
         />
       )}
+      <AppActionSheet
+        visible={!!target}
+        onClose={() => setTarget(null)}
+        title={t('messaging.actions')}
+        cancelLabel={t('common.cancel')}
+        actions={sheetActions}
+      />
     </ChatScreenLayout>
   );
 }

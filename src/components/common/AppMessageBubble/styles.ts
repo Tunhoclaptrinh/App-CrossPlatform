@@ -1,6 +1,6 @@
 import { StyleSheet } from 'react-native';
 import { BorderRadius, Spacing, type ThemeColors } from '@/constants';
-import { readableAccentColor } from '@/utils/colorContrast';
+import { readableAccentColor, readableOnColor } from '@/utils/colorContrast';
 
 export const createMessageBubbleStyles = (theme: ThemeColors) =>
   StyleSheet.create({
@@ -12,18 +12,49 @@ export const createMessageBubbleStyles = (theme: ThemeColors) =>
     own: { alignItems: 'flex-end' },
     bubble: {
       maxWidth: '85%',
-      padding: Spacing.md,
       borderRadius: BorderRadius.lg,
+      paddingTop: Spacing.sm,
+      paddingBottom: Spacing.xs + 2,
+      paddingHorizontal: Spacing.md,
       backgroundColor: theme.card,
       borderWidth: 1,
       borderColor: theme.border,
+      borderBottomLeftRadius: Spacing.xs,
       gap: Spacing.xs,
     },
     ownBubble: {
-      backgroundColor: theme.primaryLight,
+      backgroundColor: theme.primary,
+      borderColor: theme.primary,
+      borderBottomLeftRadius: BorderRadius.lg,
       borderBottomRightRadius: Spacing.xs,
     },
-    location: { gap: Spacing.sm, paddingVertical: Spacing.xs },
+    inline: { position: 'relative' },
+    spacer: { opacity: 0 },
+    recalledText: { color: theme.textSecondary, fontStyle: 'italic' },
+    recalledBubble: {
+      backgroundColor: 'transparent',
+      borderStyle: 'dashed',
+      borderColor: theme.border,
+    },
+    footerInline: {
+      position: 'absolute',
+      right: 0,
+      bottom: 0,
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: Spacing.xs,
+    },
+    locationTitle: { flexShrink: 0 },
+    footer: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      alignSelf: 'flex-end',
+      gap: Spacing.xs,
+      marginLeft: 'auto',
+    },
+    ownText: { color: readableOnColor(theme.primary) },
+    ownMeta: { color: readableOnColor(theme.primary), opacity: 0.75 },
+    location: { gap: Spacing.xs, paddingTop: Spacing.xs },
     locationHeading: {
       flexDirection: 'row',
       alignItems: 'center',
@@ -34,13 +65,20 @@ export const createMessageBubbleStyles = (theme: ThemeColors) =>
       height: Spacing.massive * 3,
       borderRadius: BorderRadius.md,
     },
-    reactions: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.xs },
+    reactions: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      gap: Spacing.xs,
+      marginTop: -Spacing.md,
+      marginHorizontal: Spacing.sm,
+      zIndex: 1,
+    },
     reaction: {
-      minHeight: Spacing.xxxl + Spacing.xs,
-      minWidth: Spacing.xxxl + Spacing.xs,
+      minHeight: Spacing.xl + Spacing.xs,
+      minWidth: Spacing.xl + Spacing.xs,
       alignItems: 'center',
       justifyContent: 'center',
-      paddingHorizontal: Spacing.sm,
+      paddingHorizontal: Spacing.xs + 2,
       borderRadius: BorderRadius.pill,
       backgroundColor: theme.card,
       borderWidth: 1,

@@ -3,6 +3,7 @@ import React, { useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { AppCard, AppText, AppInput, AppButton } from '@/components';
+import { BorderRadius } from '@/constants';
 import { useThemeMode, useAppStore } from '@/hooks';
 import {
   parseChatConfig,
@@ -24,9 +25,13 @@ export function SetupScreen({ error: initialError }: { error?: string }) {
       }}
       contentContainerStyle={styles.content}
     >
-      <View style={styles.heading}>
-        <AppText variant="h1">{t('practiceChat.setupHeading')}</AppText>
-        <AppText style={styles.muted}>{t('practiceChat.setupBody')}</AppText>
+      <View style={styles.authHeading}>
+        <AppText variant="h1" style={styles.centerText}>
+          {t('practiceChat.setupHeading')}
+        </AppText>
+        <AppText style={[styles.muted, styles.centerText]}>
+          {t('practiceChat.setupBody')}
+        </AppText>
       </View>
       <AppCard gap="md">
         <AppInput
@@ -48,6 +53,7 @@ export function SetupScreen({ error: initialError }: { error?: string }) {
           </AppText>
         )}
         <AppButton
+          borderRadius={BorderRadius.pill}
           title={t('practiceChat.connect')}
           disabled={!config.trim()}
           onPress={() => {
@@ -73,6 +79,7 @@ export function SetupScreen({ error: initialError }: { error?: string }) {
             testID="use-local-emulator"
             title={t('practiceChat.useEmulator')}
             variant="outline"
+            borderRadius={BorderRadius.pill}
             onPress={() =>
               useAppStore.getState().setChatFirebaseConfig(emulatorChatConfig())
             }

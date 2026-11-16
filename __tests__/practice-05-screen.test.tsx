@@ -14,6 +14,13 @@ const mockRuntime = {
       onData([]);
       return jest.fn();
     }),
+    subscribeTyping: jest.fn(() => jest.fn()),
+    subscribeReadStatus: jest.fn(() => jest.fn()),
+    startActivity: jest.fn(() => ({
+      changed: jest.fn(async () => {}),
+      clearTyping: jest.fn(async () => {}),
+      stop: jest.fn(async () => {}),
+    })),
     markRead: jest.fn(async () => {}),
     sendMessage: jest.fn(async () => {}),
   },

@@ -11,6 +11,7 @@ import {
   AppButton,
   AppInput,
 } from '@/components';
+import { BorderRadius } from '@/constants';
 import { useAppStore, useThemeMode } from '@/hooks';
 import { authErrorKey } from '@/services/auth/errors';
 import { useChatRuntime } from '@/features/practiceChat/runtime';
@@ -39,24 +40,25 @@ export function ChatAuthScreen({
       }}
       contentContainerStyle={styles.content}
     >
-      <View style={styles.heading}>
+      <View style={styles.authHeading}>
         <View style={styles.brandMark}>
           <MessageCircle size={32} color={theme.primary} strokeWidth={1.6} />
         </View>
-        <AppText variant="h1">
+        <AppText variant="h1" style={styles.centerText}>
           {t(
             register
               ? 'practiceChat.registerHeading'
               : 'practiceChat.loginHeading',
           )}
         </AppText>
-        <AppText style={styles.muted}>
+        <AppText style={[styles.muted, styles.centerText]}>
           {t(register ? 'practiceChat.registerBody' : 'practiceChat.loginBody')}
         </AppText>
       </View>
       <AppCard gap="md">
         <AppAuthForm
           inputVariant="outline"
+          pill
           mode={register ? 'register' : 'signIn'}
           busy={busy}
           error={error}
@@ -76,6 +78,7 @@ export function ChatAuthScreen({
       </AppCard>
       <AppButton
         variant="ghost"
+        borderRadius={BorderRadius.pill}
         title={t(
           register ? 'practiceChat.haveAccount' : 'practiceChat.needAccount',
         )}
@@ -87,6 +90,7 @@ export function ChatAuthScreen({
       {!register && (
         <AppButton
           variant="outline"
+          borderRadius={BorderRadius.pill}
           title={t('practiceChat.changeProject')}
           disabled={busy}
           onPress={() => useAppStore.getState().setChatFirebaseConfig(null)}
@@ -109,6 +113,7 @@ export function CompleteProfileScreen() {
         <AppText>{t('practiceChat.completeProfileBody')}</AppText>
         <AppInput
           variant="outline"
+          borderRadius={BorderRadius.pill}
           label={t('messaging.auth.name')}
           value={name}
           onChangeText={setName}
@@ -117,6 +122,7 @@ export function CompleteProfileScreen() {
         />
         {!!error && <AppText accessibilityRole="alert">{error}</AppText>}
         <AppButton
+          borderRadius={BorderRadius.pill}
           title={t('common.save')}
           disabled={!name.trim() || busy}
           loading={busy}
@@ -134,6 +140,7 @@ export function CompleteProfileScreen() {
         />
         <AppButton
           title={t('practiceChat.signOut')}
+          borderRadius={BorderRadius.pill}
           variant="ghost"
           disabled={busy}
           onPress={async () => {

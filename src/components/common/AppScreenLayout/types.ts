@@ -10,6 +10,8 @@ export interface AppScreenLayoutProps
   > {
   header: AppHeaderProps;
   footer?: ReactNode;
+  /** 'floating' drops the full-width bar so a capsule footer (chat composer) floats over the canvas. */
+  footerVariant?: 'bar' | 'floating';
   /** Solid chrome or the current theme, without changing persisted preferences. */
   surface?: SurfaceMode;
   /** Set false when a navigator's tab bar owns the bottom safe area. */

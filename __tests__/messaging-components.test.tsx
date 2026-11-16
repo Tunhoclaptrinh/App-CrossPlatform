@@ -128,3 +128,74 @@ test('registration form validates confirmation before invoking provider callback
     renderer!.unmount();
   });
 });
+
+test('inbox item shows pill unread count, 99+ cap and typing state', async () => {
+  const { AppInboxItem } = require('@/components');
+  let renderer: ReactTestRenderer.ReactTestRenderer;
+  await act(async () => {
+    renderer = ReactTestRenderer.create(
+      <AppInboxItem
+        title="Bob"
+        preview="Hi"
+        timeLabel="10:30"
+        unreadCount={120}
+        online
+        onPress={jest.fn()}
+      />,
+    );
+  });
+  expect(JSON.stringify(renderer!.toJSON())).toContain('99+');
+  await act(async () => {
+    renderer!.update(
+      <AppInboxItem
+        title="Bob"
+        preview="Hi"
+        timeLabel="10:30"
+        typing
+        onPress={jest.fn()}
+      />,
+    );
+  });
+  const output = JSON.stringify(renderer!.toJSON());
+  expect(output).not.toContain('"Hi"');
+  expect(output).not.toContain('inbox-unread-count');
+  await act(async () => {
+    renderer!.unmount();
+  });
+});
+
+test('own bubble shows seen ticks only for sent, non-recalled messages', async () => {
+  const message = {
+    id: 'm',
+    senderId: 'a',
+    type: 'text' as const,
+    text: 'yo',
+    createdAt: 1,
+    recalled: false,
+  };
+  let renderer: ReactTestRenderer.ReactTestRenderer;
+  await act(async () => {
+    renderer = ReactTestRenderer.create(
+      <AppMessageBubble message={message} own timeLabel="1" status="seen" />,
+    );
+  });
+  expect(
+    renderer!.root.findAllByProps({ testID: 'message-status-seen' }).length,
+  ).toBeGreaterThan(0);
+  await act(async () => {
+    renderer!.update(
+      <AppMessageBubble
+        message={{ ...message, recalled: true }}
+        own
+        timeLabel="1"
+        status="seen"
+      />,
+    );
+  });
+  expect(
+    renderer!.root.findAllByProps({ testID: 'message-status-seen' }),
+  ).toHaveLength(0);
+  await act(async () => {
+    renderer!.unmount();
+  });
+});

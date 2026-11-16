@@ -5,7 +5,10 @@ export interface AppMessageBubbleProps {
   own: boolean;
   senderName?: string;
   timeLabel: string;
+  /** Accessible/legacy text; shown under the bubble only when `status` is not set. */
   statusLabel?: string;
+  /** Telegram-style ticks inside own bubble: one tick sent, two ticks seen. */
+  status?: 'sent' | 'seen';
   delivery?: 'sent' | 'uploading' | 'failed';
   onLongPress?: () => void;
   onImagePress?: (url: string) => void;

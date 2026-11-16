@@ -9,6 +9,12 @@ export const createStyles = (theme: ThemeColors) =>
       paddingBottom: Spacing.xxl,
       gap: Spacing.xl,
     },
+    footerFloating: {
+      paddingHorizontal: Spacing.md,
+      paddingTop: Spacing.sm,
+      paddingBottom: Spacing.sm,
+      gap: Spacing.sm,
+    },
     footer: {
       padding: Spacing.base,
       gap: Spacing.sm,

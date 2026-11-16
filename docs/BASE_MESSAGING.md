@@ -15,9 +15,12 @@ Người dùng yêu cầu làm phần dùng chung **trên base trước**, rồi
 | API | Chức năng |
 |---|---|
 | `AppAuthForm` | Đăng nhập/đăng ký, validate tên/email/mật khẩu ≥6 ký tự/xác nhận; caller xử lý async, lỗi và điều hướng |
-| `AppMessageBubble` | Văn bản/ảnh/vị trí, căn hai phía, sender, thời gian, trạng thái, cảm xúc, thu hồi, uploading/retry |
-| `AppMessageComposer` | Draft qua props; chặn khoảng trắng/busy, callback ảnh/vị trí; caller chỉ xóa draft sau thành công |
-| `AppInboxItem` | Avatar, preview, online, thời gian và badge; dùng cho hội thoại/thông báo |
+| `AppMessageBubble` | Văn bản/ảnh/vị trí, căn hai phía, sender, thời gian + tick ✓/✓✓ (`status`: sent/seen) trong bubble, đuôi bubble kiểu Telegram, cảm xúc, thu hồi, uploading/retry |
+| `AppMessageComposer` | Draft qua props; chặn khoảng trắng/busy, callback ảnh/vị trí; compact = capsule nổi chứa nút tròn (ảnh, vị trí, gửi) + input trong suốt, dùng với `AppScreenLayout footerVariant="floating"`; caller chỉ xóa draft sau thành công |
+| `AppInboxItem` | Avatar + chấm xanh online, preview, thời gian; chưa đọc = tiêu đề đậm, giờ màu primary, badge số dạng pill (99+); `typing` thay preview bằng dấu chấm động + "đang nhập…" |
+| `AppTypingIndicator` | 3 chấm động kiểu Telegram (bubble hoặc bare); tĩnh khi bật reduce motion |
+| `AppRecentContacts` | Dải người gần đây kiểu Messenger: avatar lớn, chấm online, badge chưa đọc, tên ngắn; caller truyền `items`/`onPress` |
+| `AppChatHeaderTitle` | Avatar + tên + dòng trạng thái (chấm xanh Đang hoạt động / Ngoại tuyến / đang nhập…) cho header hội thoại |
 | `AppImageViewer` | Modal toàn màn hình với ScreenWrapper/SafeArea, nút đóng |
 | `createFirebaseClient` | Khởi tạo tường minh, Auth persistence AsyncStorage, tùy chọn emulator, dispose |
 | `createAuthService` | Đăng ký/đăng nhập/đăng xuất, sửa hồ sơ, listener phiên + hồ sơ |

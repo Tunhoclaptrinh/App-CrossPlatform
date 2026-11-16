@@ -79,6 +79,11 @@
     "demoSender": "Alex",
     "demoMessage": "These components work with your choice of data service.",
     "sent": "Sent",
+    "recall": "Recall",
+    "actions": "Message",
+    "reactionLabels": {"👍":"Like","❤️":"Love","😂":"Haha","😮":"Wow","😢":"Sad"},
+    "recallConfirm": "Recall this message?",
+    "typing": "typing…",
     "seen": "Seen",
     "resetDemo": "Reset demonstration"
   },

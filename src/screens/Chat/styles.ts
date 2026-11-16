@@ -3,15 +3,24 @@ import { BorderRadius, Spacing, type ThemeColors } from '@/constants';
 export const createChatStyles = (theme: ThemeColors) =>
   StyleSheet.create({
     fill: { flex: 1 },
+    /** Edge-to-edge chat area: no inherited padding/gap so the list fills between header and composer. */
+    chatArea: { flex: 1, padding: 0, paddingBottom: 0, gap: 0 },
+    chatList: { flex: 1, marginTop: -Spacing.md, zIndex: -1 },
     content: { padding: Spacing.base, gap: Spacing.base },
     stack: { gap: Spacing.md },
     row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md },
     brandMark: {
-      alignSelf: 'flex-start',
-      padding: Spacing.base,
-      borderRadius: BorderRadius.xl,
+      alignSelf: 'center',
+      padding: Spacing.lg,
+      borderRadius: BorderRadius.pill,
       backgroundColor: theme.primaryLight,
     },
+    authHeading: {
+      alignItems: 'center',
+      gap: Spacing.sm,
+      paddingVertical: Spacing.lg,
+    },
+    centerText: { textAlign: 'center' },
     heading: { gap: Spacing.sm, paddingVertical: Spacing.xl },
     error: { color: theme.errorText },
     muted: { color: theme.textSecondary },
@@ -29,8 +38,10 @@ export const createChatStyles = (theme: ThemeColors) =>
     },
     buttonRow: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
     messageList: {
-      paddingHorizontal: Spacing.base,
-      paddingVertical: Spacing.md,
+      paddingHorizontal: Spacing.md,
+      // Inverted list: paddingTop is the visual bottom, paddingBottom the visual top.
+      paddingTop: Spacing.md,
+      paddingBottom: Spacing.xl,
     },
     center: { padding: Spacing.xl, alignItems: 'center', gap: Spacing.md },
     notice: {

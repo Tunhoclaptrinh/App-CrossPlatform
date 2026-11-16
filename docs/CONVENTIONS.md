@@ -9,7 +9,7 @@ Xử lý profile chưa hoàn thiện sau Auth thành công bằng màn repair; c
 ## Module xác thực/hội thoại/media tùy chọn
 
 - Xem [BASE_MESSAGING.md](BASE_MESSAGING.md) và [đề nguyên văn](assignments/README.md). Làm base trước trên `base/pre-evesense`, tạo TH5 từ base, TH6 từ bản TH5 đã chốt; không đưa sản phẩm khác vào module.
-- Common UI (`AppAuthForm`, `AppMessageBubble`, `AppMessageComposer`, `AppInboxItem`, `AppImageViewer`) chỉ nhận props/callback; styles.ts, tokens, i18n; không import Firebase.
+- Common UI (`AppAuthForm`, `AppMessageBubble`, `AppMessageComposer`, `AppInboxItem`, `AppTypingIndicator`, `AppChatHeaderTitle`, `AppRecentContacts`, `AppImageViewer`) chỉ nhận props/callback; styles.ts, tokens, i18n; không import Firebase. Giao diện chat đồng bộ dạng pill (input, nút gửi tròn, badge chưa đọc), có typing dots, tick đã xem và chấm xanh online; `AppAuthForm` nhận `pill`; `AppScreenLayout` nhận `footerVariant="floating"` cho composer capsule; nhấn giữ tin nhắn mở `AppActionSheet` (cảm xúc/thu hồi).
 - Factory cloud khởi tạo tường minh; không cấu hình/khởi tạo Firebase trong import chung. Import các hook cloud qua đường dẫn riêng. Base phải chạy khi chưa có credential.
 - Phiên và notification feed ở `useAppStore`; không persist token/password, realtime status/feed. Guard bằng sessionStatus, không tin user cache. Hủy listener theo owner, chống callback sau đổi account; await presence/activity cleanup trước Firebase signOut/dispose.
 - Gửi tin dùng một multi-path update với increment(1). Preview trỏ message ID chuẩn để phản ánh thu hồi. Dùng cursor timestamp + key và merge theo ID; UI giữ vị trí scroll, chỉ đánh dấu đã đọc khi thực sự hiển thị.

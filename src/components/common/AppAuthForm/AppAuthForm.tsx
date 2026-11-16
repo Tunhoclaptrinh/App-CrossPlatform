@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { BorderRadius } from '@/constants';
 import { useThemeMode } from '@/hooks/useThemeMode';
 import {
   emailSignInSchema,
@@ -19,6 +20,7 @@ export function AppAuthForm({
   busy = false,
   error,
   inputVariant,
+  pill = false,
   onSubmit,
 }: AppAuthFormProps) {
   const { t } = useTranslation();
@@ -63,6 +65,7 @@ export function AppAuthForm({
       {mode === 'register' && (
         <AppInput
           variant={inputVariant}
+          borderRadius={pill ? BorderRadius.pill : undefined}
           label={t('messaging.auth.name')}
           accessibilityLabel={t('messaging.auth.name')}
           value={values.name}
@@ -75,6 +78,7 @@ export function AppAuthForm({
       )}
       <AppInput
         variant={inputVariant}
+        borderRadius={pill ? BorderRadius.pill : undefined}
         label={t('messaging.auth.email')}
         accessibilityLabel={t('messaging.auth.email')}
         value={values.email}
@@ -87,6 +91,7 @@ export function AppAuthForm({
       />
       <AppInput
         variant={inputVariant}
+        borderRadius={pill ? BorderRadius.pill : undefined}
         label={t('messaging.auth.password')}
         accessibilityLabel={t('messaging.auth.password')}
         value={values.password}
@@ -100,6 +105,7 @@ export function AppAuthForm({
       {mode === 'register' && (
         <AppInput
           variant={inputVariant}
+          borderRadius={pill ? BorderRadius.pill : undefined}
           label={t('messaging.auth.confirmation')}
           accessibilityLabel={t('messaging.auth.confirmation')}
           value={values.confirmation}
@@ -118,6 +124,7 @@ export function AppAuthForm({
       <AppButton
         testID="auth-submit"
         title={t(`messaging.auth.${mode}`)}
+        borderRadius={pill ? BorderRadius.pill : undefined}
         loading={busy}
         disabled={busy}
         onPress={submit}

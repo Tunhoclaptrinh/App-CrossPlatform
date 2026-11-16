@@ -6,5 +6,7 @@ export interface AppAuthFormProps {
   busy?: boolean;
   error?: string;
   inputVariant?: ControlVariant;
+  /** Pill-shaped inputs and submit button, matching the chat composer. */
+  pill?: boolean;
   onSubmit: (values: AuthFormValues) => void;
 }

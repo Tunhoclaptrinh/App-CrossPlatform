@@ -23,4 +23,4 @@ export { useToast } from '@/components/common';
 
 
 // Smart Gestures
-export * from './useGestures';
+export * from './useGestures';export * from './useConversationActivity';

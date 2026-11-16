@@ -94,3 +94,17 @@ Kết quả SDK cloud không thay thế video hai thiết bị hoặc ảnh Fire
 | Chat hai chiều và vị trí AVD | [Chat](assets/practice-05/firebase-cloud/chat-text-location.png) |
 
 - Bổ sung: đăng ký tài khoản C qua form Android với đủ họ tên/email/mật khẩu/nhập lại đã thành công trên Firebase cloud và vào Home. Tài khoản này được giữ để dùng kiểm thử nhóm TH6. Logout A về Login làm Danh bạ điện thoại chuyển A sang offline (có ảnh phone-contact-offline).
+
+## Cập nhật giao diện chat — 16/11/2026
+
+Debug build trên Samsung Galaxy A05s (USB) và AVD Small_Phone_20_9, cùng project Firebase cloud, hai tài khoản riêng (A trên AVD, B trên điện thoại).
+
+Đã thấy trên hai thiết bị (ảnh/video ở [README](../README.md), file ở `docs/assets/practice-05/chat-ui-final/` và `videos/`):
+
+- Header chat có avatar + chấm xanh/"Đang hoạt động"; người gõ → bên kia hiện "đang nhập…" (header và bong bóng 3 chấm), mất ngay khi gửi.
+- Gửi/nhận realtime hai chiều; tick ✓✓ trên tin đã xem; bong bóng khít với giờ/tick nằm trong bong bóng; danh sách cuộn sát header và thanh nhập capsule.
+- Nhấn giữ tin: bảng 5 cảm xúc (+ "Thu hồi" cho tin của mình). Thả cảm xúc hiện chip trên cả hai máy và còn sau khi mở lại app. Thu hồi hiện khung nét đứt "Tin nhắn đã được thu hồi" ở cả hai máy ngay lập tức.
+- Home có dải người gần đây (chấm online, badge chưa đọc), bấm mở chat; badge chưa đọc dạng pill.
+- Lỗi phát hiện khi kiểm tra và đã sửa: tin cuối bị cắt ở đáy danh sách (máy thật), chữ "Vị trí" bị cắt, typing còn hiện sau khi gửi, giờ dính sát chữ trong bong bóng, chip cảm xúc lơ lửng xa bong bóng.
+- Lưu ý: một cảm xúc (😂) thả lần đầu biến mất sau đó mà mình không tái hiện được; thử lại bằng 👍 thì còn nguyên sau khi mở lại app. Chưa xác định nguyên nhân.
+- Lint, tsc, Jest 90/90 đạt. Chưa chạy lại Rules Emulator 13/13 trong đợt này (không đổi Rules).

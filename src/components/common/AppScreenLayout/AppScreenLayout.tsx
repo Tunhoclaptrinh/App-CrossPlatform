@@ -10,6 +10,7 @@ import { createStyles } from './styles';
 export const AppScreenLayout = React.memo(function AppScreenLayoutComponent({
   header,
   footer,
+  footerVariant = 'bar',
   children,
   surface = 'theme',
   bottomInset = true,
@@ -38,7 +39,15 @@ export const AppScreenLayout = React.memo(function AppScreenLayoutComponent({
       }
       footer={
         footer != null && typeof footer !== 'boolean' ? (
-          <View style={styles.footer}>{footer}</View>
+          <View
+            style={
+              footerVariant === 'floating'
+                ? styles.footerFloating
+                : styles.footer
+            }
+          >
+            {footer}
+          </View>
         ) : undefined
       }
     >

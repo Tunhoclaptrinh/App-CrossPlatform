@@ -30,6 +30,7 @@ export function MessagingPreview() {
           timeLabel="10:30"
           unreadCount={unread}
           online
+          typing={unread === 0}
           onPress={() => setUnread(0)}
         />
         <AppMessageBubble
@@ -52,6 +53,7 @@ export function MessagingPreview() {
             own
             timeLabel="10:31"
             statusLabel={t('messaging.sent')}
+            status="sent"
           />
         )}
         <AppMessageComposer

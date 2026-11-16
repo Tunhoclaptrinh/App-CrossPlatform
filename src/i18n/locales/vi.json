@@ -79,6 +79,11 @@
     "demoSender": "Minh",
     "demoMessage": "Các component này dùng được với nhiều nguồn dữ liệu.",
     "sent": "Đã gửi",
+    "recall": "Thu hồi",
+    "actions": "Tin nhắn",
+    "reactionLabels": {"👍":"Thích","❤️":"Yêu thích","😂":"Haha","😮":"Wow","😢":"Buồn"},
+    "recallConfirm": "Thu hồi tin nhắn này?",
+    "typing": "đang nhập…",
     "seen": "Đã xem",
     "resetDemo": "Đặt lại demo"
   },

@@ -10,6 +10,34 @@
 - Cấu hình cá nhân dán nhanh nằm trong `docs/local/` (Git ignore). Giao diện TH5 kế thừa Theme Studio/Lab, header nổi, dock kính, icon Lucide và composer gọn từ base.
 - `npm run package:th5`: xuất source ZIP từ commit TH5, loại dependency/build/Pods/cấu hình riêng. Chưa thay thế bộ ảnh/video nộp bài.
 
+### Ảnh và video kiểm chứng
+
+**Video** (mở trực tiếp trên GitHub hoặc tải về):
+
+| Video | Nội dung |
+|---|---|
+| [Hai thiết bị Android – Firebase cloud](docs/assets/practice-05/videos/th5-two-devices-firebase-cloud.mp4) | Bài nộp: AVD + Samsung A05s, chat hai chiều, tin vị trí, badge chưa đọc (86 giây) |
+| [Điện thoại thật – giao diện chat cuối](docs/assets/practice-05/videos/chat-ui-final-phone.mp4) | Home có dải người gần đây → mở chat, "đang nhập…", thả cảm xúc, thu hồi (Samsung A05s) |
+| [Emulator – giao diện chat cuối](docs/assets/practice-05/videos/chat-ui-final-emulator.mp4) | Cùng phiên, góc nhìn người gõ/gửi (AVD Small_Phone_20_9) |
+
+**Ảnh chụp từ app Android (Firebase cloud):**
+
+| Đăng ký | Danh bạ online | Home + chưa đọc | Chat văn bản + vị trí |
+|:-:|:-:|:-:|:-:|
+| <img src="docs/assets/practice-05/firebase-cloud/register.png" width="190"> | <img src="docs/assets/practice-05/firebase-cloud/contacts-online.png" width="190"> | <img src="docs/assets/practice-05/firebase-cloud/home-unread.png" width="190"> | <img src="docs/assets/practice-05/firebase-cloud/chat-text-location.png" width="190"> |
+
+**Giao diện chat bản cuối (16/11/2026, Firebase cloud, 2 thiết bị thật):**
+
+| Home + người gần đây | Người kia đang nhập | Nhấn giữ: cảm xúc |
+|:-:|:-:|:-:|
+| <img src="docs/assets/practice-05/chat-ui-final/01-home-recent-people.png" width="230"> | <img src="docs/assets/practice-05/chat-ui-final/02-peer-typing.png" width="230"> | <img src="docs/assets/practice-05/chat-ui-final/03-reaction-sheet.png" width="230"> |
+
+| Nhấn giữ tin của mình: thu hồi | Tin đã thu hồi + cảm xúc | Emulator (người gửi) |
+|:-:|:-:|:-:|
+| <img src="docs/assets/practice-05/chat-ui-final/04-recall-sheet.png" width="230"> | <img src="docs/assets/practice-05/chat-ui-final/05-recalled-and-reaction.png" width="230"> | <img src="docs/assets/practice-05/chat-ui-final/06-emulator-chat.png" width="230"> |
+
+Gồm: header avatar + "Đang hoạt động", tick ✓✓ đã xem, giờ nằm trong bong bóng, badge chưa đọc pill, thanh nhập capsule nổi, danh sách cuộn sát header/thanh nhập, thu hồi (khung nét đứt, đồng bộ realtime) và thả cảm xúc. Trong ảnh điện thoại, bong bóng tròn "Crystara" là overlay của chính điện thoại thử, không thuộc app.
+
 ## Nền tảng hội thoại dùng lại (TH5 → TH6)
 
 Nhánh `base/pre-evesense` từ base `4687f80` có form xác thực, UI tin nhắn/composer/inbox/image viewer, adapter Firebase tùy chọn, presence/readStatus/typing, notification feed, picker/GPS thật, Cloudinary unsigned upload và clipboard hệ điều hành. Base chạy không cần cloud; demo UI tại **Home → Storybook → Bộ giao diện hội thoại dùng chung**.
@@ -250,7 +278,7 @@ Validation messages (AppInput/AppSelect/AppDateTimeInput) and destructive list l
 
 ## Messaging foundation follow-up
 
-Auth sessions expose optional `User.profileComplete` for profile repair. AppAuthForm and AppMessageComposer accept optional `inputVariant` while retaining inherited defaults. Presence cleanup drains pending setup and refuses writes after identity changes. Rules tests use separate ports (9001/4401/4501) so they can run alongside a live emulator app. See [BASE_MESSAGING.md](docs/BASE_MESSAGING.md).
+Auth sessions expose optional `User.profileComplete` for profile repair. Chat UI base: `AppTypingIndicator`, `AppChatHeaderTitle`, pill composer, tick seen status and pill unread badges in `AppInboxItem`; `AppAuthForm` accepts `pill`. AppAuthForm and AppMessageComposer accept optional `inputVariant` while retaining inherited defaults. Presence cleanup drains pending setup and refuses writes after identity changes. Rules tests use separate ports (9001/4401/4501) so they can run alongside a live emulator app. See [BASE_MESSAGING.md](docs/BASE_MESSAGING.md).
 
 ### Messaging UI polish (2026-11-16)
 
