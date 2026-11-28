@@ -15,7 +15,11 @@ import { getEveSenseTemplate } from '@/constants/evesenseTemplates';
 import { useAppStore, useThemeMode } from '@/hooks';
 import type { TemplateDetailsScreenProps } from '@/navigation/types';
 import { createStyles } from './styles';
-import { templatePresentation } from '../TemplateLibrary/presentation';
+import {
+  CATEGORY_COLORS,
+  templatePresentation,
+} from '../TemplateLibrary/presentation';
+import { FadeInView, StatHero, tint } from '@/screens/EveSenseShared';
 
 export const TemplateDetailsScreen: React.FC<TemplateDetailsScreenProps> = ({
   navigation,
@@ -27,13 +31,7 @@ export const TemplateDetailsScreen: React.FC<TemplateDetailsScreenProps> = ({
   const hydration = useAppStore(state => state.storeHydrationStatus);
   const template = getEveSenseTemplate(route.params.templateId);
   const { Icon, category } = templatePresentation(template?.id ?? 'expense');
-  const iconColor = theme.primary;
-  const badgeStyle =
-    category === 'expense'
-      ? styles.flatIconBadgeExpense
-      : category === 'inventory'
-      ? styles.flatIconBadgeInventory
-      : styles.flatIconBadgeCalendar;
+  const heroColor = CATEGORY_COLORS[category] ?? theme.primary;
 
   return (
     <AppScreenLayout
@@ -78,41 +76,32 @@ export const TemplateDetailsScreen: React.FC<TemplateDetailsScreenProps> = ({
         <AppText accessibilityRole="alert">{t('evesense.notFound')}</AppText>
       ) : (
         <>
-          <View style={styles.templateHeroCard}>
-            <View style={styles.templateHeroTopRow}>
-              <View style={[styles.flatIconBadge, badgeStyle, styles.templateHeroIcon]}>
-                <Icon size={24} color={iconColor} strokeWidth={2.2} />
-              </View>
-              <View style={styles.templateHeroTextCol}>
-                <AppText variant="h2" style={styles.templateHeroTitle}>
-                  {t(`evesense.templates.${template.id}.title`)}
-                </AppText>
-                <View style={styles.templateHeroBadges}>
-                  <AppBadge
-                    label={t('evesense.templateVersion', {
-                      version: template.version,
-                    })}
-                    variant="neutral"
-                    size="sm"
-                    shape="pill"
-                  />
-                  <AppBadge
-                    label={t(
-                      template.handler === 'gateway'
-                        ? 'evesense.universalAutomation'
-                        : 'evesense.deviceOnly',
-                    )}
-                    variant={template.handler === 'gateway' ? 'primary' : 'neutral'}
-                    size="sm"
-                    shape="pill"
-                  />
-                </View>
-              </View>
-            </View>
-            <AppText color={theme.textSecondary} style={styles.templateHeroSummary}>
-              {t(`evesense.templates.${template.id}.summary`)}
-            </AppText>
-          </View>
+          <FadeInView>
+            <StatHero
+              title={t(`evesense.templates.${template.id}.title`)}
+              subtitle={t(`evesense.templates.${template.id}.summary`)}
+              icon={Icon}
+              colors={[heroColor, tint(heroColor, -0.45)]}
+              stats={[
+                {
+                  value: `v${template.version}`,
+                  label: t('evesense.details.statVersion'),
+                },
+                {
+                  value: template.requiredInputs.length,
+                  label: t('evesense.details.statInputs'),
+                },
+                {
+                  value: t(
+                    template.handler === 'gateway'
+                      ? 'evesense.details.modeAuto'
+                      : 'evesense.details.modeDevice',
+                  ),
+                  label: t('evesense.details.statMode'),
+                },
+              ]}
+            />
+          </FadeInView>
           <AppCard surface="theme" variant="glass" shadow="sm" gap="md">
             <AppText variant="subtitle">{t('evesense.inputsTitle')}</AppText>
             {template.requiredInputs.map(input => (

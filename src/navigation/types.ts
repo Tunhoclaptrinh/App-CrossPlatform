@@ -8,7 +8,7 @@ import type { EveSenseTemplateId } from '@/types/evesense';
 
 export type MainTabParamList = {
   EveSenseHome: undefined;
-  GestureVoiceSettings: undefined;
+  Activity: undefined;
   TemplateLibrary: undefined;
   EveSenseSettings: undefined;
 };
@@ -19,6 +19,7 @@ export type RootStackParamList = {
   TemplateDetails: { templateId: EveSenseTemplateId };
   QuickTaskEditor: { templateId: EveSenseTemplateId; taskId?: string };
   GestureVoiceSettings: undefined;
+  AdvancedSettings: undefined;
   Home: undefined;
   Details: {
     itemId: string;
@@ -37,6 +38,14 @@ export type SplashScreenProps = NativeStackScreenProps<
 export type EveSenseHomeScreenProps = CompositeScreenProps<
   BottomTabScreenProps<MainTabParamList, 'EveSenseHome'>,
   NativeStackScreenProps<RootStackParamList>
+>;
+export type ActivityScreenProps = CompositeScreenProps<
+  BottomTabScreenProps<MainTabParamList, 'Activity'>,
+  NativeStackScreenProps<RootStackParamList>
+>;
+export type AdvancedSettingsScreenProps = NativeStackScreenProps<
+  RootStackParamList,
+  'AdvancedSettings'
 >;
 export type TemplateLibraryScreenProps = CompositeScreenProps<
   BottomTabScreenProps<MainTabParamList, 'TemplateLibrary'>,

@@ -5,6 +5,31 @@ description: Standard architectural patterns, unified state management, code con
 
 # React Native Universal Base App Skill
 
+### Apple-style visual layer — 2026-11-28
+
+Product-only helpers live in `src/screens/EveSenseShared/` (not Core):
+`GradientSurface` (measured SVG mesh gradient; rgba stops are split into
+`stopOpacity` because Android ignores alpha in `stopColor`), `GradientRing`,
+`PressableScale` (spring squish, `containerStyle` for flex layout), `FadeInView`
+(staggered entrance) and `StatHero` (gradient summary card with glass stats); all
+motion is skipped when Reduce Motion is on. Home uses `CaptureHero`, `StoryBubble`
+(selection via `accessibilityState.selected`) and `TaskWidget`; Templates use
+`TemplateTile`/`FeaturedTemplateCard`. Category colours come from
+`CATEGORY_COLORS` in `TemplateLibrary/presentation.ts`.
+
+### UI/IA redesign — 2026-11-28
+
+Navigation follows `docs/IA_REDESIGN_EVESENSE.md`: tabs are Capture · Activity ·
+Templates · Settings. Capture keeps only the story-style profile rail (first bubble
+`open-template-library`), the capture card, a connection nudge, quick tasks
+(`run-task-*` row, `edit-task-*` icon) and three recent local events. Delivery
+history, evidence archive and the on-device queue live in `Activity` behind a
+segmented control. Settings is a grouped list (`open-gesture-settings`,
+`open-advanced-settings`); routing mode, connections, on-device AI, the workflow
+catalog and extensions live in `AdvancedSettings`. Voice-lab simulation stays in
+GestureVoiceSettings under an "experimental" badge. Core `src/components/common`
+and `src/constants` were not changed.
+
 ### On-device AI preflight — 2026-11-05
 
 Settings reads volatile RAM/disk snapshots with existing FileAccess; no Core,
@@ -242,8 +267,8 @@ Mọi AI Agent làm việc trên mã nguồn ứng dụng (`app/`) **BẮT BUỘ
   - `validators.ts`: Regex-based fast validation (email, VN phone, password, url, numbers).
   - `schemas.ts`: Bilingual Zod schemas (`loginSchema`, `registerSchema`, `searchSchema`) and `validateWithZod(schema, data, t?)` UI error helper.
 - `src/i18n/`: Multilingual system (vi, en) via `i18next` with structured namespaces (`common`, `validation`, `network`, `home`, `details`, `dialogs`, `splash`, `crypto`, `gestures`, `biometrics`, `widget`).
-- `src/navigation/`: React Navigation v7 Native Stack & 4-Tab MainTabs (`EveSenseHome` Tasks, `GestureVoiceSettings` Gestures & Macro, `TemplateLibrary` Templates & Make Blueprints, `EveSenseSettings` Settings) with `AppBottomNav` and deep linking (`linking.ts`).
-- `src/screens/`: Feature screens (`Splash/`, `Home/`, `Details/`, `EveSenseHome/` with `MultimodalDialogueSheet`, `GestureVoiceSettings/`). Each screen has `Screen.tsx`, `styles.ts`, `types.ts`, `index.ts`.
+- `src/navigation/`: React Navigation v7 Native Stack & 4-Tab MainTabs (`EveSenseHome` Capture, `Activity` delivery/records/on-device queue, `TemplateLibrary` Templates, `EveSenseSettings` Settings) with `AppBottomNav` and deep linking (`linking.ts`). `GestureVoiceSettings` (`settings/shortcuts`) and `AdvancedSettings` (`settings/advanced`) are root-stack screens opened from Settings.
+- `src/screens/`: Feature screens (`Splash/`, `Home/`, `Details/`, `EveSenseHome/` with `MultimodalDialogueSheet`, `Activity/`, `AdvancedSettings/`, `GestureVoiceSettings/`). Each screen has `Screen.tsx`, `styles.ts`, `types.ts`, `index.ts`.
 
 ## 2. Mandatory Maintenance & Refactoring Rules
 

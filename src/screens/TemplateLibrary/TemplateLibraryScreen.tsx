@@ -1,23 +1,22 @@
 import React, { useMemo, useState } from 'react';
 import { View, ScrollView } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { ChevronRight } from 'lucide-react-native';
 import {
-  AppBadge,
-  AppCard,
   AppChip,
   AppScreenLayout,
   AppText,
   EmptyState,
 } from '@/components';
-import { BorderRadius } from '@/constants';
+import { BorderRadius, Palette } from '@/constants';
 import { EVE_SENSE_TEMPLATES } from '@/constants/evesenseTemplates';
-import { templatePresentation } from './presentation';
+import { CATEGORY_COLORS, templatePresentation } from './presentation';
+import { FeaturedTemplateCard, TemplateTile } from './components/TemplateTile';
+import { Receipt } from 'lucide-react-native';
 import { useThemeMode } from '@/hooks';
 import { haptics } from '@/utils/haptics';
 import type { TemplateLibraryScreenProps } from '@/navigation/types';
 import { createStyles } from './styles';
-import { WorkflowCatalogPanel } from './components/WorkflowCatalogPanel/WorkflowCatalogPanel';
+
 
 export const TemplateLibraryScreen: React.FC<TemplateLibraryScreenProps> = ({
   navigation,
@@ -36,7 +35,6 @@ export const TemplateLibraryScreen: React.FC<TemplateLibraryScreenProps> = ({
       { id: 'inventory', label: 'Kiểm kê' },
       { id: 'calendar', label: 'Lịch hẹn' },
       { id: 'archive', label: t('evesense.archive.category') },
-      { id: 'blueprints', label: t('evesense.workflowCatalog.category') },
     ],
     [t],
   );
@@ -56,7 +54,6 @@ export const TemplateLibraryScreen: React.FC<TemplateLibraryScreenProps> = ({
   }, [searchQuery, t]);
 
   const displayedTemplates = useMemo(() => {
-    if (selectedCategory === 'blueprints') return [];
     if (selectedCategory === 'all') return filteredTemplates;
     return filteredTemplates.filter(
       tpl => templatePresentation(tpl.id).category === selectedCategory,
@@ -102,92 +99,63 @@ export const TemplateLibraryScreen: React.FC<TemplateLibraryScreenProps> = ({
         ))}
       </ScrollView>
 
-      <AppText color={theme.textSecondary}>
+      {selectedCategory === 'all' && !searchQuery.trim() && (
+        <FeaturedTemplateCard
+          eyebrow={t('evesense.libraryFeatured')}
+          title={t('evesense.templates.expense.title')}
+          summary={t('evesense.templates.expense.summary')}
+          action={t('evesense.seeTemplate')}
+          icon={Receipt}
+          color={Palette.violet[600]}
+          onPress={() =>
+            navigation.navigate('TemplateDetails', { templateId: 'expense' })
+          }
+        />
+      )}
+      <AppText style={styles.libraryIntroText} color={theme.textSecondary}>
         {t('evesense.libraryIntro')}
       </AppText>
-      {displayedTemplates.length === 0 &&
-      selectedCategory !== 'blueprints' &&
-      selectedCategory !== 'all' ? (
+      {displayedTemplates.length === 0 ? (
         <EmptyState
           size="sm"
           title={t('evesense.noTemplatesFound')}
           description={t('evesense.tryDifferentSearch')}
           actionText={t('evesense.clearSearch')}
           borderRadius={BorderRadius.pill}
-          onActionPress={() => setSearchQuery('')}
+          onActionPress={() => {
+            setSearchQuery('');
+            setSelectedCategory('all');
+          }}
         />
       ) : (
-        displayedTemplates.map(template => {
+        <View style={styles.templateGrid}>
+        {displayedTemplates.map(template => {
           const { Icon, category } = templatePresentation(template.id);
-          const iconColor = theme.primary;
-          const badgeStyle =
-            category === 'expense'
-              ? styles.flatIconBadgeExpense
-              : category === 'inventory'
-              ? styles.flatIconBadgeInventory
-              : styles.flatIconBadgeCalendar;
           return (
-            <AppCard
+            <TemplateTile
               key={template.id}
-              surface="theme"
-              variant="glass"
-              shadow="sm"
-              padding="base"
+              testID={`view-template-${template.id}`}
               accessibilityLabel={t('evesense.viewNamedTemplate', {
                 name: t(`evesense.templates.${template.id}.title`),
               })}
-              testID={`view-template-${template.id}`}
+              title={t(`evesense.templates.${template.id}.title`)}
+              summary={t(`evesense.templates.${template.id}.summary`)}
+              badge={t(
+                template.handler === 'gateway'
+                  ? 'evesense.automationReady'
+                  : 'evesense.deviceOnly',
+              )}
+              icon={Icon}
+              color={CATEGORY_COLORS[category]}
               onPress={() =>
                 navigation.navigate('TemplateDetails', {
                   templateId: template.id,
                 })
               }
-            >
-              <View style={styles.templateCardRow}>
-                <View style={[styles.flatIconBadge, badgeStyle]}>
-                  <Icon size={20} color={iconColor} strokeWidth={2} />
-                </View>
-                <View style={styles.templateCardContent}>
-                  <AppText style={styles.templateCardTitle} numberOfLines={2}>
-                    {t(`evesense.templates.${template.id}.title`)}
-                  </AppText>
-                  <AppText
-                    style={styles.templateCardSummary}
-                    color={theme.textSecondary}
-                    numberOfLines={2}
-                  >
-                    {t(`evesense.templates.${template.id}.summary`)}
-                  </AppText>
-                  <View style={styles.badgeRow}>
-                    <AppBadge
-                      label={t(
-                        template.defaults.archive
-                          ? 'evesense.archive.templateBadge'
-                          : template.handler === 'gateway'
-                          ? 'evesense.automationReady'
-                          : 'evesense.deviceOnly',
-                      )}
-                      variant={
-                        template.handler === 'gateway' ? 'primary' : 'neutral'
-                      }
-                      size="sm"
-                      shape="pill"
-                    />
-                  </View>
-                </View>
-                <ChevronRight
-                  size={18}
-                  color={theme.textSecondary}
-                  opacity={0.5}
-                />
-              </View>
-            </AppCard>
+            />
           );
-        })
-      )}
-
-      {(selectedCategory === 'all' || selectedCategory === 'blueprints') && (
-        <WorkflowCatalogPanel query={searchQuery} />
+        })}
+        </View>
       )}
     </AppScreenLayout>
   );

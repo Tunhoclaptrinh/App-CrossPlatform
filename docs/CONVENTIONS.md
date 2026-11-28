@@ -1,5 +1,25 @@
 # Quy Chuẩn Lập Trình & Bảo Trì (Code Conventions & Maintenance Rules)
 
+## Lớp hiệu ứng kiểu Apple — 28/11/2026
+
+Các thành phần hình ảnh dành riêng cho EveSense nằm ở `src/screens/EveSenseShared/`
+(không phải Core): `GradientSurface`, `GradientRing`, `PressableScale`, `FadeInView`,
+`StatHero` và tiện ích màu `withAlpha`/`tint`. Quy tắc: không dùng `rgba()` trực tiếp
+làm `stopColor` của SVG (Android bỏ qua alpha — `GradientSurface` tự tách thành
+`stopOpacity`); mọi animation phải tắt khi bật Giảm chuyển động; màu theo nhóm mẫu
+lấy từ `CATEGORY_COLORS`; trạng thái chọn của nút tròn truyền qua
+`accessibilityState`.
+
+## Kiến trúc thông tin mới — 28/11/2026
+
+Theo `docs/IA_REDESIGN_EVESENSE.md`. Tab Ghi nhận chỉ giữ thanh mẫu dạng story, thẻ
+ghi nhận, nhắc kết nối, danh sách tác vụ nhanh và tối đa 3 mục gần đây; lịch sử gửi,
+kho hồ sơ và hàng đợi trên máy ở tab Hoạt động. Cài đặt là danh sách nhóm kiểu
+Telegram; mọi thứ kỹ thuật (chế độ xử lý, kết nối, AI trên máy, kho workflow, tiện
+ích) nằm ở màn hình Nâng cao. Tính năng giọng nói còn mô phỏng phải gắn nhãn
+"Thử nghiệm". Không chèn thuật ngữ kỹ thuật (webhook, gateway, blueprint, Docker)
+vào các tab chính.
+
 ## Kiểm tra AI trên thiết bị — 05/11/2026
 
 OnDeviceAiPanel ở Settings dùng snapshot read-only trong component, không tạo
@@ -144,7 +164,7 @@ Dự án duy trì kho lưu trữ `App-CrossPlatform` là **mã nguồn nguyên v
     - Quy chuẩn kịch bản Tự động hóa: Trong Make.com hoặc n8n, luôn đặt một bộ lọc (Filter) kiểm tra `event = evesense.task.triggered` trước nhánh ghi dữ liệu vào Google Sheets hoặc Notion để các lượt Ping kiểm tra không tạo dòng trống.
   - Quy chuẩn Màu Tương Phản WCAG AA cho Nút Bấm Primary:
     - Toàn bộ 6 bảng màu (`cyan`, `blue`, `emerald`, `violet`, `amber`, `rose`) ở cả chế độ Sáng và Tối được chuẩn hóa màu Primary đạt độ tương phản $\ge 4.7:1$ so với nền trắng (`#FFFFFF`). Đảm bảo text và icon trên các nút bấm Primary (`Chụp ảnh quét`, `Xác nhận gửi đi`, `Áp dụng Icon`) luôn hiển thị sắc nét màu trắng tinh tế, tuyệt đối không bị chuyển sang màu đen.
-- Root stack mở `MainTabs` ngay gồm 4 tab điều hướng chuẩn: `EveSenseHome` (Tác vụ), `GestureVoiceSettings` (Cử chỉ & Macro cảm biến), `TemplateLibrary` (Thư viện mẫu & Kịch bản Make.com), `EveSenseSettings` (Cài đặt) dùng React Navigation bottom-tabs v7 và `AppBottomNav`. AppBottomNav nhận trạng thái thật từ navigator, phát tabPress/tabLongPress; Android Back về tab Tác vụ. TemplateDetails/QuickTaskEditor nằm trên root stack; lưu/xóa xong popTo MainTabs với screen EveSenseHome. Link thư viện/cài đặt/cử chỉ dùng nested linking; ID từ deep link vẫn kiểm tra lúc chạy.
+- Root stack mở `MainTabs` ngay gồm 4 tab: `EveSenseHome` (Ghi nhận), `Activity` (Hoạt động: lần gửi · hồ sơ · trên máy), `TemplateLibrary` (Mẫu), `EveSenseSettings` (Cài đặt), dùng React Navigation bottom-tabs v7 và `AppBottomNav`. AppBottomNav nhận trạng thái thật từ navigator, phát tabPress/tabLongPress; Android Back về tab Ghi nhận. TemplateDetails, QuickTaskEditor, `GestureVoiceSettings` (`settings/shortcuts`) và `AdvancedSettings` (`settings/advanced`) nằm trên root stack; lưu/xóa tác vụ xong popTo MainTabs với screen EveSenseHome. ID từ deep link vẫn kiểm tra lúc chạy.
   - Tối ưu Trải nghiệm Tìm kiếm & Thẻ Mẫu:
     - Trong Dynamic Island capsule (`AppHeader`), ẩn nút tròn quay lại `<` khi đang tìm kiếm để nhường không gian tối đa cho ô nhập liệu và nút "Hủy", tránh chật chội.
     - Thẻ Kịch Bản Make.com trong Thư viện: Tích hợp chạm để tự động sao chép đường dẫn kịch bản vào clipboard kèm haptic feedback và thông báo Toast.

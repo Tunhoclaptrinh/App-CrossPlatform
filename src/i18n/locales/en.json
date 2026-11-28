@@ -187,8 +187,10 @@
     "tabs": {
       "tasks": "Tasks",
       "gestures": "Gestures",
-      "library": "Library",
-      "settings": "Settings"
+      "library": "Templates",
+      "settings": "Settings",
+      "capture": "Capture",
+      "activity": "Activity"
     },
     "settings": {
       "appearance": "Display",
@@ -204,7 +206,26 @@
       "reduceMotionDescription": "Reduce effects during navigation and interactions.",
       "about": "About EveSense",
       "localData": "Task configurations are safely stored on this device.",
-      "availability": "Supports multimodal sensing, deterministic verification, and automation via Make.com, n8n, Zapier, or on-device."
+      "availability": "Supports multimodal sensing, deterministic verification, and automation via Make.com, n8n, Zapier, or on-device.",
+      "profileTitle": "Your EveSense",
+      "profileSubtitle": "Your data stays safely on this device",
+      "groupCapture": "Capture",
+      "shortcuts": "Gestures & shortcuts",
+      "shortcutsHint": "Shake, double tap, mic button",
+      "advanced": "Advanced",
+      "advancedHint": "Processing mode, connections, on-device AI",
+      "accent": "Accent colour",
+      "surface": "Surface style",
+      "surfaceGlass": "Frosted",
+      "surfaceFlat": "Flat",
+      "studio": "Detailed appearance",
+      "studioHint": "Corners, shadows, text size, contrast",
+      "groupData": "Data",
+      "groupDev": "For developers",
+      "uiKit": "Base UI kit & Storybook",
+      "statTasks": "Tasks",
+      "statRecords": "Records",
+      "statConnections": "Connections"
     },
     "connections": {
       "title": "Connections & Automation",
@@ -717,6 +738,61 @@
         "local_archive": "Local evidence"
       },
       "all": "All"
+    },
+    "home": {
+      "subtitle": "Save what matters, fast",
+      "newTemplate": "Add template",
+      "recentTitle": "Recent",
+      "seeAll": "See all",
+      "noTasksTitle": "No quick tasks yet",
+      "noTasksHint": "Pick a template to create your own capture button.",
+      "connectTitle": "No cloud destination yet",
+      "connectHint": "Captures are still saved on this device. Tap to connect.",
+      "orUse": "or",
+      "runTask": "Run {{name}}",
+      "greetingMorning": "Good morning",
+      "greetingAfternoon": "Good afternoon",
+      "greetingEvening": "Good evening",
+      "add": "Add",
+      "emptyWidgetTitle": "Create your first capture button",
+      "emptyWidgetHint": "Pick a template like receipts or belongings — one tap to save.",
+      "emptyWidgetAction": "Browse templates",
+      "modeAuto": "Auto detect",
+      "modeManual": "Selected"
+    },
+    "activity": {
+      "title": "Activity",
+      "subtitle": "Everything you captured",
+      "sent": "Sent",
+      "archive": "Records",
+      "device": "On device",
+      "deviceEmptyTitle": "Nothing waiting",
+      "deviceEmptyHint": "Offline captures appear here until they are sent.",
+      "heroTitle": "Your journal",
+      "heroSubtitle": "Everything you captured, in one place",
+      "statRecords": "Records",
+      "statWaiting": "Waiting",
+      "statTasks": "Tasks"
+    },
+    "advanced": {
+      "title": "Advanced",
+      "subtitle": "For technical users",
+      "processing": "Processing",
+      "connections": "Connections & automation",
+      "workflows": "Workflow catalog",
+      "extensions": "Extensions",
+      "extensionsHint": "Modules installed in the app.",
+      "runtimeLocal": "On device",
+      "runtimeHybrid": "Self-hosted",
+      "runtimeCloud": "Cloud"
+    },
+    "libraryFeatured": "Suggested for you",
+    "details": {
+      "statVersion": "Version",
+      "statInputs": "Inputs",
+      "statMode": "Runs",
+      "modeAuto": "Auto",
+      "modeDevice": "Device"
     }
   },
   "common": {

@@ -1,5 +1,14 @@
 # EveSense — Multi-Repo Decoupled Workspace
 
+## Giao diện mới — 28/11/2026
+
+- Bốn tab **Ghi nhận · Hoạt động · Mẫu · Cài đặt**; tab Cử chỉ chuyển vào Cài đặt.
+- Ghi nhận: thanh mẫu dạng story, thẻ chụp/ghi âm/viết, tác vụ nhanh dạng danh sách.
+- Hoạt động: lần gửi, hồ sơ và mục chờ trên máy trong một tab.
+- Mẫu: lưới thẻ màu; kho workflow kỹ thuật chuyển sang Cài đặt › Nâng cao.
+- Cài đặt: danh sách nhóm; phần giọng nói mô phỏng được gắn nhãn "Thử nghiệm".
+- Hiệu ứng kiểu Apple: thẻ gradient lưới (mesh), vòng story gradient, widget tác vụ, nút co giãn khi chạm, xuất hiện dần; hỗ trợ cả chế độ Sáng/Tối và tự tắt khi bật Giảm chuyển động (`src/screens/EveSenseShared/`).
+
 ## AI trên thiết bị: kiểm tra cấu hình — 05/11/2026
 
 Cài đặt có **AI trên thiết bị**: đo RAM/dung lượng, đề xuất candidate theo ngôn
@@ -140,7 +149,7 @@ Toàn bộ hệ thống tài liệu chuyên sâu được lưu trữ tại thư 
 
 `main` giữ React Native base dùng chung; phần sản phẩm EveSense phát triển trên `feat/evesense`. Giữ commit tính năng trên nhánh sản phẩm trước khi chuyển về base. Các cải tiến base có thể tái sử dụng cần được tách và kiểm tra riêng trước khi đưa về `main`.
 
-EveSense mở thẳng vào bốn tab **Tác vụ · Cử chỉ & Macro · Thư viện · Cài đặt**, dùng `AppScreenLayout`/`AppNavigationTabBar` được đồng bộ từ `main`. Thẻ, hàng danh sách, nhóm thông tin, phân cách và trạng thái rỗng tái sử dụng `AppCard`, `AppListItem`, `AppListGroup`, `AppDivider`, `EmptyState` của base. Thư viện có ba mẫu (hóa đơn, ghi nhớ đồ, lịch hẹn) và kho kịch bản Make.com thông minh, thông tin input/đích/chi phí và màn hình cài/chỉnh tác vụ. Có thể tạo nhiều tác vụ từ cùng mẫu, đổi tên, ghim, sắp xếp trong từng nhóm, khôi phục mặc định và xóa cấu hình có xác nhận.
+EveSense mở thẳng vào bốn tab **Ghi nhận · Hoạt động · Mẫu · Cài đặt** (xem `docs/IA_REDESIGN_EVESENSE.md`); Cử chỉ & phím tắt và Nâng cao (chế độ xử lý, kết nối, AI trên máy, kho workflow, tiện ích) mở từ Cài đặt, dùng `AppScreenLayout`/`AppNavigationTabBar` được đồng bộ từ `main`. Thẻ, hàng danh sách, nhóm thông tin, phân cách và trạng thái rỗng tái sử dụng `AppCard`, `AppListItem`, `AppListGroup`, `AppDivider`, `EmptyState` của base. Thư viện có ba mẫu (hóa đơn, ghi nhớ đồ, lịch hẹn), thông tin input/đích/chi phí và màn hình cài/chỉnh tác vụ. Có thể tạo nhiều tác vụ từ cùng mẫu, đổi tên, ghim, sắp xếp trong từng nhóm, khôi phục mặc định và xóa cấu hình có xác nhận.
 
 Cấu hình được lưu cục bộ qua `useAppStore` và AsyncStorage; chỉ rời màn hình lưu sau khi ghi thành công. Hỗ trợ migration từ store base v0, báo lỗi đọc/ghi, bảo vệ thay đổi chưa lưu và giao diện Việt/Anh, sáng/tối. Dữ liệu cấu hình không chứa ảnh, transcript hoặc credential.
 

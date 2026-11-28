@@ -262,6 +262,7 @@ test('deletion requires confirmation, can be canceled, and persists after confir
 test('deep links resolve nested tabs and keep a back route under detail/editor screens', () => {
   for (const [path, screen] of [
     ['templates', 'TemplateLibrary'],
+    ['activity', 'Activity'],
     ['settings', 'EveSenseSettings'],
   ]) {
     const state = getStateFromPath(path, linking.config);
@@ -273,6 +274,8 @@ test('deep links resolve nested tabs and keep a back route under detail/editor s
   for (const [path, screen] of [
     ['templates/expense', 'TemplateDetails'],
     ['tasks/configure/expense', 'QuickTaskEditor'],
+    ['settings/advanced', 'AdvancedSettings'],
+    ['settings/shortcuts', 'GestureVoiceSettings'],
   ]) {
     const state = getStateFromPath(path, linking.config);
     expect(state?.routes.map(route => route.name)).toEqual([
@@ -340,7 +343,10 @@ test('Settings persists Edge mode and confirmation saves the unsent note without
   await offlineQueue.clearAll();
   const network = jest.spyOn(globalThis, 'fetch');
   await press('tab-EveSenseSettings');
+  await press('open-advanced-settings');
+  expect(navigation.getCurrentRoute()?.name).toBe('AdvancedSettings');
   await press('routing-mode-edge_local');
+  await act(async () => navigation.goBack());
   expect(useAppStore.getState().routingMode).toBe('edge_local');
   await act(async () => useAppStore.persist.rehydrate());
   expect(useAppStore.getState().routingMode).toBe('edge_local');
@@ -668,6 +674,10 @@ test('save-only archives ordered messages without queue/network and gallery shar
   expect(network).not.toHaveBeenCalled();
   await press('cancel-capture');
   await act(async () => useAppStore.persist.rehydrate());
+  await press('tab-Activity');
+  expect(navigation.getCurrentRoute()?.name).toBe('Activity');
+  const archiveSegment = view.root.findAll(node => node.props.accessibilityRole === 'tab' && node.props.accessibilityLabel === 'Hồ sơ' && typeof node.props.onPress === 'function')[0];
+  await act(async () => archiveSegment.props.onPress());
   await press(`open-archive-${entry.id}`);
   expect(JSON.stringify(view.toJSON())).toContain('Lời nhắn thứ nhất');
   await press('share-archive-conversation');
@@ -826,7 +836,9 @@ test('native image decode failure blocks confirmation and preserves the composed
 test('voice simulation is labelled honestly and stopping cancels its pending result', async () => {
   jest.useFakeTimers();
   try {
-    await press('tab-GestureVoiceSettings');
+    await press('tab-EveSenseSettings');
+    await press('open-gesture-settings');
+    expect(navigation.getCurrentRoute()?.name).toBe('GestureVoiceSettings');
     expect(JSON.stringify(view.toJSON())).toContain('Không thu âm');
     expect(JSON.stringify(view.toJSON())).toContain('Ghi âm thật ở Tác vụ');
     expect(JSON.stringify(view.toJSON())).not.toContain('buông tay để gửi ngay');

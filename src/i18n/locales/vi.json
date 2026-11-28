@@ -187,8 +187,10 @@
     "tabs": {
       "tasks": "Tác vụ",
       "gestures": "Cử chỉ",
-      "library": "Thư viện",
-      "settings": "Cài đặt"
+      "library": "Mẫu",
+      "settings": "Cài đặt",
+      "capture": "Ghi nhận",
+      "activity": "Hoạt động"
     },
     "settings": {
       "appearance": "Hiển thị",
@@ -204,7 +206,26 @@
       "reduceMotionDescription": "Giảm hiệu ứng khi chuyển màn hình và thao tác.",
       "about": "Về EveSense",
       "localData": "Cấu hình tác vụ được lưu an toàn trên thiết bị này.",
-      "availability": "Hỗ trợ thu nhận đa phương thức, kiểm tra ngược tất định và tự động hóa qua Make.com, n8n, Zapier hoặc trên thiết bị."
+      "availability": "Hỗ trợ thu nhận đa phương thức, kiểm tra ngược tất định và tự động hóa qua Make.com, n8n, Zapier hoặc trên thiết bị.",
+      "profileTitle": "EveSense của bạn",
+      "profileSubtitle": "Dữ liệu được lưu an toàn trên máy",
+      "groupCapture": "Ghi nhận",
+      "shortcuts": "Cử chỉ & phím tắt",
+      "shortcutsHint": "Lắc máy, chạm đúp, phím micro",
+      "advanced": "Nâng cao",
+      "advancedHint": "Chế độ xử lý, kết nối, AI trên máy",
+      "accent": "Màu nhấn",
+      "surface": "Kiểu bề mặt",
+      "surfaceGlass": "Kính mờ",
+      "surfaceFlat": "Phẳng",
+      "studio": "Tùy chỉnh giao diện chi tiết",
+      "studioHint": "Bo góc, bóng đổ, cỡ chữ, độ tương phản",
+      "groupData": "Dữ liệu",
+      "groupDev": "Dành cho nhà phát triển",
+      "uiKit": "Bộ UI Base & Storybook",
+      "statTasks": "Tác vụ",
+      "statRecords": "Hồ sơ",
+      "statConnections": "Kết nối"
     },
     "connections": {
       "title": "Kết nối & Tự động hóa",
@@ -711,6 +732,61 @@
         "local_archive": "Hồ sơ local"
       },
       "all": "Tất cả"
+    },
+    "home": {
+      "subtitle": "Lưu nhanh mọi điều quan trọng",
+      "newTemplate": "Thêm mẫu",
+      "recentTitle": "Gần đây",
+      "seeAll": "Xem tất cả",
+      "noTasksTitle": "Chưa có tác vụ nhanh",
+      "noTasksHint": "Chọn một mẫu để tạo nút ghi nhận của riêng bạn.",
+      "connectTitle": "Chưa có nơi nhận trên đám mây",
+      "connectHint": "Ghi nhận vẫn được lưu trên máy. Chạm để kết nối.",
+      "orUse": "hoặc",
+      "runTask": "Chạy {{name}}",
+      "greetingMorning": "Chào buổi sáng",
+      "greetingAfternoon": "Chào buổi chiều",
+      "greetingEvening": "Chào buổi tối",
+      "add": "Thêm",
+      "emptyWidgetTitle": "Tạo nút ghi nhận đầu tiên",
+      "emptyWidgetHint": "Chọn một mẫu như hóa đơn hay ghi nhớ đồ — một chạm là lưu.",
+      "emptyWidgetAction": "Chọn mẫu",
+      "modeAuto": "Tự nhận diện",
+      "modeManual": "Đã chọn"
+    },
+    "activity": {
+      "title": "Hoạt động",
+      "subtitle": "Mọi thứ bạn đã ghi nhận",
+      "sent": "Lần gửi",
+      "archive": "Hồ sơ",
+      "device": "Trên máy",
+      "deviceEmptyTitle": "Không có mục nào chờ",
+      "deviceEmptyHint": "Ghi nhận ngoại tuyến sẽ hiện ở đây cho tới khi gửi xong.",
+      "heroTitle": "Nhật ký của bạn",
+      "heroSubtitle": "Mọi thứ đã ghi nhận, ở một nơi",
+      "statRecords": "Hồ sơ",
+      "statWaiting": "Chờ gửi",
+      "statTasks": "Tác vụ"
+    },
+    "advanced": {
+      "title": "Nâng cao",
+      "subtitle": "Dành cho người dùng hiểu kỹ thuật",
+      "processing": "Cách xử lý",
+      "connections": "Kết nối & tự động hóa",
+      "workflows": "Kho workflow",
+      "extensions": "Tiện ích mở rộng",
+      "extensionsHint": "Các mô-đun đã cài trong ứng dụng.",
+      "runtimeLocal": "Trên máy",
+      "runtimeHybrid": "Máy chủ riêng",
+      "runtimeCloud": "Đám mây"
+    },
+    "libraryFeatured": "Gợi ý cho bạn",
+    "details": {
+      "statVersion": "Phiên bản",
+      "statInputs": "Đầu vào",
+      "statMode": "Xử lý",
+      "modeAuto": "Tự động",
+      "modeDevice": "Trên máy"
     }
   },
   "common": {
