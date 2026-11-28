@@ -8,7 +8,11 @@ Các thành phần hình ảnh dành riêng cho EveSense nằm ở `src/screens/
 làm `stopColor` của SVG (Android bỏ qua alpha — `GradientSurface` tự tách thành
 `stopOpacity`); mọi animation phải tắt khi bật Giảm chuyển động; màu theo nhóm mẫu
 lấy từ `CATEGORY_COLORS`; trạng thái chọn của nút tròn truyền qua
-`accessibilityState`.
+`accessibilityState`. Màn hình sửa tác vụ hiển thị bản xem trước `TaskWidget` đúng như
+nút sẽ hiện ở tab Ghi nhận. Tiêu đề mỗi khối/panel dùng `CupertinoIconTile` (size sm/md) + chữ đậm; trạng thái
+dùng pill nhạt có chấm màu thay vì nhiều badge xếp chồng. Animation lặp vô hạn chỉ chạy khi màn hình đang focus (`useIsFocused`) để tiết kiệm pin
+và để UI có thể về trạng thái idle. Không chạy Prettier toàn file cho file đang có định dạng
+riêng — chỉ sửa đúng đoạn cần thiết.
 
 ## Kiến trúc thông tin mới — 28/11/2026
 

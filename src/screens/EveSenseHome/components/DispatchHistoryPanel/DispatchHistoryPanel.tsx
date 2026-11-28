@@ -3,8 +3,8 @@ import { ScrollView, useWindowDimensions, View } from 'react-native';
 import { useIsFocused } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
 import { History, Info, RefreshCw, Search, X } from 'lucide-react-native';
-import { AppButton, AppCard, AppInput, AppText } from '@/components';
-import { BorderRadius, Colors } from '@/constants';
+import { AppButton, AppCard, AppInput, AppText, CupertinoIconTile } from '@/components';
+import { BorderRadius, Colors, Palette } from '@/constants';
 import { useThemeMode } from '@/hooks';
 import { readableAccentColor } from '@/utils';
 import { dispatchHistory } from '@/services/evesense/dispatchHistory';
@@ -109,9 +109,7 @@ export function DispatchHistoryPanel({
     <AppCard surface="theme" shadow="none" gap="md" testID="dispatch-history">
       <View style={styles.header}>
         <View style={styles.heading}>
-          <View style={styles.iconTile}>
-            <History size={20} color={accentColor} />
-          </View>
+          <CupertinoIconTile icon={History} baseColor={Palette.primary[600]} size="md" />
           <View style={styles.headingText}>
             <View style={styles.titleRow}>
               <AppText

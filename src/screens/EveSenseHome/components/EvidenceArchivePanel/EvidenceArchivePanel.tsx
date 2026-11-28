@@ -17,8 +17,8 @@ import {
   X,
 } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
-import { AppBadge, AppButton, AppCard, AppInput, AppText } from '@/components';
-import { BorderRadius } from '@/constants';
+import { AppBadge, AppButton, AppCard, AppInput, AppText, CupertinoIconTile } from '@/components';
+import { BorderRadius, Palette } from '@/constants';
 import { useAppStore, useThemeMode } from '@/hooks';
 import { readableAccentColor } from '@/utils';
 import { evidenceArchive } from '@/services/evesense/evidenceArchiveStorage';
@@ -158,7 +158,7 @@ export function EvidenceArchivePanel({
     <AppCard surface="theme" gap="md" testID="evidence-archive-panel">
       <View style={styles.header}>
         <View style={styles.headingContent}>
-          <FolderArchive color={accent} size={20} />
+          <CupertinoIconTile icon={FolderArchive} baseColor={Palette.amber[600]} size="md" />
           <View style={styles.titleRow}>
             <AppText
               variant="subtitle"

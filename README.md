@@ -8,6 +8,8 @@
 - Mẫu: lưới thẻ màu; kho workflow kỹ thuật chuyển sang Cài đặt › Nâng cao.
 - Cài đặt: danh sách nhóm; phần giọng nói mô phỏng được gắn nhãn "Thử nghiệm".
 - Hiệu ứng kiểu Apple: thẻ gradient lưới (mesh), vòng story gradient, widget tác vụ, nút co giãn khi chạm, xuất hiện dần; hỗ trợ cả chế độ Sáng/Tối và tự tắt khi bật Giảm chuyển động (`src/screens/EveSenseShared/`).
+- Mọi khối (Nâng cao, Sao lưu, Lịch sử gửi, Kho hồ sơ, Chi tiết mẫu) có tiêu đề với ô icon màu thống nhất; kho workflow gọn hơn với chấm trạng thái.
+- Sửa tác vụ có bản xem trước widget trực tiếp; khung chat ghi nhận được làm lại kiểu ứng dụng nhắn tin: thanh kéo, avatar gradient, nền chat dịu, bong bóng có đuôi, ô soạn tin một hàng gọn (đính kèm · nhập · micro · đọc thành chữ · gửi), trạng thái nháp nằm nhỏ dưới bong bóng.
 
 ## AI trên thiết bị: kiểm tra cấu hình — 05/11/2026
 

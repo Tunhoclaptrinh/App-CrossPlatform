@@ -531,7 +531,7 @@
       "listening": "Listening… Tap again to stop.",
       "preparing": "Preparing microphone…",
       "loading": "Reading attachment…",
-      "voiceHint": "Mic: record up to 60 seconds. Audio waves: system dictation (may use network); Edge requires an offline model.",
+      "voiceHint": "Record up to 60 seconds. The waveform button turns speech into text (may need network; offline mode needs an on-device model).",
       "fileLimit": "Up to 3 files, 2 MB each: PDF, TXT, CSV or audio. JPEG/PNG images.",
       "errors": {
         "cameraDenied": "Camera permission denied. Allow access in system settings.",
@@ -793,6 +793,10 @@
       "statMode": "Runs",
       "modeAuto": "Auto",
       "modeDevice": "Device"
+    },
+    "editor": {
+      "previewEyebrow": "PREVIEW",
+      "previewHint": "This button appears under My quick tasks on the Capture tab."
     }
   },
   "common": {

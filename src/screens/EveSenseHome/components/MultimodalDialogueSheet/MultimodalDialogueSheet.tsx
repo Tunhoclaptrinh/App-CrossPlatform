@@ -39,6 +39,7 @@ import {
   Pencil,
   Trash2,
 } from 'lucide-react-native';
+import { GradientSurface, tint } from '@/screens/EveSenseShared';
 import { AppText, AppButton } from '@/components';
 import { useThemeMode } from '@/hooks';
 import { BorderRadius, Palette } from '@/constants';
@@ -291,9 +292,14 @@ export const MultimodalDialogueSheet: React.FC<
             accessibilityElementsHidden={photoVisible}
             pointerEvents={photoVisible ? 'none' : 'auto'}
           >
+            <View style={styles.grabber} />
             <View style={styles.modalHeader}>
               <View style={styles.headerLeft}>
                 <View style={styles.headerIconBadge}>
+                  <GradientSurface
+                    colors={[tint(theme.primary, 0.2), theme.primary, Palette.violet[600]]}
+                    glows={[{ x: 90, y: 0, radius: 60, color: '#FFFFFF', opacity: 0.35 }]}
+                  />
                   <Sparkles size={18} color={Palette.white} />
                 </View>
                 <View style={styles.headerTitleCol}>
@@ -392,7 +398,7 @@ export const MultimodalDialogueSheet: React.FC<
             >
               {detailsVisible && (
                 <View style={styles.routingSummary}>
-                  {selectedTask?.archive?.enabled && <AppText style={styles.modalSubtitle}>{t('evesense.nativeMedia.voiceHint')}</AppText>}
+                  <AppText style={styles.modalSubtitle}>{t('evesense.nativeMedia.voiceHint')}</AppText>
                   <View style={styles.routingLabel}>
                     <Sparkles size={14} color={accentColor} />
                     <AppText style={styles.routingLabelText}>
@@ -436,14 +442,20 @@ export const MultimodalDialogueSheet: React.FC<
               >
                 {notes.length === 0 && (
                   <View style={styles.assistantHeader}>
-                    <Bot size={16} color={accentColor} />
+                    <View style={styles.assistantAvatar}>
+                      <GradientSurface
+                        colors={[tint(theme.primary, 0.25), theme.primary, Palette.violet[600]]}
+                        glows={[{ x: 85, y: 5, radius: 60, color: '#FFFFFF', opacity: 0.35 }]}
+                      />
+                      <Bot size={28} color={Palette.white} />
+                    </View>
                     <AppText style={styles.assistantName}>
                       {t('evesense.router.reviewTitle')}
                     </AppText>
                   </View>
                 )}
                 {notes.length === 0 && (
-                  <AppText style={styles.assistantText}>
+                  <AppText style={[styles.assistantText, styles.emptyText]}>
                     {t('evesense.router.reviewDescription')}
                   </AppText>
                 )}
@@ -487,7 +499,8 @@ export const MultimodalDialogueSheet: React.FC<
                     <AppText selectable style={styles.userBubbleText}>
                       {message.text}
                     </AppText>
-                    <View style={styles.messageFooter}>
+                  </TouchableOpacity>
+                  <View style={styles.messageFooter}>
                       <AppText style={styles.messageCaption}>
                         {t(
                           completed
@@ -510,10 +523,9 @@ export const MultimodalDialogueSheet: React.FC<
                         style={styles.messageMenuButton}
                         onPress={() => openMessageMenu(message.id)}
                       >
-                        <Ellipsis size={18} color={Palette.white} />
+                        <Ellipsis size={16} color={theme.textSecondary} />
                       </TouchableOpacity>
-                    </View>
-                  </TouchableOpacity>
+                  </View>
                   {messageMenu === message.id && (
                     <View style={styles.messageActions}>
                       {deleteMessageId === message.id ? (
@@ -934,10 +946,25 @@ export const MultimodalDialogueSheet: React.FC<
                     : t('evesense.nativeMedia.preparing')}
                 </AppText>
               )}
-              {!selectedTask?.archive?.enabled && <AppText style={styles.modalSubtitle}>
-                {t('evesense.nativeMedia.voiceHint')}
-              </AppText>}
               <View style={styles.composer}>
+                <TouchableOpacity
+                  testID="attach-image"
+                  accessibilityLabel={t('evesense.router.attachTitle')}
+                  accessibilityRole="button"
+                  disabled={busy || media.picking || media.audioBusy}
+                  style={[
+                    styles.attachmentButton,
+                    attachment && styles.attachmentButtonActive,
+                  ]}
+                  onPress={() => {
+                    followLatest.current = true;
+                    readingEarlier.current = false;
+                    setAttachmentMenu(value => !value);
+                    setImageError(false);
+                  }}
+                >
+                  <Paperclip size={20} color={accentColor} />
+                </TouchableOpacity>
                 <TextInput
                   ref={inputRef}
                   testID="capture-note"
@@ -951,26 +978,7 @@ export const MultimodalDialogueSheet: React.FC<
                   multiline
                   maxLength={4000}
                 />
-                <View style={styles.inputBarContainer}>
-                  <View style={styles.composerTools}>
-                    <TouchableOpacity
-                      testID="attach-image"
-                      accessibilityLabel={t('evesense.router.attachTitle')}
-                      accessibilityRole="button"
-                      disabled={busy || media.picking || media.audioBusy}
-                      style={[
-                        styles.attachmentButton,
-                        attachment && styles.attachmentButtonActive,
-                      ]}
-                      onPress={() => {
-                        followLatest.current = true;
-                        readingEarlier.current = false;
-                        setAttachmentMenu(value => !value);
-                        setImageError(false);
-                      }}
-                    >
-                      <Paperclip size={20} color={accentColor} />
-                    </TouchableOpacity>
+                <View style={styles.composerTools}>
                     <TouchableOpacity
                       testID="record-audio"
                       accessibilityLabel={t(
@@ -1022,32 +1030,31 @@ export const MultimodalDialogueSheet: React.FC<
                     >
                       <AudioLines size={20} color={accentColor} />
                     </TouchableOpacity>
-                  </View>
-                  <TouchableOpacity
-                    testID="chat-add-note"
-                    accessibilityLabel={t(
-                      editingId !== null
-                        ? 'evesense.chatDraft.saveEdit'
-                        : 'evesense.router.addNote',
-                    )}
-                    accessibilityRole="button"
-                    disabled={!canCommitNote}
-                    accessibilityState={{
-                      disabled: !canCommitNote,
-                    }}
-                    style={[
-                      styles.miniSendInsideInput,
-                      !canCommitNote && styles.disabledControl,
-                    ]}
-                    onPress={sendQuestion}
-                  >
-                    {editingId !== null ? (
-                      <Check size={17} color={Palette.white} />
-                    ) : (
-                      <ArrowUp size={17} color={Palette.white} />
-                    )}
-                  </TouchableOpacity>
                 </View>
+                <TouchableOpacity
+                  testID="chat-add-note"
+                  accessibilityLabel={t(
+                    editingId !== null
+                      ? 'evesense.chatDraft.saveEdit'
+                      : 'evesense.router.addNote',
+                  )}
+                  accessibilityRole="button"
+                  disabled={!canCommitNote}
+                  accessibilityState={{
+                    disabled: !canCommitNote,
+                  }}
+                  style={[
+                    styles.miniSendInsideInput,
+                    !canCommitNote && styles.disabledControl,
+                  ]}
+                  onPress={sendQuestion}
+                >
+                  {editingId !== null ? (
+                    <Check size={17} color={Palette.white} />
+                  ) : (
+                    <ArrowUp size={17} color={Palette.white} />
+                  )}
+                </TouchableOpacity>
               </View>
               <View style={styles.privacyRow}>
                 <LockKeyhole size={12} color={theme.textSecondary} />

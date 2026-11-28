@@ -8,7 +8,9 @@ import {
   Check,
   Workflow,
 } from 'lucide-react-native';
-import { AppBadge, AppCard, AppText } from '@/components';
+import { AppBadge, AppCard, AppText,
+  CupertinoIconTile,
+} from '@/components';
 import { Palette } from '@/constants';
 import { useAppStore, useThemeMode } from '@/hooks';
 import { haptics, readableAccentColor } from '@/utils';
@@ -47,7 +49,7 @@ export const RoutingModePicker = () => {
   return (
     <View style={styles.section}>
       <View style={styles.heading}>
-        <Workflow size={18} color={accentColor} />
+        <CupertinoIconTile icon={Workflow} baseColor={theme.primary} size="sm" />
         <AppText style={styles.headingText}>
           {t('evesense.router.settingsTitle')}
         </AppText>

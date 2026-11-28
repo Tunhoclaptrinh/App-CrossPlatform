@@ -1,8 +1,11 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, AppState, View } from 'react-native';
 import { Cpu } from 'lucide-react-native';
+import { Palette } from '@/constants';
 import { useTranslation } from 'react-i18next';
-import { AppBadge, AppButton, AppCard, AppText } from '@/components';
+import { AppBadge, AppButton, AppCard, AppText,
+  CupertinoIconTile,
+} from '@/components';
 import { useThemeMode } from '@/hooks';
 import { assessLocalAi, GIB } from '@/services/ai/onDevice/compatibility';
 import type { DeviceAiSnapshot } from '@/services/ai/onDevice/compatibility';
@@ -72,7 +75,7 @@ export function OnDeviceAiPanel() {
   return (
     <View style={styles.section} testID="on-device-ai-panel">
       <View style={styles.heading}>
-        <Cpu color={theme.primary} size={20} />
+        <CupertinoIconTile icon={Cpu} baseColor={Palette.cyan[600]} size="sm" />
         <AppText style={styles.title}>{t('evesense.localAi.title')}</AppText>
       </View>
       <AppCard surface="theme" gap="md">

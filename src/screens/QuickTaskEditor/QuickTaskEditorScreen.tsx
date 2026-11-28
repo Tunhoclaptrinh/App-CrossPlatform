@@ -24,6 +24,11 @@ import { useAppStore, useThemeMode } from '@/hooks';
 import type { QuickTaskSettings } from '@/types/evesense';
 import { QuickTaskError, quickTaskSettingsSchema } from '@/utils/evesense';
 import type { QuickTaskEditorScreenProps } from '@/navigation/types';
+import { TaskWidget } from '@/screens/EveSenseHome/components/TaskWidget';
+import {
+  CATEGORY_COLORS,
+  templatePresentation,
+} from '@/screens/TemplateLibrary/presentation';
 import { createStyles } from './styles';
 import { ArchiveSettings } from './ArchiveSettings';
 
@@ -132,6 +137,9 @@ export const QuickTaskEditorScreen: React.FC<QuickTaskEditorScreenProps> = ({
     }
   };
 
+  const { Icon: PreviewIcon, category: previewCategory } = templatePresentation(
+    template?.id ?? 'expense',
+  );
   return (
     <AppScreenLayout
       surface="theme"
@@ -189,20 +197,36 @@ export const QuickTaskEditorScreen: React.FC<QuickTaskEditorScreenProps> = ({
       )}
       {hydration === 'ready' && template && !missingTask && draft && (
         <>
-          <View style={styles.spread}>
-            <AppText variant="subtitle" color={theme.textSecondary}>
-              {t(`evesense.templates.${template.id}.title`)}
-            </AppText>
-            <AppBadge
-              label={
-                boundConn
-                  ? `${boundConn.name} (${boundConn.provider.toUpperCase()})`
-                  : t('evesense.deviceOnly', 'Trên thiết bị')
-              }
-              variant={boundConn ? 'info' : 'neutral'}
-              size="sm"
-              shape="pill"
-            />
+          <View style={styles.previewRow}>
+            <View style={styles.previewWidget}>
+              <TaskWidget
+                title={
+                  draft.name.trim() ||
+                  t(`evesense.templates.${template.id}.title`)
+                }
+                subtitle={t(`evesense.templates.${template.id}.title`)}
+                icon={PreviewIcon}
+                color={CATEGORY_COLORS[previewCategory] ?? theme.primary}
+              />
+            </View>
+            <View style={styles.previewInfo}>
+              <AppText style={styles.previewEyebrow}>
+                {t('evesense.editor.previewEyebrow')}
+              </AppText>
+              <AppText style={styles.previewHint}>
+                {t('evesense.editor.previewHint')}
+              </AppText>
+              <AppBadge
+                label={
+                  boundConn
+                    ? `${boundConn.name} (${boundConn.provider.toUpperCase()})`
+                    : t('evesense.deviceOnly', 'Trên thiết bị')
+                }
+                variant={boundConn ? 'info' : 'neutral'}
+                size="sm"
+                shape="pill"
+              />
+            </View>
           </View>
           <AppInput
             label={t('evesense.nameLabel')}

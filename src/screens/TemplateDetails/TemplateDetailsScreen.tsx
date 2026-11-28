@@ -1,7 +1,17 @@
 import React from 'react';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { Plus, Camera, FileText, MessageSquare } from 'lucide-react-native';
+import {
+  Plus,
+  Camera,
+  FileText,
+  MessageSquare,
+  Target,
+  Route,
+  ListChecks,
+  Wallet,
+} from 'lucide-react-native';
+import type { LucideIcon } from 'lucide-react-native';
 import {
   AppBadge,
   AppButton,
@@ -9,8 +19,9 @@ import {
   AppScreenLayout,
   AppCard,
   AppDivider,
+  CupertinoIconTile,
 } from '@/components';
-import { BorderRadius } from '@/constants';
+import { BorderRadius, Palette } from '@/constants';
 import { getEveSenseTemplate } from '@/constants/evesenseTemplates';
 import { useAppStore, useThemeMode } from '@/hooks';
 import type { TemplateDetailsScreenProps } from '@/navigation/types';
@@ -20,6 +31,16 @@ import {
   templatePresentation,
 } from '../TemplateLibrary/presentation';
 import { FadeInView, StatHero, tint } from '@/screens/EveSenseShared';
+
+const SECTION_META: Record<
+  'output' | 'destination' | 'requirements' | 'costs',
+  { icon: LucideIcon; color: string }
+> = {
+  output: { icon: Target, color: Palette.primary[600] },
+  destination: { icon: Route, color: Palette.violet[600] },
+  requirements: { icon: ListChecks, color: Palette.emerald[600] },
+  costs: { icon: Wallet, color: Palette.amber[600] },
+};
 
 export const TemplateDetailsScreen: React.FC<TemplateDetailsScreenProps> = ({
   navigation,
@@ -103,7 +124,9 @@ export const TemplateDetailsScreen: React.FC<TemplateDetailsScreenProps> = ({
             />
           </FadeInView>
           <AppCard surface="theme" variant="glass" shadow="sm" gap="md">
-            <AppText variant="subtitle">{t('evesense.inputsTitle')}</AppText>
+            <AppText variant="subtitle" style={styles.detailTitle}>
+              {t('evesense.inputsTitle')}
+            </AppText>
             {template.requiredInputs.map(input => (
               <View key={input} style={styles.inputItemRow}>
                 <View style={styles.inputItemIconWrap}>
@@ -144,13 +167,20 @@ export const TemplateDetailsScreen: React.FC<TemplateDetailsScreenProps> = ({
               (section, index) => (
                 <React.Fragment key={section}>
                   {index > 0 && <AppDivider />}
-                  <View style={styles.section}>
-                    <AppText variant="subtitle">
-                      {t(`evesense.sections.${section}`)}
-                    </AppText>
-                    <AppText color={theme.textSecondary}>
-                      {t(`evesense.templates.${template.id}.${section}`)}
-                    </AppText>
+                  <View style={styles.detailRow}>
+                    <CupertinoIconTile
+                      icon={SECTION_META[section].icon}
+                      baseColor={SECTION_META[section].color}
+                      size="sm"
+                    />
+                    <View style={styles.detailText}>
+                      <AppText variant="subtitle" style={styles.detailTitle}>
+                        {t(`evesense.sections.${section}`)}
+                      </AppText>
+                      <AppText color={theme.textSecondary}>
+                        {t(`evesense.templates.${template.id}.${section}`)}
+                      </AppText>
+                    </View>
                   </View>
                 </React.Fragment>
               ),

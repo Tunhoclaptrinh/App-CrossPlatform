@@ -19,9 +19,9 @@ export interface TaskWidgetProps {
   testID?: string;
   editTestID?: string;
   accessibilityLabel?: string;
-  editLabel: string;
-  onRun: () => void;
-  onEdit: () => void;
+  editLabel?: string;
+  onRun?: () => void;
+  onEdit?: () => void;
 }
 
 /** iOS home-screen style widget for a saved quick task. */
@@ -43,7 +43,7 @@ export const TaskWidget: React.FC<TaskWidgetProps> = ({
     <PressableScale
       testID={testID}
       accessibilityLabel={accessibilityLabel}
-      disabled={disabled}
+      disabled={disabled || !onRun}
       onPress={onRun}
       style={styles.widget}
     >
@@ -55,16 +55,18 @@ export const TaskWidget: React.FC<TaskWidgetProps> = ({
         <View style={styles.glassIcon}>
           <Icon size={20} color={styles.onColor.color} strokeWidth={2.2} />
         </View>
-        <TouchableOpacity
-          testID={editTestID}
-          accessibilityRole="button"
-          accessibilityLabel={editLabel}
-          hitSlop={WIDGET_HIT_SLOP}
-          style={styles.editButton}
-          onPress={onEdit}
-        >
-          <PencilLine size={14} color={styles.onColor.color} />
-        </TouchableOpacity>
+        {onEdit && (
+          <TouchableOpacity
+            testID={editTestID}
+            accessibilityRole="button"
+            accessibilityLabel={editLabel}
+            hitSlop={WIDGET_HIT_SLOP}
+            style={styles.editButton}
+            onPress={onEdit}
+          >
+            <PencilLine size={14} color={styles.onColor.color} />
+          </TouchableOpacity>
+        )}
       </View>
       <View style={styles.textBlock}>
         <AppText style={styles.title} numberOfLines={2}>

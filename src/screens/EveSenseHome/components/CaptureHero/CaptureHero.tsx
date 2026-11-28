@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef } from 'react';
 import { Animated, Pressable, View } from 'react-native';
+import { useIsFocused } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
 import {
   ArrowUpRight,
@@ -52,12 +53,14 @@ export const CaptureHero: React.FC<CaptureHeroProps> = ({
 }) => {
   const { t } = useTranslation();
   const { reduceMotion } = useThemeMode();
+  const focused = useIsFocused();
   const styles = useMemo(() => createHeroStyles(profile.color), [profile.color]);
   const halo = useRef(new Animated.Value(0)).current;
   const Icon = profile.icon;
 
   useEffect(() => {
-    if (reduceMotion) {
+    // Only breathe while the Capture tab is visible: saves battery and lets the UI go idle.
+    if (reduceMotion || !focused) {
       halo.setValue(0);
       return;
     }
@@ -70,7 +73,7 @@ export const CaptureHero: React.FC<CaptureHeroProps> = ({
     );
     loop.start();
     return () => loop.stop();
-  }, [halo, reduceMotion]);
+  }, [focused, halo, reduceMotion]);
 
   const haloStyle = useMemo(
     () => ({

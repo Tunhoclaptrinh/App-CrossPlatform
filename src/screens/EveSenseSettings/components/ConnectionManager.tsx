@@ -10,6 +10,7 @@ import {
   AlertCircle,
   ExternalLink,
   ShieldCheck,
+  Link2,
 } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { useThemeMode } from '@/hooks/useThemeMode';
@@ -24,8 +25,10 @@ import {
   ConfirmDialog,
   AppSegmentedControl,
   AppSwitch,
+  CupertinoIconTile,
 } from '@/components/common';
 import { BorderRadius, Spacing } from '@/constants/theme';
+import { Palette } from '@/constants';
 import type {
   AutomationConnection,
   AutomationProvider,
@@ -250,8 +253,9 @@ export const ConnectionManager: React.FC = () => {
   return (
     <View style={styles.container}>
       <View style={styles.headerRow}>
+        <CupertinoIconTile icon={Link2} baseColor={Palette.violet[600]} size="sm" />
         <View style={styles.titleColumn}>
-          <AppText variant="subtitle" color={theme.textSecondary}>
+          <AppText variant="subtitle" color={theme.text} style={styles.sectionTitle}>
             {t('evesense.connections.title', 'Kết nối & Tự động hóa')}
           </AppText>
           <AppText variant="caption" color={theme.textSecondary}>
@@ -623,8 +627,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    gap: Spacing.sm,
     marginBottom: Spacing.xxs,
   },
+  sectionTitle: { fontWeight: '700' },
   titleColumn: {
     gap: 2,
     flex: 1,

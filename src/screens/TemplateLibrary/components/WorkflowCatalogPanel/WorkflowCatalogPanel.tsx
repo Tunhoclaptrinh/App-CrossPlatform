@@ -1,6 +1,15 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ScrollView, Share, View } from 'react-native';
-import { Cpu, Copy, Workflow, Bot, Sparkles, Zap } from 'lucide-react-native';
+import {
+  Bot,
+  ChevronDown,
+  ChevronUp,
+  Cpu,
+  Share2,
+  Sparkles,
+  Workflow,
+  Zap,
+} from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import {
   AppBadge,
@@ -9,7 +18,9 @@ import {
   AppChip,
   AppSelect,
   AppText,
+  CupertinoIconTile,
 } from '@/components';
+import { Palette } from '@/constants';
 import { useAppStore, useThemeMode, useToast } from '@/hooks';
 import { clipboardHelper } from '@/utils';
 import {
@@ -18,6 +29,13 @@ import {
   filterWorkflows,
 } from '@/services/evesense/workflows/catalog';
 import { createStyles } from './styles';
+
+const PROVIDER_COLORS: Record<string, string> = {
+  make: Palette.violet[600],
+  n8n: Palette.rose[600],
+  gateway: Palette.primary[600],
+  device: Palette.emerald[600],
+};
 
 export function WorkflowCatalogPanel({ query }: { query: string }) {
   const { t, i18n } = useTranslation();
@@ -74,7 +92,7 @@ export function WorkflowCatalogPanel({ query }: { query: string }) {
   return (
     <View style={styles.section} testID="workflow-catalog-panel">
       <View style={styles.heading}>
-        <Workflow color={theme.primary} size={20} />
+        <CupertinoIconTile icon={Workflow} baseColor={theme.primary} size="sm" />
         <AppText style={styles.title}>
           {t('evesense.workflowCatalog.title')}
         </AppText>
@@ -169,6 +187,7 @@ export function WorkflowCatalogPanel({ query }: { query: string }) {
           <AppCard
             key={item.id}
             surface="theme"
+            shadow="none"
             gap="md"
             testID={`workflow-${item.id}`}
             onPress={() =>
@@ -179,27 +198,60 @@ export function WorkflowCatalogPanel({ query }: { query: string }) {
               )
             }
           >
-            <View style={styles.heading}>
-              <View style={styles.icon}>
-                <Icon size={20} color={theme.primary} />
-              </View>
-              <AppText style={styles.title}>{item.name[language]}</AppText>
-            </View>
-            <AppText style={styles.text}>{item.summary[language]}</AppText>
-            <View style={styles.badges}>
-              <AppBadge label={item.provider} variant="neutral" />
-              <AppBadge label={`v${item.version}`} variant="neutral" />
-              <AppBadge
-                label={t(
-                  `evesense.workflowCatalog.readiness.${item.readiness}`,
-                )}
-                variant={item.readiness === 'available' ? 'success' : 'warning'}
+            <View style={styles.itemRow}>
+              <CupertinoIconTile
+                icon={Icon}
+                baseColor={PROVIDER_COLORS[item.provider] ?? theme.primary}
+                size="md"
               />
+              <View style={styles.itemText}>
+                <AppText style={styles.itemTitle}>{item.name[language]}</AppText>
+                <AppText style={styles.text} numberOfLines={2}>
+                  {item.summary[language]}
+                </AppText>
+              </View>
             </View>
-            <View style={styles.actions}>
+            <View style={styles.metaRow}>
+              <AppText style={styles.meta}>
+                {`${
+                  item.provider === 'device'
+                    ? t('evesense.deviceOnly')
+                    : item.provider.charAt(0).toUpperCase() + item.provider.slice(1)
+                } · v${item.version}`}
+              </AppText>
+              <View
+                style={[
+                  styles.status,
+                  item.readiness === 'available'
+                    ? styles.statusReady
+                    : styles.statusPending,
+                ]}
+              >
+                <View
+                  style={[
+                    styles.statusDot,
+                    item.readiness === 'available'
+                      ? styles.statusDotReady
+                      : styles.statusDotPending,
+                  ]}
+                />
+                <AppText style={styles.statusText}>
+                  {t(`evesense.workflowCatalog.readiness.${item.readiness}`)}
+                </AppText>
+              </View>
+            </View>
+            <View style={styles.itemActions}>
               <AppButton
                 title={t('evesense.workflowCatalog.setup')}
                 variant="tonal"
+                size="sm"
+                rightIcon={
+                  expanded === item.id ? (
+                    <ChevronUp size={16} color={theme.primary} />
+                  ) : (
+                    <ChevronDown size={16} color={theme.primary} />
+                  )
+                }
                 testID={`workflow-details-${item.id}`}
                 onPress={() =>
                   setExpanded(expanded === item.id ? undefined : item.id)
@@ -208,8 +260,9 @@ export function WorkflowCatalogPanel({ query }: { query: string }) {
               {item.artifact && (
                 <AppButton
                   title={t('evesense.workflowCatalog.copyBlueprint')}
-                  variant="outline"
-                  leftIcon={<Copy color={theme.primary} size={16} />}
+                  variant="ghost"
+                  size="sm"
+                  leftIcon={<Share2 color={theme.primary} size={15} />}
                   testID={`copy-workflow-${item.id}`}
                   onPress={() => copy(`server/${item.artifact!.path}`)}
                 />

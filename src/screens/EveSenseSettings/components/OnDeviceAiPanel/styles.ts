@@ -6,7 +6,7 @@ export const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
     section: { gap: Spacing.sm },
     heading: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
-    title: { flex: 1, ...Typography.subtitle, color: theme.text },
+    title: { flex: 1, ...Typography.subtitle, fontWeight: '700', color: theme.text },
     text: { ...Typography.body2, color: theme.textSecondary },
     warning: {
       padding: Spacing.md,

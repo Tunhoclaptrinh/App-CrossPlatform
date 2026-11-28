@@ -14,7 +14,17 @@ Product-only helpers live in `src/screens/EveSenseShared/` (not Core):
 (staggered entrance) and `StatHero` (gradient summary card with glass stats); all
 motion is skipped when Reduce Motion is on. Home uses `CaptureHero`, `StoryBubble`
 (selection via `accessibilityState.selected`) and `TaskWidget`; Templates use
-`TemplateTile`/`FeaturedTemplateCard`. Category colours come from
+`TemplateTile`/`FeaturedTemplateCard`; QuickTaskEditor shows a live `TaskWidget`
+preview (no run/edit handlers = static preview) and the capture sheet is styled like a modern messenger: grab handle,
+gradient avatar, tinted context chips, soft wallpaper behind iMessage-style bubbles
+(tail corner); single-row composer bar (attach · input · mic · dictation · send) separated from
+the message list, draft status shown as a caption under each bubble, the mic hint
+lives in "Details", centred empty state with gradient avatar.
+`CaptureHero`'s halo loop runs only while the Capture tab is focused. Every panel header (routing, connections, on-device AI, workflow
+catalog, backup, delivery history, evidence archive, template detail sections) uses
+a `CupertinoIconTile` + bold title; workflow items show a provider tile, a
+`Provider · vX` meta line and a soft status-dot pill instead of stacked badges.
+Category colours come from
 `CATEGORY_COLORS` in `TemplateLibrary/presentation.ts`.
 
 ### UI/IA redesign — 2026-11-28

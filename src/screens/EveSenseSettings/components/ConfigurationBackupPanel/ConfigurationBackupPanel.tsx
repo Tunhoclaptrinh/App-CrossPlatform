@@ -2,7 +2,9 @@ import React, { useCallback, useRef, useState } from 'react';
 import { Share, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
-import { AppButton, AppCard, AppInput, AppSwitch, AppText, ConfirmDialog } from '@/components';
+import { AppButton, AppCard, AppInput, AppSwitch, AppText, ConfirmDialog, CupertinoIconTile } from '@/components';
+import { ArchiveRestore } from 'lucide-react-native';
+import { Palette } from '@/constants';
 import { useAppStore, useThemeMode } from '@/hooks';
 import { createConfigurationBackup, MAX_BACKUP_LENGTH, parseConfigurationBackup } from '@/services/evesense/configurationBackup';
 import type { ConfigurationBackup } from '@/services/evesense/configurationBackup';
@@ -59,7 +61,10 @@ export function ConfigurationBackupPanel() {
 
   return (
     <AppCard surface="solid" gap="md" testID="configuration-backup-panel">
-      <AppText variant="subtitle">{t('evesense.backup.title')}</AppText>
+      <View style={styles.header}>
+        <CupertinoIconTile icon={ArchiveRestore} baseColor={Palette.cyan[600]} size="sm" />
+        <AppText variant="subtitle" style={styles.headerTitle}>{t('evesense.backup.title')}</AppText>
+      </View>
       <AppText color={theme.textSecondary}>{t('evesense.backup.description')}</AppText>
       <AppText variant="caption" color={theme.textSecondary}>{t('evesense.backup.sensitiveNotice')}</AppText>
       <AppSwitch

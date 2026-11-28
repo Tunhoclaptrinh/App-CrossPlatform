@@ -531,7 +531,7 @@
       "listening": "Đang nhận giọng nói… Chạm lại để dừng.",
       "preparing": "Đang chuẩn bị micro…",
       "loading": "Đang đọc tệp…",
-      "voiceHint": "Micro: ghi âm tối đa 60 giây. Sóng âm: nhập chữ qua dịch vụ giọng nói hệ điều hành (có thể dùng mạng); Edge chỉ dùng mô hình ngoại tuyến.",
+      "voiceHint": "Ghi âm tối đa 60 giây. Nút sóng âm đọc giọng nói thành chữ (có thể cần mạng; chế độ ngoại tuyến cần mô hình trên máy).",
       "fileLimit": "Tối đa 3 tệp, 2 MB/tệp: PDF, TXT, CSV hoặc âm thanh. Ảnh JPEG/PNG.",
       "errors": {
         "cameraDenied": "Chưa có quyền camera. Hãy cho phép trong Cài đặt của hệ điều hành.",
@@ -787,6 +787,10 @@
       "statMode": "Xử lý",
       "modeAuto": "Tự động",
       "modeDevice": "Trên máy"
+    },
+    "editor": {
+      "previewEyebrow": "XEM TRƯỚC",
+      "previewHint": "Nút này sẽ xuất hiện trong mục Tác vụ của tôi ở tab Ghi nhận."
     }
   },
   "common": {
