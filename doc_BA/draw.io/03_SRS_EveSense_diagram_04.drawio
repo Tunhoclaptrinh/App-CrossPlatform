@@ -1,0 +1,132 @@
+<mxGraphModel dx="1668" dy="839" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1680" pageHeight="640" math="0" shadow="0">
+  <root>
+    <mxCell id="0" />
+    <mxCell id="1" parent="0" />
+    <mxCell id="title" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=16;fontStyle=1;fontFamily=Arial;fontColor=#0F172A;" value="SƠ ĐỒ MÔ HÌNH DỮ LIỆU KHÁI NIỆM (CONCEPTUAL DATA MODEL / ERD) — HỆ THỐNG EVESENSE v1.2.0" vertex="1">
+      <mxGeometry height="24" width="1500" x="140" y="10" as="geometry" />
+    </mxCell>
+    <mxCell id="subtitle" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontColor=#475569;fontStyle=2;fontFamily=Arial;" value="Đặc tả thực thể thu nhận thông tin quan trọng tức thì: Phân hệ Dùng chung, Gói Cá nhân (Đồng bộ Drive/Sheets/Notion) &amp;amp; Gói Doanh nghiệp (Tác nghiệp hiện trường / sóng kém)" vertex="1">
+      <mxGeometry height="20" width="1500" x="140" y="36" as="geometry" />
+    </mxCell>
+    <mxCell id="grp_core" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#CBD5E1;strokeWidth=1.5;dashed=1;dashPattern=4 4;verticalAlign=top;align=left;spacingLeft=15;spacingTop=8;fontStyle=1;fontSize=11;fontColor=#0F172A;fontFamily=Arial;" value="[PHÂN HỆ CHUNG] THU NHẬN ĐA PHƯƠNG THỨC 1-CHẠM KHI ĐANG DI CHUYỂN / BẬN TAY (CORE MULTIMODAL)" vertex="1">
+      <mxGeometry height="350" width="1690" x="40" y="65" as="geometry" />
+    </mxCell>
+    <mxCell id="ent_task" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#334155;strokeWidth=1.5;align=left;spacingLeft=12;fontSize=11;fontFamily=Arial;fontColor=#0F172A;" value="MẪU TÁC VỤ NHANH (QUICK TASK)&#xa;----------------------------------------&#xa;+ task_id: UUID định danh mẫu&#xa;+ task_name: Tên nút (Hóa đơn, Sự cố, Ghi chú...)&#xa;+ business_type: Chi tiêu / Sự cố / Biên bản / Báo cáo&#xa;+ icon_name: Biểu tượng nút bấm 1-chạm&#xa;+ is_pinned_dock: Ghim lên đầu màn hình chụp&#xa;+ enable_2s_review: Bật màn hình xem lại tức thì&#xa;+ default_target_dest: Đích gửi mặc định liên kết" vertex="1">
+      <mxGeometry height="160" width="275" x="70" y="105" as="geometry" />
+    </mxCell>
+    <mxCell id="ent_capture" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#334155;strokeWidth=1.5;align=left;spacingLeft=12;fontSize=11;fontFamily=Arial;fontColor=#0F172A;" value="THÔNG TIN THU THẬP (CAPTURED ENTRY)&#xa;----------------------------------------&#xa;+ entry_id: Mã định danh dữ liệu thu nhận&#xa;+ info_category: Hóa đơn / Lời dặn / Sự cố / Tài liệu&#xa;+ raw_photo_path: Ảnh hiện trường nén (&lt;300KB)&#xa;+ voice_audio_path: File ghi âm giọng nói (m4a)&#xa;+ extracted_text_ocr: Văn bản bóc tách tự động&#xa;+ quick_notes_text: Ghi chú văn bản Markdown&#xa;+ captured_at: Thời điểm tiếp nhận thông tin" vertex="1">
+      <mxGeometry height="160" width="285" x="495" y="105" as="geometry" />
+    </mxCell>
+    <mxCell id="ent_envelope" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#334155;strokeWidth=1.5;align=left;spacingLeft=12;fontSize=11;fontFamily=Arial;fontColor=#0F172A;" value="GÓI TIN TRUYỀN TẢI (SECURE ENVELOPE)&#xa;----------------------------------------&#xa;+ payload_version: &quot;evesense-e2ee-v1&quot;&#xa;+ nonce: Mã ngẫu nhiên 1 lần (Chống lặp tin)&#xa;+ timestamp: ISO 8601 (Chống trễ &gt; 5 phút)&#xa;+ encrypted_payload: Dữ liệu &amp; ảnh khóa AES-256&#xa;+ hmac_signature: Chữ ký toàn vẹn chống sửa đổi&#xa;+ auth_device_token: Token xác thực nguồn gửi" vertex="1">
+      <mxGeometry height="140" width="285" x="930" y="105" as="geometry" />
+    </mxCell>
+    <mxCell id="ent_sensor" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#334155;strokeWidth=1.5;align=left;spacingLeft=12;fontSize=11;fontFamily=Arial;fontColor=#0F172A;" value="THÔNG TIN BỐI CẢNH (CONTEXT SENSORS)&#xa;----------------------------------------&#xa;+ trigger_source: Nút bấm / Giọng nói / Lắc máy&#xa;+ battery_level: Mức pin thiết bị lúc gửi (%)&#xa;+ motion_shake_detected: Cảm biến gia tốc rung&#xa;+ gps_coordinates: Tọa độ hiện trường (Lat/Long)&#xa;+ network_status: WiFi / Di động / Ngoại tuyến" vertex="1">
+      <mxGeometry height="105" width="285" x="930" y="295" as="geometry" />
+    </mxCell>
+    <mxCell id="ent_queue" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#334155;strokeWidth=1.5;align=left;spacingLeft=12;fontSize=11;fontFamily=Arial;fontColor=#0F172A;" value="HÀNG ĐỢI SÓNG KÉM (OFFLINE QUEUE)&#xa;----------------------------------------&#xa;+ queue_id: Mã hàng đợi ngoại tuyến SQLite&#xa;+ cached_payload: Dữ liệu lưu an toàn trên máy&#xa;+ retry_count: Số lần tự phát lại (tối đa 5)&#xa;+ sync_status: Chờ mạng / Đang gửi bù ngầm&#xa;+ queued_at: Thời điểm lưu tạm khi mất sóng" vertex="1">
+      <mxGeometry height="125" width="295" x="1365" y="105" as="geometry" />
+    </mxCell>
+    <mxCell id="ent_history" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#334155;strokeWidth=1.5;align=left;spacingLeft=12;fontSize=11;fontFamily=Arial;fontColor=#0F172A;" value="NHẬT KÝ LỊCH SỬ GỬI (HISTORY LOG)&#xa;----------------------------------------&#xa;+ log_id: Mã nhật ký ghi nhận&#xa;+ task_title: Tên thông tin vừa gửi&#xa;+ transmitted_at: Ngày giờ hoàn tất gửi tin&#xa;+ response_latency_ms: Tốc độ phản hồi (ms)&#xa;+ result_status: Thành công / Chờ duyệt / Lỗi" vertex="1">
+      <mxGeometry height="125" width="295" x="1365" y="275" as="geometry" />
+    </mxCell>
+    <mxCell id="rel_c1" edge="1" parent="1" source="ent_task" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=1.5;fontColor=#0F172A;fontSize=10;fontFamily=Arial;fontStyle=0;labelBackgroundColor=#FFFFFF;labelBorderColor=none;endArrow=blockThin;endFill=1;endSize=6;exitX=1;exitY=0.35;entryX=0;entryY=0.35;" target="ent_capture" value="1..n thu nhận thông tin">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint y="-13" as="offset" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="rel_c2" edge="1" parent="1" source="ent_capture" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=1.5;fontColor=#0F172A;fontSize=10;fontFamily=Arial;fontStyle=0;labelBackgroundColor=#FFFFFF;labelBorderColor=none;endArrow=blockThin;endFill=1;endSize=6;exitX=1;exitY=0.35;entryX=0;entryY=0.4;" target="ent_envelope" value="1..1 đóng gói phát đi">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint y="-13" as="offset" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="rel_c3" edge="1" parent="1" source="ent_envelope" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=1.5;fontColor=#0F172A;fontSize=10;fontFamily=Arial;fontStyle=0;labelBackgroundColor=#FFFFFF;labelBorderColor=none;endArrow=blockThin;endFill=1;endSize=6;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="ent_sensor" value="1..1 gắn kèm bối cảnh">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="15" as="offset" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="rel_c4" edge="1" parent="1" source="ent_envelope" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=1.5;fontColor=#0F172A;fontSize=10;fontFamily=Arial;fontStyle=0;labelBackgroundColor=#FFFFFF;labelBorderColor=none;endArrow=blockThin;endFill=1;endSize=6;exitX=1;exitY=0.35;entryX=0;entryY=0.39;" target="ent_queue" value="0..1 lưu tạm khi mất sóng">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint y="-13" as="offset" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="rel_c5" edge="1" parent="1" source="ent_envelope" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=1.5;fontColor=#0F172A;fontSize=10;fontFamily=Arial;fontStyle=0;labelBackgroundColor=#FFFFFF;labelBorderColor=none;endArrow=blockThin;endFill=1;endSize=6;exitX=1;exitY=0.75;entryX=0;entryY=0.5;" target="ent_history" value="1..1 lưu vết nhật ký">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint y="-13" as="offset" />
+        <Array as="points">
+          <mxPoint x="1290" y="210" />
+          <mxPoint x="1290" y="337" />
+        </Array>
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="grp_personal" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#CBD5E1;strokeWidth=1.5;dashed=1;dashPattern=4 4;verticalAlign=top;align=left;spacingLeft=15;spacingTop=8;fontStyle=1;fontSize=11;fontColor=#0F172A;fontFamily=Arial;" value="GÓI CÁ NHÂN (PERSONAL PLAN) — ĐỒNG BỘ DỮ LIỆU TỰ ĐỘNG VÀO GOOGLE DRIVE, SHEETS, NOTION &amp;amp; SỔ TAY AN TOÀN" vertex="1">
+      <mxGeometry height="235" width="1690" x="40" y="475" as="geometry" />
+    </mxCell>
+    <mxCell id="ent_user_local" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#334155;strokeWidth=1.5;align=left;spacingLeft=12;fontSize=11;fontFamily=Arial;fontColor=#0F172A;" value="TÀI KHOẢN CÁ NHÂN (USER &amp;amp; VAULT)&#xa;----------------------------------------&#xa;+ user_id: Mã định danh tài khoản người dùng&#xa;+ biometric_protection: Mở khóa FaceID / Vân tay&#xa;+ local_vault_sqlite: Thư mục Sổ tay bảo mật trên máy&#xa;+ subscription_tier: Hạng dùng (Miễn phí / Bản quyền Pro)&#xa;+ max_paired_devices: Giới hạn tối đa 2 máy (BRL-12)&#xa;+ user_registered_at: Ngày bắt đầu sử dụng ứng dụng" vertex="1">
+      <mxGeometry height="150" width="280" x="70" y="515" as="geometry" />
+    </mxCell>
+    <mxCell id="ent_subscription" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#334155;strokeWidth=1.5;align=left;spacingLeft=12;fontSize=11;fontFamily=Arial;fontColor=#0F172A;" value="GÓI THUÊ BAO DỊCH VỤ (SUBSCRIPTION)&#xa;----------------------------------------&#xa;+ subscription_id: Mã thuê bao định kỳ&#xa;+ plan_duration: Gói Tháng / Gói Quý / Gói Năm / Dùng thử&#xa;+ valid_from_date: Ngày bắt đầu kích hoạt gói&#xa;+ valid_until_date: Ngày hết hạn bản quyền&#xa;+ storekit_order_id: Mã đơn thanh toán Apple / VietQR&#xa;+ auto_renewal_flag: Trạng thái tự động gia hạn định kỳ&#xa;+ grace_period_active: Chế độ ân hạn khi đến ngày trừ tiền" vertex="1">
+      <mxGeometry height="150" width="310" x="500" y="515" as="geometry" />
+    </mxCell>
+    <mxCell id="ent_cloud_dest" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#334155;strokeWidth=1.5;align=left;spacingLeft=12;fontSize=11;fontFamily=Arial;fontColor=#0F172A;" value="ĐÍCH LƯU TRỮ DRIVE &amp;amp; CLOUD (PERSONAL CLOUD)&#xa;----------------------------------------&#xa;+ destination_id: Mã cấu hình lưu trữ cá nhân&#xa;+ cloud_platform: Google Drive / Google Sheets / Notion / Excel&#xa;+ drive_folder_path: Thư mục Drive lưu trữ file ảnh &amp;amp; ghi âm&#xa;+ sheets_spreadsheet_id: Bảng tính Google Sheets ghi nhận dòng&#xa;+ notion_database_id: Cơ sở dữ liệu Notion lưu ghi chú&#xa;+ auto_sync_on_capture: Tự động ghi ngay sau khi bóc tách&#xa;+ last_synced_at: Thời điểm đồng bộ thành công gần nhất" vertex="1">
+      <mxGeometry height="150" width="370" x="955" y="515" as="geometry" />
+    </mxCell>
+    <mxCell id="rel_p1" edge="1" parent="1" source="ent_user_local" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=1.5;fontColor=#0F172A;fontSize=10;fontFamily=Arial;fontStyle=0;labelBackgroundColor=#FFFFFF;labelBorderColor=none;endArrow=blockThin;endFill=1;endSize=6;exitX=1;exitY=0.35;entryX=0;entryY=0.35;" target="ent_subscription" value="1..n đăng ký bản quyền">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint y="-13" as="offset" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="rel_p2" edge="1" parent="1" source="ent_user_local" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=1.5;fontColor=#0F172A;fontSize=10;fontFamily=Arial;fontStyle=0;labelBackgroundColor=#FFFFFF;labelBorderColor=none;endArrow=blockThin;endFill=1;endSize=6;exitX=0.5;exitY=1;entryX=0.25;entryY=1;" target="ent_cloud_dest" value="1..n sở hữu đích lưu">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint y="-13" as="offset" />
+        <Array as="points">
+          <mxPoint x="210" y="685" />
+          <mxPoint x="1047" y="685" />
+        </Array>
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="QNkJoo3fBz6XNAgqZPr8-4" connectable="0" parent="rel_p2" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;fontFamily=Arial;fontSize=10;fontColor=#0F172A;fontStyle=0;labelBorderColor=none;labelBackgroundColor=#FFFFFF;" value="Ghi thẳng dữ liệu vào kho dữ liệu cá nhân" vertex="1">
+      <mxGeometry relative="1" x="-0.0119" y="1" as="geometry">
+        <mxPoint as="offset" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="grp_enterprise" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#CBD5E1;strokeWidth=1.5;dashed=1;dashPattern=4 4;verticalAlign=top;align=left;spacingLeft=15;spacingTop=8;fontStyle=1;fontSize=11;fontColor=#0F172A;fontFamily=Arial;" value="GÓI DOANH NGHIỆP (ENTERPRISE PLAN) — TÁC NGHIỆP HIỆN TRƯỜNG / SÓNG KÉM &amp;amp; MÁY CHỦ GATEWAY VĂN PHÒNG" vertex="1">
+      <mxGeometry height="255" width="1690" x="40" y="735" as="geometry" />
+    </mxCell>
+    <mxCell id="ent_device" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#334155;strokeWidth=1.5;align=left;spacingLeft=12;fontSize=11;fontFamily=Arial;fontColor=#0F172A;" value="THIẾT BỊ HIỆN TRƯỜNG (FIELD DEVICE)&#xa;----------------------------------------&#xa;+ device_id: Mã phần cứng điện thoại nhân viên&#xa;+ invite_code_paired: Mã mời ghép nối (INV-XXXX)&#xa;+ device_secret_token: Token bảo mật cấp riêng&#xa;+ field_officer_name: Tên nhân viên tác nghiệp&#xa;+ operating_status: Đang hoạt động / Khóa máy từ xa&#xa;+ registered_at: Thời điểm kích hoạt thiết bị&#xa;+ last_report_time: Lần cuối gửi tin từ hiện trường" vertex="1">
+      <mxGeometry height="150" width="280" x="70" y="775" as="geometry" />
+    </mxCell>
+    <mxCell id="ent_report" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#334155;strokeWidth=1.5;align=left;spacingLeft=12;fontSize=11;fontFamily=Arial;fontColor=#0F172A;" value="BÁO CÁO TÁC NGHIỆP (FIELD REPORT)&#xa;----------------------------------------&#xa;+ report_id: Mã báo cáo thu nhận tại hiện trường&#xa;+ inspection_type: Sự cố / Kiểm kho / Bàn giao / Khảo sát&#xa;+ field_summary: Tóm tắt thông tin quan trọng ghi nhận&#xa;+ compressed_evidence_photo: Ảnh hiện trường chụp nhanh&#xa;+ verbal_instructions_audio: Lời dặn giọng nói đính kèm&#xa;+ emergency_shake_flag: Lệnh khẩn cấp khi lắc điện thoại&#xa;+ transmission_status: Lưu offline chờ sóng / Đã gửi máy chủ" vertex="1">
+      <mxGeometry height="150" width="305" x="500" y="775" as="geometry" />
+    </mxCell>
+    <mxCell id="ent_gateway" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#334155;strokeWidth=1.5;align=left;spacingLeft=12;fontSize=11;fontFamily=Arial;fontColor=#0F172A;" value="MÁY CHỦ GATEWAY (ENTERPRISE GATEWAY)&#xa;----------------------------------------&#xa;+ gateway_node_id: Định danh trạm tiếp nhận văn phòng&#xa;+ nonce_cache_window: Bộ đệm Nonce chống lặp tin (5 phút)&#xa;+ latency_tolerance_sec: Ngưỡng trễ gói tin cho phép (300s)&#xa;+ crypto_engine_status: Giải mã an toàn AES-256 + HMAC&#xa;+ forwarder_channel: Kênh phân luồng nội bộ (n8n / ERP)&#xa;+ intrusion_audit_log: Nhật ký an ninh cảnh báo giả mạo" vertex="1">
+      <mxGeometry height="150" width="305" x="945" y="775" as="geometry" />
+    </mxCell>
+    <mxCell id="ent_company_repo" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#334155;strokeWidth=1.5;align=left;spacingLeft=12;fontSize=11;fontFamily=Arial;fontColor=#0F172A;" value="KHO DỮ LIỆU &amp;amp; BẢNG TÍNH CÔNG TY (EXCEL / ERP)&#xa;----------------------------------------&#xa;+ repository_id: Mã bảng tính Excel / CSDL dùng chung&#xa;+ auto_mapped_columns: Các cột dữ liệu bóc tách điền tự động&#xa;+ sync_completed_at: Thời điểm hệ thống ghi dòng mới&#xa;+ office_auditor: Các phòng ban nghiệp vụ rà soát&#xa;+ review_status: Chờ xem xét / Đã phê duyệt chính thức&#xa;+ management_notes: Ý kiến chỉ đạo &amp;amp; phê duyệt của Sếp" vertex="1">
+      <mxGeometry height="150" width="295" x="1390" y="775" as="geometry" />
+    </mxCell>
+    <mxCell id="rel_e1" edge="1" parent="1" source="ent_device" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=1.5;fontColor=#0F172A;fontSize=10;fontFamily=Arial;fontStyle=0;labelBackgroundColor=#FFFFFF;labelBorderColor=none;endArrow=blockThin;endFill=1;endSize=6;exitX=1;exitY=0.35;entryX=0;entryY=0.35;" target="ent_report" value="1..n thu nhận thông tin">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint y="-13" as="offset" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="rel_e2" edge="1" parent="1" source="ent_report" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=1.5;fontColor=#0F172A;fontSize=10;fontFamily=Arial;fontStyle=0;labelBackgroundColor=#FFFFFF;labelBorderColor=none;endArrow=blockThin;endFill=1;endSize=6;exitX=1;exitY=0.35;entryX=0;entryY=0.35;" target="ent_gateway" value="1..n gửi về văn phòng">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint y="-13" as="offset" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="rel_e3" edge="1" parent="1" source="ent_gateway" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=1.5;fontColor=#0F172A;fontSize=10;fontFamily=Arial;fontStyle=0;labelBackgroundColor=#FFFFFF;labelBorderColor=none;endArrow=blockThin;endFill=1;endSize=6;exitX=1;exitY=0.35;entryX=0;entryY=0.35;" target="ent_company_repo" value="1..n tự động điền dòng">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint y="-13" as="offset" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="rel_e4" edge="1" parent="1" source="ent_gateway" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=1.5;fontColor=#0F172A;fontSize=10;fontFamily=Arial;fontStyle=0;labelBackgroundColor=#FFFFFF;labelBorderColor=none;endArrow=blockThin;endFill=1;endSize=6;exitX=0.5;exitY=1;entryX=0.5;entryY=1;" target="ent_device" value="quản trị &amp;amp; khóa máy từ xa">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint y="-13" as="offset" />
+        <Array as="points">
+          <mxPoint x="1097" y="955" />
+          <mxPoint x="210" y="955" />
+        </Array>
+      </mxGeometry>
+    </mxCell>
+  </root>
+</mxGraphModel>

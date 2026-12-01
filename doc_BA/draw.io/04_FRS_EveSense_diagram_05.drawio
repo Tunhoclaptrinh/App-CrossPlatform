@@ -1,0 +1,140 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxGraphModel dx="1741" dy="875" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1680" pageHeight="640" math="0" shadow="0">
+  <root>
+    <mxCell id="0" />
+    <mxCell id="1" parent="0" />
+    <mxCell id="title" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=18;fontStyle=1;fontColor=#2D1A10;" value="Sơ đồ trạng thái gói tin &amp; vòng đời xử lý dữ liệu" vertex="1">
+      <mxGeometry height="30" width="600" x="40" y="22" as="geometry" />
+    </mxCell>
+    <mxCell id="subtitle" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=12;fontStyle=0;fontColor=#6B4F3B;" value="Mô hình State Machine UML 2.5: Quy trình thu thập đa phương thức, luồng Bypass Cloud Cá nhân &amp; luồng Doanh nghiệp an toàn Offline-First" vertex="1">
+      <mxGeometry height="20" width="950" x="40" y="52" as="geometry" />
+    </mxCell>
+    <mxCell id="s_start" parent="1" style="ellipse;fillColor=#4A2E18;strokeColor=#4A2E18;" value="" vertex="1">
+      <mxGeometry height="24" width="24" x="40" y="158" as="geometry" />
+    </mxCell>
+    <mxCell id="s1" parent="1" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#FAF6F0;strokeColor=#5C4033;strokeWidth=1.8;fontStyle=1;fontSize=12;fontColor=#2D1A10;align=center;verticalAlign=middle;" value="Thu nhận dữ liệu&#10;(Chụp ảnh / Nói / Lắc máy)" vertex="1">
+      <mxGeometry height="64" width="160" x="95" y="138" as="geometry" />
+    </mxCell>
+    <mxCell id="s2" parent="1" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#FAF6F0;strokeColor=#5C4033;strokeWidth=1.8;fontStyle=1;fontSize=12;fontColor=#2D1A10;align=center;verticalAlign=middle;" value="Xử lý tại chỗ&#10;(Nắn viền, nén, chuyển chữ)" vertex="1">
+      <mxGeometry height="64" width="165" x="295" y="138" as="geometry" />
+    </mxCell>
+    <mxCell id="s3" parent="1" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#FAF6F0;strokeColor=#5C4033;strokeWidth=1.8;fontStyle=1;fontSize=12;fontColor=#2D1A10;align=center;verticalAlign=middle;" value="Xem lại tóm tắt&#10;(Bảng trượt 2s, chạm sửa)" vertex="1">
+      <mxGeometry height="64" width="165" x="500" y="138" as="geometry" />
+    </mxCell>
+    <mxCell id="s4" parent="1" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#FAF6F0;strokeColor=#5C4033;strokeWidth=1.8;fontStyle=1;fontSize=12;fontColor=#2D1A10;align=center;verticalAlign=middle;" value="Đóng gói &amp; Mã hóa&#10;(Khóa AES-256 + Ký SHA)" vertex="1">
+      <mxGeometry height="64" width="175" x="705" y="138" as="geometry" />
+    </mxCell>
+    <mxCell id="s5" parent="1" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#FAF6F0;strokeColor=#5C4033;strokeWidth=1.8;fontStyle=1;fontSize=12;fontColor=#2D1A10;align=center;verticalAlign=middle;" value="Gateway tiếp nhận&#10;(Độ trễ &lt;5p, chống Nonce)" vertex="1">
+      <mxGeometry height="64" width="180" x="920" y="138" as="geometry" />
+    </mxCell>
+    <mxCell id="s6" parent="1" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#FAF6F0;strokeColor=#5C4033;strokeWidth=1.8;fontStyle=1;fontSize=12;fontColor=#2D1A10;align=center;verticalAlign=middle;" value="Phân luồng nghiệp vụ&amp;#xa;(Chuyển vào kho chung ERP/DB)" vertex="1">
+      <mxGeometry height="64" width="180" x="1140" y="138" as="geometry" />
+    </mxCell>
+    <mxCell id="s7" parent="1" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;strokeWidth=2;fontStyle=1;fontSize=12;align=center;verticalAlign=middle;fillColor=#FAF6F0;" value="Hoàn thành&#10;(Điện thoại báo &amp; rung nhẹ)" vertex="1">
+      <mxGeometry height="64" width="165" x="1360" y="138" as="geometry" />
+    </mxCell>
+    <mxCell id="s_end" parent="1" style="ellipse;html=1;shape=endState;fillColor=#5C4033;strokeColor=#5C4033;" value="" vertex="1">
+      <mxGeometry height="24" width="24" x="1555" y="158" as="geometry" />
+    </mxCell>
+    <mxCell id="s_offline" parent="1" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#FEF2F2;strokeColor=#DC2626;strokeWidth=1.8;fontStyle=1;fontSize=12;fontColor=#991B1B;align=center;verticalAlign=middle;" value="Lưu tạm ngoại tuyến (Offline Queue)&#10;(Lưu an toàn khi mất sóng / ra ngoài hiện trường)" vertex="1">
+      <mxGeometry height="64" width="310" x="630" y="295" as="geometry" />
+    </mxCell>
+    <mxCell id="s_cancel_end" parent="1" style="ellipse;html=1;shape=endState;fillColor=#DC2626;strokeColor=#DC2626;" value="" vertex="1">
+      <mxGeometry height="24" width="24" x="460" y="315" as="geometry" />
+    </mxCell>
+    <mxCell id="note_bottom" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontStyle=0;fontColor=#5C4033;" value="Ghi chú: Đối với Gói Cá nhân, dữ liệu được gửi thẳng vào Cloud cá nhân (Google Drive / Sheets) mà không qua Gateway. Khi mất sóng, gói tin tự động xếp vào hàng đợi ngoại tuyến và gửi bù ngay khi có mạng trở lại." vertex="1">
+      <mxGeometry height="45" width="500" x="1060" y="339" as="geometry" />
+    </mxCell>
+    <mxCell id="e_start" edge="1" parent="1" source="s_start" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#5C4033;strokeWidth=1.5;" target="s1">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="e_1_2" edge="1" parent="1" source="s1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#5C4033;strokeWidth=1.5;fontColor=#5C4033;fontSize=10;labelBackgroundColor=#FFFFFF;align=center;" target="s2" value="Tự động tiền xử lý">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint y="-12" as="offset" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="e_2_3" edge="1" parent="1" source="s2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#5C4033;strokeWidth=1.5;fontColor=#5C4033;fontSize=10;labelBackgroundColor=#FFFFFF;align=center;" target="s3" value="Bật bảng trượt tóm tắt">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint y="-12" as="offset" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="e_3_4" edge="1" parent="1" source="s3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#5C4033;strokeWidth=1.5;fontColor=#5C4033;fontSize=10;labelBackgroundColor=#FFFFFF;align=center;" target="s4" value="Doanh nghiệp: Gửi">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint y="-12" as="offset" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="e_4_5" edge="1" parent="1" source="s4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#5C4033;strokeWidth=1.5;fontColor=#5C4033;fontSize=10;labelBackgroundColor=#FFFFFF;align=center;" target="s5" value="Truyền HTTPS an toàn">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint y="-12" as="offset" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="e_5_6" edge="1" parent="1" source="s5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#5C4033;strokeWidth=1.5;fontColor=#5C4033;fontSize=10;labelBackgroundColor=#FFFFFF;align=center;" target="s6" value="Xác thực hợp lệ">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint y="-12" as="offset" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="e_6_7" edge="1" parent="1" source="s6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#5C4033;strokeWidth=1.5;fontColor=#5C4033;fontSize=10;labelBackgroundColor=#FFFFFF;align=center;" target="s7" value="Phản hồi ACK thành công">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint y="-12" as="offset" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="e_end" edge="1" parent="1" source="s7" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=1.5;strokeColor=#5C4033;" target="s_end">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="e_bypass" edge="1" parent="1" source="s3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#5C4033;strokeWidth=2;fontColor=#5C4033;fontStyle=1;fontSize=10;labelBackgroundColor=#FFFFFF;align=center;exitX=0.5;exitY=0;entryX=0.5;entryY=0;" target="s7" value="Gói Cá nhân: Ghi thẳng vào Google Drive / Sheets cá nhân">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint y="-12" as="offset" />
+        <Array as="points">
+          <mxPoint x="583" y="90" />
+          <mxPoint x="1443" y="90" />
+        </Array>
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="e_cancel" edge="1" parent="1" source="s3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#DC2626;strokeWidth=1.5;dashed=1;fontColor=#DC2626;fontSize=10;labelBackgroundColor=#FFFFFF;align=center;exitX=0.15;exitY=1;entryX=0.5;entryY=0;" target="s_cancel_end" value="Người dùng hủy">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint y="-12" as="offset" />
+        <Array as="points">
+          <mxPoint x="525" y="240" />
+          <mxPoint x="472" y="240" />
+        </Array>
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="e_drop1" edge="1" parent="1" source="s3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#DC2626;strokeWidth=1.5;dashed=1;fontColor=#DC2626;fontSize=10;labelBackgroundColor=#FFFFFF;align=center;exitX=0.65;exitY=1;entryX=0.15;entryY=0;" target="s_offline" value="Mất sóng hiện trường">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint y="-12" as="offset" />
+        <Array as="points">
+          <mxPoint x="607" y="250" />
+          <mxPoint x="677" y="250" />
+        </Array>
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="e_drop2" edge="1" parent="1" source="s4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#DC2626;strokeWidth=1.5;dashed=1;fontColor=#DC2626;fontSize=10;labelBackgroundColor=#FFFFFF;align=center;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="s_offline" value="Mất sóng 4G/Wifi">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint y="-12" as="offset" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="e_drop3" edge="1" parent="1" source="s5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#DC2626;strokeWidth=1.5;dashed=1;fontColor=#DC2626;fontSize=10;labelBackgroundColor=#FFFFFF;align=center;exitX=0.25;exitY=1;entryX=0.85;entryY=0;" target="s_offline" value="Máy chủ gián đoạn">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint y="-12" as="offset" />
+        <Array as="points">
+          <mxPoint x="965" y="250" />
+          <mxPoint x="894" y="250" />
+        </Array>
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="e_retry" edge="1" parent="1" source="s_offline" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#5C4033;strokeWidth=1.8;dashed=1;fontColor=#5C4033;fontStyle=1;fontSize=10;labelBackgroundColor=#FFFFFF;align=center;exitX=1;exitY=0.5;entryX=0.75;entryY=1;" target="s5" value="Có lại mạng: Tự gửi bù">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint y="-12" as="offset" />
+        <Array as="points">
+          <mxPoint x="1055" y="327" />
+          <mxPoint x="1055" y="240" />
+        </Array>
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="e_offline_cancel" edge="1" parent="1" source="s_offline" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#DC2626;strokeWidth=1.5;dashed=1;fontColor=#DC2626;fontSize=10;labelBackgroundColor=#FFFFFF;align=center;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" target="s_cancel_end" value="Xóa / Hết hạn">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint y="-12" as="offset" />
+      </mxGeometry>
+    </mxCell>
+  </root>
+</mxGraphModel>
