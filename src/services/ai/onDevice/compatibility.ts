@@ -137,3 +137,26 @@ export function parseMemoryInfo(text: string) {
     return {};
   return { totalMemoryBytes, availableMemoryBytes };
 }
+
+/**
+ * Whether one specific model fits this device right now (fresh measurement,
+ * enough RAM, available RAM and disk). Used to gate a user-requested install;
+ * unlike `assessLocalAi` it does not pick a model from the UI language.
+ */
+export function modelFitsDevice(
+  snapshot: DeviceAiSnapshot,
+  profileId: string,
+  now = Date.now(),
+): boolean {
+  const profile = LOCAL_MODEL_PROFILES.find(item => item.id === profileId);
+  if (!profile || !['android', 'ios'].includes(snapshot.platform)) return false;
+  if (!Number.isFinite(snapshot.measuredAt) || now - snapshot.measuredAt > 60_000) return false;
+  return (
+    validBytes(snapshot.totalMemoryBytes) &&
+    validBytes(snapshot.availableMemoryBytes) &&
+    validBytes(snapshot.freeDiskBytes) &&
+    snapshot.totalMemoryBytes >= profile.minimumTotalMemoryBytes &&
+    snapshot.availableMemoryBytes >= profile.minimumAvailableMemoryBytes &&
+    snapshot.freeDiskBytes >= profile.minimumFreeDiskBytes
+  );
+}

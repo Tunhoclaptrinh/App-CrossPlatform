@@ -5,17 +5,14 @@ import { useTranslation } from 'react-i18next';
 import {
   ArrowUpRight,
   Camera,
+  CloudOff,
   MessageSquare,
   Mic,
   ScanLine,
 } from 'lucide-react-native';
 import { AppText } from '@/components';
 import { useThemeMode } from '@/hooks';
-import {
-  GradientSurface,
-  PressableScale,
-  tint,
-} from '@/screens/EveSenseShared';
+import { PressableScale } from '@/screens/EveSenseShared';
 import type { SensingProfile } from '../../types';
 import { createHeroStyles } from './styles';
 
@@ -33,9 +30,20 @@ export interface CaptureHeroProps {
   onRecordPressOut: () => void;
   onRecord: () => void;
   onWrite: () => void;
+  /** Live "detected: X" line shown inside the viewfinder (auto mode). */
+  statusText?: string;
+  /** Makes the destination chip a button (e.g. open connection setup). */
+  onDestinationPress?: () => void;
+  destinationAccessibilityLabel?: string;
+  /** Warn that nothing receives captures in the cloud yet. */
+  destinationWarning?: boolean;
 }
 
-/** Dark mesh-gradient capture card tinted by the active profile. */
+/**
+ * Locket-style capture: a large frameless viewfinder tinted by the active
+ * profile (mode + destination chips overlaid on top), then one big shutter
+ * (photo) flanked by two compact actions (voice, message).
+ */
 export const CaptureHero: React.FC<CaptureHeroProps> = ({
   profile,
   automatic,
@@ -50,11 +58,18 @@ export const CaptureHero: React.FC<CaptureHeroProps> = ({
   onRecordPressOut,
   onRecord,
   onWrite,
+  statusText,
+  onDestinationPress,
+  destinationAccessibilityLabel,
+  destinationWarning = false,
 }) => {
   const { t } = useTranslation();
-  const { reduceMotion } = useThemeMode();
+  const { reduceMotion, theme, isDark } = useThemeMode();
   const focused = useIsFocused();
-  const styles = useMemo(() => createHeroStyles(profile.color), [profile.color]);
+  const styles = useMemo(
+    () => createHeroStyles(profile.color, theme, isDark),
+    [profile.color, theme, isDark],
+  );
   const halo = useRef(new Animated.Value(0)).current;
   const Icon = profile.icon;
 
@@ -77,37 +92,16 @@ export const CaptureHero: React.FC<CaptureHeroProps> = ({
 
   const haloStyle = useMemo(
     () => ({
-      opacity: halo.interpolate({ inputRange: [0, 1], outputRange: [0.55, 0] }),
+      opacity: halo.interpolate({ inputRange: [0, 1], outputRange: [0.45, 0] }),
       transform: [
-        { scale: halo.interpolate({ inputRange: [0, 1], outputRange: [1, 1.6] }) },
+        { scale: halo.interpolate({ inputRange: [0, 1], outputRange: [1, 1.5] }) },
       ],
     }),
     [halo],
   );
 
   return (
-    <View style={styles.card}>
-      <GradientSurface
-        colors={[tint(profile.color, -0.45), tint(profile.color, -0.75), '#04060B']}
-        glows={[
-          { x: 88, y: 6, radius: 62, color: profile.color, opacity: 0.7 },
-          { x: 0, y: 100, radius: 55, color: tint(profile.color, 0.35), opacity: 0.3 },
-        ]}
-      />
-
-      <View style={styles.topRow}>
-        <View style={styles.glassChip}>
-          <ScanLine size={13} color={styles.iconColor.color} />
-          <AppText style={styles.glassChipText}>
-            {profile.id === 'auto'
-              ? t('evesense.home.modeAuto')
-              : `${t(
-                  automatic ? 'evesense.home.modeAuto' : 'evesense.home.modeManual',
-                )} · ${profile.label}`}
-          </AppText>
-        </View>
-      </View>
-
+    <View style={styles.root}>
       <Pressable
         disabled={disabled}
         onPress={onViewfinderPress}
@@ -115,73 +109,116 @@ export const CaptureHero: React.FC<CaptureHeroProps> = ({
         accessibilityLabel={t('evesense.router.openCapture')}
         style={styles.viewfinder}
       >
-        <View style={[styles.corner, styles.cornerTL]} />
-        <View style={[styles.corner, styles.cornerTR]} />
-        <View style={[styles.corner, styles.cornerBL]} />
-        <View style={[styles.corner, styles.cornerBR]} />
+        <View pointerEvents="box-none" style={styles.overlayRow}>
+          <View style={styles.chip}>
+            <ScanLine size={13} color={styles.chipIcon.color} />
+            <AppText style={styles.chipText} numberOfLines={1}>
+              {profile.id === 'auto'
+                ? t('evesense.home.modeAuto')
+                : `${t(
+                    automatic ? 'evesense.home.modeAuto' : 'evesense.home.modeManual',
+                  )} · ${profile.label}`}
+            </AppText>
+          </View>
+          <Pressable
+            disabled={!onDestinationPress}
+            onPress={onDestinationPress}
+            accessibilityRole={onDestinationPress ? 'button' : undefined}
+            accessibilityLabel={destinationAccessibilityLabel}
+            style={[styles.chip, destinationWarning && styles.chipWarning]}
+          >
+            {destinationWarning ? (
+              <CloudOff size={12} color={styles.warningIcon.color} />
+            ) : (
+              <ArrowUpRight size={12} color={styles.chipIcon.color} />
+            )}
+            <AppText style={styles.chipText} numberOfLines={1}>
+              {destinationLabel}
+            </AppText>
+          </Pressable>
+        </View>
         <View style={styles.iconStage}>
           <Animated.View style={[styles.halo, haloStyle]} />
-          <View key={profile.id} style={styles.glassIcon}>
-            <Icon size={30} color={styles.iconColor.color} strokeWidth={1.8} />
+          <View key={profile.id} style={styles.stageIcon}>
+            <Icon size={26} color={styles.accentColor.color} strokeWidth={1.9} />
           </View>
         </View>
         <AppText style={styles.prompt}>{profile.prompt}</AppText>
-        <AppText style={styles.subPrompt}>{subPrompt}</AppText>
-        <View style={styles.destinationPill}>
-          <ArrowUpRight size={12} color={styles.iconColor.color} />
-          <AppText style={styles.destinationText} numberOfLines={1}>
-            {destinationLabel}
+        <AppText style={styles.subPrompt} numberOfLines={2}>
+          {subPrompt}
+        </AppText>
+        {statusText ? (
+          <AppText accessibilityLiveRegion="polite" style={styles.statusText}>
+            {statusText}
           </AppText>
-        </View>
+        ) : null}
+        <AppText style={styles.hint}>{t('evesense.router.captureHint')}</AppText>
       </Pressable>
 
-      <PressableScale
-        testID="capture-task"
-        accessibilityLabel={t('evesense.router.capture')}
-        disabled={disabled}
-        onPress={onCapture}
-        style={[styles.primaryButton, disabled && styles.disabled]}
-      >
-        <Camera size={20} color={styles.primaryText.color} strokeWidth={2.2} />
-        <AppText style={styles.primaryText}>{t('evesense.router.capture')}</AppText>
-      </PressableScale>
-
-      <View style={styles.secondaryRow}>
-        <PressableScale
-          testID="record-task"
-          accessibilityLabel={t('evesense.nativeMedia.record')}
-          disabled={recordDisabled}
-          onPressIn={onRecordPressIn}
-          onPressOut={onRecordPressOut}
-          onPress={onRecord}
-          containerStyle={styles.flexOne}
-          style={[
-            styles.glassButton,
-            isRecording && styles.glassButtonActive,
-            recordDisabled && styles.disabled,
-          ]}
-        >
-          <Mic size={18} color={styles.iconColor.color} />
-          <AppText style={styles.glassButtonText}>
+      <View style={styles.controls}>
+        <View style={styles.control}>
+          <View style={styles.buttonSlot}>
+            <PressableScale
+              testID="record-task"
+              accessibilityLabel={t('evesense.nativeMedia.record')}
+              disabled={recordDisabled}
+              onPressIn={onRecordPressIn}
+              onPressOut={onRecordPressOut}
+              onPress={onRecord}
+              style={[
+                styles.sideButton,
+                isRecording && styles.sideButtonActive,
+                recordDisabled && styles.disabled,
+              ]}
+            >
+              <Mic
+                size={22}
+                color={isRecording ? styles.onColor.color : styles.sideIcon.color}
+              />
+            </PressableScale>
+          </View>
+          <AppText style={styles.controlLabel}>
             {t('evesense.nativeMedia.record')}
           </AppText>
-        </PressableScale>
-        <PressableScale
-          testID="write-task"
-          accessibilityLabel={t('evesense.router.chat')}
-          disabled={disabled}
-          onPress={onWrite}
-          containerStyle={styles.flexOne}
-          style={[styles.glassButton, disabled && styles.disabled]}
-        >
-          <MessageSquare size={18} color={styles.iconColor.color} />
-          <AppText style={styles.glassButtonText}>
+        </View>
+
+        <View style={styles.control}>
+          <View style={styles.buttonSlot}>
+            <PressableScale
+              testID="capture-task"
+              accessibilityLabel={t('evesense.router.capture')}
+              disabled={disabled}
+              onPress={onCapture}
+              style={[styles.shutter, disabled && styles.disabled]}
+            >
+              <View style={styles.shutterCore}>
+                <Camera size={26} color={styles.onColor.color} strokeWidth={2.2} />
+              </View>
+            </PressableScale>
+          </View>
+          <AppText style={[styles.controlLabel, styles.controlLabelPrimary]}>
+            {t('evesense.router.capture')}
+          </AppText>
+        </View>
+
+        <View style={styles.control}>
+          <View style={styles.buttonSlot}>
+            <PressableScale
+              testID="write-task"
+              accessibilityLabel={t('evesense.router.chat')}
+              disabled={disabled}
+              onPress={onWrite}
+              style={[styles.sideButton, disabled && styles.disabled]}
+            >
+              <MessageSquare size={22} color={styles.sideIcon.color} />
+            </PressableScale>
+          </View>
+          <AppText style={styles.controlLabel}>
             {t('evesense.router.writeMessage')}
           </AppText>
-        </PressableScale>
+        </View>
       </View>
 
-      <AppText style={styles.hint}>{t('evesense.router.captureHint')}</AppText>
     </View>
   );
 };

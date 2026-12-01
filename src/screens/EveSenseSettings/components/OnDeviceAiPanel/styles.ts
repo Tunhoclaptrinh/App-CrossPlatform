@@ -17,4 +17,18 @@ export const createStyles = (theme: ThemeColors) =>
       backgroundColor: theme.surface,
     },
     actions: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
+    stats: { flexDirection: 'row', gap: Spacing.sm },
+    modelRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
+    modelText: { flex: 1, gap: Spacing.xxs },
+    modelName: { ...Typography.body2, fontWeight: '700', color: theme.text },
+    stat: {
+      flex: 1,
+      gap: Spacing.xxs,
+      paddingVertical: Spacing.sm,
+      paddingHorizontal: Spacing.md,
+      borderRadius: BorderRadius.md,
+      backgroundColor: theme.surfaceSubtle,
+    },
+    statValue: { ...Typography.subtitle, fontWeight: '700', color: theme.text },
+    statLabel: { ...Typography.caption, color: theme.textSecondary },
   });

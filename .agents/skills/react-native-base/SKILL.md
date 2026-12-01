@@ -5,6 +5,236 @@ description: Standard architectural patterns, unified state management, code con
 
 # React Native Universal Base App Skill
 
+### Connection security & SRS criteria — 2026-11-29
+
+- **Real crypto** (replaces the XOR "AESP256" helper, which is no longer used for
+  transport): in-app Kotlin module `EveSenseCrypto` (SecureRandom, SHA-256,
+  HMAC-SHA256, AES-256-GCM, PBKDF2, Android Keystore vault) → JS
+  `src/services/security/` (`nativeCrypto` fails closed when the module is
+  missing; Jest maps it to `test-utils/nodeCrypto.js` via `jest.setup.js`).
+- **Signing (SRS §7.3)**: every request/ping/HITL callback carries
+  `X-EveSense-Timestamp` (epoch s), `X-EveSense-Signature: v1=<hex>` over
+  `timestamp + "." + exact body` (multipart: the metadata part) and
+  `X-EveSense-Event-Id`. Each connection has a random 32-byte `signingSecret`.
+- **Gateway E2EE** `evesense-aead-v1`: AES-256-GCM, key = SHA-256(secret), AAD =
+  `protocol|eventId|timestamp|nonce`. Server (`server/src/modules/crypto`) opens
+  it, rejects the legacy format, verifies signatures when
+  `GATEWAY_SIGNING_SECRET` is set; no default keys/admin token anywhere.
+- **Secrets in Keystore** (`connectionSecrets.ts`): store keeps `__vault__`
+  markers; `resolveConnection` before sending; `useConnectionSecretMigration`
+  (Home) moves old plain secrets and adds signing secrets once.
+- **Outbox (FR-TXN-03/05/07)**: write-ahead enqueue (`syncing`) before fetch,
+  removed on 2xx; network/408/429/5xx → `pending` + `nextAttemptAt` (5 s, 30 s,
+  2 min, 10 min, 1 h, honours Retry-After; 5 attempts then `failed`); other 4xx →
+  `failed`. Same `event_id` replaces, never duplicates. `runDueDeliveries` (FIFO,
+  stale `syncing` recovery) driven by `useOutboxAutoSync` (foreground only).
+  `dispatchHistory.record/clear` emit `onHistoryChanged`; Activity listens so a
+  background resend updates the list without a manual reload.
+  Timeout 10 s.
+- **Connections UX**: auto signed ping after save (FR-PAI-02), 4-colour health
+  dot (`connectionHealth`, FR-PAI-03), HTTPS policy (`classifyEndpoint`: public
+  HTTP blocked, LAN HTTP confirmed, FR-PRV-03), clear history with confirm.
+- **HITL (§7.4)**: `parseHitlRequest` (strict schema, same-host HTTPS/LAN
+  callback, 15 s cap), `hitlStore` ("Chờ xác nhận" list in Activity),
+  `sendHitlChoice` (signed; 2xx sent, 404/410 expired, else failed), `HitlSheet`.
+- **QR pairing (§7.5)**: `parsePairingLink` (v, exp, URL, HTTPS, ≥32-byte
+  secret), Google code scanner (`scanQr`, play-services-code-scanner) + manifest
+  deep link `evesense://pair`, `PairingSheet` (destination + data shown, then
+  connect + signed ping).
+- **Media**: Kotlin `compressToWebp` (< 300 KB, edge ≥ 1280, q ≥ 45, sha256) →
+  `media` metadata; optional per-connection `payloadFormat: 'multipart'`
+  (default JSON for the bundled workflows).
+- **Backups (FR-ERR-03)**: export needs a ≥ 8-char password (PBKDF2-SHA256 210k →
+  AES-256-GCM, `evesense.configuration.encrypted`); import decrypts, legacy
+  JSON still accepted; restored secrets go into the vault.
+- Tests: `security`, `queue-sync`, `connection-policy`, `hitl`,
+  `pairing-media`, gateway/navigation updates; server `test/server.test.js`.
+
+### Button hierarchy: link & outline — 2026-11-29
+
+- Section-header actions ("Thêm", "Xem tất cả", "Gửi tất cả", "Thêm kết nối") use
+  `EveSenseShared/TextLinkButton` (AppButton `ghost`, size sm, accent text +
+  optional leading/trailing Lucide icon, no fill/border; keeps testIDs).
+- Secondary actions inside a card ("Gửi thử", "Thêm kết nối mới") use
+  `variant="outline"`; the Home dock "+" is an outlined circle. Tonal stays for
+  the main action of a block (e.g. "Kiểm tra lại", "Đọc từ Gateway").
+
+### Feature completion: resend queue, shake, TTS, on-device model — 2026-11-29
+
+- **Resend / delete queued captures** (`src/services/evesense/queueSync.ts`):
+  `pickResendConnection` (task connection → Make → any cloud, never device),
+  `resendQueuedEvent` (Edge Local items go out as Hybrid; success = markSynced +
+  clearSynced; failure = `recordFailure`, never re-queued thanks to
+  `dispatchTaskEvent(..., { queueOnFailure: false })`), `resendAllQueued`
+  (sequential). Home captures use ad-hoc tasks (id = event id); `taskFor` rebuilds
+  them from the queued name/template. `offlineQueue.remove(id)` deletes one item.
+  UI: `screens/Activity/components/LocalQueuePanel` (bar "N mục chưa gửi · Gửi tất
+  cả" or "Thêm kết nối", action sheet per item, ConfirmDialog before delete,
+  empty state inside the panel so result messages stay visible). Tests:
+  `__tests__/queue-sync.test.ts`.
+- **In-app Android module `EveSenseDevice`** (`android/app/src/main/java/com/reactnative/evesense/`,
+  registered in `MainApplication`; legacy module via New Arch interop). Shake:
+  accelerometer g-force over a threshold, 1.2 s cooldown, only while the app is
+  in the foreground. TTS: system `TextToSpeech` (manifest `<queries>` TTS_SERVICE).
+  JS wrapper `src/services/device/eveSenseDevice.ts`: `subscribeShake(sensitivity, cb)`
+  (`SHAKE_THRESHOLDS` low 3.2 g / medium 2.6 g / high 2.0 g), `speak(text, persona,
+  rate)` (`VOICE_TUNING` pitch/rate per persona) → 'ok' | 'languageFallback' |
+  'unavailable'. Degrades to no-ops without the module (iOS, Jest). Home arms the
+  shake listener only when the setting is on, Capture is focused and no sheet is
+  open; it reads replies aloud when "Tự đọc phản hồi" is on. Choosing a voice in
+  Shortcuts plays a sample. Tests: `__tests__/eve-sense-device.test.ts`.
+- **On-device model** (`src/services/ai/onDevice/`): `modelFiles.ts` (real
+  `ModelArtifactPort`, DocumentDir/models, cancellable `fetchManaged`),
+  `localModel.ts` (`localModelInstaller` gated by a fresh `modelFitsDevice` +
+  runtime check, `findInstalledModel` exact-size check, `generateLocalReply` via
+  llama.rn → `{ text, language }`, 45 s timeout, `enable_thinking: false`). Tiny
+  models get a one-line instruction plus one neutral worked example and the
+  reply is cut to its first sentence (`firstSentence`); they answer in the
+  model's own language (`replyLanguage`), which read-aloud follows. The panel
+  judges a displayed measurement as of `measuredAt` (it may sit on screen for
+  minutes); the installer always re-measures. Verified on the emulator:
+  SmolLM2 135M download + SHA-256 OK, ~2.6 s replies, local-save reply read aloud. UI:
+  `OnDeviceAiPanel/LocalModelSection` lists audited models with size/languages/
+  licence, consent switch, progress + cancel, test reply and remove (confirm).
+  Home adds the local reply after an on-device save. Tests:
+  `__tests__/local-model.test.ts`, `on-device-ai-panel.test.tsx` (downloads need
+  consent and never start on render).
+- Still not implemented: wake word "Hey Eve", continuous voice conversation, iOS
+  native module.
+
+### Settings, Shortcuts & Advanced cleanup — 2026-11-29
+
+- Shortcuts: each shortcut's "Tác vụ được gán" is one base `AppSelect` (size sm,
+  sheet picker) instead of a rail of six chips; shake keeps its sensitivity
+  segmented control. The simulated waveform and the voice persona icons use
+  `theme.primary` only (no rainbow bars / per-voice hues).
+- Advanced: connection presets (Make.com, n8n, Gateway, Zapier) are one `tonal`
+  button style (no brand colours); workflow filters read "Make · n8n · Gateway";
+  on-device AI memory shows three stat tiles (RAM / Khả dụng / Bộ nhớ trống) with
+  the full sentence as the accessibility label. Warnings, reasons and runtime
+  status stay visible (covered by `on-device-ai-panel.test.tsx`).
+- Settings: no decorative profile hero (version lives in "Về EveSense"); the data
+  row is titled "Dữ liệu trên máy" with the safety sentence as subtitle; the
+  backup card uses `surface="theme" shadow="none"` like the other groups. Its
+  sensitive-data notice stays as written.
+
+### Activity & quick fixes — 2026-11-29
+
+- Activity has no stats card: counts sit on the segment badges (Lần gửi =
+  `dispatchHistory.read().length`, Hồ sơ = archive entries, Trên máy = offline
+  queue). The old "Chờ gửi" stat counted on-device saves as waiting; gone. Header
+  shows the title only.
+- History rows are one iOS-style line: status icon · name + destination/time ·
+  status badge (max 38%) · icon-only chevron (`history-details-<id>`, label =
+  details-for, hint = show/hide). Filter chips use `AppScrollView` (no indicator)
+  bleeding to the card edges, `ControlSize.sm` height.
+- Template library "Gợi ý cho bạn" features the first template the user has not
+  installed yet (falls back to the first), so it no longer repeats the first tile.
+- Story bubble labels wrap to two lines instead of truncating.
+- `TaskWidget` is no longer used by any screen (kept for now).
+
+### One-screen Home, capture, history & chrome (Locket + Instagram) — 2026-11-28
+
+- Home fits one screen (no scrolling on a normal phone; it still scrolls as a
+  fallback if content overflows on a tiny screen). `contentContainer` has
+  `flexGrow: 1`, `paddingBottom = useTabBarIndicatorInsets().bottom + Spacing.sm`
+  and one 16 dp block rhythm; the capture area is `flex: 1` and centres its group,
+  so leftover height splits evenly above and below. Order: header › story rail ›
+  capture › dock.
+- `CaptureHero` is frameless and stretches: viewfinder `flex: 1` (min 150, max
+  300 so it never swallows tall screens) tinted
+  by the profile colour, mode chip + destination chip overlaid at the top. The
+  destination chip becomes the cloud-setup entry when nothing is connected
+  (`destinationWarning`, amber CloudOff, text `evesense.home.noCloud`,
+  `onDestinationPress` → AdvancedSettings, label `evesense.router.connect`) — it
+  replaces the old full-width banner. The
+  auto-detected profile line shows inside the viewfinder (`statusText`, live
+  region). Below: one big shutter (`capture-task`) flanked by 52 dp circles for
+  voice (`record-task`) and message (`write-task`). Every button sits in a
+  `SHUTTER`-high slot so all three captions share one baseline. The review hint
+  lives at the bottom of the viewfinder.
+- Dock (two groups, each a caption label above a horizontal `AppScrollView`
+  rail, no indicator):
+  1. "Tác vụ của tôi": `TaskChip` pills (vivid template colour, icon + name; tap
+     runs `run-task-<id>`, pencil `edit-task-<id>`), then a round "+" (add). With
+     no tasks a tinted pill links to the template library.
+  2. "Gần đây" (only when there are on-device captures): `RecentCaptures
+     variant="strip"` 44 dp thumbnails (photo or template icon, status dot; age in
+     the accessibility label) and "Xem tất cả" (`open-activity`).
+  Never put a flex:1 `AppScrollView` inside a row — make the whole row the rail.
+- `RecentCaptures` `variant="grid"` (default) keeps the 3-column square tiles.
+  Covered by `__tests__/recent-captures.test.tsx`.
+- Tab bar shows icon + label (22 px icons, active stroke 2.4).
+- `AppScreenLayout` with `floatingHeader` renders a slim full-width frosted bar:
+  `AppHeader` `variant="standard"` + `glass` (`LiquidGlassBackdrop` background,
+  hairline bottom) and `ScreenWrapper headerScrim={false}` (new prop, default
+  `true`). `LiquidGlassBackdrop` clips itself (`overflow: 'hidden'`) — Android's
+  blur view draws outside its bounds otherwise.
+
+### Theme defaults & liquid glass — 2026-11-28
+
+- Default `themeMode` (store init and `resetThemeSettings`) is `'dark'`; users who
+  already picked a mode keep their persisted choice.
+- `Colors.light.background` is `#EDF0F5` (cool grey) so white cards separate. The
+  `minimal` mesh in light mode uses that base plus glows tinted by `theme.primary`
+  (20% top-right, 10% bottom-left) and a soft white bloom; dark mesh is unchanged.
+- Floating header pill (`AppHeader` `dynamicIslandPill*`) and floating nav
+  (`AppBottomNav` `floatingPill*` / `frostedGlass*`) are frosted glass by default,
+  tuned like Telegram's bars: transparent fill + base `LiquidGlassBackdrop` (real
+  `BlurView` on iOS **and** Android, blurAmount 32, neutral tint
+  `rgba(247,248,250,0.86)` light / `rgba(17,21,32,0.84)` dark, no sheen) + one
+  hairline rim (`rgba(15,23,42,0.08)` / `rgba(255,255,255,0.08)`). Colourful
+  content underneath only shows as a faint hint, so chrome looks identical on
+  every screen. Nav pills use `overflow: 'hidden'`. Variants can be previewed in
+  Cài đặt › Về EveSense › Bộ UI Base & Storybook (Layout Lab).
+- `EveSenseShared/GlassSheen` (`tone: 'vivid' | 'soft'`) adds a top sheen (10% /
+  50% white) and a rim brighter on top. Render it right after a card's background
+  inside an `overflow: 'hidden'`, `BorderRadius.lg` parent. Used by StatHero,
+  CaptureHero, TaskWidget and TemplateTile (soft in light mode for pastel tiles).
+
+### Floating header (nav-style) — 2026-11-28
+
+Base `ScreenWrapper` (forwarded by `AppScreenLayout`) has an opt-in
+`floatingHeader` prop (default `false`; Core change approved by the user). When
+on, the header renders after the content in an absolute layer so it paints on
+top (Android too), content gets top padding = measured header height + 8 and the
+scroll indicator starts below it. Content scrolls visibly under and around the
+header pill exactly like under the bottom nav — no clipping line, no opaque band;
+only `StatusBarScrim` paints a near-opaque band (97% → 92%) behind the status bar
+and fades out in the 8 dp gap above the pill, so scrolled text never collides
+with the clock or icons. All EveSense screens
+enable it. Every Activity segment draws its empty state inside `AppCard surface="theme"
+shadow="none"`, matching the sent/archive panels. Covered by `__tests__/screen-wrapper-floating-header.test.tsx`.
+The floating bottom nav sits in an absolute layer React Navigation cannot
+measure, so the four tab screens pass `indicatorInsets` from
+`useTabBarIndicatorInsets()` (`getNavHeight('md', true)` + max(bottom inset, 12)
++ 8) to stop the scroll indicator above the nav.
+
+### Base scrollers — 2026-11-28
+
+All product scrollers (story rail, gesture action rail, template/workflow chip
+rails, capture-chat body, context chips, quick replies) use base `AppScrollView`; horizontal chip/story
+rails stay scrollable but set `indicatorVisible={false}` and
+`removeClippedSubviews={false}`. The capture sheet header is one compact row:
+avatar · title with a single meta line (`destination · routing mode · intent`,
+intent keeps `detected-intent` + live region and a Bot/Check icon) · round ⓘ
+details toggle (`chat-routing-details`, tinted while expanded) · close. No
+second chip row. Never put a flex:1 `AppScrollView` inside a row (it collapses
+to zero width); quick replies show only in the empty state and the draft status caption
+appears only under the latest bubble (each bubble keeps its `⋯` menu).
+Capture has no greeting block; its header shows the tagline, a gradient brand
+circle and a tinted routing capsule.
+
+### Contrast & anti-slop rules — 2026-11-28
+
+Vivid surfaces (widgets, StatHero, featured card) are single-hue and start from
+`vividBase(color)`, which darkens until white text (and 92% white on 12% glass)
+passes WCAG AA; coloured text on a tint uses `readableHue(color, background)`
+(darkens on light, lightens on dark). `__tests__/evesense-contrast.test.ts` locks
+this for every category and accent colour. No purple→pink blends, no tilted
+icons, no uppercase eyebrows outside list-group titles, and radii come from
+`BorderRadius` tokens (cards/tiles/bubbles `lg`, inner chips `md`, tail `xs`).
+
 ### Apple-style visual layer — 2026-11-28
 
 Product-only helpers live in `src/screens/EveSenseShared/` (not Core):
@@ -14,9 +244,10 @@ Product-only helpers live in `src/screens/EveSenseShared/` (not Core):
 (staggered entrance) and `StatHero` (gradient summary card with glass stats); all
 motion is skipped when Reduce Motion is on. Home uses `CaptureHero`, `StoryBubble`
 (selection via `accessibilityState.selected`) and `TaskWidget`; Templates use
-`TemplateTile`/`FeaturedTemplateCard`; QuickTaskEditor shows a live `TaskWidget`
-preview (no run/edit handlers = static preview) and the capture sheet is styled like a modern messenger: grab handle,
-gradient avatar, tinted context chips, soft wallpaper behind iMessage-style bubbles
+`TemplateTile`/`FeaturedTemplateCard`; QuickTaskEditor shows a live `TaskChip`
+preview — the same pill as the Home dock (no run/edit handlers = static preview,
+no pencil); its reset button is `tonal` and delete is `danger` and the capture sheet is styled like a modern messenger: grab handle,
+gradient avatar, one-line meta header, soft wallpaper behind iMessage-style bubbles
 (tail corner); single-row composer bar (attach · input · mic · dictation · send) separated from
 the message list, draft status shown as a caption under each bubble, the mic hint
 lives in "Details", centred empty state with gradient avatar.

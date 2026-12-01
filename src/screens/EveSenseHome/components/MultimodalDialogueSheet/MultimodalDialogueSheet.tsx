@@ -27,8 +27,6 @@ import {
   Check,
   ArrowUpRight,
   Info,
-  ChevronDown,
-  ChevronUp,
   Camera,
   FileText,
   Play,
@@ -40,7 +38,7 @@ import {
   Trash2,
 } from 'lucide-react-native';
 import { GradientSurface, tint } from '@/screens/EveSenseShared';
-import { AppText, AppButton } from '@/components';
+import { AppText, AppButton, AppScrollView } from '@/components';
 import { useThemeMode } from '@/hooks';
 import { BorderRadius, Palette } from '@/constants';
 import { readableAccentColor } from '@/utils/colorContrast';
@@ -297,64 +295,47 @@ export const MultimodalDialogueSheet: React.FC<
               <View style={styles.headerLeft}>
                 <View style={styles.headerIconBadge}>
                   <GradientSurface
-                    colors={[tint(theme.primary, 0.2), theme.primary, Palette.violet[600]]}
+                    colors={[tint(theme.primary, 0.15), theme.primary, tint(theme.primary, -0.3)]}
                     glows={[{ x: 90, y: 0, radius: 60, color: '#FFFFFF', opacity: 0.35 }]}
                   />
                   <Sparkles size={18} color={Palette.white} />
                 </View>
                 <View style={styles.headerTitleCol}>
-                  <AppText style={styles.modalTitle} numberOfLines={2}>
+                  <AppText style={styles.modalTitle} numberOfLines={1}>
                     {selectedTask?.archive ? selectedTask.name : 'EveSense Copilot'}
                   </AppText>
-                  <AppText style={styles.modalSubtitle} numberOfLines={1}>
-                    {destinationLabel}
-                  </AppText>
+                  {/* One quiet meta line: destination · routing mode · intent */}
+                  <View style={styles.metaRow}>
+                    <AppText style={styles.metaText} numberOfLines={1}>
+                      {destinationLabel}
+                    </AppText>
+                    <AppText style={styles.metaDot}>·</AppText>
+                    <AppText style={styles.metaText} numberOfLines={1}>
+                      {t(`evesense.router.modes.${routingMode}.short`)}
+                    </AppText>
+                    <AppText style={styles.metaDot}>·</AppText>
+                    {inferredIntent === 'auto' ? (
+                      <Bot size={12} color={accentColor} />
+                    ) : (
+                      <Check size={12} color={accentColor} />
+                    )}
+                    <AppText
+                      testID="detected-intent"
+                      accessibilityLiveRegion="polite"
+                      style={styles.metaIntent}
+                      numberOfLines={1}
+                    >
+                      {activeProfileLabel}
+                    </AppText>
+                  </View>
                 </View>
               </View>
-              <TouchableOpacity
-                accessibilityLabel={t('evesense.router.close')}
-                accessibilityRole="button"
-                disabled={isTransmitting}
-                onPress={close}
-                style={styles.closeBtn}
-              >
-                <X size={18} color={theme.textSecondary} />
-              </TouchableOpacity>
-            </View>
-            <View style={styles.contextBar}>
-              <ScrollView
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                contentContainerStyle={styles.contextChips}
-                style={styles.contextScroll}
-              >
-                <View style={styles.contextChip}>
-                  <Sparkles size={13} color={accentColor} />
-                  <AppText style={styles.contextChipText}>
-                    {t(`evesense.router.modes.${routingMode}.short`)}
-                  </AppText>
-                </View>
-                <View style={styles.contextChip}>
-                  {inferredIntent === 'auto' ? (
-                    <Bot size={13} color={accentColor} />
-                  ) : (
-                    <Check size={13} color={accentColor} />
-                  )}
-                  <AppText
-                    testID="detected-intent"
-                    accessibilityLiveRegion="polite"
-                    style={styles.contextChipText}
-                  >
-                    {activeProfileLabel}
-                  </AppText>
-                </View>
-              </ScrollView>
               <TouchableOpacity
                 testID="chat-routing-details"
                 accessibilityRole="button"
                 accessibilityLabel={t('evesense.router.chatDetails')}
                 accessibilityState={{ expanded: detailsVisible }}
-                style={styles.detailsButton}
+                style={[styles.headerIconBtn, detailsVisible && styles.headerIconBtnActive]}
                 onPress={() => {
                   readingEarlier.current = true;
                   followLatest.current = false;
@@ -362,18 +343,22 @@ export const MultimodalDialogueSheet: React.FC<
                   chatRef.current?.scrollTo({ y: 0, animated: false });
                 }}
               >
-                <Info size={14} color={theme.textSecondary} />
-                <AppText style={styles.detailsText}>
-                  {t('evesense.router.chatDetails')}
-                </AppText>
-                {detailsVisible ? (
-                  <ChevronUp size={13} color={theme.textSecondary} />
-                ) : (
-                  <ChevronDown size={13} color={theme.textSecondary} />
-                )}
+                <Info
+                  size={18}
+                  color={detailsVisible ? accentColor : theme.textSecondary}
+                />
+              </TouchableOpacity>
+              <TouchableOpacity
+                accessibilityLabel={t('evesense.router.close')}
+                accessibilityRole="button"
+                disabled={isTransmitting}
+                onPress={close}
+                style={styles.headerIconBtn}
+              >
+                <X size={18} color={theme.textSecondary} />
               </TouchableOpacity>
             </View>
-            <ScrollView
+            <AppScrollView
               ref={chatRef}
               style={styles.modalBody}
               contentContainerStyle={styles.modalBodyContent}
@@ -438,13 +423,14 @@ export const MultimodalDialogueSheet: React.FC<
                     !attachmentEditor &&
                     transmissionFeedback.type === 'idle' &&
                     styles.emptyWelcome,
+                  notes.length > 0 && styles.hiddenDialogue,
                 ]}
               >
                 {notes.length === 0 && (
                   <View style={styles.assistantHeader}>
                     <View style={styles.assistantAvatar}>
                       <GradientSurface
-                        colors={[tint(theme.primary, 0.25), theme.primary, Palette.violet[600]]}
+                        colors={[tint(theme.primary, 0.15), theme.primary, tint(theme.primary, -0.3)]}
                         glows={[{ x: 85, y: 5, radius: 60, color: '#FFFFFF', opacity: 0.35 }]}
                       />
                       <Bot size={28} color={Palette.white} />
@@ -459,8 +445,11 @@ export const MultimodalDialogueSheet: React.FC<
                     {t('evesense.router.reviewDescription')}
                   </AppText>
                 )}
-                <ScrollView
+                {notes.length === 0 && (
+                <AppScrollView
                   horizontal
+                  indicatorVisible={false}
+                  removeClippedSubviews={false}
                   showsHorizontalScrollIndicator={false}
                   style={styles.quickRepliesScroll}
                   contentContainerStyle={styles.quickRepliesContent}
@@ -483,9 +472,10 @@ export const MultimodalDialogueSheet: React.FC<
                       </AppText>
                     </TouchableOpacity>
                   ))}
-                </ScrollView>
+                </AppScrollView>
+                )}
               </View>
-              {notes.map(message => (
+              {notes.map((message, index) => (
                 <View key={message.id} style={styles.messageRow}>
                   <TouchableOpacity
                     activeOpacity={1}
@@ -501,13 +491,16 @@ export const MultimodalDialogueSheet: React.FC<
                     </AppText>
                   </TouchableOpacity>
                   <View style={styles.messageFooter}>
-                      <AppText style={styles.messageCaption}>
-                        {t(
-                          completed
-                            ? 'evesense.chatDraft.confirmedContent'
-                            : 'evesense.chatDraft.unsent',
-                        )}
-                      </AppText>
+                      {/* Status only under the latest message, like messaging apps. */}
+                      {index === notes.length - 1 && (
+                        <AppText style={styles.messageCaption}>
+                          {t(
+                            completed
+                              ? 'evesense.chatDraft.confirmedContent'
+                              : 'evesense.chatDraft.unsent',
+                          )}
+                        </AppText>
+                      )}
                       <TouchableOpacity
                         testID={`message-menu-${message.id}`}
                         accessibilityRole="button"
@@ -844,7 +837,7 @@ export const MultimodalDialogueSheet: React.FC<
                     await onSaveArchive(draft);
                   }} />
               )}
-            </ScrollView>
+            </AppScrollView>
             <View style={styles.interactionSection}>
               {editingId !== null && (
                 <View style={styles.editingBanner}>

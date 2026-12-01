@@ -84,7 +84,7 @@ export const StoryBubble: React.FC<StoryBubbleProps> = ({
         </View>
         <AppText
           style={[styles.label, selected && styles.labelActive]}
-          numberOfLines={1}
+          numberOfLines={2}
         >
           {label}
         </AppText>

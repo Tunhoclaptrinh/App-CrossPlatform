@@ -8,8 +8,18 @@
 - Mẫu: lưới thẻ màu; kho workflow kỹ thuật chuyển sang Cài đặt › Nâng cao.
 - Cài đặt: danh sách nhóm; phần giọng nói mô phỏng được gắn nhãn "Thử nghiệm".
 - Hiệu ứng kiểu Apple: thẻ gradient lưới (mesh), vòng story gradient, widget tác vụ, nút co giãn khi chạm, xuất hiện dần; hỗ trợ cả chế độ Sáng/Tối và tự tắt khi bật Giảm chuyển động (`src/screens/EveSenseShared/`).
+- Header nổi giống thanh điều hướng dưới (`floatingHeader` của `ScreenWrapper`): nội dung cuộn bên dưới, không còn bị cắt ở góc; thanh cuộn dừng phía trên thanh điều hướng dưới. Vùng thanh trạng thái có dải nền gần đặc nên nội dung cuộn không chồng lên giờ/biểu tượng.
+- Trang chủ một màn hình, không cần cuộn: khung ngắm co giãn kiểu Locket, nút chụp lớn giữa Ghi âm / Viết lời nhắn, dock "Tác vụ của tôi" dạng viên thuốc và dải "Gần đây" ảnh nhỏ; chip "Chưa kết nối đám mây" thay banner kết nối; nhãn ba nút thẳng hàng, khoảng cách cân đối. Thanh tab có icon và tên, header mỏng kính mờ toàn chiều ngang.
+- Khung chat: header gọn một hàng (tiêu đề + dòng "nơi lưu · chế độ · ý định", nút ⓘ chi tiết và nút đóng).
+- Hoạt động: số lượng nằm trên phân đoạn (không còn thẻ thống kê), lịch sử gửi mỗi mục một hàng; Thư viện mẫu gợi ý mẫu chưa cài; Chỉnh tác vụ xem trước đúng viên thuốc ở Trang chủ.
+- Cài đặt, Phím tắt, Nâng cao: bỏ thẻ trang trí, chọn tác vụ bằng một ô chọn, nút và màu thống nhất, thông số AI dạng 3 ô số.
+- Tính năng mới: gửi lại/xóa mục lưu trên máy (Hoạt động › Trên máy), lắc máy bằng cảm biến thật, đọc phản hồi bằng giọng (TTS hệ thống), tải và chạy model AI trên máy (llama.rn) có đồng ý và kiểm tra SHA-256.
+- Bảo mật & kết nối theo SRS: ký HMAC mọi request, Gateway mã hóa AES-256-GCM (thay XOR cũ), secret trong Android Keystore, hàng đợi ghi trước khi gửi + tự thử lại theo backoff, đèn trạng thái 4 màu, HTTPS bắt buộc, xác nhận ngược (HITL), ghép nối QR, ảnh WebP/multipart, sao lưu mã hóa bằng mật khẩu.
+- Mặc định chế độ Tối. Chế độ Sáng dùng nền xám lạnh có quầng màu nhấn; thanh điều hướng là kính mờ trung tính (blur thật trên iOS và Android, `LiquidGlassBackdrop`); các thẻ màu có lớp ánh kính (`GlassSheen`).
+- Mọi vùng cuộn dùng `AppScrollView` của base; bỏ khối lời chào. Hàng story/chip cuộn ngang không hiện thanh cuộn.
+- Đã rà tương phản WCAG AA cho mọi màu nhấn và màu nhóm (có test tự động), bỏ gradient tím–hồng, thống nhất bo góc theo token.
 - Mọi khối (Nâng cao, Sao lưu, Lịch sử gửi, Kho hồ sơ, Chi tiết mẫu) có tiêu đề với ô icon màu thống nhất; kho workflow gọn hơn với chấm trạng thái.
-- Sửa tác vụ có bản xem trước widget trực tiếp; khung chat ghi nhận được làm lại kiểu ứng dụng nhắn tin: thanh kéo, avatar gradient, nền chat dịu, bong bóng có đuôi, ô soạn tin một hàng gọn (đính kèm · nhập · micro · đọc thành chữ · gửi), trạng thái nháp nằm nhỏ dưới bong bóng.
+- Sửa tác vụ có bản xem trước widget trực tiếp; khung chat ghi nhận được làm lại kiểu ứng dụng nhắn tin: thanh kéo, avatar gradient, nền chat dịu, bong bóng có đuôi, ô soạn tin một hàng gọn (đính kèm · nhập · micro · đọc thành chữ · gửi), trạng thái nháp chỉ hiện dưới tin nhắn cuối; gợi ý nhanh chỉ hiện khi chưa có tin nhắn.
 
 ## AI trên thiết bị: kiểm tra cấu hình — 05/11/2026
 
@@ -466,7 +476,7 @@ Xác minh cuối lượt backup/delivery: app lint/TypeScript sạch, 17 suites 
 
 Sáu dependency và quyền native đã được người dùng duyệt. Android đã build/cài và kiểm tra camera chụp ảnh thật, photo picker, PDF/TXT/M4A, ghi âm/dừng/nghe lại. Nút micro ghi M4A/AAC tối đa 60 giây; nút sóng âm chuyển lời nói thành chữ qua recognizer hệ điều hành. Edge chỉ chấp nhận model ngoại tuyến đã cài, không tự tải hoặc fallback mạng. iOS chưa được build/runtime trên Linux.
 
-Tối đa 3 tệp, 2 MiB/tệp; provider không báo kích thước cần tải tệp về máy trước. JSON gửi webhook tối đa 5 MiB theo byte UTF-8, không gửi URI/cache path. Payload offline trên 16 KiB được lưu trong Documents riêng, index AsyncStorage bị giới hạn 1 MiB để tránh tràn SQLite CursorWindow. Hàng đợi là plaintext, không tự gửi lại. `recordingSession.ts` và hook cục bộ quản lý quyền/start/stop/background, dọn đúng file app sở hữu và tránh callback của bản nháp cũ can thiệp bản mới. Nút hoàn tất/đóng biên nhận đóng dialog mà không gửi lại tác vụ.
+Tối đa 3 tệp, 2 MiB/tệp; provider không báo kích thước cần tải tệp về máy trước. JSON gửi webhook tối đa 5 MiB theo byte UTF-8, không gửi URI/cache path. Payload offline trên 16 KiB được lưu trong Documents riêng, index AsyncStorage bị giới hạn 1 MiB để tránh tràn SQLite CursorWindow. Hàng đợi vẫn là plaintext; mục lỗi mạng/408/429/5xx được tự gửi lại theo backoff khi app mở (cùng `event_id`, không trùng). `recordingSession.ts` và hook cục bộ quản lý quyền/start/stop/background, dọn đúng file app sở hữu và tránh callback của bản nháp cũ can thiệp bản mới. Nút hoàn tất/đóng biên nhận đóng dialog mà không gửi lại tác vụ.
 
 Kết quả byte, giới hạn STT/host microphone và ảnh UI: [báo cáo native](docs/eveSense/NATIVE_MEDIA_VERIFICATION_2026-11-04.md) (đường dẫn tính từ root mobile repo). Ba gates cuối: lint/TypeScript sạch, 21 suites / 203 tests pass. Không thay common/navigation/store; toàn bộ cấu hình cá nhân được đối chiếu giống bản trước khi cài APK.
 

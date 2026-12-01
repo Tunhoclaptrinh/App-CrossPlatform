@@ -20,6 +20,9 @@ export const AppScreenLayout = React.memo(function AppScreenLayoutComponent({
   const { theme, isDark } = useThemeMode();
   const colors = resolveSurfaceColors(theme, isDark, surface);
   const styles = createStyles(colors);
+  // Floating screens get a slim, full-width frosted bar (Instagram/Telegram-like)
+  // that reaches under the status bar, instead of a pill over a status fade.
+  const isGlassBar = props.floatingHeader === true;
   return (
     <ScreenWrapper
       {...props}
@@ -28,12 +31,14 @@ export const AppScreenLayout = React.memo(function AppScreenLayoutComponent({
       backgroundColor={surface === 'solid' ? colors.background : undefined}
       edges={bottomInset ? ['left', 'right', 'bottom'] : ['left', 'right']}
       contentContainerStyle={[styles.content, contentContainerStyle]}
+      headerScrim={!isGlassBar}
       header={
         <AppHeader
           titleAlign="left"
-          variant="floating-pill"
+          variant={isGlassBar ? 'standard' : 'floating-pill'}
           actionStyle="capsule"
           backStyle="circle"
+          {...(isGlassBar ? { glass: true, backgroundColor: 'transparent' } : null)}
           {...header}
         />
       }

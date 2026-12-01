@@ -2,8 +2,9 @@ import React, { useMemo } from 'react';
 import { View } from 'react-native';
 import type { LucideIcon } from 'lucide-react-native';
 import { AppText } from '@/components';
+import { GlassSheen } from './GlassSheen';
 import { GradientSurface } from './GradientSurface';
-import { tint } from './color';
+import { tint, vividBase } from './color';
 import { createStatHeroStyles } from './statHeroStyles';
 
 export interface StatHeroStat {
@@ -15,8 +16,8 @@ export interface StatHeroProps {
   title: string;
   subtitle?: string;
   icon: LucideIcon;
-  /** Two colours blended diagonally. */
-  colors: [string, string];
+  /** Single hue; darkened automatically so white text stays readable. */
+  color: string;
   stats?: StatHeroStat[];
 }
 
@@ -25,19 +26,18 @@ export const StatHero: React.FC<StatHeroProps> = ({
   title,
   subtitle,
   icon: Icon,
-  colors,
+  color,
   stats = [],
 }) => {
-  const styles = useMemo(() => createStatHeroStyles(colors[0]), [colors]);
+  const base = useMemo(() => vividBase(color), [color]);
+  const styles = useMemo(() => createStatHeroStyles(base), [base]);
   return (
     <View style={styles.card}>
       <GradientSurface
-        colors={[tint(colors[0], 0.15), colors[0], colors[1]]}
-        glows={[
-          { x: 100, y: 0, radius: 60, color: '#FFFFFF', opacity: 0.3 },
-          { x: 0, y: 100, radius: 60, color: tint(colors[1], 0.3), opacity: 0.45 },
-        ]}
+        colors={[base, tint(base, -0.25), tint(base, -0.45)]}
+        glows={[{ x: 100, y: 0, radius: 60, color: '#FFFFFF', opacity: 0.12 }]}
       />
+      <GlassSheen />
       <View style={styles.headRow}>
         <View style={styles.iconWrap}>
           <Icon size={26} color={styles.onColor.color} strokeWidth={2} />

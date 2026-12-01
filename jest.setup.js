@@ -86,3 +86,19 @@ jest.mock('@react-native-community/datetimepicker', () => ({
   default: 'DateTimePicker',
   DateTimePickerAndroid: { open: jest.fn(), dismiss: jest.fn() },
 }));
+
+// In-app Android crypto module (EveSenseCrypto) → Node crypto with the same algorithms.
+jest.mock('@/services/security/nativeCrypto', () => {
+  const { nodeCrypto } = require('./test-utils/nodeCrypto');
+  class CryptoUnavailableError extends Error {
+    constructor() {
+      super('cryptoUnavailable');
+      this.name = 'CryptoUnavailableError';
+    }
+  }
+  return {
+    CryptoUnavailableError,
+    getNativeCrypto: () => nodeCrypto,
+    requireCrypto: () => nodeCrypto,
+  };
+});

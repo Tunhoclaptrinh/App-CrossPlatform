@@ -1,10 +1,10 @@
 import { StyleSheet } from 'react-native';
-import { Palette, Spacing, Typography } from '@/constants';
+import { BorderRadius, Palette, Spacing, Typography } from '@/constants';
 
 export const createStatHeroStyles = (color: string) =>
   StyleSheet.create({
     card: {
-      borderRadius: 26,
+      borderRadius: BorderRadius.lg,
       overflow: 'hidden',
       padding: Spacing.lg,
       gap: Spacing.base,
@@ -19,7 +19,7 @@ export const createStatHeroStyles = (color: string) =>
     iconWrap: {
       width: 56,
       height: 56,
-      borderRadius: 18,
+      borderRadius: BorderRadius.lg,
       alignItems: 'center',
       justifyContent: 'center',
       backgroundColor: 'rgba(255, 255, 255, 0.2)',
@@ -34,14 +34,14 @@ export const createStatHeroStyles = (color: string) =>
       letterSpacing: -0.4,
       color: Palette.white,
     },
-    subtitle: { ...Typography.body2, color: 'rgba(255, 255, 255, 0.82)' },
+    subtitle: { ...Typography.body2, color: 'rgba(255, 255, 255, 0.92)' },
     statsRow: { flexDirection: 'row', gap: Spacing.sm },
     stat: {
       flex: 1,
       paddingVertical: Spacing.sm,
       paddingHorizontal: Spacing.md,
-      borderRadius: 16,
-      backgroundColor: 'rgba(255, 255, 255, 0.16)',
+      borderRadius: BorderRadius.md,
+      backgroundColor: 'rgba(255, 255, 255, 0.12)',
       borderWidth: StyleSheet.hairlineWidth,
       borderColor: 'rgba(255, 255, 255, 0.3)',
     },
@@ -50,5 +50,5 @@ export const createStatHeroStyles = (color: string) =>
       fontWeight: '800',
       color: Palette.white,
     },
-    statLabel: { ...Typography.caption, color: 'rgba(255, 255, 255, 0.8)' },
+    statLabel: { ...Typography.caption, color: 'rgba(255, 255, 255, 0.92)' },
   });

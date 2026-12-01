@@ -6,14 +6,13 @@ import { createEveSenseStyles } from '../eveSenseStyles';
 export const createStyles = (theme: ThemeColors) => ({
   ...createEveSenseStyles(theme),
   ...StyleSheet.create({
+    // Preview mirrors the Home dock: eyebrow, the real task pill, then hint + target.
     previewRow: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: Spacing.base,
+      gap: Spacing.sm,
+      alignItems: 'flex-start',
       marginBottom: Spacing.xs,
     },
-    previewWidget: { width: 156 },
-    previewInfo: { flex: 1, gap: Spacing.sm, alignItems: 'flex-start' },
+    previewInfo: { gap: Spacing.sm, alignItems: 'flex-start' },
     previewEyebrow: {
       ...Typography.caption,
       fontWeight: '700',

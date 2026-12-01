@@ -41,6 +41,10 @@ export interface AutomationConnection {
   authHeaderValue?: string;
   encryptionEnabled?: boolean;
   encryptionKey?: string;
+  /** HMAC-SHA256 shared secret for `X-EveSense-Signature` (SRS §7.3). */
+  signingSecret?: string;
+  /** Request body: JSON (default, matches the bundled workflows) or multipart (SRS §7.1). */
+  payloadFormat?: 'json' | 'multipart';
   deviceId?: string;
   createdAt: string;
   updatedAt: string;
@@ -58,6 +62,8 @@ export interface SaveConnectionInput {
   authHeaderValue?: string;
   encryptionEnabled?: boolean;
   encryptionKey?: string;
+  signingSecret?: string;
+  payloadFormat?: 'json' | 'multipart';
   deviceId?: string;
 }
 

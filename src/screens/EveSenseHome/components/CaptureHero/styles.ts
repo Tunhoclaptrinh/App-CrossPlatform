@@ -1,60 +1,87 @@
 import { StyleSheet } from 'react-native';
-import { BorderRadius, ControlSize, Palette, Spacing, Typography } from '@/constants';
-import { withAlpha } from '@/screens/EveSenseShared';
+import { BorderRadius, Palette, Spacing, Typography } from '@/constants';
+import type { ThemeColors } from '@/constants/colors';
+import { mix, readableHue, vividBase, withAlpha } from '@/screens/EveSenseShared';
 
-const ICON_STAGE = 76;
-const CORNER = 22;
-const GLASS = 'rgba(255, 255, 255, 0.14)';
-const GLASS_BORDER = 'rgba(255, 255, 255, 0.24)';
+const ICON_STAGE = 56;
+/** Locket-style controls: one big shutter flanked by two compact actions. */
+export const SHUTTER = 76;
+const SHUTTER_CORE = SHUTTER - 14;
+const SIDE_BUTTON = 52;
+/** Keeps the viewfinder from swallowing the screen on tall phones. */
+const VIEWFINDER_MAX = 300;
 
-export const createHeroStyles = (color: string) =>
-  StyleSheet.create({
-    card: {
-      borderRadius: 28,
-      overflow: 'hidden',
-      padding: Spacing.base,
-      gap: Spacing.md,
-      backgroundColor: '#05070D',
-      shadowColor: color,
-      shadowOffset: { width: 0, height: 14 },
-      shadowOpacity: 0.35,
-      shadowRadius: 24,
-      elevation: 10,
+export const createHeroStyles = (
+  color: string,
+  theme: ThemeColors,
+  isDark: boolean,
+) => {
+  const solidCard = isDark ? '#181B26' : Palette.white;
+  const stageBg = mix(color, isDark ? 0.14 : 0.08, solidCard);
+  const accentText = readableHue(color, stageBg);
+  const shutterFill = vividBase(color);
+  const quietFill = isDark ? 'rgba(255, 255, 255, 0.1)' : withAlpha(Palette.white, 0.75);
+  const quietBorder = isDark ? 'rgba(255, 255, 255, 0.12)' : withAlpha(Palette.slate[900], 0.08);
+
+  return StyleSheet.create({
+    // Leftover height is split evenly above and below the capture group.
+    root: { flex: 1, justifyContent: 'center', gap: Spacing.base },
+    overlayRow: {
+      position: 'absolute',
+      top: Spacing.md,
+      left: Spacing.md,
+      right: Spacing.md,
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      gap: Spacing.sm,
     },
-    topRow: { flexDirection: 'row', alignItems: 'center' },
-    glassChip: {
+    chip: {
       flexDirection: 'row',
       alignItems: 'center',
       gap: Spacing.xs,
+      flexShrink: 1,
       paddingHorizontal: Spacing.md,
       paddingVertical: Spacing.xs + 2,
       borderRadius: BorderRadius.pill,
-      backgroundColor: GLASS,
+      backgroundColor: quietFill,
       borderWidth: StyleSheet.hairlineWidth,
-      borderColor: GLASS_BORDER,
+      borderColor: quietBorder,
     },
-    glassChipText: {
+    chipText: {
       ...Typography.caption,
       fontWeight: '600',
-      color: Palette.white,
-      letterSpacing: 0.2,
+      color: theme.text,
+      flexShrink: 1,
+    },
+    chipIcon: { color: theme.textSecondary },
+    chipWarning: {
+      backgroundColor: withAlpha(Palette.amber[500], isDark ? 0.2 : 0.16),
+      borderColor: withAlpha(Palette.amber[500], 0.4),
+    },
+    warningIcon: { color: isDark ? Palette.amber[200] : Palette.amber[700] },
+    statusText: {
+      ...Typography.caption,
+      fontWeight: '700',
+      color: theme.successText,
+      textAlign: 'center',
     },
     viewfinder: {
       alignItems: 'center',
-      gap: Spacing.sm,
-      paddingVertical: Spacing.xl,
-      paddingHorizontal: Spacing.base,
+      justifyContent: 'center',
+      gap: Spacing.xs,
+      flex: 1,
+      minHeight: 150,
+      maxHeight: VIEWFINDER_MAX,
+      paddingTop: Spacing.xxl,
+      paddingBottom: Spacing.xxl,
+      paddingHorizontal: Spacing.lg,
+      borderRadius: BorderRadius.lg,
+      overflow: 'hidden',
+      backgroundColor: stageBg,
+      borderWidth: StyleSheet.hairlineWidth,
+      borderColor: withAlpha(color, isDark ? 0.3 : 0.18),
     },
-    corner: {
-      position: 'absolute',
-      width: CORNER,
-      height: CORNER,
-      borderColor: 'rgba(255, 255, 255, 0.38)',
-    },
-    cornerTL: { top: 0, left: 0, borderTopWidth: 2, borderLeftWidth: 2, borderTopLeftRadius: 10 },
-    cornerTR: { top: 0, right: 0, borderTopWidth: 2, borderRightWidth: 2, borderTopRightRadius: 10 },
-    cornerBL: { bottom: 0, left: 0, borderBottomWidth: 2, borderLeftWidth: 2, borderBottomLeftRadius: 10 },
-    cornerBR: { bottom: 0, right: 0, borderBottomWidth: 2, borderRightWidth: 2, borderBottomRightRadius: 10 },
     iconStage: {
       width: ICON_STAGE,
       height: ICON_STAGE,
@@ -67,95 +94,88 @@ export const createHeroStyles = (color: string) =>
       width: ICON_STAGE,
       height: ICON_STAGE,
       borderRadius: BorderRadius.circle,
-      backgroundColor: withAlpha(color, 0.9),
+      backgroundColor: withAlpha(color, 0.5),
     },
-    glassIcon: {
+    stageIcon: {
       width: ICON_STAGE,
       height: ICON_STAGE,
       borderRadius: BorderRadius.circle,
       alignItems: 'center',
       justifyContent: 'center',
-      backgroundColor: 'rgba(255, 255, 255, 0.16)',
-      borderWidth: 1,
-      borderColor: 'rgba(255, 255, 255, 0.32)',
+      backgroundColor: withAlpha(color, isDark ? 0.22 : 0.14),
     },
-    iconColor: { color: Palette.white },
+    accentColor: { color: accentText },
     prompt: {
-      ...Typography.h2,
+      ...Typography.h3,
       fontWeight: '800',
-      letterSpacing: -0.4,
+      letterSpacing: -0.3,
       textAlign: 'center',
-      color: Palette.white,
+      color: theme.text,
     },
     subPrompt: {
-      ...Typography.body2,
-      color: 'rgba(255, 255, 255, 0.72)',
+      ...Typography.caption,
+      color: theme.textSecondary,
       textAlign: 'center',
     },
-    destinationPill: {
+    controls: {
       flexDirection: 'row',
-      alignItems: 'center',
-      gap: Spacing.xs,
-      maxWidth: '100%',
-      marginTop: Spacing.xs,
-      paddingHorizontal: Spacing.md,
-      paddingVertical: Spacing.xs + 2,
-      borderRadius: BorderRadius.pill,
-      backgroundColor: GLASS,
-      borderWidth: StyleSheet.hairlineWidth,
-      borderColor: GLASS_BORDER,
+      alignItems: 'flex-start',
+      justifyContent: 'space-evenly',
     },
-    destinationText: {
+    control: { alignItems: 'center', gap: Spacing.xs, minWidth: 88 },
+    // Same-height slot for every button so all three captions share a baseline.
+    buttonSlot: { height: SHUTTER, alignItems: 'center', justifyContent: 'center' },
+    sideButton: {
+      width: SIDE_BUTTON,
+      height: SIDE_BUTTON,
+      borderRadius: BorderRadius.circle,
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: quietFill,
+      borderWidth: StyleSheet.hairlineWidth,
+      borderColor: quietBorder,
+    },
+    sideButtonActive: { backgroundColor: shutterFill, borderColor: shutterFill },
+    sideIcon: { color: theme.text },
+    shutter: {
+      width: SHUTTER,
+      height: SHUTTER,
+      borderRadius: BorderRadius.circle,
+      alignItems: 'center',
+      justifyContent: 'center',
+      borderWidth: 3,
+      borderColor: withAlpha(color, isDark ? 0.55 : 0.4),
+    },
+    shutterCore: {
+      width: SHUTTER_CORE,
+      height: SHUTTER_CORE,
+      borderRadius: BorderRadius.circle,
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: shutterFill,
+      shadowColor: shutterFill,
+      shadowOffset: { width: 0, height: 6 },
+      shadowOpacity: 0.35,
+      shadowRadius: 12,
+      elevation: 6,
+    },
+    onColor: { color: Palette.white },
+    controlLabel: {
       ...Typography.caption,
       fontWeight: '600',
-      color: 'rgba(255, 255, 255, 0.9)',
-      flexShrink: 1,
+      color: theme.textSecondary,
+      textAlign: 'center',
     },
-    primaryButton: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      justifyContent: 'center',
-      gap: Spacing.sm,
-      minHeight: ControlSize.lg.height + 4,
-      borderRadius: BorderRadius.pill,
-      backgroundColor: Palette.white,
-      shadowColor: Palette.black,
-      shadowOffset: { width: 0, height: 6 },
-      shadowOpacity: 0.25,
-      shadowRadius: 12,
-      elevation: 4,
-    },
-    primaryText: {
-      ...Typography.body,
-      fontWeight: '700',
-      color: Palette.slate[900],
-    },
-    secondaryRow: { flexDirection: 'row', gap: Spacing.sm },
-    flexOne: { flex: 1 },
-    glassButton: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      justifyContent: 'center',
-      gap: Spacing.sm,
-      minHeight: ControlSize.lg.height,
-      borderRadius: BorderRadius.pill,
-      backgroundColor: GLASS,
-      borderWidth: StyleSheet.hairlineWidth,
-      borderColor: GLASS_BORDER,
-    },
-    glassButtonActive: {
-      backgroundColor: withAlpha(color, 0.55),
-      borderColor: 'rgba(255, 255, 255, 0.5)',
-    },
-    glassButtonText: {
-      ...Typography.body2,
-      fontWeight: '600',
-      color: Palette.white,
-    },
+    controlLabelPrimary: { color: theme.text, fontWeight: '700' },
     hint: {
       ...Typography.caption,
-      color: 'rgba(255, 255, 255, 0.6)',
+      position: 'absolute',
+      left: Spacing.md,
+      right: Spacing.md,
+      bottom: Spacing.md,
+      color: theme.textSecondary,
       textAlign: 'center',
     },
     disabled: { opacity: 0.5 },
   });
+};

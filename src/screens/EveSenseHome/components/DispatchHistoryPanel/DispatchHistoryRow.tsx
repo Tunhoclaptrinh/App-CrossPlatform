@@ -80,38 +80,34 @@ export function DispatchHistoryRow({
               })}
             </AppText>
           </TouchableOpacity>
-          <View style={styles.metadata}>
-            <AppBadge
-              label={t(
-                `evesense.delivery.shortStates.${entry.processingState}`,
-              )}
-              variant={tone}
-              size="sm"
-              style={styles.statusBadge}
-            />
-            <AppButton
-              testID={`history-details-${entry.eventId}`}
-              title={t(
-                expanded
-                  ? 'evesense.delivery.hideDetails'
-                  : 'evesense.delivery.showDetails',
-              )}
-              variant="ghost"
-              size="sm"
-              style={styles.detailButton}
-              accessibilityLabel={label}
-              accessibilityState={{ expanded }}
-              rightIcon={
-                expanded ? (
-                  <ChevronUp size={16} color={accent} />
-                ) : (
-                  <ChevronDown size={16} color={accent} />
-                )
-              }
-              onPress={onToggle}
-            />
-          </View>
         </View>
+        <AppBadge
+          label={t(`evesense.delivery.shortStates.${entry.processingState}`)}
+          variant={tone}
+          size="sm"
+          style={styles.statusBadge}
+        />
+        <AppButton
+          testID={`history-details-${entry.eventId}`}
+          variant="ghost"
+          size="sm"
+          style={styles.detailButton}
+          accessibilityLabel={label}
+          accessibilityHint={t(
+            expanded
+              ? 'evesense.delivery.hideDetails'
+              : 'evesense.delivery.showDetails',
+          )}
+          accessibilityState={{ expanded }}
+          leftIcon={
+            expanded ? (
+              <ChevronUp size={18} color={accent} />
+            ) : (
+              <ChevronDown size={18} color={accent} />
+            )
+          }
+          onPress={onToggle}
+        />
       </View>
       {expanded && (
         <View

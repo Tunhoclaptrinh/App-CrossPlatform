@@ -49,7 +49,8 @@ function MainTabBar({ state, navigation }: BottomTabBarProps) {
           icon: (
             <Icon
               color={isFocused ? theme.primary : theme.textSecondary}
-              size={20}
+              size={22}
+              strokeWidth={isFocused ? 2.4 : 1.9}
             />
           ),
           onLongPress: () =>

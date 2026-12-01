@@ -89,15 +89,39 @@ test('recheck refreshes volatile memory without writing preferences or calling a
   expect(await AsyncStorage.getItem('@app/unified_store')).toBe(storeBefore);
   expect(fetch).not.toHaveBeenCalled();
 });
-test('sufficient resources and a linked runtime still do not enable downloads or inference', async () => {
+test('sufficient resources show a consent-gated download that never starts on its own', async () => {
+  const fetch = jest.spyOn(globalThis, 'fetch');
   await render();
   expect(text()).toContain('Đạt ngưỡng tài nguyên ban đầu');
-  expect(text()).toContain('chưa bật tải hoặc suy luận');
+  expect(text()).toContain('Chưa có model');
+  const installButton = () =>
+    view.root.findAll(
+      node =>
+        node.props.testID === 'install-local-model-qwen3-0.6b-q8' &&
+        node.props.title !== undefined,
+    )[0];
+  expect(installButton().props.disabled).toBe(true);
+  const consent = view.root.findAll(
+    node =>
+      node.props.testID === 'local-model-consent' &&
+      typeof node.props.onValueChange === 'function',
+  )[0];
+  await act(async () => consent.props.onValueChange(true));
+  expect(installButton().props.disabled).toBe(false);
+  expect(fetch).not.toHaveBeenCalled();
   await press('local-ai-details');
   expect(text()).toContain('Qwen3 0.6B');
   expect(text()).toContain('chỉ xử lý chữ');
   expect(text()).toContain('chưa phải benchmark');
 });
+test('a reading shown for minutes still offers its download; the installer re-measures', async () => {
+  probe.mockResolvedValue({ ...capable(), measuredAt: Date.now() - 5 * 60_000 });
+  await render();
+  expect(
+    view.root.findAll(node => node.props.testID === 'install-local-model-qwen3-0.6b-q8').length,
+  ).toBeGreaterThan(0);
+});
+
 test('a missing native module reports recovery instead of claiming a working runtime', async () => {
   runtimeProbe.mockResolvedValue({status: 'unavailable', version: '0.13.0-rc.9', backendCount: 0});
   await render();

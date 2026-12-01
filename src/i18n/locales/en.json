@@ -205,6 +205,7 @@
       "reduceMotion": "Reduce motion",
       "reduceMotionDescription": "Reduce effects during navigation and interactions.",
       "about": "About EveSense",
+      "localDataTitle": "Data on this device",
       "localData": "Task configurations are safely stored on this device.",
       "availability": "Supports multimodal sensing, deterministic verification, and automation via Make.com, n8n, Zapier, or on-device.",
       "profileTitle": "Your EveSense",
@@ -260,7 +261,19 @@
       "lastTested": "Tested: {{time}}",
       "device": "On Device (Local)",
       "dispatchSuccess": "Event dispatched successfully",
-      "dispatchFailed": "Failed to dispatch event"
+      "dispatchFailed": "Failed to dispatch event",
+      "httpsRequired": "Public addresses must use HTTPS. Plain HTTP is only allowed on a private network.",
+      "lanHttpTitle": "Use unencrypted HTTP?",
+      "lanHttpMessage": "This address is on a private network but uses HTTP, so traffic is not encrypted in transit. Continue only if you trust this network (for example a self-hosted Gateway at home).",
+      "lanHttpConfirm": "Use HTTP anyway",
+      "health": {
+        "ok": "Working",
+        "queued": "{{count}} items waiting",
+        "error": "Last attempt failed",
+        "untested": "Not tested"
+      },
+      "multipart": "Send as multipart (binary WebP photo)",
+      "multipartHint": "Only enable if your workflow reads the metadata and media parts. The bundled Make blueprint, n8n template and Gateway read JSON."
     },
     "router": {
       "auto": "Auto detect",
@@ -364,12 +377,12 @@
     "backup": {
       "title": "Backup & restore",
       "description": "Keep your connections, tasks and appearance when moving devices or reinstalling.",
-      "sensitiveNotice": "The unencrypted JSON contains webhook URLs, tokens and connection keys. Keep it private. Login sessions, images, chat and the offline queue are excluded.",
+      "sensitiveNotice": "The backup is encrypted with your password (AES-256-GCM, PBKDF2). It still contains webhook URLs, tokens and keys, so never send the password with the file. It excludes sessions, photos, chat content and the offline queue.",
       "consent": "I understand the backup contains private connection details",
       "export": "Share configuration backup",
       "import": "Restore a backup",
       "closeImport": "Close backup import",
-      "pasteLabel": "Paste backup JSON",
+      "pasteLabel": "Paste the backup (encrypted or legacy JSON)",
       "inspect": "Check backup",
       "preview": "{{connections}} connections · {{tasks}} tasks",
       "previewAppearance": "Font: {{font}} · Controls: {{controls}} · Header: {{header}}",
@@ -389,7 +402,11 @@
         "sm": "Small",
         "md": "Medium",
         "lg": "Large"
-      }
+      },
+      "passwordLabel": "Backup password",
+      "passwordHint": "At least 8 characters. You need this exact password to restore; the app does not keep it.",
+      "importPasswordLabel": "Backup password",
+      "wrongPassword": "Wrong password or the backup was altered. Current data is unchanged."
     },
     "chatDraft": {
       "discardTitle": "Discard the unsent draft?",
@@ -485,11 +502,14 @@
       "unnamedTask": "Unnamed task",
       "openActivity": "{{name}}. {{status}}. {{destination}}. Open details.",
       "activityDetails": "Activity details",
-      "recordedAt": "Recorded at: {{value}}"
+      "recordedAt": "Recorded at: {{value}}",
+      "clearHistory": "Clear history",
+      "clearHistoryTitle": "Clear all delivery history?",
+      "clearHistoryMessage": "The on-device log of deliveries will be permanently deleted. Data already delivered and items waiting in the queue are not affected."
     },
     "voiceLab": {
-      "title": "Voice & gestures · simulation",
-      "description": "Real recording is available in Tasks. Tests here are simulations; wake word and spoken responses are not integrated yet.",
+      "title": "Voice & gestures",
+      "description": "Real recording lives in Capture. Read-aloud uses the system voice. Wake word and continuous conversation are not available yet; the voice command test here is a simulation.",
       "idle": "Simulated waveform",
       "active": "Simulating",
       "notRecording": "No recording",
@@ -499,21 +519,24 @@
       "started": "Simulating the interface without using the microphone.",
       "finished": "Simulation finished. Assigned scenario: {{action}}. No speech was recognized or real command run.",
       "cancelled": "Simulation stopped.",
-      "shakeMessage": "Simulated shake. Assigned scenario: {{action}}. No sensor was read or task run.",
-      "voiceSaved": "Saved voice preference: {{voice}}. Spoken replies are not active.",
-      "voiceOptions": "VOICE PREFERENCES · NO AUDIO PLAYBACK",
+      "shakeMessage": "Simulated shake: the assigned task is {{action}}. Shake the phone while Capture is open to run it.",
+      "voiceSaved": "Voice set to {{voice}}.",
+      "voiceOptions": "VOICE · TAP TO PREVIEW",
       "wakePreference": "Saves the wake-word preference; microphone listening and wake-up are not active.",
-      "ttsPreference": "Saves the spoken-reply preference; no audio is played yet.",
+      "ttsPreference": "Read replies aloud after sending or saving, in the chosen voice.",
       "conversationPreference": "Saves the continuous-conversation preference; no open microphone or spoken dialogue yet.",
-      "entryDescription": "Save preferences and simulate gestures; real recording is in Tasks. Wake word and spoken responses are not integrated yet.",
+      "entryDescription": "Shake, double tap, mic key and read-aloud. Wake word is not available yet.",
       "preferenceOn": "Preference on",
       "preferenceOff": "Preference off",
       "mappingTitle": "Assigned task",
       "sensitivityTitle": "Shake sensitivity",
-      "shakePreference": "Save the task assigned to shaking. A test button is available; the physical sensor is not connected yet.",
+      "shakePreference": "Shake firmly while Capture is open to run the assigned task. Only listens while the app is open.",
       "doubleTapPreference": "Double-tap the Tasks viewfinder to open the assigned task. Review before sending.",
       "holdTitle": "Microphone shortcut in Tasks",
-      "holdPreference": "Press the Tasks microphone to open recording. Stop, listen back and confirm before sending."
+      "holdPreference": "Press the Tasks microphone to open recording. Stop, listen back and confirm before sending.",
+      "sample": "Hi, I am Eve. This is the voice you just picked.",
+      "ttsUnavailable": "No speech engine on this device. Install Google Text-to-Speech.",
+      "ttsFallback": "No Vietnamese voice yet; using the device default voice."
     },
     "nativeMedia": {
       "camera": "Camera",
@@ -674,6 +697,9 @@
       "unknown": "Unavailable",
       "probeFailed": "Device checks could not finish. The existing recognizer is retained; try again.",
       "measurements": "RAM: {{total}} · Available: {{available}} · Free storage: {{disk}}",
+      "statTotal": "RAM",
+      "statAvailable": "Available",
+      "statDisk": "Free storage",
       "hardwareBlocked": "No AI model installation recommended yet",
       "hardwareEligible": "Meets initial resource budgets",
       "runtimePending": "This app build does not yet include a runtime for downloadable models. Keyword recognition, photos and local evidence remain available.",
@@ -693,8 +719,37 @@
         "diskUnknown": "Free model storage could not be measured.",
         "diskLow": "There is not enough free space to download, verify and store the model safely."
       },
-      "runtimeLinked": "llama.rn {{version}} is linked (experimental). No model is installed; downloads and inference remain disabled. Built-in recognition stays active.",
-      "runtimeUnavailable": "The native runtime could not initialize. Use a build containing the module and recheck; built-in recognition remains available."
+      "runtimeLinked": "llama.rn {{version}} runtime linked (experimental). No model on this device yet; you can download one below. The lightweight recogniser keeps working.",
+      "runtimeUnavailable": "The native runtime could not initialize. Use a build containing the module and recheck; built-in recognition remains available.",
+      "modelsTitle": "On-device AI model",
+      "download": "Download",
+      "consent": "I agree to download the model from Hugging Face (uses data; stored privately in the app)",
+      "modelMeta": "{{size}} MB · {{languages}} · {{license}}",
+      "modelTooBig": "Not enough RAM or free storage for this model.",
+      "installed": "Model downloaded and verified (SHA-256 matches).",
+      "installedBadge": "Installed",
+      "installedHint": "When saving on the device, Eve replies briefly with this model. Nothing is sent anywhere.",
+      "test": "Try a reply",
+      "testPrompt": "Bought a 45k coffee at Highlands this morning",
+      "testResult": "“{{reply}}” · {{seconds}} s",
+      "testFailed": "The model did not reply (timed out or runtime error).",
+      "remove": "Remove model",
+      "removeTitle": "Remove the on-device model?",
+      "removeMessage": "The model file will be deleted from this device. You can download it again later.",
+      "removed": "Model removed.",
+      "language": {
+        "vi": "Vietnamese",
+        "en": "English"
+      },
+      "errors": {
+        "modelBusy": "Another model operation is running. Try again.",
+        "consentRequired": "Turn on download consent first.",
+        "modelCancelled": "Download cancelled.",
+        "modelIncompatible": "The device lacks resources now or the runtime is not ready.",
+        "modelCorrupt": "The downloaded file did not match its checksum and was discarded.",
+        "modelDownloadFailed": "The download did not finish. Check the network and try again."
+      },
+      "runtimeLinkedWithModel": "llama.rn {{version}} runtime linked (experimental) with a model on this device. The lightweight recogniser keeps working."
     },
     "workflowCatalog": {
       "title": "Workflow catalog",
@@ -750,15 +805,17 @@
       "connectHint": "Captures are still saved on this device. Tap to connect.",
       "orUse": "or",
       "runTask": "Run {{name}}",
-      "greetingMorning": "Good morning",
-      "greetingAfternoon": "Good afternoon",
-      "greetingEvening": "Good evening",
       "add": "Add",
       "emptyWidgetTitle": "Create your first capture button",
       "emptyWidgetHint": "Pick a template like receipts or belongings — one tap to save.",
       "emptyWidgetAction": "Browse templates",
       "modeAuto": "Auto detect",
-      "modeManual": "Selected"
+      "modeManual": "Selected",
+      "justNow": "Just now",
+      "minutesAgo": "{{count}}m",
+      "hoursAgo": "{{count}}h",
+      "daysAgo": "{{count}}d",
+      "noCloud": "No cloud connected"
     },
     "activity": {
       "title": "Activity",
@@ -797,6 +854,65 @@
     "editor": {
       "previewEyebrow": "PREVIEW",
       "previewHint": "This button appears under My quick tasks on the Capture tab."
+    },
+    "queue": {
+      "pendingCount": "{{count}} items not sent to the cloud",
+      "sendAll": "Send all",
+      "addConnection": "Add connection",
+      "noConnectionHint": "Add a Make, n8n or Gateway connection to send these items to the cloud.",
+      "actionsTitle": "Item on this device",
+      "resend": "Send to the cloud",
+      "delete": "Delete from device",
+      "deleteTitle": "Delete this item?",
+      "deleteMessage": "The item will be permanently deleted from this device and cannot be restored.",
+      "sent": "Sent to {{destination}}.",
+      "failed": "Not sent. {{message}}",
+      "noConnection": "No cloud connection to send with.",
+      "summary": "Sent {{sent}} · Failed {{failed}} · Skipped {{skipped}}",
+      "failedTimes": "Failed {{count}} times · still on this device",
+      "deleted": "Deleted from this device.",
+      "deleteError": "Could not delete. Please try again.",
+      "syncing": "Sending…",
+      "autoRetry": "Retrying automatically at {{time}} (attempt {{attempt}}/{{max}})",
+      "failedHttp": "HTTP {{status}} error · resend manually"
+    },
+    "hitl": {
+      "countdown": "Closes in {{seconds}} s; you can answer later in Activity.",
+      "pendingTitle": "Awaiting confirmation",
+      "pendingHint": "A workflow is waiting for your choice. Tap to answer.",
+      "outcome": {
+        "sent": "Choice sent.",
+        "expired": "The request expired on the workflow side.",
+        "failed": "Could not send your choice. You can try again."
+      },
+      "status": {
+        "awaiting": "Waiting for your choice",
+        "sending": "Sending choice",
+        "failed": "Choice not sent"
+      }
+    },
+    "pairing": {
+      "title": "Pair a connection",
+      "scan": "Scan QR",
+      "scanUnavailable": "The QR scanner is not available on this device. Scan with the Camera app to open the evesense://pair link instead.",
+      "destination": "Sends to",
+      "data": "Data that will be sent",
+      "dataBasic": "Photo, note and speech transcript, capture type",
+      "dataWithLocation": "Photo, note and speech transcript, capture type, location",
+      "connect": "Connect",
+      "connectHttp": "Connect (local HTTP)",
+      "connected": "Connected and test ping succeeded.",
+      "done": "Done",
+      "saveError": "Could not save the connection. Try again.",
+      "errors": {
+        "notPairingLink": "This QR code is not an EveSense pairing code.",
+        "invalidPayload": "Invalid QR code. Nothing was saved.",
+        "unsupportedVersion": "This QR code needs a newer app version. Nothing was saved.",
+        "expired": "This QR code has expired. Create a new one.",
+        "invalidUrl": "The webhook address in the QR code is invalid.",
+        "httpPublic": "The QR code points to a public address without HTTPS and was refused.",
+        "invalidSecret": "The secret in the QR code is too short (needs ≥ 32 bytes)."
+      }
     }
   },
   "common": {

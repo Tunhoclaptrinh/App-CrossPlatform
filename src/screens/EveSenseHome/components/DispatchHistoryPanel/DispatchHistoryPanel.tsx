@@ -2,8 +2,16 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ScrollView, useWindowDimensions, View } from 'react-native';
 import { useIsFocused } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
-import { History, Info, RefreshCw, Search, X } from 'lucide-react-native';
-import { AppButton, AppCard, AppInput, AppText, CupertinoIconTile } from '@/components';
+import { History, Info, RefreshCw, Search, Trash2, X } from 'lucide-react-native';
+import {
+  AppButton,
+  AppCard,
+  AppInput,
+  AppScrollView,
+  AppText,
+  ConfirmDialog,
+  CupertinoIconTile,
+} from '@/components';
 import { BorderRadius, Colors, Palette } from '@/constants';
 import { useThemeMode } from '@/hooks';
 import { readableAccentColor } from '@/utils';
@@ -44,6 +52,7 @@ export function DispatchHistoryPanel({
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [showInfo, setShowInfo] = useState(false);
   const [retryKey, setRetryKey] = useState(0);
+  const [confirmClear, setConfirmClear] = useState(false);
   const filtersRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const focused = useIsFocused();
   useEffect(() => {
@@ -160,6 +169,19 @@ export function DispatchHistoryPanel({
               }}
             />
           )}
+          {entries.length > 0 && (
+            <AppButton
+              testID="history-clear"
+              accessibilityLabel={t('evesense.delivery.clearHistory')}
+              variant="ghost"
+              size="sm"
+              style={styles.iconButton}
+              borderRadius={BorderRadius.pill}
+              disabled={loading}
+              leftIcon={<Trash2 size={18} color={theme.textSecondary} />}
+              onPress={() => setConfirmClear(true)}
+            />
+          )}
           <AppButton
             testID="history-refresh"
             accessibilityLabel={t('evesense.delivery.retryRead')}
@@ -249,10 +271,12 @@ export function DispatchHistoryPanel({
               }
             />
           )}
-          <ScrollView
+          <AppScrollView
             ref={filtersRef}
             horizontal
-            showsHorizontalScrollIndicator
+            indicatorVisible={false}
+            removeClippedSubviews={false}
+            showsHorizontalScrollIndicator={false}
             style={styles.filterRail}
             contentContainerStyle={styles.filters}
           >
@@ -280,7 +304,7 @@ export function DispatchHistoryPanel({
                 }}
               />
             ))}
-          </ScrollView>
+          </AppScrollView>
           {(query.trim() ||
             filter !== 'all' ||
             entries.length > HISTORY_PREVIEW_SIZE) && (
@@ -372,6 +396,20 @@ export function DispatchHistoryPanel({
           )}
         </>
       )}
+      <ConfirmDialog
+        visible={confirmClear}
+        title={t('evesense.delivery.clearHistoryTitle')}
+        message={t('evesense.delivery.clearHistoryMessage')}
+        confirmText={t('evesense.delivery.clearHistory')}
+        cancelText={t('common.cancel')}
+        destructive
+        onConfirm={async () => {
+          setConfirmClear(false);
+          await dispatchHistory.clear().catch(() => undefined);
+          setRetryKey(value => value + 1);
+        }}
+        onCancel={() => setConfirmClear(false)}
+      />
     </AppCard>
   );
 }

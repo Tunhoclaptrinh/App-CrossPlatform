@@ -1,6 +1,7 @@
 import React from 'react';
 import { View } from 'react-native';
 import Svg, { Defs, LinearGradient, RadialGradient, Rect, Stop } from 'react-native-svg';
+import { Colors } from '@/constants/colors';
 import { useThemeMode } from '@/hooks/useThemeMode';
 import type { AppleMeshBackgroundProps, MeshVariant } from './types';
 import { styles } from './styles';
@@ -10,7 +11,7 @@ export const AppleMeshBackground: React.FC<AppleMeshBackgroundProps> = React.mem
   style,
   children,
 }) => {
-  const { isDark } = useThemeMode();
+  const { isDark, theme } = useThemeMode();
 
   // Curated Apple iOS 18 Dynamic Wallpaper Mesh Palettes (High contrast for frosted glass)
   const getGradients = () => {
@@ -59,11 +60,14 @@ export const AppleMeshBackground: React.FC<AppleMeshBackgroundProps> = React.mem
               radial3: { color: '#34D399', opacity: 0.05, cx: '50%', cy: '50%', r: '35%' },
             }
           : {
-              base: '#F4F6F9',
-              linear: ['#EEF2F6', '#F3F6FA', '#F8FAFC'],
-              radial1: { color: '#38BDF8', opacity: 0.16, cx: '85%', cy: '8%', r: '55%' },
-              radial2: { color: '#818CF8', opacity: 0.12, cx: '10%', cy: '85%', r: '55%' },
-              radial3: { color: '#34D399', opacity: 0.08, cx: '50%', cy: '50%', r: '35%' },
+              // Cool grey canvas with soft glows tinted by the active accent, so
+              // white glass cards read as raised panes and the page stays in one
+              // hue family whatever accent the user picks.
+              base: Colors.light.background,
+              linear: ['#E8ECF2', Colors.light.background, '#F1F3F7'],
+              radial1: { color: theme.primary, opacity: 0.2, cx: '88%', cy: '6%', r: '70%' },
+              radial2: { color: theme.primary, opacity: 0.1, cx: '8%', cy: '88%', r: '65%' },
+              radial3: { color: '#FFFFFF', opacity: 0.55, cx: '30%', cy: '40%', r: '45%' },
             };
 
       case 'aurora':

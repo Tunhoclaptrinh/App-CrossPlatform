@@ -10,33 +10,29 @@ import {
   ScrollView,
   LayoutAnimation,
 } from 'react-native';
-import { useFocusEffect } from '@react-navigation/native';
+import { useFocusEffect, useIsFocused } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
 import {
   CalendarDays,
   ChevronRight,
-  CloudOff,
   Package,
   Plus,
   Receipt,
   Settings2,
-  Smartphone,
   Sparkles,
   Zap,
 } from 'lucide-react-native';
 import {
-  AppBadge,
   AppButton,
   AppCard,
-  AppListGroup,
-  AppListItem,
   AppScreenLayout,
   AppText,
-  CupertinoIconTile,
+  AppScrollView,
 } from '@/components';
-import { Palette } from '@/constants';
+import { Palette, Spacing } from '@/constants';
 import { useAppStore, useThemeMode } from '@/hooks';
-import { offlineQueue, resolveIntent } from '@/services/evesense';
+import { offlineQueue, onOutboxChanged, resolveIntent } from '@/services/evesense';
+import type { HitlRecord } from '@/services/evesense';
 import type { QueuedOfflineEvent } from '@/services/evesense';
 import type {
   QuickTask,
@@ -49,14 +45,28 @@ import type { EveSenseHomeScreenProps } from '@/navigation/types';
 import { MultimodalDialogueSheet } from './components/MultimodalDialogueSheet';
 import { createStyles } from './styles';
 import { CaptureHero } from './components/CaptureHero';
+import { RecentCaptures } from './components/RecentCaptures';
 import { StoryBubble } from './components/StoryBubble';
-import { EmptyTaskWidget, TaskWidget } from './components/TaskWidget';
-import { FadeInView, PressableScale } from '@/screens/EveSenseShared';
+import { TaskChip } from './components/TaskChip';
+import { HitlSheet } from './components/HitlSheet';
+import { PairingSheet } from '@/screens/EveSenseSettings/components/PairingSheet';
+import {
+  FadeInView,
+  PressableScale,
+  TextLinkButton,
+  useConnectionSecretMigration,
+  useOutboxAutoSync,
+  usePairingLinks,
+  usePairingState,
+  useTabBarIndicatorInsets,
+} from '@/screens/EveSenseShared';
 import {
   CATEGORY_COLORS,
   templatePresentation,
 } from '@/screens/TemplateLibrary/presentation';
 import { dispatchTrackedTask } from '@/services/evesense/dispatchHistory';
+import { speak, subscribeShake } from '@/services/device';
+import { generateLocalReply } from '@/services/ai/onDevice/localModel';
 import { dispatchWithArchive } from '@/services/evesense/archiveDispatch';
 import type { DispatchTaskPayload } from '@/services/evesense/dispatcher';
 import type { ProcessingState } from '@/services/evesense/deliveryStatus';
@@ -67,11 +77,18 @@ import type { SensingProfile, CaptureDraft } from './types';
 export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
   navigation,
 }) => {
+  const tabBarIndicatorInsets = useTabBarIndicatorInsets();
+  useConnectionSecretMigration();
+  useOutboxAutoSync();
+  const pairing = usePairingState();
+  usePairingLinks(pairing.open);
   const { t } = useTranslation();
   const { theme, reduceMotion, hapticsEnabled } = useThemeMode();
   const accentColor = readableAccentColor(theme);
   const tasks = useAppStore(state => state.quickTasks);
   const gestureSettings = useAppStore(state => state.gestureSettings);
+  const voiceSettings = useAppStore(state => state.voiceSettings);
+  const focused = useIsFocused();
   const connections = useAppStore(state => state.connections);
   const routingMode = useAppStore(state => state.routingMode);
   const hydration = useAppStore(state => state.storeHydrationStatus);
@@ -80,6 +97,7 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
   const [currentTriggerSource, setCurrentTriggerSource] =
     useState<TriggerSource>('manual_fab');
   const [isRecording, setIsRecording] = useState(false);
+  const [hitlLive, setHitlLive] = useState<HitlRecord | null>(null);
   const [confirmationVisible, setConfirmationVisible] = useState(false);
   const [isTransmitting, setIsTransmitting] = useState(false);
   const [selectedTask, setSelectedTask] = useState<QuickTask | null>(null);
@@ -92,8 +110,8 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
     processingState?: ProcessingState;
   }>({ type: 'idle', message: '' });
   const lastTapRef = useRef(0);
-  const profileScrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const contentScrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const profileScrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const profileLayouts = useRef(
     new Map<InferredIntent, { x: number; width: number }>(),
   );
@@ -151,8 +169,8 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
   const currentProfile =
     profiles.find(profile => profile.id === detection.intent) ?? profiles[0];
   const styles = useMemo(
-    () => createStyles(theme),
-    [theme],
+    () => createStyles(theme, tabBarIndicatorInsets.bottom + Spacing.sm),
+    [theme, tabBarIndicatorInsets.bottom],
   );
   const boundConnection = useMemo(() => {
     if (routingMode === 'edge_local') return undefined;
@@ -196,6 +214,7 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
       refreshHistory();
     }, [refreshHistory]),
   );
+  useEffect(() => onOutboxChanged(() => refreshHistory()), [refreshHistory]);
   const handleDraftChange = useCallback(
     (next: CaptureDraft) => {
       const nextIntent = resolveIntent(
@@ -343,10 +362,16 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
           typeof result.data.aiReply === 'string'
             ? result.data.aiReply
             : undefined;
+        // Saved on the device: let an installed on-device model reply (nothing leaves the phone).
+        const localReply =
+          !cloudReply && result.success && result.delivery === 'local'
+            ? await generateLocalReply(capture.note ?? '')
+            : undefined;
+        const reply = cloudReply ?? localReply?.text;
         setTransmissionFeedback({
           type: result.success ? 'success' : 'error',
           message: `${
-            cloudReply ? `${result.message}\n${cloudReply}` : result.message
+            reply ? `${result.message}\n${reply}` : result.message
           }${
             result.historySaved === false
               ? `\n${t('evesense.delivery.notRecorded')}`
@@ -357,6 +382,20 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
         if (hapticsEnabled) {
           if (result.success) haptics.success();
           else haptics.warning();
+        }
+        if (result.hitl) {
+          // The workflow asks the user to choose (SRS §7.4): swap to the confirmation sheet.
+          setConfirmationVisible(false);
+          setHitlLive(result.hitl);
+        }
+        if (voiceSettings.autoReadResponses) {
+          // Read the AI reply when there is one, otherwise the save/send result.
+          speak(
+            reply ?? result.message,
+            voiceSettings.aiVoice,
+            voiceSettings.speechRate,
+            cloudReply ? 'vi-VN' : localReply?.language ?? 'vi-VN',
+          );
         }
         await refreshHistory();
       } catch {
@@ -380,26 +419,40 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
       destinationLabel,
       t,
       refreshHistory,
+      voiceSettings,
     ],
   );
 
-  const recentEvents = localEvents.slice(0, 3);
-  const hour = new Date().getHours();
-  const greeting = t(
-    hour < 11
-      ? 'evesense.home.greetingMorning'
-      : hour < 18
-      ? 'evesense.home.greetingAfternoon'
-      : 'evesense.home.greetingEvening',
-  );
+  // Real shake: only while Capture is on screen and no capture sheet is open.
+  const triggerRef = useRef(triggerActionNode);
+  triggerRef.current = triggerActionNode;
+  const shakeArmed =
+    gestureSettings.shakeToTrigger &&
+    gestureSettings.shakeAction !== 'none' &&
+    focused &&
+    !confirmationVisible &&
+    !disabled;
+  useEffect(() => {
+    if (!shakeArmed) return;
+    return subscribeShake(gestureSettings.shakeSensitivity, () => {
+      if (hapticsEnabled) haptics.heavy();
+      triggerRef.current(gestureSettings.shakeAction, 'shake_gesture');
+    });
+  }, [shakeArmed, gestureSettings.shakeSensitivity, gestureSettings.shakeAction, hapticsEnabled]);
+
+  const recentEvents = localEvents.slice(0, 6);
+  const needsConnection = !boundConnection && routingMode !== 'edge_local';
   return (
     <AppScreenLayout
+      floatingHeader
+      indicatorInsets={tabBarIndicatorInsets}
       scrollRef={contentScrollRef}
       surface="theme"
       bottomInset={false}
       contentContainerStyle={styles.contentContainer}
       header={{
         title: t('evesense.brand'),
+        leftContainerStyle: styles.headerLeft,
         leftAction: (
           <View style={styles.headerBrandBadge}>
             <Sparkles size={18} color={accentColor} />
@@ -429,20 +482,13 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
         </AppCard>
       )}
 
-      <FadeInView index={0} style={styles.greeting}>
-        <AppText style={styles.greetingCaption}>
-          {t('evesense.home.subtitle')}
-        </AppText>
-        <AppText style={styles.greetingTitle} accessibilityRole="header">
-          {greeting}
-        </AppText>
-      </FadeInView>
-
       {/* Story-style profile rail */}
       <FadeInView index={1}>
-        <ScrollView
+        <AppScrollView
           ref={profileScrollRef}
           horizontal
+          indicatorVisible={false}
+          removeClippedSubviews={false}
           showsHorizontalScrollIndicator={false}
           style={styles.storyRail}
           contentContainerStyle={styles.storyScroll}
@@ -482,10 +528,10 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
               }}
             />
           ))}
-        </ScrollView>
+        </AppScrollView>
       </FadeInView>
 
-      <FadeInView index={2}>
+      <FadeInView index={2} style={styles.captureArea}>
         <CaptureHero
           profile={currentProfile}
           automatic={activeProfile === 'auto'}
@@ -494,7 +540,23 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
               ? t('evesense.router.edgeHint')
               : currentProfile.subPrompt
           }
-          destinationLabel={destinationLabel}
+          destinationLabel={
+            needsConnection ? t('evesense.home.noCloud') : destinationLabel
+          }
+          destinationWarning={needsConnection}
+          destinationAccessibilityLabel={
+            needsConnection ? t('evesense.router.connect') : undefined
+          }
+          onDestinationPress={
+            needsConnection
+              ? () => navigation.navigate('AdvancedSettings')
+              : undefined
+          }
+          statusText={
+            activeProfile === 'auto' && detection.intent !== 'auto'
+              ? t('evesense.router.detected', { intent: currentProfile.label })
+              : undefined
+          }
           disabled={disabled}
           recordDisabled={disabled || !gestureSettings.holdToTalk}
           isRecording={isRecording}
@@ -508,68 +570,41 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
           onWrite={() => triggerActionNode(activeProfile, 'quick_chip')}
         />
       </FadeInView>
-      {activeProfile === 'auto' && detection.intent !== 'auto' && (
-        <AppText accessibilityLiveRegion="polite" style={styles.detectionText}>
-          {t('evesense.router.detected', { intent: currentProfile.label })}
-        </AppText>
-      )}
 
-      {!boundConnection && routingMode !== 'edge_local' && (
-        <FadeInView index={3}>
-          <AppListGroup surface="theme">
-            <AppListItem
-              title={t('evesense.home.connectTitle')}
-              subtitle={t('evesense.home.connectHint')}
-              accessibilityLabel={t('evesense.router.connect')}
-              numberOfLinesSubtitle={2}
-              showDivider={false}
-              onPress={() => navigation.navigate('AdvancedSettings')}
-              leading={
-                <CupertinoIconTile
-                  icon={CloudOff}
-                  baseColor={Palette.amber[600]}
-                  size="sm"
-                />
-              }
-            />
-          </AppListGroup>
-        </FadeInView>
-      )}
-
-      {/* Saved quick tasks as widgets */}
-      <FadeInView index={4} style={styles.section}>
-        <View style={styles.sectionHeader}>
-          <AppText style={styles.sectionTitle}>{t('evesense.hubTitle')}</AppText>
-          {tasks.length > 0 && (
-            <PressableScale
-              accessibilityLabel={t('evesense.home.add')}
-              onPress={() => navigation.navigate('TemplateLibrary')}
-              style={styles.seeAll}
-            >
-              <Plus size={14} color={accentColor} />
-              <AppText style={styles.seeAllText}>{t('evesense.home.add')}</AppText>
-            </PressableScale>
-          )}
-        </View>
-        {tasks.length === 0 ? (
-          <EmptyTaskWidget
-            title={t('evesense.home.emptyWidgetTitle')}
-            hint={t('evesense.home.emptyWidgetHint')}
-            action={t('evesense.home.emptyWidgetAction')}
-            color={Palette.primary[600]}
-            onPress={() => navigation.navigate('TemplateLibrary')}
-          />
-        ) : (
-          <View style={styles.widgetGrid}>
-            {tasks.map(task => {
-              const { Icon, category } = templatePresentation(task.templateId);
-              return (
-                <View key={task.id} style={styles.widgetCell}>
-                  <TaskWidget
+      {/* Dock: quick tasks and recent captures, one compact row each */}
+      <FadeInView index={3} style={styles.dock}>
+        <View style={styles.dockGroup}>
+          <AppText style={styles.dockLabel}>{t('evesense.hubTitle')}</AppText>
+          <AppScrollView
+            horizontal
+            indicatorVisible={false}
+            removeClippedSubviews={false}
+            showsHorizontalScrollIndicator={false}
+            style={styles.dockRail}
+            contentContainerStyle={styles.dockRow}
+          >
+            {tasks.length === 0 ? (
+              <PressableScale
+                accessibilityLabel={t('evesense.home.emptyWidgetAction')}
+                onPress={() => navigation.navigate('TemplateLibrary')}
+                style={styles.dockEmpty}
+              >
+                <Sparkles size={15} color={accentColor} />
+                <AppText style={styles.dockEmptyText}>
+                  {t('evesense.home.emptyWidgetTitle')}
+                </AppText>
+              </PressableScale>
+            ) : (
+              tasks.map(task => {
+                const { Icon, category } = templatePresentation(
+                  task.templateId,
+                );
+                return (
+                  <TaskChip
+                    key={task.id}
                     testID={`run-task-${task.id}`}
                     editTestID={`edit-task-${task.id}`}
                     title={task.name}
-                    subtitle={t(`evesense.templates.${task.templateId}.title`)}
                     icon={Icon}
                     color={CATEGORY_COLORS[category] ?? Palette.primary[600]}
                     disabled={disabled}
@@ -585,79 +620,56 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
                       })
                     }
                   />
-                </View>
-              );
-            })}
+                );
+              })
+            )}
+            <PressableScale
+              accessibilityLabel={t('evesense.home.add')}
+              onPress={() => navigation.navigate('TemplateLibrary')}
+              style={styles.dockAdd}
+            >
+              <Plus size={18} color={accentColor} />
+            </PressableScale>
+          </AppScrollView>
+        </View>
+
+        {(recentEvents.length > 0 || historyError) && (
+          <View style={styles.dockGroup}>
+            <AppText style={styles.dockLabel}>
+              {t('evesense.home.recentTitle')}
+            </AppText>
+            <AppScrollView
+              horizontal
+              indicatorVisible={false}
+              removeClippedSubviews={false}
+              showsHorizontalScrollIndicator={false}
+              style={styles.dockRail}
+              contentContainerStyle={styles.dockRow}
+            >
+              {historyError ? (
+                <AppText accessibilityRole="alert" style={styles.recentError}>
+                  {t('evesense.storageError')}
+                </AppText>
+              ) : (
+                <RecentCaptures
+                  variant="strip"
+                  events={recentEvents}
+                  onOpen={() => navigation.navigate('Activity')}
+                />
+              )}
+              <TextLinkButton
+                testID="open-activity"
+                title={t('evesense.home.seeAll')}
+                trailingIcon={ChevronRight}
+                onPress={() => navigation.navigate('Activity')}
+              />
+            </AppScrollView>
           </View>
         )}
       </FadeInView>
 
-      {/* Recent captures waiting on this device */}
-      {(recentEvents.length > 0 || historyError) && (
-        <FadeInView index={5} style={styles.section}>
-          <View style={styles.sectionHeader}>
-            <AppText style={styles.sectionTitle}>
-              {t('evesense.home.recentTitle')}
-            </AppText>
-            <PressableScale
-              testID="open-activity"
-              accessibilityLabel={t('evesense.home.seeAll')}
-              onPress={() => navigation.navigate('Activity')}
-              style={styles.seeAll}
-            >
-              <AppText style={styles.seeAllText}>
-                {t('evesense.home.seeAll')}
-              </AppText>
-              <ChevronRight size={14} color={accentColor} />
-            </PressableScale>
-          </View>
-          {historyError ? (
-            <AppText accessibilityRole="alert">
-              {t('evesense.storageError')}
-            </AppText>
-          ) : (
-            <AppListGroup surface="theme">
-              {recentEvents.map((event, index) => (
-                <AppListItem
-                  key={event.id}
-                  title={event.payload.note || event.taskName}
-                  subtitle={t(
-                    event.localResult?.localOnly
-                      ? 'evesense.router.savedLocally'
-                      : 'evesense.router.queuedLocally',
-                  )}
-                  numberOfLinesTitle={1}
-                  showDivider={index < recentEvents.length - 1}
-                  leading={
-                    <CupertinoIconTile
-                      icon={Smartphone}
-                      baseColor={
-                        event.localResult?.localOnly
-                          ? Palette.emerald[600]
-                          : Palette.amber[600]
-                      }
-                      size="sm"
-                    />
-                  }
-                  trailing={
-                    <AppBadge
-                      label={t(
-                        `evesense.router.intents.${
-                          event.payload.inferredIntent ?? 'auto'
-                        }`,
-                      )}
-                      variant="neutral"
-                      size="sm"
-                      shape="pill"
-                    />
-                  }
-                />
-              ))}
-            </AppListGroup>
-          )}
-        </FadeInView>
-      )}
-
+      <HitlSheet record={hitlLive} countdown onClose={() => setHitlLive(null)} />
+      <PairingSheet payload={pairing.payload} error={pairing.error} onClose={pairing.close} />
       <MultimodalDialogueSheet
         visible={confirmationVisible}
         onClose={() => {

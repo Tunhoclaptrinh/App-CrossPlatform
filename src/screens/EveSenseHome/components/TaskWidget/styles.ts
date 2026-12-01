@@ -15,7 +15,7 @@ export const createWidgetStyles = (color: string) =>
   StyleSheet.create({
     widget: {
       minHeight: 156,
-      borderRadius: 24,
+      borderRadius: BorderRadius.lg,
       overflow: 'hidden',
       padding: Spacing.md,
       justifyContent: 'space-between',
@@ -34,7 +34,7 @@ export const createWidgetStyles = (color: string) =>
     glassIcon: {
       width: 40,
       height: 40,
-      borderRadius: 13,
+      borderRadius: BorderRadius.md,
       alignItems: 'center',
       justifyContent: 'center',
       backgroundColor: GLASS,
@@ -59,7 +59,7 @@ export const createWidgetStyles = (color: string) =>
     },
     subtitle: {
       ...Typography.caption,
-      color: 'rgba(255, 255, 255, 0.78)',
+      color: 'rgba(255, 255, 255, 0.92)',
     },
     runBadge: {
       position: 'absolute',
@@ -73,7 +73,7 @@ export const createWidgetStyles = (color: string) =>
       backgroundColor: GLASS,
     },
     emptyWidget: {
-      borderRadius: 24,
+      borderRadius: BorderRadius.lg,
       overflow: 'hidden',
       padding: Spacing.lg,
       gap: Spacing.sm,
@@ -93,7 +93,7 @@ export const createWidgetStyles = (color: string) =>
     },
     emptyHint: {
       ...Typography.body2,
-      color: 'rgba(255, 255, 255, 0.82)',
+      color: 'rgba(255, 255, 255, 0.92)',
     },
     emptyAction: {
       flexDirection: 'row',
@@ -109,6 +109,6 @@ export const createWidgetStyles = (color: string) =>
     emptyActionText: {
       ...Typography.body2,
       fontWeight: '700',
-      color: Palette.violet[600],
+      color,
     },
   });

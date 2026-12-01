@@ -19,6 +19,7 @@ import { useThemeMode } from '@/hooks/useThemeMode';
 import { BorderRadius, ControlSize, Spacing } from '@/constants/theme';
 import { Colors } from '@/constants/colors';
 import { haptics } from '@/utils/haptics';
+import { LiquidGlassBackdrop } from '../LiquidGlassBackdrop';
 import type { AppHeaderProps, AppHeaderAction, AppHeaderExpansionHelpers, AppHeaderCustomHelpers } from './types';
 import {
   styles,
@@ -107,7 +108,7 @@ const AppHeaderComponent: React.FC<AppHeaderProps> = React.memo(({
   transparent = false,
   backgroundColor,
   backgroundOpacity,
-  glass: _glass,
+  glass = false,
   borderBottom,
   contrast,
   borderRadius,
@@ -347,7 +348,7 @@ const AppHeaderComponent: React.FC<AppHeaderProps> = React.memo(({
 
   // Resolve search appearance: automatically harmonizes with the header's variant by default
   const defaultSearchVariant: import('../surfaceUtils').ControlVariant =
-    (isCapsuleVariant || isIslandVariant || _glass || isGlassTheme) ? 'glass' : 'filled';
+    (isCapsuleVariant || isIslandVariant || glass || isGlassTheme) ? 'glass' : 'filled';
   const effectiveSearchVariant = searchVariant ?? defaultSearchVariant;
   const effectiveSearchContrast = searchContrast ?? resolvedContrast;
 
@@ -573,6 +574,7 @@ const AppHeaderComponent: React.FC<AppHeaderProps> = React.memo(({
               islandStyle,
             ]}
           >
+            <LiquidGlassBackdrop />
             {customContent}
           </View>
           {renderExpandedBottomSlot()}
@@ -816,6 +818,7 @@ const AppHeaderComponent: React.FC<AppHeaderProps> = React.memo(({
             islandStyle,
           ]}
         >
+          <LiquidGlassBackdrop />
           {/* Island Left: Back Button or Left Action */}
           <View style={[styles.islandLeft, collapseEmptyLeft && styles.emptyLeading, leftContainerStyle]}>
             {showBack ? (
@@ -1063,6 +1066,8 @@ const AppHeaderComponent: React.FC<AppHeaderProps> = React.memo(({
           pointerEvents="none"
         />
       )}
+      {/* 0b. Frosted full-width bar (real blur), used by floating screen headers */}
+      {glass && <LiquidGlassBackdrop />}
 
       {/* 1. Left Slot: Back Button / Custom Left Actions */}
       <View style={[styles.leftContainer, collapseEmptyLeft && styles.emptyLeading, leftContainerStyle]}>

@@ -56,14 +56,15 @@ export const createStyles = (
       minHeight: ControlSize.md.height,
     },
     searchContainer: { marginBottom: Spacing.none },
-    filterRail: { flexGrow: 0 },
+    // Bleeds to the card edges so chips scroll under the rim instead of looking cut.
+    filterRail: { flexGrow: 0, marginHorizontal: -Spacing.base },
     filters: {
       flexDirection: 'row',
       alignItems: 'center',
       gap: Spacing.xs,
-      paddingBottom: Spacing.xs,
+      paddingHorizontal: Spacing.base,
     },
-    filter: { minHeight: ControlSize.md.height, maxWidth: '100%' },
+    filter: { minHeight: ControlSize.sm.height, maxWidth: '100%' },
     inactiveFilterText: { color: theme.textSecondary },
     empty: {
       gap: Spacing.md,
@@ -91,12 +92,17 @@ export const createStyles = (
       color: theme.textSecondary,
     },
     errorNotice: { gap: Spacing.sm },
+    // iOS list row: icon · title/meta · status badge · disclosure chevron.
     entryMain: {
       flexDirection: 'row',
-      alignItems: 'flex-start',
-      gap: Spacing.md,
+      alignItems: 'center',
+      gap: Spacing.sm,
     },
-    entryHeading: { minHeight: ControlSize.md.height, gap: Spacing.xxs },
+    entryHeading: {
+      minHeight: ControlSize.md.height,
+      justifyContent: 'center',
+      gap: Spacing.xxs,
+    },
     entryContent: { flex: 1, minWidth: 0 },
     statusIcon: {
       width: ControlSize.sm.height,
@@ -111,25 +117,19 @@ export const createStyles = (
     error: { backgroundColor: theme.errorLight },
     neutral: { backgroundColor: theme.primaryLight },
     taskName: { fontWeight: Typography.title.fontWeight },
-    metadata: {
-      flexDirection: 'row',
-      flexWrap: 'wrap',
-      alignItems: 'center',
-      justifyContent: 'space-between',
-      gap: Spacing.xs,
-    },
     statusBadge: {
       alignSelf: 'center',
-      maxWidth: '100%',
+      maxWidth: '38%',
       flexShrink: 1,
       height: 'auto',
       minHeight: ControlSize.badgeHeightSm,
       paddingVertical: Spacing.xxs,
     },
     detailButton: {
-      alignSelf: 'flex-start',
-      minHeight: ControlSize.md.height,
-      maxWidth: '100%',
+      width: ControlSize.sm.height,
+      minWidth: ControlSize.sm.height,
+      minHeight: ControlSize.sm.height,
+      paddingHorizontal: Spacing.none,
     },
     details: {
       gap: Spacing.sm,

@@ -12,6 +12,7 @@ import type { DeviceAiSnapshot } from '@/services/ai/onDevice/compatibility';
 import { readDeviceAiSnapshot } from '@/services/ai/onDevice/deviceProbe';
 import { readNativeRuntimeSnapshot } from '@/services/ai/onDevice/runtimeProbe';
 import type { NativeRuntimeSnapshot } from '@/services/ai/onDevice/runtimeProbe';
+import { LocalModelSection } from './LocalModelSection';
 import { createStyles } from './styles';
 
 export function OnDeviceAiPanel() {
@@ -23,6 +24,7 @@ export function OnDeviceAiPanel() {
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
   const [details, setDetails] = useState(false);
+  const [hasModel, setHasModel] = useState(false);
   const sequence = useRef(0);
   const alive = useRef(false);
   const refresh = useCallback(async () => {
@@ -98,13 +100,31 @@ export function OnDeviceAiPanel() {
               </AppText>
             )}
             {snapshot && (
-              <AppText testID="device-ai-memory" style={styles.text}>
-                {t('evesense.localAi.measurements', {
+              // Three compact figures instead of one long sentence; the full
+              // sentence stays as the accessibility label.
+              <View
+                testID="device-ai-memory"
+                accessible
+                accessibilityLabel={t('evesense.localAi.measurements', {
                   total: format(snapshot.totalMemoryBytes),
                   available: format(snapshot.availableMemoryBytes),
                   disk: format(snapshot.freeDiskBytes),
                 })}
-              </AppText>
+                style={styles.stats}
+              >
+                {[
+                  ['statTotal', snapshot.totalMemoryBytes],
+                  ['statAvailable', snapshot.availableMemoryBytes],
+                  ['statDisk', snapshot.freeDiskBytes],
+                ].map(([key, bytes]) => (
+                  <View key={key} style={styles.stat}>
+                    <AppText style={styles.statValue}>{format(Number(bytes))}</AppText>
+                    <AppText style={styles.statLabel} numberOfLines={1}>
+                      {t(`evesense.localAi.${key}`)}
+                    </AppText>
+                  </View>
+                ))}
+              </View>
             )}
             {assessment && (
               <View style={styles.warning}>
@@ -124,12 +144,17 @@ export function OnDeviceAiPanel() {
             )}
             <AppText testID="local-ai-runtime-status" style={styles.text}>
               {t(
-                runtime?.status === 'ready'
-                  ? 'evesense.localAi.runtimeLinked'
-                  : 'evesense.localAi.runtimeUnavailable',
+                runtime?.status !== 'ready'
+                  ? 'evesense.localAi.runtimeUnavailable'
+                  : hasModel
+                  ? 'evesense.localAi.runtimeLinkedWithModel'
+                  : 'evesense.localAi.runtimeLinked',
                 { version: runtime?.version },
               )}
             </AppText>
+            {snapshot && runtime?.status === 'ready' && (
+              <LocalModelSection snapshot={snapshot} onInstalledChange={setHasModel} />
+            )}
           </>
         )}
         <View style={styles.actions}>

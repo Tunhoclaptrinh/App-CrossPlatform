@@ -66,6 +66,8 @@ export const automationConnectionSchema = z.object({
   authHeaderValue: z.string().optional(),
   encryptionEnabled: z.boolean().optional(),
   encryptionKey: z.string().optional(),
+  signingSecret: z.string().optional(),
+  payloadFormat: z.enum(['json', 'multipart']).optional(),
   deviceId: z.string().optional(),
   createdAt: z.string(),
   updatedAt: z.string(),

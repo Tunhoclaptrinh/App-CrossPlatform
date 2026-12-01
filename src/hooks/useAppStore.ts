@@ -304,6 +304,8 @@ const initializeAppStore: StateCreator<
           authHeaderValue: input.authHeaderValue?.trim() || undefined,
           encryptionEnabled: input.encryptionEnabled ?? (existingIndex >= 0 ? getStore().connections[existingIndex].encryptionEnabled : false),
           encryptionKey: input.encryptionKey?.trim() || (existingIndex >= 0 ? getStore().connections[existingIndex].encryptionKey : undefined),
+          signingSecret: input.signingSecret?.trim() || (existingIndex >= 0 ? getStore().connections[existingIndex].signingSecret : undefined),
+          payloadFormat: input.payloadFormat ?? (existingIndex >= 0 ? getStore().connections[existingIndex].payloadFormat : undefined),
           deviceId: input.deviceId?.trim() || (existingIndex >= 0 ? getStore().connections[existingIndex].deviceId : undefined),
           createdAt: existingIndex >= 0 ? getStore().connections[existingIndex].createdAt : now,
           updatedAt: now,
@@ -351,7 +353,7 @@ const initializeAppStore: StateCreator<
         await api.setState({ connections: nextConnections });
         return result;
       },
-      themeMode: 'light',
+      themeMode: 'dark',
       setThemeMode: (mode: ThemeMode) => set({ themeMode: mode }),
       toggleTheme: () => {
         const current = get().themeMode;
@@ -430,7 +432,7 @@ const initializeAppStore: StateCreator<
           accentColor: 'blue',
           radiusPreset: 'standard',
           themeStyle: 'apple-glass',
-          themeMode: 'light',
+          themeMode: 'dark',
           meshVariant: 'minimal',
           customCardRadius: undefined,
           headerVariant: 'floating-pill',

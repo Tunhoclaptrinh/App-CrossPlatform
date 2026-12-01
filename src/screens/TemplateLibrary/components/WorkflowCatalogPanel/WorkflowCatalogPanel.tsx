@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ScrollView, Share, View } from 'react-native';
+import { Share, View } from 'react-native';
 import {
   Bot,
   ChevronDown,
@@ -19,6 +19,7 @@ import {
   AppSelect,
   AppText,
   CupertinoIconTile,
+  AppScrollView,
 } from '@/components';
 import { Palette } from '@/constants';
 import { useAppStore, useThemeMode, useToast } from '@/hooks';
@@ -35,6 +36,13 @@ const PROVIDER_COLORS: Record<string, string> = {
   n8n: Palette.rose[600],
   gateway: Palette.primary[600],
   device: Palette.emerald[600],
+};
+
+/** Display names for provider filters (n8n is lowercase by brand). */
+const PROVIDER_LABELS: Record<string, string> = {
+  make: 'Make',
+  n8n: 'n8n',
+  gateway: 'Gateway',
 };
 
 export function WorkflowCatalogPanel({ query }: { query: string }) {
@@ -148,8 +156,10 @@ export function WorkflowCatalogPanel({ query }: { query: string }) {
           {t('evesense.workflowCatalog.loadFailed')}
         </AppText>
       )}
-      <ScrollView
+      <AppScrollView
         horizontal
+        indicatorVisible={false}
+        removeClippedSubviews={false}
         style={styles.rail}
         contentContainerStyle={styles.railContent}
         showsHorizontalScrollIndicator={false}
@@ -164,13 +174,13 @@ export function WorkflowCatalogPanel({ query }: { query: string }) {
                   ? t('evesense.workflowCatalog.all')
                   : value === 'device'
                   ? t('evesense.deviceOnly')
-                  : value
+                  : PROVIDER_LABELS[value] ?? value
               }
               onPress={() => setProvider(value)}
             />
           </View>
         ))}
-      </ScrollView>
+      </AppScrollView>
       {!visible.length && (
         <AppText>{t('evesense.workflowCatalog.empty')}</AppText>
       )}

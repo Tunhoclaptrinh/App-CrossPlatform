@@ -53,6 +53,7 @@ export const AdvancedSettingsScreen: React.FC<AdvancedSettingsScreenProps> = ({
 
   return (
     <AppScreenLayout
+      floatingHeader
       surface="theme"
       contentContainerStyle={styles.content}
       header={{

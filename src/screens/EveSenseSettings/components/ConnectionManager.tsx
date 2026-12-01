@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { View, StyleSheet, TouchableOpacity, ActivityIndicator } from 'react-native';
 import {
   Globe,
@@ -11,6 +11,7 @@ import {
   ExternalLink,
   ShieldCheck,
   Link2,
+  ScanQrCode,
 } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { useThemeMode } from '@/hooks/useThemeMode';
@@ -27,6 +28,9 @@ import {
   AppSwitch,
   CupertinoIconTile,
 } from '@/components/common';
+import { TextLinkButton, usePairingState } from '@/screens/EveSenseShared';
+import { scanQrCode } from '@/services/device';
+import { PairingSheet } from './PairingSheet';
 import { BorderRadius, Spacing } from '@/constants/theme';
 import { Palette } from '@/constants';
 import type {
@@ -34,7 +38,30 @@ import type {
   AutomationProvider,
   SaveConnectionInput,
 } from '@/types/evesense';
-import { testConnectionPing } from '@/services/evesense';
+import {
+  connectionHealth,
+  offlineQueue,
+  onOutboxChanged,
+  testConnectionPing,
+} from '@/services/evesense';
+import type { QueuedOfflineEvent } from '@/services/evesense';
+import { dispatchHistory } from '@/services/evesense/dispatchHistory';
+import type { DispatchHistoryEntry } from '@/services/evesense/dispatchHistory';
+import {
+  classifyEndpoint,
+  deleteConnectionSecrets,
+  generateSecret,
+  resolveConnection,
+  saveConnectionSecrets,
+} from '@/services/security';
+import { generateId } from '@/utils/id';
+
+const CONNECTION_PRESETS: Array<{ provider: AutomationProvider; title: string }> = [
+  { provider: 'make', title: 'Make.com' },
+  { provider: 'n8n', title: 'n8n' },
+  { provider: 'gateway', title: 'Gateway (Docker)' },
+  { provider: 'zapier', title: 'Zapier' },
+];
 
 const PROVIDER_COLORS: Record<AutomationProvider, { bg: string; text: string; label: string }> = {
   make: { bg: 'rgba(124, 58, 237, 0.12)', text: '#7C3AED', label: 'Make.com' },
@@ -52,6 +79,30 @@ export const ConnectionManager: React.FC = () => {
   const saveConnection = useAppStore(state => state.saveConnection);
   const removeConnection = useAppStore(state => state.removeConnection);
   const testConnection = useAppStore(state => state.testConnection);
+  const tasks = useAppStore(state => state.quickTasks);
+  const [queue, setQueue] = useState<QueuedOfflineEvent[]>([]);
+  const [history, setHistory] = useState<DispatchHistoryEntry[]>([]);
+  const [lanConfirmVisible, setLanConfirmVisible] = useState(false);
+  const pairing = usePairingState();
+  const [scanMessage, setScanMessage] = useState<string | null>(null);
+  const scanPairing = async () => {
+    setScanMessage(null);
+    try {
+      const raw = await scanQrCode();
+      if (raw === 'unavailable') setScanMessage(t('evesense.pairing.scanUnavailable'));
+      else if (raw) pairing.open(raw);
+    } catch {
+      setScanMessage(t('evesense.pairing.scanUnavailable'));
+    }
+  };
+  const reloadSignals = useCallback(async () => {
+    setQueue(await offlineQueue.getQueue().catch(() => []));
+    setHistory(await dispatchHistory.read().catch(() => []));
+  }, []);
+  useEffect(() => {
+    reloadSignals();
+    return onOutboxChanged(reloadSignals);
+  }, [reloadSignals]);
 
   const [modalVisible, setModalVisible] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -62,6 +113,8 @@ export const ConnectionManager: React.FC = () => {
   const [authHeaderValue, setAuthHeaderValue] = useState('');
   const [encryptionEnabled, setEncryptionEnabled] = useState(false);
   const [encryptionKey, setEncryptionKey] = useState('');
+  const [signingSecret, setSigningSecret] = useState('');
+  const [multipart, setMultipart] = useState(false);
 
   const [isTesting, setIsTesting] = useState<string | null>(null);
   const [testResult, setTestResult] = useState<{ id: string; success: boolean; message: string } | null>(null);
@@ -70,7 +123,16 @@ export const ConnectionManager: React.FC = () => {
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
 
-  const openAddModal = (presetProvider?: AutomationProvider) => {
+  /** Fresh random secrets for a new connection (never a shared built-in default). */
+  const freshSecret = async () => {
+    try {
+      return await generateSecret();
+    } catch {
+      return '';
+    }
+  };
+
+  const openAddModal = async (presetProvider?: AutomationProvider) => {
     setEditingId(null);
     setProvider(presetProvider || 'make');
     setName(
@@ -96,9 +158,11 @@ export const ConnectionManager: React.FC = () => {
         : ''
     );
     setAuthHeaderKey(presetProvider === 'gateway' ? 'x-evesense-token' : '');
-    setAuthHeaderValue(presetProvider === 'gateway' ? 'evesense_gateway_secret_2026' : '');
+    setAuthHeaderValue('');
     setEncryptionEnabled(presetProvider === 'gateway');
-    setEncryptionKey(presetProvider === 'gateway' ? 'rn_base_default_key' : '');
+    setEncryptionKey(presetProvider === 'gateway' ? await freshSecret() : '');
+    setSigningSecret(await freshSecret());
+    setMultipart(false);
     setFormError(null);
     setTestResult(null);
     setModalVisible(true);
@@ -150,14 +214,15 @@ export const ConnectionManager: React.FC = () => {
       }
       if (p === 'gateway') {
         if (!authHeaderKey) setAuthHeaderKey('x-evesense-token');
-        if (!authHeaderValue) setAuthHeaderValue('evesense_gateway_secret_2026');
         setEncryptionEnabled(true);
-        if (!encryptionKey) setEncryptionKey('rn_base_default_key');
+        if (!encryptionKey) freshSecret().then(setEncryptionKey);
       }
     }
   };
 
-  const openEditModal = (conn: AutomationConnection) => {
+  const openEditModal = async (stored: AutomationConnection) => {
+    // Secrets live in the Keystore vault; read them back only for the edit form.
+    const conn = await resolveConnection(stored);
     setEditingId(conn.id);
     setName(conn.name);
     setProvider(conn.provider);
@@ -166,12 +231,14 @@ export const ConnectionManager: React.FC = () => {
     setAuthHeaderValue(conn.authHeaderValue || '');
     setEncryptionEnabled(conn.encryptionEnabled || false);
     setEncryptionKey(conn.encryptionKey || '');
+    setSigningSecret(conn.signingSecret || (await freshSecret()));
+    setMultipart(conn.payloadFormat === 'multipart');
     setFormError(null);
     setTestResult(null);
     setModalVisible(true);
   };
 
-  const handleSave = async () => {
+  const handleSave = async (lanConfirmed = false) => {
     if (!name.trim()) {
       setFormError(t('evesense.connections.name', 'Vui lòng nhập tên kết nối'));
       return;
@@ -180,22 +247,58 @@ export const ConnectionManager: React.FC = () => {
       setFormError(t('evesense.connections.webhookUrlPlaceholder', 'URL cần bắt đầu bằng http:// hoặc https://'));
       return;
     }
+    if (provider !== 'device') {
+      // SRS FR-PRV-03: HTTPS for public hosts; plain HTTP only on a private network, confirmed.
+      const kind = classifyEndpoint(webhookUrl);
+      if (kind === 'invalid') {
+        setFormError(t('evesense.connections.webhookUrlPlaceholder', 'URL cần bắt đầu bằng http:// hoặc https://'));
+        return;
+      }
+      if (kind === 'public-http') {
+        setFormError(t('evesense.connections.httpsRequired'));
+        return;
+      }
+      if (kind === 'lan-http' && !lanConfirmed) {
+        setLanConfirmVisible(true);
+        return;
+      }
+    }
 
     setSaving(true);
     setFormError(null);
     try {
+      const id = editingId || generateId('conn');
+      // Raw secrets go to the Keystore vault; the store keeps only a marker.
+      const stored = await saveConnectionSecrets(id, {
+        authHeaderValue,
+        encryptionKey,
+        signingSecret: provider === 'device' ? '' : signingSecret,
+      });
       const input: SaveConnectionInput = {
-        id: editingId || undefined,
+        id,
         name: name.trim(),
         provider,
         webhookUrl: webhookUrl.trim(),
         authHeaderKey: authHeaderKey.trim() || undefined,
-        authHeaderValue: authHeaderValue.trim() || undefined,
+        authHeaderValue: stored.authHeaderValue,
         encryptionEnabled,
-        encryptionKey: encryptionKey.trim() || undefined,
+        encryptionKey: stored.encryptionKey,
+        signingSecret: stored.signingSecret,
+        payloadFormat: multipart ? 'multipart' : 'json',
       };
       await saveConnection(input);
       setModalVisible(false);
+      // SRS FR-PAI-02: verify the new destination right away with a signed ping.
+      if (provider !== 'device') {
+        setIsTesting(id);
+        testConnection(id)
+          .then(res => setTestResult({ id, success: res.success, message: res.message }))
+          .catch(() => setTestResult({ id, success: false, message: 'Lỗi kiểm tra kết nối' }))
+          .finally(() => {
+            setIsTesting(null);
+            reloadSignals();
+          });
+      }
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Lỗi khi lưu kết nối';
       setFormError(msg);
@@ -216,6 +319,7 @@ export const ConnectionManager: React.FC = () => {
         webhookUrl: webhookUrl.trim(),
         authHeaderKey: authHeaderKey.trim() || undefined,
         authHeaderValue: authHeaderValue.trim() || undefined,
+        signingSecret: signingSecret.trim() || undefined,
       });
       setTestResult({ id: 'modal', success: res.success, message: res.message });
     } catch {
@@ -241,6 +345,7 @@ export const ConnectionManager: React.FC = () => {
     if (!deleteConfirmId) return;
     try {
       await removeConnection(deleteConfirmId);
+      await deleteConnectionSecrets(deleteConfirmId).catch(() => undefined);
       setDeleteConfirmId(null);
       if (modalVisible && editingId === deleteConfirmId) {
         setModalVisible(false);
@@ -262,15 +367,23 @@ export const ConnectionManager: React.FC = () => {
             {t('evesense.connections.subtitle', 'Make.com, n8n, Zapier hoặc Webhook riêng')}
           </AppText>
         </View>
-        <AppButton
+        <TextLinkButton
+          testID="scan-pairing-qr"
+          title={t('evesense.pairing.scan')}
+          icon={ScanQrCode}
+          onPress={scanPairing}
+        />
+        <TextLinkButton
           title={t('common.add', 'Thêm')}
-          variant="tonal"
-          size="sm"
-          borderRadius={BorderRadius.pill}
-          leftIcon={<Plus size={14} color={theme.primary} />}
+          icon={Plus}
           onPress={() => openAddModal()}
         />
       </View>
+      {scanMessage && (
+        <AppText variant="caption" color={theme.textSecondary} accessibilityLiveRegion="polite">
+          {scanMessage}
+        </AppText>
+      )}
 
       {/* List of connections */}
       {connections.length === 0 ? (
@@ -289,46 +402,18 @@ export const ConnectionManager: React.FC = () => {
               )}
             </AppText>
             <View style={styles.presetButtonsRow}>
-              <AppButton
-                title="Make.com"
-                variant="outline"
-                size="sm"
-                borderRadius={BorderRadius.pill}
-                style={styles.presetBtnMake}
-                textStyle={styles.presetTextMake}
-                leftIcon={<Plus size={13} color="#7C3AED" strokeWidth={2.5} />}
-                onPress={() => openAddModal('make')}
-              />
-              <AppButton
-                title="n8n"
-                variant="outline"
-                size="sm"
-                borderRadius={BorderRadius.pill}
-                style={styles.presetBtnN8n}
-                textStyle={styles.presetTextN8n}
-                leftIcon={<Plus size={13} color="#EF4444" strokeWidth={2.5} />}
-                onPress={() => openAddModal('n8n')}
-              />
-              <AppButton
-                title="Gateway (Docker)"
-                variant="outline"
-                size="sm"
-                borderRadius={BorderRadius.pill}
-                style={styles.presetBtnGateway}
-                textStyle={styles.presetTextGateway}
-                leftIcon={<Plus size={13} color="#0D9488" strokeWidth={2.5} />}
-                onPress={() => openAddModal('gateway')}
-              />
-              <AppButton
-                title="Zapier"
-                variant="outline"
-                size="sm"
-                borderRadius={BorderRadius.pill}
-                style={styles.presetBtnZapier}
-                textStyle={styles.presetTextZapier}
-                leftIcon={<Plus size={13} color="#F97316" strokeWidth={2.5} />}
-                onPress={() => openAddModal('zapier')}
-              />
+              {/* One tone for every provider: brand colours made the row look noisy. */}
+              {CONNECTION_PRESETS.map(preset => (
+                <AppButton
+                  key={preset.provider}
+                  title={preset.title}
+                  variant="tonal"
+                  size="sm"
+                  borderRadius={BorderRadius.pill}
+                  leftIcon={<Plus size={13} color={theme.primary} strokeWidth={2.5} />}
+                  onPress={() => openAddModal(preset.provider)}
+                />
+              ))}
             </View>
           </View>
         </AppCard>
@@ -338,6 +423,7 @@ export const ConnectionManager: React.FC = () => {
             const providerInfo = PROVIDER_COLORS[conn.provider] || PROVIDER_COLORS.custom;
             const isConnTesting = isTesting === conn.id;
             const isSuccess = conn.lastTestStatus === 'success';
+            const health = connectionHealth(conn, { connections, tasks, queue, history });
 
             return (
               <AppCard key={conn.id} surface="theme" variant="glass" shadow="sm" gap="sm" style={styles.connCard}>
@@ -378,33 +464,22 @@ export const ConnectionManager: React.FC = () => {
                 <AppDivider />
 
                 <View style={styles.connBottomRow}>
-                  <View style={styles.statusIndicator}>
-                    {conn.lastTestStatus ? (
-                      isSuccess ? (
-                        <CheckCircle2 size={13} color="#10B981" />
-                      ) : (
-                        <AlertCircle size={13} color="#EF4444" />
-                      )
-                    ) : null}
-                    <AppText
-                      variant="caption"
-                      color={
-                        conn.lastTestStatus
-                          ? isSuccess
-                            ? '#10B981'
-                            : '#EF4444'
-                          : theme.textSecondary
-                      }
-                    >
-                      {conn.lastTestStatus
-                        ? conn.lastTestMessage || (isSuccess ? 'HTTP 200 OK' : 'Lỗi kết nối')
-                        : t('evesense.connections.statusUntested', 'Chưa kiểm tra')}
+                  <View style={styles.statusIndicator} testID={`connection-health-${conn.id}`}>
+                    <View style={[styles.healthDot, healthStyles[health.health]]} />
+                    <AppText variant="caption" color={theme.textSecondary} numberOfLines={1} style={styles.healthText}>
+                      {health.health === 'queued'
+                        ? t('evesense.connections.health.queued', { count: health.waiting })
+                        : health.health === 'untested'
+                        ? t('evesense.connections.statusUntested', 'Chưa kiểm tra')
+                        : conn.lastTestMessage && health.health === (isSuccess ? 'ok' : 'error')
+                        ? conn.lastTestMessage
+                        : t(`evesense.connections.health.${health.health}`)}
                     </AppText>
                   </View>
 
                   <AppButton
                     title={isConnTesting ? t('evesense.connections.testing', 'Đang thử...') : t('evesense.connections.testPing', 'Gửi thử')}
-                    variant="tonal"
+                    variant="outline"
                     size="sm"
                     borderRadius={BorderRadius.pill}
                     disabled={isConnTesting}
@@ -424,7 +499,7 @@ export const ConnectionManager: React.FC = () => {
           <View style={styles.addMoreRow}>
             <AppButton
               title={t('evesense.connections.addConnection', 'Thêm kết nối mới')}
-              variant="tonal"
+              variant="outline"
               size="sm"
               borderRadius={BorderRadius.pill}
               leftIcon={<Plus size={14} color={theme.primary} />}
@@ -497,18 +572,47 @@ export const ConnectionManager: React.FC = () => {
             </View>
           </View>
 
+          {provider !== 'device' && (
+            <View>
+              <AppInput
+                testID="connection-signing-secret"
+                label={t('evesense.connections.signingSecret', 'Secret ký (HMAC-SHA256)')}
+                value={signingSecret}
+                onChangeText={setSigningSecret}
+                autoCapitalize="none"
+                autoCorrect={false}
+              />
+              <AppText variant="caption" color={theme.textSecondary}>
+                {t(
+                  'evesense.connections.signingSecretHint',
+                  'Mỗi request được ký bằng chuỗi này. Dán vào bước kiểm tra chữ ký ở Make/n8n hoặc GATEWAY_SIGNING_SECRET.',
+                )}
+              </AppText>
+            </View>
+          )}
+
+          {provider !== 'device' && !(provider === 'gateway' && encryptionEnabled) && (
+            <AppSwitch
+              testID="connection-multipart"
+              label={t('evesense.connections.multipart')}
+              sublabel={t('evesense.connections.multipartHint')}
+              value={multipart}
+              onValueChange={setMultipart}
+            />
+          )}
+
           {provider === 'gateway' && (
             <View style={styles.e2eeBox}>
               <AppSwitch
-                label="Mã hóa đầu cuối E2EE (AES-256)"
-                sublabel="Mã hóa ảnh & văn bản bảo mật trước khi gửi tới Docker Gateway"
+                label="Mã hóa đầu cuối (AES-256-GCM)"
+                sublabel="Mã hóa ảnh & văn bản trước khi gửi tới Gateway; sai khóa thì Gateway từ chối"
                 value={encryptionEnabled}
                 onValueChange={setEncryptionEnabled}
               />
               {encryptionEnabled && (
                 <AppInput
-                  label="Khóa bí mật E2EE (tùy chọn)"
-                  placeholder="Mặc định: rn_base_default_key"
+                  label="Khóa mã hóa (GATEWAY_ENCRYPTION_KEY)"
+                  placeholder="Dán đúng khóa đã đặt ở Gateway"
                   value={encryptionKey}
                   onChangeText={setEncryptionKey}
                   secureTextEntry
@@ -595,7 +699,7 @@ export const ConnectionManager: React.FC = () => {
                   variant="primary"
                   borderRadius={BorderRadius.pill}
                   loading={saving}
-                  onPress={handleSave}
+                  onPress={() => handleSave()}
                   fullWidth
                 />
               </View>
@@ -605,6 +709,26 @@ export const ConnectionManager: React.FC = () => {
       </AppBottomSheet>
 
       {/* Delete Confirmation Dialog */}
+      <PairingSheet
+        payload={pairing.payload}
+        error={pairing.error}
+        onClose={() => {
+          pairing.close();
+          reloadSignals();
+        }}
+      />
+      <ConfirmDialog
+        visible={lanConfirmVisible}
+        title={t('evesense.connections.lanHttpTitle')}
+        message={t('evesense.connections.lanHttpMessage')}
+        confirmText={t('evesense.connections.lanHttpConfirm')}
+        cancelText={t('common.cancel')}
+        onConfirm={() => {
+          setLanConfirmVisible(false);
+          handleSave(true);
+        }}
+        onCancel={() => setLanConfirmVisible(false)}
+      />
       <ConfirmDialog
         visible={Boolean(deleteConfirmId)}
         title={t('evesense.connections.deleteConfirm', 'Xóa kết nối này?')}
@@ -668,38 +792,6 @@ const styles = StyleSheet.create({
     marginTop: Spacing.sm,
     flexWrap: 'wrap',
     justifyContent: 'center',
-  },
-  presetBtnMake: {
-    backgroundColor: 'rgba(124, 58, 237, 0.08)',
-    borderColor: 'rgba(124, 58, 237, 0.3)',
-  },
-  presetTextMake: {
-    color: '#7C3AED',
-    fontWeight: '600',
-  },
-  presetBtnN8n: {
-    backgroundColor: 'rgba(239, 68, 68, 0.08)',
-    borderColor: 'rgba(239, 68, 68, 0.3)',
-  },
-  presetTextN8n: {
-    color: '#EF4444',
-    fontWeight: '600',
-  },
-  presetBtnGateway: {
-    backgroundColor: 'rgba(13, 148, 136, 0.08)',
-    borderColor: 'rgba(13, 148, 136, 0.3)',
-  },
-  presetTextGateway: {
-    color: '#0D9488',
-    fontWeight: '600',
-  },
-  presetBtnZapier: {
-    backgroundColor: 'rgba(249, 115, 22, 0.08)',
-    borderColor: 'rgba(249, 115, 22, 0.3)',
-  },
-  presetTextZapier: {
-    color: '#F97316',
-    fontWeight: '600',
   },
   cancelBtn: {
     borderColor: 'rgba(148, 163, 184, 0.35)',
@@ -773,9 +865,11 @@ const styles = StyleSheet.create({
   statusIndicator: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: Spacing.xs,
     flex: 1,
   },
+  healthDot: { width: 8, height: 8, borderRadius: BorderRadius.circle },
+  healthText: { flexShrink: 1 },
   modalContent: {
     gap: Spacing.sm,
     paddingBottom: Spacing.xxl,
@@ -822,4 +916,12 @@ const styles = StyleSheet.create({
   saveBtn: {
     flex: 1,
   },
+});
+
+/** FR-PAI-03 colours: green ok, amber waiting, red error, grey untested. */
+const healthStyles = StyleSheet.create({
+  ok: { backgroundColor: Palette.emerald[500] },
+  queued: { backgroundColor: Palette.amber[500] },
+  error: { backgroundColor: Palette.rose[500] },
+  untested: { backgroundColor: Palette.slate[400] },
 });

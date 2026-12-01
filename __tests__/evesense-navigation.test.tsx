@@ -14,6 +14,7 @@ import { linking } from '@/navigation/linking';
 import { useAppStore } from '@/hooks/useAppStore';
 import type { RootStackParamList } from '@/navigation/types';
 import i18n from '@/i18n';
+import { decryptBackup } from '@/services/security';
 import { offlineQueue } from '@/services/evesense';
 import { createConfigurationBackup } from '@/services/evesense/configurationBackup';
 import * as nativeMedia from '@/services/evesense/nativeMedia';
@@ -740,9 +741,17 @@ test('backup sharing requires explicit private-data consent and never sends a we
   expect(share).not.toHaveBeenCalled();
   const consent = view.root.findAll(node => node.props.testID === 'backup-sensitive-consent' && typeof node.props.onValueChange === 'function')[0];
   await act(async () => consent.props.onValueChange(true));
+  // FR-ERR-03: no export without a password of at least 8 characters.
+  expect(exportButton().props.disabled).toBe(true);
+  const password = view.root.findAll(node => node.props.testID === 'backup-password' && typeof node.props.onChangeText === 'function')[0];
+  await act(async () => password.props.onChangeText('correct horse'));
   await press('export-configuration');
   expect(share).toHaveBeenCalledTimes(1);
-  expect(JSON.parse(share.mock.calls[0][0].message!).format).toBe('evesense.configuration');
+  const shared = share.mock.calls[0][0].message!;
+  expect(JSON.parse(shared).format).toBe('evesense.configuration.encrypted');
+  expect(shared).not.toContain('webhookUrl');
+  expect(JSON.parse(await decryptBackup(shared, 'correct horse')).format).toBe('evesense.configuration');
+  await expect(decryptBackup(shared, 'wrong password')).rejects.toThrow('wrongPassword');
   expect(network).not.toHaveBeenCalled();
 });
 

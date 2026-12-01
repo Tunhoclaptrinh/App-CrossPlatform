@@ -205,6 +205,7 @@
       "reduceMotion": "Giảm chuyển động",
       "reduceMotionDescription": "Giảm hiệu ứng khi chuyển màn hình và thao tác.",
       "about": "Về EveSense",
+      "localDataTitle": "Dữ liệu trên máy",
       "localData": "Cấu hình tác vụ được lưu an toàn trên thiết bị này.",
       "availability": "Hỗ trợ thu nhận đa phương thức, kiểm tra ngược tất định và tự động hóa qua Make.com, n8n, Zapier hoặc trên thiết bị.",
       "profileTitle": "EveSense của bạn",
@@ -260,7 +261,19 @@
       "lastTested": "Đã kiểm tra: {{time}}",
       "device": "Trên thiết bị (Cục bộ)",
       "dispatchSuccess": "Gửi sự kiện thành công",
-      "dispatchFailed": "Gửi sự kiện thất bại"
+      "dispatchFailed": "Gửi sự kiện thất bại",
+      "httpsRequired": "Địa chỉ công cộng phải dùng HTTPS. HTTP chỉ được phép trong mạng nội bộ.",
+      "lanHttpTitle": "Kết nối HTTP không mã hóa?",
+      "lanHttpMessage": "Địa chỉ này nằm trong mạng nội bộ nhưng dùng HTTP, nên dữ liệu đi trên mạng không được mã hóa đường truyền. Chỉ tiếp tục nếu bạn tin cậy mạng này (ví dụ Gateway tự host tại nhà).",
+      "lanHttpConfirm": "Vẫn dùng HTTP",
+      "health": {
+        "ok": "Hoạt động tốt",
+        "queued": "{{count}} mục đang chờ gửi",
+        "error": "Lần gần nhất lỗi",
+        "untested": "Chưa kiểm tra"
+      },
+      "multipart": "Gửi dạng multipart (ảnh WebP nhị phân)",
+      "multipartHint": "Chỉ bật khi workflow đọc phần metadata và media. Blueprint Make, template n8n và Gateway đi kèm đọc JSON."
     },
     "router": {
       "auto": "Tự động",
@@ -364,12 +377,12 @@
     "backup": {
       "title": "Sao lưu & khôi phục",
       "description": "Giữ kết nối, tác vụ và giao diện bạn đã chọn khi chuyển máy hoặc cài lại app.",
-      "sensitiveNotice": "Bản sao JSON chứa URL webhook, token và khóa kết nối ở dạng chưa mã hóa. Chỉ lưu tại nơi riêng của bạn. Không gồm phiên đăng nhập, ảnh, nội dung chat hay hàng đợi offline.",
+      "sensitiveNotice": "Bản sao được mã hóa bằng mật khẩu bạn đặt (AES-256-GCM, PBKDF2). Bên trong vẫn có URL webhook, token và khóa kết nối, nên đừng gửi mật khẩu cùng tệp. Không gồm phiên đăng nhập, ảnh, nội dung chat hay hàng đợi offline.",
       "consent": "Tôi hiểu bản sao có thông tin kết nối riêng tư",
       "export": "Chia sẻ bản sao cấu hình",
       "import": "Khôi phục từ bản sao",
       "closeImport": "Đóng phần nhập bản sao",
-      "pasteLabel": "Dán nội dung JSON bản sao",
+      "pasteLabel": "Dán nội dung bản sao (đã mã hóa hoặc JSON cũ)",
       "inspect": "Kiểm tra bản sao",
       "preview": "{{connections}} kết nối · {{tasks}} tác vụ",
       "previewAppearance": "Font: {{font}} · Nút: {{controls}} · Header: {{header}}",
@@ -389,7 +402,11 @@
         "sm": "Nhỏ",
         "md": "Vừa",
         "lg": "Lớn"
-      }
+      },
+      "passwordLabel": "Mật khẩu bảo vệ bản sao",
+      "passwordHint": "Tối thiểu 8 ký tự. Cần đúng mật khẩu này khi khôi phục; app không lưu lại mật khẩu.",
+      "importPasswordLabel": "Mật khẩu của bản sao",
+      "wrongPassword": "Sai mật khẩu hoặc bản sao đã bị sửa. Dữ liệu hiện tại chưa thay đổi."
     },
     "chatDraft": {
       "discardTitle": "Bỏ bản nháp chưa gửi?",
@@ -485,11 +502,14 @@
       "unnamedTask": "Tác vụ chưa đặt tên",
       "openActivity": "{{name}}. {{status}}. {{destination}}. Mở chi tiết.",
       "activityDetails": "Thông tin hoạt động",
-      "recordedAt": "Thời điểm: {{value}}"
+      "recordedAt": "Thời điểm: {{value}}",
+      "clearHistory": "Xóa lịch sử",
+      "clearHistoryTitle": "Xóa toàn bộ lịch sử gửi?",
+      "clearHistoryMessage": "Nhật ký các lần gửi trên máy sẽ bị xóa vĩnh viễn. Dữ liệu đã gửi tới đích và các mục đang chờ trong hàng đợi không bị ảnh hưởng."
     },
     "voiceLab": {
-      "title": "Giọng nói & cử chỉ · mô phỏng",
-      "description": "Ghi âm thật ở Tác vụ. Các nút thử tại đây chỉ mô phỏng; từ khóa đánh thức và đọc phản hồi chưa được tích hợp.",
+      "title": "Giọng nói & cử chỉ",
+      "description": "Ghi âm thật ở Tác vụ. Đọc phản hồi dùng giọng của hệ thống. Từ khóa đánh thức và hội thoại liên tục chưa có; nút thử lệnh thoại tại đây chỉ mô phỏng.",
       "idle": "Sóng âm mô phỏng",
       "active": "Đang mô phỏng",
       "notRecording": "Không thu âm",
@@ -499,21 +519,24 @@
       "started": "Đang mô phỏng giao diện, không sử dụng micro.",
       "finished": "Đã kết thúc mô phỏng. Kịch bản được gán: {{action}}; chưa nghe hoặc chạy lệnh thật.",
       "cancelled": "Đã dừng mô phỏng.",
-      "shakeMessage": "Mô phỏng thao tác lắc. Kịch bản được gán: {{action}}; chưa đọc cảm biến hoặc chạy tác vụ.",
-      "voiceSaved": "Đã lưu lựa chọn giọng: {{voice}}. Chưa bật đọc bằng giọng nói.",
-      "voiceOptions": "LỰA CHỌN GIỌNG · CHƯA PHÁT ÂM THANH",
+      "shakeMessage": "Mô phỏng lắc: tác vụ được gán là {{action}}. Lắc máy thật khi đang mở Ghi nhận để chạy.",
+      "voiceSaved": "Đã chọn giọng {{voice}}.",
+      "voiceOptions": "LỰA CHỌN GIỌNG · CHẠM ĐỂ NGHE THỬ",
       "wakePreference": "Lưu lựa chọn từ khóa; hiện chưa nghe micro hoặc đánh thức ứng dụng.",
-      "ttsPreference": "Lưu lựa chọn đọc phản hồi; hiện chưa phát âm thanh.",
+      "ttsPreference": "Đọc to phản hồi sau khi gửi hoặc lưu, bằng giọng đã chọn.",
       "conversationPreference": "Lưu lựa chọn hội thoại liên tục; hiện chưa giữ micro hoặc đối thoại bằng giọng nói.",
-      "entryDescription": "Lưu cấu hình và mô phỏng cử chỉ; ghi âm thật ở Tác vụ. Wakeword và đọc phản hồi chưa tích hợp.",
+      "entryDescription": "Lắc máy, chạm đúp, phím micro và đọc phản hồi. Từ khóa đánh thức chưa có.",
       "preferenceOn": "Cấu hình bật",
       "preferenceOff": "Cấu hình tắt",
       "mappingTitle": "Tác vụ được gán",
       "sensitivityTitle": "Độ nhạy lắc máy",
-      "shakePreference": "Lưu tác vụ cho thao tác lắc. Hiện có nút thử; chưa đọc cảm biến vật lý.",
+      "shakePreference": "Lắc mạnh khi đang mở Ghi nhận để chạy tác vụ đã gán. Chỉ nghe khi app đang mở.",
       "doubleTapPreference": "Chạm đúp khung ngắm ở Tác vụ để mở tác vụ đã gán. Luôn xem lại trước khi gửi.",
       "holdTitle": "Phím Micro ở Tác vụ",
-      "holdPreference": "Nhấn phím Micro ở Tác vụ để mở ghi âm. Dừng, nghe lại rồi xác nhận gửi."
+      "holdPreference": "Nhấn phím Micro ở Tác vụ để mở ghi âm. Dừng, nghe lại rồi xác nhận gửi.",
+      "sample": "Xin chào, mình là Eve. Đây là giọng đọc bạn vừa chọn.",
+      "ttsUnavailable": "Máy chưa có bộ đọc giọng nói. Hãy cài Google Text-to-Speech.",
+      "ttsFallback": "Chưa có giọng tiếng Việt; đang dùng giọng mặc định của máy."
     },
     "nativeMedia": {
       "camera": "Chụp ảnh",
@@ -668,6 +691,9 @@
       "unknown": "Chưa đo được",
       "probeFailed": "Chưa kiểm tra được cấu hình. Giữ bộ nhận diện hiện có; bạn có thể thử lại.",
       "measurements": "RAM: {{total}} · Khả dụng: {{available}} · Bộ nhớ trống: {{disk}}",
+      "statTotal": "RAM",
+      "statAvailable": "Khả dụng",
+      "statDisk": "Bộ nhớ trống",
       "hardwareBlocked": "Chưa đề xuất cài model AI trên máy này",
       "hardwareEligible": "Đạt ngưỡng tài nguyên ban đầu",
       "runtimePending": "Bản app này chưa tích hợp bộ chạy model tải thêm. Nhận diện từ khóa, lưu ảnh và hồ sơ local vẫn dùng được.",
@@ -687,8 +713,37 @@
         "diskUnknown": "Chưa đo được dung lượng trống dành cho model.",
         "diskLow": "Dung lượng trống chưa đủ để tải, kiểm tra và lưu model an toàn."
       },
-      "runtimeLinked": "Bộ chạy llama.rn {{version}} đã liên kết (thử nghiệm). Chưa có model; chưa bật tải hoặc suy luận. Bộ nhận diện gọn nhẹ vẫn đang hoạt động.",
-      "runtimeUnavailable": "Chưa khởi tạo được bộ chạy native. Hãy dùng bản app đã build đủ module rồi kiểm tra lại; nhận diện gọn nhẹ vẫn dùng được."
+      "runtimeLinked": "Bộ chạy llama.rn {{version}} đã liên kết (thử nghiệm). Chưa có model trên máy; có thể tải bên dưới. Bộ nhận diện gọn nhẹ vẫn hoạt động.",
+      "runtimeUnavailable": "Chưa khởi tạo được bộ chạy native. Hãy dùng bản app đã build đủ module rồi kiểm tra lại; nhận diện gọn nhẹ vẫn dùng được.",
+      "modelsTitle": "Model AI trên máy",
+      "download": "Tải model",
+      "consent": "Tôi đồng ý tải model từ Hugging Face (dùng dữ liệu mạng; tệp lưu riêng trong app)",
+      "modelMeta": "{{size}} MB · {{languages}} · {{license}}",
+      "modelTooBig": "Máy chưa đủ RAM hoặc bộ nhớ trống cho model này.",
+      "installed": "Đã tải và kiểm tra model (SHA-256 khớp).",
+      "installedBadge": "Đã cài",
+      "installedHint": "Khi lưu trên máy, Eve trả lời ngắn bằng model này. Không gửi dữ liệu đi đâu.",
+      "test": "Thử trả lời",
+      "testPrompt": "Mua cà phê 45 nghìn ở Highlands sáng nay",
+      "testResult": "“{{reply}}” · {{seconds}} giây",
+      "testFailed": "Model chưa trả lời được (hết giờ hoặc lỗi bộ chạy).",
+      "remove": "Xóa model",
+      "removeTitle": "Xóa model trên máy?",
+      "removeMessage": "Tệp model sẽ bị xóa khỏi máy. Bạn có thể tải lại sau.",
+      "removed": "Đã xóa model.",
+      "language": {
+        "vi": "Tiếng Việt",
+        "en": "Tiếng Anh"
+      },
+      "errors": {
+        "modelBusy": "Đang có thao tác khác với model. Hãy thử lại.",
+        "consentRequired": "Hãy bật đồng ý tải trước.",
+        "modelCancelled": "Đã hủy tải.",
+        "modelIncompatible": "Máy hiện không đủ tài nguyên hoặc bộ chạy chưa sẵn sàng.",
+        "modelCorrupt": "Tệp tải về không khớp mã kiểm tra nên đã bị bỏ.",
+        "modelDownloadFailed": "Tải model chưa thành công. Kiểm tra mạng rồi thử lại."
+      },
+      "runtimeLinkedWithModel": "Bộ chạy llama.rn {{version}} đã liên kết (thử nghiệm) và có model trên máy. Bộ nhận diện gọn nhẹ vẫn hoạt động."
     },
     "workflowCatalog": {
       "title": "Kho workflow",
@@ -744,15 +799,17 @@
       "connectHint": "Ghi nhận vẫn được lưu trên máy. Chạm để kết nối.",
       "orUse": "hoặc",
       "runTask": "Chạy {{name}}",
-      "greetingMorning": "Chào buổi sáng",
-      "greetingAfternoon": "Chào buổi chiều",
-      "greetingEvening": "Chào buổi tối",
       "add": "Thêm",
       "emptyWidgetTitle": "Tạo nút ghi nhận đầu tiên",
       "emptyWidgetHint": "Chọn một mẫu như hóa đơn hay ghi nhớ đồ — một chạm là lưu.",
       "emptyWidgetAction": "Chọn mẫu",
       "modeAuto": "Tự nhận diện",
-      "modeManual": "Đã chọn"
+      "modeManual": "Đã chọn",
+      "justNow": "Vừa xong",
+      "minutesAgo": "{{count}} phút",
+      "hoursAgo": "{{count}} giờ",
+      "daysAgo": "{{count}} ngày",
+      "noCloud": "Chưa kết nối đám mây"
     },
     "activity": {
       "title": "Hoạt động",
@@ -791,6 +848,65 @@
     "editor": {
       "previewEyebrow": "XEM TRƯỚC",
       "previewHint": "Nút này sẽ xuất hiện trong mục Tác vụ của tôi ở tab Ghi nhận."
+    },
+    "queue": {
+      "pendingCount": "{{count}} mục chưa gửi lên cloud",
+      "sendAll": "Gửi tất cả",
+      "addConnection": "Thêm kết nối",
+      "noConnectionHint": "Thêm kết nối Make, n8n hoặc Gateway để gửi các mục này lên cloud.",
+      "actionsTitle": "Mục trên máy",
+      "resend": "Gửi lại lên cloud",
+      "delete": "Xóa khỏi máy",
+      "deleteTitle": "Xóa mục này?",
+      "deleteMessage": "Mục sẽ bị xóa vĩnh viễn khỏi máy và không thể khôi phục.",
+      "sent": "Đã gửi lên {{destination}}.",
+      "failed": "Chưa gửi được. {{message}}",
+      "noConnection": "Chưa có kết nối cloud để gửi.",
+      "summary": "Đã gửi {{sent}} · Lỗi {{failed}} · Bỏ qua {{skipped}}",
+      "failedTimes": "Gửi lỗi {{count}} lần · vẫn lưu trên máy",
+      "deleted": "Đã xóa khỏi máy.",
+      "deleteError": "Chưa xóa được. Hãy thử lại.",
+      "syncing": "Đang gửi…",
+      "autoRetry": "Tự gửi lại lúc {{time}} (lần {{attempt}}/{{max}})",
+      "failedHttp": "Lỗi HTTP {{status}} · cần gửi lại thủ công"
+    },
+    "hitl": {
+      "countdown": "Tự đóng sau {{seconds}} giây; bạn có thể trả lời sau ở Hoạt động.",
+      "pendingTitle": "Chờ xác nhận",
+      "pendingHint": "Workflow đang chờ bạn chọn. Chạm để trả lời.",
+      "outcome": {
+        "sent": "Đã gửi lựa chọn.",
+        "expired": "Yêu cầu đã hết hạn ở phía workflow.",
+        "failed": "Chưa gửi được lựa chọn. Bạn có thể thử lại."
+      },
+      "status": {
+        "awaiting": "Đang chờ bạn chọn",
+        "sending": "Đang gửi lựa chọn",
+        "failed": "Lỗi gửi lựa chọn"
+      }
+    },
+    "pairing": {
+      "title": "Ghép nối kết nối",
+      "scan": "Quét QR",
+      "scanUnavailable": "Không mở được trình quét QR trên máy này. Bạn có thể quét bằng ứng dụng Camera để mở link evesense://pair.",
+      "destination": "Gửi tới",
+      "data": "Dữ liệu sẽ gửi",
+      "dataBasic": "Ảnh, ghi chú và lời nói đã chuyển thành chữ, loại ghi nhận",
+      "dataWithLocation": "Ảnh, ghi chú và lời nói đã chuyển thành chữ, loại ghi nhận, vị trí",
+      "connect": "Kết nối",
+      "connectHttp": "Kết nối (HTTP nội bộ)",
+      "connected": "Đã kết nối và gửi thử thành công.",
+      "done": "Xong",
+      "saveError": "Chưa lưu được kết nối. Hãy thử lại.",
+      "errors": {
+        "notPairingLink": "Mã QR này không phải mã ghép nối EveSense.",
+        "invalidPayload": "Mã QR không hợp lệ. Không có gì được lưu.",
+        "unsupportedVersion": "Mã QR thuộc phiên bản app chưa hỗ trợ. Không có gì được lưu.",
+        "expired": "Mã QR đã hết hạn. Hãy tạo mã mới.",
+        "invalidUrl": "Địa chỉ webhook trong mã QR không hợp lệ.",
+        "httpPublic": "Mã QR trỏ tới địa chỉ công cộng không dùng HTTPS nên bị từ chối.",
+        "invalidSecret": "Secret trong mã QR quá ngắn (cần ≥ 32 byte)."
+      }
     }
   },
   "common": {

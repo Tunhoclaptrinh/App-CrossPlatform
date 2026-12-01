@@ -24,7 +24,7 @@ import { useAppStore, useThemeMode } from '@/hooks';
 import type { QuickTaskSettings } from '@/types/evesense';
 import { QuickTaskError, quickTaskSettingsSchema } from '@/utils/evesense';
 import type { QuickTaskEditorScreenProps } from '@/navigation/types';
-import { TaskWidget } from '@/screens/EveSenseHome/components/TaskWidget';
+import { TaskChip } from '@/screens/EveSenseHome/components/TaskChip';
 import {
   CATEGORY_COLORS,
   templatePresentation,
@@ -142,6 +142,7 @@ export const QuickTaskEditorScreen: React.FC<QuickTaskEditorScreenProps> = ({
   );
   return (
     <AppScreenLayout
+      floatingHeader
       surface="theme"
       header={{
         title: t(taskId ? 'evesense.editTask' : 'evesense.newTask'),
@@ -198,21 +199,20 @@ export const QuickTaskEditorScreen: React.FC<QuickTaskEditorScreenProps> = ({
       {hydration === 'ready' && template && !missingTask && draft && (
         <>
           <View style={styles.previewRow}>
-            <View style={styles.previewWidget}>
-              <TaskWidget
-                title={
-                  draft.name.trim() ||
-                  t(`evesense.templates.${template.id}.title`)
-                }
-                subtitle={t(`evesense.templates.${template.id}.title`)}
-                icon={PreviewIcon}
-                color={CATEGORY_COLORS[previewCategory] ?? theme.primary}
-              />
-            </View>
+            <AppText style={styles.previewEyebrow}>
+              {t('evesense.editor.previewEyebrow')}
+            </AppText>
+            <TaskChip
+              testID="quick-task-preview"
+              title={
+                draft.name.trim() ||
+                t(`evesense.templates.${template.id}.title`)
+              }
+              icon={PreviewIcon}
+              color={CATEGORY_COLORS[previewCategory] ?? theme.primary}
+              accessibilityLabel={t('evesense.editor.previewEyebrow')}
+            />
             <View style={styles.previewInfo}>
-              <AppText style={styles.previewEyebrow}>
-                {t('evesense.editor.previewEyebrow')}
-              </AppText>
               <AppText style={styles.previewHint}>
                 {t('evesense.editor.previewHint')}
               </AppText>
@@ -363,7 +363,7 @@ export const QuickTaskEditorScreen: React.FC<QuickTaskEditorScreenProps> = ({
           </AppCard>
           <AppButton
             title={t('evesense.resetDefaults')}
-            variant="ghost"
+            variant="tonal"
             borderRadius={BorderRadius.pill}
             disabled={saving}
             onPress={() => {
@@ -377,7 +377,7 @@ export const QuickTaskEditorScreen: React.FC<QuickTaskEditorScreenProps> = ({
           {taskId && (
             <AppButton
               title={t('evesense.deleteTask')}
-              variant="outline"
+              variant="danger"
               borderRadius={BorderRadius.pill}
               disabled={saving}
               onPress={() => setDialog('delete')}

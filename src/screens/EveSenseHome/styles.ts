@@ -2,18 +2,24 @@ import { StyleSheet } from 'react-native';
 import { BorderRadius, ControlSize, Spacing, Typography } from '@/constants';
 import type { ThemeColors } from '@/constants/colors';
 import { readableAccentColor } from '@/utils';
-import { withAlpha } from '@/screens/EveSenseShared';
+import { mix, readableHue, withAlpha } from '@/screens/EveSenseShared';
 
-export const createStyles = (theme: ThemeColors) => {
+/**
+ * @param bottomClearance space kept free above the floating tab bar so the
+ *   one-screen Home ends exactly at the nav (see `useTabBarIndicatorInsets`).
+ */
+export const createStyles = (theme: ThemeColors, bottomClearance: number) => {
   const accent = readableAccentColor(theme);
   return StyleSheet.create({
     contentContainer: {
       flexGrow: 1,
       paddingHorizontal: Spacing.base,
       paddingTop: Spacing.xs,
-      paddingBottom: Spacing.massive * 2 + Spacing.base,
+      paddingBottom: bottomClearance,
       gap: Spacing.base,
     },
+    // Instagram-like: logo hugs the wordmark instead of the 70 dp slot.
+    headerLeft: { minWidth: 0, marginRight: Spacing.sm },
     headerBrandBadge: {
       width: ControlSize.sm.height,
       height: ControlSize.sm.height,
@@ -36,21 +42,6 @@ export const createStyles = (theme: ThemeColors) => {
       color: theme.textSecondary,
       fontWeight: '600',
     },
-    greeting: { gap: 2, paddingHorizontal: Spacing.xs, marginTop: Spacing.xs },
-    greetingCaption: {
-      ...Typography.caption,
-      fontWeight: '600',
-      textTransform: 'uppercase',
-      letterSpacing: 0.6,
-      color: theme.textSecondary,
-    },
-    greetingTitle: {
-      ...Typography.display,
-      fontSize: 32,
-      lineHeight: 38,
-      letterSpacing: -0.8,
-      color: theme.text,
-    },
     storyRail: { flexGrow: 0, marginHorizontal: -Spacing.base },
     storyScroll: {
       flexDirection: 'row',
@@ -58,42 +49,48 @@ export const createStyles = (theme: ThemeColors) => {
       paddingHorizontal: Spacing.md,
       paddingVertical: Spacing.xs,
     },
-    detectionText: {
-      ...Typography.body2,
-      color: theme.successText,
-      fontWeight: '600',
-      textAlign: 'center',
+    // One-screen Home: the capture area takes whatever height is left.
+    captureArea: { flex: 1 },
+    dock: { gap: Spacing.md },
+    dockGroup: { gap: Spacing.sm },
+    dockLabel: {
+      ...Typography.caption,
+      fontWeight: '700',
+      letterSpacing: 0.4,
+      textTransform: 'uppercase',
+      color: theme.textSecondary,
+      paddingHorizontal: Spacing.xs,
     },
-    section: { gap: Spacing.md },
-    sectionHeader: {
+    dockRail: { flexGrow: 0, marginHorizontal: -Spacing.base },
+    dockRow: {
       flexDirection: 'row',
       alignItems: 'center',
       gap: Spacing.sm,
-      paddingHorizontal: Spacing.xs,
+      paddingHorizontal: Spacing.base,
     },
-    sectionTitle: {
-      ...Typography.h3,
-      fontWeight: '800',
-      letterSpacing: -0.4,
-      color: theme.text,
-      flex: 1,
-    },
-    seeAll: {
+    dockEmpty: {
       flexDirection: 'row',
       alignItems: 'center',
-      gap: Spacing.xxs,
-      minHeight: ControlSize.sm.height,
-      paddingHorizontal: Spacing.md,
+      gap: Spacing.sm,
+      height: ControlSize.md.height,
+      paddingHorizontal: Spacing.base,
       borderRadius: BorderRadius.pill,
       backgroundColor: withAlpha(theme.primary, 0.14),
     },
-    seeAllText: { ...Typography.body2, fontWeight: '700', color: accent },
-    widgetGrid: {
-      flexDirection: 'row',
-      flexWrap: 'wrap',
-      justifyContent: 'space-between',
-      rowGap: Spacing.md,
+    dockEmptyText: {
+      ...Typography.body2,
+      fontWeight: '700',
+      color: readableHue(accent, mix(theme.primary, 0.14, theme.card)),
     },
-    widgetCell: { width: '48.3%' },
+    dockAdd: {
+      width: ControlSize.md.height,
+      height: ControlSize.md.height,
+      borderRadius: BorderRadius.circle,
+      alignItems: 'center',
+      justifyContent: 'center',
+      borderWidth: 1,
+      borderColor: withAlpha(theme.primary, 0.5),
+    },
+    recentError: { ...Typography.caption, color: theme.error },
   });
 };

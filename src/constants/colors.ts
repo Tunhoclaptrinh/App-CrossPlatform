@@ -211,7 +211,8 @@ export const Colors = {
     accent: Palette.violet[500],
 
     // Surfaces & Backgrounds
-    background: Palette.slate[50],
+    // Cool grey (between iOS grouped #F2F2F7 and slate) so white cards separate.
+    background: '#EDF0F5',
     card: '#FFFFFF',
     surface: '#FFFFFF',
     surfaceSubtle: Palette.slate[100],

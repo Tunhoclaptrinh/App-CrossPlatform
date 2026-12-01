@@ -8,6 +8,14 @@ import { Palette } from '@/constants';
 import { useAppStore, useThemeMode } from '@/hooks';
 import { createConfigurationBackup, MAX_BACKUP_LENGTH, parseConfigurationBackup } from '@/services/evesense/configurationBackup';
 import type { ConfigurationBackup } from '@/services/evesense/configurationBackup';
+import {
+  decryptBackup,
+  encryptBackup,
+  isEncryptedBackup,
+  migrateConnectionSecrets,
+  MIN_BACKUP_PASSWORD_LENGTH,
+  resolveConnection,
+} from '@/services/security';
 import { createStyles } from './styles';
 
 export function ConfigurationBackupPanel() {
@@ -19,6 +27,9 @@ export function ConfigurationBackupPanel() {
   const [sensitiveConsent, setSensitiveConsent] = useState(false);
   const [importVisible, setImportVisible] = useState(false);
   const [text, setText] = useState('');
+  const [password, setPassword] = useState('');
+  const [importPassword, setImportPassword] = useState('');
+  const [plainBackup, setPlainBackup] = useState('');
   const [preview, setPreview] = useState<ConfigurationBackup>();
   const [confirmVisible, setConfirmVisible] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -28,23 +39,34 @@ export function ConfigurationBackupPanel() {
   const disabled = busy || hydration !== 'ready';
   useFocusEffect(useCallback(() => () => {
     setText(''); setPreview(undefined); setConfirmVisible(false); setSensitiveConsent(false);
+    setPassword(''); setImportPassword(''); setPlainBackup('');
   }, []));
+  const encryptedImport = isEncryptedBackup(text);
+  const passwordReady = password.length >= MIN_BACKUP_PASSWORD_LENGTH;
 
   const report = (key: string, failed = false) => { setMessage(t(key)); setError(failed); };
   const exportBackup = async () => {
-    if (disabled || !sensitiveConsent || operation.current) return;
+    if (disabled || !sensitiveConsent || !passwordReady || operation.current) return;
     operation.current = true;
     setBusy(true);
     try {
-      const backup = createConfigurationBackup(useAppStore.getState());
+      // Secrets are read from the Keystore only for this encrypted file.
+      const state = useAppStore.getState();
+      const connections = await Promise.all(state.connections.map(item => resolveConnection(item)));
+      const backup = await encryptBackup(createConfigurationBackup({ ...state, connections }), password);
       const result = await Share.share({ title: t('evesense.backup.title'), message: backup });
       report(result.action === Share.dismissedAction ? 'evesense.backup.shareCancelled' : 'evesense.backup.shared');
     } catch { report('evesense.backup.exportError', true); }
     finally { operation.current = false; setBusy(false); }
   };
-  const inspectBackup = () => {
-    try { setPreview(parseConfigurationBackup(text)); setMessage(''); setError(false); }
-    catch { setPreview(undefined); report('evesense.backup.invalid', true); }
+  const inspectBackup = async () => {
+    try {
+      const plain = encryptedImport ? await decryptBackup(text, importPassword) : text;
+      setPreview(parseConfigurationBackup(plain)); setPlainBackup(plain); setMessage(''); setError(false);
+    } catch (failure) {
+      setPreview(undefined); setPlainBackup('');
+      report(failure instanceof Error && failure.message === 'wrongPassword' ? 'evesense.backup.wrongPassword' : 'evesense.backup.invalid', true);
+    }
   };
   const restoreBackup = async () => {
     if (disabled || !preview || operation.current) return;
@@ -52,15 +74,18 @@ export function ConfigurationBackupPanel() {
     setBusy(true);
     try {
       // Parse again in the store action; preview is never trusted as validation.
-      await restore(text);
-      setText(''); setPreview(undefined); setImportVisible(false); setConfirmVisible(false);
+      await restore(plainBackup);
+      // Restored secrets go straight into the Keystore vault.
+      const migrated = await migrateConnectionSecrets(useAppStore.getState().connections);
+      if (migrated.changed) useAppStore.setState({ connections: migrated.connections });
+      setText(''); setPlainBackup(''); setImportPassword(''); setPreview(undefined); setImportVisible(false); setConfirmVisible(false);
       report('evesense.backup.restored');
     } catch { report('evesense.backup.restoreError', true); setConfirmVisible(false); }
     finally { operation.current = false; setBusy(false); }
   };
 
   return (
-    <AppCard surface="solid" gap="md" testID="configuration-backup-panel">
+    <AppCard surface="theme" shadow="none" gap="md" testID="configuration-backup-panel">
       <View style={styles.header}>
         <CupertinoIconTile icon={ArchiveRestore} baseColor={Palette.cyan[600]} size="sm" />
         <AppText variant="subtitle" style={styles.headerTitle}>{t('evesense.backup.title')}</AppText>
@@ -74,7 +99,14 @@ export function ConfigurationBackupPanel() {
         onValueChange={setSensitiveConsent}
         disabled={disabled}
       />
-      <AppButton testID="export-configuration" title={t('evesense.backup.export')} variant="outline" onPress={exportBackup} disabled={disabled || !sensitiveConsent} />
+      <AppInput
+        testID="backup-password"
+        label={t('evesense.backup.passwordLabel')}
+        value={password} secureTextEntry autoCapitalize="none" autoCorrect={false}
+        disabled={disabled} onChangeText={setPassword}
+      />
+      <AppText variant="caption" color={theme.textSecondary}>{t('evesense.backup.passwordHint')}</AppText>
+      <AppButton testID="export-configuration" title={t('evesense.backup.export')} variant="outline" onPress={exportBackup} disabled={disabled || !sensitiveConsent || !passwordReady} />
       <AppButton
         testID="open-configuration-import"
         title={t(importVisible ? 'evesense.backup.closeImport' : 'evesense.backup.import')}
@@ -88,9 +120,17 @@ export function ConfigurationBackupPanel() {
             label={t('evesense.backup.pasteLabel')}
             value={text} multiline autoCapitalize="none" autoCorrect={false}
             maxLength={MAX_BACKUP_LENGTH + 1} disabled={disabled} style={styles.input}
-            onChangeText={value => { setText(value); setPreview(undefined); setMessage(''); }}
+            onChangeText={value => { setText(value); setPreview(undefined); setPlainBackup(''); setMessage(''); }}
           />
-          <AppButton testID="inspect-configuration" title={t('evesense.backup.inspect')} variant="tonal" disabled={disabled || !text.trim()} onPress={inspectBackup} />
+          {encryptedImport && (
+            <AppInput
+              testID="backup-import-password"
+              label={t('evesense.backup.importPasswordLabel')}
+              value={importPassword} secureTextEntry autoCapitalize="none" autoCorrect={false}
+              disabled={disabled} onChangeText={value => { setImportPassword(value); setPreview(undefined); }}
+            />
+          )}
+          <AppButton testID="inspect-configuration" title={t('evesense.backup.inspect')} variant="tonal" disabled={disabled || !text.trim() || (encryptedImport && !importPassword)} onPress={inspectBackup} />
           {preview && (
             <View style={styles.preview} testID="configuration-import-preview">
               <AppText>{t('evesense.backup.preview', { connections: preview.configuration.connections.length, tasks: preview.configuration.quickTasks.length })}</AppText>

@@ -38,7 +38,7 @@ import type { EveSenseSettingsScreenProps } from '@/navigation/types';
 import type { ThemeMode, ThemeStyle } from '@/hooks/useAppStore';
 import { ConfigurationBackupPanel } from './components/ConfigurationBackupPanel/ConfigurationBackupPanel';
 import { createStyles, createAccentStyles } from './styles';
-import { FadeInView, StatHero } from '@/screens/EveSenseShared';
+import { useTabBarIndicatorInsets } from '@/screens/EveSenseShared';
 
 const ACCENT_OPTIONS: Array<{ id: AccentColor; hex: string; label: string }> = [
   { id: 'blue', hex: '#2563EB', label: 'Royal Blue' },
@@ -52,6 +52,7 @@ const ACCENT_OPTIONS: Array<{ id: AccentColor; hex: string; label: string }> = [
 export const EveSenseSettingsScreen: React.FC<EveSenseSettingsScreenProps> = ({
   navigation,
 }) => {
+  const tabBarIndicatorInsets = useTabBarIndicatorInsets();
   const { t } = useTranslation();
   const {
     theme,
@@ -69,11 +70,6 @@ export const EveSenseSettingsScreen: React.FC<EveSenseSettingsScreenProps> = ({
 
   const language = useAppStore(state => state.language);
   const routingMode = useAppStore(state => state.routingMode);
-  const taskCount = useAppStore(state => state.quickTasks.length);
-  const archiveCount = useAppStore(state => state.evidenceArchiveEntries.length);
-  const connectionCount = useAppStore(
-    state => state.connections.filter(item => item.provider !== 'device').length,
-  );
   const hydration = useAppStore(state => state.storeHydrationStatus);
   const disabled = hydration !== 'ready';
   const styles = useMemo(() => createStyles(theme), [theme]);
@@ -86,6 +82,8 @@ export const EveSenseSettingsScreen: React.FC<EveSenseSettingsScreenProps> = ({
 
   return (
     <AppScreenLayout
+      floatingHeader
+      indicatorInsets={tabBarIndicatorInsets}
       surface="theme"
       bottomInset={false}
       contentContainerStyle={styles.content}
@@ -103,21 +101,6 @@ export const EveSenseSettingsScreen: React.FC<EveSenseSettingsScreenProps> = ({
           />
         </AppCard>
       )}
-
-      {/* Profile header */}
-      <FadeInView>
-        <StatHero
-          title={t('evesense.settings.profileTitle')}
-          subtitle={`${t('evesense.settings.profileSubtitle')} • v${AppConfig.VERSION}`}
-          icon={Sparkles}
-          colors={[theme.primary, Palette.violet[600]]}
-          stats={[
-            { value: taskCount, label: t('evesense.settings.statTasks') },
-            { value: archiveCount, label: t('evesense.settings.statRecords') },
-            { value: connectionCount, label: t('evesense.settings.statConnections') },
-          ]}
-        />
-      </FadeInView>
 
       {/* Capture */}
       <AppListGroup title={t('evesense.settings.groupCapture')} surface="theme">
@@ -349,10 +332,9 @@ export const EveSenseSettingsScreen: React.FC<EveSenseSettingsScreenProps> = ({
           }
         />
         <AppListItem
-          title={t('evesense.settings.localData')}
-          subtitle={t('evesense.configurationOnly')}
-          numberOfLinesTitle={0}
-          numberOfLinesSubtitle={3}
+          title={t('evesense.settings.localDataTitle')}
+          subtitle={t('evesense.settings.localData')}
+          numberOfLinesSubtitle={2}
           showDivider={__DEV__}
           leading={
             <CupertinoIconTile

@@ -1,7 +1,7 @@
 import { StyleSheet } from 'react-native';
 import { BorderRadius, Palette, Spacing, Typography } from '@/constants';
 import type { ThemeColors } from '@/constants/colors';
-import { withAlpha } from '@/screens/EveSenseShared';
+import { mix, readableHue, withAlpha } from '@/screens/EveSenseShared';
 
 export const createTileStyles = (
   theme: ThemeColors,
@@ -12,7 +12,7 @@ export const createTileStyles = (
     container: { width: '48.3%' },
     tile: {
       minHeight: 200,
-      borderRadius: 22,
+      borderRadius: BorderRadius.lg,
       overflow: 'hidden',
       padding: Spacing.md,
       gap: Spacing.sm,
@@ -39,13 +39,15 @@ export const createTileStyles = (
       ...Typography.caption,
       fontSize: 11,
       fontWeight: '700',
-      color: isDark ? Palette.white : color,
+      color: isDark
+        ? Palette.white
+        : readableHue(color, mix(color, 0.12, theme.card)),
     },
     featured: {
       flexDirection: 'row',
       alignItems: 'center',
       minHeight: 170,
-      borderRadius: 26,
+      borderRadius: BorderRadius.lg,
       overflow: 'hidden',
       padding: Spacing.lg,
       gap: Spacing.md,
@@ -71,8 +73,6 @@ export const createTileStyles = (
       ...Typography.caption,
       fontSize: 11,
       fontWeight: '700',
-      letterSpacing: 0.4,
-      textTransform: 'uppercase',
       color: Palette.white,
     },
     onColor: { color: Palette.white },
@@ -82,7 +82,7 @@ export const createTileStyles = (
       letterSpacing: -0.5,
       color: Palette.white,
     },
-    featuredSummary: { ...Typography.body2, color: 'rgba(255, 255, 255, 0.85)' },
+    featuredSummary: { ...Typography.body2, color: 'rgba(255, 255, 255, 0.92)' },
     featuredAction: {
       flexDirection: 'row',
       alignItems: 'center',
@@ -98,12 +98,11 @@ export const createTileStyles = (
     featuredIcon: {
       width: 84,
       height: 84,
-      borderRadius: 26,
+      borderRadius: BorderRadius.lg,
       alignItems: 'center',
       justifyContent: 'center',
       backgroundColor: 'rgba(255, 255, 255, 0.18)',
       borderWidth: StyleSheet.hairlineWidth,
       borderColor: 'rgba(255, 255, 255, 0.35)',
-      transform: [{ rotate: '-8deg' }],
     },
   });

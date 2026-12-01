@@ -30,7 +30,7 @@ import {
   CATEGORY_COLORS,
   templatePresentation,
 } from '../TemplateLibrary/presentation';
-import { FadeInView, StatHero, tint } from '@/screens/EveSenseShared';
+import { FadeInView, StatHero } from '@/screens/EveSenseShared';
 
 const SECTION_META: Record<
   'output' | 'destination' | 'requirements' | 'costs',
@@ -56,6 +56,7 @@ export const TemplateDetailsScreen: React.FC<TemplateDetailsScreenProps> = ({
 
   return (
     <AppScreenLayout
+      floatingHeader
       surface="theme"
       header={{
         title: t('evesense.templateDetails', 'Chi tiết mẫu'),
@@ -102,7 +103,7 @@ export const TemplateDetailsScreen: React.FC<TemplateDetailsScreenProps> = ({
               title={t(`evesense.templates.${template.id}.title`)}
               subtitle={t(`evesense.templates.${template.id}.summary`)}
               icon={Icon}
-              colors={[heroColor, tint(heroColor, -0.45)]}
+              color={heroColor}
               stats={[
                 {
                   value: `v${template.version}`,

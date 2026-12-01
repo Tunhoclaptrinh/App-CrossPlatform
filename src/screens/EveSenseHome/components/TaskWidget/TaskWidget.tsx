@@ -4,9 +4,11 @@ import type { LucideIcon } from 'lucide-react-native';
 import { ArrowRight, PencilLine, Sparkles } from 'lucide-react-native';
 import { AppText } from '@/components';
 import {
+  GlassSheen,
   GradientSurface,
   PressableScale,
   tint,
+  vividBase,
 } from '@/screens/EveSenseShared';
 import { createWidgetStyles, WIDGET_HIT_SLOP } from './styles';
 
@@ -38,7 +40,8 @@ export const TaskWidget: React.FC<TaskWidgetProps> = ({
   onRun,
   onEdit,
 }) => {
-  const styles = useMemo(() => createWidgetStyles(color), [color]);
+  const base = useMemo(() => vividBase(color), [color]);
+  const styles = useMemo(() => createWidgetStyles(base), [base]);
   return (
     <PressableScale
       testID={testID}
@@ -48,9 +51,10 @@ export const TaskWidget: React.FC<TaskWidgetProps> = ({
       style={styles.widget}
     >
       <GradientSurface
-        colors={[tint(color, 0.22), color, tint(color, -0.38)]}
-        glows={[{ x: 100, y: 0, radius: 60, color: '#FFFFFF', opacity: 0.28 }]}
+        colors={[base, tint(base, -0.2), tint(base, -0.4)]}
+        glows={[{ x: 100, y: 0, radius: 55, color: '#FFFFFF', opacity: 0.12 }]}
       />
+      <GlassSheen />
       <View style={styles.topRow}>
         <View style={styles.glassIcon}>
           <Icon size={20} color={styles.onColor.color} strokeWidth={2.2} />
@@ -72,9 +76,11 @@ export const TaskWidget: React.FC<TaskWidgetProps> = ({
         <AppText style={styles.title} numberOfLines={2}>
           {title}
         </AppText>
-        <AppText style={styles.subtitle} numberOfLines={1}>
-          {subtitle}
-        </AppText>
+        {subtitle.trim() !== title.trim() && (
+          <AppText style={styles.subtitle} numberOfLines={1}>
+            {subtitle}
+          </AppText>
+        )}
       </View>
       <View style={styles.runBadge}>
         <ArrowRight size={14} color={styles.onColor.color} strokeWidth={2.4} />
@@ -99,7 +105,8 @@ export const EmptyTaskWidget: React.FC<EmptyTaskWidgetProps> = ({
   color,
   onPress,
 }) => {
-  const styles = useMemo(() => createWidgetStyles(color), [color]);
+  const base = useMemo(() => vividBase(color), [color]);
+  const styles = useMemo(() => createWidgetStyles(base), [base]);
   return (
     <PressableScale
       accessibilityLabel={action}
@@ -107,12 +114,10 @@ export const EmptyTaskWidget: React.FC<EmptyTaskWidgetProps> = ({
       style={styles.emptyWidget}
     >
       <GradientSurface
-        colors={[tint(color, 0.15), tint(color, -0.2), '#4C1D95']}
-        glows={[
-          { x: 95, y: 5, radius: 55, color: '#FFFFFF', opacity: 0.25 },
-          { x: 10, y: 100, radius: 50, color: '#F472B6', opacity: 0.35 },
-        ]}
+        colors={[base, tint(base, -0.25), tint(base, -0.45)]}
+        glows={[{ x: 100, y: 0, radius: 55, color: '#FFFFFF', opacity: 0.12 }]}
       />
+      <GlassSheen />
       <View style={styles.glassIcon}>
         <Sparkles size={20} color={styles.onColor.color} />
       </View>

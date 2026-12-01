@@ -1,9 +1,10 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { DeviceEventEmitter } from 'react-native';
 import { z } from 'zod';
 import type { AutomationConnection, QuickTask } from '@/types/evesense';
 import { generateId } from '@/utils/id';
 import { dispatchTaskEvent } from './dispatcher';
-import type { DispatchTaskPayload, DispatchResult } from './dispatcher';
+import type { DispatchOptions, DispatchTaskPayload, DispatchResult } from './dispatcher';
 import { dispatchWithArchive } from './archiveDispatch';
 
 const KEY = '@evesense_dispatch_history_v1';
@@ -16,6 +17,12 @@ const entrySchema = z.object({
   httpStatus: z.number().int().min(100).max(599).optional(),
 });
 export type DispatchHistoryEntry = z.infer<typeof entrySchema>;
+export const HISTORY_CHANGED_EVENT = 'evesense.history.changed';
+/** Fires after the journal is written, e.g. when a background resend lands. */
+export function onHistoryChanged(listener: () => void) {
+  const subscription = DeviceEventEmitter.addListener(HISTORY_CHANGED_EVENT, listener);
+  return () => subscription.remove();
+}
 let writes: Promise<unknown> = Promise.resolve();
 
 export const dispatchHistory = {
@@ -23,12 +30,22 @@ export const dispatchHistory = {
     const raw = await AsyncStorage.getItem(KEY);
     return raw === null ? [] : z.array(entrySchema).max(100).parse(JSON.parse(raw));
   },
+  /** Deletes the whole local delivery journal (SRS FR-PRV-04). */
+  clear(): Promise<void> {
+    const next = writes.then(async () => {
+      await AsyncStorage.removeItem(KEY);
+      DeviceEventEmitter.emit(HISTORY_CHANGED_EVENT);
+    });
+    writes = next.catch(() => undefined);
+    return next;
+  },
   record(entry: DispatchHistoryEntry): Promise<void> {
     const next = writes.then(async () => {
       const parsed = entrySchema.parse(entry);
       const history = await dispatchHistory.read();
       const updated = [parsed, ...history.filter(item => item.eventId !== parsed.eventId)].slice(0, 100);
       await AsyncStorage.setItem(KEY, JSON.stringify(updated));
+      DeviceEventEmitter.emit(HISTORY_CHANGED_EVENT);
     });
     writes = next.catch(() => undefined);
     return next;
@@ -40,11 +57,12 @@ export async function dispatchTrackedTask(
   connection: AutomationConnection | undefined,
   task: QuickTask,
   payload: DispatchTaskPayload,
+  options?: DispatchOptions,
 ): Promise<DispatchResult> {
   const eventId = payload.eventId ?? generateId();
   const routed = { ...payload, eventId };
   const result = await dispatchWithArchive(connection, task, routed,
-    () => dispatchTaskEvent(connection, task, routed));
+    () => dispatchTaskEvent(connection, task, routed, options));
   try {
     await dispatchHistory.record({
       eventId,

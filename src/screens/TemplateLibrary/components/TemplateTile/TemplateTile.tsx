@@ -5,9 +5,11 @@ import { ArrowRight, Sparkles } from 'lucide-react-native';
 import { AppText, CupertinoIconTile } from '@/components';
 import { useThemeMode } from '@/hooks';
 import {
+  GlassSheen,
   GradientSurface,
   PressableScale,
   tint,
+  vividBase,
   withAlpha,
 } from '@/screens/EveSenseShared';
 import { createTileStyles } from './styles';
@@ -54,6 +56,7 @@ export const TemplateTile: React.FC<TemplateTileProps> = ({
         ]}
         glows={[{ x: 100, y: 0, radius: 45, color, opacity: isDark ? 0.35 : 0.22 }]}
       />
+      <GlassSheen tone={isDark ? 'vivid' : 'soft'} />
       <CupertinoIconTile icon={icon} baseColor={color} size="md" />
       <AppText style={styles.title} numberOfLines={2}>
         {title}
@@ -91,9 +94,10 @@ export const FeaturedTemplateCard: React.FC<FeaturedTemplateCardProps> = ({
   onPress,
 }) => {
   const { theme, isDark } = useThemeMode();
+  const base = useMemo(() => vividBase(color), [color]);
   const styles = useMemo(
-    () => createTileStyles(theme, color, isDark),
-    [theme, color, isDark],
+    () => createTileStyles(theme, base, isDark),
+    [theme, base, isDark],
   );
   return (
     <PressableScale
@@ -104,12 +108,10 @@ export const FeaturedTemplateCard: React.FC<FeaturedTemplateCardProps> = ({
       style={styles.featured}
     >
       <GradientSurface
-        colors={[tint(color, 0.2), color, tint(color, -0.45)]}
-        glows={[
-          { x: 95, y: 0, radius: 60, color: '#FFFFFF', opacity: 0.3 },
-          { x: 0, y: 100, radius: 55, color: '#F472B6', opacity: 0.28 },
-        ]}
+        colors={[base, tint(base, -0.25), tint(base, -0.45)]}
+        glows={[{ x: 100, y: 0, radius: 60, color: '#FFFFFF', opacity: 0.12 }]}
       />
+      <GlassSheen />
       <View style={styles.featuredText}>
         <View style={styles.eyebrow}>
           <Sparkles size={12} color={styles.onColor.color} />

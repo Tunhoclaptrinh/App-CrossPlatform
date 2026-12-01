@@ -5,7 +5,7 @@ import React, {
   useRef,
   useMemo,
 } from 'react';
-import { View, Animated, ScrollView, TouchableOpacity } from 'react-native';
+import { View, Animated, TouchableOpacity } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import {
   Mic,
@@ -28,9 +28,11 @@ import {
   AppSwitch,
   AppDivider,
   AppSegmentedControl,
+  AppSelect,
 } from '@/components';
 import { useAppStore, useThemeMode } from '@/hooks';
 import { haptics } from '@/utils/haptics';
+import { speak } from '@/services/device';
 import { BorderRadius, Palette } from '@/constants';
 import type {
   AiVoicePersona,
@@ -71,28 +73,24 @@ const VOICE_PERSONAS: Array<{
   name: string;
   desc: string;
   badge: string;
-  color: string;
 }> = [
   {
     id: 'female_warm',
     name: 'Eve Nữ (Apple Neural)',
     desc: 'Giọng đọc tự nhiên, thanh lịch, ấm áp chuẩn trợ lý cá nhân.',
     badge: 'Mặc định',
-    color: Palette.violet[500],
   },
   {
     id: 'male_deep',
     name: 'Eve Nam (Pro Studio)',
     desc: 'Giọng đọc nam trầm ấm, dứt khoát, chuyên nghiệp.',
     badge: 'Studio',
-    color: Palette.cyan[600],
   },
   {
     id: 'synth_modern',
     name: 'Synth 2026 (Cyber Edge)',
     desc: 'Giọng tổng hợp hiện đại, độ trễ thấp, sắc bén.',
     badge: 'Tương lai',
-    color: Palette.rose[500],
   },
 ];
 
@@ -271,8 +269,13 @@ export const GestureVoiceSettingsScreen: React.FC<
           voice: VOICE_PERSONAS.find(p => p.id === voiceId)?.name,
         }),
       );
+      // Preview the voice so the choice is audible, not just a saved setting.
+      speak(t('evesense.voiceLab.sample'), voiceId, voiceSettings.speechRate).then(result => {
+        if (result === 'unavailable') showToast(t('evesense.voiceLab.ttsUnavailable'));
+        else if (result === 'languageFallback') showToast(t('evesense.voiceLab.ttsFallback'));
+      });
     },
-    [setVoiceSettings, showToast, t],
+    [setVoiceSettings, showToast, t, voiceSettings.speechRate],
   );
 
   const handleResetAll = useCallback(() => {
@@ -282,46 +285,32 @@ export const GestureVoiceSettingsScreen: React.FC<
     showToast('Đã khôi phục cài đặt giọng nói & cử chỉ về mặc định');
   }, [resetVoiceSettings, resetGestureSettings, showToast]);
 
-  const renderActionChips = (
+  // One compact picker per shortcut instead of a rail of six chips.
+  const renderActionSelect = (
     value: GestureTriggerAction,
     onSelect: (option: (typeof ACTION_NODE_OPTIONS)[number]) => void,
   ) => (
-    <ScrollView
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      contentContainerStyle={styles.actionChipsRail}
-    >
-      {ACTION_NODE_OPTIONS.map(opt => {
-        const isActive = value === opt.id;
-        return (
-          <TouchableOpacity
-            key={opt.id}
-            activeOpacity={0.7}
-            accessibilityRole="button"
-            accessibilityState={{ selected: isActive }}
-            style={[styles.actionChip, isActive && styles.actionChipActive]}
-            onPress={() => {
-              haptics.selection();
-              onSelect(opt);
-            }}
-          >
-            {isActive && <Check size={14} color={theme.primary} />}
-            <AppText
-              style={[
-                styles.actionChipText,
-                isActive && styles.actionChipTextActive,
-              ]}
-            >
-              {opt.name}
-            </AppText>
-          </TouchableOpacity>
-        );
-      })}
-    </ScrollView>
+    <AppSelect<GestureTriggerAction>
+      size="sm"
+      label={t('evesense.voiceLab.mappingTitle')}
+      sheetTitle={t('evesense.voiceLab.mappingTitle')}
+      value={value}
+      options={ACTION_NODE_OPTIONS.map(option => ({
+        value: option.id,
+        label: option.name,
+      }))}
+      onSelect={id => {
+        const option = ACTION_NODE_OPTIONS.find(item => item.id === id);
+        if (!option) return;
+        haptics.selection();
+        onSelect(option);
+      }}
+    />
   );
 
   return (
     <AppScreenLayout
+      floatingHeader
       surface="theme"
       contentContainerStyle={styles.contentContainer}
       header={{
@@ -365,10 +354,7 @@ export const GestureVoiceSettingsScreen: React.FC<
           </View>
           {gestureSettings.shakeToTrigger && (
             <View style={styles.actionMappingBox}>
-              <AppText style={styles.actionMappingTitle}>
-                {t('evesense.voiceLab.mappingTitle')}
-              </AppText>
-              {renderActionChips(gestureSettings.shakeAction, opt => {
+              {renderActionSelect(gestureSettings.shakeAction, opt => {
                 setGestureSettings({ shakeAction: opt.id });
                 showToast(`Lắc máy → ${opt.name}`);
               })}
@@ -413,10 +399,7 @@ export const GestureVoiceSettingsScreen: React.FC<
           </View>
           {gestureSettings.doubleTapViewfinder && (
             <View style={styles.actionMappingBox}>
-              <AppText style={styles.actionMappingTitle}>
-                {t('evesense.voiceLab.mappingTitle')}
-              </AppText>
-              {renderActionChips(gestureSettings.doubleTapAction, opt => {
+              {renderActionSelect(gestureSettings.doubleTapAction, opt => {
                 setGestureSettings({ doubleTapAction: opt.id });
                 showToast(`Chạm đúp → ${opt.name}`);
               })}
@@ -449,10 +432,7 @@ export const GestureVoiceSettingsScreen: React.FC<
           </View>
           {gestureSettings.holdToTalk && (
             <View style={styles.actionMappingBox}>
-              <AppText style={styles.actionMappingTitle}>
-                {t('evesense.voiceLab.mappingTitle')}
-              </AppText>
-              {renderActionChips(gestureSettings.holdToTalkAction, opt => {
+              {renderActionSelect(gestureSettings.holdToTalkAction, opt => {
                 setGestureSettings({ holdToTalkAction: opt.id });
                 showToast(`Phím micro → ${opt.name}`);
               })}
@@ -526,12 +506,12 @@ export const GestureVoiceSettingsScreen: React.FC<
           </AppText>
           <View style={styles.waveformContainer}>
             <Animated.View style={[styles.waveBar, waveMotion.bar1]} />
-            <Animated.View style={[styles.waveBar, styles.waveBarCyan, waveMotion.bar2]} />
-            <Animated.View style={[styles.waveBar, styles.waveBarPink, waveMotion.bar3]} />
+            <Animated.View style={[styles.waveBar, waveMotion.bar2]} />
+            <Animated.View style={[styles.waveBar, waveMotion.bar3]} />
             <Animated.View style={[styles.waveBar, waveMotion.bar4]} />
-            <Animated.View style={[styles.waveBar, styles.waveBarAmber, waveMotion.bar5]} />
-            <Animated.View style={[styles.waveBar, styles.waveBarCyan, waveMotion.bar6]} />
-            <Animated.View style={[styles.waveBar, styles.waveBarPink, waveMotion.bar7]} />
+            <Animated.View style={[styles.waveBar, waveMotion.bar5]} />
+            <Animated.View style={[styles.waveBar, waveMotion.bar6]} />
+            <Animated.View style={[styles.waveBar, waveMotion.bar7]} />
           </View>
           <View style={styles.heroActionRow}>
             <AppButton
@@ -584,10 +564,10 @@ export const GestureVoiceSettingsScreen: React.FC<
                   <View
                     style={[
                       styles.voiceIconCircle,
-                      createVoiceAccentStyles(p.color).icon,
+                      createVoiceAccentStyles(theme.primary).icon,
                     ]}
                   >
-                    <Volume2 size={18} color={p.color} strokeWidth={2.2} />
+                    <Volume2 size={18} color={theme.primary} strokeWidth={2.2} />
                   </View>
                   <View style={styles.voiceTextGroup}>
                     <AppText style={styles.voiceName}>{p.name}</AppText>

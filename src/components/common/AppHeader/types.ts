@@ -153,7 +153,7 @@ export interface AppHeaderProps {
   transparent?: boolean;
   backgroundColor?: string;        // Màu nền tùy chỉnh (VD: '#FFFFFF', 'rgba(...)', hex, rgb)
   backgroundOpacity?: number;      // Tinh chỉnh độ trong suốt của nền (0.0 -> 1.0) không làm mờ chữ/nút
-  glass?: boolean;
+  glass?: boolean;                 // Standard variant: nền kính mờ toàn chiều ngang (blur thật qua LiquidGlassBackdrop)
   borderBottom?: boolean;
   contrast?: import('../surfaceUtils').ControlContrast;
   tintColor?: string;              // Màu nhấn chủ đạo cho back / action text
