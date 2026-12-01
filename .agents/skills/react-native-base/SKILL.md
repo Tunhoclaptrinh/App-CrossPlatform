@@ -40,7 +40,12 @@ description: Standard architectural patterns, unified state management, code con
 - **QR pairing (§7.5)**: `parsePairingLink` (v, exp, URL, HTTPS, ≥32-byte
   secret), Google code scanner (`scanQr`, play-services-code-scanner) + manifest
   deep link `evesense://pair`, `PairingSheet` (destination + data shown, then
-  connect + signed ping).
+  connect + signed ping). A Gateway invite (`provider: gateway`, `invite_code`,
+  `claim_url` on the webhook host, no secret) is traded via `claimGatewayInvite`
+  for device id/token + Gateway keys; the connection then sends
+  `x-evesense-token` and `x-evesense-device-id` on every request and ping.
+  Gateway builds the link in `server/src/modules/devices/pairing-link.ts` and
+  requires the admin token / a paired device in every environment.
 - **Media**: Kotlin `compressToWebp` (< 300 KB, edge ≥ 1280, q ≥ 45, sha256) →
   `media` metadata; optional per-connection `payloadFormat: 'multipart'`
   (default JSON for the bundled workflows).

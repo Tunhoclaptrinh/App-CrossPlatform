@@ -8,7 +8,10 @@ declare const atob: (data: string) => string;
 export interface PairingPayload {
   name: string;
   webhookUrl: string;
-  secret: string;
+  /** Webhook signing secret; absent for a Gateway invite (the claim returns the keys). */
+  secret?: string;
+  /** One-time EveSense Gateway invite, traded at `claimUrl` for a device token and keys. */
+  invite?: { code: string; claimUrl: string };
   provider: AutomationProvider;
   /** Plain HTTP on a private network: the user must confirm (FR-PRV-03). */
   lanHttp: boolean;
@@ -23,7 +26,8 @@ export type PairingError =
   | 'expired'
   | 'invalidUrl'
   | 'httpPublic'
-  | 'invalidSecret';
+  | 'invalidSecret'
+  | 'invalidInvite';
 
 export class PairingLinkError extends Error {
   constructor(public readonly code: PairingError) {
@@ -53,6 +57,22 @@ function inferProvider(url: string): AutomationProvider {
 }
 
 /**
+ * Gateway invite fields: a short one-time code and a claim URL on the same
+ * host as the webhook, under the same HTTPS / LAN-HTTP policy.
+ */
+function parseInvite(data: Record<string, unknown>, webhookUrl: string): PairingPayload['invite'] {
+  if (data.invite_code === undefined) return undefined;
+  const code = typeof data.invite_code === 'string' ? data.invite_code.trim() : '';
+  const claimUrl = typeof data.claim_url === 'string' ? data.claim_url.trim() : '';
+  const kind = classifyEndpoint(claimUrl);
+  if (!/^[A-Za-z0-9_-]{4,64}$/.test(code) || kind === 'invalid' || kind === 'public-http') {
+    throw new PairingLinkError('invalidInvite');
+  }
+  if (new URL(claimUrl).host !== new URL(webhookUrl).host) throw new PairingLinkError('invalidInvite');
+  return { code, claimUrl };
+}
+
+/**
  * Validates a scanned pairing link. Rejects unknown versions, expired codes,
  * bad URLs, plain HTTP to public hosts and secrets shorter than 32 bytes;
  * nothing is saved here (FR-PAI-06).
@@ -77,16 +97,20 @@ export function parsePairingLink(raw: string, now = Date.now()): PairingPayload 
   const kind = classifyEndpoint(webhookUrl);
   if (kind === 'invalid') throw new PairingLinkError('invalidUrl');
   if (kind === 'public-http') throw new PairingLinkError('httpPublic');
+  const invite = parseInvite(data, webhookUrl);
   const secret = typeof data.secret === 'string' ? data.secret.trim() : '';
-  // ≥ 32 bytes of base64url = at least 43 characters.
-  if (secret.length < 43 || /[^A-Za-z0-9_-]/.test(secret)) throw new PairingLinkError('invalidSecret');
+  // ≥ 32 bytes of base64url = at least 43 characters. A Gateway invite carries no secret.
+  if (!invite && (secret.length < 43 || /[^A-Za-z0-9_-]/.test(secret))) {
+    throw new PairingLinkError('invalidSecret');
+  }
   const name = typeof data.name === 'string' && data.name.trim() ? data.name.trim().slice(0, 100) : new URL(webhookUrl).host;
   const profileRaw = data.profile && typeof data.profile === 'object' ? (data.profile as Record<string, unknown>) : undefined;
   return {
     name,
     webhookUrl,
-    secret,
-    provider: inferProvider(webhookUrl),
+    secret: secret || undefined,
+    invite,
+    provider: invite || data.provider === 'gateway' ? 'gateway' : inferProvider(webhookUrl),
     lanHttp: kind === 'lan-http',
     expiresAt: typeof data.exp === 'number' ? data.exp * 1000 : undefined,
     profile: profileRaw
@@ -98,4 +122,58 @@ export function parsePairingLink(raw: string, now = Date.now()): PairingPayload 
         }
       : undefined,
   };
+}
+
+export interface GatewayClaim {
+  deviceId: string;
+  deviceToken: string;
+  encryptionKey?: string;
+  signingSecret?: string;
+}
+
+export class GatewayClaimError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'GatewayClaimError';
+  }
+}
+
+const optionalText = (value: unknown) =>
+  typeof value === 'string' && value.trim() ? value.trim() : undefined;
+
+/**
+ * Trades a one-time Gateway invite for this device's id, token and the
+ * Gateway keys. Throws GatewayClaimError with the Gateway's message on refusal.
+ */
+export async function claimGatewayInvite(
+  invite: NonNullable<PairingPayload['invite']>,
+  deviceName = 'EveSense Mobile',
+): Promise<GatewayClaim> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 10_000);
+  try {
+    const response = await fetch(invite.claimUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ inviteCode: invite.code, deviceName }),
+      signal: controller.signal,
+    });
+    const data = (await response.json().catch(() => ({}))) as Record<string, unknown>;
+    const deviceId = optionalText(data.deviceId);
+    const deviceToken = optionalText(data.deviceToken);
+    if (!response.ok || !deviceId || !deviceToken) {
+      throw new GatewayClaimError(optionalText(data.message) ?? `HTTP ${response.status}`);
+    }
+    return {
+      deviceId,
+      deviceToken,
+      encryptionKey: optionalText(data.encryptionKey),
+      signingSecret: optionalText(data.signingSecret),
+    };
+  } catch (error) {
+    if (error instanceof GatewayClaimError) throw error;
+    throw new GatewayClaimError(error instanceof Error && error.name === 'AbortError' ? 'timeout' : 'network');
+  } finally {
+    clearTimeout(timer);
+  }
 }

@@ -17,7 +17,10 @@
 - Kết nối: tự gửi thử sau khi lưu, đèn 4 màu, HTTPS bắt buộc với địa chỉ công cộng
   (HTTP nội bộ phải xác nhận), xóa lịch sử có xác nhận.
 - HITL theo SRS §7.4 (bảng chọn có đếm ngược, gửi lựa chọn có ký, mục "Chờ xác nhận").
-- Ghép nối QR theo SRS §7.5 (trình quét Google hoặc link `evesense://pair`).
+- Ghép nối QR theo SRS §7.5 (trình quét Google hoặc link `evesense://pair`). Link mời của
+  Gateway cùng định dạng `?d=`, không chứa secret: app đổi mã mời dùng một lần ở `claim_url`
+  (`claimGatewayInvite`) lấy mã thiết bị, token và khóa Gateway. Gateway luôn đòi token quản trị
+  và thiết bị đã ghép nối, kể cả ngoài production.
 - Ảnh gửi lên dạng WebP < 300 KB kèm `media.sha256`; multipart là tùy chọn từng kết nối.
 - Bản sao cấu hình mã hóa bằng mật khẩu (PBKDF2 + AES-256-GCM).
 

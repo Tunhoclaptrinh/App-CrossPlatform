@@ -898,6 +898,8 @@
       "connected": "Đã kết nối và gửi thử thành công.",
       "done": "Xong",
       "saveError": "Chưa lưu được kết nối. Hãy thử lại.",
+      "claimError": "Gateway chưa nhận mã mời: {{message}}",
+      "inviteNote": "Mã mời dùng một lần; điện thoại sẽ nhận khóa từ Gateway khi kết nối.",
       "errors": {
         "notPairingLink": "Mã QR này không phải mã ghép nối EveSense.",
         "invalidPayload": "Mã QR không hợp lệ. Không có gì được lưu.",
@@ -905,7 +907,8 @@
         "expired": "Mã QR đã hết hạn. Hãy tạo mã mới.",
         "invalidUrl": "Địa chỉ webhook trong mã QR không hợp lệ.",
         "httpPublic": "Mã QR trỏ tới địa chỉ công cộng không dùng HTTPS nên bị từ chối.",
-        "invalidSecret": "Secret trong mã QR quá ngắn (cần ≥ 32 byte)."
+        "invalidSecret": "Secret trong mã QR quá ngắn (cần ≥ 32 byte).",
+        "invalidInvite": "Mã mời Gateway trong mã QR không hợp lệ. Không có gì được lưu."
       }
     }
   },

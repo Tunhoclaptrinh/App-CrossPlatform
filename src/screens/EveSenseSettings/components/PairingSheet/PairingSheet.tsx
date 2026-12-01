@@ -4,8 +4,10 @@ import { useTranslation } from 'react-i18next';
 import { AppBottomSheet, AppButton, AppText } from '@/components';
 import { BorderRadius } from '@/constants';
 import { useAppStore, useThemeMode } from '@/hooks';
+import { claimGatewayInvite, GatewayClaimError } from '@/services/evesense';
 import type { PairingPayload } from '@/services/evesense';
 import { saveConnectionSecrets } from '@/services/security';
+import type { ConnectionSecrets } from '@/services/security';
 import { generateId } from '@/utils/id';
 import { createPairingStyles } from './styles';
 
@@ -42,18 +44,40 @@ export function PairingSheet({ payload, error, onClose }: PairingSheetProps) {
     setBusy(true);
     try {
       const id = generateId('conn');
-      const stored = await saveConnectionSecrets(id, { signingSecret: payload.secret });
+      // A Gateway invite is traded first for this device's token and the Gateway keys.
+      const claim = payload.invite ? await claimGatewayInvite(payload.invite) : undefined;
+      const secrets: ConnectionSecrets = claim
+        ? {
+            signingSecret: claim.signingSecret,
+            encryptionKey: claim.encryptionKey,
+            authHeaderValue: claim.deviceToken,
+          }
+        : { signingSecret: payload.secret };
+      const stored = await saveConnectionSecrets(id, secrets);
       await saveConnection({
         id,
         name: payload.name,
         provider: payload.provider,
         webhookUrl: payload.webhookUrl,
         signingSecret: stored.signingSecret,
+        ...(claim && {
+          authHeaderKey: 'x-evesense-token',
+          authHeaderValue: stored.authHeaderValue,
+          encryptionEnabled: Boolean(claim.encryptionKey),
+          encryptionKey: stored.encryptionKey,
+          deviceId: claim.deviceId,
+        }),
       });
       const ping = await testConnection(id);
       setResult({ success: ping.success, message: ping.message });
-    } catch {
-      setResult({ success: false, message: t('evesense.pairing.saveError') });
+    } catch (failure) {
+      setResult({
+        success: false,
+        message:
+          failure instanceof GatewayClaimError
+            ? t('evesense.pairing.claimError', { message: failure.message })
+            : t('evesense.pairing.saveError'),
+      });
     } finally {
       setBusy(false);
     }
@@ -79,6 +103,7 @@ export function PairingSheet({ payload, error, onClose }: PairingSheetProps) {
                 {t(payload.profile?.gps ? 'evesense.pairing.dataWithLocation' : 'evesense.pairing.dataBasic')}
               </AppText>
             </View>
+            {payload.invite && <AppText style={styles.label}>{t('evesense.pairing.inviteNote')}</AppText>}
             {payload.lanHttp && <AppText style={styles.warning}>{t('evesense.connections.lanHttpMessage')}</AppText>}
             {result && (
               <AppText accessibilityLiveRegion="polite" style={result.success ? styles.ok : styles.error} testID="pairing-result">

@@ -115,7 +115,7 @@ const CRYPTO_UNAVAILABLE_MESSAGE =
 export async function testConnectionPing(
   input: Pick<
     AutomationConnection,
-    'provider' | 'webhookUrl' | 'authHeaderKey' | 'authHeaderValue' | 'signingSecret'
+    'provider' | 'webhookUrl' | 'authHeaderKey' | 'authHeaderValue' | 'signingSecret' | 'deviceId'
   > & { id?: string },
 ): Promise<{ success: boolean; status?: number; message: string }> {
   // Saved connections keep secrets in the Keystore vault; unsaved form values are used as is.
@@ -147,6 +147,10 @@ export async function testConnectionPing(
     if (connection.authHeaderKey && connection.authHeaderValue) {
       headers[connection.authHeaderKey.trim()] =
         connection.authHeaderValue.trim();
+    }
+    // The Gateway authenticates the paired device on every request, pings included.
+    if (connection.deviceId) {
+      headers['x-evesense-device-id'] = connection.deviceId;
     }
 
     const eventId = generateId();

@@ -14,7 +14,7 @@
 - Hoạt động: số lượng nằm trên phân đoạn (không còn thẻ thống kê), lịch sử gửi mỗi mục một hàng; Thư viện mẫu gợi ý mẫu chưa cài; Chỉnh tác vụ xem trước đúng viên thuốc ở Trang chủ.
 - Cài đặt, Phím tắt, Nâng cao: bỏ thẻ trang trí, chọn tác vụ bằng một ô chọn, nút và màu thống nhất, thông số AI dạng 3 ô số.
 - Tính năng mới: gửi lại/xóa mục lưu trên máy (Hoạt động › Trên máy), lắc máy bằng cảm biến thật, đọc phản hồi bằng giọng (TTS hệ thống), tải và chạy model AI trên máy (llama.rn) có đồng ý và kiểm tra SHA-256.
-- Bảo mật & kết nối theo SRS: ký HMAC mọi request, Gateway mã hóa AES-256-GCM (thay XOR cũ), secret trong Android Keystore, hàng đợi ghi trước khi gửi + tự thử lại theo backoff, đèn trạng thái 4 màu, HTTPS bắt buộc, xác nhận ngược (HITL), ghép nối QR, ảnh WebP/multipart, sao lưu mã hóa bằng mật khẩu.
+- Bảo mật & kết nối theo SRS: ký HMAC mọi request, Gateway mã hóa AES-256-GCM (thay XOR cũ), secret trong Android Keystore, hàng đợi ghi trước khi gửi + tự thử lại theo backoff, đèn trạng thái 4 màu, HTTPS bắt buộc, xác nhận ngược (HITL), ghép nối QR (cả link mời dùng một lần từ trang quản trị Gateway), ảnh WebP/multipart, sao lưu mã hóa bằng mật khẩu.
 - Mặc định chế độ Tối. Chế độ Sáng dùng nền xám lạnh có quầng màu nhấn; thanh điều hướng là kính mờ trung tính (blur thật trên iOS và Android, `LiquidGlassBackdrop`); các thẻ màu có lớp ánh kính (`GlassSheen`).
 - Mọi vùng cuộn dùng `AppScrollView` của base; bỏ khối lời chào. Hàng story/chip cuộn ngang không hiện thanh cuộn.
 - Đã rà tương phản WCAG AA cho mọi màu nhấn và màu nhóm (có test tự động), bỏ gradient tím–hồng, thống nhất bo góc theo token.

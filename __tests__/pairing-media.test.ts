@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { parsePairingLink, PairingLinkError } from '@/services/evesense/pairing';
+import { claimGatewayInvite, GatewayClaimError, parsePairingLink, PairingLinkError } from '@/services/evesense/pairing';
+import { testConnectionPing } from '@/services/evesense';
 import type { AutomationConnection, QuickTask } from '@/types/evesense';
 
 jest.mock('react-native-file-access', () => ({
@@ -46,6 +47,56 @@ describe('QR pairing payload (SRS §7.5, FR-PAI-06)', () => {
 
   test('a private-network HTTP webhook is allowed but flagged for confirmation', () => {
     expect(parsePairingLink(link({ ...valid, webhook_url: 'http://192.168.1.20:4000/v1/tasks/dispatch' }), 1_800_000_000_000).lanHttp).toBe(true);
+  });
+  // Exactly what the Gateway's /v1/pair/invite returns (server/src/modules/devices/pairing-link.ts).
+  const gatewayInvite = {
+    v: 1, name: 'EveSense Gateway', provider: 'gateway',
+    webhook_url: 'https://gw.example.com/v1/tasks/dispatch',
+    claim_url: 'https://gw.example.com/v1/pair/claim',
+    invite_code: 'INV-ABCD1234', exp: 1_900_000_000,
+  };
+
+  test('reads a Gateway invite, which carries no secret', () => {
+    const payload = parsePairingLink(link(gatewayInvite), 1_800_000_000_000);
+    expect(payload).toMatchObject({ provider: 'gateway', secret: undefined, invite: { code: 'INV-ABCD1234', claimUrl: 'https://gw.example.com/v1/pair/claim' } });
+  });
+
+  test.each([
+    ['claim on another host', { ...gatewayInvite, claim_url: 'https://evil.example.net/v1/pair/claim' }],
+    ['claim over public HTTP', { ...gatewayInvite, claim_url: 'http://gw.example.com/v1/pair/claim' }],
+    ['malformed code', { ...gatewayInvite, invite_code: 'INV ABC<>' }],
+  ])('rejects a Gateway invite with %s', (_label, data) => {
+    expect(() => parsePairingLink(link(data), 1_800_000_000_000)).toThrow(new PairingLinkError('invalidInvite'));
+  });
+});
+
+describe('Gateway invite claim', () => {
+  const originalFetch = globalThis.fetch;
+  afterEach(() => {
+    globalThis.fetch = originalFetch;
+  });
+  const invite = { code: 'INV-ABCD1234', claimUrl: 'https://gw.example.com/v1/pair/claim' };
+
+  test('returns the device token and Gateway keys', async () => {
+    const fetchMock = jest.fn().mockResolvedValue({
+      ok: true, status: 201,
+      json: async () => ({ success: true, deviceId: 'dev_1', deviceToken: 'tok_1', encryptionKey: 'enc', signingSecret: 'sig' }),
+    });
+    globalThis.fetch = fetchMock;
+    await expect(claimGatewayInvite(invite, 'Pixel')).resolves.toEqual({ deviceId: 'dev_1', deviceToken: 'tok_1', encryptionKey: 'enc', signingSecret: 'sig' });
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({ inviteCode: 'INV-ABCD1234', deviceName: 'Pixel' });
+  });
+
+  test('surfaces the Gateway refusal message', async () => {
+    globalThis.fetch = jest.fn().mockResolvedValue({ ok: false, status: 400, json: async () => ({ statusCode: 400, message: 'Mã mời đã được sử dụng' }) });
+    await expect(claimGatewayInvite(invite)).rejects.toEqual(new GatewayClaimError('Mã mời đã được sử dụng'));
+  });
+
+  test('a paired Gateway ping carries the device id and token', async () => {
+    const fetchMock = jest.fn().mockResolvedValue({ ok: true, status: 200 });
+    globalThis.fetch = fetchMock;
+    await testConnectionPing({ provider: 'gateway', webhookUrl: 'https://gw.example.com/v1/tasks/dispatch', authHeaderKey: 'x-evesense-token', authHeaderValue: 'tok_1', deviceId: 'dev_1' });
+    expect(fetchMock.mock.calls[0][1].headers).toMatchObject({ 'x-evesense-token': 'tok_1', 'x-evesense-device-id': 'dev_1' });
   });
 });
 
