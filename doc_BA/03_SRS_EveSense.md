@@ -1,17 +1,17 @@
 **DỰ ÁN EVESENSE**
 
-Dự án: Ứng dụng Ghi nhận Dữ liệu Đa phương thức EveSense
+Dự án: EveSense – Nút hành động di động (Mobile Action Node) cho quy trình tự động hóa
 
 **SRS**
 
-Đặc tả Yêu cầu Phần mềm (Software Requirements Specification) — EveSense (Gói Cá nhân & Gói Doanh nghiệp)
+Đặc tả Yêu cầu Phần mềm (Software Requirements Specification) — EveSense (Gói Cơ bản, Cao cấp, Doanh nghiệp)
 
 | Mã tài liệu | ES-AUTO-SRS-01 |
 | --- | --- |
-| Phiên bản | 1.1 |
-| Ngày phát hành | 20/11/2026 |
-| Trạng thái | Dự thảo hoàn thiện – chờ phê duyệt |
-| Người soạn thảo | Chuyên viên Phân tích nghiệp vụ (BA) – Nhóm dự án EveSense |
+| Phiên bản | 2.0 |
+| Ngày phát hành | 01/12/2026 |
+| Trạng thái | Dự thảo – chờ nhóm rà soát |
+| Người soạn thảo | BA – Nhóm dự án EveSense (3 thành viên) |
 
 **KIỂM SOÁT TÀI LIỆU**
 
@@ -20,18 +20,19 @@ Dự án: Ứng dụng Ghi nhận Dữ liệu Đa phương thức EveSense
 | Phiên bản | Ngày | Người thực hiện | Nội dung thay đổi |
 | --- | --- | --- | --- |
 | 0.1 | 15/11/2026 | BA | Khởi tạo theo cấu trúc IEEE 830 / ISO/IEC/IEEE 29148 |
-| 1.0 | 20/11/2026 | BA | Hoàn thiện yêu cầu chức năng, phi chức năng, mô hình dữ liệu và ma trận truy vết |
-| 1.1 | 20/11/2026 | BA | Chuẩn hóa đặc tả kỹ thuật theo 2 gói sản phẩm: Gói Cá nhân (thuê bao theo thời gian: chi tiêu, tiếp nhận thông tin quan trọng) và Gói Doanh nghiệp (kết nối máy chủ văn phòng Gateway, tự động hóa báo cáo hiện trường) |
+| 1.0 | 20/11/2026 | BA | Yêu cầu chức năng, phi chức năng, mô hình dữ liệu, ma trận truy vết |
+| 1.1 | 20/11/2026 | BA | Tách 2 gói Cá nhân và Doanh nghiệp |
+| 2.0 | 01/12/2026 | BA | Viết lại theo BRD v2.0: hệ thống là nút hành động, dữ liệu nghiệp vụ ở hệ thống đích. Đánh số lại FR-01 đến FR-35 theo BR mới, gắn gói. Bỏ sổ chi tiêu, kho thông tin, hashtag, chuyển chế độ, mở khóa sinh trắc học, mã PIN, OCR qua API và bảng tính tự điền cột. Đặc tả chi tiết use case chuyển hẳn sang tài liệu ES-AUTO-UC-01 để không trùng lặp. Thêm hiện trạng bản dựng vào ma trận truy vết. |
 
 **Danh sách rà soát và phê duyệt**
 
-| Họ tên / Vai trò | Trách nhiệm | Chữ ký | Ngày |
+| Vai trò | Trách nhiệm | Chữ ký | Ngày |
 | --- | --- | --- | --- |
-| Giám đốc Vận hành (Nhà tài trợ dự án) | Phê duyệt |  |  |
-| Đại diện Các phòng ban nghiệp vụ | Rà soát |  |  |
-| Trưởng bộ phận Phát triển Sản phẩm & Kinh doanh B2C | Rà soát |  |  |
-| Quản lý dự án / Trưởng nhóm kỹ thuật | Rà soát |  |  |
-| Chuyên viên BA | Soạn thảo |  |  |
+| Chủ sản phẩm (Product Owner) | Phê duyệt |  |  |
+| Thành viên 1 – BA / Quản lý dự án | Soạn thảo |  |  |
+| Thành viên 2 – Phát triển ứng dụng di động | Rà soát |  |  |
+| Thành viên 3 – Phát triển Gateway / tích hợp | Rà soát |  |  |
+| Giảng viên hướng dẫn | Rà soát |  |  |
 
 **MỤC LỤC**
 
@@ -39,184 +40,171 @@ Dự án: Ứng dụng Ghi nhận Dữ liệu Đa phương thức EveSense
 
 ## 1.1 Mục đích
 
-Tài liệu đặc tả đầy đủ những gì phần mềm EveSense phải thực hiện (yêu cầu chức năng) và phải đạt được (hiệu năng, an toàn, bảo mật, ràng buộc), làm căn cứ kỹ thuật chính thức giữa doanh nghiệp, khách hàng và đội ngũ phát triển. Người đọc chính: quản lý dự án, kiến trúc sư phần mềm, lập trình viên di động, lập trình viên backend, kiểm thử viên (QA/QC) và đại diện nghiệp vụ.
+Tài liệu đặc tả những gì EveSense phải làm (yêu cầu chức năng) và phải đạt (hiệu năng, độ tin cậy, bảo mật, ràng buộc), làm căn cứ kỹ thuật chung của nhóm khi thiết kế, phát triển, kiểm thử và nghiệm thu. Người đọc: chủ sản phẩm, BA, người phát triển ứng dụng di động, người phát triển Gateway, người kiểm thử.
 
 ## 1.2 Phạm vi sản phẩm
 
-EveSense được triển khai và đóng gói thành **2 gói sản phẩm chính**:
-1. **Gói Cá nhân (Personal Plan):** Phục vụ người dùng cá nhân mua tài khoản thuê bao theo thời gian (tháng, quý, năm); tích hợp Trợ lý ghi chép chi tiêu thông minh (Smart Expense Tracker) và Trợ lý tiếp nhận thông tin quan trọng (Important Information Capture); tự động đồng bộ vào Google Sheets riêng, Notion hoặc lưu trữ bảo mật cục bộ (Local Vault).
-2. **Gói Doanh nghiệp (Enterprise Plan):** Dành cho doanh nghiệp trang bị cho nhân viên hiện trường (thu thập ảnh nắn viền, giọng nói, lắc máy khẩn cấp); kết nối an toàn với máy chủ văn phòng (Central Gateway 24/7) qua mã mời 8 ký tự, tự động phân luồng dữ liệu vào bảng tính Excel nội bộ và trang web quản trị thiết bị tập trung.
+EveSense gồm hai phần mềm:
 
-Phạm vi chi tiết theo BRD ES-AUTO-BRD-01 v1.1, mục 4.
+1. **Ứng dụng di động EveSense** (Android trước, iOS sau): nút hành động để kích hoạt tác vụ, thu nhận ảnh, giọng nói, chữ, gửi có chữ ký tới quy trình đích, theo dõi trạng thái, hiển thị phản hồi và hỏi lại khi quy trình cần người dùng quyết định.
+2. **EveSense Gateway** (gói Doanh nghiệp, doanh nghiệp tự cài): nhận dữ liệu mã hóa đầu cuối từ thiết bị, kiểm tra chữ ký và chống phát lại, chuyển tiếp vào quy trình nội bộ; quản lý thiết bị.
+
+EveSense không lưu dữ liệu nghiệp vụ chính; dữ liệu đó thuộc hệ thống đích (BRD BRL-01). Tính năng được phân theo 3 gói Cơ bản, Cao cấp, Doanh nghiệp (BRD mục 4.1). Phạm vi chi tiết theo BRD ES-AUTO-BRD-01 v2.0, mục 4.
 
 ## 1.3 Thuật ngữ và viết tắt
 
 | Thuật ngữ | Giải thích |
 | --- | --- |
-| FR / NFR | Functional / Non-functional Requirement – Yêu cầu chức năng / phi chức năng |
-| Smart Scanner | Tính năng camera thông minh tự tìm viền tài liệu/hóa đơn, nắn thẳng góc nghiêng và làm nét chữ |
-| Speech-to-Text | Nhận diện giọng nói tiếng Việt và chuyển thành văn bản gõ máy chuẩn xác có dấu |
-| Expense Tracker | Module ghi chép và phân tích chi tiêu cá nhân thông minh bằng Giọng nói, Ảnh chụp hóa đơn, Text |
-| Important Information Capture | Module tiếp nhận thông tin quan trọng, cuộc gọi, buổi gặp, trích dẫn sách tức thì trong 2 giây |
-| Subscription | Mô hình tài khoản thuê bao trả phí theo thời gian (Tháng / Quý / Năm) |
-| Offline-First | Kiến trúc ưu tiên ngoại tuyến: mất mạng vẫn lưu trữ an toàn, có mạng tự gửi bù ngầm |
-| AES-256 | Chuẩn mã hóa dữ liệu cao cấp của chính phủ Hoa Kỳ, bảo vệ dữ liệu truyền qua Internet |
-| HMAC-SHA256 | Chữ ký số gắn vào gói tin để kiểm tra tính toàn vẹn, chống bị sửa đổi dữ liệu |
-| Nonce | Mã số ngẫu nhiên dùng 1 lần duy nhất gắn vào gói tin để phòng chống gửi lặp dữ liệu |
-| Central Gateway | Phần mềm máy chủ tiếp nhận dữ liệu 24/7 đặt tại văn phòng công ty |
-| Local Vault | Vùng nhớ an toàn mã hóa riêng trên điện thoại lưu trữ thông tin cá nhân của người dùng |
-| RBAC | Role-Based Access Control – Phân quyền truy cập theo vai trò |
-| p95 | Phân vị 95: 95% số yêu cầu có thời gian phản hồi không vượt quá giá trị nêu |
+| FR / NFR | Yêu cầu chức năng / phi chức năng |
+| Mẫu tác vụ (Template) | Cấu hình sẵn cho một kịch bản: cần thu nhận gì, gửi đi đâu, phản hồi thế nào |
+| Tác vụ nhanh (Quick Task) | Tác vụ người dùng tạo từ mẫu, đặt trên màn hình chính |
+| Kết nối (Connection) | Đích gửi: URL webhook hoặc Gateway, kèm khóa ký và thông tin xác thực |
+| Quy trình đích (Workflow) | Quy trình tự động hóa nhận dữ liệu (Make, n8n, Zapier, webhook riêng, quy trình nội bộ sau Gateway) |
+| Hệ thống đích | Nơi lưu bản ghi nghiệp vụ chính |
+| Mã sự kiện (event_id) | Mã duy nhất của một lần ghi nhận, giữ nguyên khi gửi lại |
+| Hàng đợi (Outbox) | Danh sách lần gửi chưa được đích xác nhận, lưu bền trên máy |
+| Hỏi lại (HITL) | Human-in-the-loop: quy trình yêu cầu người dùng xác nhận hoặc chọn |
+| HMAC-SHA256 | Chữ ký request, tính trên `timestamp + "." + nội dung gửi` |
+| AES-256-GCM | Mã hóa có xác thực dùng giữa ứng dụng và Gateway (giao thức `evesense-aead-v1`) |
+| Keystore | Kho khóa bảo mật của Android |
+| p95 | 95% số lần đo không vượt giá trị nêu |
 
 ## 1.4 Tài liệu tham chiếu
 
-- Business Case ES-AUTO-BC-01 v1.1
-- BRD ES-AUTO-BRD-01 v1.1
-- FRS ES-AUTO-FRS-01 v1.1 (đặc tả chi tiết chức năng)
-- Use case & User story ES-AUTO-UC-01 v1.1
-- Tiêu chuẩn IEEE Std 830-1998; ISO/IEC/IEEE 29148:2018
+- Business Case ES-AUTO-BC-01 v2.0
+- BRD ES-AUTO-BRD-01 v2.0
+- FRS ES-AUTO-FRS-01 v2.0 (đặc tả chi tiết chức năng)
+- Use case & User story ES-AUTO-UC-01 v2.0 (đặc tả chi tiết use case)
+- IEEE Std 830-1998; ISO/IEC/IEEE 29148:2018
 - Nghị định 13/2023/NĐ-CP về bảo vệ dữ liệu cá nhân
 
 ## 1.5 Tổng quan tài liệu
 
-Mục 2 mô tả tổng quan sản phẩm; mục 3 đặc tả các yêu cầu cụ thể (giao diện, chức năng, phi chức năng); mục 4 gồm mô hình dữ liệu mức khái niệm (ERD) và ma trận truy vết BR → FR → UC.
+Mục 2 mô tả tổng quan; mục 3 đặc tả yêu cầu giao diện, chức năng, vòng đời một lần gửi, phi chức năng; mục 4 gồm mô hình dữ liệu khái niệm và ma trận truy vết BR → FR → UC kèm hiện trạng bản dựng.
 
 # 2. Mô tả tổng quan
 
 ## 2.1 Bối cảnh sản phẩm
 
-EveSense là hệ thống ghi nhận dữ liệu thông minh đa phương thức phục vụ song song hai nhu cầu: tự động hóa báo cáo hiện trường cho doanh nghiệp và quản lý chi tiêu & tiếp nhận thông tin quan trọng cá nhân cho người dùng trả phí theo thời gian.
+EveSense nằm giữa người dùng và quy trình mà họ hoặc doanh nghiệp đã có. Ứng dụng không xử lý nghiệp vụ; nó bảo đảm thông tin được thu nhận đúng, gửi tới đúng đích một cách tin cậy và an toàn, và mang phản hồi về cho người dùng.
 
-### 2.1.1 Sơ đồ Ngữ cảnh Hệ thống (System Context Diagram — C4 Context)
+### 2.1.1 Sơ đồ ngữ cảnh hệ thống (C4 Context)
 
-> Mã nguồn sơ đồ Draw.io XML lưu tại: [BA_docs/drawio/System_Context_EveSense.drawio](drawio/System_Context_EveSense.drawio)
-
-```mermaid
-flowchart TD
-    subgraph Users["CÁC TÁC NHÂN CON NGƯỜI (HUMAN ACTORS)"]
-        A1["Người dùng Cá nhân (Prosumer, Freelancer, Chủ hộ)"]
-        A2["Nhân viên Hiện trường (Bán hàng, Kỹ thuật, Kho)"]
-        A3["Các phòng ban nghiệp vụ (Business Departments)"]
-        A4["Quản trị viên Hệ thống IT (System Administrator)"]
-    end
-
-    SYS["HỆ THỐNG EVESENSE (GÓI CÁ NHÂN & GÓI DOANH NGHIỆP)
-    + Thu nhận đa phương thức 1-chạm (Ảnh nắn viền, Bấm nói, Lắc máy)
-    + Gói Cá nhân: Bóc tách chi tiêu & Lưu Drive/Sheets/Notion
-    + Gói Doanh nghiệp: Mã hóa AES-256 + HMAC & Gateway phân luồng ERP/n8n"]
-
-    subgraph Systems["CÁC HỆ THỐNG BÊN NGOÀI (EXTERNAL SYSTEMS)"]
-        S1["Động cơ AI Multimodal / OCR (Gemini / Claude API)"]
-        S2["Đích lưu trữ Cloud Cá nhân (Google Drive / Sheets / Notion API)"]
-        S3["Quy trình Tự động hóa Nội bộ (n8n / Webhook Engine)"]
-        S4["Hệ thống Quản trị & ERP Doanh nghiệp (Excel / ERP)"]
-        S5["Cổng Thanh toán & Bản quyền (Apple StoreKit / VietQR)"]
-    end
-
-    A1 -- "Ghi chép chi tiêu (ảnh/voice), thông tin quan trọng 2s" --> SYS
-    A2 -- "Ảnh hiện trường (<300KB), voice tiếng Việt, lắc máy khẩn" --> SYS
-    A3 -- "Rà soát số liệu tự động điền, đối soát bằng chứng" --> SYS
-    A4 -- "Cấp mã mời INV-XXXX, Web Admin giám sát & Khóa máy từ xa" --> SYS
-
-    SYS <--> S1
-    SYS --> S2
-    SYS --> S3
-    SYS --> S4
-    SYS <--> S5
-
-    classDef centralSys fill:#f8fafc,stroke:#1e293b,stroke-width:2.5px,color:#0f172a,font-weight:bold;
-    classDef actorBox fill:#ffffff,stroke:#334155,stroke-width:1.5px,color:#0f172a;
-    classDef extSysBox fill:#ffffff,stroke:#334155,stroke-width:1.5px,color:#0f172a;
-    classDef containerBox fill:#f1f5f9,stroke:#cbd5e1,stroke-width:1.5px,stroke-dasharray: 4 4,color:#0f172a;
-
-    class SYS centralSys;
-    class Users,Systems containerBox;
-    class A1,A2,A3,A4 actorBox;
-    class S1,S2,S3,S4,S5 extSysBox;
-```
-
-*Hình 1 – Sơ đồ Ngữ cảnh Hệ thống EveSense (C4 Context Diagram)*
-
----
-
-### 2.1.2 Sơ đồ Kiến trúc Bối cảnh 3 Phân hệ (Architecture & Tiers)
-
-> Mã nguồn sơ đồ Draw.io XML lưu tại: [BA_docs/drawio/03_SRS_EveSense_diagram_03.drawio](drawio/03_SRS_EveSense_diagram_03.drawio)
+> Sơ đồ draw.io cũ (`draw.io/03_SRS_EveSense_diagram_03.drawio`) còn theo v1.1 và cần vẽ lại theo sơ đồ dưới đây.
 
 ```mermaid
 flowchart TD
-    subgraph P1["PHẦN 1: ỨNG DỤNG DI ĐỘNG EVESENSE (IPHONE / ANDROID)"]
-        A["1. Chụp ảnh tự nắn viền & OCR bóc tách tài liệu/hiện trường"]
-        B["2. Bấm nói tiếng Việt 1-chạm (báo cáo, ghi chú, chi tiêu)"]
-        C["3. Lắc điện thoại phát lệnh cảnh báo khẩn cấp"]
-        D["4. Bộ chọn xử lý nhanh tại chỗ hoặc gọi AI"]
-        E["5. Màn hình xem lại 2s trước khi lưu/gửi"]
-        F["6. Hàng đợi tự lưu tạm & gửi bù khi mất sóng (Offline-First)"]
-        F2["7. Cài đặt thiết bị & Kho bảo mật Local Vault"]
+    subgraph Users["NGƯỜI DÙNG"]
+        A1["Người dùng cá nhân<br>(gói Cơ bản)"]
+        A2["Người dùng nâng cao /<br>người dựng quy trình (gói Cao cấp)"]
+        A3["Nhân viên làm việc ngoài văn phòng<br>(gói Doanh nghiệp)"]
+        A4["Quản trị viên doanh nghiệp"]
     end
 
-    subgraph P2["PHẦN 2: MÁY CHỦ TIẾP NHẬN TẠI VĂN PHÒNG (GATEWAY & QUẢN TRỊ)"]
-        G["Khóa mã hóa AES-256 & Ký số HMAC"]
-        H["Cổng máy chủ văn phòng 24/7 (HTTPS Gateway)"]
-        I["Kiểm tra độ trễ < 5p & Chống gửi lặp (Nonce)"]
-        J["Động cơ giải mã an toàn AES-256 & Phân luồng"]
-        K["Trang web quản trị thiết bị & Khóa máy từ xa"]
+    APP["ỨNG DỤNG EVESENSE<br>Kích hoạt · Thu nhận · Gửi có chữ ký<br>Hàng đợi · Trạng thái · Hỏi lại"]
+    GW["EVESENSE GATEWAY<br>(doanh nghiệp tự host)<br>Giải mã · Kiểm chữ ký · Chống phát lại"]
+
+    subgraph Ext["HỆ THỐNG BÊN NGOÀI"]
+        S1["Nền tảng tự động hóa<br>(Make / n8n / Zapier / webhook riêng)"]
+        S2["Quy trình nội bộ doanh nghiệp<br>(n8n, ERP connector…)"]
+        S3["Hệ thống đích<br>(bảng tính, Notion, lịch, phần mềm nội bộ)"]
+        S4["Dịch vụ của hệ điều hành<br>(nhận dạng giọng nói, đọc văn bản, quét QR)"]
     end
 
-    subgraph P3["PHẦN 3: HỆ THỐNG ĐÍCH & ĐỒNG BỘ DỮ LIỆU (DESTINATIONS & CLOUD)"]
-        L["Google Drive / Google Sheets / Notion cá nhân"]
-        M["Quản lý hạn dùng thuê bao & Bản quyền Pro (Tháng/Năm)"]
-        N["Quy trình tự động hóa nghiệp vụ nội bộ (n8n)"]
-        O["Dịch vụ AI Multimodal & Bóc tách OCR nâng cao"]
-        P["Bảng tính Excel & Hệ thống ERP doanh nghiệp"]
-        Q["Nhật ký giám sát an ninh & Cảnh báo xâm nhập"]
-    end
+    A1 & A2 & A3 -- "Kích hoạt tác vụ, thu nhận, trả lời hỏi lại" --> APP
+    A4 -- "Phát mã QR, quản lý thiết bị" --> GW
+    APP -- "Request ký HMAC (HTTPS)" --> S1
+    APP -- "Phong bì AES-256-GCM + chữ ký" --> GW
+    GW --> S2
+    S1 --> S3
+    S2 --> S3
+    S1 & S2 -. "Phản hồi / yêu cầu hỏi lại" .-> APP
+    APP <--> S4
 
-    A & B & C --> D --> E
-    E -- "Gói Doanh nghiệp (AES-256 + HMAC)" --> G --> H --> I --> J
-    J --> P & N
-    J -. "AI bóc tách" .-> O
-    E -- "Gói Cá nhân (Đồng bộ trực tiếp)" --> L
-    M -. "Xác thực bản quyền" .-> P1
-    K -. "Mã mời INV-XXXX & Khóa từ xa" .-> F2
-
-    classDef slateBox fill:#ffffff,stroke:#334155,stroke-width:1.5px,color:#0f172a;
-    classDef containerBox fill:#f8fafc,stroke:#cbd5e1,stroke-width:1.5px,stroke-dasharray: 4 4,color:#0f172a;
-    class P1,P2,P3 containerBox;
-    class A,B,C,D,E,F,F2,G,H,I,J,K,L,M,N,O,P,Q slateBox;
+    classDef central fill:#f8fafc,stroke:#1e293b,stroke-width:2.5px,color:#0f172a;
+    classDef box fill:#ffffff,stroke:#334155,stroke-width:1.5px,color:#0f172a;
+    classDef group fill:#f1f5f9,stroke:#cbd5e1,stroke-width:1.5px,stroke-dasharray: 4 4,color:#0f172a;
+    class APP,GW central;
+    class A1,A2,A3,A4,S1,S2,S3,S4 box;
+    class Users,Ext group;
 ```
 
-*Hình 2 – Sơ đồ kiến trúc bối cảnh 3 phần hệ thống EveSense (Điện thoại - Gateway văn phòng - Đích lưu trữ)*
+*Hình 1 – Sơ đồ ngữ cảnh hệ thống EveSense*
+
+### 2.1.2 Các khối chức năng
+
+```mermaid
+flowchart LR
+    subgraph P1["ỨNG DỤNG DI ĐỘNG"]
+        A["Mẫu tác vụ &<br>tác vụ nhanh"]
+        B["Kích hoạt<br>(chạm / lắc / phím tắt)"]
+        C["Thu nhận<br>(ảnh / giọng nói / chữ)"]
+        D["Xem lại"]
+        E["Hàng đợi &<br>tự gửi lại"]
+        F["Ký request /<br>Keystore"]
+        G["Trạng thái, lịch sử,<br>hỏi lại, AI trên máy"]
+    end
+    subgraph P2["GATEWAY (gói Doanh nghiệp)"]
+        H["Mở phong bì<br>AES-256-GCM"]
+        I["Kiểm chữ ký,<br>thời gian, chống lặp"]
+        J["Chuyển tiếp vào<br>quy trình nội bộ"]
+        K["Quản lý thiết bị"]
+    end
+    subgraph P3["BÊN NGOÀI"]
+        L["Quy trình đích"]
+        M["Hệ thống đích"]
+    end
+
+    B --> A --> C --> D --> E --> F
+    F -- "Webhook trực tiếp" --> L
+    F -- "Qua Gateway" --> H --> I --> J --> L
+    L --> M
+    L -. "Phản hồi / hỏi lại" .-> G
+    K -. "Thu hồi thiết bị" .-> I
+
+    classDef box fill:#ffffff,stroke:#334155,stroke-width:1.5px,color:#0f172a;
+    classDef group fill:#f8fafc,stroke:#cbd5e1,stroke-width:1.5px,stroke-dasharray: 4 4,color:#0f172a;
+    class P1,P2,P3 group;
+    class A,B,C,D,E,F,G,H,I,J,K,L,M box;
+```
+
+*Hình 2 – Các khối chức năng và đường đi của dữ liệu*
 
 ## 2.2 Chức năng chính
 
-| Phân hệ | Chức năng chính |
-| --- | --- |
-| Ứng dụng di động (Dùng chung) | Quét ảnh nắn viền tự động; thu âm tiếng Việt chuyển thành chữ; cử chỉ lắc máy; màn hình xem lại 2 giây; lưu ngoại tuyến và đồng bộ ngầm; thư viện mẫu tác vụ thu thập nhanh; hỗ trợ Dark Mode |
-| Phân hệ Cá nhân & Thuê bao (Personal Pro) | Quản lý hạn dùng thuê bao theo thời gian (Tháng/Năm); AI bóc tách số tiền và danh mục chi tiêu tự động; tiếp nhận thông tin quan trọng qua giọng nói, ảnh OCR và text; gắn nhãn hashtag; đồng bộ Google Sheets/Notion cá nhân; lưu trữ bảo mật Local Vault |
-| Phân hệ Doanh nghiệp (Enterprise) | Mã hóa AES-256 kèm HMAC-SHA256; Cổng đón nhận 24/7; kiểm tra độ trễ < 5 phút; kiểm tra chống gửi lặp; giải mã dữ liệu; tự động phân luồng và điền số liệu vào Excel công ty; trang web quản trị thiết bị và khóa máy từ xa |
+| Nhóm | Chức năng chính | Gói |
+| --- | --- | --- |
+| Tác vụ và kết nối | Mẫu tác vụ, tác vụ nhanh, kết nối webhook, kiểm tra kết nối, đèn trạng thái, ghép nối bằng QR | Cơ bản (nhiều kết nối: Cao cấp) |
+| Kích hoạt và thu nhận | Mở tác vụ từ màn hình chính; chụp ảnh, nói, nhập chữ; xem lại trước khi gửi | Cơ bản (lắc máy, phím tắt: Cao cấp) |
+| Gửi và theo dõi | Ghi trước vào hàng đợi, mã sự kiện, tự gửi lại, mục chờ, lịch sử, lưu trên máy | Cơ bản |
+| Phản hồi và hỏi lại | Phân loại phản hồi; hỏi lại; đọc phản hồi; AI trên máy | Cơ bản (hỏi lại, đọc, AI: Cao cấp) |
+| Bảo mật | Ký request, Keystore, chính sách HTTPS, sao lưu mã hóa | Cơ bản (sao lưu mã hóa: Cao cấp) |
+| Doanh nghiệp | Gateway, quản lý thiết bị, phát cấu hình bằng QR | Doanh nghiệp |
+| Gói | Mở/khóa tính năng theo gói, mã kích hoạt | Tất cả |
 
 ## 2.3 Đặc điểm người dùng
 
-| Nhóm người dùng | Mô tả | Kỹ năng CNTT | Tần suất sử dụng |
+| Nhóm người dùng | Mô tả | Kỹ năng CNTT | Tần suất |
 | --- | --- | --- | --- |
-| Người dùng cá nhân (Personal Pro) | Người mua tài khoản thuê bao theo thời gian để ghi chép chi tiêu, tiếp nhận thông tin quan trọng trong công việc và đời sống | Cơ bản, dùng điện thoại | Hàng ngày, nhiều lần/ngày |
-| Nhân viên hiện trường | Nhân viên kinh doanh, giao nhận, kỹ thuật viên, thủ kho gửi chứng từ về công ty | Cơ bản, dùng điện thoại | Liên tục hàng ngày |
-| Các phòng ban nghiệp vụ | Tiếp nhận dữ liệu doanh nghiệp, rà soát bảng tính tự động | Trung bình, dùng máy tính | Hàng ngày |
-| Quản trị viên IT | Vận hành máy chủ văn phòng, quản lý danh sách thiết bị | Khá, quản trị hệ thống | Hàng tuần hoặc khi có sự cố |
+| Người dùng cá nhân | Dùng mẫu tác vụ có sẵn, gửi vào nơi mình đang lưu thông tin | Cơ bản | Vài lần mỗi ngày |
+| Người dùng nâng cao / người dựng quy trình | Tự dựng quy trình trên Make, n8n, Zapier; cần nhiều kết nối, hỏi lại, kích hoạt nhanh | Khá | Hằng ngày |
+| Nhân viên làm việc ngoài văn phòng | Dùng tác vụ do quản trị viên phát; thường ở nơi sóng yếu | Cơ bản | Nhiều lần mỗi ngày |
+| Quản trị viên doanh nghiệp | Cài Gateway, phát mã QR, quản lý thiết bị | Khá | Khi triển khai hoặc có sự cố |
 
 ## 2.4 Ràng buộc
 
-- Giao diện tiếng Việt chuẩn mực; hỗ trợ chuyển đổi tiếng Anh; múi giờ GMT+7; định dạng tiền tệ VND.
-- Mọi gói tin trước khi gửi qua Internet bắt buộc phải mã hóa bằng chuẩn AES-256 và ký số HMAC-SHA256.
-- Kích thước file ảnh chụp sau khi nén bắt buộc dưới 300KB.
-- Triển khai máy chủ nội bộ hoặc Docker container trên hạ tầng máy tính văn phòng; kinh phí và tiến độ theo Business Case.
+- Giao diện tiếng Việt và tiếng Anh; giao diện sáng và tối; thời gian lưu theo UTC, hiển thị theo giờ thiết bị.
+- Mọi request ứng dụng gửi đi phải có chữ ký HMAC-SHA256 khi kết nối có khóa ký; dữ liệu gửi tới Gateway phải mã hóa AES-256-GCM.
+- Ảnh gửi đi dưới 300 KB.
+- Không dùng dịch vụ AI tính phí theo lượt; AI chạy trên máy là tùy chọn.
+- Nguồn lực: nhóm 3 người, khoảng 16 tuần (Business Case mục 6).
 
 ## 2.5 Giả định và phụ thuộc
 
-- Nhân viên sử dụng điện thoại thông minh chạy iOS 15+ hoặc Android 10+ có camera hoạt động tốt.
-- Bộ phận máy chủ văn phòng có máy tính kết nối Internet ổn định và có nguồn điện liên tục.
-- Nhận diện giọng nói phụ thuộc vào bộ nhận dạng tiếng Việt của hệ điều hành điện thoại (Apple Speech / Google Voice).
+- Điện thoại Android 10 trở lên có camera, micro, cảm biến gia tốc và Google Play Services.
+- Người dùng có hoặc dùng mẫu quy trình nhóm cung cấp để có một quy trình đích [CX].
+- Nhận dạng giọng nói và đọc văn bản dùng dịch vụ của hệ điều hành; quét QR dùng Google code scanner.
+- Doanh nghiệp dùng gói Doanh nghiệp tự cung cấp máy chủ chạy Gateway (Docker).
 
 # 3. Yêu cầu cụ thể
 
@@ -224,535 +212,210 @@ flowchart TD
 
 ### 3.1.1 Giao diện người dùng
 
-- **Ứng dụng di động:** Thiết kế tối ưu cho thao tác 1 tay; nút bấm to rõ (≥ 48×48 px); màn hình chính mở camera tức thì; các nút tác vụ có màu sắc phân biệt rõ ràng; hỗ trợ Dark Mode.
-- **Trang web quản trị văn phòng:** Giao diện web trực quan, hiển thị danh sách thiết bị đang kết nối, thời gian gửi tin gần nhất và nút bấm khóa thiết bị nổi bật bằng màu đỏ.
+- **Ứng dụng di động:** màn hình chính gồm dải tác vụ nhanh và ba nút thu nhận (ghi âm, chụp ảnh, viết); tab Hoạt động hiển thị lần gửi, mục chờ, mục cần xác nhận; tab Cài đặt chứa kết nối, kích hoạt nâng cao, AI trên máy, sao lưu. Vùng chạm tối thiểu 44×44 pt; thao tác được bằng một tay.
+- **Trang quản trị Gateway:** danh sách thiết bị, trạng thái, lần gửi gần nhất, nút thu hồi; yêu cầu token quản trị cho mỗi phiên.
 
 ### 3.1.2 Giao diện phần cứng
 
-- Camera điện thoại có độ phân giải tối thiểu 8MP hỗ trợ lấy nét tự động và đèn flash.
-- Cảm biến gia tốc chuyển động (Accelerometer) trên điện thoại hỗ trợ nhận diện cử chỉ lắc máy.
-- Cảm biến sinh trắc học vân tay (Touch ID / Fingerprint) hoặc nhận diện khuôn mặt (Face ID).
+- Camera (chụp ảnh và quét QR), micro, cảm biến gia tốc (lắc máy), loa (đọc phản hồi).
 
 ### 3.1.3 Giao diện phần mềm
 
-| Hệ thống ngoài | Mục đích | Phương thức giao tiếp |
+| Hệ thống ngoài | Mục đích | Phương thức |
 | --- | --- | --- |
-| Google Sheets API | Gửi thẳng dữ liệu vào bảng tính cá nhân | REST API, HTTPS, OAuth 2.0 |
-| Dịch vụ nhận dạng giọng nói | Chuyển tiếng Việt thành văn bản | Native Platform API (iOS Speech / Android Speech) |
-| Trí tuệ nhân tạo OCR | Đọc chữ và số trên ảnh chụp | REST API, HTTPS |
-| Phần mềm tự động hóa (n8n/Make) | Phân phối dữ liệu vào hệ thống công ty | Webhook, JSON, HTTPS |
+| Make, n8n, Zapier, webhook riêng | Nhận dữ liệu tác vụ, trả phản hồi hoặc yêu cầu hỏi lại | HTTPS POST, JSON hoặc multipart; header chữ ký |
+| EveSense Gateway | Nhận phong bì mã hóa từ thiết bị doanh nghiệp | HTTPS POST, JSON `evesense-aead-v1` |
+| Quy trình nội bộ sau Gateway | Nhận dữ liệu đã giải mã | Webhook do quản trị viên cấu hình |
+| Nhận dạng giọng nói, đọc văn bản của hệ điều hành | Chuyển giọng nói thành chữ; đọc phản hồi | API nền tảng |
+| Google code scanner | Quét mã QR ghép nối | Google Play Services |
+| Mô hình AI mã nguồn mở (GGUF) | Gợi ý, phản hồi ngắn trên máy | Thư viện chạy mô hình trên thiết bị |
 
 ### 3.1.4 Giao diện truyền thông
 
-- Toàn bộ giao tiếp mạng sử dụng giao thức bảo mật HTTPS (TLS 1.3).
-- Dữ liệu gói tin được đóng gói theo định dạng chuẩn JSON và mã hóa nhị phân an toàn.
+- HTTPS cho mọi địa chỉ Internet công cộng; HTTP chỉ được phép với địa chỉ mạng nội bộ sau khi người dùng xác nhận.
+- Header của request ứng dụng: `X-EveSense-Event-Id`, `X-EveSense-Timestamp` (giây epoch), `X-EveSense-Signature: v1=<hex>`.
+- Ghép nối: liên kết `evesense://pair?d=<base64url(JSON)>`, mã hóa trong mã QR.
 
 ## 3.2 Yêu cầu chức năng
 
-Mỗi yêu cầu có mã định danh duy nhất (FR-01 đến FR-30), truy vết về yêu cầu nghiệp vụ (BR) trong BRD:
-
-| Mã | Yêu cầu chức năng chi tiết | Nguồn (BR) | Ưu tiên |
-| --- | --- | --- | --- |
-| **3.2.1 Đăng ký & Bảo mật thiết bị** | | | |
-| FR-01 | Hệ thống phải cho phép nhân viên đăng ký thông tin người dùng (họ tên, phòng ban) khi mở app lần đầu. | BR-10 | M |
-| FR-02 | Hệ thống phải hỗ trợ mở khóa app bằng sinh trắc học (vân tay / khuôn mặt) để truy cập nhanh. | BR-10 | M |
-| FR-03 | Hệ thống phải cho phép kết nối điện thoại với máy chủ công ty bằng mã mời ngắn 8 ký tự (INV-XXXX). | BR-14 | M |
-| FR-04 | Hệ thống phải tự động khóa tạm thời 15 phút nếu người dùng nhập sai mã PIN quá 5 lần liên tiếp. | BR-10 | M |
-| **3.2.2 Thu thập dữ liệu hiện trường (Camera, Giọng nói, Cử chỉ)** | | | |
-| FR-05 | Hệ thống phải cung cấp camera thông minh tự bắt viền tài liệu, nắn thẳng góc nghiêng và làm nét chữ. | BR-01 | M |
-| FR-06 | Hệ thống phải hỗ trợ thu âm giọng nói tiếng Việt tự nhiên và chuyển thành văn bản chuẩn xác có dấu. | BR-02 | M |
-| FR-07 | Hệ thống phải phát hiện cử chỉ lắc mạnh điện thoại 2 cái liên tiếp để gửi báo cáo khẩn cấp. | BR-03 | M |
-| FR-08 | Hệ thống phải tự động nén nhẹ dung lượng file ảnh xuống dưới 300KB trước khi truyền tải. | BR-01 | M |
-| FR-09 | Hệ thống phải tự nhận biết trạng thái kết nối mạng (mạnh, yếu, mất sóng) để tối ưu luồng xử lý. | BR-05 | M |
-| **3.2.3 Mã hóa & Truyền thông an toàn** | | | |
-| FR-10 | Hệ thống phải mã hóa toàn bộ dữ liệu gói tin bằng chuẩn AES-256 kèm chữ ký số HMAC-SHA256 trước khi gửi. | BR-07, BR-08 | M |
-| FR-11 | Hệ thống phải cho phép gửi thẳng dữ liệu vào bảng tính Google Sheets cá nhân qua đường dẫn webhook. | BR-06 | M |
-| FR-12 | Hệ thống phải truyền gói tin an toàn về máy chủ tiếp nhận tại văn phòng qua kênh HTTPS. | BR-07 | M |
-| **3.2.4 Xem lại & Trí tuệ nhân tạo hỗ trợ** | | | |
-| FR-13 | Hệ thống phải hiển thị màn hình xem lại tóm tắt trong 2 giây trước khi phát lệnh gửi chính thức. | BR-04 | M |
-| FR-14 | Hệ thống phải tự động bóc tách các trường thông tin trọng yếu (con số, ngày tháng, tên định danh) từ ảnh/giọng nói. | BR-04 | S |
-| FR-15 | Hệ thống phải cho phép chạm tay trực tiếp vào ô số liệu hoặc câu chữ để sửa đổi nhanh trước khi gửi. | BR-04 | M |
-| FR-16 | Hệ thống nên phát âm báo phản hồi bằng giọng nói tiếng Việt ngắn khi tác vụ hoàn thành. | BR-15 | S |
-| **3.2.5 Thư viện mẫu tác vụ thu thập nhanh** | | | |
-| FR-17 | Hệ thống phải cung cấp sẵn thư viện mẫu nút tác vụ (Quét ảnh, Giọng nói, Khẩn cấp, Ghi chú số liệu). | BR-06 | M |
-| FR-18 | Hệ thống phải cho phép người dùng đổi tên nút bấm và ghim nút ưu tiên lên vị trí số 1 trên màn hình. | BR-06 | M |
-| FR-19 | Hệ thống phải cho phép gán cử chỉ chuyển động vào nút tác vụ mong muốn (lắc máy, chạm đúp). | BR-03 | S |
-| FR-20 | Hệ thống phải cho phép chia sẻ bộ mẫu nút bấm cho đồng nghiệp qua mã QR hoặc đường link cấu hình. | BR-06 | S |
-| **3.2.6 Vận hành ngoại tuyến & Sao lưu dữ liệu** | | | |
-| FR-21 | Hệ thống phải lưu nhật ký lịch sử các lần gửi tin trong bộ nhớ an toàn của máy điện thoại. | BR-05 | M |
-| FR-22 | Hệ thống phải tự động cất dữ liệu khi mất sóng mạng và tự âm thầm gửi bù ngầm khi có mạng trở lại. | BR-05 | M |
-| FR-23 | Hệ thống bắt buộc phải bảo toàn nguyên vẹn toàn bộ cài đặt và danh mục nút bấm khi nâng cấp ứng dụng. | BR-16 | M |
-| FR-24 | Hệ thống phải cho phép xuất và nạp file sao lưu cài đặt ra bên ngoài khi đổi thiết bị mới. | BR-16 | S |
-| **3.2.7 Cổng máy chủ văn phòng & Tự động hóa tích hợp** | | | |
-| FR-25 | Máy chủ tiếp nhận văn phòng phải hoạt động liên tục 24/7 để tiếp nhận gói tin từ các thiết bị di động. | BR-11 | M |
-| FR-26 | Máy chủ phải tự động giải mã và điền số liệu vào đúng các cột trong bảng tính Excel / Google Sheets dưới 3 giây. | BR-12 | M |
-| FR-27 | Hệ thống phải đóng gói bộ cài đặt máy chủ văn phòng trọn gói, hỗ trợ khởi chạy bằng 1 dòng lệnh (Docker). | BR-11 | S |
-| FR-28 | Máy chủ phải kiểm tra độ trễ thời gian gói tin (không lệch quá 5 phút so với đồng hồ thực tế). | BR-09 | M |
-| FR-29 | Máy chủ phải kiểm tra mã Nonce duy nhất để chặn đứng các gói tin gửi lặp lại trong vòng 5 phút. | BR-09 | M |
-| FR-30 | Hệ thống phải cung cấp trang web quản trị danh sách thiết bị và hỗ trợ nút bấm khóa thiết bị từ xa tức thì. | BR-13 | M |
-| **3.2.8 Nghiệp vụ Cá nhân & Quản lý Thuê bao (Personal Pro & Subscription)** | | | |
-| FR-31 | Hệ thống phải hỗ trợ quản lý gói thuê bao cá nhân theo thời gian (Trial 14 ngày, Gói Tháng, Gói Quý, Gói Năm) và kiểm tra hạn sử dụng khi mở app. | BR-18 | M |
-| FR-32 | Hệ thống phải tự động bóc tách số tiền (VND), danh mục chi tiêu và thời gian từ câu nói tiếng Việt ("Ăn trưa 45k", "Đổ xăng 80k") hoặc ảnh chụp hóa đơn để điền vào Sổ chi tiêu cá nhân. | BR-19 | M |
-| FR-33 | Hệ thống phải hỗ trợ tiếp nhận thông tin quan trọng tức thì qua giọng nói (Voice memo chuyển văn bản) và chụp ảnh tài liệu/chứng từ/sách trích xuất chữ (OCR). | BR-20 | M |
-| FR-34 | Hệ thống phải hỗ trợ ghi chú văn bản nhanh (Quick Rich Text Note) với định dạng Markdown và gắn thẻ hashtag (#chi-tieu, #thong-tin-quan-trong, #sach-hay). | BR-20, BR-21 | M |
-| FR-35 | Hệ thống phải cho phép người dùng cá nhân đẩy tự động dữ liệu chi tiêu và thông tin quan trọng vào bảng tính Google Sheets riêng hoặc Notion theo mẫu định sẵn. | BR-22 | M |
-| FR-36 | Hệ thống phải hỗ trợ chuyển đổi mượt mà giữa Chế độ Doanh nghiệp (Enterprise Mode) và Chế độ Cá nhân (Personal Pro Mode). | BR-24 | S |
-
-
-### 3.2.1 UC-01: Nhập mã mời kết nối điện thoại với máy chủ văn phòng
-
-| Tác nhân chính | Nhân viên hiện trường / Mọi người dùng mới |
-| --- | --- |
-| Tác nhân phụ | Cổng tiếp nhận văn phòng (Central Gateway) |
-| Mô tả | Người dùng kết nối điện thoại an toàn với máy chủ văn phòng bằng mã mời 8 ký tự do quản trị viên cấp, không cần cấu hình kỹ thuật phức tạp. |
-| Mức ưu tiên / Tần suất | Cao / 1 lần khi cài đặt máy mới |
-| Truy vết | BR-14; FR-03; US-01 |
-| Tiền điều kiện | Ứng dụng đã cài đặt; người dùng nhận được mã mời (INV-XXXX). |
-| Kích hoạt | Người dùng mở app lần đầu và chọn "Ghép nối thiết bị". |
-| Hậu điều kiện thành công | Thiết bị được kết nối an toàn với máy chủ công ty, nhận khóa mã hóa riêng. |
-| Hậu điều kiện thất bại | Báo lỗi mã không hợp lệ; giữ nguyên màn hình chờ ghép nối. |
-| Quan hệ | Tiền đề cho toàn bộ các tác vụ gửi dữ liệu. |
-
-#### Luồng sự kiện chính
-
-| Bước | Tác nhân | Hệ thống |
-| --- | --- | --- |
-| 1 | Mở ứng dụng lần đầu, chọn "Ghép nối thiết bị" | Hiển thị ô nhập mã mời 8 ký tự hoặc nút quét mã QR |
-| 2 | Nhập mã mời 8 ký tự (hoặc quét QR do IT gửi) | Gửi mã xác thực lên máy chủ văn phòng để kiểm tra |
-| 3 | – | Máy chủ kiểm tra mã hợp lệ, tự động cấp khóa mật mã hóa riêng và tên định danh thiết bị |
-| 4 | – | Hiển thị chấm xanh "Đã kết nối máy chủ công ty", chuyển sang màn hình chính |
-
-#### Luồng thay thế và ngoại lệ
-
-| Mã | Tại bước | Mô tả |
-| --- | --- | --- |
-| A1 | 2 | Quét mã QR: Người dùng bấm biểu tượng QR để quét nhanh mã cấu hình từ màn hình máy tính của IT. |
-| E1 | 3 | Mã mời hết hạn hoặc sai: Hiển thị thông báo "Mã mời không tồn tại hoặc đã hết hạn", yêu cầu liên hệ IT. |
-| E2 | 3 | Máy chủ mất mạng: Hiển thị "Không tìm thấy máy chủ văn phòng, vui lòng kiểm tra Wifi/4G". |
-
----
-
-### 3.2.2 UC-02: Mở khóa ứng dụng bằng sinh trắc học
-
-| Tác nhân chính | Mọi người dùng |
-| --- | --- |
-| Tác nhân phụ | Cảm biến sinh trắc học hệ điều hành (Touch ID / Face ID / Fingerprint) |
-| Mô tả | Người dùng mở khóa nhanh ứng dụng bằng vân tay hoặc nhận diện khuôn mặt dưới 1 giây để thực hiện tác vụ tức thì. |
-| Mức ưu tiên / Tần suất | Cao / Mỗi khi mở lại ứng dụng |
-| Truy vết | BR-10; FR-02, FR-04; US-02 |
-| Tiền điều kiện | Thiết bị đã cài đặt mã PIN và đăng ký sinh trắc học trên điện thoại. |
-| Kích hoạt | Người dùng bấm mở icon ứng dụng EveSense. |
-| Hậu điều kiện thành công | Ứng dụng mở khóa và chuyển thẳng vào màn hình làm việc chính. |
-| Hậu điều kiện thất bại | Ứng dụng yêu cầu nhập mã PIN dự phòng; khóa 15 phút nếu sai quá 5 lần. |
-| Quan hệ | Bảo vệ an toàn ứng dụng trước mọi truy cập trái phép. |
-
-#### Luồng sự kiện chính
-
-| Bước | Tác nhân | Hệ thống |
-| --- | --- | --- |
-| 1 | Bấm mở biểu tượng ứng dụng EveSense | Hiển thị màn hình khóa và tự động kích hoạt cảm biến sinh trắc học |
-| 2 | Chạm vân tay hoặc hướng mặt vào camera | Cảm biến đối chiếu dữ liệu sinh trắc học |
-| 3 | – | Xác thực thành công: Mở khóa ứng dụng trong ≤ 0,5 giây, sẵn sàng ghi nhận dữ liệu |
-
-#### Luồng thay thế và ngoại lệ
-
-| Mã | Tại bước | Mô tả |
-| --- | --- | --- |
-| A1 | 2 | Dùng mã PIN: Người dùng chọn "Nhập mã PIN dự phòng" và gõ 6 chữ số bí mật để mở khóa. |
-| E1 | 2 | Vân tay/Khuôn mặt không khớp 3 lần: Chuyển sang yêu cầu nhập mã PIN dự phòng. |
-| E2 | A1 | Nhập sai mã PIN 5 lần liên tiếp: Tự động khóa ứng dụng 15 phút để phòng chống kẻ gian dò mã. |
-
----
-
-### 3.2.3 UC-03: Quét ảnh thông minh tự nắn viền và làm nhẹ ảnh
-
-| Tác nhân chính | Nhân viên hiện trường / Mọi người dùng |
-| --- | --- |
-| Tác nhân phụ | Dịch vụ AI OCR / Xử lý hình ảnh |
-| Mô tả | Người dùng hướng camera vào tài liệu hoặc đối tượng, ứng dụng tự động phát hiện 4 góc, nắn thẳng ảnh và nén file dưới 300KB. |
-| Mức ưu tiên / Tần suất | Cao / ~50–100 lần/ngày/nhân viên |
-| Truy vết | BR-01; FR-05, FR-08; US-05, US-06 |
-| Tiền điều kiện | Ứng dụng đã được cấp quyền truy cập Camera. |
-| Kích hoạt | Người dùng mở app hoặc chọn nút tác vụ Quét ảnh. |
-| Hậu điều kiện thành công | Ảnh được nắn thẳng, nén nhẹ dưới 300KB và hiển thị trên màn hình xem lại tóm tắt (UC-10). |
-| Hậu điều kiện thất bại | Không chụp được ảnh; camera giữ nguyên trạng thái chờ. |
-| Quan hệ | «include» UC-10 Xem lại trước khi bấm gửi. |
-
-#### Luồng sự kiện chính
-
-| Bước | Tác nhân | Hệ thống |
-| --- | --- | --- |
-| 1 | Mở ứng dụng hoặc chạm nút Quét ảnh | Khởi động camera toàn màn hình trong ≤ 0,3 giây, hiển thị khung ngắm xanh |
-| 2 | Hướng camera vào tài liệu / đối tượng | Tự động phát hiện 4 góc cạnh, khử độ nghiêng và tối ưu độ nét |
-| 3 | Bấm nút tròn to [Chụp] | Chụp ảnh, nắn phẳng góc nghiêng, tự nén dung lượng file xuống < 300KB |
-| 4 | – | Phát 1 nhịp rung nhẹ, tự động chuyển sang màn hình xem lại tóm tắt (UC-10) |
-
-#### Luồng thay thế và ngoại lệ
-
-| Mã | Tại bước | Mô tả |
-| --- | --- | --- |
-| A1 | 2 | Môi trường thiếu sáng: Người dùng chạm nút Đèn pin để bật flash trợ sáng. |
-| E1 | 1 | Chưa cấp quyền Camera: Hiển thị thông báo lỗi `ERR_CAM_01` kèm nút dẫn tới Cài đặt máy. |
-| E2 | 3 | Lỗi bộ nhớ lưu trữ: Hiển thị cảnh báo bộ nhớ đầy, không thể lưu ảnh tạm. |
-
----
-
-### 3.2.4 UC-04: Thu âm tiếng Việt tự nhiên và chuyển thành văn bản
-
-| Tác nhân chính | Nhân viên hiện trường / Mọi người dùng |
-| --- | --- |
-| Tác nhân phụ | Bộ nhận diện giọng nói hệ điều hành (Apple Speech / Google Voice) |
-| Mô tả | Người dùng nhấn giữ nút micro và nói tiếng Việt tự nhiên, hệ thống tự động bóc tách thành văn bản chuẩn xác có dấu. |
-| Mức ưu tiên / Tần suất | Cao / ~30–50 lần/ngày/nhân viên |
-| Truy vết | BR-02; FR-06, FR-16; US-07, US-16 |
-| Tiền điều kiện | Ứng dụng đã được cấp quyền truy cập Micro. |
-| Kích hoạt | Người dùng nhấn và giữ nút Micro trên màn hình. |
-| Hậu điều kiện thành công | Câu nói tiếng Việt được chuyển thành văn bản có dấu và điền vào ô ghi chú. |
-| Hậu điều kiện thất bại | Không nhận dạng được giọng nói; ô ghi chú để trống. |
-| Quan hệ | «include» UC-10 Xem lại trước khi bấm gửi. |
-
-#### Luồng sự kiện chính
-
-| Bước | Tác nhân | Hệ thống |
-| --- | --- | --- |
-| 1 | Nhấn và giữ nút Micro tròn màu tím | Kích hoạt bộ thu âm, hiển thị hiệu ứng sóng âm nhấp nháy màu tím |
-| 2 | Đọc câu khẩu lệnh tiếng Việt tự nhiên | Thu âm luồng âm thanh theo thời gian thực |
-| 3 | Thả nút Micro (hoặc ngừng nói quá 2 giây) | Dừng thu âm, rung nhẹ 2 nhịp, chuyển âm thanh sang bộ nhận dạng giọng nói |
-| 4 | – | Dịch thành văn bản tiếng Việt có dấu đầy đủ trong ≤ 1 giây, điền vào ô ghi chú (UC-10) |
-
-#### Luồng thay thế và ngoại lệ
-
-| Mã | Tại bước | Mô tả |
-| --- | --- | --- |
-| A1 | 4 | Người dùng chạm tay vào ô ghi chú để gõ thêm chữ bằng bàn phím ảo. |
-| E1 | 3 | Thời gian nói quá ngắn (< 1 giây): Hiển thị thông báo `WARN_VOICE_01`, yêu cầu bấm giữ nói lại. |
-| E2 | 1 | Chưa cấp quyền Micro: Hiển thị thông báo yêu cầu mở Cài đặt máy để cho phép. |
-
----
-
-### 3.2.5 UC-05: Lắc điện thoại gửi báo cáo khẩn cấp
-
-| Tác nhân chính | Kỹ thuật viên / Nhân viên hiện trường |
-| --- | --- |
-| Tác nhân phụ | Cảm biến gia tốc thiết bị (Accelerometer) |
-| Mô tả | Người dùng cầm chắc điện thoại lắc mạnh 2 cái liên tiếp để kích hoạt lệnh gửi báo cáo sự cố tức thì khi đang bận cả 2 tay. |
-| Mức ưu tiên / Tần suất | Cao / Khi phát sinh sự cố |
-| Truy vết | BR-03; FR-07, FR-19; US-08, US-19 |
-| Tiền điều kiện | Thiết bị đã bật cảm biến chuyển động và ứng dụng đang chạy. |
-| Kích hoạt | Người dùng lắc mạnh điện thoại 2 cái liên tiếp. |
-| Hậu điều kiện thành công | Gói tin khẩn cấp kèm tọa độ GPS được phát thẳng về máy chủ công ty. |
-| Hậu điều kiện thất bại | Cử chỉ không hợp lệ; không có tác vụ nào được kích hoạt. |
-| Quan hệ | «include» UC-07 Khóa an toàn dữ liệu trước khi gửi. |
-
-#### Luồng sự kiện chính
-
-| Bước | Tác nhân | Hệ thống |
-| --- | --- | --- |
-| 1 | Lắc mạnh điện thoại 2 cái dứt khoát | Cảm biến gia tốc ghi nhận lực chuyển động vượt ngưỡng cài đặt |
-| 2 | – | Điện thoại phát 3 hồi rung mạnh, màn hình nháy viền đỏ cảnh báo |
-| 3 | – | Thu thập tọa độ GPS hiện tại và thời gian thực, đóng gói tác vụ khẩn cấp |
-| 4 | – | Tự động mã hóa AES-256 và phát thẳng về máy chủ tiếp nhận văn phòng chỉ trong 1 giây |
-
-#### Luồng thay thế và ngoại lệ
-
-| Mã | Tại bước | Mô tả |
-| --- | --- | --- |
-| A1 | 4 | Máy đang mất sóng: Tự động lưu vào hàng chờ an toàn (UC-06), có sóng tự phát ngay. |
-| E1 | 1 | Dao động nhẹ do đi bộ hoặc đi xe máy: Bộ lọc cảm biến tự động bỏ qua, không kích hoạt nhầm. |
-
----
-
-### 3.2.6 UC-13 (kèm UC-06): Vận hành ngoại tuyến (Offline Sync) & Tự nhận biết trạng thái mạng
-
-| Tác nhân chính | Hệ thống di động EveSense (Tự động) |
-| --- | --- |
-| Tác nhân phụ | Mạng viễn thông / Cổng tiếp nhận |
-| Mô tả | Khi người dùng phát lệnh gửi tại vùng mất sóng mạng, ứng dụng tự động lưu vào hàng chờ an toàn và tự âm thầm gửi bù khi có sóng trở lại. |
-| Mức ưu tiên / Tần suất | Cao / Mỗi khi thiết bị rơi vào vùng mất sóng |
-| Truy vết | BR-05; FR-09, FR-21, FR-22; US-09, US-22 |
-| Tiền điều kiện | Người dùng bấm nút [Gửi ngay] nhưng thiết bị đang mất kết nối Internet. |
-| Kích hoạt | Lệnh gửi phát ra trong trạng thái không có sóng mạng. |
-| Hậu điều kiện thành công | Dữ liệu được lưu an toàn trong máy và tự động gửi bù ngầm thành công khi có mạng. |
-| Hậu điều kiện thất bại | – |
-| Quan hệ | Mở rộng cho UC-07 khi gặp sự cố mất mạng. |
-
-#### Luồng sự kiện chính
-
-| Bước | Tác nhân | Hệ thống |
-| --- | --- | --- |
-| 1 | Bấm [Gửi ngay] khi mất sóng mạng | Phát hiện trạng thái ngoại tuyến, tự động đóng gói dữ liệu an toàn |
-| 2 | – | Cất gói tin vào hàng chờ cục bộ trong bộ nhớ an toàn của máy |
-| 3 | – | Hiển thị thông báo: "Đã lưu an toàn trong máy, sẽ tự gửi khi có mạng", rung nhẹ 1 nhịp |
-| 4 | – | Dịch vụ ngầm tự động thăm dò kết nối mạng mỗi 30 giây |
-| 5 | Đi vào khu vực có sóng Wifi / 4G | Phát hiện mạng phục hồi, tự âm thầm gửi bù lần lượt các gói tin tồn đọng theo đúng thứ tự |
-| 6 | – | Nhận phản hồi thành công từ máy chủ, cập nhật dấu tích xanh trong nhật ký lịch sử |
-
-#### Luồng thay thế và ngoại lệ
-
-| Mã | Tại bước | Mô tả |
-| --- | --- | --- |
-| A1 | 4 | Người dùng tắt nguồn điện thoại: Khi mở máy lại, dịch vụ ngầm tự động kích hoạt lại hàng chờ. |
-| E1 | 5 | Mạng chập chờn gửi bị lỗi: Hệ thống giữ nguyên gói tin trong hàng chờ và thử lại sau 1 phút. |
-
----
-
-### 3.2.7 UC-07: Khóa an toàn dữ liệu trước khi gửi
-
-| Tác nhân chính | Nhân viên hiện trường |
-| --- | --- |
-| Tác nhân phụ | Bộ mã hóa thiết bị |
-| Mô tả | Trước khi truyền qua mạng Internet, toàn bộ dữ liệu được mã hóa bằng chuẩn AES-256 và gắn chữ ký số HMAC-SHA256. |
-| Mức ưu tiên / Tần suất | Cao / 100% gói tin gửi qua mạng |
-| Truy vết | BR-07, BR-08; FR-10, FR-12; US-10, US-12 |
-| Tiền điều kiện | Gói tin đã được xác nhận gửi từ UC-10. |
-| Kích hoạt | Bấm nút [Gửi ngay] khi thiết bị đang có kết nối Internet. |
-| Hậu điều kiện thành công | Gói tin mã hóa an toàn được phát đi qua giao thức HTTPS. |
-| Hậu điều kiện thất bại | Lỗi mã hóa; gói tin bị giữ lại trên máy để thử lại. |
-| Quan hệ | «include» UC-08 Máy chủ kiểm tra an toàn và mở khóa. |
-
-#### Luồng sự kiện chính
-
-| Bước | Tác nhân | Hệ thống |
-| --- | --- | --- |
-| 1 | Bấm [Gửi ngay] | Thu thập thông tin bối cảnh (mức pin, tọa độ vị trí nếu có) |
-| 2 | – | Mã hóa toàn bộ dữ liệu và ảnh bằng chuẩn AES-256 từ khóa mật doanh nghiệp |
-| 3 | – | Gắn mã số ngẫu nhiên 1 lần (Nonce), thời gian gửi (Timestamp) và ký chữ ký số HMAC-SHA256 |
-| 4 | – | Phát gói tin an toàn qua giao thức mạng HTTPS về máy chủ tiếp nhận tại văn phòng |
-
-#### Luồng thay thế và ngoại lệ
-
-| Mã | Tại bước | Mô tả |
-| --- | --- | --- |
-| A1 | 4 | Mất mạng đột ngột: Chuyển gói tin sang UC-06 để lưu hàng chờ ngoại tuyến. |
-| E1 | 2 | Khóa mật không hợp lệ: Hiển thị cảnh báo và yêu cầu ghép nối lại với máy chủ. |
-
----
-
-### 3.2.8 UC-08: Máy chủ kiểm tra an toàn, chống gửi lặp và mở khóa dữ liệu
-
-| Tác nhân chính | Cổng tiếp nhận văn phòng (Tự động) |
-| --- | --- |
-| Tác nhân phụ | Cơ sở dữ liệu bộ đệm |
-| Mô tả | Máy chủ văn phòng đón nhận gói tin, kiểm tra độ trễ < 5 phút, chặn gửi lặp qua mã Nonce, giải mã an toàn và phản hồi về điện thoại. |
-| Mức ưu tiên / Tần suất | Cao / 24/7 theo từng gói tin |
-| Truy vết | BR-09, BR-11; FR-25, FR-28, FR-29; US-25, US-28, US-29 |
-| Tiền điều kiện | Máy chủ văn phòng đang hoạt động và nhận được gói tin qua mạng HTTPS. |
-| Kích hoạt | Gói tin gửi đến cổng tiếp nhận văn phòng. |
-| Hậu điều kiện thành công | Dữ liệu được mở khóa sạch sẽ và chuyển tiếp sang UC-09 để chuyển vào kho dữ liệu chung công ty. |
-| Hậu điều kiện thất bại | Gói tin bị từ chối; không ghi dữ liệu vào sổ sách. |
-| Quan hệ | Kích hoạt UC-09 Tự động chuyển dữ liệu vào kho dữ liệu chung công ty. |
-
-#### Luồng sự kiện chính
-
-| Bước | Tác nhân | Hệ thống |
-| --- | --- | --- |
-| 1 | Gói tin truyền đến máy chủ | Tiếp nhận gói tin an toàn tại cổng kết nối trung tâm 24/7 |
-| 2 | – | Kiểm tra độ trễ: So sánh giờ gửi với giờ thực tế, đảm bảo không lệch quá 5 phút |
-| 3 | – | Kiểm tra chống gửi lặp: Đối chiếu mã Nonce, đảm bảo chưa từng nhận trong 5 phút vừa qua |
-| 4 | – | Mở khóa an toàn: Sử dụng khóa bí mật giải mã ảnh và các trường dữ liệu |
-| 5 | – | Phản hồi mã xác nhận thành công về cho điện thoại di động |
-
-#### Luồng thay thế và ngoại lệ
-
-| Mã | Tại bước | Mô tả |
-| --- | --- | --- |
-| E1 | 2 | Giờ gửi lệch quá 5 phút (trừ gói tin ngoại tuyến): Từ chối gói tin, ghi log cảnh báo an ninh. |
-| E2 | 3 | Mã Nonce đã tồn tại: Nhận diện gói tin gửi lặp, bỏ qua không xử lý để tránh ghi trùng số liệu. |
-| E3 | 4 | Sai chữ ký số HMAC: Hủy bỏ gói tin ngay lập tức để phòng chống dữ liệu bị can thiệp. |
-
----
-
-### 3.2.9 UC-09: Tự động chuyển dữ liệu vào kho dữ liệu chung của công ty (ERP / Database / Bảng tính)
-
-| Tác nhân chính | Cổng tiếp nhận văn phòng (Tự động) |
-| --- | --- |
-| Tác nhân phụ | Google Sheets API / Excel Server |
-| Mô tả | Sau khi mở khóa dữ liệu thành công, máy chủ tự động phân luồng và chuyển các trường thông tin vào kho dữ liệu chung của công ty (ERP, CRM, Database hoặc file bảng tính của các phòng ban nghiệp vụ). |
-| Mức ưu tiên / Tần suất | Cao / Dưới 3 giây sau mỗi lần gửi |
-| Truy vết | BR-12; FR-11, FR-26; US-26 |
-| Tiền điều kiện | Gói tin đã được kiểm tra và giải mã thành công từ UC-08. |
-| Kích hoạt | Hệ thống hoàn tất giải mã dữ liệu sạch. |
-| Hậu điều kiện thành công | Dữ liệu mới xuất hiện chính xác trong kho dữ liệu chung của công ty (ERP, CRM, Database hoặc bảng tính của các phòng ban nghiệp vụ). |
-| Hậu điều kiện thất bại | Dữ liệu được cất tạm vào cơ sở dữ liệu nội bộ để thử lại. |
-| Quan hệ | Tiếp nối trực tiếp từ UC-08. |
-
-#### Luồng sự kiện chính
-
-| Bước | Tác nhân | Hệ thống |
-| --- | --- | --- |
-| 1 | – | Đọc cấu hình phân luồng dựa trên loại tác vụ và định danh thiết bị |
-| 2 | – | Mở kết nối bảo mật tới file bảng tính Google Sheets hoặc máy chủ Excel nội bộ |
-| 3 | – | Chèn một hàng mới: Ghi ngày giờ, tên người gửi, số liệu bóc tách, nội dung ghi chú và link ảnh |
-| 4 | – | Ghi nhận hoàn tất vào nhật ký hệ thống, đánh dấu trạng thái "Đã ghi sổ thành công" |
-
-#### Luồng thay thế và ngoại lệ
-
-| Mã | Tại bước | Mô tả |
-| --- | --- | --- |
-| E1 | 2 | Mất kết nối tới Google Sheets / Excel: Lưu trữ vào hàng chờ máy chủ và tự động thử lại sau 30 giây. |
-| E2 | 3 | Trùng lặp dòng dữ liệu: Hệ thống kiểm tra khóa định danh để ghi đè hoặc bỏ qua, không nhân đôi số liệu. |
-
----
-
-### 3.2.10 UC-10: Xem lại tóm tắt và chỉnh sửa trực tiếp số liệu
-
-| Tác nhân chính | Nhân viên hiện trường / Mọi người dùng |
-| --- | --- |
-| Tác nhân phụ | – |
-| Mô tả | Bảng trượt hiển thị tóm tắt thông tin bóc tách (ảnh, số liệu, chữ viết), cho phép người dùng liếc nhìn đối chiếu và chạm sửa nhanh trước khi gửi. |
-| Mức ưu tiên / Tần suất | Cao / Sau mỗi lần chụp ảnh hoặc ghi âm |
-| Truy vết | BR-04; FR-13, FR-14, FR-15; US-13, US-14, US-15 |
-| Tiền điều kiện | Vừa hoàn thành thu thập dữ liệu từ UC-03 hoặc UC-04. |
-| Kích hoạt | Hệ thống tự động mở sau khi hoàn tất bóc tách dữ liệu. |
-| Hậu điều kiện thành công | Dữ liệu được xác nhận chính xác và sẵn sàng phát đi. |
-| Hậu điều kiện thất bại | Người dùng bấm Hủy; dữ liệu tạm bị xóa, quay về màn hình chính. |
-| Quan hệ | Mở rộng cho UC-03, UC-04; kích hoạt UC-07 hoặc UC-06. |
-
-#### Luồng sự kiện chính
-
-| Bước | Tác nhân | Hệ thống |
-| --- | --- | --- |
-| 1 | – | Hiển thị bảng trượt Bottom Sheet từ dưới lên: Ảnh thu nhỏ, số liệu, ghi chú và nút [Gửi ngay] |
-| 2 | Liếc nhìn kiểm tra thông tin trong 2 giây | Giữ nguyên trạng thái chờ thao tác |
-| 3 | Bấm nút [Gửi ngay] | Xác nhận dữ liệu hợp lệ, đóng bảng trượt và chuyển tiếp sang luồng gửi (UC-07) |
-
-#### Luồng thay thế và ngoại lệ
-
-| Mã | Tại bước | Mô tả |
-| --- | --- | --- |
-| A1 | 2 | Phát hiện số liệu sai: Chạm tay trực tiếp vào ô số liệu, bàn phím hiện lên để sửa trong 1 giây. |
-| A2 | 2 | Cần chụp lại: Bấm nút [Chụp lại], hệ thống xóa ảnh cũ và mở lại camera. |
-| E1 | 3 | Bấm nút [Hủy bỏ]: Hệ thống đóng bảng xem lại và xóa dữ liệu tạm thời. |
-
----
-
-### 3.2.11 Vòng đời trạng thái gói tin
-
-> Mã nguồn sơ đồ Draw.io XML lưu tại: [BA_docs/drawio/04_FRS_EveSense_diagram_05.drawio](drawio/04_FRS_EveSense_diagram_05.drawio)
+Mỗi yêu cầu có mã FR, truy vết về BR trong BRD v2.0. Ưu tiên MoSCoW theo gói ghi ở cột "Gói". Đặc tả chi tiết từng chức năng ở FRS; đặc tả use case ở tài liệu ES-AUTO-UC-01 mục 5 (chi tiết) và mục 6 (rút gọn).
+
+| Mã | Yêu cầu chức năng | Nguồn (BR) | Gói | Ưu tiên |
+| --- | --- | --- | --- | --- |
+| **3.2.1 Tác vụ và kết nối** | | | | |
+| FR-01 | Hệ thống phải cung cấp thư viện mẫu tác vụ, mỗi mẫu nêu nội dung cần thu nhận, loại đích phù hợp và phản hồi có thể có. | BR-01 | Cơ bản | M |
+| FR-02 | Người dùng phải tạo, sửa, xóa tác vụ nhanh từ mẫu: tên, biểu tượng, cách thu nhận, bật/tắt xem lại, kết nối đích, ghim lên màn hình chính. | BR-01, BR-07 | Cơ bản | M |
+| FR-03 | Người dùng phải thêm, sửa, xóa kết nối: tên, nhà cung cấp, URL, header xác thực, khóa ký (tự sinh 32 byte ngẫu nhiên), định dạng gửi (JSON hoặc multipart). | BR-02 | Cơ bản | M |
+| FR-04 | Hệ thống phải gửi thử một request ping có chữ ký khi người dùng yêu cầu và tự động sau khi lưu kết nối; hiển thị trạng thái kết nối bằng 4 mức: ổn, có mục chờ, lỗi, chưa kiểm tra. | BR-02 | Cơ bản | M |
+| FR-05 | Hệ thống phải đọc liên kết ghép nối từ mã QR hoặc từ liên kết mở ứng dụng; kiểm tra phiên bản, hạn dùng, URL, độ dài khóa; hiển thị tên, máy chủ đích, dữ liệu sẽ gửi; chỉ lưu sau khi người dùng xác nhận, rồi gửi ping. | BR-03 | Cơ bản | M |
+| FR-06 | Hệ thống nên cho lưu nhiều kết nối và chọn kết nối riêng cho từng tác vụ; tác vụ không chọn dùng kết nối mặc định. | BR-04 | Cao cấp | S |
+| **3.2.2 Kích hoạt và thu nhận** | | | | |
+| FR-07 | Hệ thống phải cho mở một tác vụ từ màn hình chính với tối đa 2 lần chạm. | BR-07 | Cơ bản | M |
+| FR-08 | Hệ thống phải chụp hoặc chọn ảnh, nén về WebP dưới 300 KB và tính mã băm SHA-256 của ảnh đã nén. | BR-05 | Cơ bản | M |
+| FR-09 | Hệ thống phải ghi âm và chuyển giọng nói thành chữ bằng dịch vụ của hệ điều hành; người dùng sửa được văn bản trước khi gửi. | BR-05 | Cơ bản | M |
+| FR-10 | Hệ thống phải cho nhập chữ làm nội dung hoặc ghi chú kèm ảnh. | BR-05 | Cơ bản | M |
+| FR-11 | Hệ thống phải hiển thị màn hình xem lại gồm nội dung, đích gửi và các nút sửa, thu nhận lại, hủy, xác nhận gửi; hỏi lại trước khi bỏ bản nháp chưa gửi. | BR-06 | Cơ bản | M |
+| FR-12 | Hệ thống nên mở tác vụ đã gán khi người dùng lắc máy, với 3 mức độ nhạy và khoảng nghỉ chống kích hoạt lặp. | BR-08 | Cao cấp | S |
+| FR-13 | Hệ thống nên cho mở thẳng một tác vụ từ phím tắt. | BR-08 | Cao cấp | S |
+| **3.2.3 Gửi và theo dõi** | | | | |
+| FR-14 | Hệ thống phải ghi lần gửi vào hàng đợi với trạng thái "đang gửi" trước khi gọi mạng, và chỉ xóa khỏi hàng đợi khi đích trả mã thành công (2xx). | BR-09 | Cơ bản | M |
+| FR-15 | Hệ thống phải sinh một mã sự kiện cho mỗi lần ghi nhận và dùng lại đúng mã đó ở mọi lần gửi lại. | BR-10 | Cơ bản | M |
+| FR-16 | Hệ thống phải tự gửi lại các lần gửi lỗi tạm thời (lỗi mạng, 408, 429, 5xx) theo giãn cách 5 giây, 30 giây, 2 phút, 10 phút, 1 giờ, tối đa 5 lần, tôn trọng `Retry-After`; theo thứ tự cũ trước; khôi phục mục kẹt ở "đang gửi" khi mở lại ứng dụng. | BR-10 | Cơ bản | M |
+| FR-17 | Hệ thống phải liệt kê mục chờ với trạng thái, số lần thử, lỗi gần nhất, thời điểm tự gửi tiếp; cho gửi lại thủ công và xóa có xác nhận. | BR-11 | Cơ bản | M |
+| FR-18 | Hệ thống phải lưu lịch sử gửi (mã sự kiện, tác vụ, đích, thời điểm, trạng thái, mã HTTP), cho lọc, tìm kiếm, xóa có xác nhận, và tự làm mới khi có thay đổi. | BR-11 | Cơ bản | M |
+| FR-19 | Hệ thống nên cho lưu nội dung trên máy mà không gửi, và gửi lên đích sau khi người dùng chọn. | BR-12 | Cơ bản | S |
+| **3.2.4 Phản hồi và hỏi lại** | | | | |
+| FR-20 | Hệ thống phải phân loại phản hồi của đích thành: đã tiếp nhận, hoàn tất (khi đích trả lại đúng mã sự kiện), cần xem lại, lỗi; và hiển thị lời phản hồi nếu có. | BR-13 | Cơ bản | M |
+| FR-21 | Hệ thống nên nhận yêu cầu hỏi lại theo lược đồ quy định, hiển thị bảng lựa chọn có đếm ngược, gửi lựa chọn có chữ ký tới địa chỉ callback; khi người dùng đóng bảng, giữ yêu cầu trong mục "Chờ xác nhận" tới khi hết hạn. | BR-14 | Cao cấp | S |
+| FR-22 | Hệ thống có thể đọc phản hồi bằng giọng nói theo ngôn ngữ của phản hồi, với giọng và tốc độ người dùng chọn. | BR-15 | Cao cấp | C |
+| FR-23 | Hệ thống có thể kiểm tra cấu hình máy, tải mô hình AI khi người dùng đồng ý (kiểm SHA-256 sau khi tải), sinh phản hồi ngắn trên máy, và xóa mô hình. | BR-16 | Cao cấp | C |
+| **3.2.5 Bảo mật** | | | | |
+| FR-24 | Hệ thống phải gắn `X-EveSense-Event-Id`, `X-EveSense-Timestamp`, `X-EveSense-Signature` vào mọi request tới kết nối có khóa ký; chữ ký tính trên đúng nội dung gửi đi (với multipart: phần metadata). | BR-17 | Cơ bản | M |
+| FR-25 | Hệ thống phải lưu khóa ký, giá trị header xác thực và khóa mã hóa trong Keystore; cấu hình lưu thường chỉ giữ dấu tham chiếu; khóa dạng văn bản thường từ phiên bản cũ được chuyển vào Keystore một lần. | BR-18 | Cơ bản | M |
+| FR-26 | Hệ thống phải phân loại địa chỉ đích: HTTPS được phép; HTTP tới địa chỉ mạng nội bộ cần người dùng xác nhận; HTTP tới địa chỉ công cộng bị chặn; địa chỉ sai định dạng bị từ chối. | BR-19 | Cơ bản | M |
+| FR-27 | Hệ thống nên xuất và nhập cấu hình mã hóa bằng mật khẩu (tối thiểu 8 ký tự; PBKDF2-SHA256 và AES-256-GCM); báo sai mật khẩu mà không làm thay đổi cấu hình hiện có. | BR-20 | Cao cấp | S |
+| **3.2.6 Doanh nghiệp** | | | | |
+| FR-28 | Gateway phải mở phong bì `evesense-aead-v1` (AES-256-GCM; dữ liệu xác thực gồm giao thức, mã sự kiện, thời điểm, nonce) và từ chối định dạng cũ. | BR-21 | Doanh nghiệp | M |
+| FR-29 | Gateway phải kiểm chữ ký khi được cấu hình khóa ký, từ chối request lệch thời gian quá 5 phút hoặc có mã sự kiện/nonce đã nhận. | BR-21 | Doanh nghiệp | M |
+| FR-30 | Gateway phải chuyển tiếp dữ liệu đã giải mã tới quy trình nội bộ do quản trị viên cấu hình và trả kết quả về thiết bị. | BR-21 | Doanh nghiệp | M |
+| FR-31 | Gateway phải chạy được bằng Docker Compose; không có khóa hay token quản trị mặc định; thiếu cấu hình bắt buộc thì từ chối khởi động hoặc trả lỗi rõ. | BR-21 | Doanh nghiệp | M |
+| FR-32 | Gateway phải có trang quản trị liệt kê thiết bị và thu hồi một thiết bị; mọi API quản trị yêu cầu token quản trị. | BR-22 | Doanh nghiệp | M |
+| FR-33 | Gateway nên tạo mã QR ghép nối chứa kết nối và mẫu tác vụ, có hạn dùng, để nhân viên quét. | BR-23 | Doanh nghiệp | S |
+| **3.2.7 Gói** | | | | |
+| FR-34 | Hệ thống phải mở hoặc khóa tính năng theo gói hiện hành; khi gói hết hạn, giữ nguyên cấu hình và lịch sử, tác vụ dùng tính năng bị khóa vẫn mở được bằng chạm. | BR-24 | Tất cả | M |
+| FR-35 | Hệ thống nên cho nhập mã kích hoạt gói và hiển thị gói, ngày hết hạn. | BR-25 | Tất cả | S |
+
+## 3.3 Vòng đời một lần gửi
+
+> Sơ đồ draw.io cũ (`draw.io/04_FRS_EveSense_diagram_05.drawio`) còn theo v1.1 và cần vẽ lại theo sơ đồ dưới đây.
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Thu_nhận_dữ_liệu: Quét ảnh / Nói / Lắc máy
-    Thu_nhận_dữ_liệu --> Xử_lý_tại_chỗ: Nắn viền, nén < 300KB, AI chuyển chữ
-    Xử_lý_tại_chỗ --> Xem_lại_tóm_tắt: Bảng trượt 2 giây (chạm sửa nhanh)
-    
-    Xem_lại_tóm_tắt --> Hoàn_thành: Gói Cá nhân (Ghi thẳng Google Drive / Sheets cá nhân)
-    Xem_lại_tóm_tắt --> Đóng_gói_và_Mã_hóa: Gói Doanh nghiệp (Bấm Gửi)
-    Xem_lại_tóm_tắt --> Hủy_bỏ: Người dùng bấm Hủy
-    Hủy_bỏ --> [*]
-    
-    Đóng_gói_và_Mã_hóa --> Lưu_tạm_ngoại_tuyến: Mất sóng 4G/Wifi hiện trường
-    Lưu_tạm_ngoại_tuyến --> Gateway_tiếp_nhận: Có mạng trở lại (Tự động gửi bù ngầm)
-    Lưu_tạm_ngoại_tuyến --> Hủy_bỏ: Xóa gói tin / Hết hạn
-    
-    Đóng_gói_và_Mã_hóa --> Gateway_tiếp_nhận: Truyền HTTPS an toàn (Khóa AES-256 + Ký SHA)
-    Gateway_tiếp_nhận --> Phân_luồng_nghiệp_vụ: Hợp lệ (Độ trễ < 5 phút, chống lặp Nonce)
-    Gateway_tiếp_nhận --> Lưu_tạm_ngoại_tuyến: Máy chủ gián đoạn / Timeout
-    
-    Phân_luồng_nghiệp_vụ --> Hoàn_thành: Ghi nhận thành công vào ERP / Sheets các phòng ban
-    Hoàn_thành --> [*]: Điện thoại báo thành công & rung haptic
+    [*] --> Bản_nháp: Kích hoạt tác vụ, thu nhận
+    Bản_nháp --> Đã_hủy: Người dùng bỏ bản nháp
+    Bản_nháp --> Lưu_trên_máy: Chọn lưu, không gửi
+    Bản_nháp --> Đang_gửi: Xác nhận gửi (ghi hàng đợi trước)
+    Lưu_trên_máy --> Đang_gửi: Người dùng gửi lên đích
+    Đang_gửi --> Chờ_gửi_lại: Lỗi mạng / 408 / 429 / 5xx
+    Chờ_gửi_lại --> Đang_gửi: Đến giờ tự gửi / gửi thủ công
+    Chờ_gửi_lại --> Lỗi_cần_xử_lý: Hết 5 lần thử
+    Đang_gửi --> Lỗi_cần_xử_lý: 4xx khác
+    Lỗi_cần_xử_lý --> Đang_gửi: Gửi lại thủ công
+    Lỗi_cần_xử_lý --> Đã_xóa: Người dùng xóa
+    Đang_gửi --> Đã_tiếp_nhận: 2xx
+    Đã_tiếp_nhận --> Hoàn_tất: Đích trả đúng mã sự kiện
+    Đã_tiếp_nhận --> Cần_xác_nhận: Đích gửi yêu cầu hỏi lại
+    Cần_xác_nhận --> Đã_gửi_lựa_chọn: Người dùng chọn
+    Cần_xác_nhận --> Hết_hạn: Quá hạn
+    Hoàn_tất --> [*]
+    Đã_gửi_lựa_chọn --> [*]
+    Hết_hạn --> [*]
+    Đã_hủy --> [*]
+    Đã_xóa --> [*]
 ```
 
-*Hình 2 – Sơ đồ vòng đời trạng thái dữ liệu từ lúc bấm nút đến khi hoàn tất*
+*Hình 3 – Vòng đời một lần gửi*
 
-## 3.3 Yêu cầu hiệu năng
+| Trạng thái | Ý nghĩa hiển thị cho người dùng |
+| --- | --- |
+| Lưu trên máy | Nội dung đã ghi bền trên máy, chưa gửi đi |
+| Đang gửi | Đã ghi vào hàng đợi, đang gọi tới đích |
+| Chờ gửi lại | Lỗi tạm thời; hiển thị giờ tự gửi tiếp |
+| Lỗi cần xử lý | Không tự gửi nữa; người dùng gửi lại hoặc xóa |
+| Đã tiếp nhận | Đích trả mã thành công; nghiệp vụ có thể chưa xong |
+| Hoàn tất | Đích xác nhận xử lý xong đúng mã sự kiện |
+| Cần xác nhận | Đích yêu cầu người dùng chọn |
 
-| Mã | Yêu cầu hiệu năng | Cách kiểm chứng |
+## 3.4 Yêu cầu hiệu năng
+
+| Mã | Yêu cầu | Cách kiểm chứng |
 | --- | --- | --- |
-| NFR-01 | Camera mở và sẵn sàng chụp trong ≤ 0,3 giây; tốc độ chụp và nắn thẳng ảnh ≤ 0,3 giây. | Đo trực tiếp trên thiết bị di động |
-| NFR-02 | Kích thước file ảnh sau khi nén luôn duy trì dưới 300 Kilobyte. | Kiểm tra thuộc tính file |
-| NFR-03 | Thời gian gửi tin và cập nhật dòng mới trên bảng tính Excel/Google Sheets ≤ 3 giây qua mạng 4G. | Kiểm thử end-to-end |
-| NFR-04 | Máy chủ tiếp nhận văn phòng xử lý giải mã và kiểm tra an toàn ≤ 50 ms cho mỗi gói tin. | Kiểm thử tải backend |
+| NFR-01 | Mở một tác vụ (từ lúc chạm tới lúc sẵn sàng thu nhận) dưới 1 giây p95 trên máy Android tầm trung. | Đo trên thiết bị thử |
+| NFR-02 | Ảnh sau nén dưới 300 KB; thời gian nén dưới 2 giây p95. | Kiểm thử đơn vị và đo trên thiết bị |
+| NFR-03 | Mỗi request có thời gian chờ tối đa 10 giây; quá thời gian thì chuyển sang chờ gửi lại. | Kiểm thử với đích giả chậm |
+| NFR-04 | Gateway kiểm tra và giải mã một request dưới 100 ms p95 (không tính thời gian của quy trình nội bộ). | Kiểm thử tải Gateway |
 
-## 3.4 Ràng buộc thiết kế
+## 3.5 Ràng buộc thiết kế
 
-- Ứng dụng di động xây dựng trên nền tảng React Native New Architecture (TypeScript), đảm bảo hiệu năng mượt mà 60 FPS.
-- Toàn bộ dữ liệu nhạy cảm trên máy điện thoại được lưu trong phân vùng an toàn Keychain (iOS) và EncryptedSharedPreferences (Android).
-- Thời gian lưu trữ trên hệ thống theo chuẩn UTC, hiển thị tại giao diện theo giờ GMT+7.
+- Ứng dụng xây dựng bằng React Native (New Architecture, TypeScript); mã gốc Android (Kotlin) cho mã hóa, Keystore, cảm biến, đọc văn bản, quét QR, nén ảnh.
+- Trạng thái toàn cục quản lý tập trung; hàng đợi và lịch sử lưu bền trên máy.
+- Gateway xây dựng bằng NestJS, chạy bằng Docker Compose.
+- Mã hóa dùng thư viện của nền tảng (Android `javax.crypto`, Node `crypto`); không tự viết thuật toán.
 
-## 3.5 Thuộc tính chất lượng
+## 3.6 Thuộc tính chất lượng
 
-| Mã | Thuộc tính | Yêu cầu kỹ thuật |
+| Mã | Thuộc tính | Yêu cầu |
 | --- | --- | --- |
-| NFR-05 | Tính sẵn sàng | Máy chủ tiếp nhận văn phòng đạt độ sẵn sàng ≥ 99,9% thời gian; tự khởi động lại dịch vụ trong 5 giây nếu sập nguồn. |
-| NFR-06 | Độ tin cậy | Không làm rơi rớt dữ liệu: khi mất mạng bắt buộc cất vào hàng chờ an toàn và tự gửi bù ngầm khi có mạng. |
-| NFR-07 | Bảo mật | Mã hóa đầu cuối AES-256; chữ ký toàn vẹn HMAC-SHA256; khóa app sau 5 lần nhập sai mã PIN; khóa máy từ xa qua web. |
-| NFR-08 | Quyền riêng tư | Tuân thủ Nghị định 13/2023/NĐ-CP; không lưu trữ dữ liệu cá nhân trên máy chủ của bên thứ ba không rõ nguồn gốc. |
-| NFR-09 | Dễ sử dụng | Thao tác ghi nhận hoàn thành trong 1 chạm; người không rành công nghệ học 5 phút là dùng thành thạo. |
-| NFR-10 | Tính tương thích | Hoạt động mượt mà trên iPhone (iOS 15+) và điện thoại Android (Android 10+). |
-| NFR-11 | Khả năng bảo trì | Ghi nhật ký tập trung; tự động cảnh báo khi tỷ lệ lỗi kết nối > 2%; mã nguồn có tài liệu kỹ thuật đầy đủ. |
-| NFR-12 | Khả năng mở rộng | Dễ dàng bổ sung thêm thiết bị mới chỉ bằng mã mời 8 ký tự; hỗ trợ kết nối mở rộng vào các hệ thống ERP nội bộ. |
+| NFR-05 | Độ tin cậy | Không mất lần gửi đã xác nhận, kể cả khi mất mạng hoặc ứng dụng bị đóng; không tạo bản ghi trùng ở đích có chống trùng theo mã sự kiện. |
+| NFR-06 | Bảo mật | Ký HMAC-SHA256; AES-256-GCM với Gateway; khóa trong Keystore; so sánh chữ ký và token bằng thời gian hằng số ở Gateway; không có bí mật mặc định trong mã nguồn. |
+| NFR-07 | Quyền riêng tư | Tuân thủ Nghị định 13/2023/NĐ-CP; không gửi dữ liệu tới dịch vụ AI bên ngoài nếu người dùng chưa bật; lịch sử trên máy không chứa nội dung ghi nhận hay thông tin xác thực. |
+| NFR-08 | Dễ sử dụng | Người dùng mới tạo tác vụ đầu tiên từ mẫu trong 3 phút; ghép nối bằng QR trong 2 phút. |
+| NFR-09 | Tương thích | Android 10 trở lên trong giai đoạn này; iOS sau thí điểm. |
+| NFR-10 | Tài nguyên | Mô hình AI chỉ tải khi người dùng đồng ý và máy đủ cấu hình; xóa được để giải phóng bộ nhớ. |
+| NFR-11 | Khả năng bảo trì | Có kiểm thử tự động cho ký, mã hóa, hàng đợi, hỏi lại, ghép nối; lint và kiểm tra kiểu không lỗi trước khi bàn giao. |
 
 # 4. Phụ lục
 
-## 4.1 Mô hình dữ liệu mức khái niệm (ERD)
+## 4.1 Mô hình dữ liệu mức khái niệm
 
-> Mã nguồn sơ đồ Draw.io XML lưu tại: [BA_docs/drawio/03_SRS_EveSense_diagram_04.drawio](drawio/03_SRS_EveSense_diagram_04.drawio)
+> Sơ đồ draw.io cũ (`draw.io/03_SRS_EveSense_diagram_04.drawio`) còn theo v1.1 và cần vẽ lại theo mô hình dưới đây.
 
 ```mermaid
 erDiagram
-    %% Phân hệ Dùng chung (Core Platform)
-    MAU_TAC_VU ||--o{ THONG_TIN_THU_THAP : "kích hoạt thu nhận"
-    THONG_TIN_THU_THAP ||--|| GOI_TIN_TRUYEN_TAI : "đóng gói phát đi"
-    GOI_TIN_TRUYEN_TAI ||--|| THONG_TIN_BOI_CANH : "gắn kèm cảm biến"
-    GOI_TIN_TRUYEN_TAI ||--o{ HANG_CHO_SONG_KEM : "lưu tạm khi mất sóng"
-    GOI_TIN_TRUYEN_TAI ||--o{ NHAT_KY_LICH_SU : "lưu vết nhật ký"
-    
-    %% Phân hệ Gói Cá nhân (Personal Plan - Ghi thẳng Drive/Sheets/Notion)
-    TAI_KHOAN_CA_NHAN ||--o{ GOI_THUE_BAO_DICH_VU : "đăng ký bản quyền"
-    TAI_KHOAN_CA_NHAN ||--o{ DICH_LUU_TRU_DRIVE_CLOUD : "cấu hình đích lưu"
-    THONG_TIN_THU_THAP ||--o{ DICH_LUU_TRU_DRIVE_CLOUD : "ghi thẳng vào Drive/Sheets/Notion"
-
-    %% Phân hệ Gói Doanh nghiệp (Enterprise Plan - Hiện trường & Văn phòng)
-    THIET_BI_HIEN_TRUONG ||--o{ BAO_CAO_TAC_NGHIEP : "thu nhận tại hiện trường"
-    BAO_CAO_TAC_NGHIEP ||--o{ MAY_CHU_GATEWAY : "phát về máy chủ văn phòng"
-    MAY_CHU_GATEWAY ||--o{ KHO_DU_LIEU_EXCEL_CONG_TY : "tự động điền dòng dữ liệu"
-    MAY_CHU_GATEWAY ||--o{ THIET_BI_HIEN_TRUONG : "quản trị và khóa từ xa"
+    MAU_TAC_VU ||--o{ TAC_VU_NHANH : "tạo ra"
+    KET_NOI ||--o{ TAC_VU_NHANH : "là đích của"
+    TAC_VU_NHANH ||--o{ LAN_GHI_NHAN : "kích hoạt"
+    LAN_GHI_NHAN ||--o| MUC_HANG_DOI : "chờ gửi"
+    LAN_GHI_NHAN ||--o| NHAT_KY_GUI : "ghi vết"
+    LAN_GHI_NHAN ||--o| YEU_CAU_HOI_LAI : "có thể nhận"
+    KET_NOI }o--o| GOI_SU_DUNG : "giới hạn bởi"
+    THIET_BI ||--o{ LAN_GHI_NHAN : "gửi qua Gateway"
+    GATEWAY ||--o{ THIET_BI : "quản lý"
 ```
 
-*Hình 3 – Sơ đồ các nhóm thông tin lưu trữ trong hệ thống EveSense (Tổng quan Đa phương thức & Lưu trữ Drive/Excel/Máy chủ)*
+*Hình 4 – Các nhóm thông tin của EveSense (không gồm dữ liệu nghiệp vụ ở hệ thống đích)*
 
-| Thực thể | Thuộc tính chính | Quan hệ nghiệp vụ |
+| Thực thể | Thuộc tính chính | Nơi lưu |
 | --- | --- | --- |
-| MAU_TAC_VU (Quick Task) | task_id, task_name (Hóa đơn, Sự cố, Ghi chú...), business_type, icon_name, is_pinned_dock, enable_2s_review, default_target_dest | 1–n THONG_TIN_THU_THAP |
-| THONG_TIN_THU_THAP (Captured Entry) | entry_id, info_category (Hóa đơn/Biên bản/Sự cố/Tài liệu), raw_photo_path, voice_audio_path, extracted_text_ocr, quick_notes_text, captured_at | Thuộc MAU_TAC_VU; Đóng gói vào GOI_TIN_TRUYEN_TAI; Đồng bộ sang DICH_LUU_TRU_DRIVE_CLOUD |
-| GOI_TIN_TRUYEN_TAI (Secure Envelope) | payload_version ("evesense-e2ee-v1"), nonce, timestamp_iso, encrypted_payload (AES-256), hmac_signature, auth_device_token | 1–1 THONG_TIN_BOI_CANH; 0–1 HANG_CHO_SONG_KEM; 1–1 NHAT_KY_LICH_SU |
-| THONG_TIN_BOI_CANH (Context Sensors) | trigger_source (Nút/Giọng nói/Lắc máy), battery_level, motion_shake_detected, gps_coordinates, network_status | Thuộc GOI_TIN_TRUYEN_TAI |
-| HANG_CHO_SONG_KEM (Offline Queue) | queue_id, cached_payload (SQLite trên máy), retry_count (tối đa 5), sync_status, queued_at | Thuộc GOI_TIN_TRUYEN_TAI khi mất mạng/sóng kém |
-| NHAT_KY_LICH_SU (History Log) | log_id, task_title, transmitted_at, response_latency_ms, result_status (Thành công/Chờ duyệt/Lỗi) | Thuộc GOI_TIN_TRUYEN_TAI |
-| TAI_KHOAN_CA_NHAN (User & Local Vault) | user_id, biometric_protection, local_vault_sqlite, subscription_tier, max_paired_devices (2), user_registered_at | 1–n GOI_THUE_BAO_DICH_VU; 1–n DICH_LUU_TRU_DRIVE_CLOUD |
-| GOI_THUE_BAO_DICH_VU (Subscription) | subscription_id, plan_duration (Tháng/Quý/Năm/Trial), valid_from_date, valid_until_date, storekit_order_id, auto_renewal_flag | Thuộc TAI_KHOAN_CA_NHAN |
-| DICH_LUU_TRU_DRIVE_CLOUD (Personal Cloud Destination) | destination_id, cloud_platform (Google Drive/Sheets/Notion/Excel), drive_folder_path, sheets_spreadsheet_id, notion_database_id, auto_sync_on_capture | Thuộc TAI_KHOAN_CA_NHAN; Nhận dữ liệu từ THONG_TIN_THU_THAP |
-| THIET_BI_HIEN_TRUONG (Field Device) | device_id, invite_code_paired (INV-XXXX), device_secret_token, field_officer_name, operating_status (Active/Locked), registered_at | 1–n BAO_CAO_TAC_NGHIEP; Quản trị bởi MAY_CHU_GATEWAY |
-| BAO_CAO_TAC_NGHIEP (Field Report) | report_id, inspection_type (Sự cố/Kiểm kho/Bàn giao/Khảo sát), field_summary, compressed_evidence_photo, verbal_instructions_audio, emergency_shake_flag | Thuộc THIET_BI_HIEN_TRUONG; Phát về MAY_CHU_GATEWAY |
-| MAY_CHU_GATEWAY (Enterprise Gateway) | gateway_node_id, nonce_cache_window (5m), latency_tolerance_sec (300s), crypto_engine_status, forwarder_channel (n8n/ERP) | 1–n THIET_BI_HIEN_TRUONG; 1–n KHO_DU_LIEU_EXCEL_CONG_TY |
-| KHO_DU_LIEU_EXCEL_CONG_TY (Company Repository) | repository_id, auto_mapped_columns, sync_completed_at, office_auditor (Các phòng ban nghiệp vụ rà soát), review_status (Chờ duyệt/Đã duyệt), management_notes | Thuộc phân luồng MAY_CHU_GATEWAY |
+| MAU_TAC_VU | template_id, tên, phiên bản, nội dung thu nhận, loại đích phù hợp | Đóng gói trong ứng dụng |
+| TAC_VU_NHANH | task_id, template_id, tên, biểu tượng, cách thu nhận, xem lại (có/không), connection_id, ghim | Bộ nhớ ứng dụng |
+| KET_NOI | connection_id, tên, nhà cung cấp, URL, header xác thực (dấu tham chiếu), khóa ký (dấu tham chiếu), định dạng gửi | Bộ nhớ ứng dụng; bí mật trong Keystore |
+| LAN_GHI_NHAN | event_id, task_id, thời điểm, ghi chú, ảnh (đường dẫn, kích thước, sha256), chế độ định tuyến | Tạm trên máy tới khi gửi xong |
+| MUC_HANG_DOI | event_id, trạng thái, số lần tự thử, thời điểm thử tiếp, mã HTTP gần nhất, lỗi gần nhất | Bộ nhớ ứng dụng |
+| NHAT_KY_GUI | event_id, tên tác vụ, đích, thời điểm, trạng thái xử lý, mã HTTP | Bộ nhớ ứng dụng, tối đa 100 mục |
+| YEU_CAU_HOI_LAI | event_id, connection_id, tiêu đề, tóm tắt, lựa chọn, callback_url, hạn, trạng thái, lựa chọn đã gửi | Bộ nhớ ứng dụng, tối đa 50 mục |
+| GOI_SU_DUNG | gói, ngày kích hoạt, ngày hết hạn, mã kích hoạt | Bộ nhớ ứng dụng |
+| THIET_BI | device_id, tên, trạng thái (hoạt động/thu hồi), thời điểm ghép nối, lần gửi gần nhất | Gateway |
+| GATEWAY | khóa mã hóa, khóa ký, token quản trị (biến môi trường), cửa sổ chống lặp | Máy chủ của doanh nghiệp |
 
-## 4.2 Ma trận truy vết BR → FR → UC
+## 4.2 Ma trận truy vết BR → FR → UC và hiện trạng bản dựng
 
-| Yêu cầu nghiệp vụ (BR) | Yêu cầu chức năng (FR) | Tình huống sử dụng (Use case) |
-| --- | --- | --- |
-| BR-01 | FR-05, FR-08 | UC-03 |
-| BR-02 | FR-06, FR-16 | UC-04 |
-| BR-03 | FR-07, FR-19 | UC-05 |
-| BR-04 | FR-13, FR-14, FR-15 | UC-10 |
-| BR-05 | FR-09, FR-21, FR-22 | UC-06, UC-13 |
-| BR-06 | FR-17, FR-18, FR-20 | UC-11, UC-16 |
-| BR-07 | FR-10, FR-12 | UC-07 |
-| BR-08 | FR-10 | UC-07, UC-08 |
-| BR-09 | FR-28, FR-29 | UC-08 |
-| BR-10 | FR-01, FR-02, FR-04 | UC-02 |
-| BR-11 | FR-25, FR-27 | UC-08 |
-| BR-12 | FR-11, FR-26 | UC-09, UC-12 |
-| BR-13 | FR-30 | UC-15 |
-| BR-14 | FR-03 | UC-01 |
-| BR-15 | FR-16 | UC-04, UC-10 |
-| BR-16 | FR-23, FR-24 | UC-14 |
-| BR-17 | FR-18 | UC-11 |
-| BR-18 | FR-31 | UC-17 (Quản lý thuê bao cá nhân theo thời gian) |
-| BR-19 | FR-32 | UC-18 (Ghi chép chi tiêu thông minh bằng giọng nói & ảnh) |
-| BR-20 | FR-33, FR-34 | UC-19 (Tiếp nhận thông tin quan trọng đa phương thức) |
-| BR-21 | FR-34 | UC-19 (Gắn thẻ hashtag & tìm kiếm nhanh) |
-| BR-22 | FR-35 | UC-20 (Tự động đồng bộ Google Sheets / Notion cá nhân) |
-| BR-23 | FR-10, FR-32, FR-33 | UC-18, UC-19 (Bảo mật dữ liệu cá nhân trong Local Vault) |
-| BR-24 | FR-36 | UC-11, UC-18 (Chuyển đổi chế độ Doanh nghiệp / Cá nhân) |
+Hiện trạng tính tới bản dựng ngày 01/12/2026: **Có** – đã chạy trên emulator Android; **Một phần** – có một phần như ghi chú; **Chưa** – chưa làm.
+
+| BR | FR | UC | Hiện trạng | Ghi chú |
+| --- | --- | --- | --- | --- |
+| BR-01 | FR-01, FR-02 | UC-01 | Có | |
+| BR-02 | FR-03, FR-04 | UC-02 | Có | |
+| BR-03 | FR-05 | UC-03 | Có | Ghép nối với webhook và với link mời dùng một lần của Gateway |
+| BR-04 | FR-06 | UC-02 | Có | Chưa giới hạn theo gói |
+| BR-05 | FR-08, FR-09, FR-10 | UC-04 | Có | |
+| BR-06 | FR-11 | UC-04 | Có | |
+| BR-07 | FR-02, FR-07 | UC-04 | Có | |
+| BR-08 | FR-12, FR-13 | UC-05 | Một phần | Lắc máy: có. Phím tắt: có màn hình cấu hình trong ứng dụng, chưa có phím tắt của hệ điều hành |
+| BR-09 | FR-14 | UC-06 | Có | |
+| BR-10 | FR-15, FR-16 | UC-06 | Có | Tự gửi lại khi ứng dụng mở; không chạy ngầm khi ứng dụng đóng |
+| BR-11 | FR-17, FR-18 | UC-07 | Có | |
+| BR-12 | FR-19 | UC-14 | Có | Chế độ lưu trên thiết bị |
+| BR-13 | FR-20 | UC-04 | Có | |
+| BR-14 | FR-21 | UC-08 | Có | Bản v1.0 chỉ chờ trên màn hình tối đa 15 giây; trả lời muộn qua mục "Chờ xác nhận" |
+| BR-15 | FR-22 | UC-09 | Có | |
+| BR-16 | FR-23 | UC-09 | Có | |
+| BR-17 | FR-24 | UC-04 | Có | |
+| BR-18 | FR-25 | UC-02 | Có | |
+| BR-19 | FR-26 | UC-02 | Có | |
+| BR-20 | FR-27 | UC-10 | Có | |
+| BR-21 | FR-28, FR-29, FR-30, FR-31 | UC-11 | Có | |
+| BR-22 | FR-32 | UC-12 | Có | Token quản trị và thiết bị đã ghép nối bắt buộc ở mọi môi trường |
+| BR-23 | FR-33 | UC-12 | Một phần | Gateway tạo link mời `?d=` dùng một lần, ứng dụng đổi mã lấy token và khóa; trang quản trị hiển thị link, chưa vẽ mã QR; chưa phát mẫu tác vụ |
+| BR-24 | FR-34 | UC-13 | Chưa | |
+| BR-25 | FR-35 | UC-13 | Chưa | |

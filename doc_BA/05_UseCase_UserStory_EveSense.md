@@ -1,17 +1,17 @@
 **DỰ ÁN EVESENSE**
 
-Dự án: Ứng dụng Ghi nhận Dữ liệu Đa phương thức EveSense
+Dự án: EveSense – Nút hành động di động (Mobile Action Node) cho quy trình tự động hóa
 
 **USE CASE & USER STORY**
 
-Đặc tả Use Case và Danh sách User Story — EveSense (Gói Cá nhân & Gói Doanh nghiệp)
+Đặc tả Use Case và Danh sách User Story — EveSense (Gói Cơ bản, Cao cấp, Doanh nghiệp)
 
 | Mã tài liệu | ES-AUTO-UC-01 |
 | --- | --- |
-| Phiên bản | 1.1 |
-| Ngày phát hành | 20/11/2026 |
-| Trạng thái | Dự thảo hoàn thiện – chờ phê duyệt |
-| Người soạn thảo | Chuyên viên Phân tích nghiệp vụ (BA) – Nhóm dự án EveSense |
+| Phiên bản | 2.0 |
+| Ngày phát hành | 01/12/2026 |
+| Trạng thái | Dự thảo – chờ nhóm rà soát |
+| Người soạn thảo | BA – Nhóm dự án EveSense (3 thành viên) |
 
 **KIỂM SOÁT TÀI LIỆU**
 
@@ -20,537 +20,415 @@ Dự án: Ứng dụng Ghi nhận Dữ liệu Đa phương thức EveSense
 | Phiên bản | Ngày | Người thực hiện | Nội dung thay đổi |
 | --- | --- | --- | --- |
 | 0.1 | 16/11/2026 | BA | Xác định tác nhân, danh sách use case và khung backlog |
-| 1.0 | 20/11/2026 | BA | Hoàn thiện đặc tả use case chi tiết theo bảng biểu chuẩn, 30 user stories và kế hoạch sprint |
-| 1.1 | 20/11/2026 | BA | Chuẩn hóa use case và user story theo 2 gói sản phẩm: Gói Cá nhân (thuê bao theo thời gian: chi tiêu, ý tưởng) và Gói Doanh nghiệp (kết nối máy chủ văn phòng, tự động hóa báo cáo hiện trường) |
+| 1.0 | 20/11/2026 | BA | Đặc tả use case chi tiết, user story và kế hoạch sprint |
+| 1.1 | 20/11/2026 | BA | Tách 2 gói Cá nhân và Doanh nghiệp |
+| 2.0 | 01/12/2026 | BA | Viết lại theo BRD/SRS/FRS v2.0: 14 use case xoay quanh nút hành động, 31 user story trong 7 epic, gắn gói và hiện trạng bản dựng. Kế hoạch sprint theo lộ trình Business Case v2.0 và nhóm 3 người, chỉ còn phần chưa làm cùng việc chuẩn bị thí điểm. |
 
 **Danh sách rà soát và phê duyệt**
 
-| Họ tên / Vai trò | Trách nhiệm | Chữ ký | Ngày |
+| Vai trò | Trách nhiệm | Chữ ký | Ngày |
 | --- | --- | --- | --- |
-| Giám đốc Vận hành (Nhà tài trợ dự án) | Phê duyệt |  |  |
-| Đại diện Các phòng ban nghiệp vụ | Rà soát |  |  |
-| Trưởng bộ phận Phát triển Sản phẩm & Kinh doanh B2C | Rà soát |  |  |
-| Quản lý dự án / Trưởng nhóm kỹ thuật | Rà soát |  |  |
-| Chuyên viên BA | Soạn thảo |  |  |
+| Chủ sản phẩm (Product Owner) | Phê duyệt |  |  |
+| Thành viên 1 – BA / Quản lý dự án | Soạn thảo |  |  |
+| Thành viên 2 – Phát triển ứng dụng di động | Rà soát |  |  |
+| Thành viên 3 – Phát triển Gateway / tích hợp | Rà soát |  |  |
+| Giảng viên hướng dẫn | Rà soát |  |  |
 
 **MỤC LỤC**
 
 # 1. Giới thiệu
 
-Tài liệu mô tả các yêu cầu của hệ thống EveSense dưới hai góc nhìn bổ sung cho nhau:
-- **Use case (Kịch bản sử dụng):** Mô tả tương tác trực tiếp giữa các tác nhân (người dùng, hệ thống ngoài) với hệ thống theo từng kịch bản cụ thể (luồng sự kiện chính, luồng thay thế và luồng ngoại lệ); làm cơ sở để thiết kế giao diện và xây dựng ca kiểm thử (test case).
-- **User story (Câu chuyện người dùng):** Mô tả nhu cầu dưới dạng chuẩn mực *"Là [ai đó], tôi muốn [làm điều gì] để [đạt được lợi ích gì]"* kèm theo tiêu chí chấp nhận nghiệm thu rõ ràng; đóng vai trò là Product Backlog cho đội ngũ phát triển phần mềm theo mô hình Agile/Scrum.
+Tài liệu mô tả yêu cầu của EveSense dưới hai góc nhìn:
 
-Mọi use case và user story đều truy vết trực tiếp về yêu cầu nghiệp vụ BR (trong BRD ES-AUTO-BRD-01 v1.1) và yêu cầu chức năng FR (trong SRS ES-AUTO-SRS-01 v1.1 / FRS ES-AUTO-FRS-01 v1.1).
+- **Use case:** tương tác giữa tác nhân và hệ thống theo từng kịch bản (luồng chính, thay thế, ngoại lệ); làm cơ sở thiết kế màn hình và ca kiểm thử.
+- **User story:** nhu cầu dạng *"Là [ai], tôi muốn [gì] để [lợi ích gì]"* kèm tiêu chí chấp nhận; là Product Backlog của nhóm.
+
+Use case và user story truy vết về BR (BRD ES-AUTO-BRD-01 v2.0) và FR (SRS ES-AUTO-SRS-01 v2.0, FRS ES-AUTO-FRS-01 v2.0). Các use case mô tả hành vi của EveSense; việc xử lý nghiệp vụ (ghi sổ, phân loại, duyệt) thuộc quy trình đích và không được đặc tả ở đây.
 
 # 2. Tác nhân
 
-| Tác nhân | Loại tác nhân | Mô tả vai trò trong hệ thống | Áp dụng |
+| Tác nhân | Loại | Vai trò | Gói |
 | --- | --- | --- | --- |
-| Người dùng Cá nhân | Chính, con người | Người mua tài khoản thuê bao theo thời gian để ghi chép chi tiêu, tiếp nhận thông tin quan trọng qua giọng nói, ảnh, text | Gói Cá nhân |
-| Nhân viên hiện trường | Chính, con người | Nhân viên kinh doanh, kỹ thuật viên, thủ kho: quét ảnh, thu âm giọng nói, lắc máy khẩn cấp gửi về công ty | Gói Doanh nghiệp |
-| Các phòng ban nghiệp vụ | Chính, con người | Tiếp nhận dữ liệu tự động, rà soát bảng tính Excel và phê duyệt báo cáo | Gói Doanh nghiệp |
-| Quản trị viên IT | Chính, con người | Cài đặt và vận hành máy chủ văn phòng, tạo mã mời kết nối và khóa thiết bị từ xa | Gói Doanh nghiệp |
-| Cổng tiếp nhận văn phòng | Phụ, hệ thống nội bộ | Máy chủ tiếp nhận gói tin 24/7, kiểm tra an toàn, giải mã và phân luồng dữ liệu | Gói Doanh nghiệp |
-| Cổng thuê bao & bản quyền | Phụ, hệ thống ngoài | Quản lý hạn dùng thuê bao theo thời gian (Apple/Google StoreKit & cổng thanh toán) | Gói Cá nhân |
-| Google Sheets / Notion API | Phụ, hệ thống ngoài | Hệ thống lưu trữ đích tiếp nhận dữ liệu tự động | Cả 2 gói |
+| Người dùng | Chính, con người | Tạo tác vụ, ghi nhận, gửi, theo dõi. Gồm người dùng cá nhân, người dùng nâng cao và nhân viên của doanh nghiệp | Mọi gói |
+| Người dùng Cao cấp | Chính, con người (kế thừa Người dùng) | Dùng thêm lắc máy, phím tắt, hỏi lại, đọc phản hồi, AI trên máy, sao lưu mã hóa | Cao cấp, Doanh nghiệp |
+| Quản trị viên doanh nghiệp | Chính, con người | Cài Gateway, phát cấu hình, quản lý thiết bị | Doanh nghiệp |
+| Quy trình đích | Phụ, hệ thống ngoài | Make, n8n, Zapier, webhook riêng hoặc quy trình nội bộ sau Gateway; nhận dữ liệu, trả phản hồi, gửi yêu cầu hỏi lại | Mọi gói |
+| EveSense Gateway | Phụ, hệ thống của doanh nghiệp | Nhận phong bì mã hóa, kiểm tra, chuyển tiếp | Doanh nghiệp |
+| Dịch vụ hệ điều hành | Phụ, hệ thống ngoài | Nhận dạng giọng nói, đọc văn bản, quét QR, Keystore | Mọi gói |
+| Bộ hẹn giờ của ứng dụng | Phụ, thời gian | Kích hoạt tự gửi lại khi đến giờ | Mọi gói |
 
 # 3. Sơ đồ use case tổng quát
 
-> Mã nguồn sơ đồ Draw.io XML lưu tại: [BA_docs/drawio/05_UseCase_UserStory_EveSense_diagram_06.drawio](drawio/05_UseCase_UserStory_EveSense_diagram_06.drawio)
+> Sơ đồ draw.io cũ (`draw.io/05_UseCase_UserStory_EveSense_diagram_06.drawio`) còn theo v1.1 và cần vẽ lại theo sơ đồ dưới đây.
 
 ```mermaid
 flowchart LR
-    %% ==================== TÁC NHÂN CHÍNH (BÊN TRÁI) ====================
-    subgraph PRIMARY_ACTORS["TÁC NHÂN KHỞI XƯỚNG (PRIMARY ACTORS)"]
-        act_local["Người dùng Cá nhân<br/>(Gói Cá nhân)"]
-        act_mobile["«abstract»<br/>Người dùng Di động<br/>(Mobile User)"]
-        act_ent["Nhân viên Hiện trường<br/>(Gói Doanh nghiệp)"]
+    U(["👤 Người dùng"])
+    P(["👤 Người dùng Cao cấp"])
+    A(["👤 Quản trị viên<br>doanh nghiệp"])
+    W[["Quy trình đích"]]
+    G[["EveSense Gateway"]]
+
+    subgraph SYS["Ứng dụng EveSense"]
+        UC01(["UC-01 Tạo tác vụ từ mẫu"])
+        UC02(["UC-02 Thêm và kiểm tra kết nối"])
+        UC03(["UC-03 Ghép nối bằng mã QR"])
+        UC04(["UC-04 Ghi nhận và gửi"])
+        UC06(["UC-06 Tự gửi lại"])
+        UC07(["UC-07 Xem mục chờ và lịch sử"])
+        UC14(["UC-14 Lưu trên máy, gửi sau"])
+        UC13(["UC-13 Kích hoạt gói"])
+        UC05(["UC-05 Kích hoạt bằng lắc máy / phím tắt"])
+        UC08(["UC-08 Trả lời yêu cầu hỏi lại"])
+        UC09(["UC-09 Nghe phản hồi, dùng AI trên máy"])
+        UC10(["UC-10 Sao lưu và khôi phục cấu hình"])
     end
 
-    %% Quan hệ Kế thừa Actor (Generalization)
-    act_local --|> act_mobile
-    act_ent --|> act_mobile
-
-    %% ==================== RANH GIỚI HỆ THỐNG EVESENSE ====================
-    subgraph SYSTEM["HỆ THỐNG EVESENSE (GÓI CÁ NHÂN & GÓI DOANH NGHIỆP)"]
-
-        %% Phân hệ dùng chung
-        subgraph CORE["[PHÂN HỆ CHUNG] THU THẬP ĐA PHƯƠNG THỨC 1-CHẠM"]
-            UC02(["UC-02: Mở khóa bằng sinh trắc học"])
-            UC03(["UC-03: Quét ảnh & bóc tách OCR"])
-            UC04(["UC-04: Thu âm giọng nói tiếng Việt"])
-            UC10(["UC-10: Xem lại & chỉnh sửa tức thì"])
-            UC11(["UC-11: Tùy biến mẫu nút tác vụ"])
-        end
-
-        %% Gói Cá nhân
-        subgraph PERSONAL["GÓI CÁ NHÂN (PERSONAL PLAN) — CHI TIÊU & TIẾP NHẬN THÔNG TIN QUAN TRỌNG"]
-            UC17(["UC-17: Quản lý thuê bao theo thời gian"])
-            UC18(["UC-18: Ghi chép chi tiêu thông minh"])
-            UC19(["UC-19: Tiếp nhận thông tin quan trọng"])
-            UC20(["UC-20: Tự động đồng bộ Sheets/Notion"])
-        end
-
-        %% Gói Doanh nghiệp
-        subgraph ENTERPRISE["GÓI DOANH NGHIỆP (ENTERPRISE PLAN) — HIỆN TRƯỜNG & VĂN PHÒNG"]
-            UC01(["UC-01: Nhập mã mời kết nối máy chủ"])
-            UC05(["UC-05: Lắc máy phát lệnh khẩn cấp"])
-            UC07(["UC-07: Khóa an toàn & mã hóa AES-256"])
-            UC08(["UC-08: Máy chủ kiểm tra an toàn & chống lặp"])
-            UC09(["UC-09: Tự động chuyển vào kho dữ liệu chung công ty"])
-            UC13(["UC-13: Vận hành ngoại tuyến (Offline Sync)"])
-            UC15(["UC-15: Quản trị mã mời & khóa máy từ xa"])
-            UC16(["UC-16: Xem nhật ký lịch sử gửi tin"])
-        end
-
+    subgraph GWS["Gateway"]
+        UC11(["UC-11 Tiếp nhận và chuyển tiếp"])
+        UC12(["UC-12 Quản trị thiết bị, phát cấu hình"])
     end
 
-    %% ==================== TÁC NHÂN PHỤ / HỆ THỐNG HỖ TRỢ (BÊN PHẢI) ====================
-    subgraph SECONDARY_ACTORS["TÁC NHÂN HỖ TRỢ & HỆ THỐNG ĐÍCH"]
-        act_cloud["«system»<br/>Google Sheets / Notion<br/>(Lưu trữ Cloud cá nhân)"]
-        act_billing["«system»<br/>Cổng Thuê bao & Bản quyền<br/>(StoreKit / VietQR)"]
-        act_gateway["«system»<br/>Central Gateway 24/7<br/>(Máy chủ văn phòng)"]
-        act_accountant["Các phòng ban nghiệp vụ<br/>(Nhận dữ liệu Excel/ERP)"]
-        act_admin["Quản trị viên IT<br/>(Vận hành & bảo mật)"]
-    end
+    U --- UC01 & UC02 & UC03 & UC04 & UC07 & UC14 & UC13
+    P --- UC05 & UC08 & UC09 & UC10
+    P -. "kế thừa" .-> U
+    A --- UC12
+    UC04 -. "«include»" .-> UC06
+    UC05 -. "«extend»" .-> UC04
+    UC04 --- W
+    UC08 --- W
+    UC04 --- G
+    G --- UC11
+    UC11 --- W
+    UC12 -. "tạo mã cho" .-> UC03
 
-    %% ==================== LIÊN KẾT TÁC NHÂN (ASSOCIATIONS) ====================
-    act_mobile --- UC02 & UC03 & UC04 & UC11 & UC12 & UC14
-    act_local --- UC17 & UC18 & UC19 & UC20
-    act_ent --- UC01 & UC07 & UC16
-
-    UC17 --- act_billing
-    UC20 --- act_cloud
-    UC08 & UC09 --- act_gateway
-    UC09 --- act_accountant
-    UC15 --- act_admin
-
-    %% ==================== QUAN HỆ «include» VÀ «extend» ====================
-    UC03 -. "«include»" .-> UC10
-    UC04 -. "«include»" .-> UC10
-    UC18 -. "«include»" .-> UC10
-    UC19 -. "«include»" .-> UC10
-
-    UC07 -. "«include»" .-> UC08
-    UC08 -. "«include»" .-> UC09
-
-    UC05 -. "«extend»" .-> UC07
-    UC13 -. "«extend»" .-> UC07
-UC06 -. "«extend»" .-> UC13
-
-    %% ==================== STYLING ====================
-    classDef mobileActor fill:#f1f5f9,stroke:#475569,stroke-width:2px,color:#0f172a;
-    classDef localActor fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#1e3a8a;
-    classDef entActor fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#14532d;
-    classDef cloudActor fill:#fef3c7,stroke:#d97706,stroke-width:2px,color:#78350f;
-    classDef billingActor fill:#f3e8ff,stroke:#9333ea,stroke-width:2px,color:#581c87;
-    classDef sysActor fill:#fee2e2,stroke:#ef4444,stroke-width:2px,color:#991b1b;
-    classDef reviewUC fill:#fef3c7,stroke:#d97706,stroke-width:2px,color:#78350f;
-
-    class act_mobile mobileActor;
-    class act_local localActor;
-    class act_ent entActor;
-    class act_cloud cloudActor;
-    class act_billing billingActor;
-    class act_gateway,act_admin,act_accountant sysActor;
-    class UC10 reviewUC;
+    classDef actor fill:#ffffff,stroke:#334155,stroke-width:1.5px,color:#0f172a;
+    classDef ext fill:#f1f5f9,stroke:#334155,stroke-width:1.5px,color:#0f172a;
+    classDef uc fill:#dbeafe,stroke:#2563eb,stroke-width:1.5px,color:#1e3a8a;
+    classDef pro fill:#fef3c7,stroke:#d97706,stroke-width:1.5px,color:#78350f;
+    classDef ent fill:#dcfce7,stroke:#16a34a,stroke-width:1.5px,color:#14532d;
+    class U,P,A actor;
+    class W,G ext;
+    class UC01,UC02,UC03,UC04,UC06,UC07,UC13,UC14 uc;
+    class UC05,UC08,UC09,UC10 pro;
+    class UC11,UC12 ent;
 ```
 
-*Hình 1 – Sơ đồ Use case tổng quát của hệ thống EveSense (Doanh nghiệp & Cá nhân)*
+*Hình 1 – Sơ đồ use case tổng quát (xanh dương: gói Cơ bản; vàng: Cao cấp; xanh lá: Doanh nghiệp)*
 
 # 4. Danh sách use case
 
-| Mã | Tên use case | Tác nhân chính | Mục tiêu đạt được | FR | Ưu tiên |
-| --- | --- | --- | --- | --- | --- |
-| UC-01 | Nhập mã mời kết nối điện thoại | Nhân viên hiện trường | Kết nối máy an toàn với công ty chỉ bằng mã 8 ký tự | FR-03 | Cao |
-| UC-02 | Mở khóa sinh trắc học | Mọi người dùng | Mở app nhanh dưới 1 giây bằng vân tay/khuôn mặt | FR-02, 04 | Cao |
-| UC-03 | Quét ảnh nắn viền thông minh | Mọi người dùng | Chụp tài liệu/đối tượng/hóa đơn, tự nắn thẳng và nén < 300KB | FR-05, 08 | Cao |
-| UC-04 | Thu âm tiếng Việt chuyển thành chữ | Mọi người dùng | Nói tiếng Việt tự nhiên máy tự dịch thành văn bản có dấu | FR-06, 16 | Cao |
-| UC-05 | Lắc máy phát lệnh khẩn cấp | Nhân viên hiện trường | Lắc máy 2 cái để phát lệnh báo cáo khi bận tay | FR-07, 19 | Cao |
-| UC-06 | Tự nhận biết trạng thái kết nối | Hệ thống tự động | Nhận biết mạng mạnh/yếu/mất sóng để tối ưu xử lý | FR-09 | Cao |
-| UC-07 | Khóa an toàn dữ liệu trước khi gửi | Nhân viên hiện trường | Mã hóa dữ liệu bằng chuẩn AES-256 và ký số HMAC | FR-10, 12 | Cao |
-| UC-08 | Máy chủ kiểm tra an toàn & mở khóa | Cổng tiếp nhận | Kiểm tra lệch giờ < 5 phút, chặn gửi lặp và giải mã | FR-25, 28, 29 | Cao |
-| UC-09 | Tự động điền dữ liệu vào bảng tính | Cổng tiếp nhận | Tự động ghi số liệu vào các cột Excel công ty | FR-11, 26 | Cao |
-| UC-10 | Xem lại nhanh và chạm sửa trực tiếp | Mọi người dùng | Bảng trượt xem lại 2 giây và chạm sửa nhanh số liệu | FR-13, 14, 15 | Cao |
-| UC-11 | Tùy biến mẫu tác vụ thu thập nhanh | Mọi người dùng | Tùy chỉnh tên nút, biểu tượng và ghim nút ưu tiên lên đầu | FR-17, 18, 20 | Cao |
-| UC-12 | Cài đặt đường dẫn nhận dữ liệu | Người dùng / Kỹ sư | Dán link Google Sheets hoặc máy chủ công ty để kiểm tra | FR-11, 12 | Vừa |
-| UC-13 | Vận hành ngoại tuyến & gửi bù ngầm | Hệ thống tự động | Mất mạng tự lưu máy, có sóng tự âm thầm gửi bù | FR-21, 22 | Cao |
-| UC-14 | Sao lưu và phục hồi cài đặt | Mọi người dùng | Xuất/nạp file cấu hình nhỏ khi đổi điện thoại mới | FR-23, 24 | Vừa |
-| UC-15 | Quản trị mã mời và khóa máy từ xa | Quản trị viên IT | Tạo mã mời cho nhân viên và khóa máy khi bị mất | FR-30 | Cao |
-| UC-16 | Xem nhật ký lịch sử các lần gửi | Mọi người dùng | Mở danh sách xem lại ảnh đã chụp và trạng thái gửi | FR-21 | Vừa |
-| UC-17 | Quản lý thuê bao cá nhân theo thời gian | Người dùng cá nhân | Theo dõi hạn dùng, nâng cấp gói Tháng/Năm, gia hạn tự động | FR-31 | Cao |
-| UC-18 | Ghi chép chi tiêu bằng giọng nói & ảnh | Người dùng cá nhân | Nói 1 câu hoặc chụp bill, AI tự bóc tách số tiền và danh mục | FR-32 | Cao |
-| UC-19 | Bắt trọn ý tưởng & điều hay ho | Người dùng cá nhân | Thu âm ý tưởng, chụp sách OCR, ghi Markdown và gắn hashtag | FR-33, 34 | Cao |
-| UC-20 | Tự động đồng bộ Sheets/Notion cá nhân | Người dùng cá nhân | Đẩy dữ liệu chi tiêu và ý tưởng vào Google Sheets/Notion riêng | FR-35 | Cao |
+| Mã | Tên use case | Tác nhân chính | Mục tiêu | FR | Gói | Ưu tiên |
+| --- | --- | --- | --- | --- | --- | --- |
+| UC-01 | Tạo tác vụ từ mẫu | Người dùng | Có tác vụ nhanh trên màn hình chính | FR-01, FR-02, FR-07 | Cơ bản | Cao |
+| UC-02 | Thêm và kiểm tra kết nối | Người dùng | Có đích gửi hoạt động, bí mật an toàn | FR-03, FR-04, FR-06, FR-25, FR-26 | Cơ bản | Cao |
+| UC-03 | Ghép nối bằng mã QR | Người dùng | Thêm kết nối không phải gõ URL, khóa | FR-05 | Cơ bản | Cao |
+| UC-04 | Ghi nhận và gửi | Người dùng | Đưa thông tin vào quy trình, nhận phản hồi | FR-07 – FR-11, FR-14, FR-15, FR-20, FR-24 | Cơ bản | Cao |
+| UC-05 | Kích hoạt bằng lắc máy / phím tắt | Người dùng Cao cấp | Mở tác vụ khi bận tay | FR-12, FR-13 | Cao cấp | Vừa |
+| UC-06 | Tự gửi lại | Bộ hẹn giờ của ứng dụng | Không mất, không trùng khi lỗi tạm thời | FR-14 – FR-16 | Cơ bản | Cao |
+| UC-07 | Xem mục chờ và lịch sử | Người dùng | Biết lần gửi đã tới đâu; gửi lại, xóa | FR-17, FR-18 | Cơ bản | Cao |
+| UC-08 | Trả lời yêu cầu hỏi lại | Người dùng Cao cấp | Quyết định ngay trên điện thoại | FR-21 | Cao cấp | Vừa |
+| UC-09 | Nghe phản hồi, dùng AI trên máy | Người dùng Cao cấp | Nhận phản hồi không cần nhìn; gợi ý khi không có mạng | FR-22, FR-23 | Cao cấp | Thấp |
+| UC-10 | Sao lưu và khôi phục cấu hình | Người dùng Cao cấp | Chuyển máy không phải cấu hình lại | FR-27 | Cao cấp | Vừa |
+| UC-11 | Gateway tiếp nhận và chuyển tiếp | EveSense Gateway | Chỉ request hợp lệ vào quy trình nội bộ | FR-28 – FR-31 | Doanh nghiệp | Cao |
+| UC-12 | Quản trị thiết bị, phát cấu hình | Quản trị viên doanh nghiệp | Kiểm soát thiết bị; triển khai nhanh cho đội | FR-32, FR-33 | Doanh nghiệp | Cao |
+| UC-13 | Kích hoạt gói | Người dùng | Mở tính năng theo gói | FR-34, FR-35 | Tất cả | Vừa |
+| UC-14 | Lưu trên máy, gửi sau | Người dùng | Ghi nhận khi chưa có hoặc chưa muốn gửi tới đích | FR-19 | Cơ bản | Vừa |
 
 # 5. Đặc tả use case chi tiết
 
 ---
 
-## 5.1 UC-03: Quét ảnh tài liệu và đối tượng thông minh
+## 5.1 UC-03: Ghép nối bằng mã QR
 
-| Tác nhân chính | Nhân viên hiện trường / Mọi người dùng |
+| Tác nhân chính | Người dùng |
 | --- | --- |
-| Tác nhân phụ | Dịch vụ AI OCR |
-| Mô tả | Người dùng hướng camera vào tài liệu hoặc đối tượng, ứng dụng tự động phát hiện 4 góc, nắn thẳng ảnh và nén file dưới 300KB. |
-| Mức ưu tiên / Tần suất | Cao / ~50–100 lần/ngày/nhân viên |
-| Truy vết | BR-01; FR-05, FR-08; US-05, US-06 |
-| Tiền điều kiện | Ứng dụng đã được cấp quyền truy cập Máy ảnh (Camera). |
-| Kích hoạt | Người dùng mở app hoặc chọn nút tác vụ Quét ảnh. |
-| Hậu điều kiện thành công | Ảnh được nắn thẳng, nén nhẹ dưới 300KB và hiển thị trên màn hình xem lại tóm tắt (UC-10). |
-| Hậu điều kiện thất bại | Không chụp được ảnh; camera giữ nguyên trạng thái chờ. |
-| Quan hệ | «include» UC-10 Xem lại trước khi bấm gửi. |
+| Tác nhân phụ | Dịch vụ hệ điều hành (quét QR, Keystore); Quy trình đích (nhận ping) |
+| Mô tả | Người dùng quét mã QR do người dựng quy trình hoặc quản trị viên tạo để thêm kết nối. |
+| Mức ưu tiên / Tần suất | Cao / Khi thêm đích mới |
+| Truy vết | BR-03; FR-05; US-05 |
+| Tiền điều kiện | Thiết bị có trình quét QR, hoặc người dùng có liên kết `evesense://pair`. |
+| Kích hoạt | Bấm "Quét QR" trong Cài đặt → Kết nối, hoặc mở liên kết ghép nối. |
+| Hậu điều kiện thành công | Kết nối được lưu, khóa ký nằm trong Keystore, ping có chữ ký đã gửi. |
+| Hậu điều kiện thất bại | Không có gì được lưu. |
+| Quan hệ | Quản trị viên tạo mã ở UC-12. |
 
 ### Luồng sự kiện chính
 
 | Bước | Tác nhân | Hệ thống |
 | --- | --- | --- |
-| 1 | Mở ứng dụng hoặc chạm nút Quét ảnh | Khởi động camera toàn màn hình trong ≤ 0,3 giây, hiển thị khung ngắm xanh |
-| 2 | Hướng camera vào tài liệu / đối tượng | Tự động phát hiện 4 góc cạnh, khử độ nghiêng và tối ưu độ nét |
-| 3 | Bấm nút tròn to [Chụp] | Chụp ảnh, nắn phẳng góc nghiêng, tự nén dung lượng file xuống < 300KB |
-| 4 | – | Phát 1 nhịp rung nhẹ, tự động chuyển sang màn hình xem lại tóm tắt (UC-10) |
+| 1 | Bấm "Quét QR" | Mở trình quét |
+| 2 | Quét mã | Giải mã liên kết; kiểm tra phiên bản, hạn dùng, URL, độ dài khóa |
+| 3 | – | Hiển thị bảng ghép nối: tên, máy chủ đích, dữ liệu sẽ gửi |
+| 4 | Bấm "Kết nối" | Cất khóa vào Keystore, lưu kết nối, gửi ping có chữ ký |
+| 5 | – | Hiển thị "Đã kết nối và gửi thử thành công." |
 
 ### Luồng thay thế và ngoại lệ
 
 | Mã | Tại bước | Mô tả |
 | --- | --- | --- |
-| A1 | 2 | Môi trường thiếu sáng: Người dùng chạm nút Đèn pin để bật flash trợ sáng. |
-| E1 | 1 | Chưa cấp quyền Camera: Hiển thị thông báo lỗi `ERR_CAM_01` kèm nút dẫn tới Cài đặt máy. |
-| E2 | 3 | Lỗi bộ nhớ lưu trữ: Hiển thị cảnh báo bộ nhớ đầy, không thể lưu ảnh tạm. |
-
-Yêu cầu đặc biệt: Tốc độ mở camera và xử lý nắn thẳng ảnh hoàn thành trong ≤ 0,3 giây (NFR-01); kích thước file ảnh luôn dưới 300KB (NFR-02).
+| A1 | 1 | Mở bằng liên kết: ứng dụng nhận liên kết và đi tiếp từ bước 2. |
+| A2 | 3 | Đích là HTTP nội bộ: bảng hiển thị cảnh báo; nút đổi thành "Kết nối (HTTP nội bộ)". |
+| A3 | 4 | Người dùng bấm Hủy: không lưu gì. |
+| E1 | 2 | Mã sai, hết hạn, URL công cộng không HTTPS, khóa ngắn: hiển thị lỗi tương ứng (FRS mục 3.3), không lưu gì. |
+| E2 | 4 | Ping lỗi: kết nối vẫn được lưu, hiển thị lỗi; đèn trạng thái đỏ. |
 
 ---
 
-## 5.2 UC-04: Thu âm tiếng Việt tự nhiên và chuyển thành văn bản
+## 5.2 UC-04: Ghi nhận và gửi
 
-| Tác nhân chính | Nhân viên hiện trường / Mọi người dùng |
+| Tác nhân chính | Người dùng |
 | --- | --- |
-| Tác nhân phụ | Bộ nhận diện giọng nói hệ điều hành (Apple Speech / Google Voice) |
-| Mô tả | Người dùng nhấn giữ nút micro và nói tiếng Việt tự nhiên, hệ thống tự động bóc tách thành văn bản chuẩn xác có dấu. |
-| Mức ưu tiên / Tần suất | Cao / ~30–50 lần/ngày/nhân viên |
-| Truy vết | BR-02; FR-06, FR-16; US-07, US-16 |
-| Tiền điều kiện | Ứng dụng đã được cấp quyền truy cập Micro. |
-| Kích hoạt | Người dùng nhấn và giữ nút Micro trên màn hình. |
-| Hậu điều kiện thành công | Câu nói tiếng Việt được chuyển thành văn bản có dấu và điền vào ô ghi chú. |
-| Hậu điều kiện thất bại | Không nhận dạng được giọng nói; ô ghi chú để trống. |
-| Quan hệ | «include» UC-10 Xem lại trước khi bấm gửi. |
+| Tác nhân phụ | Quy trình đích hoặc EveSense Gateway; dịch vụ hệ điều hành (nhận dạng giọng nói) |
+| Mô tả | Người dùng mở một tác vụ, chụp/nói/viết, xem lại và gửi; ứng dụng gửi có chữ ký, hiển thị kết quả. |
+| Mức ưu tiên / Tần suất | Cao / Nhiều lần mỗi ngày |
+| Truy vết | BR-05, BR-06, BR-07, BR-09, BR-13, BR-17; FR-07 – FR-11, FR-14, FR-15, FR-20, FR-24; US-06 – US-10, US-12, US-15 |
+| Tiền điều kiện | Có tác vụ (UC-01) và kết nối (UC-02/UC-03), hoặc chọn lưu trên máy (UC-14). |
+| Kích hoạt | Chạm một tác vụ hoặc nút Ghi âm / Chụp ảnh / Viết lời nhắn. |
+| Hậu điều kiện thành công | Đích trả 2xx; lần gửi có trong lịch sử với trạng thái Đã tiếp nhận hoặc Hoàn tất. |
+| Hậu điều kiện thất bại | Lần gửi nằm trong hàng đợi (Chờ gửi lại hoặc Lỗi cần xử lý); không mất nội dung. |
+| Quan hệ | «include» UC-06; được «extend» bởi UC-05; có thể dẫn tới UC-08. |
 
 ### Luồng sự kiện chính
 
 | Bước | Tác nhân | Hệ thống |
 | --- | --- | --- |
-| 1 | Nhấn và giữ nút Micro tròn màu tím | Kích hoạt bộ thu âm, hiển thị hiệu ứng sóng âm nhấp nháy màu tím |
-| 2 | Đọc câu khẩu lệnh tiếng Việt tự nhiên | Thu âm luồng âm thanh theo thời gian thực |
-| 3 | Thả nút Micro (hoặc ngừng nói quá 2 giây) | Dừng thu âm, rung nhẹ 2 nhịp, chuyển âm thanh sang bộ nhận dạng giọng nói |
-| 4 | – | Dịch thành văn bản tiếng Việt có dấu đầy đủ trong ≤ 1 giây, điền vào ô ghi chú (UC-10) |
+| 1 | Chạm tác vụ | Mở bảng thu nhận, hiển thị đích gửi |
+| 2 | Chụp ảnh, nói hoặc viết | Nén ảnh dưới 300 KB, tính SHA-256; chuyển giọng nói thành chữ |
+| 3 | Xem lại, sửa nếu cần, bấm "Xác nhận gửi" | Ghi lần gửi vào hàng đợi với mã sự kiện |
+| 4 | – | Ký và gửi tới kết nối (bọc phong bì mã hóa nếu là Gateway) |
+| 5 | – | Đích trả 2xx: xóa khỏi hàng đợi, ghi lịch sử, hiển thị phản hồi và trạng thái |
 
 ### Luồng thay thế và ngoại lệ
 
 | Mã | Tại bước | Mô tả |
 | --- | --- | --- |
-| A1 | 4 | Người dùng chạm tay vào ô ghi chú để gõ thêm chữ bằng bàn phím ảo. |
-| E1 | 3 | Thời gian nói quá ngắn (< 1 giây): Hiển thị thông báo `WARN_VOICE_01`, yêu cầu bấm giữ nói lại. |
-| E2 | 1 | Chưa cấp quyền Micro: Hiển thị thông báo yêu cầu mở Cài đặt máy để cho phép. |
+| A1 | 3 | Tác vụ tắt xem lại: gửi ngay sau bước 2. |
+| A2 | 5 | Phản hồi là yêu cầu hỏi lại hợp lệ: chuyển sang UC-08. |
+| A3 | 5 | Lỗi tạm thời: hiển thị "Máy chủ {provider} trả về HTTP {status}. Đã giữ trong hàng đợi và sẽ tự gửi lại."; UC-06 tiếp quản. |
+| E1 | 1 | Chưa cấp quyền camera/micro: yêu cầu quyền, có nút mở Cài đặt. |
+| E2 | 3 | Người dùng đóng bảng khi chưa gửi: hỏi "Bỏ bản nháp chưa gửi?". |
+| E3 | 5 | 4xx khác 408/429: lần gửi chuyển sang Lỗi cần xử lý. |
 
-Yêu cầu đặc biệt: Nhận dạng chuẩn xác tiếng Việt giọng 3 miền Bắc – Trung – Nam; nhận diện chính xác các con số và danh từ riêng.
+Yêu cầu đặc biệt: từ bước 1 tới bước 3 không quá 10 giây với tác vụ ảnh + ghi chú (BO-01); thời gian chờ mỗi request 10 giây (NFR-03).
 
 ---
 
-## 5.3 UC-05: Lắc điện thoại gửi báo cáo khẩn cấp
+## 5.3 UC-06: Tự gửi lại
 
-| Tác nhân chính | Kỹ thuật viên / Nhân viên hiện trường |
+| Tác nhân chính | Bộ hẹn giờ của ứng dụng |
 | --- | --- |
-| Tác nhân phụ | Cảm biến gia tốc thiết bị (Accelerometer) |
-| Mô tả | Người dùng cầm chắc điện thoại lắc mạnh 2 cái liên tiếp để kích hoạt lệnh gửi báo cáo sự cố tức thì khi đang bận cả 2 tay. |
-| Mức ưu tiên / Tần suất | Trung bình / Khi phát sinh sự cố |
-| Truy vết | BR-03; FR-07, FR-19; US-08, US-19 |
-| Tiền điều kiện | Thiết bị đã bật cảm biến chuyển động và ứng dụng đang chạy. |
-| Kích hoạt | Người dùng lắc mạnh điện thoại 2 cái liên tiếp. |
-| Hậu điều kiện thành công | Gói tin khẩn cấp kèm tọa độ GPS được phát thẳng về máy chủ công ty. |
-| Hậu điều kiện thất bại | Cử chỉ không hợp lệ; không có tác vụ nào được kích hoạt. |
-| Quan hệ | «include» UC-07 Khóa an toàn dữ liệu trước khi gửi. |
+| Tác nhân phụ | Quy trình đích hoặc EveSense Gateway |
+| Mô tả | Ứng dụng tự gửi lại các lần gửi lỗi tạm thời theo giãn cách tăng dần, cùng mã sự kiện. |
+| Mức ưu tiên / Tần suất | Cao / Khi có mục chờ và ứng dụng đang mở |
+| Truy vết | BR-09, BR-10; FR-14 – FR-16; US-10, US-11 |
+| Tiền điều kiện | Có mục "chờ gửi lại" đã đến giờ; ứng dụng đang mở. |
+| Kích hoạt | Đến giờ thử tiếp; hoặc ứng dụng được mở lại. |
+| Hậu điều kiện thành công | Mục được gửi thành công và xóa khỏi hàng đợi; lịch sử cập nhật. |
+| Hậu điều kiện thất bại | Mục được hẹn giờ thử tiếp, hoặc chuyển Lỗi cần xử lý khi hết lượt. |
+| Quan hệ | Được «include» bởi UC-04. |
 
 ### Luồng sự kiện chính
 
 | Bước | Tác nhân | Hệ thống |
 | --- | --- | --- |
-| 1 | Lắc mạnh điện thoại 2 cái dứt khoát | Cảm biến gia tốc ghi nhận lực chuyển động vượt ngưỡng cài đặt |
-| 2 | – | Điện thoại phát 3 hồi rung mạnh, màn hình nháy viền đỏ cảnh báo |
-| 3 | – | Thu thập tọa độ GPS hiện tại và thời gian thực, đóng gói tác vụ khẩn cấp |
-| 4 | – | Tự động mã hóa AES-256 và phát thẳng về máy chủ tiếp nhận văn phòng chỉ trong 1 giây |
+| 1 | Ứng dụng được mở / đến giờ | Khôi phục mục kẹt ở "đang gửi"; lấy các mục đến giờ theo thứ tự cũ trước |
+| 2 | – | Đánh dấu "đang gửi", gửi lại với cùng mã sự kiện và chữ ký mới |
+| 3 | – | Đích trả 2xx: xóa mục, ghi lịch sử; danh sách Hoạt động tự làm mới |
 
 ### Luồng thay thế và ngoại lệ
 
 | Mã | Tại bước | Mô tả |
 | --- | --- | --- |
-| A1 | 4 | Máy đang mất sóng: Tự động lưu vào hàng chờ an toàn (UC-13), có sóng tự phát ngay. |
-| E1 | 1 | Dao động nhẹ do đi bộ hoặc đi xe máy: Bộ lọc cảm biến tự động bỏ qua, không kích hoạt nhầm. |
-
-Yêu cầu đặc biệt: Lực lắc phải dứt khoát 2 nhịp liên tục trong vòng 1,2 giây để tránh kích hoạt ngoài ý muốn khi để trong túi quần.
+| A1 | 3 | Lỗi tạm thời, còn lượt: hẹn giờ thử tiếp (5 giây, 30 giây, 2 phút, 10 phút, 1 giờ; tôn trọng `Retry-After`). |
+| A2 | 1 | Không còn kết nối nào: hẹn lại sau 1 giờ. |
+| E1 | 3 | Hết 5 lượt hoặc 4xx khác: chuyển Lỗi cần xử lý, chờ người dùng (UC-07). |
 
 ---
 
-## 5.4 UC-10: Xem lại nhanh và chỉnh sửa trực tiếp số liệu
+## 5.4 UC-08: Trả lời yêu cầu hỏi lại
 
-| Tác nhân chính | Nhân viên hiện trường / Mọi người dùng |
+| Tác nhân chính | Người dùng Cao cấp |
 | --- | --- |
-| Tác nhân phụ | – |
-| Mô tả | Bảng trượt hiển thị tóm tắt thông tin bóc tách (ảnh, số liệu, chữ viết), cho phép người dùng liếc nhìn đối chiếu và chạm sửa nhanh trước khi gửi. |
-| Mức ưu tiên / Tần suất | Cao / Sau mỗi lần chụp ảnh hoặc ghi âm |
-| Truy vết | BR-04; FR-13, FR-14, FR-15; US-13, US-14, US-15 |
-| Tiền điều kiện | Vừa hoàn thành thu thập dữ liệu từ UC-03 hoặc UC-04. |
-| Kích hoạt | Hệ thống tự động mở sau khi hoàn tất bóc tách dữ liệu. |
-| Hậu điều kiện thành công | Dữ liệu được xác nhận chính xác và sẵn sàng phát đi. |
-| Hậu điều kiện thất bại | Người dùng bấm Hủy; dữ liệu tạm bị xóa, quay về màn hình chính. |
-| Quan hệ | Mở rộng cho UC-03, UC-04; kích hoạt UC-07 hoặc UC-13. |
+| Tác nhân phụ | Quy trình đích |
+| Mô tả | Quy trình cần người dùng xác nhận hoặc chọn; ứng dụng hiển thị lựa chọn và gửi quyết định về quy trình. |
+| Mức ưu tiên / Tần suất | Vừa / Tùy quy trình |
+| Truy vết | BR-14; FR-21; US-16 |
+| Tiền điều kiện | Lần gửi vừa nhận phản hồi `action: confirm` hợp lệ; hoặc có mục trong "Chờ xác nhận". |
+| Kích hoạt | Ứng dụng nhận yêu cầu hỏi lại; hoặc người dùng chạm mục trong "Chờ xác nhận". |
+| Hậu điều kiện thành công | Callback trả 2xx; yêu cầu chuyển "Đã gửi lựa chọn". |
+| Hậu điều kiện thất bại | Yêu cầu ở "Chờ xác nhận" (để trả lời sau hoặc thử lại), hoặc "Hết hạn". |
+| Quan hệ | Bắt đầu từ bước 5 của UC-04. |
 
 ### Luồng sự kiện chính
 
 | Bước | Tác nhân | Hệ thống |
 | --- | --- | --- |
-| 1 | – | Hiển thị bảng trượt Bottom Sheet từ dưới lên: Ảnh thu nhỏ, số liệu, ghi chú và nút [Gửi ngay] |
-| 2 | Liếc nhìn kiểm tra thông tin trong 2 giây | Giữ nguyên trạng thái chờ thao tác |
-| 3 | Bấm nút [Gửi ngay] | Xác nhận dữ liệu hợp lệ, đóng bảng trượt và chuyển tiếp sang luồng gửi (UC-07) |
+| 1 | – | Hiển thị bảng hỏi lại: tiêu đề, tóm tắt, các lựa chọn, đếm ngược |
+| 2 | Chọn một lựa chọn | Gửi POST có chữ ký tới `callback_url` với mã sự kiện và lựa chọn |
+| 3 | – | Callback 2xx: hiển thị "Đã gửi lựa chọn." và đóng bảng |
 
 ### Luồng thay thế và ngoại lệ
 
 | Mã | Tại bước | Mô tả |
 | --- | --- | --- |
-| A1 | 2 | Phát hiện số liệu sai: Chạm tay trực tiếp vào ô số liệu, bàn phím hiện lên để sửa trong 1 giây. |
-| A2 | 2 | Cần chụp lại: Bấm nút [Chụp lại], hệ thống xóa ảnh cũ và mở lại camera. |
-| E1 | 3 | Bấm nút [Hủy bỏ]: Hệ thống đóng bảng xem lại và xóa dữ liệu tạm thời. |
-
-Yêu cầu đặc biệt: Bảng xem lại hiển thị êm ái, chạm vào ô số liệu bàn phím phải hiện tức thì không giật lag.
+| A1 | 1 | Người dùng bấm Hủy hoặc hết đếm ngược: yêu cầu chuyển vào "Chờ xác nhận" ở Hoạt động. |
+| A2 | 1 | Mở từ "Chờ xác nhận": hiển thị lại bảng với thời gian còn lại. |
+| E1 | 3 | Callback 404/410: "Yêu cầu đã hết hạn ở phía workflow." |
+| E2 | 3 | Lỗi khác: "Chưa gửi được lựa chọn. Bạn có thể thử lại."; yêu cầu giữ ở "Chờ xác nhận". |
 
 ---
 
-## 5.5 UC-13: Vận hành ngoại tuyến và tự động đồng bộ ngầm khi có mạng
+## 5.5 UC-11: Gateway tiếp nhận và chuyển tiếp
 
-| Tác nhân chính | Hệ thống di động EveSense (Tự động) |
+| Tác nhân chính | EveSense Gateway |
 | --- | --- |
-| Tác nhân phụ | Mạng viễn thông / Cổng tiếp nhận |
-| Mô tả | Khi người dùng phát lệnh gửi tại vùng mất sóng mạng, ứng dụng tự động lưu vào hàng chờ an toàn và tự âm thầm gửi bù khi có sóng trở lại. |
-| Mức ưu tiên / Tần suất | Cao / Mỗi khi thiết bị rơi vào vùng mất sóng |
-| Truy vết | BR-05; FR-09, FR-21, FR-22; US-09, US-22 |
-| Tiền điều kiện | Người dùng bấm nút [Gửi ngay] nhưng thiết bị đang mất kết nối Internet. |
-| Kích hoạt | Lệnh gửi phát ra trong trạng thái không có sóng mạng. |
-| Hậu điều kiện thành công | Dữ liệu được lưu an toàn trong máy và tự động gửi bù ngầm thành công khi có mạng. |
-| Hậu điều kiện thất bại | – |
-| Quan hệ | Mở rộng cho UC-07 khi gặp lỗi mất mạng. |
+| Tác nhân phụ | Thiết bị gửi; quy trình nội bộ |
+| Mô tả | Gateway kiểm tra và giải mã request từ thiết bị, chỉ chuyển tiếp request hợp lệ. |
+| Mức ưu tiên / Tần suất | Cao / Mỗi request từ thiết bị doanh nghiệp |
+| Truy vết | BR-21; FR-28 – FR-31; US-23, US-24, US-26 |
+| Tiền điều kiện | Gateway chạy với khóa mã hóa, URL quy trình nội bộ; có hoặc không có khóa ký. |
+| Kích hoạt | Gateway nhận POST từ thiết bị. |
+| Hậu điều kiện thành công | Quy trình nội bộ nhận dữ liệu đã giải mã đúng một lần; thiết bị nhận kết quả. |
+| Hậu điều kiện thất bại | Request bị từ chối với lý do; quy trình nội bộ không nhận gì. |
+| Quan hệ | Phía máy chủ của UC-04 khi kết nối là Gateway. |
 
 ### Luồng sự kiện chính
 
 | Bước | Tác nhân | Hệ thống |
 | --- | --- | --- |
-| 1 | Bấm [Gửi ngay] khi mất sóng mạng | Phát hiện trạng thái ngoại tuyến, tự động đóng gói dữ liệu an toàn |
-| 2 | – | Cất gói tin vào hàng chờ cục bộ trong bộ nhớ an toàn của máy |
-| 3 | – | Hiển thị thông báo: "Đã lưu an toàn trong máy, sẽ tự gửi khi có mạng", rung nhẹ 1 nhịp |
-| 4 | – | Dịch vụ ngầm tự động thăm dò kết nối mạng mỗi 30 giây |
-| 5 | Đi vào khu vực có sóng Wifi / 4G | Phát hiện mạng phục hồi, tự âm thầm gửi bù lần lượt các gói tin tồn đọng theo đúng thứ tự |
-| 6 | – | Nhận phản hồi thành công từ máy chủ, cập nhật dấu tích xanh trong nhật ký lịch sử |
+| 1 | Thiết bị gửi phong bì `evesense-aead-v1` | Kiểm chữ ký (nếu cấu hình), lệch thời gian ≤ 5 phút |
+| 2 | – | Mở phong bì AES-256-GCM |
+| 3 | – | Kiểm tra mã sự kiện/nonce chưa nhận; thiết bị chưa bị thu hồi |
+| 4 | – | Chuyển tiếp tới quy trình nội bộ, trả kết quả cho thiết bị |
 
 ### Luồng thay thế và ngoại lệ
 
 | Mã | Tại bước | Mô tả |
 | --- | --- | --- |
-| A1 | 4 | Người dùng tắt nguồn điện thoại: Khi mở máy lại, dịch vụ ngầm tự động kích hoạt lại hàng chờ. |
-| E1 | 5 | Mạng chập chờn gửi bị lỗi: Hệ thống giữ nguyên gói tin trong hàng chờ và thử lại sau 1 phút. |
-
-Yêu cầu đặc biệt: Tuyệt đối không làm mất dữ liệu; đảm bảo thứ tự thời gian của các gói tin khi gửi bù ngầm.
+| E1 | 1 | Sai chữ ký hoặc lệch thời gian: 401 kèm lý do. |
+| E2 | 2 | Định dạng cũ hoặc giải mã thất bại: từ chối. |
+| E3 | 2 | Thiếu khóa mã hóa trong cấu hình: 503. |
+| E4 | 3 | Trùng mã sự kiện: không chuyển tiếp lần hai. |
+| E5 | 3 | Thiết bị đã bị thu hồi: từ chối. |
+| E6 | 4 | Quy trình nội bộ lỗi: trả lỗi để thiết bị tự gửi lại (UC-06). |
 
 ---
 
-## 5.6 UC-07: Khóa an toàn dữ liệu trước khi gửi
+## 5.6 UC-12: Quản trị thiết bị, phát cấu hình
 
-| Tác nhân chính | Nhân viên hiện trường |
+| Tác nhân chính | Quản trị viên doanh nghiệp |
 | --- | --- |
-| Tác nhân phụ | Bộ mã hóa thiết bị |
-| Mô tả | Trước khi truyền qua mạng Internet, toàn bộ dữ liệu được mã hóa bằng chuẩn AES-256 và gắn chữ ký số HMAC-SHA256. |
-| Mức ưu tiên / Tần suất | Cao / 100% gói tin gửi qua mạng |
-| Truy vết | BR-07, BR-08; FR-10, FR-12; US-10, US-12 |
-| Tiền điều kiện | Gói tin đã được xác nhận gửi từ UC-10. |
-| Kích hoạt | Bấm nút [Gửi ngay] khi thiết bị đang có kết nối Internet. |
-| Hậu điều kiện thành công | Gói tin mã hóa an toàn được phát đi qua giao thức HTTPS. |
-| Hậu điều kiện thất bại | Lỗi mã hóa; gói tin bị giữ lại trên máy để thử lại. |
-| Quan hệ | «include» UC-08 Máy chủ kiểm tra an toàn và mở khóa. |
+| Tác nhân phụ | EveSense Gateway |
+| Mô tả | Quản trị viên xem và thu hồi thiết bị, tạo mã QR để nhân viên ghép nối với kết nối và mẫu tác vụ của doanh nghiệp. |
+| Mức ưu tiên / Tần suất | Cao / Khi triển khai, khi có nhân viên mới hoặc mất máy |
+| Truy vết | BR-22, BR-23; FR-32, FR-33; US-25, US-29 |
+| Tiền điều kiện | Gateway đang chạy; quản trị viên có token quản trị. |
+| Kích hoạt | Mở trang quản trị Gateway. |
+| Hậu điều kiện thành công | Thiết bị được thu hồi, hoặc mã QR được tạo. |
+| Hậu điều kiện thất bại | Không có thay đổi. |
+| Quan hệ | Mã QR tạo ra được dùng ở UC-03. |
 
 ### Luồng sự kiện chính
 
 | Bước | Tác nhân | Hệ thống |
 | --- | --- | --- |
-| 1 | Bấm [Gửi ngay] | Thu thập thông tin bối cảnh (mức pin, tọa độ vị trí nếu có) |
-| 2 | – | Mã hóa toàn bộ dữ liệu và ảnh bằng chuẩn AES-256 từ khóa mật doanh nghiệp |
-| 3 | – | Gắn mã số ngẫu nhiên 1 lần (Nonce), thời gian gửi (Timestamp) và ký chữ ký số HMAC-SHA256 |
-| 4 | – | Phát gói tin an toàn qua giao thức mạng HTTPS về máy chủ tiếp nhận tại văn phòng |
+| 1 | Mở trang quản trị, nhập token | Kiểm token (so sánh thời gian hằng số), hiển thị danh sách thiết bị |
+| 2 | Chọn "Tạo mã ghép nối", chọn mẫu tác vụ và hạn dùng | Tạo liên kết `evesense://pair?d=…` và mã QR |
+| 3 | Đưa mã cho nhân viên | – |
 
 ### Luồng thay thế và ngoại lệ
 
 | Mã | Tại bước | Mô tả |
 | --- | --- | --- |
-| A1 | 4 | Mất mạng đột ngột: Chuyển gói tin sang UC-13 để lưu hàng chờ ngoại tuyến. |
-| E1 | 2 | Khóa mật không hợp lệ: Hiển thị cảnh báo và yêu cầu ghép nối lại với máy chủ. |
+| A1 | 1 | Thu hồi thiết bị: bấm Thu hồi trên một dòng; Gateway từ chối mọi request sau đó từ thiết bị này. |
+| E1 | 1 | Token sai: từ chối, không hiển thị danh sách. |
 
----
-
-## 5.7 UC-08: Máy chủ kiểm tra an toàn, chống gửi lặp và mở khóa
-
-| Tác nhân chính | Cổng tiếp nhận văn phòng (Tự động) |
-| --- | --- |
-| Tác nhân phụ | Cơ sở dữ liệu bộ đệm |
-| Mô tả | Máy chủ văn phòng đón nhận gói tin, kiểm tra độ trễ < 5 phút, chặn gửi lặp qua mã Nonce, giải mã an toàn và phản hồi về điện thoại. |
-| Mức ưu tiên / Tần suất | Cao / 24/7 theo từng gói tin |
-| Truy vết | BR-09, BR-11; FR-25, FR-28, FR-29; US-25, US-28, US-29 |
-| Tiền điều kiện | Máy chủ văn phòng đang hoạt động và nhận được gói tin qua mạng HTTPS. |
-| Kích hoạt | Gói tin gửi đến cổng tiếp nhận văn phòng. |
-| Hậu điều kiện thành công | Dữ liệu được mở khóa sạch sẽ và chuyển tiếp sang UC-09 để chuyển vào kho dữ liệu chung công ty. |
-| Hậu điều kiện thất bại | Gói tin bị từ chối; không ghi dữ liệu vào sổ sách. |
-| Quan hệ | Kích hoạt UC-09 Tự động chuyển dữ liệu vào kho dữ liệu chung công ty. |
-
-### Luồng sự kiện chính
-
-| Bước | Tác nhân | Hệ thống |
-| --- | --- | --- |
-| 1 | Gói tin truyền đến máy chủ | Tiếp nhận gói tin an toàn tại cổng kết nối trung tâm 24/7 |
-| 2 | – | Kiểm tra độ trễ: So sánh giờ gửi với giờ thực tế, đảm bảo không lệch quá 5 phút |
-| 3 | – | Kiểm tra chống gửi lặp: Đối chiếu mã Nonce, đảm bảo chưa từng nhận trong 5 phút vừa qua |
-| 4 | – | Mở khóa an toàn: Sử dụng khóa bí mật giải mã ảnh và các trường dữ liệu |
-| 5 | – | Phản hồi mã xác nhận thành công về cho điện thoại di động |
-
-### Luồng thay thế và ngoại lệ
-
-| Mã | Tại bước | Mô tả |
-| --- | --- | --- |
-| E1 | 2 | Giờ gửi lệch quá 5 phút (trừ gói tin ngoại tuyến): Từ chối gói tin, ghi log cảnh báo an ninh. |
-| E2 | 3 | Mã Nonce đã tồn tại: Nhận diện gói tin gửi lặp, bỏ qua không xử lý để tránh ghi trùng số liệu. |
-| E3 | 4 | Sai chữ ký số HMAC: Hủy bỏ gói tin ngay lập tức để phòng chống dữ liệu bị can thiệp. |
-
----
-
-## 5.8 UC-09: Tự động chuyển dữ liệu vào kho dữ liệu chung của công ty (ERP / Database / Bảng tính)
-
-| Tác nhân chính | Cổng tiếp nhận văn phòng (Tự động) |
-| --- | --- |
-| Tác nhân phụ | Google Sheets API / Excel Server |
-| Mô tả | Sau khi mở khóa dữ liệu thành công, máy chủ tự động phân luồng và điền các trường thông tin vào đúng cột trong file bảng tính của công ty. |
-| Mức ưu tiên / Tần suất | Cao / Dưới 3 giây sau mỗi lần gửi |
-| Truy vết | BR-12; FR-11, FR-26; US-26 |
-| Tiền điều kiện | Gói tin đã được kiểm tra và giải mã thành công từ UC-08. |
-| Kích hoạt | Hệ thống hoàn tất giải mã dữ liệu sạch. |
-| Hậu điều kiện thành công | Một dòng dữ liệu mới xuất hiện chính xác trên file Excel / Google Sheets của công ty. |
-| Hậu điều kiện thất bại | Dữ liệu được cất tạm vào cơ sở dữ liệu nội bộ để thử lại. |
-| Quan hệ | Nối tiếp sau UC-08. |
-
-### Luồng sự kiện chính
-
-| Bước | Tác nhân | Hệ thống |
-| --- | --- | --- |
-| 1 | – | Phân tích cấu trúc dữ liệu và trích xuất: Ngày giờ, Nhân viên, Loại tác vụ, Số liệu, Ghi chú, Ảnh |
-| 2 | – | Mở kết nối an toàn tới file bảng tính Excel / Google Sheets đích |
-| 3 | – | Ghi một dòng bản ghi mới vào bảng tính chỉ trong vòng ≤ 3 giây |
-| 4 | – | Lưu lịch sử giao dịch vào cơ sở dữ liệu máy chủ văn phòng |
-
-### Luồng thay thế và ngoại lệ
-
-| Mã | Tại bước | Mô tả |
-| --- | --- | --- |
-| E1 | 2 | File bảng tính đang bị khóa hoặc mất kết nối: Lưu tạm vào hàng chờ máy chủ và tự động thử lại sau 1 phút. |
+Ghi chú hiện trạng: Gateway tạo link `evesense://pair?d=…` dùng một lần, không chứa khóa; ứng dụng đổi mã mời lấy token và khóa (đã chạy trên emulator). Trang quản trị chưa vẽ mã QR và chưa cho chọn mẫu tác vụ (US-29).
 
 # 6. Đặc tả use case rút gọn
 
 | Mã | Tên use case | Luồng chính tóm tắt |
 | --- | --- | --- |
-| UC-01 | Nhập mã mời kết nối điện thoại | Nhập mã 8 ký tự (INV-XXXX) do quản trị cấp để điện thoại tự động ghép nối an toàn với máy chủ. |
-| UC-02 | Mở khóa sinh trắc học | Chạm vân tay hoặc quét Face ID để mở ứng dụng nhanh trong chưa đầy 1 giây. |
-| UC-06 | Tự tối ưu luồng gửi theo mạng | Mạng mạnh gửi ngay, mạng yếu tự nén nhẹ ảnh, mất sóng tự chuyển vào hàng chờ an toàn. |
-| UC-11 | Tùy biến mẫu tác vụ nhanh | Bấm đổi tên nút theo thói quen và chạm biểu tượng Đinh ghim để đưa lên vị trí số 1. |
-| UC-12 | Cài đặt đường dẫn nhận tin | Dán link Google Sheets cá nhân và bấm nút "Kiểm tra thử" xem kết nối đã thông chưa. |
-| UC-14 | Sao lưu cài đặt ra file | Xuất toàn bộ cấu hình ra một file nhỏ cất giữ; khi đổi máy mới chỉ cần nạp lại là dùng ngay. |
-| UC-15 | Quản trị mã mời & khóa máy | Quản trị viên mở web tạo mã mời mới và bấm nút khóa máy từ xa nếu nhân viên làm rơi điện thoại. |
-| UC-16 | Xem nhật ký lịch sử gửi tin | Mở màn hình Lịch sử xem lại toàn bộ ảnh đã chụp, ngày giờ và số liệu đã gửi thành công. |
-| UC-17 | Quản lý thuê bao cá nhân | Người dùng mở mục Tài khoản xem thời hạn bản quyền, chọn gói Tháng (49k) hoặc Năm (499k) và thanh toán tự động gia hạn. |
-| UC-18 | Ghi chép chi tiêu bằng giọng nói & ảnh | Nói "Ăn trưa 45k" hoặc chụp hóa đơn, AI tự bóc tách số tiền và danh mục, xem lại 2s rồi lưu sổ thu chi. |
-| UC-19 | Tiếp nhận thông tin quan trọng | Thu âm thông tin cuộc gọi/buổi gặp hoặc chụp tài liệu/sách trích xuất chữ OCR, gõ text nhanh, gắn thẻ hashtag `#thong-tin-quan-trong`, `#sach-hay` để tìm kiếm tức thì. |
-| UC-20 | Tự động đồng bộ Sheets/Notion cá nhân | Kết nối tài khoản Google một lần, hệ thống tự động ghi mọi khoản chi tiêu và thông tin quan trọng vào file Google Sheets cá nhân có sẵn biểu đồ. |
+| UC-01 | Tạo tác vụ từ mẫu | Mở thư viện mẫu → chọn mẫu → sửa tên, biểu tượng, cách thu nhận, kết nối → Lưu → tác vụ hiện trên màn hình chính. |
+| UC-02 | Thêm và kiểm tra kết nối | Nhập tên, nhà cung cấp, URL, header → hệ thống kiểm tra địa chỉ (chặn HTTP công cộng, hỏi với HTTP nội bộ) → sinh khóa ký → cất bí mật vào Keystore → tự gửi ping → đèn trạng thái. |
+| UC-05 | Kích hoạt bằng lắc máy / phím tắt | Gán tác vụ và độ nhạy trong Cài đặt → lắc máy ở màn hình chính → tác vụ đã gán mở ra (một lần, có khoảng nghỉ chống lặp). |
+| UC-07 | Xem mục chờ và lịch sử | Mở Hoạt động → xem Lần gửi (lọc, tìm) và Trên máy (trạng thái, số lần thử, giờ tự gửi) → gửi lại hoặc xóa có xác nhận. |
+| UC-09 | Nghe phản hồi, dùng AI trên máy | Bật đọc phản hồi và chọn giọng → phản hồi được đọc theo ngôn ngữ của nó. Bật AI trên máy → kiểm tra cấu hình → đồng ý tải mô hình → phản hồi ngắn khi lưu trên máy. |
+| UC-10 | Sao lưu và khôi phục cấu hình | Xuất → đặt mật khẩu ≥ 8 ký tự → lưu file mã hóa. Nhập → chọn file, nhập mật khẩu → khôi phục; sai mật khẩu thì cấu hình hiện tại không đổi. |
+| UC-13 | Kích hoạt gói | Cài đặt → Gói → nhập mã → hệ thống lưu gói, ngày hết hạn, mở tính năng; hết hạn thì khóa tính năng, giữ dữ liệu. |
+| UC-14 | Lưu trên máy, gửi sau | Chọn chế độ lưu trên thiết bị → ghi nhận được lưu ở Trên máy, không gọi mạng → sau đó chọn mục và gửi lên đích. |
 
 # 7. User story
 
 ## 7.1 Danh sách Epic
 
-| Epic | Tên phân hệ chức năng | Mục tiêu nghiệp vụ | Số story | Ngày công (MD) | Story point |
+| Epic | Tên | Mục tiêu nghiệp vụ | Số story | Story point | Gói |
 | --- | --- | --- | --- | --- | --- |
-| EP-01 | Đăng ký & Bảo mật thiết bị | BO-05 | 4 | 12 | 16 |
-| EP-02 | Thu thập dữ liệu hiện trường (Camera, Voice, Motion) | BO-01 | 5 | 17 | 24 |
-| EP-03 | Mã hóa & Truyền thông an toàn | BO-05 | 3 | 10 | 14 |
-| EP-04 | Xem lại & Trí tuệ nhân tạo hỗ trợ | BO-02 | 4 | 11 | 15 |
-| EP-05 | Thư viện mẫu tác vụ thu thập nhanh | BO-01 | 4 | 7 | 10 |
-| EP-06 | Vận hành ngoại tuyến & Sao lưu dữ liệu | BO-01, BO-05 | 4 | 10 | 14 |
-| EP-07 | Máy chủ văn phòng & Tự động hóa tích hợp | BO-03, BO-04 | 6 | 21 | 29 |
-| EP-08 | Quản lý Thuê bao & Tiện ích Cá nhân (Personal Pro) | BO-06, BO-07, BO-08 | 6 | 12 | 22 |
-| **Tổng** | **Toàn bộ nền tảng kép EveSense** | **Đạt 100% KPI (B2B + B2C)** | **36** | **94 MD** | **144** |
+| EP-01 | Tác vụ và kết nối | BO-04, BO-05 | 6 | 21 | Cơ bản |
+| EP-02 | Ghi nhận | BO-01 | 4 | 13 | Cơ bản |
+| EP-03 | Gửi tin cậy | BO-02, BO-05 | 4 | 19 | Cơ bản |
+| EP-04 | Theo dõi và phản hồi | BO-03 | 4 | 17 | Cơ bản / Cao cấp |
+| EP-05 | Tính năng Cao cấp | BO-01, BO-06 | 6 | 26 | Cao cấp |
+| EP-06 | Doanh nghiệp | BO-02, BO-05 | 5 | 24 | Doanh nghiệp |
+| EP-07 | Gói | BO-06 | 2 | 8 | Tất cả |
+| **Tổng** | | | **31** | **128** | |
 
 ## 7.2 Product Backlog
 
-Ưu tiên theo MoSCoW (M – Bắt buộc, S – Nên có, C – Có thể); ước lượng theo dãy Fibonacci (story point). Mỗi story tuân thủ nguyên tắc INVEST và có tiêu chí chấp nhận kiểm thử được:
+Ưu tiên MoSCoW; ước lượng story point theo dãy Fibonacci. Cột "Hiện trạng" theo bản dựng ngày 01/12/2026: Có / Một phần / Chưa.
 
-| Mã | User story (Tôi muốn làm gì?) | Tiêu chí chấp nhận (Given – When – Then) | Ưu tiên | SP | UC / FR |
-| --- | --- | --- | --- | --- | --- |
-| **EP-01 – Đăng ký & Bảo mật thiết bị** | | | | | |
-| US-01 | Là nhân viên, tôi muốn nhập họ tên và phòng ban khi mở app lần đầu để tự động ký danh vào các báo cáo gửi đi. | Cho trước app mở lần đầu, Khi nhập tên và phòng ban rồi bấm Lưu, Thì thông tin được lưu vĩnh viễn trên máy. | M | 3 | UC-01 / FR-01 |
-| US-02 | Là người dùng, tôi muốn mở app bằng vân tay hoặc khuôn mặt để vào app cực nhanh trong 1 giây mà vẫn an toàn. | Cho trước app đã bật sinh trắc học, Khi chạm vân tay/quét khuôn mặt, Thì app mở vào màn hình chính trong ≤ 1 giây. | S | 3 | UC-02 / FR-02 |
-| US-03 | Là nhân viên, tôi muốn kết nối điện thoại với công ty bằng mã mời ngắn 8 ký tự để không phải cài đặt thông số mạng rắc rối. | Cho trước mã mời hợp lệ (INV-XXXX), Khi nhập mã và bấm Kết nối, Thì điện thoại tự ghép nối an toàn với máy chủ. | M | 5 | UC-01 / FR-03 |
-| US-04 | Là người quản trị, tôi muốn app tự khóa nếu nhập sai mã PIN 5 lần để chống kẻ xấu cố tình mò mật khẩu. | Cho trước app đang khóa PIN, Khi nhập sai 5 lần liên tiếp, Thì app tự khóa cứng tạm thời trong 15 phút. | M | 5 | UC-02 / FR-04 |
-| **EP-02 – Thu thập dữ liệu hiện trường** | | | | | |
-| US-05 | Là nhân viên, tôi muốn mở app là thấy camera chụp ảnh ngay chỉ với 1 chạm để thao tác nhanh ngoài hiện trường. | Cho trước app vừa mở, Khi bấm nút chụp, Thì ảnh được chụp xong ngay trong dưới 0,3 giây. | M | 5 | UC-03 / FR-05 |
-| US-06 | Là người dùng, tôi muốn ảnh chụp tự động nắn thẳng và nén nhẹ dưới 300KB để gửi siêu tốc kể cả khi sóng mạng yếu. | Cho trước ảnh vừa chụp bị nghiêng, Khi xử lý xong, Thì ảnh thẳng viền và dung lượng file luôn dưới 300KB. | M | 5 | UC-03 / FR-08 |
-| US-07 | Là nhân viên, tôi muốn bấm nút nói tiếng Việt để máy tự chuyển thành chữ để không phải gõ bàn phím điện thoại ngoài đường. | Cho trước nút micro đang nhấn giữ, Khi nói tiếng Việt có dấu, Thì văn bản chuẩn xác được điền vào ô ghi chú. | M | 5 | UC-04 / FR-06 |
-| US-08 | Là kỹ sư, tôi muốn lắc mạnh máy 2 cái để gửi báo cáo khẩn cấp khi tay đang bận làm việc. | Cho trước app đang mở, Khi lắc mạnh máy 2 cái liên tiếp, Thì gói tin khẩn cấp được phát đi và máy rung 3 hồi cảnh báo. | S | 5 | UC-05 / FR-07 |
-| US-09 | Là người dùng, tôi muốn app tự nhận biết trạng thái mạng để xử lý tối ưu không bao giờ bị đơ màn hình. | Cho trước mạng yếu/chập chờn, Khi bấm gửi, Thì app tự nén tối đa và không làm đứng màn hình chờ tải. | M | 4 | UC-06 / FR-09 |
-| **EP-03 – Mã hóa & Truyền thông an toàn** | | | | | |
-| US-10 | Là nhân viên, tôi muốn dữ liệu được khóa mã hóa trước khi gửi để bảo vệ an toàn bí mật kinh doanh nội bộ. | Cho trước gói tin phát ra mạng, Khi bắt gói tin kiểm tra, Thì 100% dữ liệu đều được mã hóa bằng chuẩn AES-256. | M | 5 | UC-07 / FR-10 |
-| US-11 | Là người dùng cá nhân, tôi muốn gửi thẳng dữ liệu vào Google Sheets riêng để theo dõi công việc riêng. | Cho trước link Google Sheets đã cài, Khi bấm gửi, Thì một dòng mới xuất hiện ngay trên bảng tính cá nhân. | M | 5 | UC-12 / FR-11 |
-| US-12 | Là nhân viên, tôi muốn gửi thẳng thông tin/báo cáo về máy chủ công ty để các phòng ban nghiệp vụ nhận được tức thì. | Cho trước máy đã ghép nối công ty, Khi bấm gửi, Thì gói tin chạy thẳng về cổng máy chủ văn phòng an toàn. | M | 4 | UC-07 / FR-12 |
-| **EP-04 – Xem lại & Trí tuệ nhân tạo hỗ trợ** | | | | | |
-| US-13 | Là người dùng, tôi muốn hiện màn hình xem lại 2 giây trước khi gửi để an tâm đối chiếu thông tin trước khi phát đi. | Cho trước vừa chụp/nói xong, Khi xử lý xong, Thì bảng trượt tóm tắt hiện lên kèm nút Gửi ngay. | M | 3 | UC-10 / FR-13 |
-| US-14 | Là người dùng, tôi muốn trí tuệ nhân tạo tự đọc chữ và số trên ảnh để đỡ mất công nhìn ảnh gõ lại từng con số. | Cho trước ảnh tài liệu có chữ/số, Khi quét xong, Thì hệ thống tự bóc tách đúng con số và ngày tháng vào ô tương ứng. | S | 5 | UC-10 / FR-14 |
-| US-15 | Là người dùng, tôi muốn chạm tay vào ô số liệu để sửa nhanh nếu cần điều chỉnh trước khi bấm gửi. | Cho trước bảng xem lại đang hiện, Khi chạm vào ô số liệu, Thì bàn phím hiện lên và cho phép sửa đổi trong 1 giây. | M | 4 | UC-10 / FR-15 |
-| US-16 | Là người dùng, tôi muốn nghe giọng nói thông báo khi gửi thành công để cất máy vào túi mà không cần nhìn. | Cho trước lệnh gửi thành công, Khi hoàn tất, Thì loa máy phát âm báo tiếng Việt ngắn rõ ràng. | S | 3 | UC-10 / FR-16 |
-| **EP-05 – Thư viện mẫu tác vụ thu thập nhanh** | | | | | |
-| US-17 | Là người dùng, tôi muốn có sẵn các nút mẫu tác vụ theo từng loại dữ liệu để mở app là có sẵn dùng ngay. | Cho trước app vừa cài đặt xong, Khi vào màn hình chính, Thì có sẵn các nút: Quét ảnh, Giọng nói, Khẩn cấp, Ghi chú. | M | 3 | UC-11 / FR-17 |
-| US-18 | Là người dùng, tôi muốn tự đổi tên nút và ghim nút lên đầu màn hình để sắp xếp giao diện theo đúng thói quen của mình. | Cho trước nút tác vụ bất kỳ, Khi chạm giữ và chọn Đổi tên/Ghim, Thì nút đổi tên mới và bay lên vị trí số 1. | M | 3 | UC-11 / FR-18 |
-| US-19 | Là người dùng, tôi muốn gán cử chỉ kích hoạt cho từng nút bấm để thao tác siêu nhanh không cần tìm kiếm nút. | Cho trước màn hình cài đặt cử chỉ, Khi gán cử chỉ vào nút tác vụ, Thì thực hiện cử chỉ máy tự kích hoạt nút đó. | S | 2 | UC-05 / FR-19 |
-| US-20 | Là người dùng, tôi muốn chia sẻ bộ nút bấm cho đồng nghiệp qua mã QR để đồng nghiệp không phải cài đặt lại. | Cho trước bộ nút bấm hoàn chỉnh, Khi bấm Chia sẻ, Thì ứng dụng tạo mã QR cho máy đồng nghiệp quét dùng ngay. | S | 2 | UC-11 / FR-20 |
-| **EP-06 – Vận hành ngoại tuyến & Sao lưu dữ liệu** | | | | | |
-| US-21 | Là người dùng, tôi muốn xem lại danh sách các lần gửi trước đây để biết mình đã gửi những thông tin nào. | Cho trước màn hình Lịch sử, Khi mở ra xem, Thì hiển thị đầy đủ ảnh thu nhỏ, thời gian và số liệu đã gửi. | M | 3 | UC-16 / FR-21 |
-| US-22 | Là nhân viên, tôi muốn khi mất sóng máy tự cất và tự gửi lại khi có mạng để không bị mất chứng từ khi đi vào hầm. | Cho trước thiết bị mất sóng hoàn toàn, Khi bấm gửi, Thì dữ liệu cất vào máy và tự động gửi bù khi có mạng lại. | M | 5 | UC-13 / FR-22 |
-| US-23 | Là người dùng, tôi muốn cập nhật app mới không bị mất các nút bấm cũ để không phải cài đặt lại từ đầu. | Cho trước ứng dụng được cập nhật bản mới, Khi mở lên, Thì toàn bộ dữ liệu và nút bấm cũ vẫn giữ nguyên vẹn. | M | 3 | UC-14 / FR-23 |
-| US-24 | Là người dùng, tôi muốn xuất toàn bộ cài đặt ra một file nhỏ cất giữ để khi đổi điện thoại nạp lại là xong ngay. | Cho trước máy đã cấu hình đầy đủ, Khi bấm Xuất file, Thì một file cấu hình nhỏ được tạo ra để lưu trữ an toàn. | S | 3 | UC-14 / FR-24 |
-| **EP-07 – Máy chủ văn phòng & Tự động hóa tích hợp** | | | | | |
-| US-25 | Là quản trị viên, tôi muốn phần mềm máy chủ văn phòng chạy liên tục 24/7 để đón nhận dữ liệu nhân viên gửi về. | Cho trước máy chủ văn phòng, Khi khởi chạy dịch vụ, Thì máy chủ chạy ngầm ổn định và sẵn sàng nhận kết nối 24/7. | M | 5 | UC-08 / FR-25 |
-| US-26 | Là nhân viên phòng ban nghiệp vụ, tôi muốn máy chủ tự điền số liệu vào Excel để không phải ngồi gõ lại từng con số từ ảnh chụp. | Cho trước gói tin giải mã hợp lệ, Khi xử lý xong, Thì một dòng dữ liệu mới tự động xuất hiện trên file Excel trong ≤ 3 giây. | M | 5 | UC-09 / FR-26 |
-| US-27 | Là kỹ sư IT, tôi muốn cài đặt phần mềm máy chủ chỉ bằng 1 dòng lệnh để cài đặt nhanh chóng và đơn giản. | Cho trước máy tính văn phòng, Khi gõ 1 dòng lệnh Docker, Thì toàn bộ dịch vụ máy chủ tự cài đặt và chạy ngay. | S | 4 | UC-08 / FR-27 |
-| US-28 | Là quản trị viên, tôi muốn máy chủ chặn các gói tin gửi lệch quá 5 phút để chống kẻ xấu gửi lại gói tin cũ phá hoại. | Cho trước gói tin gửi lệch > 5 phút, Khi gửi đến máy chủ, Thì máy chủ tự động từ chối tiếp nhận và ghi nhật ký cảnh báo. | M | 5 | UC-08 / FR-28 |
-| US-29 | Là nhân viên phòng ban nghiệp vụ, tôi muốn máy chủ tự động chặn nếu gói tin bị gửi lặp 2 lần để tránh trùng lặp dữ liệu. | Cho trước gói tin có mã Nonce đã nhận, Khi gửi lại lần 2, Thì máy chủ nhận diện trùng lặp và bỏ qua không ghi trùng. | M | 5 | UC-08 / FR-29 |
-| US-30 | Là người quản lý, tôi muốn có trang web để xem danh sách máy và khóa máy từ xa để bảo vệ dữ liệu khi mất điện thoại. | Cho trước một máy bị mất, Khi bấm nút Khóa trên trang web, Thì máy chủ lập tức từ chối mọi dữ liệu từ máy đó tức thì. | M | 5 | UC-15 / FR-30 |
-| **EP-08 – Quản lý Thuê bao & Tiện ích Cá nhân (Personal Pro)** | | | | | |
-| US-31 | Là người dùng cá nhân, tôi muốn mua/gia hạn gói thuê bao theo thời gian (Tháng/Năm) để sử dụng không giới hạn các tính năng bóc tách AI thông minh. | Cho trước màn hình Gói thuê bao, Khi chọn gói và thanh toán thành công, Thì thời hạn dùng được cộng dồn và mở khóa toàn bộ tính năng Pro. | M | 4 | UC-17 / FR-31 |
-| US-32 | Là người dùng cá nhân, tôi muốn bấm nói một câu tiếng Việt tự nhiên để ghi chép chi tiêu mà không phải gõ phím rườm rà. | Cho trước nút micro chi tiêu đang nhấn giữ, Khi nói 'Ăn trưa 45k', Thì hệ thống tự điền 45.000 đ vào danh mục Ăn uống trong ≤ 1 giây. | M | 4 | UC-18 / FR-32 |
-| US-33 | Là người dùng cá nhân, tôi muốn chụp ảnh hóa đơn mua sắm để máy tự động bóc tách tổng tiền và lưu vào sổ chi tiêu. | Cho trước ảnh chụp hóa đơn rõ nét, Khi quét xong, Thì hệ thống tự nhận diện đúng tổng số tiền thanh toán với độ chính xác ≥ 90%. | M | 4 | UC-18 / FR-32 |
-| US-34 | Là người dùng cá nhân, tôi muốn thu âm giọng nói hoặc gõ text nhanh để tiếp nhận thông tin quan trọng phát sinh bất chợt trong 2 giây. | Cho trước khi phát sinh thông tin quan trọng, Khi nói hoặc gõ text ngắn rồi bấm lưu, Thì ghi chú được lưu vào kho thông tin quan trọng kèm định dạng Markdown. | M | 3 | UC-19 / FR-33, 34 |
-| US-35 | Là người dùng cá nhân, tôi muốn chụp ảnh tài liệu/sách hay để máy tự trích xuất chữ tiếng Việt và gắn hashtag tìm kiếm. | Cho trước camera chụp một tài liệu/sách hay, Khi chụp xong, Thì toàn bộ chữ tiếng Việt được trích xuất thành văn bản gõ máy có dấu. | S | 3 | UC-19 / FR-33, 34 |
-| US-36 | Là người dùng cá nhân, tôi muốn dữ liệu chi tiêu và thông tin quan trọng tự động đồng bộ vào Google Sheets riêng để tiện theo dõi trên máy tính. | Cho trước tài khoản Google đã liên kết, Khi bấm lưu chi tiêu/thông tin, Thì dòng bản ghi xuất hiện ngay trên file Google Sheets cá nhân trong ≤ 2 giây. | M | 4 | UC-20 / FR-35 |
+| Mã | User story | Tiêu chí chấp nhận (Cho trước – Khi – Thì) | Ưu tiên | SP | UC / FR | Hiện trạng |
+| --- | --- | --- | --- | --- | --- | --- |
+| **EP-01 – Tác vụ và kết nối** | | | | | | |
+| US-01 | Là người dùng mới, tôi muốn tạo tác vụ từ một mẫu có sẵn để bắt đầu dùng mà không phải tự cấu hình từ đầu. | Cho trước ứng dụng vừa cài, Khi chọn một mẫu và bấm Lưu với giá trị mặc định, Thì tác vụ hiện trên màn hình chính, toàn bộ trong 3 phút. | M | 3 | UC-01 / FR-01, FR-02 | Có |
+| US-02 | Là người dùng, tôi muốn sửa và ghim tác vụ để những việc hay làm nằm ngay màn hình chính. | Cho trước một tác vụ, Khi bấm bút để sửa tên và ghim, Thì tác vụ hiển thị tên mới trên dải tác vụ và mở được trong tối đa 2 lần chạm. | M | 2 | UC-01 / FR-02, FR-07 | Có |
+| US-03 | Là người dùng nâng cao, tôi muốn thêm webhook của quy trình mình đã dựng và gửi thử để biết kết nối hoạt động. | Cho trước URL HTTPS hợp lệ, Khi bấm Lưu, Thì ứng dụng tự gửi ping có chữ ký và đèn trạng thái chuyển xanh khi đích trả 2xx. | M | 5 | UC-02 / FR-03, FR-04 | Có |
+| US-04 | Là người dùng, tôi muốn ứng dụng chặn địa chỉ không an toàn để dữ liệu không đi qua Internet không mã hóa. | Cho trước URL `http://` tới địa chỉ công cộng, Khi bấm Lưu, Thì kết nối không được lưu; với HTTP nội bộ, ứng dụng hỏi xác nhận trước. | M | 3 | UC-02 / FR-26 | Có |
+| US-05 | Là người dùng, tôi muốn quét mã QR để thêm kết nối mà không phải gõ URL và khóa. | Cho trước mã QR hợp lệ, Khi quét và bấm Kết nối, Thì kết nối được lưu, ping có chữ ký được gửi, toàn bộ trong 2 phút; mã hết hạn thì không lưu gì. | M | 5 | UC-03 / FR-05 | Có |
+| US-31 | Là người dùng, tôi muốn khóa và token của kết nối được cất trong kho bảo mật để người khác không đọc được từ bộ nhớ ứng dụng. | Cho trước kết nối có header xác thực, Khi đọc bộ nhớ cấu hình của ứng dụng, Thì chỉ thấy dấu tham chiếu, không thấy giá trị thật; kết nối cũ được chuyển vào Keystore khi mở bản mới. | M | 3 | UC-02 / FR-25 | Có |
+| **EP-02 – Ghi nhận** | | | | | | |
+| US-06 | Là người dùng, tôi muốn chụp ảnh và để ứng dụng tự nén để gửi nhanh cả khi sóng yếu. | Cho trước ảnh gốc vài MB, Khi chụp xong, Thì ảnh gửi đi dưới 300 KB kèm SHA-256 khớp nội dung. | M | 5 | UC-04 / FR-08 | Có |
+| US-07 | Là người dùng, tôi muốn nói thay vì gõ để ghi nhận khi đang di chuyển. | Cho trước quyền micro đã cấp, Khi nói một câu tiếng Việt, Thì văn bản hiện trong ô ghi chú và sửa được trước khi gửi. | M | 3 | UC-04 / FR-09 | Có |
+| US-08 | Là người dùng, tôi muốn viết một ghi chú ngắn kèm ảnh để quy trình có thêm ngữ cảnh. | Cho trước bảng thu nhận đang mở, Khi nhập chữ và gửi, Thì nội dung chữ có trong request gửi tới đích. | M | 2 | UC-04 / FR-10 | Có |
+| US-09 | Là người dùng, tôi muốn xem lại trước khi gửi và được hỏi trước khi bỏ bản nháp để không gửi nhầm hay mất nội dung. | Cho trước bản nháp có nội dung, Khi đóng bảng, Thì ứng dụng hỏi "Bỏ bản nháp chưa gửi?" với Tiếp tục sửa / Bỏ bản nháp. | M | 3 | UC-04 / FR-11 | Có |
+| **EP-03 – Gửi tin cậy** | | | | | | |
+| US-10 | Là nhân viên làm việc ở nơi sóng yếu, tôi muốn nội dung đã gửi được giữ lại khi mất mạng để không phải ghi lại. | Cho trước thiết bị mất mạng, Khi bấm gửi rồi đóng ứng dụng, Thì mở lại vẫn thấy mục trong Trên máy với trạng thái chờ gửi lại. | M | 5 | UC-06 / FR-14 | Có |
+| US-11 | Là người dựng quy trình, tôi muốn ứng dụng tự gửi lại với cùng mã sự kiện để quy trình của tôi không ghi trùng. | Cho trước đích trả 503 rồi hoạt động lại, Khi ứng dụng tự gửi lại, Thì đích nhận cùng `X-EveSense-Event-Id` ở mọi lần và chỉ ghi một bản ghi. | M | 8 | UC-06 / FR-15, FR-16 | Có |
+| US-12 | Là người dựng quy trình, tôi muốn mọi request có chữ ký để quy trình chỉ nhận dữ liệu từ ứng dụng của tôi. | Cho trước khóa ký của kết nối, Khi đích tính HMAC-SHA256 trên `timestamp.body`, Thì kết quả khớp header `X-EveSense-Signature`. | M | 3 | UC-04 / FR-24 | Có |
+| US-30 | Là người dùng chưa có quy trình đích, tôi muốn lưu ghi nhận trên máy để gửi sau khi đã kết nối. | Cho trước chế độ lưu trên thiết bị, Khi gửi, Thì không có request mạng và mục xuất hiện ở Trên máy; sau đó gửi lên đích được. | S | 3 | UC-14 / FR-19 | Có |
+| **EP-04 – Theo dõi và phản hồi** | | | | | | |
+| US-13 | Là người dùng, tôi muốn xem các mục còn trên máy và gửi lại hoặc xóa để chủ động xử lý lần gửi lỗi. | Cho trước mục lỗi cần xử lý, Khi bấm "Gửi lại lên cloud", Thì mục được gửi với cùng mã sự kiện; khi xóa, ứng dụng hỏi xác nhận trước. | M | 3 | UC-07 / FR-17 | Có |
+| US-14 | Là người dùng, tôi muốn lịch sử tự cập nhật khi ứng dụng gửi lại ngầm để biết ngay việc đã xong. | Cho trước một mục đang chờ gửi lại và tab Hoạt động đang mở, Khi ứng dụng tự gửi thành công, Thì lịch sử chuyển trạng thái mà không cần làm mới. | M | 3 | UC-07 / FR-18 | Có |
+| US-15 | Là người dùng, tôi muốn thấy phản hồi và trạng thái của quy trình để biết thông tin đã được xử lý tới đâu. | Cho trước đích trả lại đúng mã sự kiện với trạng thái hoàn tất, Khi nhận phản hồi, Thì lần gửi hiển thị "Đã hoàn tất"; trả 2xx không kèm mã thì hiển thị "Đã tiếp nhận". | M | 3 | UC-04 / FR-20 | Có |
+| US-16 | Là người dùng Cao cấp, tôi muốn trả lời câu hỏi của quy trình ngay trên điện thoại để việc không bị treo chờ chat. | Cho trước yêu cầu hỏi lại hợp lệ, Khi chọn một lựa chọn, Thì callback nhận lựa chọn có chữ ký; nếu đóng bảng, yêu cầu nằm ở "Chờ xác nhận". | S | 8 | UC-08 / FR-21 | Có |
+| **EP-05 – Tính năng Cao cấp** | | | | | | |
+| US-17 | Là người dùng Cao cấp, tôi muốn lắc máy để mở tác vụ khi đang bận tay. | Cho trước tác vụ đã gán cho cử chỉ lắc, Khi lắc máy ở màn hình chính, Thì đúng tác vụ đó mở ra một lần. | S | 3 | UC-05 / FR-12 | Có |
+| US-18 | Là người dùng Cao cấp, tôi muốn mở tác vụ từ phím tắt của hệ điều hành để không phải mở ứng dụng rồi tìm. | Cho trước tác vụ đã gán phím tắt, Khi chọn phím tắt từ biểu tượng ứng dụng, Thì bảng thu nhận của tác vụ mở thẳng. | S | 5 | UC-05 / FR-13 | Một phần |
+| US-19 | Là người dùng Cao cấp, tôi muốn nghe phản hồi để không phải nhìn màn hình. | Cho trước đọc phản hồi đang bật, Khi nhận phản hồi tiếng Anh, Thì phản hồi được đọc bằng giọng tiếng Anh. | C | 2 | UC-09 / FR-22 | Có |
+| US-20 | Là người dùng Cao cấp, tôi muốn AI chạy trên máy để có phản hồi ngắn cả khi không có mạng mà dữ liệu không rời máy. | Cho trước máy đủ cấu hình và người dùng đồng ý tải, Khi lưu một ghi nhận trên máy, Thì nhận phản hồi một câu và không có request tới dịch vụ AI bên ngoài. | C | 8 | UC-09 / FR-23 | Có |
+| US-21 | Là người dùng Cao cấp, tôi muốn dùng nhiều kết nối để mỗi tác vụ gửi tới đúng quy trình riêng. | Cho trước hai kết nối, Khi gán tác vụ A cho kết nối 1 và tác vụ B cho kết nối 2, Thì mỗi tác vụ gửi tới đúng kết nối của nó. | S | 3 | UC-02 / FR-06 | Có (chưa giới hạn theo gói) |
+| US-22 | Là người dùng Cao cấp, tôi muốn sao lưu cấu hình có mật khẩu để đổi máy không phải cấu hình lại. | Cho trước file sao lưu, Khi nhập sai mật khẩu, Thì báo "Sai mật khẩu hoặc bản sao đã bị sửa. Dữ liệu hiện tại chưa thay đổi."; đúng mật khẩu thì khôi phục tác vụ và kết nối. | S | 5 | UC-10 / FR-27 | Có |
+| **EP-06 – Doanh nghiệp** | | | | | | |
+| US-23 | Là quản trị viên, tôi muốn Gateway từ chối request giả, sửa đổi hoặc phát lại để quy trình nội bộ chỉ nhận dữ liệu thật. | Cho trước request sai chữ ký hoặc gửi lại một phong bì đã nhận, Khi tới Gateway, Thì bị từ chối và quy trình nội bộ không nhận gì. | M | 8 | UC-11 / FR-28, FR-29 | Có |
+| US-24 | Là quản trị viên, tôi muốn Gateway chuyển dữ liệu vào quy trình nội bộ sẵn có để không phải đổi cách xử lý hiện tại. | Cho trước URL quy trình nội bộ trong cấu hình, Khi thiết bị gửi request hợp lệ, Thì quy trình nhận dữ liệu đã giải mã đúng một lần. | M | 5 | UC-11 / FR-30 | Có |
+| US-25 | Là quản trị viên, tôi muốn thu hồi thiết bị bị mất và mọi thao tác quản trị đều cần token để người ngoài không điều khiển được Gateway. | Cho trước thiết bị vừa bị thu hồi, Khi nó gửi request, Thì bị từ chối; Khi gọi API quản trị không có token ở bất kỳ môi trường nào, Thì bị từ chối. | M | 3 | UC-12 / FR-32 | Có |
+| US-26 | Là quản trị viên, tôi muốn chạy Gateway bằng Docker Compose mà không có khóa mặc định để triển khai nhanh và an toàn. | Cho trước file `.env` thiếu khóa, Khi khởi chạy và gửi request, Thì Gateway trả lỗi rõ; mã nguồn không chứa khóa hay token mặc định. | M | 3 | UC-11 / FR-31 | Có |
+| US-29 | Là quản trị viên, tôi muốn tạo mã QR chứa kết nối và mẫu tác vụ để nhân viên quét là dùng được ngay. | Cho trước mã QR do Gateway tạo, Khi nhân viên quét bằng EveSense, Thì kết nối và tác vụ của doanh nghiệp được thêm sau khi nhân viên xác nhận. | S | 5 | UC-12 / FR-33 | Một phần |
+| **EP-07 – Gói** | | | | | | |
+| US-27 | Là người dùng, tôi muốn nhập mã kích hoạt để mở tính năng của gói đã mua. | Cho trước mã hợp lệ cho gói Cao cấp, Khi nhập, Thì ứng dụng hiển thị gói và ngày hết hạn, tính năng Cao cấp được mở; mã sai thì gói không đổi. | S | 5 | UC-13 / FR-35 | Chưa |
+| US-28 | Là người dùng, tôi muốn khi gói hết hạn vẫn giữ được dữ liệu để có thể gia hạn hoặc dùng tiếp gói Cơ bản. | Cho trước gói Cao cấp hết hạn, Khi mở ứng dụng, Thì tác vụ, kết nối, lịch sử còn nguyên; tính năng Cao cấp bị khóa; chạm vào tác vụ vẫn hoạt động. | M | 3 | UC-13 / FR-34 | Chưa |
 
-## 7.3 Kế hoạch phát hành dự kiến (6 sprint × 2–3 tuần)
+## 7.3 Kế hoạch phát hành
 
-Dự án được phân bổ thực hiện trong **6 đợt làm việc (Sprint)**, tương ứng tổng quy mô hoàn chỉnh **94 ngày công (144 Story Points)**:
+Theo lộ trình Business Case v2.0 mục 8. Phần lớn backlog đã có trong bản dựng; các sprint tập trung vào phần còn thiếu, kiểm thử trên máy thật và chuẩn bị thí điểm. Mỗi sprint 2 tuần, nhóm 3 người.
 
-| Sprint | Thời gian dự kiến | Mục tiêu và hạng mục bàn giao | Số story | Ngày công | Story point |
-| --- | --- | --- | --- | --- | --- |
-| **Sprint 1** | 01/12/2026 – 20/12/2026 | Khung ứng dụng di động; Camera quét nắn viền và nén ảnh dưới 300KB (US-01, 05, 06, 23) | 4 | 14 MD | 16 |
-| **Sprint 2** | 21/12/2026 – 10/01/2027 | Thu âm giọng nói tiếng Việt; Cử chỉ lắc máy khẩn cấp; Màn hình xem lại nhanh (US-07, 08, 13, 15) | 4 | 15 MD | 17 |
-| **Sprint 3** | 11/01/2027 – 31/01/2027 | Thư viện mẫu tác vụ; Gửi Google Sheets; Nhận biết mạng; **Module Tiếp nhận Thông tin Quan trọng & Ghi chú Markdown** (US-09, 11, 17, 18, 19, 34, 35) | 7 | 16 MD | 22 |
-| **Sprint 4** | 01/02/2027 – 20/02/2027 | Vận hành ngoại tuyến; Đồng bộ gửi bù; **Module Ghi chép Chi tiêu thông minh bằng Giọng nói & Hóa đơn** (US-16, 20, 21, 22, 24, 32, 33) | 7 | 16 MD | 24 |
-| **Sprint 5** | 21/02/2027 – 10/03/2027 | Máy chủ văn phòng 24/7; Mã hóa AES-256; Kiểm tra lệch giờ 5p; **Cổng quản lý thuê bao cá nhân theo thời gian & StoreKit** (US-10, 12, 25, 27, 28, 29, 31) | 7 | 17 MD | 32 |
-| **Sprint 6** | 11/03/2027 – 31/03/2027 | Điền Excel công ty; Mã mời 8 ký tự; Quản trị từ xa; **Đồng bộ Google Sheets/Notion cá nhân & Nghiệm thu toàn diện** (US-02, 03, 04, 14, 26, 30, 36) | 7 | 16 MD | 33 |
-| **Tổng** | **4 tháng triển khai** | **Bàn giao trọn gói nền tảng kép EveSense (Enterprise & Personal Pro) đưa vào vận hành chính thức** | **36** | **94 MD** | **144** |
+| Sprint | Thời gian | Mục tiêu và hạng mục | SP còn lại |
+| --- | --- | --- | --- |
+| Sprint 1 | 16/12 – 31/12/2026 | Kiểm thử hồi quy gói Cơ bản trên máy Android thật (EP-01 – EP-04); sửa lỗi; mẫu quy trình cho các tác vụ phổ biến (Make/n8n) để người thí điểm kết nối được | – |
+| Sprint 2 | 01/01 – 15/01/2027 | Kiểm thử hồi quy tính năng Cao cấp (EP-05); hướng dẫn kết nối; công cụ ghi số liệu cho BO-01 – BO-04 | – |
+| Sprint 3 | 16/01 – 31/01/2027 | US-29 (vẽ mã QR trên trang quản trị, phát kèm mẫu tác vụ), US-27 (mã kích hoạt) | 10 |
+| Sprint 4 | 01/02 – 15/02/2027 | US-28 (hết hạn gói), US-18 (phím tắt hệ điều hành); đóng băng tính năng, chuẩn bị thí điểm | 8 |
+| Thí điểm | 16/02 – 15/03/2027 | 10–15 người dùng cá nhân và 1 nhóm hiện trường 3–5 người; đo BO-01 – BO-06 | – |
+| Đánh giá | 16/03 – 31/03/2027 | Báo cáo thí điểm; quyết định về các gói trả phí | – |
+| **Tổng** | | **31 story, 128 SP; còn lại 18 SP** | **18** |
