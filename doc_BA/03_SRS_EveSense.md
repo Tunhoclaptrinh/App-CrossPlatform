@@ -90,7 +90,7 @@ EveSense nằm giữa người dùng và quy trình mà họ hoặc doanh nghi�
 
 ### 2.1.1 Sơ đồ ngữ cảnh hệ thống (C4 Context)
 
-> Sơ đồ draw.io cũ (`draw.io/03_SRS_EveSense_diagram_03.drawio`) còn theo v1.1 và cần vẽ lại theo sơ đồ dưới đây.
+> Bản draw.io chỉnh sửa được: trang 1 của [SRS_So_do_he_thong.drawio](draw.io/SRS_So_do_he_thong.drawio) · [ảnh](images/SRS_01_Ngu_canh.png).
 
 ```mermaid
 flowchart TD
@@ -132,6 +132,8 @@ flowchart TD
 *Hình 1 – Sơ đồ ngữ cảnh hệ thống EveSense*
 
 ### 2.1.2 Các khối chức năng
+
+> Bản draw.io chỉnh sửa được: trang 2 của [SRS_So_do_he_thong.drawio](draw.io/SRS_So_do_he_thong.drawio) · [ảnh](images/SRS_02_Khoi_chuc_nang.png).
 
 ```mermaid
 flowchart LR
@@ -287,7 +289,7 @@ Mỗi yêu cầu có mã FR, truy vết về BR trong BRD v2.0. Ưu tiên MoSCoW
 
 ## 3.3 Vòng đời một lần gửi
 
-> Sơ đồ draw.io cũ (`draw.io/04_FRS_EveSense_diagram_05.drawio`) còn theo v1.1 và cần vẽ lại theo sơ đồ dưới đây.
+> Bản draw.io chỉnh sửa được: trang 3 của [SRS_So_do_he_thong.drawio](draw.io/SRS_So_do_he_thong.drawio) · [ảnh](images/SRS_03_Vong_doi_lan_gui.png).
 
 ```mermaid
 stateDiagram-v2
@@ -358,7 +360,7 @@ stateDiagram-v2
 
 ## 4.1 Mô hình dữ liệu mức khái niệm
 
-> Sơ đồ draw.io cũ (`draw.io/03_SRS_EveSense_diagram_04.drawio`) còn theo v1.1 và cần vẽ lại theo mô hình dưới đây.
+> Bản draw.io chỉnh sửa được: trang 4 của [SRS_So_do_he_thong.drawio](draw.io/SRS_So_do_he_thong.drawio) · [ảnh](images/SRS_04_ERD.png).
 
 ```mermaid
 erDiagram

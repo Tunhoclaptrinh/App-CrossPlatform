@@ -134,7 +134,11 @@ Cột "Gói" ghi gói thấp nhất có năng lực đó; gói cao hơn có đ�
 
 # 6. Quy trình nghiệp vụ
 
-> Các sơ đồ draw.io/BPMN trong thư mục `draw.io/` còn theo phiên bản 1.1 và cần vẽ lại theo các luồng dưới đây.
+> Sơ đồ BPMN chỉnh sửa được (bản thường và bản màu) nằm ở thư mục `draw.io/`, ảnh xem nhanh ở `images/`; giải thích yêu cầu, kịch bản và kiểm tra ở [draw.io/README.md](draw.io/README.md).
+> - 6.1 AS-IS: [BPMN_AS_IS.drawio](draw.io/BPMN_AS_IS.drawio) · [ảnh](images/BPMN_AS_IS.png)
+> - 6.2 TO-BE cốt lõi: [BPMN_TO_BE_Cot_loi.drawio](draw.io/BPMN_TO_BE_Cot_loi.drawio) · [ảnh](images/BPMN_TO_BE_Cot_loi.png)
+> - 6.3 TO-BE doanh nghiệp (3 trang): [BPMN_TO_BE_Doanh_nghiep.drawio](draw.io/BPMN_TO_BE_Doanh_nghiep.drawio) · ảnh [1](images/BPMN_TO_BE_Doanh_nghiep_1.png), [2](images/BPMN_TO_BE_Doanh_nghiep_2.png), [3](images/BPMN_TO_BE_Doanh_nghiep_3.png)
+> - Các sơ đồ mermaid bên dưới là bản xem nhanh trong văn bản; bản BPMN đầy đủ (pool, lane, luồng thông điệp) là các file trên.
 
 ## 6.1 Quy trình hiện tại (AS-IS)
 

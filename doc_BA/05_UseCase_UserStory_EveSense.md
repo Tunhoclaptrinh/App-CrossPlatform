@@ -59,7 +59,7 @@ Use case và user story truy vết về BR (BRD ES-AUTO-BRD-01 v2.0) và FR (SRS
 
 # 3. Sơ đồ use case tổng quát
 
-> Sơ đồ draw.io cũ (`draw.io/05_UseCase_UserStory_EveSense_diagram_06.drawio`) còn theo v1.1 và cần vẽ lại theo sơ đồ dưới đây.
+> Bản draw.io chỉnh sửa được: [UC_So_do_use_case.drawio](draw.io/UC_So_do_use_case.drawio) · [ảnh](images/UC_Tong_quat.png).
 
 ```mermaid
 flowchart LR
