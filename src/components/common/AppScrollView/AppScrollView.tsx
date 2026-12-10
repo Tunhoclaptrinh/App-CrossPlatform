@@ -53,7 +53,7 @@ export const AppScrollView = React.memo(React.forwardRef<ScrollViewInstance, App
 }, ref) => {
   const { isDark } = useThemeMode();
   const { themeStyle } = useAppStore();
-  const isGlass = themeStyle === 'apple-glass';
+  const isGlass = themeStyle !== 'default';
 
   // Effective dimensions: Độ dày tăng, hiện đại, sát viền
   const defaultThickness = horizontal ? 3.5 : 4.5;

@@ -13,7 +13,8 @@ import {
   BorderRadius,
   ControlSizeKey,
 } from '@/constants/theme';
-import { useAppStore, ThemeMode, ThemeStyle, FontScale } from './useAppStore';
+import { useAppStore, isGlassStyle, ThemeMode, ThemeStyle, FontScale } from './useAppStore';
+import { LIQUID_CARD_RADIUS } from '@/constants/liquid';
 
 export interface ThemeState {
   theme: ThemeColors;
@@ -35,6 +36,7 @@ export interface ThemeState {
   setThemeStyle: (style: ThemeStyle) => void;
   toggleThemeStyle: () => void;
   isGlassTheme: boolean;
+  isLiquid: boolean;
 
   // Global Dynamic Mesh Wallpaper & Background
   meshVariant: import('./useAppStore').MeshVariant;
@@ -155,7 +157,7 @@ export function useThemeMode(): ThemeState {
       primaryDark: accentMode.primaryDark,
     };
 
-    if (themeStyle === 'apple-glass') {
+    if (isGlassStyle(themeStyle)) {
       return {
         ...colors,
         background: 'transparent',
@@ -171,10 +173,13 @@ export function useThemeMode(): ThemeState {
     return colors;
   }, [isDark, accentColor, themeStyle]);
 
-  const radiusTokens = useMemo(
-    () => RadiusPresets[radiusPreset] || RadiusPresets.standard,
-    [radiusPreset]
-  );
+  const isLiquid = themeStyle === 'liquid';
+  const radiusTokens = useMemo(() => {
+    const preset = RadiusPresets[radiusPreset] || RadiusPresets.standard;
+    // Liquid rounds cards further unless the user chose one of the tighter presets.
+    const roomy = preset.id === 'standard' || preset.id === 'smooth';
+    return isLiquid && roomy ? { ...preset, card: LIQUID_CARD_RADIUS } : preset;
+  }, [radiusPreset, isLiquid]);
 
   return {
     theme,
@@ -191,7 +196,8 @@ export function useThemeMode(): ThemeState {
     themeStyle,
     setThemeStyle,
     toggleThemeStyle,
-    isGlassTheme: themeStyle === 'apple-glass',
+    isGlassTheme: isGlassStyle(themeStyle),
+    isLiquid,
     meshVariant,
     setMeshVariant,
     customCardRadius,

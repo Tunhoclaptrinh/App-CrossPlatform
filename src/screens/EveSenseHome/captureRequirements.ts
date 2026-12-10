@@ -1,4 +1,5 @@
-import type { EveSenseTemplateId } from '@/types/evesense';
+import { PRACTICAL_TEMPLATE_INFO, type PracticalTemplateId } from '@/constants/practicalTemplates';
+import type { EveSenseInput, EveSenseTemplateId } from '@/types/evesense';
 import type { CaptureDraft } from './types';
 
 export function missingCaptureInput(
@@ -15,5 +16,19 @@ export function missingCaptureInput(
     (!capture.imageBase64 || !capture.note.trim())
   )
     return 'field';
-  return undefined;
+  const practical = PRACTICAL_TEMPLATE_INFO[templateId as PracticalTemplateId];
+  return practical?.inputs.find(input => !provided(input, capture)) && missingCode(practical.inputs, capture);
+}
+
+function provided(input: EveSenseInput, capture: CaptureDraft) {
+  if (input === 'photo') return Boolean(capture.imageBase64);
+  if (input === 'file') return Boolean(capture.files?.length);
+  return Boolean(capture.note.trim());
+}
+
+/** Same codes the built-in templates use, so the screen shows the matching message. */
+function missingCode(inputs: readonly EveSenseInput[], capture: CaptureDraft) {
+  if (inputs.length > 1) return 'field';
+  if (provided(inputs[0], capture)) return undefined;
+  return inputs[0] === 'photo' ? 'photo' : inputs[0] === 'file' ? 'file' : 'text';
 }

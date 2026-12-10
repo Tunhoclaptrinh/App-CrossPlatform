@@ -3,7 +3,9 @@ import { View } from 'react-native';
 import type { LucideIcon } from 'lucide-react-native';
 import { AppText } from '@/components';
 import { useThemeMode } from '@/hooks';
-import { PressableScale, SoftIcon } from '@/screens/EveSenseShared';
+import { PressableScale } from '@/screens/EveSenseShared';
+import type { EveSenseInput } from '@/types/evesense';
+import { TemplateThumb } from '../TemplateThumb/TemplateThumb';
 import { createTileStyles } from './styles';
 
 export interface TemplateTileProps {
@@ -11,6 +13,9 @@ export interface TemplateTileProps {
   summary: string;
   badge: string;
   icon: LucideIcon;
+  color: string;
+  input: EveSenseInput;
+  onDevice?: boolean;
   testID?: string;
   accessibilityLabel?: string;
   onPress: () => void;
@@ -22,6 +27,9 @@ export const TemplateTile: React.FC<TemplateTileProps> = ({
   summary,
   badge,
   icon,
+  color,
+  input,
+  onDevice,
   testID,
   accessibilityLabel,
   onPress,
@@ -39,16 +47,16 @@ export const TemplateTile: React.FC<TemplateTileProps> = ({
       containerStyle={styles.container}
       style={styles.tile}
     >
-      <SoftIcon icon={icon} />
+      <TemplateThumb icon={icon} color={color} input={input} onDevice={onDevice} />
+      <View style={styles.badge}>
+        <AppText style={styles.badgeText} numberOfLines={1}>{badge}</AppText>
+      </View>
       <AppText style={styles.title} numberOfLines={2}>
         {title}
       </AppText>
       <AppText style={styles.summary} numberOfLines={3}>
         {summary}
       </AppText>
-      <View style={styles.footer}>
-        <AppText style={styles.badgeText}>{badge}</AppText>
-      </View>
     </PressableScale>
   );
 };

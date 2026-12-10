@@ -171,7 +171,7 @@ export const ThemeStudioModal: React.FC<ThemeStudioModalProps> = React.memo(({
     setThemeMode(newMode);
   };
 
-  const handleSelectSurface = (style: 'apple-glass' | 'default') => {
+  const handleSelectSurface = (style: 'liquid' | 'apple-glass' | 'default') => {
     haptics.light();
     setThemeStyle(style);
   };
@@ -364,12 +364,23 @@ export const ThemeStudioModal: React.FC<ThemeStudioModalProps> = React.memo(({
                     </View>
                     <View style={styles.sectionBadge}>
                       <AppText style={styles.sectionBadgeText}>
-                        {themeStyle === 'apple-glass' ? 'Apple Glass' : 'Flat UI'}
+                        {themeStyle === 'liquid' ? 'Liquid' : themeStyle === 'apple-glass' ? 'Apple Glass' : 'Flat UI'}
                       </AppText>
                     </View>
                   </View>
 
                   <View style={styles.gridRow}>
+                    <TouchableOpacity
+                      style={[styles.optionChip, themeStyle === 'liquid' && styles.optionChipActive]}
+                      onPress={() => handleSelectSurface('liquid')}
+                      activeOpacity={0.7}
+                    >
+                      <Sparkles size={15} color={themeStyle === 'liquid' ? theme.primary : theme.textSecondary} />
+                      <AppText style={[styles.optionChipText, themeStyle === 'liquid' && styles.optionChipTextActive]}>
+                        Liquid
+                      </AppText>
+                    </TouchableOpacity>
+
                     <TouchableOpacity
                       style={[
                         styles.optionChip,

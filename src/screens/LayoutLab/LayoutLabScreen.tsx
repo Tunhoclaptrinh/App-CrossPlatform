@@ -581,7 +581,7 @@ export const LayoutLabScreen: React.FC<LayoutLabScreenProps> = ({ navigation }) 
   const handleToggleGlass = useCallback(
     (enabled: boolean) => {
       haptics.light();
-      setThemeStyle(enabled ? 'apple-glass' : 'default');
+      setThemeStyle(enabled ? 'liquid' : 'default');
     },
     [setThemeStyle]
   );
@@ -699,7 +699,7 @@ export const LayoutLabScreen: React.FC<LayoutLabScreenProps> = ({ navigation }) 
         desc: 'Nền kính cực quang Aurora + Tím Violet + Bo góc mềm mại + Floating Pill + AI Orb rực rỡ',
         apply: () => {
           setThemeMode('dark');
-          setThemeStyle('apple-glass');
+          setThemeStyle('liquid');
           setMeshVariant('aurora');
           setAccentColor('violet');
           setRadiusPreset('smooth');
@@ -730,7 +730,7 @@ export const LayoutLabScreen: React.FC<LayoutLabScreenProps> = ({ navigation }) 
         desc: 'Nền kính đại dương Ocean + Ngọc lục bảo Emerald + Bo chuẩn + Glow Indicator + QR Radar',
         apply: () => {
           setThemeMode('dark');
-          setThemeStyle('apple-glass');
+          setThemeStyle('liquid');
           setMeshVariant('ocean');
           setAccentColor('emerald');
           setRadiusPreset('standard');
@@ -793,7 +793,7 @@ export const LayoutLabScreen: React.FC<LayoutLabScreenProps> = ({ navigation }) 
         desc: 'Kính mờ hoàng hôn Sunset + Vàng Hổ Phách + Bo gọn Compact + Voice Wave FAB',
         apply: () => {
           setThemeMode('dark');
-          setThemeStyle('apple-glass');
+          setThemeStyle('liquid');
           setMeshVariant('sunset');
           setAccentColor('amber');
           setRadiusPreset('compact');

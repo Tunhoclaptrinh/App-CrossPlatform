@@ -7,6 +7,8 @@ import {
   ShieldAlert,
 } from 'lucide-react-native';
 import { Palette } from '@/constants';
+import { PRACTICAL_TEMPLATE_INFO } from '@/constants/practicalTemplates';
+import { PRACTICAL_ICONS } from './practicalIcons';
 import type { EveSenseTemplateId } from '@/types/evesense';
 
 /** Brand colour for each template category, shared by tiles, widgets and heroes. */
@@ -15,6 +17,9 @@ export const CATEGORY_COLORS: Record<string, string> = {
   inventory: Palette.emerald[600],
   calendar: Palette.violet[600],
   archive: Palette.amber[600],
+  work: Palette.violet[600],
+  field: Palette.amber[600],
+  docs: Palette.emerald[600],
 };
 
 export function templatePresentation(id: EveSenseTemplateId) {
@@ -32,5 +37,7 @@ export function templatePresentation(id: EveSenseTemplateId) {
       return { Icon: FolderArchive, category: 'archive' };
     case 'field_report':
       return { Icon: ShieldAlert, category: 'archive' };
+    default:
+      return { Icon: PRACTICAL_ICONS[id], category: PRACTICAL_TEMPLATE_INFO[id].category as string };
   }
 }

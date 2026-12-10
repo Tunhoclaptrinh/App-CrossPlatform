@@ -100,7 +100,7 @@ export function ConfigurationBackupPanel() {
         disabled={disabled}
       />
       <AppInput
-        testID="backup-password"
+        testID="backup-password" variant="filled" contrast="high"
         label={t('evesense.backup.passwordLabel')}
         value={password} secureTextEntry autoCapitalize="none" autoCorrect={false}
         disabled={disabled} onChangeText={setPassword}
@@ -116,7 +116,7 @@ export function ConfigurationBackupPanel() {
       {importVisible && (
         <View style={styles.importSection}>
           <AppInput
-            testID="configuration-import-input"
+            testID="configuration-import-input" variant="filled" contrast="high"
             label={t('evesense.backup.pasteLabel')}
             value={text} multiline autoCapitalize="none" autoCorrect={false}
             maxLength={MAX_BACKUP_LENGTH + 1} disabled={disabled} style={styles.input}
@@ -124,7 +124,7 @@ export function ConfigurationBackupPanel() {
           />
           {encryptedImport && (
             <AppInput
-              testID="backup-import-password"
+              testID="backup-import-password" variant="filled" contrast="high"
               label={t('evesense.backup.importPasswordLabel')}
               value={importPassword} secureTextEntry autoCapitalize="none" autoCorrect={false}
               disabled={disabled} onChangeText={value => { setImportPassword(value); setPreview(undefined); }}

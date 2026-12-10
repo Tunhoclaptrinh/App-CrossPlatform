@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 import { StackActions, useFocusEffect, useIsFocused } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
+import { plannedSend } from '@/services/evesense/captureText';
 import {
   CalendarDays,
   ChevronRight,
@@ -47,6 +48,7 @@ import type {
   GestureTriggerAction,
   TriggerSource,
   InferredIntent,
+  EveSenseTemplateId,
 } from '@/types/evesense';
 import { haptics, generateId, readableAccentColor } from '@/utils';
 import type { EveSenseHomeScreenProps } from '@/navigation/types';
@@ -79,8 +81,12 @@ import { dispatchWithArchive } from '@/services/evesense/archiveDispatch';
 import type { DispatchTaskPayload } from '@/services/evesense/dispatcher';
 import type { ProcessingState } from '@/services/evesense/deliveryStatus';
 import { missingCaptureInput } from './captureRequirements';
+import { EVE_SENSE_TEMPLATES } from '@/constants/evesenseTemplates';
 import type { SensingProfile, CaptureDraft } from './types';
 
+
+/** Width of the soft edge on the quick-task rail; equals its content padding. */
+const DOCK_FADE = Spacing.base;
 
 export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
   navigation,
@@ -90,8 +96,8 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
   useOutboxAutoSync();
   const pairing = usePairingState();
   usePairingLinks(pairing.open);
-  const { t } = useTranslation();
-  const { theme, reduceMotion, hapticsEnabled } = useThemeMode();
+  const { t, i18n } = useTranslation();
+  const { theme, isDark, radiusTokens, reduceMotion, hapticsEnabled } = useThemeMode();
   const accentColor = readableAccentColor(theme);
   const tasks = useAppStore(state => state.quickTasks);
   const gestureSettings = useAppStore(state => state.gestureSettings);
@@ -114,6 +120,8 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
   const [isTransmitting, setIsTransmitting] = useState(false);
   const [selectedTask, setSelectedTask] = useState<QuickTask | null>(null);
   const captureEventId = useRef<string | undefined>(undefined);
+  // Destination picked inside the chat, for this capture only ("device" = keep it here).
+  const [destinationId, setDestinationId] = useState<string>();
   const [localEvents, setLocalEvents] = useState<QueuedOfflineEvent[]>([]);
   const [historyError, setHistoryError] = useState(false);
   const [transmissionFeedback, setTransmissionFeedback] = useState<{
@@ -181,11 +189,16 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
   const currentProfile =
     profiles.find(profile => profile.id === detection.intent) ?? profiles[0];
   const styles = useMemo(
-    () => createStyles(theme, tabBarIndicatorInsets.bottom + Spacing.sm),
-    [theme, tabBarIndicatorInsets.bottom],
+    () => createStyles(theme, tabBarIndicatorInsets.bottom + Spacing.sm, radiusTokens.smControl, isDark),
+    [isDark, theme, tabBarIndicatorInsets.bottom, radiusTokens.smControl],
   );
+  const chatMode =
+    destinationId === 'device' ? 'edge_local'
+    : destinationId && routingMode === 'edge_local' ? 'hybrid_auto'
+    : routingMode;
   const boundConnection = useMemo(() => {
-    if (routingMode === 'edge_local') return undefined;
+    if (chatMode === 'edge_local') return undefined;
+    if (destinationId) return connections.find(connection => connection.id === destinationId);
     if (selectedTask && tasks.some(task => task.id === selectedTask.id)) {
       return connections.find(connection => connection.id === selectedTask.connectionId);
     }
@@ -193,10 +206,12 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
       connections.find(connection => connection.provider === 'make') ??
       connections.find(connection => connection.provider !== 'device')
     );
-  }, [connections, routingMode, selectedTask, tasks]);
+  }, [connections, chatMode, destinationId, selectedTask, tasks]);
+  // A new processing mode (picked anywhere) drops the per-capture destination.
+  useEffect(() => setDestinationId(undefined), [routingMode]);
   const destinationLabel =
-    routingMode === 'edge_local' ||
-    (routingMode === 'hybrid_auto' && (!boundConnection || boundConnection.provider === 'device'))
+    chatMode === 'edge_local' ||
+    (chatMode === 'hybrid_auto' && (!boundConnection || boundConnection.provider === 'device'))
       ? t('evesense.router.localDestination')
       : boundConnection?.name ?? t('evesense.router.connectionRequired');
   const disabled = hydration !== 'ready' || isTransmitting;
@@ -260,6 +275,7 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
           : action;
       const profile =
         profiles.find(item => item.id === matchedMode) ?? profiles[0];
+      setDestinationId(undefined);
       setActiveProfile(matchedMode);
       setDraft({ note: '' });
       setHeardNote('');
@@ -291,6 +307,7 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
   const openSavedTask = (task: QuickTask) => {
     if (disabled) return;
     captureEventId.current = generateId();
+    setDestinationId(undefined);
     setSelectedTask(task);
     setActiveProfile(task.templateId === 'expense' || task.templateId === 'expense_evidence' ? 'expense'
       : task.templateId === 'inventory' ? 'inventory' : task.templateId === 'calendar' ? 'calendar'
@@ -313,8 +330,35 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
     }
   }, [gestureSettings, triggerActionNode]);
 
+  const buildPayload = useCallback(
+    (capture: CaptureDraft, extra: Record<string, unknown> = {}): DispatchTaskPayload => {
+      const { fields, ...content } = capture;
+      const inferred = resolveIntent(chatMode, activeProfile, capture.note);
+      return {
+        ...content,
+        eventId: captureEventId.current ?? selectedTask?.id,
+        routingMode: chatMode,
+        inferredIntent: inferred.intent,
+        confidenceScore: inferred.confidence,
+        transcript: capture.note,
+        triggerSource: currentTriggerSource,
+        sensorContext: {
+          motion:
+            currentTriggerSource === 'shake_gesture'
+              ? 'shake_detected'
+              : currentTriggerSource === 'double_tap'
+              ? 'double_tap'
+              : 'stationary',
+          hapticFeedback: hapticsEnabled,
+        },
+        data: { profileId: activeProfile, destination: destinationLabel, ...(fields ? { fields } : null), ...extra },
+      };
+    },
+    [chatMode, activeProfile, selectedTask, currentTriggerSource, hapticsEnabled, destinationLabel],
+  );
+
   const handleConfirmTransmission = useCallback(
-    async (capture: CaptureDraft, archiveOnly = false) => {
+    async (capture: CaptureDraft, archiveOnly = false, keepOnDevice = false) => {
       if (!selectedTask || sendingRef.current || hydration !== 'ready') return;
       const missing = missingCaptureInput(selectedTask.templateId, capture);
       if (missing) {
@@ -336,36 +380,14 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
       setIsTransmitting(true);
       setTransmissionFeedback({ type: 'idle', message: '' });
       try {
-        const inferred = resolveIntent(
-          routingMode,
-          activeProfile,
-          capture.note,
-        );
-        const payload: DispatchTaskPayload = {
-            ...capture,
-            eventId: captureEventId.current ?? selectedTask.id,
-            routingMode,
-            inferredIntent: inferred.intent,
-            confidenceScore: inferred.confidence,
-            transcript: capture.note,
-            triggerSource: currentTriggerSource,
-            sensorContext: {
-              motion:
-                currentTriggerSource === 'shake_gesture'
-                  ? 'shake_detected'
-                  : currentTriggerSource === 'double_tap'
-                  ? 'double_tap'
-                  : 'stationary',
-              hapticFeedback: hapticsEnabled,
-            },
-            data: { profileId: activeProfile, destination: destinationLabel },
-          };
+        const payload = buildPayload(capture);
+        if (keepOnDevice) payload.routingMode = 'edge_local';
         const saveLocally = archiveOnly || (selectedTask.archive?.enabled &&
-          (routingMode === 'edge_local' || !boundConnection || boundConnection.provider === 'device'));
+          (payload.routingMode === 'edge_local' || !boundConnection || boundConnection.provider === 'device'));
         const result = saveLocally
           ? await dispatchWithArchive(undefined, selectedTask, { ...payload, routingMode: 'edge_local' },
               async () => ({ success: true, delivery: 'local', processingState: 'local', message: t('evesense.archive.localSaved') }))
-          : await dispatchTrackedTask(boundConnection, selectedTask, payload);
+          : await dispatchTrackedTask(keepOnDevice ? undefined : boundConnection, selectedTask, payload);
         const cloudReply =
           (result.processingState === 'accepted' ||
             result.processingState === 'completed' ||
@@ -425,17 +447,105 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
     [
       selectedTask,
       hydration,
-      routingMode,
-      activeProfile,
+      buildPayload,
       boundConnection,
-      currentTriggerSource,
       hapticsEnabled,
-      destinationLabel,
       t,
       refreshHistory,
       voiceSettings,
     ],
   );
+
+  /** Queue the capture for later (a time, or the next unmetered network). */
+  const handleSchedule = async (capture: CaptureDraft, choice: { at?: string; wifiOnly?: boolean }) => {
+    if (!selectedTask || sendingRef.current || hydration !== 'ready') return;
+    sendingRef.current = true;
+    setIsTransmitting(true);
+    try {
+      const payload = buildPayload(capture, {
+        connectionId: boundConnection?.id,
+        wifiOnly: choice.wifiOnly,
+        scheduledAt: choice.at,
+      });
+      await offlineQueue.enqueue(selectedTask, payload, undefined, {
+        status: 'pending',
+        nextAttemptAt: choice.at ?? new Date().toISOString(),
+      });
+      setTransmissionFeedback({
+        type: 'success',
+        processingState: 'queued',
+        message: choice.at
+          ? t('evesense.chat.send.scheduled', { time: new Date(choice.at).toLocaleString(i18n.language.startsWith('vi') ? 'vi-VN' : 'en-US', { dateStyle: 'short', timeStyle: 'short' }) })
+          : t('evesense.chat.send.waitingWifi'),
+      });
+      await refreshHistory();
+    } catch {
+      setTransmissionFeedback({ type: 'error', message: t('evesense.storageError') });
+    } finally {
+      sendingRef.current = false;
+      setIsTransmitting(false);
+    }
+  };
+
+  /** One event per destination, sent one after another. */
+  const handleSendMany = async (capture: CaptureDraft, connectionIds: string[]) => {
+    if (!selectedTask || sendingRef.current || hydration !== 'ready') return;
+    sendingRef.current = true;
+    setIsTransmitting(true);
+    try {
+      const lines: string[] = [];
+      let failed = 0;
+      for (const [index, id] of connectionIds.entries()) {
+        const connection = connections.find(item => item.id === id);
+        if (!connection) continue;
+        const payload = buildPayload(capture, { connectionId: id, destination: connection.name });
+        const result = await dispatchTrackedTask(connection, selectedTask, {
+          ...payload,
+          eventId: index === 0 ? payload.eventId : generateId(),
+          routingMode: payload.routingMode === 'edge_local' ? 'hybrid_auto' : payload.routingMode,
+        });
+        if (!result.success) failed += 1;
+        lines.push(`${connection.name}: ${result.message}`);
+      }
+      setTransmissionFeedback({ type: failed ? 'error' : 'success', message: lines.join('\n') });
+      await refreshHistory();
+    } catch {
+      setTransmissionFeedback({ type: 'error', message: t('evesense.storageError') });
+    } finally {
+      sendingRef.current = false;
+      setIsTransmitting(false);
+    }
+  };
+
+  /** Switches what this capture is, keeping its content (same task id, same draft). */
+  const selectTemplate = (templateId: EveSenseTemplateId) => {
+    const preset = EVE_SENSE_TEMPLATES.find(item => item.id === templateId);
+    setActiveProfile(
+      templateId === 'expense' || templateId === 'expense_evidence' ? 'expense'
+        : templateId === 'inventory' ? 'inventory'
+        : templateId === 'calendar' ? 'calendar'
+        : templateId === 'field_report' ? 'incident'
+        : 'auto',
+    );
+    setSelectedTask(current =>
+      current && {
+        ...current,
+        templateId,
+        name: t(`evesense.templates.${templateId}.title`),
+        archive: preset?.defaults.archive ? { ...preset.defaults.archive } : current.archive,
+      },
+    );
+  };
+
+  /** "Keep a record" for this capture only; stays on the device. */
+  const toggleArchive = (enabled: boolean) => {
+    const journal = EVE_SENSE_TEMPLATES.find(item => item.id === 'conversation_journal')?.defaults.archive;
+    setSelectedTask(current => {
+      if (!current) return current;
+      if (current.archive) return { ...current, archive: { ...current.archive, enabled } };
+      return journal ? { ...current, archive: { ...journal, enabled, destination: 'local' } } : current;
+    });
+  };
 
   useWidgetActions(!disabled, action => {
     // A draft that is already open wins over a new shortcut.
@@ -467,7 +577,7 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
 
   // Queued deliveries and failures need the user; on-device saves do not.
   const unsent = localEvents.filter(
-    event => event.status === 'failed' || (event.status === 'pending' && !!event.nextAttemptAt),
+    event => event.status === 'failed' || (event.status === 'pending' && !!event.nextAttemptAt && !plannedSend(event)),
   ).length;
   const needsConnection = !boundConnection && routingMode !== 'edge_local';
   const lastResult = localEvents[0]?.status;
@@ -677,6 +787,8 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
             indicatorVisible={false}
             removeClippedSubviews={false}
             showsHorizontalScrollIndicator={false}
+            // Chips dissolve at the edge instead of being sliced (Android).
+            fadingEdgeLength={DOCK_FADE}
             containerStyle={styles.dockRail}
             contentContainerStyle={styles.dockRow}
           >
@@ -776,8 +888,29 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
         boundConnection={boundConnection}
         destinationLabel={destinationLabel}
         triggerSource={currentTriggerSource}
-        routingMode={routingMode}
+        routingMode={chatMode}
         inferredIntent={detection.intent}
+        connections={connections}
+        selectedConnectionId={destinationId}
+        onSelectDestination={setDestinationId}
+        onSelectIntent={setActiveProfile}
+        onSelectTemplate={selectTemplate}
+        onSaveLocal={capture => handleConfirmTransmission(capture, false, true)}
+        onSchedule={handleSchedule}
+        onSendMany={handleSendMany}
+        onToggleArchive={toggleArchive}
+        onNewCapture={() => {
+          captureEventId.current = generateId();
+          setTransmissionFeedback({ type: 'idle', message: '' });
+        }}
+        onHandsFree={() => {
+          setConfirmationVisible(false);
+          setHandsFree(true);
+        }}
+        onOpenActivity={() => {
+          setConfirmationVisible(false);
+          navigation.navigate('Activity');
+        }}
         onDraftChange={handleDraftChange}
         onConfirmDispatch={handleConfirmTransmission}
         onSaveArchive={capture => handleConfirmTransmission(capture, true)}

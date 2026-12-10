@@ -2,7 +2,13 @@ import React from 'react';
 import { View } from 'react-native';
 import { BlurView } from '@react-native-community/blur';
 import { useThemeMode } from '@/hooks/useThemeMode';
-import { styles, getGlassTint, createSolidFillStyle } from './styles';
+import {
+  styles,
+  getGlassTint,
+  getLiquidTint,
+  createRimStyle,
+  createSolidFillStyle,
+} from './styles';
 import type { LiquidGlassBackdropProps } from './types';
 
 /**
@@ -12,23 +18,28 @@ import type { LiquidGlassBackdropProps } from './types';
  * `overflow: 'hidden'`. Works on iOS and Android (`@react-native-community/blur`).
  */
 export const LiquidGlassBackdrop: React.FC<LiquidGlassBackdropProps> = React.memo(
-  ({ blurAmount = 32 }) => {
-    const { isDark, isGlassTheme, theme } = useThemeMode();
-    const tint = getGlassTint(isDark);
+  ({ blurAmount = 32, rimRadius }) => {
+    const { isDark, isGlassTheme, isLiquid, theme } = useThemeMode();
+    const tint = isLiquid ? getLiquidTint(isDark) : getGlassTint(isDark);
     // Flat surface style: same container, plain opaque fill instead of blur.
     if (!isGlassTheme) {
       return <View pointerEvents="none" style={[styles.fill, createSolidFillStyle(theme.card).fill]} />;
     }
     return (
-      <View pointerEvents="none" style={styles.clip}>
-        <BlurView
-          style={styles.fill}
-          blurType={isDark ? 'dark' : 'light'}
-          blurAmount={blurAmount}
-          overlayColor={tint}
-          reducedTransparencyFallbackColor={isDark ? '#0F172A' : '#FFFFFF'}
-        />
-      </View>
+      <>
+        <View pointerEvents="none" style={styles.clip}>
+          <BlurView
+            style={styles.fill}
+            blurType={isDark ? 'dark' : 'light'}
+            blurAmount={blurAmount}
+            overlayColor={tint}
+            reducedTransparencyFallbackColor={isDark ? '#0F172A' : '#FFFFFF'}
+          />
+        </View>
+        {isLiquid && rimRadius !== undefined ? (
+          <View pointerEvents="none" style={createRimStyle(isDark, rimRadius).rim} />
+        ) : null}
+      </>
     );
   },
 );

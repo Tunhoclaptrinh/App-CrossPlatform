@@ -16,4 +16,12 @@ export const createStyles = (theme: ThemeColors) =>
       borderTopWidth: StyleSheet.hairlineWidth,
       borderTopColor: theme.border,
     },
+    headerGap: { marginBottom: Spacing.md },
+    footerLiquid: {
+      marginHorizontal: Spacing.md,
+      marginBottom: Spacing.sm,
+      padding: Spacing.sm,
+      borderTopWidth: 0,
+      borderRadius: Spacing.xxl + Spacing.sm,
+    },
   });

@@ -5,6 +5,7 @@ import { useThemeMode } from '@/hooks/useThemeMode';
 import type { AppListGroupProps } from './types';
 import { createListGroupStyles } from './styles';
 import { resolveSurfaceColors } from '../surfaceUtils';
+import { liquidSurface } from '@/constants/liquid';
 
 export const AppListGroup: React.FC<AppListGroupProps> = ({
   title,
@@ -17,7 +18,7 @@ export const AppListGroup: React.FC<AppListGroupProps> = ({
   borderRadius,
   style,
 }) => {
-  const { theme, radiusTokens, isDark, globalContrast, isGlassTheme } = useThemeMode();
+  const { theme, radiusTokens, isDark, globalContrast, isGlassTheme, isLiquid } = useThemeMode();
   const resolvedContrast = contrast ?? globalContrast;
   const effectiveVariant = surface === 'solid' ? (variant === 'clean' ? 'clean' : 'card') : variant ?? (isGlassTheme ? 'glass' : 'card');
   const colors = useMemo(() => resolveSurfaceColors(theme, isDark, surface), [theme, isDark, surface]);
@@ -56,7 +57,12 @@ export const AppListGroup: React.FC<AppListGroupProps> = ({
         <AppText style={styles.groupHeaderTitle}>{title}</AppText>
       )}
 
-      <View style={styles.groupContainer}>
+      <View
+        style={[
+          styles.groupContainer,
+          isLiquid && surface === 'theme' && effectiveVariant !== 'clean' && liquidSurface(theme.primary, isDark, 'card'),
+        ]}
+      >
         {enhancedChildren}
       </View>
 

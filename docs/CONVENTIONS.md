@@ -42,8 +42,11 @@
   tự bỏ qua. Thay đổi native/manifest đã được người dùng duyệt.
 - AI trên máy: tải model có đồng ý, kiểm tra SHA-256, hủy được, xóa có xác nhận;
   sau khi lưu trên máy Eve trả lời ngắn bằng model đã cài, không gửi dữ liệu đi. Model
-  nhỏ dùng chỉ dẫn một dòng + một ví dụ, cắt lấy câu đầu, trả lời theo ngôn ngữ của
-  model và TTS đọc đúng ngôn ngữ đó.
+  nhỏ dùng chỉ dẫn một dòng + một ví dụ không chứa dữ kiện, cắt lấy câu đầu. Trả lời
+  theo ngôn ngữ của ghi chú, không rõ (vd không dấu) thì theo cài đặt ứng dụng; model
+  không hỗ trợ ngôn ngữ đó thì không trả lời. `replyGuard.ts` loại câu trả lời có từ
+  không nằm trong ghi chú và không phải từ xác nhận, khi đó chỉ hiện thông báo đã lưu.
+  TTS đọc đúng ngôn ngữ trả lời.
 - Chưa có: từ khóa "Hey Eve", hội thoại liên tục bằng giọng, module native cho iOS.
 
 ## Dọn Cài đặt, Phím tắt & Nâng cao — 29/11/2026
@@ -943,3 +946,45 @@ ui-archive-refinement-2026-11-05;31suites/324tests and workspace17 pass.
 - Activity, Library and Settings headers lead with a `SoftIcon`; row and tile icons use the same single accent (no per-category rainbow on these tabs).
 - `SceneBanner` (EveSenseShared/appearance) is the shared scenery card: weekly sent count on Activity (local saves excluded), suggested template on Library. It follows the chosen scene and mascot.
 - Settings order: personalisation and widget, capture, connections (+ add link), display, experience, data, about.
+
+## Capture chat (2026-12-10)
+
+`EveSenseHome/components/MultimodalDialogueSheet/` is a full-screen chat. It replaces the earlier centred-dialog rule for this sheet.
+
+- `MultimodalDialogueSheet.tsx` holds state; `chat/` holds the views (`styles.ts`, `parts`, `EmptyState`, `DraftCard`, `MicButton`, `AttachPanel`, `SendPanel`, `OptionsPanel`, `FieldPanel`, `HistoryPanel`, `PhotoEditor`). Panels are drawn inside the one Modal, never as nested modals.
+- One mic: tap dictates, hold records, slide left drops, slide up keeps recording hands-free (`useNativeCapture.releaseRecording`). Typing turns the mic into the add arrow. `/` lists templates.
+- Draft card: type, amount, seller, category, location. Confirmed values travel in `payload.data.fields`, so the server contract is unchanged.
+- Ways to send: now, at a time, on Wi-Fi, several destinations, device only, masked text (`maskSensitive`). Scheduled items use the foreground outbox (`nextAttemptAt`, `data.wifiOnly`, `data.connectionId`): they leave only while the app is open.
+- `services/evesense/captureDrafts.ts` keeps drafts and the text of sent captures (40 entries, own AsyncStorage key, not part of configuration backup, no files or recordings).
+- Android `EveSenseCapture` module (`services/device/captureTools.ts`): on-device OCR (bundled ML Kit Latin model), rotate/crop/cover/draw with EXIF dropped by re-encoding, coarse location on request, clipboard, calendar "new event" screen, unmetered-network check. Without the module the matching controls are hidden.
+- Every new handler prop is optional; a missing handler hides its control.
+
+- Solid `danger` and `success` buttons (`AppButton`) use rose-600 / emerald-700 so their label is white at AA contrast (approved Core change, 2026-12-10).
+- Dates in the chat and the queue follow the app language (`vi-VN` / `en-US`), never the device default. A send that was timed or held for Wi-Fi and not yet attempted (`plannedSend`) reads as waiting: it is not a retry and does not count as unsent.
+- Draft card extras: up to six named fields (`payload.data.fields.custom`), often-used amounts and category chips in the amount panel, and a split-reminder offer after an expense is sent. Location asks every enabled provider and says it is working while it waits.
+
+## Sub-screens (2026-12-10)
+
+Template details, Advanced, task editor, voice/gesture and security screens share one layout: `AppScreenLayout` with the default floating pill header, `SectionLabel` + grouped rows, primary actions in the footer dock. `EveSenseShared/Disclosure` collapses large technical blocks (on-device AI, workflow catalog, native icon notes) behind a single row; `RoutingModePicker` is a row of pill radios.
+
+## Liquid surface style (2026-12-10)
+
+`themeStyle` is `'liquid' | 'apple-glass' | 'default'`; Liquid is the default. Use `isGlassStyle()` / `isGlassTheme` for "any glass" checks and `isLiquid` for Liquid-only finishing. The material lives in `constants/liquid.ts` (`liquidSurface`, `LIQUID_CARD_RADIUS = 26`): an inner bright rim plus a wide accent-tinted `boxShadow`, never `elevation`. It is applied by `AppCard`, `AppListGroup`, the pill `AppHeader`, `AppBottomNav` and the `AppScreenLayout` footer, which becomes a floating dock. Fresh installs also default to the pill radius preset; stored `'apple-glass'` from before this change is moved to Liquid once (`surfaceRevision`).
+
+`AppScreenLayout` keeps `Spacing.md` under the pill header, so content never touches it at rest or while scrolling.
+
+Scrollable screens fade their top edge (`fadingEdgeLength` in `ScreenWrapper`, Android only) so content dissolves under the header.
+
+The header pill floats over scrolling content by default (`headerFloating` in the store, "Thanh tiêu đề: Nổi / Cố định" in Settings); the fixed option keeps it above the content with a short 18 dp top fade.
+
+Connection cards (`ConnectionManager`) follow the sub-screen style: `SectionLabel` heading, `SoftIcon` row with name and URL, pill badges, tonal actions.
+
+Home quick-task rail (10/12/2026): the add button is the last item of the horizontal rail, "Gần đây" is a pill matching the task chips, and the rail uses `fadingEdgeLength` equal to its content padding so nothing is dimmed at rest. Local to `screens/EveSenseHome`.
+
+Template library (10/12/2026): solid selected chip (local style on `AppChip`), compact tiles with the handler badge on the icon row, tighter section gap. `SceneBanner` draws a left-to-right veil behind its copy for contrast (affects every screen that uses it).
+
+Practical templates (10/12/2026): 22 AI-backed templates are generated by `scripts/gen_templates.py` (workspace root) into `constants/practicalTemplates.ts`, `TemplateLibrary/practicalIcons.ts`, the locale files, the Gateway workflow catalogue and `server/deploy/n8n/workflows/`. Edit the table there, never the outputs, then run `pnpm run workflows:sync`. Setup: `server/deploy/n8n/AI_TEMPLATES.md`.
+
+Template thumbnails and flow (10/12/2026): `TemplateThumb` draws input → template → handler from the category colour; `TemplateDetails` shows `TemplateFlow`, whose texts (`fields`, `check`, `rule`) are written by `scripts/gen_templates.py` from the same table that builds the n8n workflows.
+
+AI results (10/12/2026): the generated workflows answer with `aiReply` (labelled lines of the extracted data); the capture sheet already shows and reads it. The Gateway forwards `status`, `eventId` and `aiReply`. The workflow AI step is limited to 8 s because the app waits 10 s.

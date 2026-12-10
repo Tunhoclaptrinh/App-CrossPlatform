@@ -22,6 +22,8 @@ import {
 } from './styles';
 import { StatusBarScrim } from './StatusBarScrim';
 
+const TOP_FADE = { start: 18, end: 0 };
+
 export const ScreenWrapper = React.memo(React.forwardRef<ScrollViewInstance, ScreenWrapperProps>(({
   children,
   header,
@@ -59,7 +61,7 @@ export const ScreenWrapper = React.memo(React.forwardRef<ScrollViewInstance, Scr
   const { theme: themeColors, meshVariant, isDark } = useThemeMode();
   const safeInsets = useSafeAreaInsets();
   const { themeStyle } = useAppStore();
-  const isGlass = themeStyle === 'apple-glass';
+  const isGlass = themeStyle !== 'default';
 
   // In Apple Glass mode, background defaults to transparent with Dynamic Mesh underneath
   const shouldRenderMesh = isGlass && !disableMeshBackground;
@@ -94,6 +96,9 @@ export const ScreenWrapper = React.memo(React.forwardRef<ScrollViewInstance, Scr
       style={styles.scroll}
       contentContainerStyle={[styles.scrollContent, contentContainerStyle, topPaddingStyle]}
       keyboardShouldPersistTaps="handled"
+      // Android, header above the content: a short dissolve instead of a hard
+      // slice. A floating header needs none, content passes under its glass.
+      fadingEdgeLength={isFloating ? undefined : TOP_FADE}
       indicatorVisible={showsScrollIndicator}
       indicatorMode={indicatorMode ?? (showsScrollIndicator ? 'faint-to-bright' : 'hidden')}
       indicatorThickness={indicatorThickness ?? 4.5}

@@ -11,3 +11,4 @@ export * from './useConnectionSecretMigration';
 export * from './useOutboxAutoSync';
 export * from './usePairingLink';
 export * from './useTabBarInsets';
+export * from './Disclosure';

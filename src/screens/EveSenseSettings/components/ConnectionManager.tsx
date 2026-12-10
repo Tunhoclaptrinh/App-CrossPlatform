@@ -26,9 +26,8 @@ import {
   ConfirmDialog,
   AppSegmentedControl,
   AppSwitch,
-  CupertinoIconTile,
 } from '@/components/common';
-import { TextLinkButton, usePairingState } from '@/screens/EveSenseShared';
+import { SectionLabel, SoftIcon, TextLinkButton, usePairingState } from '@/screens/EveSenseShared';
 import { scanQrCode } from '@/services/device';
 import { PairingSheet } from './PairingSheet';
 import { BorderRadius, Spacing } from '@/constants/theme';
@@ -358,14 +357,8 @@ export const ConnectionManager: React.FC = () => {
   return (
     <View style={styles.container}>
       <View style={styles.headerRow}>
-        <CupertinoIconTile icon={Link2} baseColor={Palette.violet[600]} size="sm" />
         <View style={styles.titleColumn}>
-          <AppText variant="subtitle" color={theme.text} style={styles.sectionTitle}>
-            {t('evesense.connections.title', 'Kết nối & Tự động hóa')}
-          </AppText>
-          <AppText variant="caption" color={theme.textSecondary}>
-            {t('evesense.connections.subtitle', 'Make.com, n8n, Zapier hoặc Webhook riêng')}
-          </AppText>
+          <SectionLabel>{t('evesense.connections.title', 'Kết nối & Tự động hóa')}</SectionLabel>
         </View>
         <TextLinkButton
           testID="scan-pairing-qr"
@@ -379,6 +372,9 @@ export const ConnectionManager: React.FC = () => {
           onPress={() => openAddModal()}
         />
       </View>
+      <AppText variant="caption" color={theme.textSecondary} style={styles.sectionHint}>
+        {t('evesense.connections.subtitle', 'Make.com, n8n, Zapier hoặc Webhook riêng')}
+      </AppText>
       {scanMessage && (
         <AppText variant="caption" color={theme.textSecondary} accessibilityLiveRegion="polite">
           {scanMessage}
@@ -428,22 +424,13 @@ export const ConnectionManager: React.FC = () => {
             return (
               <AppCard key={conn.id} surface="theme" variant="glass" shadow="sm" gap="sm" style={styles.connCard}>
                 <View style={styles.connTopRow}>
+                  <SoftIcon icon={Link2} />
                   <View style={styles.connTitleGroup}>
-                    <View style={[styles.providerBadge, { backgroundColor: providerInfo.bg }]}>
-                      <AppText style={[styles.providerText, { color: providerInfo.text }]}>
-                        {providerInfo.label}
-                      </AppText>
-                    </View>
-                    {conn.encryptionEnabled && (
-                      <View style={[styles.providerBadge, styles.e2eeBadge]}>
-                        <ShieldCheck size={11} color="#0D9488" />
-                        <AppText style={[styles.providerText, styles.e2eeText]}>
-                          E2EE
-                        </AppText>
-                      </View>
-                    )}
-                    <AppText variant="subtitle" style={styles.connName}>
+                    <AppText variant="subtitle" style={styles.connName} numberOfLines={1}>
                       {conn.name}
+                    </AppText>
+                    <AppText variant="caption" color={theme.textSecondary} numberOfLines={1} ellipsizeMode="middle">
+                      {conn.webhookUrl || t('evesense.connections.defaultDestination')}
                     </AppText>
                   </View>
                   <TouchableOpacity
@@ -451,15 +438,27 @@ export const ConnectionManager: React.FC = () => {
                     accessibilityLabel={`${t('evesense.connections.editConnection')} ${conn.name}`}
                     onPress={() => openEditModal(conn)}
                     hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                    style={styles.editBtn}
+                    style={[styles.editBtn, { backgroundColor: `${theme.text}0D` }]}
                   >
                     <Edit3 size={16} color={theme.textSecondary} />
                   </TouchableOpacity>
                 </View>
 
-                <AppText variant="caption" color={theme.textSecondary} numberOfLines={1} style={styles.urlText}>
-                  {conn.webhookUrl || t('evesense.connections.defaultDestination')}
-                </AppText>
+                <View style={styles.badgeRow}>
+                  <View style={[styles.providerBadge, { backgroundColor: providerInfo.bg }]}>
+                    <AppText style={[styles.providerText, { color: providerInfo.text }]}>
+                      {providerInfo.label}
+                    </AppText>
+                  </View>
+                  {conn.encryptionEnabled && (
+                    <View style={[styles.providerBadge, styles.e2eeBadge]}>
+                      <ShieldCheck size={11} color="#0D9488" />
+                      <AppText style={[styles.providerText, styles.e2eeText]}>
+                        E2EE
+                      </AppText>
+                    </View>
+                  )}
+                </View>
 
                 <AppDivider />
 
@@ -479,7 +478,7 @@ export const ConnectionManager: React.FC = () => {
 
                   <AppButton
                     title={isConnTesting ? t('evesense.connections.testing', 'Đang thử...') : t('evesense.connections.testPing', 'Gửi thử')}
-                    variant="outline"
+                    variant="tonal"
                     size="sm"
                     borderRadius={BorderRadius.pill}
                     disabled={isConnTesting}
@@ -499,8 +498,9 @@ export const ConnectionManager: React.FC = () => {
           <View style={styles.addMoreRow}>
             <AppButton
               title={t('evesense.connections.addConnection', 'Thêm kết nối mới')}
-              variant="outline"
+              variant="tonal"
               size="sm"
+              fullWidth
               borderRadius={BorderRadius.pill}
               leftIcon={<Plus size={14} color={theme.primary} />}
               onPress={() => openAddModal()}
@@ -750,14 +750,16 @@ const styles = StyleSheet.create({
   headerRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: Spacing.sm,
-    marginBottom: Spacing.xxs,
+    gap: Spacing.xs,
   },
-  sectionTitle: { fontWeight: '700' },
   titleColumn: {
-    gap: 2,
     flex: 1,
+    // SectionLabel pulls the next block up; the row already handles the gap.
+    paddingBottom: Spacing.xs,
+  },
+  sectionHint: {
+    paddingHorizontal: Spacing.xs,
+    marginTop: -Spacing.sm,
   },
   emptyCard: {
     padding: Spacing.base,
@@ -803,8 +805,7 @@ const styles = StyleSheet.create({
     gap: Spacing.sm,
   },
   addMoreRow: {
-    alignItems: 'flex-start',
-    marginTop: Spacing.xs,
+    marginTop: Spacing.xxs,
   },
   connCard: {
     padding: Spacing.md,
@@ -812,18 +813,21 @@ const styles = StyleSheet.create({
   connTopRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
+    gap: Spacing.sm,
   },
   connTitleGroup: {
+    gap: Spacing.xxs,
+    flex: 1,
+  },
+  badgeRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.xs,
-    flex: 1,
   },
   providerBadge: {
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 6,
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: Spacing.xxs,
+    borderRadius: BorderRadius.pill,
   },
   e2eeBadge: {
     backgroundColor: 'rgba(13, 148, 136, 0.12)',
@@ -851,10 +855,11 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
   editBtn: {
-    padding: 4,
-  },
-  urlText: {
-    fontSize: 12,
+    width: 36,
+    height: 36,
+    borderRadius: BorderRadius.circle,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   connBottomRow: {
     flexDirection: 'row',

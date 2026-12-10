@@ -3,6 +3,7 @@ import { ActivityIndicator, View } from 'react-native';
 import { usePreventRemove } from '@react-navigation/native';
 import type { NavigationAction } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
+import { Eye, RotateCcw, Trash2 } from 'lucide-react-native';
 import {
   AppBadge,
   AppButton,
@@ -14,6 +15,8 @@ import {
   AppScreenLayout,
   AppCard,
   AppDivider,
+  AppListGroup,
+  AppListItem,
 } from '@/components';
 import { BorderRadius } from '@/constants';
 import {
@@ -29,6 +32,7 @@ import {
   CATEGORY_COLORS,
   templatePresentation,
 } from '@/screens/TemplateLibrary/presentation';
+import { Disclosure, SectionLabel, SoftIcon } from '@/screens/EveSenseShared';
 import { createStyles } from './styles';
 import { ArchiveSettings } from './ArchiveSettings';
 
@@ -142,7 +146,6 @@ export const QuickTaskEditorScreen: React.FC<QuickTaskEditorScreenProps> = ({
   );
   return (
     <AppScreenLayout
-      floatingHeader
       surface="theme"
       header={{
         title: t(taskId ? 'evesense.editTask' : 'evesense.newTask'),
@@ -272,8 +275,7 @@ export const QuickTaskEditorScreen: React.FC<QuickTaskEditorScreenProps> = ({
               setDraft({ ...draft, connectionId: value || undefined })
             }
           />
-          {draft.archive && <ArchiveSettings value={draft.archive} disabled={saving}
-            onChange={archive => setDraft({ ...draft, archive })} />}
+          <SectionLabel>{t('evesense.editor.whenRun')}</SectionLabel>
           <AppCard surface="theme" variant="glass" shadow="sm" gap="md">
             <AppSwitch
               label={t('evesense.pinLabel')}
@@ -327,6 +329,10 @@ export const QuickTaskEditorScreen: React.FC<QuickTaskEditorScreenProps> = ({
               }
             />
           </AppCard>
+          {draft.archive && <ArchiveSettings value={draft.archive} disabled={saving}
+            onChange={archive => setDraft({ ...draft, archive })} />}
+          <SectionLabel>{t('evesense.editor.configuration')}</SectionLabel>
+          <Disclosure testID="toggle-config-preview" icon={Eye} title={t('evesense.previewTitle')}>
           <AppCard surface="theme" variant="glass" shadow="sm" gap="md">
             <View style={styles.spread}>
               <AppText variant="subtitle">{t('evesense.previewTitle')}</AppText>
@@ -361,28 +367,36 @@ export const QuickTaskEditorScreen: React.FC<QuickTaskEditorScreenProps> = ({
                 : t('evesense.deviceProcessNotice')}
             </AppText>
           </AppCard>
-          <AppButton
-            title={t('evesense.resetDefaults')}
-            variant="tonal"
-            borderRadius={BorderRadius.pill}
-            disabled={saving}
-            onPress={() => {
-              setDraft({
-                name: t(`evesense.templates.${template.id}.title`),
-                ...template.defaults,
-              });
-              setNameError(false);
-            }}
-          />
-          {taskId && (
-            <AppButton
-              title={t('evesense.deleteTask')}
-              variant="danger"
-              borderRadius={BorderRadius.pill}
+          </Disclosure>
+          <AppListGroup surface="theme">
+            <AppListItem
+              testID="reset-quick-task"
+              title={t('evesense.resetDefaults')}
               disabled={saving}
-              onPress={() => setDialog('delete')}
+              showChevron={false}
+              showDivider={Boolean(taskId)}
+              leading={<SoftIcon icon={RotateCcw} />}
+              onPress={() => {
+                setDraft({
+                  name: t(`evesense.templates.${template.id}.title`),
+                  ...template.defaults,
+                });
+                setNameError(false);
+              }}
             />
-          )}
+            {taskId ? (
+              <AppListItem
+                testID="delete-quick-task"
+                title={t('evesense.deleteTask')}
+                destructive
+                disabled={saving}
+                showChevron={false}
+                showDivider={false}
+                leading={<SoftIcon icon={Trash2} />}
+                onPress={() => setDialog('delete')}
+              />
+            ) : null}
+          </AppListGroup>
         </>
       )}
       <ConfirmDialog

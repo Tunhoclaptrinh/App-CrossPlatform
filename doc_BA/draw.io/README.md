@@ -13,6 +13,9 @@ Mỗi file BPMN có hai bản cùng mô hình và bố cục, chỉ khác màu: 
 | [BPMN_TO_BE_Doanh_nghiep.drawio](BPMN_TO_BE_Doanh_nghiep.drawio) | 3 trang: phát link mời; ghép nối thiết bị; Gateway tiếp nhận và thu hồi thiết bị | BRD 6.3 | [1](../images/BPMN_TO_BE_Doanh_nghiep_1.png), [2](../images/BPMN_TO_BE_Doanh_nghiep_2.png), [3](../images/BPMN_TO_BE_Doanh_nghiep_3.png) (bản màu thêm `_Co_mau`) |
 | [SRS_So_do_he_thong.drawio](SRS_So_do_he_thong.drawio) | 4 trang: ngữ cảnh hệ thống; khối chức năng; vòng đời một lần gửi; mô hình dữ liệu khái niệm | SRS 2.1.1, 2.1.2, 3.3, 4.1 | [1](../images/SRS_01_Ngu_canh.png), [2](../images/SRS_02_Khoi_chuc_nang.png), [3](../images/SRS_03_Vong_doi_lan_gui.png), [4](../images/SRS_04_ERD.png) |
 | [UC_So_do_use_case.drawio](UC_So_do_use_case.drawio) | Sơ đồ use case tổng quát | Use Case mục 3 | [ảnh](../images/UC_Tong_quat.png) |
+| [FRS_BPMN_Gui_ban_ghi_Co_mau.drawio](FRS_BPMN_Gui_ban_ghi_Co_mau.drawio) ([đơn sắc](FRS_BPMN_Gui_ban_ghi.drawio)) | Ghi nhận và gửi một bản ghi, phân nhánh theo kết quả HTTP | FRS 3.5 | [màu](../images/FRS_BPMN_Gui_ban_ghi_Co_mau.png) |
+| [FRS_BPMN_Hoi_lai_Co_mau.drawio](FRS_BPMN_Hoi_lai_Co_mau.drawio) ([đơn sắc](FRS_BPMN_Hoi_lai.drawio)) | Hỏi lại người dùng | FRS 3.7 | [màu](../images/FRS_BPMN_Hoi_lai_Co_mau.png) |
+| [FRS_BPMN_Ghep_noi_QR_Co_mau.drawio](FRS_BPMN_Ghep_noi_QR_Co_mau.drawio) ([đơn sắc](FRS_BPMN_Ghep_noi_QR.drawio)) | Ghép nối Gateway bằng QR, phía ứng dụng và Gateway | FRS 3.3 | [màu](../images/FRS_BPMN_Ghep_noi_QR_Co_mau.png) |
 
 Bốn trang SRS và sơ đồ use case không phải BPMN (ngữ cảnh, khối, máy trạng thái, ERD, use case), nên chỉ kiểm tra bằng ảnh.
 
@@ -30,6 +33,8 @@ Bốn trang SRS và sơ đồ use case không phải BPMN (ngữ cảnh, khối,
 | BR-22: thu hồi thiết bị | TO-BE doanh nghiệp, trang 3 | S_R, T_R, T_P6, E_P6 | Quản trị viên thu hồi → Gateway đánh dấu thiết bị bị chặn |
 | Hiện trạng để so sánh | AS-IS | S1…E3, M1…M3 | Gửi chat → người xử lý đọc và nhập lại; thiếu thông tin thì hỏi lại qua chat; người gửi không biết kết quả |
 
+Ba sơ đồ `FRS_BPMN_*` (10/12/2026) là mức chức năng, chi tiết hơn các sơ đồ TO-BE của BRD. Chúng đã qua `audit_drawio.py` (0 lỗi) và xem lại bằng ảnh; chưa có người ngoài nhóm rà soát.
+
 ## Quyết định vẽ
 
 - **Participant:** người dùng với EveSense và quy trình đích là hai participant khác nhau. Quy trình đích, quy trình nội bộ và nhân viên (ở trang 1) là hộp đen, vì BRD ghi rõ EveSense không mô tả bên trong chúng. Ở trang 1 và 3, quản trị viên và Gateway là hai lane của pool "Doanh nghiệp" (cùng một tổ chức); ở trang 2 chúng là hai pool riêng vì quản trị viên chỉ gửi link, không tham gia bước đổi mã.
@@ -43,7 +48,7 @@ Bốn trang SRS và sơ đồ use case không phải BPMN (ngữ cảnh, khối,
 
 - Số lượt và giãn cách gửi lại (5 lượt; 5 giây, 30 giây, 2 phút, 10 phút, 1 giờ) lấy theo bản dựng hiện tại; BRD BRL-04 là nơi chốt chính thức.
 - Bước "Chờ xác nhận" sau hết thời gian chờ hiển thị là hành vi của bản dựng v1.0; trả lời bất đồng bộ đầy đủ là việc của bản sau.
-- Trang 2 giả định link mời chỉ dùng một lần và có hạn; việc Gateway cấp chung một khóa cho mọi thiết bị chưa được vẽ như một rủi ro riêng.
+- Trang 2 giả định link mời chỉ dùng một lần và có hạn; Gateway cấp khóa riêng cho từng thiết bị ghép bằng link (mã ngày 10/12/2026). Trang 3 chưa vẽ nhánh chuyển tiếp thất bại.
 - Chưa có người đại diện doanh nghiệp rà soát quy trình thực tế; sơ đồ phản ánh tài liệu BA, chưa phải xác nhận của stakeholder.
 - Gói và mã kích hoạt (BR-24, BR-25) chưa có trong bản dựng nên chưa vẽ quy trình riêng.
 

@@ -8,8 +8,8 @@ Tài liệu Yêu cầu Nghiệp vụ (Business Requirements Document) — EveSen
 
 | Mã tài liệu | ES-AUTO-BRD-01 |
 | --- | --- |
-| Phiên bản | 2.0 |
-| Ngày phát hành | 01/12/2026 |
+| Phiên bản | 2.1 |
+| Ngày phát hành | 10/12/2026 |
 | Trạng thái | Dự thảo – chờ nhóm rà soát |
 | Người soạn thảo | BA – Nhóm dự án EveSense (3 thành viên) |
 
@@ -24,6 +24,7 @@ Tài liệu Yêu cầu Nghiệp vụ (Business Requirements Document) — EveSen
 | 1.0 | 20/11/2026 | BA | Bản trình duyệt đầu tiên |
 | 1.1 | 20/11/2026 | BA | Tách 2 gói Cá nhân và Doanh nghiệp |
 | 2.0 | 01/12/2026 | BA | Viết lại theo Business Case v2.0: EveSense là nút hành động, dữ liệu nghiệp vụ nằm ở hệ thống đích. Quy trình TO-BE thành một luồng chung và một luồng triển khai cho doanh nghiệp; các kịch bản cụ thể chỉ còn là ví dụ mẫu tác vụ. Yêu cầu được đánh số lại và gắn gói. Bỏ sổ chi tiêu, kho thông tin, gắn hashtag và chuyển đổi chế độ khỏi phạm vi. |
+| 2.1 | 10/12/2026 | BA | Thêm BR-26 – BR-28 (soạn nhiều thành phần, chọn cách gửi, lưu hồ sơ minh chứng), năng lực S17 – S19 và hai rủi ro của Gateway. Gói của các mục mới là đề xuất [ĐX]. Cập nhật quy tắc và rủi ro Gateway theo mã gia cố ngày 10/12/2026. |
 
 **Danh sách rà soát và phê duyệt**
 
@@ -110,6 +111,9 @@ Cột "Gói" ghi gói thấp nhất có năng lực đó; gói cao hơn có đ�
 | S14 | Phát cấu hình cho đội | Quản trị viên tạo mã QR chứa kết nối và mẫu tác vụ để nhân viên quét | Doanh nghiệp |
 | S15 | Quản lý thiết bị | Danh sách thiết bị đã ghép nối; thu hồi quyền ngay khi cần | Doanh nghiệp |
 | S16 | Kích hoạt gói | Mở tính năng theo gói bằng mã kích hoạt; hết hạn không mất cấu hình và lịch sử | Tất cả |
+| S17 | Soạn nhiều thành phần | Một màn hội thoại gom ảnh, tệp, giọng nói, chữ, vị trí và trường có cấu trúc; giữ bản nháp dở | Cơ bản |
+| S18 | Chọn cách gửi | Hẹn giờ, chờ Wi-Fi, gửi nhiều nơi, che dãy số dài | Cơ bản |
+| S19 | Hồ sơ minh chứng | Giữ bản minh chứng của lần ghi nhận để xem và chia sẻ lại | Cao cấp |
 
 ## 4.2 Ngoài phạm vi
 
@@ -246,11 +250,14 @@ Mức ưu tiên MoSCoW: M – bắt buộc cho bản phát hành của gói đó
 | BR-06 | Ứng dụng phải cho người dùng xem lại, sửa hoặc hủy nội dung trước khi gửi. | BO-01, BO-02 | Cơ bản | M |
 | BR-07 | Người dùng phải mở được một tác vụ từ màn hình chính với tối đa 2 lần chạm. | BO-01 | Cơ bản | M |
 | BR-08 | Người dùng nên kích hoạt được tác vụ bằng lắc máy hoặc phím tắt. | BO-01 | Cao cấp | S |
+| BR-26 | Người dùng nên soạn được một bản ghi gồm nhiều thành phần (ảnh, tệp, giọng nói, chữ, vị trí) và giữ được bản nháp dở. | BO-01 | Cơ bản | S |
 | **Nhóm 3 – Gửi và theo dõi** | | | | |
 | BR-09 | Ứng dụng phải lưu bền nội dung đã xác nhận trước khi gửi, không làm mất nội dung khi mất mạng hoặc khi ứng dụng bị đóng. | BO-02 | Cơ bản | M |
 | BR-10 | Ứng dụng phải tự gửi lại khi lỗi tạm thời và không tạo bản ghi trùng ở đích. | BO-02 | Cơ bản | M |
 | BR-11 | Ứng dụng phải hiển thị trạng thái từng lần gửi và lịch sử hoạt động; cho gửi lại hoặc xóa mục đang chờ. | BO-03 | Cơ bản | M |
 | BR-12 | Ứng dụng nên cho lưu nội dung trên máy mà không gửi. | BO-02 | Cơ bản | S |
+| BR-27 | Người dùng nên chọn được cách gửi (ngay, hẹn giờ, khi có Wi-Fi, nhiều nơi) và che được thông tin nhạy cảm trước khi gửi. | BO-02, BO-05 | Cơ bản | S |
+| BR-28 | Người dùng có thể giữ hồ sơ minh chứng của một lần ghi nhận. Hồ sơ không thay dữ liệu ở hệ thống đích (BRL-01). | BO-03 | Cao cấp | C |
 | **Nhóm 4 – Phản hồi và hỏi lại** | | | | |
 | BR-13 | Ứng dụng phải hiển thị phản hồi mà quy trình đích trả về. | BO-03 | Cơ bản | M |
 | BR-14 | Ứng dụng nên hỏi lại người dùng khi quy trình yêu cầu xác nhận hoặc lựa chọn, rồi gửi quyết định về quy trình. | BO-03 | Cao cấp | S |
@@ -278,7 +285,7 @@ Mức ưu tiên MoSCoW: M – bắt buộc cho bản phát hành của gói đó
 | BRL-03 | Chỉ báo "đã lưu trên máy" sau khi ghi bền thành công; "đã tiếp nhận" khi đích trả mã thành công; "hoàn tất" khi quy trình xác nhận đúng mã sự kiện. | BR-11, BR-13 |
 | BRL-04 | Chỉ tự gửi lại với lỗi mạng, hết thời gian chờ, quá tải (429) hoặc lỗi máy chủ (5xx); tối đa 5 lần, giãn cách tăng dần, tôn trọng thời gian chờ do đích yêu cầu. Lỗi khác chờ người dùng xử lý. | BR-10 |
 | BRL-05 | Ảnh được nén dưới 300 KB trước khi gửi, kèm mã băm SHA-256 để đích kiểm tra toàn vẹn. | BR-05 |
-| BRL-06 | Chữ ký tính trên thời điểm gửi và đúng nội dung gửi đi. Gateway từ chối request lệch thời gian quá 5 phút hoặc có mã sự kiện đã nhận. | BR-17, BR-21 |
+| BRL-06 | Chữ ký tính trên thời điểm gửi và đúng nội dung gửi đi. Gateway từ chối request lệch thời gian quá 5 phút hoặc dùng lại nonce; mã sự kiện đã chuyển tiếp thành công thì không chuyển tiếp lần nữa. | BR-17, BR-21 |
 | BRL-07 | Yêu cầu hỏi lại chỉ hợp lệ khi đúng định dạng, có thời hạn, và địa chỉ gửi quyết định cùng máy chủ với kết nối. Ứng dụng không tự chọn thay người dùng; quá hạn thì bỏ yêu cầu. | BR-14 |
 | BRL-08 | Mã QR ghép nối có thể có hạn dùng. Ứng dụng chỉ lưu kết nối sau khi người dùng xem đích và xác nhận. | BR-03, BR-23 |
 | BRL-09 | Khi gói hết hạn, tính năng của gói đó bị khóa nhưng cấu hình và lịch sử giữ nguyên; tác vụ dùng tính năng bị khóa vẫn mở được bằng cách cơ bản (chạm). | BR-24 |
@@ -320,6 +327,7 @@ Danh sách đầy đủ ở Business Case mục 7. Các rủi ro ảnh hưởng 
 | Dịch vụ bên ngoài lỗi hoặc chậm | Kiểm tra kết nối, hàng đợi, tự gửi lại không trùng (BR-02, BR-10) |
 | Hệ điều hành hạn chế chạy nền | Gửi lại khi mở ứng dụng; hiển thị rõ mục đang chờ (BR-11) |
 | Nhu cầu trả phí chưa đủ | Thí điểm và đo BO-06 trước khi đầu tư thanh toán trong ứng dụng |
+| Kết nối tạo tay bằng token quản trị dùng khóa gốc của Gateway | Chỉ giao cho quản trị viên; nhân viên ghép nối bằng link/QR để nhận khóa riêng (BR-22, BR-23) |
 
 # 11. Thuật ngữ
 

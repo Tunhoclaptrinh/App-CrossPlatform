@@ -32,8 +32,8 @@ export const StatusBarScrim: React.FC<StatusBarScrimProps> = React.memo(({ color
       <Svg width="100%" height={height}>
         <Defs>
           <LinearGradient id={`sb${id}`} x1="0%" y1="0%" x2="0%" y2="100%">
-            <Stop offset="0%" stopColor={color} stopOpacity={0.97} />
-            <Stop offset="72%" stopColor={color} stopOpacity={0.92} />
+            <Stop offset="0%" stopColor={color} stopOpacity={1} />
+            <Stop offset="80%" stopColor={color} stopOpacity={0.99} />
             <Stop offset="100%" stopColor={color} stopOpacity={0} />
           </LinearGradient>
         </Defs>

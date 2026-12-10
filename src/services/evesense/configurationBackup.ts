@@ -31,7 +31,8 @@ export const configurationSchema = z.object({
   routingMode: z.enum(ROUTING_MODES),
   language: z.enum(['vi', 'en']),
   themeMode: z.enum(['system', 'light', 'dark']),
-  themeStyle: z.enum(['default', 'apple-glass']),
+  themeStyle: z.enum(['default', 'apple-glass', 'liquid']),
+  headerFloating: z.boolean().optional(),
   meshVariant: z.enum(['aurora', 'sunset', 'ocean', 'minimal']),
   homeAppearance: z.object({
     scene: z.enum(HOME_SCENES),

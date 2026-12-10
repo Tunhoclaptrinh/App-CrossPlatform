@@ -16,4 +16,6 @@ export interface CaptureDraft {
   files?: import('@/services/evesense/fileAttachments').CapturedFile[];
   imageBase64?: string;
   imageMimeType?: 'image/jpeg' | 'image/png';
+  /** Values the user confirmed or corrected in the draft card. */
+  fields?: import('@/services/evesense/captureDrafts').CaptureFields;
 }

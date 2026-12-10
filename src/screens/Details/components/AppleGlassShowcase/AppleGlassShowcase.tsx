@@ -146,9 +146,9 @@ export const AppleGlassShowcase: React.FC<AppleGlassShowcaseProps> = ({
                 icon: <Palette size={14} strokeWidth={2.2} />,
               },
             ]}
-            value={themeStyle}
+            value={themeStyle === 'default' ? 'default' : 'apple-glass'}
             onChange={(val) => {
-              if (val !== themeStyle) {
+              if ((val === 'default') !== (themeStyle === 'default')) {
                 onToggleThemeStyle();
               }
             }}

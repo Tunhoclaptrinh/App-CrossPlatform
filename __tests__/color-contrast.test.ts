@@ -21,11 +21,11 @@ test('solid button labels meet AA contrast across light/dark themes and every ac
         'success',
         'danger',
       ] as const) {
-        const background =
-          variant === 'danger' ? colors.error : colors[variant];
-        expect(
-          contrastRatio(getButtonTextColor(variant, colors), background),
-        ).toBeGreaterThanOrEqual(4.5);
+        const background = createButtonStyles(colors)[variant].backgroundColor as string;
+        const label = getButtonTextColor(variant, colors);
+        expect(contrastRatio(label, background)).toBeGreaterThanOrEqual(4.5);
+        // Red and green buttons keep a white label, never black on a bright fill.
+        if (variant === 'danger' || variant === 'success') expect(label).toBe('#FFFFFF');
       }
     }
   }

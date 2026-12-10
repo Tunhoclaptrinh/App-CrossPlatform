@@ -63,7 +63,7 @@ export const AppSelect = React.memo(function AppSelectComponent<T = string | num
   const { height: windowHeight } = useWindowDimensions();
   const size = propSize ?? globalControlSize ?? 'md';
   const { themeStyle } = useAppStore();
-  const isGlassMode = themeStyle === 'apple-glass';
+  const isGlassMode = themeStyle !== 'default';
   const [isOpen, setIsOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [keyboardHeight, setKeyboardHeight] = useState(0);

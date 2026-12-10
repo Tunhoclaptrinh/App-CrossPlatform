@@ -11,6 +11,7 @@ import {
   createCardLayoutStyle,
 } from './styles';
 import { resolveSurfaceColors } from '../surfaceUtils';
+import { liquidSurface } from '@/constants/liquid';
 
 const AppCardComponent: React.FC<AppCardProps> = ({
   children,
@@ -37,11 +38,12 @@ const AppCardComponent: React.FC<AppCardProps> = ({
     theme: themeColors,
     radiusTokens,
     isDark,
+    isLiquid,
     globalContrast,
     globalShadow,
   } = useThemeMode();
   const { themeStyle } = useAppStore();
-  const isGlassTheme = surface === 'theme' && themeStyle === 'apple-glass';
+  const isGlassTheme = surface === 'theme' && themeStyle !== 'default';
   const surfaceColors = React.useMemo(
     () => resolveSurfaceColors(themeColors, isDark, surface),
     [themeColors, isDark, surface],
@@ -49,12 +51,14 @@ const AppCardComponent: React.FC<AppCardProps> = ({
 
   // In Apple Glass mode, all cards automatically adopt the Liquid Glass specular highlight
   const effectiveVariant =
-    variant === 'glass' && (surface === 'solid' || themeStyle !== 'apple-glass')
+    variant === 'glass' && (surface === 'solid' || themeStyle === 'default')
       ? 'outlined'
       : isGlassTheme
       ? 'glass'
       : variant;
   const isGlassCard = effectiveVariant === 'glass';
+  // A caller's own border (selection, error) wins over the Liquid rim.
+  const liquid = isLiquid && surface === 'theme' && effectiveVariant !== 'flat' && !borderColor && borderWidth === undefined;
   const effectiveContrast = contrast ?? globalContrast ?? 'normal';
   const effectiveShadow =
     shadow ?? (globalShadow !== 'none' ? globalShadow : undefined);
@@ -105,14 +109,14 @@ const AppCardComponent: React.FC<AppCardProps> = ({
         cardRadius,
         resolvedPadding,
         Spacing[gap],
-        cardVariantStyle,
+        liquid ? { ...cardVariantStyle, ...liquidSurface(themeColors.primary, isDark, 'card') } : cardVariantStyle,
       ),
-    [cardRadius, resolvedPadding, gap, cardVariantStyle],
+    [cardRadius, resolvedPadding, gap, cardVariantStyle, liquid, themeColors.primary, isDark],
   );
 
   const highlightStyle = React.useMemo(() => createHighlightStyle(cardRadius), [cardRadius]);
 
-  const highlightElement = isGlassCard ? (
+  const highlightElement = isGlassCard && !liquid ? (
     <View
       pointerEvents="none"
       style={[

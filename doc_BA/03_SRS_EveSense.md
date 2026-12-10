@@ -8,8 +8,8 @@ Dự án: EveSense – Nút hành động di động (Mobile Action Node) cho qu
 
 | Mã tài liệu | ES-AUTO-SRS-01 |
 | --- | --- |
-| Phiên bản | 2.0 |
-| Ngày phát hành | 01/12/2026 |
+| Phiên bản | 2.1 |
+| Ngày phát hành | 10/12/2026 |
 | Trạng thái | Dự thảo – chờ nhóm rà soát |
 | Người soạn thảo | BA – Nhóm dự án EveSense (3 thành viên) |
 
@@ -23,6 +23,7 @@ Dự án: EveSense – Nút hành động di động (Mobile Action Node) cho qu
 | 1.0 | 20/11/2026 | BA | Yêu cầu chức năng, phi chức năng, mô hình dữ liệu, ma trận truy vết |
 | 1.1 | 20/11/2026 | BA | Tách 2 gói Cá nhân và Doanh nghiệp |
 | 2.0 | 01/12/2026 | BA | Viết lại theo BRD v2.0: hệ thống là nút hành động, dữ liệu nghiệp vụ ở hệ thống đích. Đánh số lại FR-01 đến FR-35 theo BR mới, gắn gói. Bỏ sổ chi tiêu, kho thông tin, hashtag, chuyển chế độ, mở khóa sinh trắc học, mã PIN, OCR qua API và bảng tính tự điền cột. Đặc tả chi tiết use case chuyển hẳn sang tài liệu ES-AUTO-UC-01 để không trùng lặp. Thêm hiện trạng bản dựng vào ma trận truy vết. |
+| 2.1 | 10/12/2026 | BA | Thêm FR-36 – FR-43 theo BR-26 – BR-28 và cập nhật giao diện, ma trận truy vết theo bản dựng ngày 10/12/2026. Cập nhật FR-29 – FR-32, mô hình dữ liệu Gateway và ma trận truy vết theo mã gia cố ngày 10/12/2026. |
 
 **Danh sách rà soát và phê duyệt**
 
@@ -214,8 +215,8 @@ flowchart LR
 
 ### 3.1.1 Giao diện người dùng
 
-- **Ứng dụng di động:** màn hình chính gồm dải tác vụ nhanh và ba nút thu nhận (ghi âm, chụp ảnh, viết); tab Hoạt động hiển thị lần gửi, mục chờ, mục cần xác nhận; tab Cài đặt chứa kết nối, kích hoạt nâng cao, AI trên máy, sao lưu. Vùng chạm tối thiểu 44×44 pt; thao tác được bằng một tay.
-- **Trang quản trị Gateway:** danh sách thiết bị, trạng thái, lần gửi gần nhất, nút thu hồi; yêu cầu token quản trị cho mỗi phiên.
+- **Ứng dụng di động:** bốn tab Ghi nhận, Hoạt động, Mẫu, Cài đặt; màn Ghi nhận có hàng tác vụ, khung chụp và tác vụ nhanh; việc soạn và gửi diễn ra trong màn trò chuyện ghi nhận (06_FDD mục 2); tab Hoạt động hiển thị lần gửi, mục chờ, mục cần xác nhận; tab Cài đặt chứa kết nối, kích hoạt nâng cao, AI trên máy, sao lưu. Vùng chạm tối thiểu 44×44 pt; thao tác được bằng một tay.
+- **Trang quản trị Gateway:** danh sách thiết bị, trạng thái, nhật ký tác vụ (nút thu hồi chưa có, thu hồi qua API); yêu cầu token quản trị cho mỗi phiên.
 
 ### 3.1.2 Giao diện phần cứng
 
@@ -278,14 +279,23 @@ Mỗi yêu cầu có mã FR, truy vết về BR trong BRD v2.0. Ưu tiên MoSCoW
 | FR-27 | Hệ thống nên xuất và nhập cấu hình mã hóa bằng mật khẩu (tối thiểu 8 ký tự; PBKDF2-SHA256 và AES-256-GCM); báo sai mật khẩu mà không làm thay đổi cấu hình hiện có. | BR-20 | Cao cấp | S |
 | **3.2.6 Doanh nghiệp** | | | | |
 | FR-28 | Gateway phải mở phong bì `evesense-aead-v1` (AES-256-GCM; dữ liệu xác thực gồm giao thức, mã sự kiện, thời điểm, nonce) và từ chối định dạng cũ. | BR-21 | Doanh nghiệp | M |
-| FR-29 | Gateway phải kiểm chữ ký khi được cấu hình khóa ký, từ chối request lệch thời gian quá 5 phút hoặc có mã sự kiện/nonce đã nhận. | BR-21 | Doanh nghiệp | M |
-| FR-30 | Gateway phải chuyển tiếp dữ liệu đã giải mã tới quy trình nội bộ do quản trị viên cấu hình và trả kết quả về thiết bị. | BR-21 | Doanh nghiệp | M |
+| FR-29 | Gateway phải kiểm chữ ký khi được cấu hình khóa ký, từ chối request lệch thời gian quá 5 phút hoặc dùng lại nonce; không chuyển tiếp lần nữa mã sự kiện đã chuyển tiếp thành công. | BR-21 | Doanh nghiệp | M |
+| FR-30 | Gateway phải chuyển tiếp dữ liệu đã giải mã chỉ tới quy trình nội bộ cấu hình trên máy chủ (từ chối request có `destinationWebhook`) và trả kết quả về thiết bị; khi chuyển tiếp thất bại phải trả 502 để thiết bị gửi lại. | BR-21 | Doanh nghiệp | M |
 | FR-31 | Gateway phải chạy được bằng Docker Compose; không có khóa hay token quản trị mặc định; thiếu cấu hình bắt buộc thì từ chối khởi động hoặc trả lỗi rõ. | BR-21 | Doanh nghiệp | M |
-| FR-32 | Gateway phải có trang quản trị liệt kê thiết bị và thu hồi một thiết bị; mọi API quản trị yêu cầu token quản trị. | BR-22 | Doanh nghiệp | M |
+| FR-32 | Gateway phải có trang quản trị liệt kê thiết bị; API quản trị cho thu hồi một thiết bị và đều yêu cầu token quản trị. Thiết bị ghép bằng link nhận khóa mã hóa và khóa ký riêng; thiết bị đã ghép, trạng thái thu hồi, nonce và nhật ký được lưu bền. | BR-22 | Doanh nghiệp | M |
 | FR-33 | Gateway nên tạo mã QR ghép nối chứa kết nối và mẫu tác vụ, có hạn dùng, để nhân viên quét. | BR-23 | Doanh nghiệp | S |
 | **3.2.7 Gói** | | | | |
 | FR-34 | Hệ thống phải mở hoặc khóa tính năng theo gói hiện hành; khi gói hết hạn, giữ nguyên cấu hình và lịch sử, tác vụ dùng tính năng bị khóa vẫn mở được bằng chạm. | BR-24 | Tất cả | M |
 | FR-35 | Hệ thống nên cho nhập mã kích hoạt gói và hiển thị gói, ngày hết hạn. | BR-25 | Tất cả | S |
+| **3.2.8 Soạn, cách gửi, hồ sơ** | | | | |
+| FR-36 | Hệ thống nên cho sửa nội dung dưới dạng trường có cấu trúc (loại, số tiền, nơi bán, danh mục, chia khoản, trường tự đặt). | BR-06 | Cơ bản | S |
+| FR-37 | Hệ thống nên cho đính kèm tệp, vị trí, quét chữ từ ảnh và sửa ảnh trước khi gửi. | BR-26 | Cơ bản | S |
+| FR-38 | Hệ thống nên hỗ trợ ghi âm bằng cử chỉ giữ và chế độ rảnh tay không tự gửi. | BR-26 | Cơ bản | S |
+| FR-39 | Hệ thống nên có gợi ý bắt đầu và lệnh `/` để chọn mẫu. | BR-07 | Cơ bản | C |
+| FR-40 | Hệ thống nên cho chọn cách gửi: ngay, hẹn giờ, khi có Wi-Fi, nhiều nơi, bản đã che. | BR-27 | Cơ bản | S |
+| FR-41 | Hệ thống nên giữ bản nháp dở, lịch sử soạn và cho thao tác trên từng tin nhắn. | BR-26 | Cơ bản | S |
+| FR-42 | Hệ thống có thể lưu hồ sơ minh chứng của một lần ghi nhận. | BR-28 | Cao cấp | C |
+| FR-43 | Hệ thống nên có widget màn hình chính mở thẳng chức năng thu nhận. | BR-08 | Cơ bản | C |
 
 ## 3.3 Vòng đời một lần gửi
 
@@ -387,12 +397,12 @@ erDiagram
 | NHAT_KY_GUI | event_id, tên tác vụ, đích, thời điểm, trạng thái xử lý, mã HTTP | Bộ nhớ ứng dụng, tối đa 100 mục |
 | YEU_CAU_HOI_LAI | event_id, connection_id, tiêu đề, tóm tắt, lựa chọn, callback_url, hạn, trạng thái, lựa chọn đã gửi | Bộ nhớ ứng dụng, tối đa 50 mục |
 | GOI_SU_DUNG | gói, ngày kích hoạt, ngày hết hạn, mã kích hoạt | Bộ nhớ ứng dụng |
-| THIET_BI | device_id, tên, trạng thái (hoạt động/thu hồi), thời điểm ghép nối, lần gửi gần nhất | Gateway |
-| GATEWAY | khóa mã hóa, khóa ký, token quản trị (biến môi trường), cửa sổ chống lặp | Máy chủ của doanh nghiệp |
+| THIET_BI | device_id, tên, SHA-256 của token, trạng thái (hoạt động/thu hồi), thời điểm ghép nối, lần gửi gần nhất | Gateway, tệp `devices.json` |
+| GATEWAY | khóa mã hóa và khóa ký gốc, token quản trị (biến môi trường); mã mời, nonce, nhật ký tác vụ | Máy chủ của doanh nghiệp; `GATEWAY_DATA_DIR` |
 
 ## 4.2 Ma trận truy vết BR → FR → UC và hiện trạng bản dựng
 
-Hiện trạng tính tới bản dựng ngày 01/12/2026: **Có** – đã chạy trên emulator Android; **Một phần** – có một phần như ghi chú; **Chưa** – chưa làm.
+Hiện trạng tính tới bản dựng ngày 10/12/2026: **Có** – đã chạy trên emulator Android; **Một phần** – có một phần như ghi chú; **Chưa** – chưa làm.
 
 | BR | FR | UC | Hiện trạng | Ghi chú |
 | --- | --- | --- | --- | --- |
@@ -401,9 +411,9 @@ Hiện trạng tính tới bản dựng ngày 01/12/2026: **Có** – đã chạ
 | BR-03 | FR-05 | UC-03 | Có | Ghép nối với webhook và với link mời dùng một lần của Gateway |
 | BR-04 | FR-06 | UC-02 | Có | Chưa giới hạn theo gói |
 | BR-05 | FR-08, FR-09, FR-10 | UC-04 | Có | |
-| BR-06 | FR-11 | UC-04 | Có | |
-| BR-07 | FR-02, FR-07 | UC-04 | Có | |
-| BR-08 | FR-12, FR-13 | UC-05 | Một phần | Lắc máy: có. Phím tắt: có màn hình cấu hình trong ứng dụng, chưa có phím tắt của hệ điều hành |
+| BR-06 | FR-11, FR-36 | UC-04 | Có | |
+| BR-07 | FR-02, FR-07, FR-39 | UC-04 | Có | |
+| BR-08 | FR-12, FR-13, FR-43 | UC-05 | Một phần | Lắc máy: có. Phím tắt: có màn hình cấu hình trong ứng dụng, chưa có phím tắt của hệ điều hành |
 | BR-09 | FR-14 | UC-06 | Có | |
 | BR-10 | FR-15, FR-16 | UC-06 | Có | Tự gửi lại khi ứng dụng mở; không chạy ngầm khi ứng dụng đóng |
 | BR-11 | FR-17, FR-18 | UC-07 | Có | |
@@ -416,8 +426,11 @@ Hiện trạng tính tới bản dựng ngày 01/12/2026: **Có** – đã chạ
 | BR-18 | FR-25 | UC-02 | Có | |
 | BR-19 | FR-26 | UC-02 | Có | |
 | BR-20 | FR-27 | UC-10 | Có | |
-| BR-21 | FR-28, FR-29, FR-30, FR-31 | UC-11 | Có | |
-| BR-22 | FR-32 | UC-12 | Có | Token quản trị và thiết bị đã ghép nối bắt buộc ở mọi môi trường |
+| BR-21 | FR-28, FR-29, FR-30, FR-31 | UC-11 | Có | Chuyển tiếp thất bại trả 502 để thiết bị gửi lại (mã ngày 10/12/2026, chưa commit) |
+| BR-22 | FR-32 | UC-12 | Có | Khóa riêng theo thiết bị và lưu bền (mã ngày 10/12/2026, chưa commit); thu hồi gọi qua API, trang quản trị chưa có nút |
 | BR-23 | FR-33 | UC-12 | Một phần | Gateway tạo link mời `?d=` dùng một lần, ứng dụng đổi mã lấy token và khóa; trang quản trị hiển thị link, chưa vẽ mã QR; chưa phát mẫu tác vụ |
 | BR-24 | FR-34 | UC-13 | Chưa | |
 | BR-25 | FR-35 | UC-13 | Chưa | |
+| BR-26 | FR-37, FR-38, FR-41 | UC-04 | Có | Có kiểm thử tự động; chưa chạy UAT |
+| BR-27 | FR-40 | UC-04, UC-14 | Có | Hẹn giờ và Wi-Fi chỉ chạy khi ứng dụng mở; chưa chạy UAT |
+| BR-28 | FR-42 | UC-04 | Có | Chưa giới hạn theo gói |

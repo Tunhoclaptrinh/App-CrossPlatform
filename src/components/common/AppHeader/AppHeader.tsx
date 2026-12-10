@@ -20,6 +20,7 @@ import { BorderRadius, ControlSize, Spacing } from '@/constants/theme';
 import { Colors } from '@/constants/colors';
 import { haptics } from '@/utils/haptics';
 import { LiquidGlassBackdrop } from '../LiquidGlassBackdrop';
+import { liquidSurface } from '@/constants/liquid';
 import type { AppHeaderProps, AppHeaderAction, AppHeaderExpansionHelpers, AppHeaderCustomHelpers } from './types';
 import {
   styles,
@@ -123,7 +124,7 @@ const AppHeaderComponent: React.FC<AppHeaderProps> = React.memo(({
   islandStyle,
 }) => {
   const insets = useSafeAreaInsets();
-  const { theme: themeColors, radiusTokens, isDark, globalContrast, isGlassTheme } = useThemeMode();
+  const { theme: themeColors, radiusTokens, isDark, globalContrast, isGlassTheme, isLiquid } = useThemeMode();
   const resolvedContrast = contrast ?? globalContrast;
   const isHighContrast = resolvedContrast === 'high';
   const { t } = useTranslation();
@@ -571,10 +572,11 @@ const AppHeaderComponent: React.FC<AppHeaderProps> = React.memo(({
               styles.dynamicIslandPill,
               isDark ? styles.dynamicIslandPillDark : styles.dynamicIslandPillLight,
               { borderRadius: islandRadius },
+              isLiquid && liquidSurface(themeColors.primary, isDark, 'floating'),
               islandStyle,
             ]}
           >
-            <LiquidGlassBackdrop />
+            <LiquidGlassBackdrop rimRadius={islandRadius} />
             {customContent}
           </View>
           {renderExpandedBottomSlot()}
@@ -646,10 +648,13 @@ const AppHeaderComponent: React.FC<AppHeaderProps> = React.memo(({
               styles.dynamicIslandPill,
               isDark ? styles.dynamicIslandPillDark : styles.dynamicIslandPillLight,
               { borderRadius: islandRadius },
+              isLiquid && liquidSurface(themeColors.primary, isDark, 'floating'),
               islandStyle,
               searchPillStyle,
             ]}
           >
+            {/* Same glass as the title pill; without it the shell paints grey. */}
+            <LiquidGlassBackdrop rimRadius={islandRadius} />
             {showSearchBackButton && (
               <TouchableOpacity
                 activeOpacity={0.7}
@@ -815,10 +820,11 @@ const AppHeaderComponent: React.FC<AppHeaderProps> = React.memo(({
             styles.dynamicIslandPill,
             isDark ? styles.dynamicIslandPillDark : styles.dynamicIslandPillLight,
             { borderRadius: islandRadius },
+            isLiquid && liquidSurface(themeColors.primary, isDark, 'floating'),
             islandStyle,
           ]}
         >
-          <LiquidGlassBackdrop />
+          <LiquidGlassBackdrop rimRadius={islandRadius} />
           {/* Island Left: Back Button or Left Action */}
           <View style={[styles.islandLeft, collapseEmptyLeft && styles.emptyLeading, leftContainerStyle]}>
             {showBack ? (

@@ -1,3 +1,4 @@
+import { PRACTICAL_TEMPLATE_IDS } from '@/constants/practicalTemplates';
 import {
   bundledWorkflowCatalog,
   catalogEndpoint,
@@ -23,9 +24,12 @@ const response = (data: unknown, url = 'https://example.test/team/v1/workflows/c
   return result;
 };
 afterEach(() => jest.restoreAllMocks());
-test('bundled catalog works offline, contains the six existing blueprints and truthful local workflow', () => {
+test('bundled catalog works offline, contains the Make blueprints, the AI workflows and truthful local workflow', () => {
   const data = bundledWorkflowCatalog();
-  expect(data.workflows.filter(item => item.artifact)).toHaveLength(6);
+  expect(data.workflows.filter(item => item.artifact && item.provider === 'make')).toHaveLength(6);
+  const ai = filterWorkflows(data, '', 'n8n');
+  expect(ai.map(item => item.templateId).sort()).toEqual([...PRACTICAL_TEMPLATE_IDS].sort());
+  expect(ai.every(item => item.readiness === 'setup_required' && item.reviewRequired)).toBe(true);
   expect(
     data.workflows.find(item => item.id === 'local-journal'),
   ).toMatchObject({ offlineSupported: true, readiness: 'available' });

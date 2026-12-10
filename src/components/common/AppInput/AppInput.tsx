@@ -49,7 +49,7 @@ export const AppInput: React.FC<AppInputProps> = React.memo(({
   } = useThemeMode();
   const size = propSize ?? globalControlSize ?? 'md';
   const { themeStyle } = useAppStore();
-  const isGlassMode = themeStyle === 'apple-glass';
+  const isGlassMode = themeStyle !== 'default';
 
   const [isFocused, setIsFocused] = useState(false);
   const [showPassword, setShowPassword] = useState(!isPassword);

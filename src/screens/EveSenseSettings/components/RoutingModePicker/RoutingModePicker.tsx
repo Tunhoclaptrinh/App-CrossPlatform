@@ -5,15 +5,11 @@ import {
   Sparkles,
   Cloud,
   Smartphone,
-  Check,
-  Workflow,
 } from 'lucide-react-native';
-import { AppBadge, AppCard, AppText,
-  CupertinoIconTile,
-} from '@/components';
-import { Palette } from '@/constants';
+import { AppText } from '@/components';
 import { useAppStore, useThemeMode } from '@/hooks';
-import { haptics, readableAccentColor } from '@/utils';
+import { haptics, readableAccentColor, readableOnColor } from '@/utils';
+import { SectionLabel } from '@/screens/EveSenseShared/Disclosure';
 import type { RoutingMode } from '@/types/evesense';
 import type { RoutingOption } from './types';
 import { createStyles } from './styles';
@@ -26,9 +22,10 @@ const options: RoutingOption[] = [
 
 export const RoutingModePicker = () => {
   const { t } = useTranslation();
-  const { theme, isDark, hapticsEnabled } = useThemeMode();
-  const styles = createStyles(theme, isDark);
+  const { theme, hapticsEnabled } = useThemeMode();
+  const styles = createStyles(theme);
   const accentColor = readableAccentColor(theme);
+  const onPrimary = readableOnColor(theme.primary);
   const mode = useAppStore(state => state.routingMode);
   const hydration = useAppStore(state => state.storeHydrationStatus);
   const [saving, setSaving] = useState(false);
@@ -48,78 +45,43 @@ export const RoutingModePicker = () => {
   };
   return (
     <View style={styles.section}>
-      <View style={styles.heading}>
-        <CupertinoIconTile icon={Workflow} baseColor={theme.primary} size="sm" />
-        <AppText style={styles.headingText}>
-          {t('evesense.router.settingsTitle')}
-        </AppText>
+      <SectionLabel>{t('evesense.router.settingsTitle')}</SectionLabel>
+      <View
+        style={styles.list}
+        accessibilityRole="radiogroup"
+        accessibilityLabel={t('evesense.router.settingsTitle')}
+      >
+        {options.map(({ mode: value, icon: Icon }) => (
+          <TouchableOpacity
+            key={value}
+            testID={`routing-mode-${value}`}
+            accessibilityRole="radio"
+            accessibilityLabel={t(`evesense.router.modes.${value}.title`)}
+            accessibilityState={{ checked: value === mode, disabled: saving || hydration !== 'ready' }}
+            disabled={saving || hydration !== 'ready'}
+            activeOpacity={0.75}
+            style={[styles.option, value === mode && styles.selected]}
+            onPress={() => {
+              save(value);
+            }}
+          >
+            <Icon size={16} color={value === mode ? onPrimary : accentColor} />
+            <AppText style={[styles.optionText, value === mode && { color: onPrimary }]} numberOfLines={1}>
+              {t(`evesense.router.modes.${value}.short`)}
+            </AppText>
+          </TouchableOpacity>
+        ))}
       </View>
-      <AppCard surface="theme" variant="glass" shadow="none" gap="md">
-        <AppText style={styles.subtitle}>
-          {t('evesense.router.settingsDescription')}
+      <AppText style={styles.description}>
+        {mode === 'hybrid_auto' ? `${t('evesense.router.recommended')} · ` : ''}
+        {t(`evesense.router.modes.${mode}.description`)}
+      </AppText>
+      {error && (
+        <AppText accessibilityRole="alert" style={styles.error}>
+          {t('evesense.storageError')}
         </AppText>
-        <View
-          style={styles.list}
-          accessibilityRole="radiogroup"
-          accessibilityLabel={t('evesense.router.settingsTitle')}
-        >
-          {options.map(({ mode: value, icon: Icon }) => (
-            <TouchableOpacity
-              key={value}
-              testID={`routing-mode-${value}`}
-              accessibilityRole="radio"
-              accessibilityLabel={t(`evesense.router.modes.${value}.title`)}
-              accessibilityState={{
-                checked: value === mode,
-                disabled: saving || hydration !== 'ready',
-              }}
-              disabled={saving || hydration !== 'ready'}
-              activeOpacity={0.75}
-              style={[styles.option, value === mode && styles.selected]}
-              onPress={() => {
-                save(value);
-              }}
-            >
-              <View style={styles.icon}>
-                <Icon size={21} color={accentColor} />
-              </View>
-              <View style={styles.content}>
-                <View style={styles.titleRow}>
-                  <AppText style={styles.title}>
-                    {t(`evesense.router.modes.${value}.title`)}
-                  </AppText>
-                  {value === 'hybrid_auto' && (
-                    <AppBadge
-                      label={t('evesense.router.recommended')}
-                      variant="info"
-                      size="sm"
-                    />
-                  )}
-                </View>
-                <AppText style={styles.description}>
-                  {t(`evesense.router.modes.${value}.description`)}
-                </AppText>
-              </View>
-              <View
-                style={[
-                  styles.indicator,
-                  value === mode && styles.indicatorSelected,
-                ]}
-              >
-                {value === mode && <Check size={13} color={Palette.white} />}
-              </View>
-            </TouchableOpacity>
-          ))}
-        </View>
-        {error && (
-          <AppText accessibilityRole="alert" style={styles.error}>
-            {t('evesense.storageError')}
-          </AppText>
-        )}
-        <AppText style={styles.footer}>
-          {t('evesense.router.settingsFooter')}
-        </AppText>
-      </AppCard>
+      )}
+      <AppText style={styles.footer}>{t('evesense.router.settingsFooter')}</AppText>
     </View>
   );
 };

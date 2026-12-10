@@ -8,8 +8,8 @@ Dự án: EveSense – Nút hành động di động (Mobile Action Node) cho qu
 
 | Mã tài liệu | ES-AUTO-UC-01 |
 | --- | --- |
-| Phiên bản | 2.0 |
-| Ngày phát hành | 01/12/2026 |
+| Phiên bản | 2.1 |
+| Ngày phát hành | 10/12/2026 |
 | Trạng thái | Dự thảo – chờ nhóm rà soát |
 | Người soạn thảo | BA – Nhóm dự án EveSense (3 thành viên) |
 
@@ -23,6 +23,7 @@ Dự án: EveSense – Nút hành động di động (Mobile Action Node) cho qu
 | 1.0 | 20/11/2026 | BA | Đặc tả use case chi tiết, user story và kế hoạch sprint |
 | 1.1 | 20/11/2026 | BA | Tách 2 gói Cá nhân và Doanh nghiệp |
 | 2.0 | 01/12/2026 | BA | Viết lại theo BRD/SRS/FRS v2.0: 14 use case xoay quanh nút hành động, 31 user story trong 7 epic, gắn gói và hiện trạng bản dựng. Kế hoạch sprint theo lộ trình Business Case v2.0 và nhóm 3 người, chỉ còn phần chưa làm cùng việc chuẩn bị thí điểm. |
+| 2.1 | 10/12/2026 | BA | UC-04 bổ sung luồng thay thế cho màn trò chuyện và cách gửi; thêm US-32 – US-36 (EP-02), tổng 36 story. Story point của phần mới là ước lượng đề xuất. Cập nhật UC-11, UC-12 theo mã gia cố Gateway ngày 10/12/2026. |
 
 **Danh sách rà soát và phê duyệt**
 
@@ -123,8 +124,8 @@ flowchart LR
 | UC-01 | Tạo tác vụ từ mẫu | Người dùng | Có tác vụ nhanh trên màn hình chính | FR-01, FR-02, FR-07 | Cơ bản | Cao |
 | UC-02 | Thêm và kiểm tra kết nối | Người dùng | Có đích gửi hoạt động, bí mật an toàn | FR-03, FR-04, FR-06, FR-25, FR-26 | Cơ bản | Cao |
 | UC-03 | Ghép nối bằng mã QR | Người dùng | Thêm kết nối không phải gõ URL, khóa | FR-05 | Cơ bản | Cao |
-| UC-04 | Ghi nhận và gửi | Người dùng | Đưa thông tin vào quy trình, nhận phản hồi | FR-07 – FR-11, FR-14, FR-15, FR-20, FR-24 | Cơ bản | Cao |
-| UC-05 | Kích hoạt bằng lắc máy / phím tắt | Người dùng Cao cấp | Mở tác vụ khi bận tay | FR-12, FR-13 | Cao cấp | Vừa |
+| UC-04 | Ghi nhận và gửi | Người dùng | Đưa thông tin vào quy trình, nhận phản hồi | FR-07 – FR-11, FR-14, FR-15, FR-20, FR-24, FR-36 – FR-42 | Cơ bản | Cao |
+| UC-05 | Kích hoạt bằng lắc máy / phím tắt | Người dùng Cao cấp | Mở tác vụ khi bận tay | FR-12, FR-13, FR-43 | Cao cấp | Vừa |
 | UC-06 | Tự gửi lại | Bộ hẹn giờ của ứng dụng | Không mất, không trùng khi lỗi tạm thời | FR-14 – FR-16 | Cơ bản | Cao |
 | UC-07 | Xem mục chờ và lịch sử | Người dùng | Biết lần gửi đã tới đâu; gửi lại, xóa | FR-17, FR-18 | Cơ bản | Cao |
 | UC-08 | Trả lời yêu cầu hỏi lại | Người dùng Cao cấp | Quyết định ngay trên điện thoại | FR-21 | Cao cấp | Vừa |
@@ -182,7 +183,7 @@ flowchart LR
 | Tác nhân phụ | Quy trình đích hoặc EveSense Gateway; dịch vụ hệ điều hành (nhận dạng giọng nói) |
 | Mô tả | Người dùng mở một tác vụ, chụp/nói/viết, xem lại và gửi; ứng dụng gửi có chữ ký, hiển thị kết quả. |
 | Mức ưu tiên / Tần suất | Cao / Nhiều lần mỗi ngày |
-| Truy vết | BR-05, BR-06, BR-07, BR-09, BR-13, BR-17; FR-07 – FR-11, FR-14, FR-15, FR-20, FR-24; US-06 – US-10, US-12, US-15 |
+| Truy vết | BR-05, BR-06, BR-07, BR-09, BR-13, BR-17, BR-26 – BR-28; FR-07 – FR-11, FR-14, FR-15, FR-20, FR-24, FR-36 – FR-42; US-06 – US-10, US-12, US-15, US-32 – US-36 |
 | Tiền điều kiện | Có tác vụ (UC-01) và kết nối (UC-02/UC-03), hoặc chọn lưu trên máy (UC-14). |
 | Kích hoạt | Chạm một tác vụ hoặc nút Ghi âm / Chụp ảnh / Viết lời nhắn. |
 | Hậu điều kiện thành công | Đích trả 2xx; lần gửi có trong lịch sử với trạng thái Đã tiếp nhận hoặc Hoàn tất. |
@@ -206,6 +207,8 @@ flowchart LR
 | A1 | 3 | Tác vụ tắt xem lại: gửi ngay sau bước 2. |
 | A2 | 5 | Phản hồi là yêu cầu hỏi lại hợp lệ: chuyển sang UC-08. |
 | A3 | 5 | Lỗi tạm thời: hiển thị "Máy chủ {provider} trả về HTTP {status}. Đã giữ trong hàng đợi và sẽ tự gửi lại."; UC-06 tiếp quản. |
+| A4 | 2 | Người dùng dùng nút `+`, lệnh `/` hoặc rảnh tay để thêm tệp, vị trí, chữ quét từ ảnh, hoặc chọn mẫu. |
+| A5 | 3 | Mở "Cách gửi": hẹn giờ hoặc chờ Wi-Fi (giữ trong hàng đợi), gửi nhiều nơi, chỉ lưu trên máy, hoặc gửi bản đã che. |
 | E1 | 1 | Chưa cấp quyền camera/micro: yêu cầu quyền, có nút mở Cài đặt. |
 | E2 | 3 | Người dùng đóng bảng khi chưa gửi: hỏi "Bỏ bản nháp chưa gửi?". |
 | E3 | 5 | 4xx khác 408/429: lần gửi chuyển sang Lỗi cần xử lý. |
@@ -297,21 +300,21 @@ Yêu cầu đặc biệt: từ bước 1 tới bước 3 không quá 10 giây v�
 
 | Bước | Tác nhân | Hệ thống |
 | --- | --- | --- |
-| 1 | Thiết bị gửi phong bì `evesense-aead-v1` | Kiểm chữ ký (nếu cấu hình), lệch thời gian ≤ 5 phút |
+| 1 | Thiết bị gửi phong bì `evesense-aead-v1` | Xác thực thiết bị và token; kiểm chữ ký bằng khóa riêng của thiết bị (nếu cấu hình) |
 | 2 | – | Mở phong bì AES-256-GCM |
-| 3 | – | Kiểm tra mã sự kiện/nonce chưa nhận; thiết bị chưa bị thu hồi |
+| 3 | – | Kiểm tra thời gian lệch ≤ 5 phút, nonce chưa dùng, mã sự kiện chưa chuyển tiếp thành công |
 | 4 | – | Chuyển tiếp tới quy trình nội bộ, trả kết quả cho thiết bị |
 
 ### Luồng thay thế và ngoại lệ
 
 | Mã | Tại bước | Mô tả |
 | --- | --- | --- |
-| E1 | 1 | Sai chữ ký hoặc lệch thời gian: 401 kèm lý do. |
+| E1 | 1 | Sai token hoặc chữ ký: 401. |
 | E2 | 2 | Định dạng cũ hoặc giải mã thất bại: từ chối. |
 | E3 | 2 | Thiếu khóa mã hóa trong cấu hình: 503. |
-| E4 | 3 | Trùng mã sự kiện: không chuyển tiếp lần hai. |
-| E5 | 3 | Thiết bị đã bị thu hồi: từ chối. |
-| E6 | 4 | Quy trình nội bộ lỗi: trả lỗi để thiết bị tự gửi lại (UC-06). |
+| E4 | 3 | Mã sự kiện đã chuyển tiếp: trả "đã xử lý", không chuyển tiếp lần hai. |
+| E5 | 1 | Thiết bị đã bị thu hồi: 401. |
+| E6 | 4 | Quy trình nội bộ lỗi: Gateway trả 502; thiết bị giữ bản ghi và tự gửi lại (UC-06). |
 
 ---
 
@@ -341,7 +344,7 @@ Yêu cầu đặc biệt: từ bước 1 tới bước 3 không quá 10 giây v�
 
 | Mã | Tại bước | Mô tả |
 | --- | --- | --- |
-| A1 | 1 | Thu hồi thiết bị: bấm Thu hồi trên một dòng; Gateway từ chối mọi request sau đó từ thiết bị này. |
+| A1 | 1 | Thu hồi thiết bị: gọi API thu hồi (trang quản trị chưa có nút); Gateway từ chối mọi request sau đó từ thiết bị này. |
 | E1 | 1 | Token sai: từ chối, không hiển thị danh sách. |
 
 Ghi chú hiện trạng: Gateway tạo link `evesense://pair?d=…` dùng một lần, không chứa khóa; ứng dụng đổi mã mời lấy token và khóa (đã chạy trên emulator). Trang quản trị chưa vẽ mã QR và chưa cho chọn mẫu tác vụ (US-29).
@@ -366,13 +369,13 @@ Ghi chú hiện trạng: Gateway tạo link `evesense://pair?d=…` dùng một 
 | Epic | Tên | Mục tiêu nghiệp vụ | Số story | Story point | Gói |
 | --- | --- | --- | --- | --- | --- |
 | EP-01 | Tác vụ và kết nối | BO-04, BO-05 | 6 | 21 | Cơ bản |
-| EP-02 | Ghi nhận | BO-01 | 4 | 13 | Cơ bản |
+| EP-02 | Ghi nhận | BO-01 | 9 | 34 | Cơ bản |
 | EP-03 | Gửi tin cậy | BO-02, BO-05 | 4 | 19 | Cơ bản |
 | EP-04 | Theo dõi và phản hồi | BO-03 | 4 | 17 | Cơ bản / Cao cấp |
 | EP-05 | Tính năng Cao cấp | BO-01, BO-06 | 6 | 26 | Cao cấp |
 | EP-06 | Doanh nghiệp | BO-02, BO-05 | 5 | 24 | Doanh nghiệp |
 | EP-07 | Gói | BO-06 | 2 | 8 | Tất cả |
-| **Tổng** | | | **31** | **128** | |
+| **Tổng** | | | **36** | **149** | |
 
 ## 7.2 Product Backlog
 
@@ -392,6 +395,11 @@ Ghi chú hiện trạng: Gateway tạo link `evesense://pair?d=…` dùng một 
 | US-07 | Là người dùng, tôi muốn nói thay vì gõ để ghi nhận khi đang di chuyển. | Cho trước quyền micro đã cấp, Khi nói một câu tiếng Việt, Thì văn bản hiện trong ô ghi chú và sửa được trước khi gửi. | M | 3 | UC-04 / FR-09 | Có |
 | US-08 | Là người dùng, tôi muốn viết một ghi chú ngắn kèm ảnh để quy trình có thêm ngữ cảnh. | Cho trước bảng thu nhận đang mở, Khi nhập chữ và gửi, Thì nội dung chữ có trong request gửi tới đích. | M | 2 | UC-04 / FR-10 | Có |
 | US-09 | Là người dùng, tôi muốn xem lại trước khi gửi và được hỏi trước khi bỏ bản nháp để không gửi nhầm hay mất nội dung. | Cho trước bản nháp có nội dung, Khi đóng bảng, Thì ứng dụng hỏi "Bỏ bản nháp chưa gửi?" với Tiếp tục sửa / Bỏ bản nháp. | M | 3 | UC-04 / FR-11 | Có |
+| US-32 | Là người dùng, tôi muốn sửa số tiền, nơi bán, danh mục thành từng trường để quy trình nhận dữ liệu có cấu trúc. | Cho trước bản nháp chi tiêu, Khi sửa số tiền và thêm trường tự đặt, Thì request chứa đúng giá trị; không thêm được trường thứ 7. | S | 3 | UC-04 / FR-36 | Có |
+| US-33 | Là người dùng, tôi muốn thêm tệp, vị trí và chữ quét từ ảnh, che phần riêng tư trên ảnh trước khi gửi. | Cho trước một ảnh, Khi che một vùng rồi dùng ảnh, Thì ảnh gửi đi là ảnh đã che; tệp quá 2 MB bị từ chối. | S | 5 | UC-04 / FR-37 | Có |
+| US-34 | Là người đang bận tay, tôi muốn giữ mic để ghi âm hoặc dùng rảnh tay mà không sợ bị gửi tự động. | Cho trước chế độ rảnh tay, Khi nói xong và thoát, Thì lời nói nằm trong bản nháp và chưa có request nào. | S | 5 | UC-04 / FR-38 | Có |
+| US-35 | Là người dùng, tôi muốn hẹn giờ, chờ Wi-Fi hoặc gửi nhiều nơi để chủ động về thời điểm và đích. | Cho trước bản ghi hẹn sau 1 giờ, Khi ứng dụng đang mở và đến giờ, Thì gửi đúng một lần. | S | 5 | UC-04 / FR-40 | Có |
+| US-36 | Là người dùng, tôi muốn bản nháp dở được giữ lại và tìm lại được bản đã gửi. | Cho trước bản nháp đã giữ, Khi mở lại và chọn Tiếp tục, Thì chữ, trường và ảnh còn nguyên. | S | 3 | UC-04 / FR-41 | Có |
 | **EP-03 – Gửi tin cậy** | | | | | | |
 | US-10 | Là nhân viên làm việc ở nơi sóng yếu, tôi muốn nội dung đã gửi được giữ lại khi mất mạng để không phải ghi lại. | Cho trước thiết bị mất mạng, Khi bấm gửi rồi đóng ứng dụng, Thì mở lại vẫn thấy mục trong Trên máy với trạng thái chờ gửi lại. | M | 5 | UC-06 / FR-14 | Có |
 | US-11 | Là người dựng quy trình, tôi muốn ứng dụng tự gửi lại với cùng mã sự kiện để quy trình của tôi không ghi trùng. | Cho trước đích trả 503 rồi hoạt động lại, Khi ứng dụng tự gửi lại, Thì đích nhận cùng `X-EveSense-Event-Id` ở mọi lần và chỉ ghi một bản ghi. | M | 8 | UC-06 / FR-15, FR-16 | Có |
@@ -431,4 +439,4 @@ Theo lộ trình Business Case v2.0 mục 8. Phần lớn backlog đã có trong
 | Sprint 4 | 01/02 – 15/02/2027 | US-28 (hết hạn gói), US-18 (phím tắt hệ điều hành); đóng băng tính năng, chuẩn bị thí điểm | 8 |
 | Thí điểm | 16/02 – 15/03/2027 | 10–15 người dùng cá nhân và 1 nhóm hiện trường 3–5 người; đo BO-01 – BO-06 | – |
 | Đánh giá | 16/03 – 31/03/2027 | Báo cáo thí điểm; quyết định về các gói trả phí | – |
-| **Tổng** | | **31 story, 128 SP; còn lại 18 SP** | **18** |
+| **Tổng** | | **36 story, 149 SP; còn lại 18 SP** | **18** |

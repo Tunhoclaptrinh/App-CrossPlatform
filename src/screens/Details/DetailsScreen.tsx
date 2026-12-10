@@ -456,7 +456,7 @@ export const DetailsScreen: React.FC<DetailsScreenProps> = ({ route, navigation 
   };
 
   const insets = useSafeAreaInsets();
-  const isGlass = themeStyle === 'apple-glass';
+  const isGlass = themeStyle !== 'default';
   const effectiveVariant = headerVariant || 'frosted-capsule';
 
   const scrollRef = useRef<ScrollViewInstance>(null);

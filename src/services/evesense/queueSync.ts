@@ -1,5 +1,6 @@
 import { EVE_SENSE_TEMPLATE_IDS } from '@/types/evesense';
 import type { AutomationConnection, EveSenseTemplateId, QuickTask } from '@/types/evesense';
+import { isUnmeteredNetwork } from '@/services/device/captureTools';
 import { dispatchTrackedTask } from './dispatchHistory';
 import { isRetryableStatus, MAX_AUTO_ATTEMPTS, nextAttemptAt } from './dispatcher';
 import type { DispatchResult } from './dispatcher';
@@ -68,7 +69,11 @@ export async function resendQueuedEvent(
   mode: 'manual' | 'auto' = 'manual',
 ): Promise<ResendOutcome> {
   const task = taskFor(item, tasks);
-  const connection = pickResendConnection(connections, task);
+  // A capture scheduled from the chat remembers the destination picked there.
+  const chosen = connections.find(
+    entry => entry.id === item.payload.data?.connectionId && entry.provider !== 'device',
+  );
+  const connection = chosen ?? pickResendConnection(connections, task);
   if (!connection) return { status: 'noConnection' };
   const routingMode =
     item.payload.routingMode === 'edge_local' ? 'hybrid_auto' : item.payload.routingMode;
@@ -113,6 +118,8 @@ export function isAutoDeliverable(item: QueuedOfflineEvent) {
 
 const STALE_SYNCING_MS = 2 * 60 * 1000;
 const NO_CONNECTION_RETRY_MS = 60 * 60 * 1000;
+/** How soon a "Wi-Fi only" item is checked again on mobile data. */
+const METERED_RETRY_MS = 10 * 60 * 1000;
 let running = false;
 
 /**
@@ -142,6 +149,10 @@ export async function runDueDeliveries(
       .reverse(); // queue is newest-first; deliver FIFO
     let sent = 0;
     for (const item of due) {
+      if (item.payload.data?.wifiOnly && !(await isUnmeteredNetwork().catch(() => false))) {
+        await offlineQueue.update(item.id, { nextAttemptAt: new Date(now + METERED_RETRY_MS).toISOString() });
+        continue;
+      }
       const outcome = await resendQueuedEvent(item, tasks, connections, 'auto');
       if (outcome.status === 'sent') sent += 1;
       if (outcome.status === 'noConnection') {

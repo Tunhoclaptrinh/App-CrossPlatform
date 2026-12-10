@@ -1,8 +1,16 @@
 import { readableAccentColor, readableOnColor } from '@/utils/colorContrast';
 import { StyleSheet } from 'react-native';
+import { Palette } from '@/constants/colors';
 import { Spacing, RadiusPresets, RadiusPresetConfig, ControlSize } from '@/constants/theme';
 import type { ThemeColors } from '@/constants/colors';
 import type { AppButtonVariant, AppButtonSize } from './types';
+
+/**
+ * Solid status fills one step darker than the status colours, so the label stays
+ * white and readable (the 500 shades only reach AA with black text).
+ */
+const SOLID_DANGER = Palette.rose[600];
+const SOLID_SUCCESS = Palette.emerald[700];
 
 export const createButtonStyles = (
   colors: ThemeColors,
@@ -66,11 +74,11 @@ export const createButtonStyles = (
       borderWidth: 0,
     },
     danger: {
-      backgroundColor: colors.error,
+      backgroundColor: SOLID_DANGER,
       borderWidth: 0,
     },
     success: {
-      backgroundColor: colors.success,
+      backgroundColor: SOLID_SUCCESS,
       borderWidth: 0,
     },
     ghost: {
@@ -169,9 +177,9 @@ export const getButtonTextColor = (
       const background =
         backgroundOverride ??
         (variant === 'danger'
-          ? colors.error
+          ? SOLID_DANGER
           : variant === 'success'
-          ? colors.success
+          ? SOLID_SUCCESS
           : variant === 'secondary'
           ? colors.secondary
           : colors.primary);

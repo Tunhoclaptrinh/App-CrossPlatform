@@ -1,6 +1,18 @@
 import type { EveSenseTemplate, EveSenseTemplateId } from '@/types/evesense';
+import { PRACTICAL_TEMPLATE_IDS, PRACTICAL_TEMPLATE_INFO } from './practicalTemplates';
 
 export const QUICK_TASK_NAME_MAX_LENGTH = 60;
+
+/** AI-backed templates: nothing is pinned until the user sets one up, and every send is reviewed. */
+const PRACTICAL_TEMPLATES: EveSenseTemplate[] = PRACTICAL_TEMPLATE_IDS.map(id => ({
+  id,
+  version: 1,
+  handler: 'gateway',
+  requiredInputs: PRACTICAL_TEMPLATE_INFO[id].inputs,
+  allowsNote: true,
+  requiresReview: true,
+  defaults: { pinned: true, reviewBeforeRun: true, includeNote: true, feedbackEnabled: true },
+}));
 
 export const EVE_SENSE_TEMPLATES: readonly EveSenseTemplate[] = [
   {
@@ -139,6 +151,7 @@ export const EVE_SENSE_TEMPLATES: readonly EveSenseTemplate[] = [
       }
     }
   },
+  ...PRACTICAL_TEMPLATES,
 ];
 
 // Runtime guards also handle unsupported IDs from deep links or stored data.

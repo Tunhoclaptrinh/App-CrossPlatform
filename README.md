@@ -1,5 +1,12 @@
 # EveSense — Multi-Repo Decoupled Workspace
 
+## Màn chat đa năng — 10/12/2026
+
+- Một luồng duy nhất: ảnh, ghi âm, lời nhắn và thẻ **bản nháp** (loại, số tiền, nơi bán, danh mục, vị trí); chỉ gửi khi bạn xác nhận.
+- Một nút mic: chạm để nói thành chữ, giữ để ghi âm, kéo trái để bỏ, vuốt lên để thả tay. Nút ＋ gom ảnh, tệp, rảnh tay, quét chữ, vị trí; gõ `/` để chọn mẫu.
+- Cách gửi: gửi ngay, hẹn giờ, khi có Wi-Fi, nhiều nơi, chỉ lưu trên máy, bản đã che số thẻ/tài khoản. Hẹn giờ chỉ chạy khi ứng dụng đang mở.
+- Sửa ảnh (xoay, cắt, che, vẽ), quét chữ ngay trên máy, nhắc việc qua lịch, chia khoản, nháp và lịch sử lưu trên máy.
+
 ## Giao diện mới — 28/11/2026
 
 - Bốn tab **Ghi nhận · Hoạt động · Mẫu · Cài đặt**; tab Cử chỉ chuyển vào Cài đặt.
@@ -13,7 +20,7 @@
 - Khung chat: header gọn một hàng (tiêu đề + dòng "nơi lưu · chế độ · ý định", nút ⓘ chi tiết và nút đóng).
 - Hoạt động: số lượng nằm trên phân đoạn (không còn thẻ thống kê), lịch sử gửi mỗi mục một hàng; Thư viện mẫu gợi ý mẫu chưa cài; Chỉnh tác vụ xem trước đúng viên thuốc ở Trang chủ.
 - Cài đặt, Phím tắt, Nâng cao: bỏ thẻ trang trí, chọn tác vụ bằng một ô chọn, nút và màu thống nhất, thông số AI dạng 3 ô số.
-- Tính năng mới: gửi lại/xóa mục lưu trên máy (Hoạt động › Trên máy), lắc máy bằng cảm biến thật, đọc phản hồi bằng giọng (TTS hệ thống), tải và chạy model AI trên máy (llama.rn) có đồng ý và kiểm tra SHA-256.
+- Tính năng mới: gửi lại/xóa mục lưu trên máy (Hoạt động › Trên máy), lắc máy bằng cảm biến thật, đọc phản hồi bằng giọng (TTS hệ thống), tải và chạy model AI trên máy (llama.rn) có đồng ý và kiểm tra SHA-256; câu trả lời trên máy không được thêm số tiền, địa điểm hay chi tiết ngoài ghi chú.
 - Bảo mật & kết nối theo SRS: ký HMAC mọi request, Gateway mã hóa AES-256-GCM (thay XOR cũ), secret trong Android Keystore, hàng đợi ghi trước khi gửi + tự thử lại theo backoff, đèn trạng thái 4 màu, HTTPS bắt buộc, xác nhận ngược (HITL), ghép nối QR (cả link mời dùng một lần từ trang quản trị Gateway), ảnh WebP/multipart, sao lưu mã hóa bằng mật khẩu.
 - Mặc định chế độ Tối. Chế độ Sáng dùng nền xám lạnh có quầng màu nhấn; thanh điều hướng là kính mờ trung tính (blur thật trên iOS và Android, `LiquidGlassBackdrop`); các thẻ màu có lớp ánh kính (`GlassSheen`).
 - Mọi vùng cuộn dùng `AppScrollView` của base; bỏ khối lời chào. Hàng story/chip cuộn ngang không hiện thanh cuộn.
@@ -572,3 +579,35 @@ workspace17tests pass. [Báo cáo và ảnh Android](docs/eveSense/ho-so-du-an/b
 ## Kiểu bề mặt Phẳng (đợt 1 refactor giao diện — 10/12/2026)
 
 Cài đặt → Hiển thị → Kiểu bề mặt → **Phẳng**: nền một màu, thanh tiêu đề và thanh tab đặc, gần như không đổ bóng. **Kính mờ** vẫn giữ giao diện cũ và hiện vẫn là mặc định. Chi tiết kỹ thuật: `docs/CONVENTIONS.md`.
+
+- Solid `danger` and `success` buttons (`AppButton`) use rose-600 / emerald-700 so their label is white at AA contrast (approved Core change, 2026-12-10).
+
+- Dates in the chat and the queue follow the app language (`vi-VN` / `en-US`), never the device default. A send that was timed or held for Wi-Fi and not yet attempted (`plannedSend`) reads as waiting: it is not a retry and does not count as unsent.
+
+- Draft card extras: up to six named fields (`payload.data.fields.custom`), often-used amounts and category chips in the amount panel, and a split-reminder offer after an expense is sent. Location asks every enabled provider and says it is working while it waits.
+
+## Sub-screens (2026-12-10)
+
+Template details, Advanced, task editor, voice/gesture and security screens share one layout: `AppScreenLayout` with the default floating pill header, `SectionLabel` + grouped rows, primary actions in the footer dock. `EveSenseShared/Disclosure` collapses large technical blocks (on-device AI, workflow catalog, native icon notes) behind a single row; `RoutingModePicker` is a row of pill radios.
+
+## Liquid surface style (2026-12-10)
+
+`themeStyle` is `'liquid' | 'apple-glass' | 'default'`; Liquid is the default. Use `isGlassStyle()` / `isGlassTheme` for "any glass" checks and `isLiquid` for Liquid-only finishing. The material lives in `constants/liquid.ts` (`liquidSurface`, `LIQUID_CARD_RADIUS = 26`): an inner bright rim plus a wide accent-tinted `boxShadow`, never `elevation`. It is applied by `AppCard`, `AppListGroup`, the pill `AppHeader`, `AppBottomNav` and the `AppScreenLayout` footer, which becomes a floating dock. Fresh installs also default to the pill radius preset; stored `'apple-glass'` from before this change is moved to Liquid once (`surfaceRevision`).
+
+`AppScreenLayout` keeps `Spacing.md` under the pill header, so content never touches it at rest or while scrolling.
+
+Scrollable screens fade their top edge (`fadingEdgeLength` in `ScreenWrapper`, Android only) so content dissolves under the header.
+
+The header pill floats over scrolling content by default (`headerFloating` in the store, "Thanh tiêu đề: Nổi / Cố định" in Settings); the fixed option keeps it above the content with a short 18 dp top fade.
+
+Connection cards (`ConnectionManager`) follow the sub-screen style: `SectionLabel` heading, `SoftIcon` row with name and URL, pill badges, tonal actions.
+
+Home quick-task rail (10/12/2026): the add button is the last item of the horizontal rail, "Gần đây" is a pill matching the task chips, and the rail uses `fadingEdgeLength` equal to its content padding so nothing is dimmed at rest. Local to `screens/EveSenseHome`.
+
+Template library (10/12/2026): solid selected chip (local style on `AppChip`), compact tiles with the handler badge on the icon row, tighter section gap. `SceneBanner` draws a left-to-right veil behind its copy for contrast (affects every screen that uses it).
+
+Practical templates (10/12/2026): 22 AI-backed templates are generated by `scripts/gen_templates.py` (workspace root) into `constants/practicalTemplates.ts`, `TemplateLibrary/practicalIcons.ts`, the locale files, the Gateway workflow catalogue and `server/deploy/n8n/workflows/`. Edit the table there, never the outputs, then run `pnpm run workflows:sync`. Setup: `server/deploy/n8n/AI_TEMPLATES.md`.
+
+Template thumbnails and flow (10/12/2026): `TemplateThumb` draws input → template → handler from the category colour; `TemplateDetails` shows `TemplateFlow`, whose texts (`fields`, `check`, `rule`) are written by `scripts/gen_templates.py` from the same table that builds the n8n workflows.
+
+AI results (10/12/2026): the generated workflows answer with `aiReply` (labelled lines of the extracted data); the capture sheet already shows and reads it. The Gateway forwards `status`, `eventId` and `aiReply`. The workflow AI step is limited to 8 s because the app waits 10 s.

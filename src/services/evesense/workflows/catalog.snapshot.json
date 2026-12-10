@@ -1,7 +1,1314 @@
 {
   "schemaVersion": 1,
-  "revision": "3c4a3024eba90739fc76014b0bc72549097423139d92039386ba25d0102edf5e",
+  "revision": "562cb7b98b43058f1ce82b3bf909c0b22a6fea6636613aee28c9aea2dd660ccc",
   "workflows": [
+    {
+      "schemaVersion": 1,
+      "id": "ai-asset-handover",
+      "version": "1.0.0",
+      "provider": "n8n",
+      "readiness": "setup_required",
+      "templateId": "asset_handover",
+      "name": {
+        "vi": "Bàn giao tài sản",
+        "en": "Asset handover"
+      },
+      "summary": {
+        "vi": "Ghi tình trạng, người giao và người nhận. Workflow n8n có sẵn node AI.",
+        "en": "Record condition, giver and receiver. n8n workflow with an AI node."
+      },
+      "category": "inventory",
+      "inputs": [
+        "image",
+        "text"
+      ],
+      "requiredInputs": [
+        "image",
+        "text"
+      ],
+      "inputPolicy": "all_required",
+      "outputs": [
+        "ai_reply"
+      ],
+      "requirements": [
+        "n8n",
+        "gemini"
+      ],
+      "reviewRequired": true,
+      "offlineSupported": false,
+      "model": {
+        "execution": "external_workflow",
+        "capabilities": [
+          "text",
+          "image"
+        ],
+        "configurable": true
+      },
+      "artifact": {
+        "path": "deploy/n8n/workflows/evesense_ai_asset_handover.json",
+        "sha256": "4d01282a2699e81d3d0ca7bd5e2d5a5c26d3783e4f55aca18b7a34277cce0a68"
+      },
+      "guidePath": "deploy/n8n/AI_TEMPLATES.md",
+      "setup": [
+        {
+          "vi": "Import file vào n8n, tạo credential Header Auth tên x-goog-api-key và gắn vào node AI.",
+          "en": "Import into n8n, create a Header Auth credential named x-goog-api-key and attach it to the AI node."
+        },
+        {
+          "vi": "Bật workflow, dán URL webhook vào kết nối trong app rồi bấm Gửi thử.",
+          "en": "Activate it, paste the webhook URL into an app connection and send a test."
+        },
+        {
+          "vi": "Thêm node lưu dữ liệu (Sheets, Notion, cơ sở dữ liệu) trước khi dùng thật.",
+          "en": "Add a storage node (Sheets, Notion, database) before real use."
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "ai-business-card",
+      "version": "1.0.0",
+      "provider": "n8n",
+      "readiness": "setup_required",
+      "templateId": "business_card",
+      "name": {
+        "vi": "Danh thiếp",
+        "en": "Business card"
+      },
+      "summary": {
+        "vi": "Chụp danh thiếp thành thông tin liên hệ. Workflow n8n có sẵn node AI.",
+        "en": "Turn a card into a contact. n8n workflow with an AI node."
+      },
+      "category": "archive",
+      "inputs": [
+        "image"
+      ],
+      "requiredInputs": [
+        "image"
+      ],
+      "inputPolicy": "all_required",
+      "outputs": [
+        "ai_reply"
+      ],
+      "requirements": [
+        "n8n",
+        "gemini"
+      ],
+      "reviewRequired": true,
+      "offlineSupported": false,
+      "model": {
+        "execution": "external_workflow",
+        "capabilities": [
+          "image"
+        ],
+        "configurable": true
+      },
+      "artifact": {
+        "path": "deploy/n8n/workflows/evesense_ai_business_card.json",
+        "sha256": "b4e5ff890486f33e3dc209db4cbce3bf45d3484accb4f7ad9f26b7e15ce9a52e"
+      },
+      "guidePath": "deploy/n8n/AI_TEMPLATES.md",
+      "setup": [
+        {
+          "vi": "Import file vào n8n, tạo credential Header Auth tên x-goog-api-key và gắn vào node AI.",
+          "en": "Import into n8n, create a Header Auth credential named x-goog-api-key and attach it to the AI node."
+        },
+        {
+          "vi": "Bật workflow, dán URL webhook vào kết nối trong app rồi bấm Gửi thử.",
+          "en": "Activate it, paste the webhook URL into an app connection and send a test."
+        },
+        {
+          "vi": "Thêm node lưu dữ liệu (Sheets, Notion, cơ sở dữ liệu) trước khi dùng thật.",
+          "en": "Add a storage node (Sheets, Notion, database) before real use."
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "ai-customer-feedback",
+      "version": "1.0.0",
+      "provider": "n8n",
+      "readiness": "setup_required",
+      "templateId": "customer_feedback",
+      "name": {
+        "vi": "Phản ánh khách hàng",
+        "en": "Customer feedback"
+      },
+      "summary": {
+        "vi": "Phân loại mức độ và gợi ý trả lời. Workflow n8n có sẵn node AI.",
+        "en": "Classify severity and draft a reply. n8n workflow with an AI node."
+      },
+      "category": "assistant",
+      "inputs": [
+        "text"
+      ],
+      "requiredInputs": [
+        "text"
+      ],
+      "inputPolicy": "all_required",
+      "outputs": [
+        "ai_reply"
+      ],
+      "requirements": [
+        "n8n",
+        "gemini"
+      ],
+      "reviewRequired": true,
+      "offlineSupported": false,
+      "model": {
+        "execution": "external_workflow",
+        "capabilities": [
+          "text"
+        ],
+        "configurable": true
+      },
+      "artifact": {
+        "path": "deploy/n8n/workflows/evesense_ai_customer_feedback.json",
+        "sha256": "b3235079d8b638c79985bd1b2fe22ad19f0b4c8ff604d86307ea44749571799e"
+      },
+      "guidePath": "deploy/n8n/AI_TEMPLATES.md",
+      "setup": [
+        {
+          "vi": "Import file vào n8n, tạo credential Header Auth tên x-goog-api-key và gắn vào node AI.",
+          "en": "Import into n8n, create a Header Auth credential named x-goog-api-key and attach it to the AI node."
+        },
+        {
+          "vi": "Bật workflow, dán URL webhook vào kết nối trong app rồi bấm Gửi thử.",
+          "en": "Activate it, paste the webhook URL into an app connection and send a test."
+        },
+        {
+          "vi": "Thêm node lưu dữ liệu (Sheets, Notion, cơ sở dữ liệu) trước khi dùng thật.",
+          "en": "Add a storage node (Sheets, Notion, database) before real use."
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "ai-customer-visit",
+      "version": "1.0.0",
+      "provider": "n8n",
+      "readiness": "setup_required",
+      "templateId": "customer_visit",
+      "name": {
+        "vi": "Thăm khách hàng",
+        "en": "Customer visit"
+      },
+      "summary": {
+        "vi": "Ghi nhu cầu, phản hồi và bước tiếp theo. Workflow n8n có sẵn node AI.",
+        "en": "Needs, feedback and next step. n8n workflow with an AI node."
+      },
+      "category": "incident",
+      "inputs": [
+        "text"
+      ],
+      "requiredInputs": [
+        "text"
+      ],
+      "inputPolicy": "all_required",
+      "outputs": [
+        "ai_reply"
+      ],
+      "requirements": [
+        "n8n",
+        "gemini"
+      ],
+      "reviewRequired": true,
+      "offlineSupported": false,
+      "model": {
+        "execution": "external_workflow",
+        "capabilities": [
+          "text"
+        ],
+        "configurable": true
+      },
+      "artifact": {
+        "path": "deploy/n8n/workflows/evesense_ai_customer_visit.json",
+        "sha256": "6848a840b1e1f15cdc1fc9a0b9624a111f51e2c8e1f58a4aaa472f65fa63f34d"
+      },
+      "guidePath": "deploy/n8n/AI_TEMPLATES.md",
+      "setup": [
+        {
+          "vi": "Import file vào n8n, tạo credential Header Auth tên x-goog-api-key và gắn vào node AI.",
+          "en": "Import into n8n, create a Header Auth credential named x-goog-api-key and attach it to the AI node."
+        },
+        {
+          "vi": "Bật workflow, dán URL webhook vào kết nối trong app rồi bấm Gửi thử.",
+          "en": "Activate it, paste the webhook URL into an app connection and send a test."
+        },
+        {
+          "vi": "Thêm node lưu dữ liệu (Sheets, Notion, cơ sở dữ liệu) trước khi dùng thật.",
+          "en": "Add a storage node (Sheets, Notion, database) before real use."
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "ai-daily-report",
+      "version": "1.0.0",
+      "provider": "n8n",
+      "readiness": "setup_required",
+      "templateId": "daily_report",
+      "name": {
+        "vi": "Báo cáo ngày",
+        "en": "Daily report"
+      },
+      "summary": {
+        "vi": "Tóm tắt việc đã làm, vướng mắc, kế hoạch. Workflow n8n có sẵn node AI.",
+        "en": "Done, blockers and next steps. n8n workflow with an AI node."
+      },
+      "category": "assistant",
+      "inputs": [
+        "text"
+      ],
+      "requiredInputs": [
+        "text"
+      ],
+      "inputPolicy": "all_required",
+      "outputs": [
+        "ai_reply"
+      ],
+      "requirements": [
+        "n8n",
+        "gemini"
+      ],
+      "reviewRequired": true,
+      "offlineSupported": false,
+      "model": {
+        "execution": "external_workflow",
+        "capabilities": [
+          "text"
+        ],
+        "configurable": true
+      },
+      "artifact": {
+        "path": "deploy/n8n/workflows/evesense_ai_daily_report.json",
+        "sha256": "64c7cdcbb4253768ccd4b40d448f1bcc5df95fd9e649d3048afb6b4873b7ced2"
+      },
+      "guidePath": "deploy/n8n/AI_TEMPLATES.md",
+      "setup": [
+        {
+          "vi": "Import file vào n8n, tạo credential Header Auth tên x-goog-api-key và gắn vào node AI.",
+          "en": "Import into n8n, create a Header Auth credential named x-goog-api-key and attach it to the AI node."
+        },
+        {
+          "vi": "Bật workflow, dán URL webhook vào kết nối trong app rồi bấm Gửi thử.",
+          "en": "Activate it, paste the webhook URL into an app connection and send a test."
+        },
+        {
+          "vi": "Thêm node lưu dữ liệu (Sheets, Notion, cơ sở dữ liệu) trước khi dùng thật.",
+          "en": "Add a storage node (Sheets, Notion, database) before real use."
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "ai-debt-note",
+      "version": "1.0.0",
+      "provider": "n8n",
+      "readiness": "setup_required",
+      "templateId": "debt_note",
+      "name": {
+        "vi": "Ghi nợ, cho vay",
+        "en": "Debts and loans"
+      },
+      "summary": {
+        "vi": "Ai nợ ai bao nhiêu và hẹn trả khi nào. Workflow n8n có sẵn node AI.",
+        "en": "Who owes whom, how much and when it is due. n8n workflow with an AI node."
+      },
+      "category": "expense",
+      "inputs": [
+        "text"
+      ],
+      "requiredInputs": [
+        "text"
+      ],
+      "inputPolicy": "all_required",
+      "outputs": [
+        "ai_reply"
+      ],
+      "requirements": [
+        "n8n",
+        "gemini"
+      ],
+      "reviewRequired": true,
+      "offlineSupported": false,
+      "model": {
+        "execution": "external_workflow",
+        "capabilities": [
+          "text"
+        ],
+        "configurable": true
+      },
+      "artifact": {
+        "path": "deploy/n8n/workflows/evesense_ai_debt_note.json",
+        "sha256": "ce8ba69c8664f27c681d496159dd46bdf69e1409e56e95ade6e991f72af54613"
+      },
+      "guidePath": "deploy/n8n/AI_TEMPLATES.md",
+      "setup": [
+        {
+          "vi": "Import file vào n8n, tạo credential Header Auth tên x-goog-api-key và gắn vào node AI.",
+          "en": "Import into n8n, create a Header Auth credential named x-goog-api-key and attach it to the AI node."
+        },
+        {
+          "vi": "Bật workflow, dán URL webhook vào kết nối trong app rồi bấm Gửi thử.",
+          "en": "Activate it, paste the webhook URL into an app connection and send a test."
+        },
+        {
+          "vi": "Thêm node lưu dữ liệu (Sheets, Notion, cơ sở dữ liệu) trước khi dùng thật.",
+          "en": "Add a storage node (Sheets, Notion, database) before real use."
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "ai-delivery-proof",
+      "version": "1.0.0",
+      "provider": "n8n",
+      "readiness": "setup_required",
+      "templateId": "delivery_proof",
+      "name": {
+        "vi": "Xác nhận giao hàng",
+        "en": "Proof of delivery"
+      },
+      "summary": {
+        "vi": "Ảnh kiện hàng làm bằng chứng đã giao. Workflow n8n có sẵn node AI.",
+        "en": "Parcel photo as delivery evidence. n8n workflow with an AI node."
+      },
+      "category": "incident",
+      "inputs": [
+        "image"
+      ],
+      "requiredInputs": [
+        "image"
+      ],
+      "inputPolicy": "all_required",
+      "outputs": [
+        "ai_reply"
+      ],
+      "requirements": [
+        "n8n",
+        "gemini"
+      ],
+      "reviewRequired": true,
+      "offlineSupported": false,
+      "model": {
+        "execution": "external_workflow",
+        "capabilities": [
+          "image"
+        ],
+        "configurable": true
+      },
+      "artifact": {
+        "path": "deploy/n8n/workflows/evesense_ai_delivery_proof.json",
+        "sha256": "63c628772303b23fb2e5c7f6cf477782ab0f31238e6d9cb74e3cb2d65672ea2f"
+      },
+      "guidePath": "deploy/n8n/AI_TEMPLATES.md",
+      "setup": [
+        {
+          "vi": "Import file vào n8n, tạo credential Header Auth tên x-goog-api-key và gắn vào node AI.",
+          "en": "Import into n8n, create a Header Auth credential named x-goog-api-key and attach it to the AI node."
+        },
+        {
+          "vi": "Bật workflow, dán URL webhook vào kết nối trong app rồi bấm Gửi thử.",
+          "en": "Activate it, paste the webhook URL into an app connection and send a test."
+        },
+        {
+          "vi": "Thêm node lưu dữ liệu (Sheets, Notion, cơ sở dữ liệu) trước khi dùng thật.",
+          "en": "Add a storage node (Sheets, Notion, database) before real use."
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "ai-document-summary",
+      "version": "1.0.0",
+      "provider": "n8n",
+      "readiness": "setup_required",
+      "templateId": "document_summary",
+      "name": {
+        "vi": "Tóm tắt tài liệu",
+        "en": "Summarise a document"
+      },
+      "summary": {
+        "vi": "Gửi PDF, nhận ý chính và việc cần chú ý. Workflow n8n có sẵn node AI.",
+        "en": "Key points and things to watch. n8n workflow with an AI node."
+      },
+      "category": "archive",
+      "inputs": [
+        "files"
+      ],
+      "requiredInputs": [
+        "files"
+      ],
+      "inputPolicy": "all_required",
+      "outputs": [
+        "ai_reply"
+      ],
+      "requirements": [
+        "n8n",
+        "gemini"
+      ],
+      "reviewRequired": true,
+      "offlineSupported": false,
+      "model": {
+        "execution": "external_workflow",
+        "capabilities": [
+          "text"
+        ],
+        "configurable": true
+      },
+      "artifact": {
+        "path": "deploy/n8n/workflows/evesense_ai_document_summary.json",
+        "sha256": "2e15df6b2b02c95e7a167700b54a691f34ddc9ddc382c530b61110fde1bdc80c"
+      },
+      "guidePath": "deploy/n8n/AI_TEMPLATES.md",
+      "setup": [
+        {
+          "vi": "Import file vào n8n, tạo credential Header Auth tên x-goog-api-key và gắn vào node AI.",
+          "en": "Import into n8n, create a Header Auth credential named x-goog-api-key and attach it to the AI node."
+        },
+        {
+          "vi": "Bật workflow, dán URL webhook vào kết nối trong app rồi bấm Gửi thử.",
+          "en": "Activate it, paste the webhook URL into an app connection and send a test."
+        },
+        {
+          "vi": "Thêm node lưu dữ liệu (Sheets, Notion, cơ sở dữ liệu) trước khi dùng thật.",
+          "en": "Add a storage node (Sheets, Notion, database) before real use."
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "ai-follow-up",
+      "version": "1.0.0",
+      "provider": "n8n",
+      "readiness": "setup_required",
+      "templateId": "follow_up",
+      "name": {
+        "vi": "Hẹn gọi lại",
+        "en": "Follow up"
+      },
+      "summary": {
+        "vi": "Ghi khách cần liên hệ lại và nội dung. Workflow n8n có sẵn node AI.",
+        "en": "Who to call back and about what. n8n workflow with an AI node."
+      },
+      "category": "assistant",
+      "inputs": [
+        "text"
+      ],
+      "requiredInputs": [
+        "text"
+      ],
+      "inputPolicy": "all_required",
+      "outputs": [
+        "ai_reply"
+      ],
+      "requirements": [
+        "n8n",
+        "gemini"
+      ],
+      "reviewRequired": true,
+      "offlineSupported": false,
+      "model": {
+        "execution": "external_workflow",
+        "capabilities": [
+          "text"
+        ],
+        "configurable": true
+      },
+      "artifact": {
+        "path": "deploy/n8n/workflows/evesense_ai_follow_up.json",
+        "sha256": "382b02cf638b0b1134529a76c2d0a8c549f97acb2223d06bcd38e6e429f96edb"
+      },
+      "guidePath": "deploy/n8n/AI_TEMPLATES.md",
+      "setup": [
+        {
+          "vi": "Import file vào n8n, tạo credential Header Auth tên x-goog-api-key và gắn vào node AI.",
+          "en": "Import into n8n, create a Header Auth credential named x-goog-api-key and attach it to the AI node."
+        },
+        {
+          "vi": "Bật workflow, dán URL webhook vào kết nối trong app rồi bấm Gửi thử.",
+          "en": "Activate it, paste the webhook URL into an app connection and send a test."
+        },
+        {
+          "vi": "Thêm node lưu dữ liệu (Sheets, Notion, cơ sở dữ liệu) trước khi dùng thật.",
+          "en": "Add a storage node (Sheets, Notion, database) before real use."
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "ai-idea-note",
+      "version": "1.0.0",
+      "provider": "n8n",
+      "readiness": "setup_required",
+      "templateId": "idea_note",
+      "name": {
+        "vi": "Ý tưởng nhanh",
+        "en": "Quick idea"
+      },
+      "summary": {
+        "vi": "Nói ý tưởng, nhận bản viết gọn và nhãn. Workflow n8n có sẵn node AI.",
+        "en": "Speak an idea and get a tidy note. n8n workflow with an AI node."
+      },
+      "category": "archive",
+      "inputs": [
+        "text"
+      ],
+      "requiredInputs": [
+        "text"
+      ],
+      "inputPolicy": "all_required",
+      "outputs": [
+        "ai_reply"
+      ],
+      "requirements": [
+        "n8n",
+        "gemini"
+      ],
+      "reviewRequired": true,
+      "offlineSupported": false,
+      "model": {
+        "execution": "external_workflow",
+        "capabilities": [
+          "text"
+        ],
+        "configurable": true
+      },
+      "artifact": {
+        "path": "deploy/n8n/workflows/evesense_ai_idea_note.json",
+        "sha256": "f47d426ccbdee461ddf23bfa871c42228213d74df536da97900d7cfecd9a3c92"
+      },
+      "guidePath": "deploy/n8n/AI_TEMPLATES.md",
+      "setup": [
+        {
+          "vi": "Import file vào n8n, tạo credential Header Auth tên x-goog-api-key và gắn vào node AI.",
+          "en": "Import into n8n, create a Header Auth credential named x-goog-api-key and attach it to the AI node."
+        },
+        {
+          "vi": "Bật workflow, dán URL webhook vào kết nối trong app rồi bấm Gửi thử.",
+          "en": "Activate it, paste the webhook URL into an app connection and send a test."
+        },
+        {
+          "vi": "Thêm node lưu dữ liệu (Sheets, Notion, cơ sở dữ liệu) trước khi dùng thật.",
+          "en": "Add a storage node (Sheets, Notion, database) before real use."
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "ai-maintenance-request",
+      "version": "1.0.0",
+      "provider": "n8n",
+      "readiness": "setup_required",
+      "templateId": "maintenance_request",
+      "name": {
+        "vi": "Báo hỏng, bảo trì",
+        "en": "Maintenance request"
+      },
+      "summary": {
+        "vi": "Ảnh chỗ hỏng và vị trí để lập phiếu. Workflow n8n có sẵn node AI.",
+        "en": "Photo and location to open a ticket. n8n workflow with an AI node."
+      },
+      "category": "incident",
+      "inputs": [
+        "image",
+        "text"
+      ],
+      "requiredInputs": [
+        "image",
+        "text"
+      ],
+      "inputPolicy": "all_required",
+      "outputs": [
+        "ai_reply"
+      ],
+      "requirements": [
+        "n8n",
+        "gemini"
+      ],
+      "reviewRequired": true,
+      "offlineSupported": false,
+      "model": {
+        "execution": "external_workflow",
+        "capabilities": [
+          "text",
+          "image"
+        ],
+        "configurable": true
+      },
+      "artifact": {
+        "path": "deploy/n8n/workflows/evesense_ai_maintenance_request.json",
+        "sha256": "7226a7c60fff4621d80e64cde224e6fd3dfff72b2653ca3e4a9a8b35b7797c9d"
+      },
+      "guidePath": "deploy/n8n/AI_TEMPLATES.md",
+      "setup": [
+        {
+          "vi": "Import file vào n8n, tạo credential Header Auth tên x-goog-api-key và gắn vào node AI.",
+          "en": "Import into n8n, create a Header Auth credential named x-goog-api-key and attach it to the AI node."
+        },
+        {
+          "vi": "Bật workflow, dán URL webhook vào kết nối trong app rồi bấm Gửi thử.",
+          "en": "Activate it, paste the webhook URL into an app connection and send a test."
+        },
+        {
+          "vi": "Thêm node lưu dữ liệu (Sheets, Notion, cơ sở dữ liệu) trước khi dùng thật.",
+          "en": "Add a storage node (Sheets, Notion, database) before real use."
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "ai-medicine-cabinet",
+      "version": "1.0.0",
+      "provider": "n8n",
+      "readiness": "setup_required",
+      "templateId": "medicine_cabinet",
+      "name": {
+        "vi": "Tủ thuốc",
+        "en": "Medicine cabinet"
+      },
+      "summary": {
+        "vi": "Ghi tên thuốc và hạn dùng từ vỏ hộp. Workflow n8n có sẵn node AI.",
+        "en": "Record names and expiry dates from the box. n8n workflow with an AI node."
+      },
+      "category": "inventory",
+      "inputs": [
+        "image"
+      ],
+      "requiredInputs": [
+        "image"
+      ],
+      "inputPolicy": "all_required",
+      "outputs": [
+        "ai_reply"
+      ],
+      "requirements": [
+        "n8n",
+        "gemini"
+      ],
+      "reviewRequired": true,
+      "offlineSupported": false,
+      "model": {
+        "execution": "external_workflow",
+        "capabilities": [
+          "image"
+        ],
+        "configurable": true
+      },
+      "artifact": {
+        "path": "deploy/n8n/workflows/evesense_ai_medicine_cabinet.json",
+        "sha256": "6dfc4c95d02f83d25d9d20a596a8b59002b85e3498042625764b1cd6794c3ff4"
+      },
+      "guidePath": "deploy/n8n/AI_TEMPLATES.md",
+      "setup": [
+        {
+          "vi": "Import file vào n8n, tạo credential Header Auth tên x-goog-api-key và gắn vào node AI.",
+          "en": "Import into n8n, create a Header Auth credential named x-goog-api-key and attach it to the AI node."
+        },
+        {
+          "vi": "Bật workflow, dán URL webhook vào kết nối trong app rồi bấm Gửi thử.",
+          "en": "Activate it, paste the webhook URL into an app connection and send a test."
+        },
+        {
+          "vi": "Thêm node lưu dữ liệu (Sheets, Notion, cơ sở dữ liệu) trước khi dùng thật.",
+          "en": "Add a storage node (Sheets, Notion, database) before real use."
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "ai-meeting-minutes",
+      "version": "1.0.0",
+      "provider": "n8n",
+      "readiness": "setup_required",
+      "templateId": "meeting_minutes",
+      "name": {
+        "vi": "Biên bản họp",
+        "en": "Meeting minutes"
+      },
+      "summary": {
+        "vi": "Gom ý chính, quyết định và việc được giao. Workflow n8n có sẵn node AI.",
+        "en": "Summarise points, decisions and actions. n8n workflow with an AI node."
+      },
+      "category": "assistant",
+      "inputs": [
+        "text"
+      ],
+      "requiredInputs": [
+        "text"
+      ],
+      "inputPolicy": "all_required",
+      "outputs": [
+        "ai_reply"
+      ],
+      "requirements": [
+        "n8n",
+        "gemini"
+      ],
+      "reviewRequired": true,
+      "offlineSupported": false,
+      "model": {
+        "execution": "external_workflow",
+        "capabilities": [
+          "text"
+        ],
+        "configurable": true
+      },
+      "artifact": {
+        "path": "deploy/n8n/workflows/evesense_ai_meeting_minutes.json",
+        "sha256": "573b8fb368aaf94a4096d7e90e65d16f2c76c5a46ee0167e65b48bcaa1697d89"
+      },
+      "guidePath": "deploy/n8n/AI_TEMPLATES.md",
+      "setup": [
+        {
+          "vi": "Import file vào n8n, tạo credential Header Auth tên x-goog-api-key và gắn vào node AI.",
+          "en": "Import into n8n, create a Header Auth credential named x-goog-api-key and attach it to the AI node."
+        },
+        {
+          "vi": "Bật workflow, dán URL webhook vào kết nối trong app rồi bấm Gửi thử.",
+          "en": "Activate it, paste the webhook URL into an app connection and send a test."
+        },
+        {
+          "vi": "Thêm node lưu dữ liệu (Sheets, Notion, cơ sở dữ liệu) trước khi dùng thật.",
+          "en": "Add a storage node (Sheets, Notion, database) before real use."
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "ai-photo-translate",
+      "version": "1.0.0",
+      "provider": "n8n",
+      "readiness": "setup_required",
+      "templateId": "photo_translate",
+      "name": {
+        "vi": "Dịch từ ảnh",
+        "en": "Translate a photo"
+      },
+      "summary": {
+        "vi": "Chụp biển, thực đơn, tài liệu để dịch. Workflow n8n có sẵn node AI.",
+        "en": "Translate signs, menus and documents. n8n workflow with an AI node."
+      },
+      "category": "archive",
+      "inputs": [
+        "image"
+      ],
+      "requiredInputs": [
+        "image"
+      ],
+      "inputPolicy": "all_required",
+      "outputs": [
+        "ai_reply"
+      ],
+      "requirements": [
+        "n8n",
+        "gemini"
+      ],
+      "reviewRequired": true,
+      "offlineSupported": false,
+      "model": {
+        "execution": "external_workflow",
+        "capabilities": [
+          "image"
+        ],
+        "configurable": true
+      },
+      "artifact": {
+        "path": "deploy/n8n/workflows/evesense_ai_photo_translate.json",
+        "sha256": "df20f24edcedfedeace83706394d88393a39476946f32f67b1293d3519b1ed6a"
+      },
+      "guidePath": "deploy/n8n/AI_TEMPLATES.md",
+      "setup": [
+        {
+          "vi": "Import file vào n8n, tạo credential Header Auth tên x-goog-api-key và gắn vào node AI.",
+          "en": "Import into n8n, create a Header Auth credential named x-goog-api-key and attach it to the AI node."
+        },
+        {
+          "vi": "Bật workflow, dán URL webhook vào kết nối trong app rồi bấm Gửi thử.",
+          "en": "Activate it, paste the webhook URL into an app connection and send a test."
+        },
+        {
+          "vi": "Thêm node lưu dữ liệu (Sheets, Notion, cơ sở dữ liệu) trước khi dùng thật.",
+          "en": "Add a storage node (Sheets, Notion, database) before real use."
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "ai-price-check",
+      "version": "1.0.0",
+      "provider": "n8n",
+      "readiness": "setup_required",
+      "templateId": "price_check",
+      "name": {
+        "vi": "Soi giá",
+        "en": "Price check"
+      },
+      "summary": {
+        "vi": "Chụp nhãn giá để lưu và so sánh sau. Workflow n8n có sẵn node AI.",
+        "en": "Save price tags to compare later. n8n workflow with an AI node."
+      },
+      "category": "inventory",
+      "inputs": [
+        "image"
+      ],
+      "requiredInputs": [
+        "image"
+      ],
+      "inputPolicy": "all_required",
+      "outputs": [
+        "ai_reply"
+      ],
+      "requirements": [
+        "n8n",
+        "gemini"
+      ],
+      "reviewRequired": true,
+      "offlineSupported": false,
+      "model": {
+        "execution": "external_workflow",
+        "capabilities": [
+          "image"
+        ],
+        "configurable": true
+      },
+      "artifact": {
+        "path": "deploy/n8n/workflows/evesense_ai_price_check.json",
+        "sha256": "5b15a3538f0c2b1d1f113d56b46b1ad2983b76c03de0df31d22a3aa2ab5329bd"
+      },
+      "guidePath": "deploy/n8n/AI_TEMPLATES.md",
+      "setup": [
+        {
+          "vi": "Import file vào n8n, tạo credential Header Auth tên x-goog-api-key và gắn vào node AI.",
+          "en": "Import into n8n, create a Header Auth credential named x-goog-api-key and attach it to the AI node."
+        },
+        {
+          "vi": "Bật workflow, dán URL webhook vào kết nối trong app rồi bấm Gửi thử.",
+          "en": "Activate it, paste the webhook URL into an app connection and send a test."
+        },
+        {
+          "vi": "Thêm node lưu dữ liệu (Sheets, Notion, cơ sở dữ liệu) trước khi dùng thật.",
+          "en": "Add a storage node (Sheets, Notion, database) before real use."
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "ai-site-checkin",
+      "version": "1.0.0",
+      "provider": "n8n",
+      "readiness": "setup_required",
+      "templateId": "site_checkin",
+      "name": {
+        "vi": "Check-in hiện trường",
+        "en": "Site check-in"
+      },
+      "summary": {
+        "vi": "Ảnh tại chỗ kèm vị trí và giờ đến. Workflow n8n có sẵn node AI.",
+        "en": "On-site photo with place and arrival time. n8n workflow with an AI node."
+      },
+      "category": "incident",
+      "inputs": [
+        "image"
+      ],
+      "requiredInputs": [
+        "image"
+      ],
+      "inputPolicy": "all_required",
+      "outputs": [
+        "ai_reply"
+      ],
+      "requirements": [
+        "n8n",
+        "gemini"
+      ],
+      "reviewRequired": true,
+      "offlineSupported": false,
+      "model": {
+        "execution": "external_workflow",
+        "capabilities": [
+          "image"
+        ],
+        "configurable": true
+      },
+      "artifact": {
+        "path": "deploy/n8n/workflows/evesense_ai_site_checkin.json",
+        "sha256": "d3f9c2cbb1cc42a04232471edbddab60adbaffc4d32420695b51ada096f56105"
+      },
+      "guidePath": "deploy/n8n/AI_TEMPLATES.md",
+      "setup": [
+        {
+          "vi": "Import file vào n8n, tạo credential Header Auth tên x-goog-api-key và gắn vào node AI.",
+          "en": "Import into n8n, create a Header Auth credential named x-goog-api-key and attach it to the AI node."
+        },
+        {
+          "vi": "Bật workflow, dán URL webhook vào kết nối trong app rồi bấm Gửi thử.",
+          "en": "Activate it, paste the webhook URL into an app connection and send a test."
+        },
+        {
+          "vi": "Thêm node lưu dữ liệu (Sheets, Notion, cơ sở dữ liệu) trước khi dùng thật.",
+          "en": "Add a storage node (Sheets, Notion, database) before real use."
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "ai-split-bill",
+      "version": "1.0.0",
+      "provider": "n8n",
+      "readiness": "setup_required",
+      "templateId": "split_bill",
+      "name": {
+        "vi": "Chia tiền nhóm",
+        "en": "Split a bill"
+      },
+      "summary": {
+        "vi": "Chụp hóa đơn, ghi ai cùng ăn để chia phần. Workflow n8n có sẵn node AI.",
+        "en": "Snap a receipt and note who shares it. n8n workflow with an AI node."
+      },
+      "category": "expense",
+      "inputs": [
+        "image"
+      ],
+      "requiredInputs": [
+        "image"
+      ],
+      "inputPolicy": "all_required",
+      "outputs": [
+        "ai_reply"
+      ],
+      "requirements": [
+        "n8n",
+        "gemini"
+      ],
+      "reviewRequired": true,
+      "offlineSupported": false,
+      "model": {
+        "execution": "external_workflow",
+        "capabilities": [
+          "image"
+        ],
+        "configurable": true
+      },
+      "artifact": {
+        "path": "deploy/n8n/workflows/evesense_ai_split_bill.json",
+        "sha256": "124f16ad5cfac1eb94586353fd9066e8c5ce1851a2ccc794fb2de298c9920d0b"
+      },
+      "guidePath": "deploy/n8n/AI_TEMPLATES.md",
+      "setup": [
+        {
+          "vi": "Import file vào n8n, tạo credential Header Auth tên x-goog-api-key và gắn vào node AI.",
+          "en": "Import into n8n, create a Header Auth credential named x-goog-api-key and attach it to the AI node."
+        },
+        {
+          "vi": "Bật workflow, dán URL webhook vào kết nối trong app rồi bấm Gửi thử.",
+          "en": "Activate it, paste the webhook URL into an app connection and send a test."
+        },
+        {
+          "vi": "Thêm node lưu dữ liệu (Sheets, Notion, cơ sở dữ liệu) trước khi dùng thật.",
+          "en": "Add a storage node (Sheets, Notion, database) before real use."
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "ai-stock-count",
+      "version": "1.0.0",
+      "provider": "n8n",
+      "readiness": "setup_required",
+      "templateId": "stock_count",
+      "name": {
+        "vi": "Kiểm hàng tồn",
+        "en": "Stock count"
+      },
+      "summary": {
+        "vi": "Chụp kệ hàng, ghi số lượng đếm được. Workflow n8n có sẵn node AI.",
+        "en": "Photograph a shelf and record counts. n8n workflow with an AI node."
+      },
+      "category": "inventory",
+      "inputs": [
+        "image",
+        "text"
+      ],
+      "requiredInputs": [
+        "image",
+        "text"
+      ],
+      "inputPolicy": "all_required",
+      "outputs": [
+        "ai_reply"
+      ],
+      "requirements": [
+        "n8n",
+        "gemini"
+      ],
+      "reviewRequired": true,
+      "offlineSupported": false,
+      "model": {
+        "execution": "external_workflow",
+        "capabilities": [
+          "text",
+          "image"
+        ],
+        "configurable": true
+      },
+      "artifact": {
+        "path": "deploy/n8n/workflows/evesense_ai_stock_count.json",
+        "sha256": "ba2faf5d93ea4eca7193bb101e7cfe219cbb5f7a9b1040bd35c144f92a5ad7f6"
+      },
+      "guidePath": "deploy/n8n/AI_TEMPLATES.md",
+      "setup": [
+        {
+          "vi": "Import file vào n8n, tạo credential Header Auth tên x-goog-api-key và gắn vào node AI.",
+          "en": "Import into n8n, create a Header Auth credential named x-goog-api-key and attach it to the AI node."
+        },
+        {
+          "vi": "Bật workflow, dán URL webhook vào kết nối trong app rồi bấm Gửi thử.",
+          "en": "Activate it, paste the webhook URL into an app connection and send a test."
+        },
+        {
+          "vi": "Thêm node lưu dữ liệu (Sheets, Notion, cơ sở dữ liệu) trước khi dùng thật.",
+          "en": "Add a storage node (Sheets, Notion, database) before real use."
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "ai-study-note",
+      "version": "1.0.0",
+      "provider": "n8n",
+      "readiness": "setup_required",
+      "templateId": "study_note",
+      "name": {
+        "vi": "Ghi chép bài học",
+        "en": "Study note"
+      },
+      "summary": {
+        "vi": "Chụp bảng, trang sách thành ghi chú gọn. Workflow n8n có sẵn node AI.",
+        "en": "Boards and pages into short notes. n8n workflow with an AI node."
+      },
+      "category": "archive",
+      "inputs": [
+        "image"
+      ],
+      "requiredInputs": [
+        "image"
+      ],
+      "inputPolicy": "all_required",
+      "outputs": [
+        "ai_reply"
+      ],
+      "requirements": [
+        "n8n",
+        "gemini"
+      ],
+      "reviewRequired": true,
+      "offlineSupported": false,
+      "model": {
+        "execution": "external_workflow",
+        "capabilities": [
+          "image"
+        ],
+        "configurable": true
+      },
+      "artifact": {
+        "path": "deploy/n8n/workflows/evesense_ai_study_note.json",
+        "sha256": "64cf28cfaeea7313a91d731ef28583146c2981d7e8de8d17fcf3a71f5565103e"
+      },
+      "guidePath": "deploy/n8n/AI_TEMPLATES.md",
+      "setup": [
+        {
+          "vi": "Import file vào n8n, tạo credential Header Auth tên x-goog-api-key và gắn vào node AI.",
+          "en": "Import into n8n, create a Header Auth credential named x-goog-api-key and attach it to the AI node."
+        },
+        {
+          "vi": "Bật workflow, dán URL webhook vào kết nối trong app rồi bấm Gửi thử.",
+          "en": "Activate it, paste the webhook URL into an app connection and send a test."
+        },
+        {
+          "vi": "Thêm node lưu dữ liệu (Sheets, Notion, cơ sở dữ liệu) trước khi dùng thật.",
+          "en": "Add a storage node (Sheets, Notion, database) before real use."
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "ai-todo-list",
+      "version": "1.0.0",
+      "provider": "n8n",
+      "readiness": "setup_required",
+      "templateId": "todo_list",
+      "name": {
+        "vi": "Việc cần làm",
+        "en": "To-do list"
+      },
+      "summary": {
+        "vi": "Nói một mạch, nhận danh sách việc. Workflow n8n có sẵn node AI.",
+        "en": "Speak freely and get a task list. n8n workflow with an AI node."
+      },
+      "category": "assistant",
+      "inputs": [
+        "text"
+      ],
+      "requiredInputs": [
+        "text"
+      ],
+      "inputPolicy": "all_required",
+      "outputs": [
+        "ai_reply"
+      ],
+      "requirements": [
+        "n8n",
+        "gemini"
+      ],
+      "reviewRequired": true,
+      "offlineSupported": false,
+      "model": {
+        "execution": "external_workflow",
+        "capabilities": [
+          "text"
+        ],
+        "configurable": true
+      },
+      "artifact": {
+        "path": "deploy/n8n/workflows/evesense_ai_todo_list.json",
+        "sha256": "02f2f443a8f754abfc3398b4f007f32f5ae9a7a0265b244c76896bd1dc5b4813"
+      },
+      "guidePath": "deploy/n8n/AI_TEMPLATES.md",
+      "setup": [
+        {
+          "vi": "Import file vào n8n, tạo credential Header Auth tên x-goog-api-key và gắn vào node AI.",
+          "en": "Import into n8n, create a Header Auth credential named x-goog-api-key and attach it to the AI node."
+        },
+        {
+          "vi": "Bật workflow, dán URL webhook vào kết nối trong app rồi bấm Gửi thử.",
+          "en": "Activate it, paste the webhook URL into an app connection and send a test."
+        },
+        {
+          "vi": "Thêm node lưu dữ liệu (Sheets, Notion, cơ sở dữ liệu) trước khi dùng thật.",
+          "en": "Add a storage node (Sheets, Notion, database) before real use."
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "ai-utility-bill",
+      "version": "1.0.0",
+      "provider": "n8n",
+      "readiness": "setup_required",
+      "templateId": "utility_bill",
+      "name": {
+        "vi": "Hóa đơn điện, nước",
+        "en": "Utility bill"
+      },
+      "summary": {
+        "vi": "Đọc kỳ, số tiền và hạn thanh toán. Workflow n8n có sẵn node AI.",
+        "en": "Read period, amount and due date. n8n workflow with an AI node."
+      },
+      "category": "expense",
+      "inputs": [
+        "image"
+      ],
+      "requiredInputs": [
+        "image"
+      ],
+      "inputPolicy": "all_required",
+      "outputs": [
+        "ai_reply"
+      ],
+      "requirements": [
+        "n8n",
+        "gemini"
+      ],
+      "reviewRequired": true,
+      "offlineSupported": false,
+      "model": {
+        "execution": "external_workflow",
+        "capabilities": [
+          "image"
+        ],
+        "configurable": true
+      },
+      "artifact": {
+        "path": "deploy/n8n/workflows/evesense_ai_utility_bill.json",
+        "sha256": "fd3c0d220cc1cd0860617e539b3a59730f6c056d16e9914d35562fbd748b414d"
+      },
+      "guidePath": "deploy/n8n/AI_TEMPLATES.md",
+      "setup": [
+        {
+          "vi": "Import file vào n8n, tạo credential Header Auth tên x-goog-api-key và gắn vào node AI.",
+          "en": "Import into n8n, create a Header Auth credential named x-goog-api-key and attach it to the AI node."
+        },
+        {
+          "vi": "Bật workflow, dán URL webhook vào kết nối trong app rồi bấm Gửi thử.",
+          "en": "Activate it, paste the webhook URL into an app connection and send a test."
+        },
+        {
+          "vi": "Thêm node lưu dữ liệu (Sheets, Notion, cơ sở dữ liệu) trước khi dùng thật.",
+          "en": "Add a storage node (Sheets, Notion, database) before real use."
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "ai-warranty-card",
+      "version": "1.0.0",
+      "provider": "n8n",
+      "readiness": "setup_required",
+      "templateId": "warranty_card",
+      "name": {
+        "vi": "Phiếu bảo hành",
+        "en": "Warranty card"
+      },
+      "summary": {
+        "vi": "Lưu ngày mua và hạn bảo hành. Workflow n8n có sẵn node AI.",
+        "en": "Keep purchase date and warranty end. n8n workflow with an AI node."
+      },
+      "category": "expense",
+      "inputs": [
+        "image"
+      ],
+      "requiredInputs": [
+        "image"
+      ],
+      "inputPolicy": "all_required",
+      "outputs": [
+        "ai_reply"
+      ],
+      "requirements": [
+        "n8n",
+        "gemini"
+      ],
+      "reviewRequired": true,
+      "offlineSupported": false,
+      "model": {
+        "execution": "external_workflow",
+        "capabilities": [
+          "image"
+        ],
+        "configurable": true
+      },
+      "artifact": {
+        "path": "deploy/n8n/workflows/evesense_ai_warranty_card.json",
+        "sha256": "d2458cb0e3a7f4753e3941c6ecacecfb48c0c60e2570bef271289e72469be0a0"
+      },
+      "guidePath": "deploy/n8n/AI_TEMPLATES.md",
+      "setup": [
+        {
+          "vi": "Import file vào n8n, tạo credential Header Auth tên x-goog-api-key và gắn vào node AI.",
+          "en": "Import into n8n, create a Header Auth credential named x-goog-api-key and attach it to the AI node."
+        },
+        {
+          "vi": "Bật workflow, dán URL webhook vào kết nối trong app rồi bấm Gửi thử.",
+          "en": "Activate it, paste the webhook URL into an app connection and send a test."
+        },
+        {
+          "vi": "Thêm node lưu dữ liệu (Sheets, Notion, cơ sở dữ liệu) trước khi dùng thật.",
+          "en": "Add a storage node (Sheets, Notion, database) before real use."
+        }
+      ]
+    },
     {
       "schemaVersion": 1,
       "id": "conversational-assistant",
