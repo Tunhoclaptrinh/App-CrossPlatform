@@ -24,7 +24,7 @@ export const ThemeStudioShowcase: React.FC<ThemeStudioShowcaseProps> = ({
   onOpenStudioModal,
 }) => {
   const styles = useMemo(() => createThemeStudioStyles(radiusTokens), [radiusTokens]);
-  const isGlass = themeStyle === 'apple-glass';
+  const isGlass = themeStyle !== 'default';
 
   const { globalContrast, globalShadow, globalControlVariant } = useAppStore();
 
@@ -60,7 +60,7 @@ export const ThemeStudioShowcase: React.FC<ThemeStudioShowcaseProps> = ({
         </View>
         <View style={styles.gridItem}>
           <AppButton
-            title={themeStyle === 'apple-glass' ? 'Kính Apple Glass' : 'Giao diện Flat UI'}
+            title={themeStyle !== 'default' ? 'Kính Apple Glass' : 'Giao diện Flat UI'}
             variant={isGlass ? 'glass' : 'tonal'}
             size="sm"
             onPress={onToggleThemeStyle}

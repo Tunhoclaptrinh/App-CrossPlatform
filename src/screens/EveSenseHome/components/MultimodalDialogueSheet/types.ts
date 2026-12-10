@@ -3,6 +3,7 @@ import type {
   AutomationConnection,
   QuickTask,
   TriggerSource,
+  EveSenseTemplateId,
   RoutingMode,
   InferredIntent,
 } from '@/types/evesense';
@@ -30,6 +31,19 @@ export interface MultimodalDialogueSheetProps {
   onDraftChange: (draft: CaptureDraft) => void;
   onConfirmDispatch: (draft: CaptureDraft) => Promise<void>;
   onSaveArchive?: (draft: CaptureDraft) => Promise<void>;
+  /** Everything below is optional: a missing handler hides its control. */
+  connections?: AutomationConnection[];
+  selectedConnectionId?: string;
+  onSelectDestination?: (id: string) => void;
+  onSelectIntent?: (intent: InferredIntent) => void;
+  onSelectTemplate?: (templateId: EveSenseTemplateId) => void;
+  onSaveLocal?: (draft: CaptureDraft) => Promise<void>;
+  onSchedule?: (draft: CaptureDraft, choice: { at?: string; wifiOnly?: boolean }) => Promise<void>;
+  onSendMany?: (draft: CaptureDraft, connectionIds: string[]) => Promise<void>;
+  onToggleArchive?: (enabled: boolean) => void;
+  onNewCapture?: () => void;
+  onHandsFree?: () => void;
+  onOpenActivity?: () => void;
   isTransmitting: boolean;
   transmissionFeedback: {
     type: 'idle' | 'success' | 'error';

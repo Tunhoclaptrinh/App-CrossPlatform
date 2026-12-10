@@ -22,7 +22,7 @@ export const GestureCard: React.FC<GestureCardProps> = React.memo(({
   const { theme: themeColors, radiusTokens, isDark, globalContrast } = useThemeMode();
   const resolvedContrast = contrast ?? globalContrast;
   const { themeStyle } = useAppStore();
-  const isGlass = themeStyle === 'apple-glass';
+  const isGlass = themeStyle !== 'default';
   const styles = createGestureCardStyles(themeColors, radiusTokens, isDark);
 
   const swipeHandlers = useSwipeGesture({

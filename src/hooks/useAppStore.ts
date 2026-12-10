@@ -50,7 +50,10 @@ import type {
 } from '@/components/common/AppHeader/types';
 
 export type ThemeMode = 'system' | 'light' | 'dark';
-export type ThemeStyle = 'default' | 'apple-glass';
+export type ThemeStyle = 'default' | 'apple-glass' | 'liquid';
+
+/** Every style except the flat one paints translucent glass surfaces. */
+export const isGlassStyle = (style: ThemeStyle) => style !== 'default';
 export type HeaderVariant = AppHeaderVariant;
 export type Language = 'vi' | 'en';
 export type FontScale = 'small' | 'standard' | 'large';
@@ -91,6 +94,11 @@ export interface AppStoreState {
   setThemeMode: (mode: ThemeMode) => void;
   toggleTheme: () => void;
   themeStyle: ThemeStyle;
+  /** Marks storage written after Liquid became the default surface style. */
+  surfaceRevision: number;
+  /** Header pill floats over scrolling content, like the tab bar. */
+  headerFloating: boolean;
+  setHeaderFloating: (floating: boolean) => void;
   setThemeStyle: (style: ThemeStyle) => void;
   toggleThemeStyle: () => void;
   headerVariant: HeaderVariant;
@@ -364,11 +372,14 @@ const initializeAppStore: StateCreator<
         set({ themeMode: next });
       },
 
-      themeStyle: 'apple-glass',
+      themeStyle: 'liquid',
+      surfaceRevision: 1,
+      headerFloating: true,
+      setHeaderFloating: (headerFloating: boolean) => set({ headerFloating }),
       setThemeStyle: (style: ThemeStyle) => set({ themeStyle: style }),
       toggleThemeStyle: () => {
         const current = get().themeStyle;
-        set({ themeStyle: current === 'apple-glass' ? 'default' : 'apple-glass' });
+        set({ themeStyle: current === 'default' ? 'liquid' : 'default' });
       },
 
       meshVariant: 'minimal',
@@ -419,7 +430,7 @@ const initializeAppStore: StateCreator<
       setHomeAppearance: (patch: Partial<HomeAppearance>) =>
         set(state => ({ homeAppearance: { ...state.homeAppearance, ...patch } })),
 
-      radiusPreset: 'standard',
+      radiusPreset: 'smooth',
       setRadiusPreset: (preset: RadiusPreset) => set({ radiusPreset: preset }),
 
       globalControlSize: 'md',
@@ -438,8 +449,9 @@ const initializeAppStore: StateCreator<
         set({
           homeAppearance: DEFAULT_HOME_APPEARANCE,
           accentColor: 'blue',
-          radiusPreset: 'standard',
-          themeStyle: 'apple-glass',
+          radiusPreset: 'smooth',
+          themeStyle: 'liquid',
+          headerFloating: true,
           themeMode: 'dark',
           meshVariant: 'minimal',
           customCardRadius: undefined,
@@ -520,6 +532,12 @@ const initializeAppStore: StateCreator<
         return {
           ...currentState,
           ...stored,
+          // Installs that only ever had the old default move to Liquid once.
+          themeStyle:
+            stored.surfaceRevision === undefined && stored.themeStyle === 'apple-glass'
+              ? 'liquid'
+              : stored.themeStyle ?? currentState.themeStyle,
+          surfaceRevision: 1,
           routingMode: stored.routingMode ?? 'hybrid_auto',
           quickTasks: parseStoredQuickTasks(stored.quickTasks),
           evidenceArchiveEntries: parseStoredEvidenceArchiveEntries(stored.evidenceArchiveEntries),
@@ -541,6 +559,8 @@ const initializeAppStore: StateCreator<
         assistantMessages: state.assistantMessages,
         themeMode: state.themeMode,
         themeStyle: state.themeStyle,
+        surfaceRevision: state.surfaceRevision,
+        headerFloating: state.headerFloating,
         meshVariant: state.meshVariant,
         customCardRadius: state.customCardRadius,
         headerVariant: state.headerVariant,

@@ -11,7 +11,7 @@ import {
 } from '@/components';
 import { BorderRadius } from '@/constants';
 import { EVE_SENSE_TEMPLATES } from '@/constants/evesenseTemplates';
-import { templatePresentation } from './presentation';
+import { CATEGORY_COLORS, templatePresentation } from './presentation';
 import { TemplateTile } from './components/TemplateTile';
 import { useAppStore, useThemeMode } from '@/hooks';
 import { haptics } from '@/utils/haptics';
@@ -26,8 +26,8 @@ export const TemplateLibraryScreen: React.FC<TemplateLibraryScreenProps> = ({
 }) => {
   const tabBarIndicatorInsets = useTabBarIndicatorInsets();
   const { t } = useTranslation();
-  const { theme } = useThemeMode();
-  const styles = createStyles(theme);
+  const { theme, isDark } = useThemeMode();
+  const styles = createStyles(theme, isDark);
   const [searchQuery, setSearchQuery] = useState('');
   const [isSearching, setIsSearching] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
@@ -48,6 +48,9 @@ export const TemplateLibraryScreen: React.FC<TemplateLibraryScreenProps> = ({
       { id: 'expense', label: 'Chi tiêu' },
       { id: 'inventory', label: 'Kiểm kê' },
       { id: 'calendar', label: 'Lịch hẹn' },
+      { id: 'work', label: t('evesense.categories.work') },
+      { id: 'field', label: t('evesense.categories.field') },
+      { id: 'docs', label: t('evesense.categories.docs') },
       { id: 'archive', label: t('evesense.archive.category') },
     ],
     [t],
@@ -79,7 +82,7 @@ export const TemplateLibraryScreen: React.FC<TemplateLibraryScreenProps> = ({
       indicatorInsets={tabBarIndicatorInsets}
       surface="theme"
       bottomInset={false}
-      contentContainerStyle={styles.contentBottomInset}
+      contentContainerStyle={[styles.content, styles.contentBottomInset]}
       header={{
         title: t('evesense.templatesTitle'),
         subtitle: `${filteredTemplates.length} ${t(
@@ -109,7 +112,9 @@ export const TemplateLibraryScreen: React.FC<TemplateLibraryScreenProps> = ({
             key={chip.id}
             label={chip.label}
             selected={selectedCategory === chip.id}
-            size="sm"
+            size="md"
+            style={selectedCategory === chip.id ? styles.chipSelected : styles.chip}
+            labelStyle={selectedCategory === chip.id ? styles.chipLabelSelected : undefined}
             onPress={() => {
               haptics.selection();
               setSelectedCategory(chip.id);
@@ -146,7 +151,7 @@ export const TemplateLibraryScreen: React.FC<TemplateLibraryScreenProps> = ({
       ) : (
         <View style={styles.templateGrid}>
         {displayedTemplates.map(template => {
-          const { Icon } = templatePresentation(template.id);
+          const { Icon, category } = templatePresentation(template.id);
           return (
             <TemplateTile
               key={template.id}
@@ -162,6 +167,9 @@ export const TemplateLibraryScreen: React.FC<TemplateLibraryScreenProps> = ({
                   : 'evesense.deviceOnly',
               )}
               icon={Icon}
+              color={CATEGORY_COLORS[category]}
+              input={template.requiredInputs[0]}
+              onDevice={template.handler !== 'gateway'}
               onPress={() =>
                 navigation.navigate('TemplateDetails', {
                   templateId: template.id,

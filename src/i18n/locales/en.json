@@ -87,7 +87,10 @@
         "pending": "You can save configuration now. Photo capture and Gateway connections are not available in this version.",
         "prompt": "Point camera at receipt for OCR scan",
         "subPrompt": "AI extracts totals & syncs to Google Sheets",
-        "targetSystem": "n8n Webhook → Google Sheets"
+        "targetSystem": "n8n Webhook → Google Sheets",
+        "fields": "total, merchant, date, category, items",
+        "check": "total",
+        "rule": ""
       },
       "inventory": {
         "title": "Remember an item",
@@ -99,7 +102,10 @@
         "pending": "You can save configuration now. Photo capture and collection connections are not available in this version.",
         "prompt": "Snap photo of item & hold button to log location",
         "subPrompt": "Automatically indexes item storage in Notion",
-        "targetSystem": "n8n Webhook → Notion Database"
+        "targetSystem": "n8n Webhook → Notion Database",
+        "fields": "item, location, description",
+        "check": "item, location",
+        "rule": ""
       },
       "calendar": {
         "title": "Add an appointment",
@@ -126,7 +132,10 @@
         "output": "Original photo, messages and receipt; Sheets row when configured.",
         "destination": "Private app folder and selected Drive policy.",
         "requirements": "Enable archiving and attach a receipt photo. Drive requires workflow 06 and a deduplication ledger.",
-        "costs": "Local archive does not call AI. Cloud costs depend on your Make/AI account."
+        "costs": "Local archive does not call AI. Cloud costs depend on your Make/AI account.",
+        "fields": "total, merchant, date, category, items",
+        "check": "total",
+        "rule": ""
       },
       "conversation_journal": {
         "title": "Conversation journal",
@@ -134,7 +143,10 @@
         "output": "Readable, shareable conversation with optional attached files.",
         "destination": "Local; Drive when the connection supports conversation archival.",
         "requirements": "Enable archiving and enter a message. Cloud requires conversation-v1 support; workflow 06 handles expenses only.",
-        "costs": "Local saving uses no Cloud runs. AI/Drive follow your connection setup."
+        "costs": "Local saving uses no Cloud runs. AI/Drive follow your connection setup.",
+        "fields": "title, summary, tags",
+        "check": "summary",
+        "rule": ""
       },
       "document_archive": {
         "title": "Document archive",
@@ -142,7 +154,10 @@
         "output": "Persistent file copy, metadata and opted-in notes.",
         "destination": "Local; Drive through the connection document policy.",
         "requirements": "Choose a supported file. Cloud requires documents-v1; workflow 06 does not archive PDF/audio.",
-        "costs": "Local makes no Cloud call; connection charges apply when sending."
+        "costs": "Local makes no Cloud call; connection charges apply when sending.",
+        "fields": "title, document type, summary",
+        "check": "summary",
+        "rule": ""
       },
       "field_report": {
         "title": "Field report",
@@ -150,7 +165,252 @@
         "output": "Photo, conversation and archival state; video is a separate phase.",
         "destination": "Local; configured field evidence Drive policy.",
         "requirements": "Requires a photo and description. Cloud needs field-evidence-v1; local saving sends no alerts.",
-        "costs": "Local storage uses no Cloud AI; external costs follow your connection."
+        "costs": "Local storage uses no Cloud AI; external costs follow your connection.",
+        "fields": "incident, location, severity, action",
+        "check": "incident",
+        "rule": ""
+      },
+      "split_bill": {
+        "title": "Split a bill",
+        "summary": "Snap a receipt and note who shares it.",
+        "output": "Structured data extracted by AI: total, merchant, people[], per_person, payer.",
+        "destination": "Your n8n webhook or Gateway, then wherever the workflow sends it.",
+        "requirements": "Needs a photo, a working connection and an AI workflow with a model key.",
+        "costs": "Server and AI model fees, if any, are yours.",
+        "fields": "total, merchant, people, per person, payer",
+        "check": "total, people",
+        "rule": "Splits the total evenly."
+      },
+      "debt_note": {
+        "title": "Debts and loans",
+        "summary": "Who owes whom, how much and when it is due.",
+        "output": "Structured data extracted by AI: counterparty, direction, amount, due_date, reason.",
+        "destination": "Your n8n webhook or Gateway, then wherever the workflow sends it.",
+        "requirements": "Needs a message, a working connection and an AI workflow with a model key.",
+        "costs": "Server and AI model fees, if any, are yours.",
+        "fields": "counterparty, direction, amount, due date, reason",
+        "check": "counterparty, amount, direction",
+        "rule": "Counts days left until due."
+      },
+      "utility_bill": {
+        "title": "Utility bill",
+        "summary": "Read period, amount and due date.",
+        "output": "Structured data extracted by AI: provider, customer_code, period, amount, due_date.",
+        "destination": "Your n8n webhook or Gateway, then wherever the workflow sends it.",
+        "requirements": "Needs a photo, a working connection and an AI workflow with a model key.",
+        "costs": "Server and AI model fees, if any, are yours.",
+        "fields": "provider, customer code, period, amount, due date",
+        "check": "amount, due date",
+        "rule": "Counts days left until due."
+      },
+      "warranty_card": {
+        "title": "Warranty card",
+        "summary": "Keep purchase date and warranty end.",
+        "output": "Structured data extracted by AI: product, serial, purchase_date, warranty_months, store.",
+        "destination": "Your n8n webhook or Gateway, then wherever the workflow sends it.",
+        "requirements": "Needs a photo, a working connection and an AI workflow with a model key.",
+        "costs": "Server and AI model fees, if any, are yours.",
+        "fields": "product, serial number, purchase date, warranty months, store",
+        "check": "product, purchase date",
+        "rule": "Works out the warranty end date."
+      },
+      "stock_count": {
+        "title": "Stock count",
+        "summary": "Photograph a shelf and record counts.",
+        "output": "Structured data extracted by AI: items[{name,quantity,unit}], location, low_stock[].",
+        "destination": "Your n8n webhook or Gateway, then wherever the workflow sends it.",
+        "requirements": "Needs a photo and a description, a working connection and an AI workflow with a model key.",
+        "costs": "Server and AI model fees, if any, are yours.",
+        "fields": "items, location, low stock",
+        "check": "items",
+        "rule": "Flags items with two or fewer left."
+      },
+      "asset_handover": {
+        "title": "Asset handover",
+        "summary": "Record condition, giver and receiver.",
+        "output": "Structured data extracted by AI: asset, serial, condition, from, to, handover_date.",
+        "destination": "Your n8n webhook or Gateway, then wherever the workflow sends it.",
+        "requirements": "Needs a photo and a description, a working connection and an AI workflow with a model key.",
+        "costs": "Server and AI model fees, if any, are yours.",
+        "fields": "asset, serial number, condition, from, to, handover date",
+        "check": "asset, to",
+        "rule": ""
+      },
+      "price_check": {
+        "title": "Price check",
+        "summary": "Save price tags to compare later.",
+        "output": "Structured data extracted by AI: product, price, unit_price, store, promotion.",
+        "destination": "Your n8n webhook or Gateway, then wherever the workflow sends it.",
+        "requirements": "Needs a photo, a working connection and an AI workflow with a model key.",
+        "costs": "Server and AI model fees, if any, are yours.",
+        "fields": "product, price, unit price, store, promotion",
+        "check": "product, price",
+        "rule": ""
+      },
+      "medicine_cabinet": {
+        "title": "Medicine cabinet",
+        "summary": "Record names and expiry dates from the box.",
+        "output": "Structured data extracted by AI: name, strength, quantity, expiry_date, storage.",
+        "destination": "Your n8n webhook or Gateway, then wherever the workflow sends it.",
+        "requirements": "Needs a photo, a working connection and an AI workflow with a model key.",
+        "costs": "Server and AI model fees, if any, are yours.",
+        "fields": "name, strength, quantity, expiry date, storage",
+        "check": "name, expiry date",
+        "rule": "Flags expired medicine."
+      },
+      "meeting_minutes": {
+        "title": "Meeting minutes",
+        "summary": "Summarise points, decisions and actions.",
+        "output": "Structured data extracted by AI: topic, attendees[], decisions[], actions[{task,owner,due}].",
+        "destination": "Your n8n webhook or Gateway, then wherever the workflow sends it.",
+        "requirements": "Needs a message, a working connection and an AI workflow with a model key.",
+        "costs": "Server and AI model fees, if any, are yours.",
+        "fields": "topic, attendees, decisions, action items",
+        "check": "topic",
+        "rule": ""
+      },
+      "todo_list": {
+        "title": "To-do list",
+        "summary": "Speak freely and get a task list.",
+        "output": "Structured data extracted by AI: tasks[{title,priority,due}].",
+        "destination": "Your n8n webhook or Gateway, then wherever the workflow sends it.",
+        "requirements": "Needs a message, a working connection and an AI workflow with a model key.",
+        "costs": "Server and AI model fees, if any, are yours.",
+        "fields": "tasks",
+        "check": "tasks",
+        "rule": ""
+      },
+      "daily_report": {
+        "title": "Daily report",
+        "summary": "Done, blockers and next steps.",
+        "output": "Structured data extracted by AI: done[], blockers[], next[].",
+        "destination": "Your n8n webhook or Gateway, then wherever the workflow sends it.",
+        "requirements": "Needs a message, a working connection and an AI workflow with a model key.",
+        "costs": "Server and AI model fees, if any, are yours.",
+        "fields": "done, blockers, next steps",
+        "check": "done",
+        "rule": ""
+      },
+      "follow_up": {
+        "title": "Follow up",
+        "summary": "Who to call back and about what.",
+        "output": "Structured data extracted by AI: contact, phone, topic, when, next_action.",
+        "destination": "Your n8n webhook or Gateway, then wherever the workflow sends it.",
+        "requirements": "Needs a message, a working connection and an AI workflow with a model key.",
+        "costs": "Server and AI model fees, if any, are yours.",
+        "fields": "contact, phone, topic, when, next action",
+        "check": "contact, next action",
+        "rule": ""
+      },
+      "maintenance_request": {
+        "title": "Maintenance request",
+        "summary": "Photo and location to open a ticket.",
+        "output": "Structured data extracted by AI: asset, location, problem, severity, suggested_action.",
+        "destination": "Your n8n webhook or Gateway, then wherever the workflow sends it.",
+        "requirements": "Needs a photo and a description, a working connection and an AI workflow with a model key.",
+        "costs": "Server and AI model fees, if any, are yours.",
+        "fields": "asset, location, problem, severity, suggested action",
+        "check": "problem, location",
+        "rule": ""
+      },
+      "delivery_proof": {
+        "title": "Proof of delivery",
+        "summary": "Parcel photo as delivery evidence.",
+        "output": "Structured data extracted by AI: order_code, recipient, condition, delivered_at, note.",
+        "destination": "Your n8n webhook or Gateway, then wherever the workflow sends it.",
+        "requirements": "Needs a photo, a working connection and an AI workflow with a model key.",
+        "costs": "Server and AI model fees, if any, are yours.",
+        "fields": "order code, recipient, condition, delivery time, note",
+        "check": "condition",
+        "rule": ""
+      },
+      "site_checkin": {
+        "title": "Site check-in",
+        "summary": "On-site photo with place and arrival time.",
+        "output": "Structured data extracted by AI: site, arrived_at, location, people_count, safety_notes.",
+        "destination": "Your n8n webhook or Gateway, then wherever the workflow sends it.",
+        "requirements": "Needs a photo, a working connection and an AI workflow with a model key.",
+        "costs": "Server and AI model fees, if any, are yours.",
+        "fields": "site, arrival time, location, head count, safety notes",
+        "check": "location",
+        "rule": ""
+      },
+      "customer_visit": {
+        "title": "Customer visit",
+        "summary": "Needs, feedback and next step.",
+        "output": "Structured data extracted by AI: customer, needs[], objections[], next_step, follow_up_date.",
+        "destination": "Your n8n webhook or Gateway, then wherever the workflow sends it.",
+        "requirements": "Needs a message, a working connection and an AI workflow with a model key.",
+        "costs": "Server and AI model fees, if any, are yours.",
+        "fields": "customer, needs, objections, next step, follow-up date",
+        "check": "customer",
+        "rule": ""
+      },
+      "business_card": {
+        "title": "Business card",
+        "summary": "Turn a card into a contact.",
+        "output": "Structured data extracted by AI: name, title, company, phone, email, address.",
+        "destination": "Your n8n webhook or Gateway, then wherever the workflow sends it.",
+        "requirements": "Needs a photo, a working connection and an AI workflow with a model key.",
+        "costs": "Server and AI model fees, if any, are yours.",
+        "fields": "name, title, company, phone, email, address",
+        "check": "name",
+        "rule": ""
+      },
+      "photo_translate": {
+        "title": "Translate a photo",
+        "summary": "Translate signs, menus and documents.",
+        "output": "Structured data extracted by AI: source_language, original_text, translation.",
+        "destination": "Your n8n webhook or Gateway, then wherever the workflow sends it.",
+        "requirements": "Needs a photo, a working connection and an AI workflow with a model key.",
+        "costs": "Server and AI model fees, if any, are yours.",
+        "fields": "source language, original text, translation",
+        "check": "original text, translation",
+        "rule": ""
+      },
+      "document_summary": {
+        "title": "Summarise a document",
+        "summary": "Key points and things to watch.",
+        "output": "Structured data extracted by AI: title, summary, key_points[], deadlines[], risks[].",
+        "destination": "Your n8n webhook or Gateway, then wherever the workflow sends it.",
+        "requirements": "Needs a file, a working connection and an AI workflow with a model key.",
+        "costs": "Server and AI model fees, if any, are yours.",
+        "fields": "title, summary, key points, deadlines, risks",
+        "check": "summary",
+        "rule": ""
+      },
+      "study_note": {
+        "title": "Study note",
+        "summary": "Boards and pages into short notes.",
+        "output": "Structured data extracted by AI: subject, key_ideas[], definitions[], questions[].",
+        "destination": "Your n8n webhook or Gateway, then wherever the workflow sends it.",
+        "requirements": "Needs a photo, a working connection and an AI workflow with a model key.",
+        "costs": "Server and AI model fees, if any, are yours.",
+        "fields": "subject, key ideas, definitions, questions",
+        "check": "key ideas",
+        "rule": ""
+      },
+      "idea_note": {
+        "title": "Quick idea",
+        "summary": "Speak an idea and get a tidy note.",
+        "output": "Structured data extracted by AI: title, summary, tags[], next_experiment.",
+        "destination": "Your n8n webhook or Gateway, then wherever the workflow sends it.",
+        "requirements": "Needs a message, a working connection and an AI workflow with a model key.",
+        "costs": "Server and AI model fees, if any, are yours.",
+        "fields": "title, summary, tags, next experiment",
+        "check": "summary",
+        "rule": ""
+      },
+      "customer_feedback": {
+        "title": "Customer feedback",
+        "summary": "Classify severity and draft a reply.",
+        "output": "Structured data extracted by AI: customer, issue, sentiment, severity, suggested_reply.",
+        "destination": "Your n8n webhook or Gateway, then wherever the workflow sends it.",
+        "requirements": "Needs a message, a working connection and an AI workflow with a model key.",
+        "costs": "Server and AI model fees, if any, are yours.",
+        "fields": "customer, issue, sentiment, severity, suggested reply",
+        "check": "issue, severity",
+        "rule": ""
       }
     },
     "nodeReady": "Node Ready",
@@ -318,6 +578,10 @@
       "advancedHint": "Processing mode, connections, on-device AI",
       "accent": "Accent colour",
       "surface": "Surface style",
+      "surfaceLiquid": "Liquid",
+      "header": "Header",
+      "headerFloating": "Floating",
+      "headerFixed": "Fixed",
       "surfaceGlass": "Frosted",
       "surfaceFlat": "Flat",
       "studio": "Detailed appearance",
@@ -465,7 +729,7 @@
       "useImage": "Use this image",
       "dictationHint": "Use the microphone on your keyboard to dictate. EveSense does not record or transcribe audio itself yet.",
       "noteLabel": "Task content",
-      "notePlaceholder": "Type or dictate a note…",
+      "notePlaceholder": "Write, or type / for templates",
       "addNote": "Add note to content",
       "localPrivacy": "Saved only on this device for this capture.",
       "cloudPrivacy": "Content goes to the displayed connection after you confirm.",
@@ -944,7 +1208,11 @@
       "extensionsHint": "Modules installed in the app.",
       "runtimeLocal": "On device",
       "runtimeHybrid": "Self-hosted",
-      "runtimeCloud": "Cloud"
+      "runtimeCloud": "Cloud",
+      "aiRow": "On-device recognition & models",
+      "aiHint": "Hardware check, download or remove models",
+      "workflowRow": "Workflow catalog",
+      "workflowHint": "Bundled with the app or read from a Gateway"
     },
     "libraryFeatured": "Suggested for you",
     "details": {
@@ -952,11 +1220,14 @@
       "statInputs": "Inputs",
       "statMode": "Runs",
       "modeAuto": "Auto",
-      "modeDevice": "Device"
+      "modeDevice": "Device",
+      "what": "What this template does"
     },
     "editor": {
       "previewEyebrow": "PREVIEW",
-      "previewHint": "This button appears under My quick tasks on the Capture tab."
+      "previewHint": "This button appears under My quick tasks on the Capture tab.",
+      "whenRun": "When it runs",
+      "configuration": "Configuration"
     },
     "queue": {
       "pendingCount": "{{count}} items not sent to the cloud",
@@ -977,6 +1248,8 @@
       "deleteError": "Could not delete. Please try again.",
       "syncing": "Sending…",
       "autoRetry": "Retrying automatically at {{time}} (attempt {{attempt}}/{{max}})",
+      "scheduledAt": "Scheduled for {{time}}",
+      "waitingWifi": "Waiting for Wi-Fi",
       "failedHttp": "HTTP {{status}} error · resend manually"
     },
     "hitl": {
@@ -1018,6 +1291,201 @@
         "httpPublic": "The QR code points to a public address without HTTPS and was refused.",
         "invalidSecret": "The secret in the QR code is too short (needs ≥ 32 bytes).",
         "invalidInvite": "The Gateway invite in the QR code is invalid. Nothing was saved."
+      }
+    },
+    "chat": {
+      "close": "Close panel",
+      "newTitle": "New capture",
+      "items_one": "{{count}} item",
+      "items_other": "{{count}} items",
+      "emptyTitle": "What shall we note?",
+      "unfinished": "Unfinished draft",
+      "resume": "Continue",
+      "again": "Do it again",
+      "examples": "Try an example",
+      "tiles": {
+        "receipt": {
+          "title": "Snap a receipt",
+          "hint": "Log spending"
+        },
+        "voice": {
+          "title": "Say it",
+          "hint": "Into text"
+        },
+        "stash": {
+          "title": "Where I put it",
+          "hint": "Find it later"
+        },
+        "schedule": {
+          "title": "Schedule",
+          "hint": "Date and time"
+        },
+        "scan": {
+          "title": "Scan text",
+          "hint": "From a photo"
+        },
+        "report": {
+          "title": "Report issue",
+          "hint": "With photo"
+        }
+      },
+      "today": "Today {{time}}",
+      "draftTitle": "DRAFT · NOT SENT",
+      "sentTitle": "CONFIRMED",
+      "add": "Add",
+      "photoCount": "{{count}} photo",
+      "audioCount": "{{count}} recording",
+      "fileCount": "{{count}} file",
+      "fields": {
+        "type": "Type",
+        "amount": "Amount",
+        "vendor": "Seller",
+        "category": "Category",
+        "split": "Split bill",
+        "location": "Location",
+        "attachments": "Attached",
+        "custom": "Custom field"
+      },
+      "categories": {
+        "food": "Food",
+        "travel": "Travel",
+        "project": "Project fund",
+        "other": "Other"
+      },
+      "readValue": "Read: {{value}}",
+      "splitInto": "{{people}} people",
+      "splitLine": "Split {{total}} between {{people}} people, {{each}} each.",
+      "done": "Done",
+      "record": "Record",
+      "dictate": "Dictate",
+      "scan": "Scan text",
+      "location": "Location",
+      "useTemplate": "Use a template (or type / in the box)",
+      "micLabel": "Tap to dictate, hold to record",
+      "holdHint": "Release to add · slide left to drop · slide up to let go",
+      "copy": "Copy",
+      "copied": "Copied",
+      "listen": "Read aloud",
+      "pinDraft": "Pin as draft",
+      "draftSaved": "Draft pinned",
+      "toCalendar": "Make it an appointment",
+      "remindMe": "Remind me",
+      "remind": "Reminder",
+      "splitOff": "Move to its own capture",
+      "saveDraft": "Save draft",
+      "newCapture": "New capture",
+      "openActivity": "Open Activity",
+      "pin": "Pin",
+      "unpin": "Unpin",
+      "calendarUnavailable": "No calendar app on this phone.",
+      "locationUnavailable": "Location unavailable. Check permission and GPS.",
+      "sensitiveHint": "Long numbers found (card, account). Tap to send them masked.",
+      "options": "Options",
+      "destination": "Send to",
+      "deviceOnly": "Keep on this phone",
+      "processing": "Processing",
+      "readAloud": "Read replies aloud",
+      "stripMetadata": "Remove camera data",
+      "stripMetadataHint": "Re-encodes photos, dropping location and EXIF",
+      "keepArchive": "Keep a record",
+      "send": {
+        "title": "Ways to send",
+        "now": "Send now",
+        "later": "Send later",
+        "queueHint": "Sent while the app is open",
+        "wifi": "Send on Wi-Fi",
+        "many": "Send to several places",
+        "local": "Keep on this phone",
+        "masked": "Send masked copy",
+        "maskedHint": "Masks card and account numbers in text; photos unchanged",
+        "inOneHour": "In 1 hour",
+        "tonight": "Tonight 20:00",
+        "morning": "Tomorrow 08:00",
+        "manyConfirm": "Send to {{count}}",
+        "appMustRun": "When due, it is sent while the app is open or the next time you open it.",
+        "scheduled": "Queued. Sends from {{time}} while the app is open.",
+        "waitingWifi": "Queued. Sends on Wi-Fi while the app is open."
+      },
+      "history": {
+        "title": "Drafts and sent",
+        "search": "Search the text",
+        "all": "All",
+        "draft": "Drafts",
+        "sent": "Sent",
+        "pinned": "Pinned",
+        "empty": "Nothing here yet.",
+        "untitled": "No text",
+        "localNote": "Kept on this phone only. Drafts do not keep files or recordings."
+      },
+      "photo": {
+        "title": "Edit photo",
+        "rotate": "Rotate",
+        "crop": "Crop",
+        "cover": "Cover",
+        "draw": "Draw",
+        "undo": "Reset",
+        "use": "Use this photo",
+        "failed": "Could not process the photo.",
+        "scanned": "Text added to the box.",
+        "noText": "No text found."
+      },
+      "addTitle": "Add content",
+      "often": "Often: {{value}}",
+      "customName": "Field name, e.g. Project",
+      "customValue": "Content",
+      "removeField": "Remove this field",
+      "addField": "Field",
+      "nextPlaceholder": "Type to start the next note…",
+      "splitReminder": {
+        "question": "Set a reminder to split this?",
+        "yes": "Set reminder",
+        "no": "No need",
+        "title": "Split {{amount}}"
+      },
+      "voices": {
+        "female_warm": "Warm female",
+        "male_deep": "Deep male",
+        "synth_modern": "Synth"
+      },
+      "locating": "Getting your location…"
+    },
+    "categories": {
+      "work": "Work",
+      "field": "Field",
+      "docs": "Documents"
+    },
+    "flow": {
+      "title": "How it works",
+      "capture": {
+        "title": "You capture"
+      },
+      "review": {
+        "title": "Review on your phone",
+        "detail": "Nothing is sent before you confirm."
+      },
+      "webhook": {
+        "title": "Sent to your webhook",
+        "detail": "n8n checks the inputs and blocks duplicates."
+      },
+      "ai": {
+        "title": "AI extracts the data",
+        "detail": "Gemini reads it and returns: {{fields}}."
+      },
+      "check": {
+        "title": "Result is checked",
+        "detail": "If {{fields}} is missing you are asked to add it."
+      },
+      "result": {
+        "title": "You get the result",
+        "detail": "The app receives done or needs-more; Google Sheets saving runs once you enable it."
+      },
+      "calendar": {
+        "title": "Opens your calendar",
+        "detail": "The event is pre-filled in the calendar app."
+      },
+      "save": {
+        "title": "You save it",
+        "detail": "The event exists only after you tap save."
       }
     }
   },

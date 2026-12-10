@@ -63,8 +63,8 @@ export const createBannerStyles = (theme: ThemeColors, isDark: boolean, radius: 
       backgroundColor: isDark ? Palette.slate[900] : Palette.white,
     },
     copy: { flex: 1, gap: Spacing.xxs },
-    eyebrow: { ...Typography.caption, fontWeight: '700', color: theme.textSecondary },
+    eyebrow: { ...Typography.caption, fontWeight: '800', color: theme.text },
     title: { ...Typography.h2, fontWeight: '800', color: theme.text },
-    subtitle: { ...Typography.body2, color: theme.textSecondary },
+    subtitle: { ...Typography.body2, color: theme.text },
     link: { ...Typography.body2, fontWeight: '700', marginTop: Spacing.xs },
   });

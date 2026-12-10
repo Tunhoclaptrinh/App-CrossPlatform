@@ -8,7 +8,7 @@ import { mix, readableHue, withAlpha } from '@/screens/EveSenseShared';
  * @param bottomClearance space kept free above the floating tab bar so the
  *   one-screen Home ends exactly at the nav (see `useTabBarIndicatorInsets`).
  */
-export const createStyles = (theme: ThemeColors, bottomClearance: number) => {
+export const createStyles = (theme: ThemeColors, bottomClearance: number, tileRadius: number = BorderRadius.md, isDark = false) => {
   const accent = readableAccentColor(theme);
   return StyleSheet.create({
     contentContainer: {
@@ -24,7 +24,7 @@ export const createStyles = (theme: ThemeColors, bottomClearance: number) => {
     headerBrandBadge: {
       width: ControlSize.sm.height,
       height: ControlSize.sm.height,
-      borderRadius: BorderRadius.md,
+      borderRadius: tileRadius,
       alignItems: 'center',
       justifyContent: 'center',
       backgroundColor: theme.primaryLight,
@@ -54,13 +54,21 @@ export const createStyles = (theme: ThemeColors, bottomClearance: number) => {
     captureArea: { flex: 1 },
     dock: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
     // AppScrollView sets flexGrow: 0 itself, which would win over `flex`.
-    dockRail: { flexGrow: 1, flexShrink: 1, flexBasis: 0 },
-    dockRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
+    // The rail reaches the screen edge and its content is padded by the width of
+    // the soft edge, so nothing at rest (or at the end) is dimmed.
+    dockRail: { flexGrow: 1, flexShrink: 1, flexBasis: 0, marginLeft: -Spacing.base },
+    dockRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, paddingHorizontal: Spacing.base },
     recentLink: {
       flexDirection: 'row',
       alignItems: 'center',
       gap: Spacing.xs,
-      minHeight: ControlSize.md.height,
+      height: ControlSize.md.height,
+      paddingLeft: Spacing.md,
+      paddingRight: Spacing.sm,
+      borderRadius: BorderRadius.pill,
+      backgroundColor: isDark ? 'rgba(255, 255, 255, 0.08)' : withAlpha(Palette.white, 0.85),
+      borderWidth: StyleSheet.hairlineWidth,
+      borderColor: withAlpha(theme.primary, isDark ? 0.4 : 0.25),
     },
     recentLinkText: { ...Typography.caption, fontWeight: '700', color: accent },
     recentDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: theme.successText },
@@ -85,8 +93,7 @@ export const createStyles = (theme: ThemeColors, bottomClearance: number) => {
       borderRadius: BorderRadius.circle,
       alignItems: 'center',
       justifyContent: 'center',
-      borderWidth: 1,
-      borderColor: withAlpha(theme.primary, 0.5),
+      backgroundColor: withAlpha(theme.primary, 0.12),
     },
     recentError: { ...Typography.caption, color: theme.error },
   });

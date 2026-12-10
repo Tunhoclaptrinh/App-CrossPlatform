@@ -8,8 +8,8 @@ Dự án: EveSense – Nút hành động di động (Mobile Action Node) cho qu
 
 | Mã tài liệu | ES-AUTO-FRS-01 |
 | --- | --- |
-| Phiên bản | 2.0 |
-| Ngày phát hành | 01/12/2026 |
+| Phiên bản | 2.1 |
+| Ngày phát hành | 10/12/2026 |
 | Trạng thái | Dự thảo – chờ nhóm rà soát |
 | Người soạn thảo | BA – Nhóm dự án EveSense (3 thành viên) |
 
@@ -23,6 +23,7 @@ Dự án: EveSense – Nút hành động di động (Mobile Action Node) cho qu
 | 1.0 | 20/11/2026 | BA | Đặc tả chi tiết luồng, màn hình, thông báo, tiêu chí chấp nhận |
 | 1.1 | 20/11/2026 | BA | Tách 2 gói Cá nhân và Doanh nghiệp |
 | 2.0 | 01/12/2026 | BA | Viết lại theo SRS v2.0 (FR-01 đến FR-35). Bỏ quét nắn viền, OCR, sổ chi tiêu, kho thông tin, hashtag, thuê bao qua cửa hàng ứng dụng, mã PIN và sinh trắc học. Thêm đặc tả kết nối, ghép nối QR, hàng đợi tự gửi lại, hỏi lại, Gateway và gói. Câu thông báo lấy theo chuỗi giao diện tiếng Việt của bản dựng. |
+| 2.1 | 10/12/2026 | BA | Thêm mục 3.11 (FR-36 – FR-43) cho màn trò chuyện ghi nhận, cách gửi, lưu hồ sơ và widget theo bản dựng ngày 10/12/2026. Thêm 3 sơ đồ BPMN mức chức năng (mục 3.3, 3.5, 3.7). Chi tiết từng màn hình chuyển sang tài liệu 06_FDD. Cập nhật mục 3.9 theo mã gia cố Gateway ngày 10/12/2026. |
 
 **Danh sách rà soát và phê duyệt**
 
@@ -64,6 +65,7 @@ FRS đặc tả hành vi chi tiết của các chức năng trong SRS ES-AUTO-SR
 | 3.8 | FR-12, FR-13 | Kích hoạt bằng lắc máy và phím tắt | Cao cấp |
 | 3.9 | FR-28 – FR-32 | Gateway và quản lý thiết bị | Doanh nghiệp |
 | 3.10 | FR-34, FR-35 | Gói và mã kích hoạt | Tất cả |
+| 3.11 | FR-36 – FR-43 | Trò chuyện ghi nhận, cách gửi, lưu hồ sơ, widget | Cơ bản / Cao cấp |
 | 4 | FR-06, FR-19, FR-22, FR-23, FR-25, FR-27, FR-33 | Các chức năng khác (rút gọn) | Theo bảng |
 
 # 2. Quy tắc chung
@@ -220,6 +222,12 @@ Sơ đồ trạng thái ở SRS mục 3.3. Bảng chuyển trạng thái:
 | Kích hoạt | Bấm "Quét QR" trong Cài đặt → Kết nối, hoặc mở liên kết ghép nối. |
 | Hậu điều kiện | Kết nối mới được lưu sau xác nhận và đã gửi ping. |
 
+> Bản draw.io chỉnh sửa được: [FRS_BPMN_Ghep_noi_QR_Co_mau.drawio](draw.io/FRS_BPMN_Ghep_noi_QR_Co_mau.drawio) · [bản đơn sắc](draw.io/FRS_BPMN_Ghep_noi_QR.drawio).
+
+![Sơ đồ BPMN – Ghép nối Gateway bằng QR](images/FRS_BPMN_Ghep_noi_QR_Co_mau.png)
+
+*Sơ đồ BPMN – Ghép nối Gateway bằng QR*
+
 ### Luồng chính
 1. Hệ thống mở trình quét QR; người dùng quét mã.
 2. Hệ thống giải mã liên kết `evesense://pair?d=<base64url(JSON)>` và kiểm tra: `v = 1`, chưa hết hạn (`exp`), URL hợp lệ theo FR-26, khóa ký ≥ 32 byte.
@@ -268,7 +276,7 @@ Sơ đồ trạng thái ở SRS mục 3.3. Bảng chuyển trạng thái:
 | Hậu điều kiện | Nội dung đã được xác nhận và chuyển sang gửi (mục 3.5), hoặc lưu trên máy, hoặc bỏ. |
 
 ### Luồng chính
-1. Người dùng chạm tác vụ; hệ thống mở bảng thu nhận theo cấu hình tác vụ, hiển thị đích gửi.
+1. Người dùng chạm tác vụ; hệ thống mở màn trò chuyện ghi nhận (mục 3.11) theo cấu hình tác vụ, hiển thị đích gửi.
 2. Người dùng chụp ảnh, nói, hoặc nhập chữ. Ảnh được nén WebP dưới 300 KB và tính SHA-256; giọng nói được chuyển thành chữ và điền vào ô ghi chú.
 3. Hệ thống hiển thị phần xem lại: ảnh thu nhỏ, nội dung chữ, đích.
 4. Người dùng sửa nếu cần và bấm "Xác nhận gửi".
@@ -311,6 +319,12 @@ Sơ đồ trạng thái ở SRS mục 3.3. Bảng chuyển trạng thái:
 | Điều kiện tiên quyết | Nội dung đã xác nhận gửi; có kết nối đích. |
 | Kích hoạt | Người dùng xác nhận gửi; hoặc đến giờ tự gửi lại khi ứng dụng đang mở. |
 | Hậu điều kiện | Đích trả 2xx và mục được xóa khỏi hàng đợi; hoặc mục ở trạng thái Chờ gửi lại / Lỗi cần xử lý. |
+
+> Bản draw.io chỉnh sửa được: [FRS_BPMN_Gui_ban_ghi_Co_mau.drawio](draw.io/FRS_BPMN_Gui_ban_ghi_Co_mau.drawio) · [bản đơn sắc](draw.io/FRS_BPMN_Gui_ban_ghi.drawio).
+
+![Sơ đồ BPMN – Ghi nhận và gửi một bản ghi](images/FRS_BPMN_Gui_ban_ghi_Co_mau.png)
+
+*Sơ đồ BPMN – Ghi nhận và gửi một bản ghi*
 
 ### Luồng chính
 1. Hệ thống gán mã sự kiện (nếu chưa có) và ghi mục vào hàng đợi với trạng thái "đang gửi".
@@ -389,6 +403,12 @@ Sơ đồ trạng thái ở SRS mục 3.3. Bảng chuyển trạng thái:
 | Kích hoạt | Ứng dụng nhận phản hồi của một lần gửi. |
 | Hậu điều kiện | Trạng thái lần gửi được cập nhật; với hỏi lại: lựa chọn đã gửi, hoặc yêu cầu nằm ở "Chờ xác nhận", hoặc hết hạn. |
 
+> Bản draw.io chỉnh sửa được: [FRS_BPMN_Hoi_lai_Co_mau.drawio](draw.io/FRS_BPMN_Hoi_lai_Co_mau.drawio) · [bản đơn sắc](draw.io/FRS_BPMN_Hoi_lai.drawio).
+
+![Sơ đồ BPMN – Hỏi lại người dùng](images/FRS_BPMN_Hoi_lai_Co_mau.png)
+
+*Sơ đồ BPMN – Hỏi lại người dùng*
+
 ### Luồng chính (hỏi lại)
 1. Đích trả JSON có `action: "confirm"`, `title`, `summary` (≤ 3 dòng), `options` (2–5 lựa chọn), `callback_url`, `timeout_seconds`.
 2. Hệ thống kiểm tra lược đồ và địa chỉ callback (cùng máy chủ với kết nối; HTTPS, hoặc HTTP chỉ khi kết nối là HTTP nội bộ).
@@ -459,27 +479,32 @@ Sơ đồ trạng thái ở SRS mục 3.3. Bảng chuyển trạng thái:
 
 ### Luồng chính (tiếp nhận)
 1. Gateway nhận POST chứa phong bì `evesense-aead-v1`.
-2. Nếu có cấu hình khóa ký: kiểm chữ ký trên nội dung gốc, so sánh thời gian hằng số, lệch thời gian ≤ 5 phút.
-3. Gateway mở phong bì AES-256-GCM với dữ liệu xác thực `protocol|eventId|timestamp|nonce`.
-4. Gateway kiểm tra mã sự kiện/nonce chưa được nhận trong cửa sổ chống lặp.
-5. Gateway kiểm tra thiết bị chưa bị thu hồi.
-6. Gateway chuyển dữ liệu đã giải mã tới quy trình nội bộ và trả kết quả về thiết bị.
+2. Gateway xác thực mã thiết bị và token; thiết bị đã thu hồi bị từ chối.
+3. Nếu có cấu hình khóa ký: kiểm chữ ký bằng khóa riêng của thiết bị (kết nối tạo tay bằng token quản trị dùng khóa gốc), so sánh thời gian hằng số.
+4. Gateway mở phong bì AES-256-GCM với dữ liệu xác thực `protocol|eventId|timestamp|nonce`.
+5. Gateway từ chối request có `destinationWebhook`, lệch thời gian quá 5 phút hoặc dùng lại nonce.
+6. Mã sự kiện đã chuyển tiếp thành công thì trả kết quả "đã xử lý", không chuyển tiếp lần nữa.
+7. Gateway chuyển dữ liệu tới quy trình nội bộ cấu hình trên máy chủ, ghi nhật ký và trả kết quả về thiết bị.
 
 ### Luồng quản trị
 1. Quản trị viên mở trang quản trị, nhập token quản trị cho phiên.
 2. Trang hiển thị danh sách thiết bị: tên, trạng thái, thời điểm ghép nối, lần gửi gần nhất.
-3. Quản trị viên bấm Thu hồi; Gateway từ chối mọi request sau đó từ thiết bị này (BRL-10).
+3. Quản trị viên thu hồi qua API `POST /v1/admin/devices/revoke` (trang quản trị chưa có nút); Gateway từ chối mọi request sau đó từ thiết bị này (BRL-10). Trạng thái thu hồi còn nguyên sau khi khởi động lại.
 
 ### Luồng ngoại lệ
-- E1 – Sai chữ ký hoặc lệch thời gian: 401 kèm lý do.
+- E1 – Sai token, thiết bị bị thu hồi hoặc sai chữ ký: 401. Lệch thời gian, nonce lặp hoặc có `destinationWebhook`: 400.
 - E2 – Định dạng cũ hoặc giải mã thất bại: từ chối, không chuyển tiếp.
 - E3 – Thiếu khóa mã hóa: 503, ghi nhật ký cấu hình thiếu.
-- E4 – Trùng mã sự kiện: không chuyển tiếp lần thứ hai.
+- E4 – Trùng mã sự kiện đã chuyển tiếp: trả "đã xử lý", không chuyển tiếp lần thứ hai.
+- E5 – Chuyển tiếp thất bại: Gateway trả 502 và không đánh dấu đã xử lý; điện thoại giữ bản ghi và tự gửi lại.
+- E6 – Tệp trạng thái hỏng: Gateway dừng khi khởi động.
 
 ### Tiêu chí chấp nhận
 - Cho trước request có chữ ký sai, Khi gửi tới Gateway, Thì nhận 401 và quy trình nội bộ không nhận được gì.
 - Cho trước cùng một phong bì gửi hai lần, Khi Gateway xử lý, Thì quy trình nội bộ chỉ nhận một lần.
-- Cho trước thiết bị vừa bị thu hồi, Khi thiết bị gửi request, Thì Gateway từ chối.
+- Cho trước thiết bị vừa bị thu hồi, Khi Gateway khởi động lại và thiết bị gửi request, Thì Gateway vẫn từ chối.
+- Cho trước request dùng khóa của thiết bị khác, Khi gửi tới Gateway, Thì bị từ chối.
+- Cho trước quy trình nội bộ đang lỗi, Khi thiết bị gửi, Thì bản ghi vẫn nằm trong hàng đợi trên điện thoại.
 - Cho trước Gateway khởi chạy không có token quản trị, Khi gọi API quản trị, Thì bị từ chối (FR-31, FR-32).
 
 ---
@@ -511,6 +536,37 @@ Sơ đồ trạng thái ở SRS mục 3.3. Bảng chuyển trạng thái:
 
 ### Tiêu chí chấp nhận
 - Cho trước gói Cao cấp vừa hết hạn, Khi mở ứng dụng, Thì mọi tác vụ, kết nối và lịch sử còn nguyên, cử chỉ lắc không còn mở tác vụ, và chạm vào tác vụ vẫn hoạt động.
+
+---
+
+## 3.11 FR-36 – FR-43: Trò chuyện ghi nhận, cách gửi, lưu hồ sơ và widget
+
+| Mô tả & mục đích | Người dùng soạn một bản ghi gồm nhiều thành phần trong một màn hội thoại, rồi quyết định gửi đi đâu và lúc nào. |
+| --- | --- |
+| Tác nhân | Mọi người dùng |
+| Truy vết | BR-06, BR-07, BR-08, BR-26, BR-27, BR-28; UC-04, UC-05; US-32 – US-36 |
+| Thiết kế màn hình | [06_FDD mục 2](06_FDD_EveSense.md) |
+
+| Mã FR | Chức năng | Hành vi và ràng buộc |
+| --- | --- | --- |
+| FR-36 | Trường có cấu trúc | Thẻ bản nháp có Loại, Số tiền, Nơi bán, Danh mục, Chia khoản và tối đa 6 trường tự đặt; số tiền chỉ nhận chữ số; phần chia làm tròn lên 1.000 đ; hỏi đặt lịch nhắc chia tiền, người dùng chọn. |
+| FR-37 | Đính kèm và xử lý ảnh | Máy ảnh, thư viện, tài liệu, vị trí, quét chữ từ ảnh; xoay, cắt, che, vẽ trên ảnh. Tối đa 3 tệp, mỗi tệp 2 MB. Lỗi xử lý ảnh thì giữ ảnh gốc. |
+| FR-38 | Giọng nói và rảnh tay | Chạm mic: nói thành chữ. Giữ 300 ms: ghi âm; vuốt lên: khóa; vuốt trái: bỏ. Chế độ rảnh tay gom lời nói vào bản nháp và không tự gửi. |
+| FR-39 | Bắt đầu nhanh | Màn trống có 6 gợi ý, làm lại như lần trước, tiếp tục bản nháp dở; gõ `/` chọn mẫu (`/chi`, `/cat`, `/lich`, `/nhatky`, `/hoso`, `/suco`). |
+| FR-40 | Chọn cách gửi | Gửi ngay; hẹn giờ (sau 1 giờ, 20:00, 08:00 hôm sau); khi có Wi-Fi; gửi nhiều nơi; chỉ lưu trên máy; gửi bản đã che dãy số dài (giữ 3 số cuối, không che số tiền). Hẹn giờ và Wi-Fi chỉ chạy khi ứng dụng đang mở. |
+| FR-41 | Lịch sử soạn và thao tác tin nhắn | Tìm và lọc Nháp / Đã gửi / Đã ghim. Trên tin nhắn: sao chép, nghe đọc, ghim vào bản nháp, chuyển thành lịch hẹn, nhắc, tách ghi chép, sửa, xóa có xác nhận. |
+| FR-42 | Lưu hồ sơ minh chứng | Tác vụ bật lưu hồ sơ thì giữ hội thoại, ảnh, tệp trên máy hoặc gửi kèm lên đích; xem, chia sẻ, xóa. Giới hạn 256 MB trên máy. Đây là bản minh chứng, không thay kho dữ liệu của hệ thống đích (BRL-01). |
+| FR-43 | Widget màn hình chính | Lối tắt chụp, ghi âm, lời nhắn, chi tiêu; chỉ thu nhận sau khi ứng dụng đã hiện. |
+
+### Luồng ngoại lệ
+- E1 – Thiếu quyền micro hoặc gói nhận diện ngoại tuyến: báo lỗi, giữ nguyên bản nháp.
+- E2 – Đang gửi: không cho đóng màn.
+- E3 – Đóng khi còn nội dung chưa gửi: hỏi giữ hay bỏ.
+
+### Tiêu chí chấp nhận
+- Cho trước bản nháp đã nhập, Khi đóng màn và chọn giữ rồi mở lại, Thì chữ, trường và ảnh còn nguyên.
+- Cho trước nội dung có số tài khoản và số tiền, Khi chọn gửi bản đã che, Thì số tài khoản chỉ còn 3 số cuối, số tiền giữ nguyên.
+- Cho trước bản ghi hẹn giờ, Khi ứng dụng đang mở và đến giờ, Thì bản ghi được gửi đúng một lần.
 
 ---
 

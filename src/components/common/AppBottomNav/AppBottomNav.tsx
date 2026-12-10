@@ -15,6 +15,7 @@ import {
   BottomNavCenterFabComponent,
 } from './components';
 import { LiquidGlassBackdrop } from '../LiquidGlassBackdrop';
+import { liquidSurface } from '@/constants/liquid';
 import { styles, getNavHeight } from './styles';
 import type {
   AppBottomNavProps,
@@ -68,7 +69,7 @@ const AppBottomNavComponent: React.FC<AppBottomNavProps> = React.memo(({
   activeLabelStyle,
 }) => {
   const insets = useSafeAreaInsets();
-  const { theme: themeColors, isDark, globalContrast, reduceMotion } = useThemeMode();
+  const { theme: themeColors, isDark, isLiquid, globalContrast, reduceMotion } = useThemeMode();
 
   const isTop = placement === 'top';
   const isFloating = variant === 'floating-pill' || variant === 'frosted-glass';
@@ -213,6 +214,7 @@ const AppBottomNavComponent: React.FC<AppBottomNavProps> = React.memo(({
         styles.floatingPill,
         isDark ? styles.floatingPillDark : styles.floatingPillLight,
         { borderRadius: effectiveRadius },
+        isLiquid && liquidSurface(themeColors.primary, isDark, 'floating'),
       ];
     }
     if (variant === 'frosted-glass') {
@@ -220,13 +222,14 @@ const AppBottomNavComponent: React.FC<AppBottomNavProps> = React.memo(({
         styles.frostedGlass,
         isDark ? styles.frostedGlassDark : styles.frostedGlassLight,
         { borderRadius: effectiveRadius },
+        isLiquid && liquidSurface(themeColors.primary, isDark, 'floating'),
       ];
     }
     return [
       styles.standardContainer,
       isDark ? styles.standardDark : styles.standardLight,
     ];
-  }, [variant, isDark, effectiveRadius]);
+  }, [variant, isDark, effectiveRadius, isLiquid, themeColors.primary]);
 
   // Contrast styling
   const contrastStyle = useMemo(() => {
@@ -463,7 +466,7 @@ const AppBottomNavComponent: React.FC<AppBottomNavProps> = React.memo(({
             containerStyle,
           ]}
         >
-          <LiquidGlassBackdrop />
+          <LiquidGlassBackdrop rimRadius={effectiveRadius} />
           {renderSlidingIndicator()}
           {hasSplitFab ? (
             <>

@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { Spacing, Typography } from '@/constants';
+import { BorderRadius, Spacing, Typography } from '@/constants';
 import type { ThemeColors } from '@/constants';
 import { createEveSenseStyles } from '../eveSenseStyles';
 
@@ -9,16 +9,18 @@ export const createStyles = (theme: ThemeColors) => ({
     // Preview mirrors the Home dock: eyebrow, the real task pill, then hint + target.
     previewRow: {
       gap: Spacing.sm,
-      alignItems: 'flex-start',
-      marginBottom: Spacing.xs,
+      alignItems: 'center',
+      padding: Spacing.base,
+      borderRadius: BorderRadius.xl,
+      backgroundColor: theme.primaryLight,
     },
-    previewInfo: { gap: Spacing.sm, alignItems: 'flex-start' },
+    previewInfo: { gap: Spacing.sm, alignItems: 'center' },
     previewEyebrow: {
       ...Typography.caption,
       fontWeight: '700',
       letterSpacing: 0.6,
       color: theme.textSecondary,
     },
-    previewHint: { ...Typography.body2, color: theme.text },
+    previewHint: { ...Typography.body2, color: theme.text, textAlign: 'center' },
   }),
 });

@@ -12,6 +12,7 @@ class EveSenseDevicePackage : BaseReactPackage() {
     when (name) {
       EveSenseDeviceModule.NAME -> EveSenseDeviceModule(reactContext)
       EveSenseCryptoModule.NAME -> EveSenseCryptoModule(reactContext)
+      EveSenseCaptureModule.NAME -> EveSenseCaptureModule(reactContext)
       else -> null
     }
 
@@ -19,6 +20,7 @@ class EveSenseDevicePackage : BaseReactPackage() {
     listOf(
       EveSenseDeviceModule.NAME to EveSenseDeviceModule::class.java.name,
       EveSenseCryptoModule.NAME to EveSenseCryptoModule::class.java.name,
+      EveSenseCaptureModule.NAME to EveSenseCaptureModule::class.java.name,
     ).associate { (name, className) ->
       name to
         ReactModuleInfo(

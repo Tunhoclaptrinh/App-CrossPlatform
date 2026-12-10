@@ -44,6 +44,15 @@ test('version 1 migrates to 2 preserving linked tasks, connections and display s
   expect(JSON.parse((await AsyncStorage.getItem(storageKey))!).version).toBe(2);
 });
 
+test('installs on the old default surface move to Liquid once, later choices are kept', async () => {
+  await AsyncStorage.setItem(storageKey, JSON.stringify({ version: 2, state: { themeStyle: 'apple-glass' } }));
+  await useAppStore.persist.rehydrate();
+  expect(useAppStore.getState().themeStyle).toBe('liquid');
+  await useAppStore.setState({ themeStyle: 'apple-glass' });
+  await useAppStore.persist.rehydrate();
+  expect(useAppStore.getState().themeStyle).toBe('apple-glass');
+});
+
 test('all four new templates install with archive OFF, both suggested and explicit review', async () => {
   for (const id of ['expense_evidence', 'conversation_journal', 'document_archive', 'field_report'] as const) {
     await useAppStore.getState().saveQuickTask(settings(id, id));

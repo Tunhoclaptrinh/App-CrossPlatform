@@ -1,4 +1,5 @@
 import type { LlamaContext } from 'llama.rn';
+import i18n from '@/i18n';
 import { modelFitsDevice } from './compatibility';
 import { readDeviceAiSnapshot } from './deviceProbe';
 import { modelFilePort } from './modelFiles';
@@ -6,6 +7,7 @@ import { createModelInstaller } from './modelInstaller';
 import type { ModelArtifactPort } from './modelInstaller';
 import { MODEL_PACKAGES, modelFileName } from './modelPackages';
 import type { ModelPackage } from './modelPackages';
+import { isGroundedReply, noteLanguage } from './replyGuard';
 import { readNativeRuntimeSnapshot } from './runtimeProbe';
 
 /**
@@ -78,24 +80,25 @@ export function cleanLocalReply(text: string): string | undefined {
 
 /**
  * Short instruction plus one worked example: tiny models (135M–0.6B) follow an
- * example far better than a long rule list, and otherwise echo the prompt.
+ * example far better than a long rule list, and otherwise echo the prompt. The
+ * example reply states no fact, so copying it cannot invent anything.
  */
 const PROMPTS = {
   vi: {
     system: 'Bạn là Eve. Trả lời đúng một câu ngắn, thân thiện, xác nhận ghi chú đã được lưu.',
-    exampleNote: 'Taxi 60 nghìn ra sân bay',
-    exampleReply: 'Đã lưu khoản taxi 60 nghìn ra sân bay.',
+    exampleNote: 'Tưới cây',
+    exampleReply: 'Đã lưu ghi chú của bạn.',
     note: (text: string) => `Ghi chú đã lưu: "${text}"`,
   },
   en: {
     system: 'You are Eve. Reply with exactly one short, friendly sentence confirming the note was saved.',
-    exampleNote: 'Taxi 60k to the airport',
-    exampleReply: 'Got it, I saved your 60k taxi to the airport.',
+    exampleNote: 'Water the plants',
+    exampleReply: 'Got it, I saved your note.',
     note: (text: string) => `Saved note: "${text}"`,
   },
 } as const;
 
-/** Language the installed model answers in (used for its replies and test prompt). */
+/** The model's main language (used for the settings test prompt). */
 export function replyLanguage(model: ModelPackage): 'vi' | 'en' {
   return model.languages.includes('vi') ? 'vi' : 'en';
 }
@@ -110,17 +113,19 @@ export function firstSentence(text: string): string | undefined {
   return sentence.length > 0 ? sentence : undefined;
 }
 
-/**
- * A short on-device reply to a capture. Returns undefined when no model is
- * installed, the note is empty, the runtime fails or the time limit passes;
- * never throws, never sends data anywhere.
- */
 export interface LocalReply {
   text: string;
-  /** BCP-47 tag for read-aloud, matching the model's reply language. */
+  /** BCP-47 tag for read-aloud, matching the reply language. */
   language: 'vi-VN' | 'en-US';
 }
 
+/**
+ * A short on-device reply to a capture, in the note's language or else the app's.
+ * Returns undefined (the caller shows the plain "saved" message) when no model is
+ * installed or none speaks that language, the note is empty, the reply states
+ * anything the note does not, the runtime fails or the time limit passes; never
+ * throws, never sends data anywhere.
+ */
 export async function generateLocalReply(
   note: string,
   timeoutMs = 45_000,
@@ -129,7 +134,8 @@ export async function generateLocalReply(
   if (!text) return undefined;
   const installed = await findInstalledModel();
   if (!installed) return undefined;
-  const language = replyLanguage(installed.model);
+  const language = noteLanguage(text, i18n.language === 'en' ? 'en' : 'vi');
+  if (!installed.model.languages.includes(language)) return undefined;
   const prompt = PROMPTS[language];
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
@@ -153,7 +159,9 @@ export async function generateLocalReply(
     });
     const result = await Promise.race([completion, timeout]);
     const reply = result ? firstSentence(result.text) : undefined;
-    return reply ? { text: reply, language: language === 'vi' ? 'vi-VN' : 'en-US' } : undefined;
+    return reply && isGroundedReply(reply, text, language)
+      ? { text: reply, language: language === 'vi' ? 'vi-VN' : 'en-US' }
+      : undefined;
   } catch {
     return undefined;
   } finally {

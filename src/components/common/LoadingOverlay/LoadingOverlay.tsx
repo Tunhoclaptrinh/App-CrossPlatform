@@ -34,7 +34,7 @@ export const LoadingOverlay: React.FC<LoadingOverlayProps> = React.memo(({
 }) => {
   const { theme: themeColors, radiusTokens, isDark, reduceMotion } = useThemeMode();
   const { themeStyle } = useAppStore();
-  const isGlassTheme = themeStyle === 'apple-glass';
+  const isGlassTheme = themeStyle !== 'default';
 
   // Modal Entry / Exit spring animation
   const scaleAnim = useRef(new Animated.Value(0.92)).current;

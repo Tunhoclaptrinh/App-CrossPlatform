@@ -87,7 +87,10 @@
         "pending": "Hiện có thể lưu cấu hình. Chụp ảnh và kết nối Gateway chưa khả dụng trong bản này.",
         "prompt": "Lia camera vào hóa đơn để quét OCR",
         "subPrompt": "AI tự động bóc tách số tiền & lưu Google Sheets",
-        "targetSystem": "n8n Webhook → Google Sheets"
+        "targetSystem": "n8n Webhook → Google Sheets",
+        "fields": "tổng tiền, nơi mua, ngày, nhóm chi, danh sách món",
+        "check": "tổng tiền",
+        "rule": ""
       },
       "inventory": {
         "title": "Ghi nhớ đồ",
@@ -99,7 +102,10 @@
         "pending": "Hiện có thể lưu cấu hình. Chụp ảnh và kết nối kho đích chưa khả dụng trong bản này.",
         "prompt": "Chụp đồ vật & giữ nút để nói vị trí cất",
         "subPrompt": "Tự động lập chỉ mục bộ nhớ vật lý vào Notion",
-        "targetSystem": "n8n Webhook → Notion Database"
+        "targetSystem": "n8n Webhook → Notion Database",
+        "fields": "đồ vật, vị trí, mô tả",
+        "check": "đồ vật, vị trí",
+        "rule": ""
       },
       "calendar": {
         "title": "Thêm lịch hẹn",
@@ -126,7 +132,10 @@
         "output": "Ảnh gốc, lời nhắn và biên nhận; dòng Sheets nếu workflow đã cấu hình.",
         "destination": "Thư mục riêng của app và Drive theo lựa chọn.",
         "requirements": "Bật lưu, chọn ảnh hóa đơn; Drive cần kết nối đã cấu hình mẫu 06 và ledger chống trùng.",
-        "costs": "Local không gọi AI; Cloud có thể tính phí theo tài khoản Make/AI của bạn."
+        "costs": "Local không gọi AI; Cloud có thể tính phí theo tài khoản Make/AI của bạn.",
+        "fields": "tổng tiền, nơi mua, ngày, nhóm chi, danh sách món",
+        "check": "tổng tiền",
+        "rule": ""
       },
       "conversation_journal": {
         "title": "Nhật ký hội thoại",
@@ -134,7 +143,10 @@
         "output": "Hội thoại xem lại và chia sẻ dạng văn bản; tệp đính kèm nếu có.",
         "destination": "Local; Drive chỉ khi kết nối hỗ trợ policy hội thoại.",
         "requirements": "Bật lưu và nhập lời nhắn. Cloud cần workflow hỗ trợ conversation-v1; mẫu 06 chỉ dành cho hóa đơn.",
-        "costs": "Lưu local không tốn lượt Cloud. AI/Drive theo cấu hình kết nối."
+        "costs": "Lưu local không tốn lượt Cloud. AI/Drive theo cấu hình kết nối.",
+        "fields": "tiêu đề, tóm tắt, nhãn",
+        "check": "tóm tắt",
+        "rule": ""
       },
       "document_archive": {
         "title": "Lưu hồ sơ tài liệu",
@@ -142,7 +154,10 @@
         "output": "Bản sao tệp persistent, metadata và ghi chú đã chọn lưu.",
         "destination": "Local; Drive theo policy tài liệu của kết nối.",
         "requirements": "Chọn tệp được hỗ trợ. Cloud cần documents-v1; mẫu 06 không lưu tệp PDF/âm thanh.",
-        "costs": "Local không gọi Cloud; phí kết nối áp dụng nếu gửi."
+        "costs": "Local không gọi Cloud; phí kết nối áp dụng nếu gửi.",
+        "fields": "tiêu đề, loại tài liệu, tóm tắt",
+        "check": "tóm tắt",
+        "rule": ""
       },
       "field_report": {
         "title": "Báo cáo hiện trường",
@@ -150,7 +165,252 @@
         "output": "Ảnh, nội dung và trạng thái lưu; video sẽ bổ sung ở giai đoạn riêng.",
         "destination": "Local; Drive theo policy hiện trường đã cấu hình.",
         "requirements": "Cần ảnh và mô tả. Cloud cần field-evidence-v1; không tự gửi cảnh báo khi chỉ lưu local.",
-        "costs": "Lưu local không dùng AI Cloud; phí bên ngoài theo kết nối."
+        "costs": "Lưu local không dùng AI Cloud; phí bên ngoài theo kết nối.",
+        "fields": "sự việc, vị trí, mức độ, hướng xử lý",
+        "check": "sự việc",
+        "rule": ""
+      },
+      "split_bill": {
+        "title": "Chia tiền nhóm",
+        "summary": "Chụp hóa đơn, ghi ai cùng ăn để chia phần.",
+        "output": "Dữ liệu có cấu trúc do AI trích ra: total, merchant, people[], per_person, payer.",
+        "destination": "Webhook n8n hoặc Gateway của bạn, rồi tới nơi bạn cấu hình trong workflow.",
+        "requirements": "Cần ảnh. Cần kết nối đang hoạt động và workflow AI đã gắn khóa model.",
+        "costs": "Phí máy chủ và model AI (nếu có) là khoản riêng của bạn.",
+        "fields": "tổng tiền, nơi mua, người cùng chia, mỗi người, người trả",
+        "check": "tổng tiền, người cùng chia",
+        "rule": "Tự chia đều tổng tiền cho số người."
+      },
+      "debt_note": {
+        "title": "Ghi nợ, cho vay",
+        "summary": "Ai nợ ai bao nhiêu và hẹn trả khi nào.",
+        "output": "Dữ liệu có cấu trúc do AI trích ra: counterparty, direction, amount, due_date, reason.",
+        "destination": "Webhook n8n hoặc Gateway của bạn, rồi tới nơi bạn cấu hình trong workflow.",
+        "requirements": "Cần lời nhắn. Cần kết nối đang hoạt động và workflow AI đã gắn khóa model.",
+        "costs": "Phí máy chủ và model AI (nếu có) là khoản riêng của bạn.",
+        "fields": "người nợ hoặc cho nợ, chiều nợ, số tiền, hạn thanh toán, lý do",
+        "check": "người nợ hoặc cho nợ, số tiền, chiều nợ",
+        "rule": "Tính số ngày còn lại tới hạn."
+      },
+      "utility_bill": {
+        "title": "Hóa đơn điện, nước",
+        "summary": "Đọc kỳ, số tiền và hạn thanh toán.",
+        "output": "Dữ liệu có cấu trúc do AI trích ra: provider, customer_code, period, amount, due_date.",
+        "destination": "Webhook n8n hoặc Gateway của bạn, rồi tới nơi bạn cấu hình trong workflow.",
+        "requirements": "Cần ảnh. Cần kết nối đang hoạt động và workflow AI đã gắn khóa model.",
+        "costs": "Phí máy chủ và model AI (nếu có) là khoản riêng của bạn.",
+        "fields": "nhà cung cấp, mã khách hàng, kỳ, số tiền, hạn thanh toán",
+        "check": "số tiền, hạn thanh toán",
+        "rule": "Tính số ngày còn lại tới hạn."
+      },
+      "warranty_card": {
+        "title": "Phiếu bảo hành",
+        "summary": "Lưu ngày mua và hạn bảo hành.",
+        "output": "Dữ liệu có cấu trúc do AI trích ra: product, serial, purchase_date, warranty_months, store.",
+        "destination": "Webhook n8n hoặc Gateway của bạn, rồi tới nơi bạn cấu hình trong workflow.",
+        "requirements": "Cần ảnh. Cần kết nối đang hoạt động và workflow AI đã gắn khóa model.",
+        "costs": "Phí máy chủ và model AI (nếu có) là khoản riêng của bạn.",
+        "fields": "sản phẩm, số serial, ngày mua, số tháng bảo hành, cửa hàng",
+        "check": "sản phẩm, ngày mua",
+        "rule": "Tính ngày hết bảo hành."
+      },
+      "stock_count": {
+        "title": "Kiểm hàng tồn",
+        "summary": "Chụp kệ hàng, ghi số lượng đếm được.",
+        "output": "Dữ liệu có cấu trúc do AI trích ra: items[{name,quantity,unit}], location, low_stock[].",
+        "destination": "Webhook n8n hoặc Gateway của bạn, rồi tới nơi bạn cấu hình trong workflow.",
+        "requirements": "Cần ảnh và mô tả. Cần kết nối đang hoạt động và workflow AI đã gắn khóa model.",
+        "costs": "Phí máy chủ và model AI (nếu có) là khoản riêng của bạn.",
+        "fields": "danh sách món, vị trí, hàng sắp hết",
+        "check": "danh sách món",
+        "rule": "Đánh dấu món còn từ 2 trở xuống."
+      },
+      "asset_handover": {
+        "title": "Bàn giao tài sản",
+        "summary": "Ghi tình trạng, người giao và người nhận.",
+        "output": "Dữ liệu có cấu trúc do AI trích ra: asset, serial, condition, from, to, handover_date.",
+        "destination": "Webhook n8n hoặc Gateway của bạn, rồi tới nơi bạn cấu hình trong workflow.",
+        "requirements": "Cần ảnh và mô tả. Cần kết nối đang hoạt động và workflow AI đã gắn khóa model.",
+        "costs": "Phí máy chủ và model AI (nếu có) là khoản riêng của bạn.",
+        "fields": "tài sản, số serial, tình trạng, bên giao, bên nhận, ngày bàn giao",
+        "check": "tài sản, bên nhận",
+        "rule": ""
+      },
+      "price_check": {
+        "title": "Soi giá",
+        "summary": "Chụp nhãn giá để lưu và so sánh sau.",
+        "output": "Dữ liệu có cấu trúc do AI trích ra: product, price, unit_price, store, promotion.",
+        "destination": "Webhook n8n hoặc Gateway của bạn, rồi tới nơi bạn cấu hình trong workflow.",
+        "requirements": "Cần ảnh. Cần kết nối đang hoạt động và workflow AI đã gắn khóa model.",
+        "costs": "Phí máy chủ và model AI (nếu có) là khoản riêng của bạn.",
+        "fields": "sản phẩm, giá, đơn giá, cửa hàng, khuyến mãi",
+        "check": "sản phẩm, giá",
+        "rule": ""
+      },
+      "medicine_cabinet": {
+        "title": "Tủ thuốc",
+        "summary": "Ghi tên thuốc và hạn dùng từ vỏ hộp.",
+        "output": "Dữ liệu có cấu trúc do AI trích ra: name, strength, quantity, expiry_date, storage.",
+        "destination": "Webhook n8n hoặc Gateway của bạn, rồi tới nơi bạn cấu hình trong workflow.",
+        "requirements": "Cần ảnh. Cần kết nối đang hoạt động và workflow AI đã gắn khóa model.",
+        "costs": "Phí máy chủ và model AI (nếu có) là khoản riêng của bạn.",
+        "fields": "tên, hàm lượng, số lượng, hạn dùng, cách bảo quản",
+        "check": "tên, hạn dùng",
+        "rule": "Báo thuốc đã hết hạn."
+      },
+      "meeting_minutes": {
+        "title": "Biên bản họp",
+        "summary": "Gom ý chính, quyết định và việc được giao.",
+        "output": "Dữ liệu có cấu trúc do AI trích ra: topic, attendees[], decisions[], actions[{task,owner,due}].",
+        "destination": "Webhook n8n hoặc Gateway của bạn, rồi tới nơi bạn cấu hình trong workflow.",
+        "requirements": "Cần lời nhắn. Cần kết nối đang hoạt động và workflow AI đã gắn khóa model.",
+        "costs": "Phí máy chủ và model AI (nếu có) là khoản riêng của bạn.",
+        "fields": "chủ đề, người dự, quyết định, việc được giao",
+        "check": "chủ đề",
+        "rule": ""
+      },
+      "todo_list": {
+        "title": "Việc cần làm",
+        "summary": "Nói một mạch, nhận danh sách việc.",
+        "output": "Dữ liệu có cấu trúc do AI trích ra: tasks[{title,priority,due}].",
+        "destination": "Webhook n8n hoặc Gateway của bạn, rồi tới nơi bạn cấu hình trong workflow.",
+        "requirements": "Cần lời nhắn. Cần kết nối đang hoạt động và workflow AI đã gắn khóa model.",
+        "costs": "Phí máy chủ và model AI (nếu có) là khoản riêng của bạn.",
+        "fields": "danh sách việc",
+        "check": "danh sách việc",
+        "rule": ""
+      },
+      "daily_report": {
+        "title": "Báo cáo ngày",
+        "summary": "Tóm tắt việc đã làm, vướng mắc, kế hoạch.",
+        "output": "Dữ liệu có cấu trúc do AI trích ra: done[], blockers[], next[].",
+        "destination": "Webhook n8n hoặc Gateway của bạn, rồi tới nơi bạn cấu hình trong workflow.",
+        "requirements": "Cần lời nhắn. Cần kết nối đang hoạt động và workflow AI đã gắn khóa model.",
+        "costs": "Phí máy chủ và model AI (nếu có) là khoản riêng của bạn.",
+        "fields": "việc đã làm, vướng mắc, kế hoạch tiếp theo",
+        "check": "việc đã làm",
+        "rule": ""
+      },
+      "follow_up": {
+        "title": "Hẹn gọi lại",
+        "summary": "Ghi khách cần liên hệ lại và nội dung.",
+        "output": "Dữ liệu có cấu trúc do AI trích ra: contact, phone, topic, when, next_action.",
+        "destination": "Webhook n8n hoặc Gateway của bạn, rồi tới nơi bạn cấu hình trong workflow.",
+        "requirements": "Cần lời nhắn. Cần kết nối đang hoạt động và workflow AI đã gắn khóa model.",
+        "costs": "Phí máy chủ và model AI (nếu có) là khoản riêng của bạn.",
+        "fields": "người liên hệ, số điện thoại, chủ đề, thời điểm, việc cần làm tiếp",
+        "check": "người liên hệ, việc cần làm tiếp",
+        "rule": ""
+      },
+      "maintenance_request": {
+        "title": "Báo hỏng, bảo trì",
+        "summary": "Ảnh chỗ hỏng và vị trí để lập phiếu.",
+        "output": "Dữ liệu có cấu trúc do AI trích ra: asset, location, problem, severity, suggested_action.",
+        "destination": "Webhook n8n hoặc Gateway của bạn, rồi tới nơi bạn cấu hình trong workflow.",
+        "requirements": "Cần ảnh và mô tả. Cần kết nối đang hoạt động và workflow AI đã gắn khóa model.",
+        "costs": "Phí máy chủ và model AI (nếu có) là khoản riêng của bạn.",
+        "fields": "tài sản, vị trí, sự cố, mức độ, hướng xử lý đề xuất",
+        "check": "sự cố, vị trí",
+        "rule": ""
+      },
+      "delivery_proof": {
+        "title": "Xác nhận giao hàng",
+        "summary": "Ảnh kiện hàng làm bằng chứng đã giao.",
+        "output": "Dữ liệu có cấu trúc do AI trích ra: order_code, recipient, condition, delivered_at, note.",
+        "destination": "Webhook n8n hoặc Gateway của bạn, rồi tới nơi bạn cấu hình trong workflow.",
+        "requirements": "Cần ảnh. Cần kết nối đang hoạt động và workflow AI đã gắn khóa model.",
+        "costs": "Phí máy chủ và model AI (nếu có) là khoản riêng của bạn.",
+        "fields": "mã đơn, người nhận, tình trạng, giờ giao, ghi chú",
+        "check": "tình trạng",
+        "rule": ""
+      },
+      "site_checkin": {
+        "title": "Check-in hiện trường",
+        "summary": "Ảnh tại chỗ kèm vị trí và giờ đến.",
+        "output": "Dữ liệu có cấu trúc do AI trích ra: site, arrived_at, location, people_count, safety_notes.",
+        "destination": "Webhook n8n hoặc Gateway của bạn, rồi tới nơi bạn cấu hình trong workflow.",
+        "requirements": "Cần ảnh. Cần kết nối đang hoạt động và workflow AI đã gắn khóa model.",
+        "costs": "Phí máy chủ và model AI (nếu có) là khoản riêng của bạn.",
+        "fields": "địa điểm, giờ đến, vị trí, số người, ghi chú an toàn",
+        "check": "vị trí",
+        "rule": ""
+      },
+      "customer_visit": {
+        "title": "Thăm khách hàng",
+        "summary": "Ghi nhu cầu, phản hồi và bước tiếp theo.",
+        "output": "Dữ liệu có cấu trúc do AI trích ra: customer, needs[], objections[], next_step, follow_up_date.",
+        "destination": "Webhook n8n hoặc Gateway của bạn, rồi tới nơi bạn cấu hình trong workflow.",
+        "requirements": "Cần lời nhắn. Cần kết nối đang hoạt động và workflow AI đã gắn khóa model.",
+        "costs": "Phí máy chủ và model AI (nếu có) là khoản riêng của bạn.",
+        "fields": "khách hàng, nhu cầu, băn khoăn, bước tiếp theo, ngày hẹn lại",
+        "check": "khách hàng",
+        "rule": ""
+      },
+      "business_card": {
+        "title": "Danh thiếp",
+        "summary": "Chụp danh thiếp thành thông tin liên hệ.",
+        "output": "Dữ liệu có cấu trúc do AI trích ra: name, title, company, phone, email, address.",
+        "destination": "Webhook n8n hoặc Gateway của bạn, rồi tới nơi bạn cấu hình trong workflow.",
+        "requirements": "Cần ảnh. Cần kết nối đang hoạt động và workflow AI đã gắn khóa model.",
+        "costs": "Phí máy chủ và model AI (nếu có) là khoản riêng của bạn.",
+        "fields": "tên, tiêu đề, công ty, số điện thoại, email, địa chỉ",
+        "check": "tên",
+        "rule": ""
+      },
+      "photo_translate": {
+        "title": "Dịch từ ảnh",
+        "summary": "Chụp biển, thực đơn, tài liệu để dịch.",
+        "output": "Dữ liệu có cấu trúc do AI trích ra: source_language, original_text, translation.",
+        "destination": "Webhook n8n hoặc Gateway của bạn, rồi tới nơi bạn cấu hình trong workflow.",
+        "requirements": "Cần ảnh. Cần kết nối đang hoạt động và workflow AI đã gắn khóa model.",
+        "costs": "Phí máy chủ và model AI (nếu có) là khoản riêng của bạn.",
+        "fields": "ngôn ngữ gốc, chữ gốc, bản dịch",
+        "check": "chữ gốc, bản dịch",
+        "rule": ""
+      },
+      "document_summary": {
+        "title": "Tóm tắt tài liệu",
+        "summary": "Gửi PDF, nhận ý chính và việc cần chú ý.",
+        "output": "Dữ liệu có cấu trúc do AI trích ra: title, summary, key_points[], deadlines[], risks[].",
+        "destination": "Webhook n8n hoặc Gateway của bạn, rồi tới nơi bạn cấu hình trong workflow.",
+        "requirements": "Cần tệp. Cần kết nối đang hoạt động và workflow AI đã gắn khóa model.",
+        "costs": "Phí máy chủ và model AI (nếu có) là khoản riêng của bạn.",
+        "fields": "tiêu đề, tóm tắt, điểm chính, hạn chót, rủi ro",
+        "check": "tóm tắt",
+        "rule": ""
+      },
+      "study_note": {
+        "title": "Ghi chép bài học",
+        "summary": "Chụp bảng, trang sách thành ghi chú gọn.",
+        "output": "Dữ liệu có cấu trúc do AI trích ra: subject, key_ideas[], definitions[], questions[].",
+        "destination": "Webhook n8n hoặc Gateway của bạn, rồi tới nơi bạn cấu hình trong workflow.",
+        "requirements": "Cần ảnh. Cần kết nối đang hoạt động và workflow AI đã gắn khóa model.",
+        "costs": "Phí máy chủ và model AI (nếu có) là khoản riêng của bạn.",
+        "fields": "môn hoặc chủ đề, ý chính, định nghĩa, câu hỏi",
+        "check": "ý chính",
+        "rule": ""
+      },
+      "idea_note": {
+        "title": "Ý tưởng nhanh",
+        "summary": "Nói ý tưởng, nhận bản viết gọn và nhãn.",
+        "output": "Dữ liệu có cấu trúc do AI trích ra: title, summary, tags[], next_experiment.",
+        "destination": "Webhook n8n hoặc Gateway của bạn, rồi tới nơi bạn cấu hình trong workflow.",
+        "requirements": "Cần lời nhắn. Cần kết nối đang hoạt động và workflow AI đã gắn khóa model.",
+        "costs": "Phí máy chủ và model AI (nếu có) là khoản riêng của bạn.",
+        "fields": "tiêu đề, tóm tắt, nhãn, bước thử tiếp theo",
+        "check": "tóm tắt",
+        "rule": ""
+      },
+      "customer_feedback": {
+        "title": "Phản ánh khách hàng",
+        "summary": "Phân loại mức độ và gợi ý trả lời.",
+        "output": "Dữ liệu có cấu trúc do AI trích ra: customer, issue, sentiment, severity, suggested_reply.",
+        "destination": "Webhook n8n hoặc Gateway của bạn, rồi tới nơi bạn cấu hình trong workflow.",
+        "requirements": "Cần lời nhắn. Cần kết nối đang hoạt động và workflow AI đã gắn khóa model.",
+        "costs": "Phí máy chủ và model AI (nếu có) là khoản riêng của bạn.",
+        "fields": "khách hàng, vấn đề, thái độ, mức độ, câu trả lời gợi ý",
+        "check": "vấn đề, mức độ",
+        "rule": ""
       }
     },
     "nodeReady": "Node Sẵn Sàng",
@@ -318,6 +578,10 @@
       "advancedHint": "Chế độ xử lý, kết nối, AI trên máy",
       "accent": "Màu nhấn",
       "surface": "Kiểu bề mặt",
+      "surfaceLiquid": "Liquid",
+      "header": "Thanh tiêu đề",
+      "headerFloating": "Nổi",
+      "headerFixed": "Cố định",
       "surfaceGlass": "Kính mờ",
       "surfaceFlat": "Phẳng",
       "studio": "Tùy chỉnh giao diện chi tiết",
@@ -465,7 +729,7 @@
       "useImage": "Dùng ảnh này",
       "dictationHint": "Dùng micro trên bàn phím để đọc nội dung. EveSense chưa tự ghi âm hoặc chuyển giọng nói thành văn bản.",
       "noteLabel": "Nội dung tác vụ",
-      "notePlaceholder": "Nhập hoặc đọc ghi chú…",
+      "notePlaceholder": "Nhắn, hoặc gõ / để chọn mẫu",
       "addNote": "Thêm ghi chú vào nội dung",
       "localPrivacy": "Chỉ lưu trên thiết bị trong lượt này.",
       "cloudPrivacy": "Nội dung sẽ được gửi tới kết nối hiển thị sau khi xác nhận.",
@@ -938,7 +1202,11 @@
       "extensionsHint": "Các mô-đun đã cài trong ứng dụng.",
       "runtimeLocal": "Trên máy",
       "runtimeHybrid": "Máy chủ riêng",
-      "runtimeCloud": "Đám mây"
+      "runtimeCloud": "Đám mây",
+      "aiRow": "Nhận diện & model trên máy",
+      "aiHint": "Phần cứng, tải hoặc xóa model",
+      "workflowRow": "Danh mục workflow",
+      "workflowHint": "Đi kèm app hoặc đọc từ Gateway"
     },
     "libraryFeatured": "Gợi ý cho bạn",
     "details": {
@@ -946,11 +1214,14 @@
       "statInputs": "Đầu vào",
       "statMode": "Xử lý",
       "modeAuto": "Tự động",
-      "modeDevice": "Trên máy"
+      "modeDevice": "Trên máy",
+      "what": "Mẫu này làm gì"
     },
     "editor": {
       "previewEyebrow": "XEM TRƯỚC",
-      "previewHint": "Nút này sẽ xuất hiện trong mục Tác vụ của tôi ở tab Ghi nhận."
+      "previewHint": "Nút này sẽ xuất hiện trong mục Tác vụ của tôi ở tab Ghi nhận.",
+      "whenRun": "Khi chạy",
+      "configuration": "Cấu hình"
     },
     "queue": {
       "pendingCount": "{{count}} mục chưa gửi lên cloud",
@@ -971,6 +1242,8 @@
       "deleteError": "Chưa xóa được. Hãy thử lại.",
       "syncing": "Đang gửi…",
       "autoRetry": "Tự gửi lại lúc {{time}} (lần {{attempt}}/{{max}})",
+      "scheduledAt": "Hẹn gửi lúc {{time}}",
+      "waitingWifi": "Chờ Wi-Fi để gửi",
       "failedHttp": "Lỗi HTTP {{status}} · cần gửi lại thủ công"
     },
     "hitl": {
@@ -1012,6 +1285,201 @@
         "httpPublic": "Mã QR trỏ tới địa chỉ công cộng không dùng HTTPS nên bị từ chối.",
         "invalidSecret": "Secret trong mã QR quá ngắn (cần ≥ 32 byte).",
         "invalidInvite": "Mã mời Gateway trong mã QR không hợp lệ. Không có gì được lưu."
+      }
+    },
+    "chat": {
+      "close": "Đóng bảng",
+      "newTitle": "Ghi chép mới",
+      "items_one": "{{count}} nội dung",
+      "items_other": "{{count}} nội dung",
+      "emptyTitle": "Mình ghi gì đây?",
+      "unfinished": "Bản nháp dở",
+      "resume": "Tiếp tục",
+      "again": "Làm lại như lần trước",
+      "examples": "Thử một câu mẫu",
+      "tiles": {
+        "receipt": {
+          "title": "Chụp hóa đơn",
+          "hint": "Ghi khoản chi"
+        },
+        "voice": {
+          "title": "Nói nhanh",
+          "hint": "Thành chữ"
+        },
+        "stash": {
+          "title": "Nhớ chỗ cất",
+          "hint": "Đồ ở đâu"
+        },
+        "schedule": {
+          "title": "Đặt lịch",
+          "hint": "Ngày, giờ"
+        },
+        "scan": {
+          "title": "Quét chữ",
+          "hint": "Từ ảnh"
+        },
+        "report": {
+          "title": "Báo sự cố",
+          "hint": "Kèm ảnh"
+        }
+      },
+      "today": "Hôm nay {{time}}",
+      "draftTitle": "BẢN NHÁP · CHƯA GỬI",
+      "sentTitle": "ĐÃ XÁC NHẬN",
+      "add": "Thêm",
+      "photoCount": "{{count}} ảnh",
+      "audioCount": "{{count}} ghi âm",
+      "fileCount": "{{count}} tệp",
+      "fields": {
+        "type": "Loại",
+        "amount": "Số tiền",
+        "vendor": "Nơi bán",
+        "category": "Danh mục",
+        "split": "Chia khoản",
+        "location": "Vị trí",
+        "attachments": "Kèm theo",
+        "custom": "Trường riêng"
+      },
+      "categories": {
+        "food": "Ăn uống",
+        "travel": "Đi lại",
+        "project": "Quỹ dự án",
+        "other": "Khác"
+      },
+      "readValue": "Đọc được: {{value}}",
+      "splitInto": "{{people}} người",
+      "splitLine": "Chia {{total}} cho {{people}} người, mỗi người {{each}}.",
+      "done": "Xong",
+      "record": "Ghi âm",
+      "dictate": "Thành chữ",
+      "scan": "Quét chữ",
+      "location": "Vị trí",
+      "useTemplate": "Dùng mẫu (hoặc gõ / ở ô nhập)",
+      "micLabel": "Chạm để nói thành chữ, giữ để ghi âm",
+      "holdHint": "Thả để thêm · kéo trái để bỏ · vuốt lên để thả tay",
+      "copy": "Sao chép",
+      "copied": "Đã sao chép",
+      "listen": "Nghe đọc",
+      "pinDraft": "Ghim vào bản nháp",
+      "draftSaved": "Đã ghim bản nháp",
+      "toCalendar": "Chuyển thành lịch hẹn",
+      "remindMe": "Nhắc tôi",
+      "remind": "Đặt nhắc",
+      "splitOff": "Tách thành ghi chép khác",
+      "saveDraft": "Lưu nháp",
+      "newCapture": "Ghi chép mới",
+      "openActivity": "Xem trong Hoạt động",
+      "pin": "Ghim",
+      "unpin": "Bỏ ghim",
+      "calendarUnavailable": "Máy chưa có ứng dụng lịch.",
+      "locationUnavailable": "Chưa lấy được vị trí. Kiểm tra quyền và định vị.",
+      "sensitiveHint": "Có dãy số dài (thẻ, tài khoản). Chạm để gửi bản đã che.",
+      "options": "Tùy chọn",
+      "destination": "Nơi nhận",
+      "deviceOnly": "Chỉ lưu trên máy",
+      "processing": "Xử lý",
+      "readAloud": "Đọc to phản hồi",
+      "stripMetadata": "Bỏ thông tin máy ảnh",
+      "stripMetadataHint": "Nén lại ảnh để bỏ vị trí và dữ liệu EXIF",
+      "keepArchive": "Lưu hồ sơ",
+      "send": {
+        "title": "Cách gửi",
+        "now": "Gửi ngay",
+        "later": "Hẹn giờ gửi",
+        "queueHint": "Gửi khi ứng dụng đang mở",
+        "wifi": "Gửi khi có Wi-Fi",
+        "many": "Gửi nhiều nơi",
+        "local": "Chỉ lưu trên máy",
+        "masked": "Gửi bản đã che thông tin",
+        "maskedHint": "Che số thẻ, tài khoản trong chữ; ảnh giữ nguyên",
+        "inOneHour": "Sau 1 giờ",
+        "tonight": "Tối nay 20:00",
+        "morning": "Sáng mai 08:00",
+        "manyConfirm": "Gửi tới {{count}} nơi",
+        "appMustRun": "Tới giờ, tin được gửi khi ứng dụng đang mở hoặc ở lần mở kế tiếp.",
+        "scheduled": "Đã xếp hàng, sẽ gửi từ {{time}} khi ứng dụng đang mở.",
+        "waitingWifi": "Đã xếp hàng, sẽ gửi khi có Wi-Fi và ứng dụng đang mở."
+      },
+      "history": {
+        "title": "Nháp và đã gửi",
+        "search": "Tìm theo nội dung",
+        "all": "Tất cả",
+        "draft": "Nháp",
+        "sent": "Đã gửi",
+        "pinned": "Đã ghim",
+        "empty": "Chưa có gì ở đây.",
+        "untitled": "Không có chữ",
+        "localNote": "Chỉ lưu trên máy này. Tệp và ghi âm không được giữ trong nháp."
+      },
+      "photo": {
+        "title": "Sửa ảnh",
+        "rotate": "Xoay",
+        "crop": "Cắt",
+        "cover": "Che",
+        "draw": "Vẽ",
+        "undo": "Bỏ sửa",
+        "use": "Dùng ảnh này",
+        "failed": "Chưa xử lý được ảnh.",
+        "scanned": "Đã thêm chữ đọc được vào ô nhập.",
+        "noText": "Không thấy chữ trong ảnh."
+      },
+      "addTitle": "Thêm nội dung",
+      "often": "Hay dùng: {{value}}",
+      "customName": "Tên trường, ví dụ: Dự án",
+      "customValue": "Nội dung",
+      "removeField": "Bỏ trường này",
+      "addField": "Trường",
+      "nextPlaceholder": "Gõ để ghi chép tiếp…",
+      "splitReminder": {
+        "question": "Bạn muốn đặt lịch nhắc chia tiền không?",
+        "yes": "Đặt nhắc",
+        "no": "Không cần",
+        "title": "Nhắc chia khoản {{amount}}"
+      },
+      "voices": {
+        "female_warm": "Giọng nữ ấm",
+        "male_deep": "Giọng nam trầm",
+        "synth_modern": "Giọng tổng hợp"
+      },
+      "locating": "Đang lấy vị trí…"
+    },
+    "categories": {
+      "work": "Công việc",
+      "field": "Hiện trường",
+      "docs": "Tài liệu"
+    },
+    "flow": {
+      "title": "Luồng xử lý",
+      "capture": {
+        "title": "Bạn ghi nhận"
+      },
+      "review": {
+        "title": "Xem lại trên điện thoại",
+        "detail": "Chưa gửi gì đi trước khi bạn xác nhận."
+      },
+      "webhook": {
+        "title": "Gửi tới webhook của bạn",
+        "detail": "n8n kiểm đủ đầu vào và chặn bản ghi gửi trùng."
+      },
+      "ai": {
+        "title": "AI trích dữ liệu",
+        "detail": "Gemini đọc và trả về: {{fields}}."
+      },
+      "check": {
+        "title": "Kiểm tra kết quả",
+        "detail": "Thiếu {{fields}} thì yêu cầu bạn bổ sung."
+      },
+      "result": {
+        "title": "Trả kết quả",
+        "detail": "App nhận trạng thái hoàn tất hoặc cần bổ sung; lưu Google Sheets khi bạn bật bước đó."
+      },
+      "calendar": {
+        "title": "Mở lịch của máy",
+        "detail": "Thông tin được điền sẵn vào ứng dụng lịch."
+      },
+      "save": {
+        "title": "Bạn lưu lịch",
+        "detail": "Lịch chỉ được tạo khi bạn bấm lưu."
       }
     }
   },

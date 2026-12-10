@@ -1,3 +1,5 @@
+import { PRACTICAL_TEMPLATE_IDS } from '@/constants/practicalTemplates';
+
 export const EVE_SENSE_TEMPLATE_IDS = [
   'expense',
   'inventory',
@@ -6,6 +8,7 @@ export const EVE_SENSE_TEMPLATE_IDS = [
   'conversation_journal',
   'document_archive',
   'field_report',
+  ...PRACTICAL_TEMPLATE_IDS,
 ] as const;
 
 export type EveSenseTemplateId = (typeof EVE_SENSE_TEMPLATE_IDS)[number];

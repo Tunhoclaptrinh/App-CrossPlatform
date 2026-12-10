@@ -26,11 +26,9 @@ import { getEveSenseTemplate } from '@/constants/evesenseTemplates';
 import { useAppStore, useThemeMode } from '@/hooks';
 import type { TemplateDetailsScreenProps } from '@/navigation/types';
 import { createStyles } from './styles';
-import {
-  CATEGORY_COLORS,
-  templatePresentation,
-} from '../TemplateLibrary/presentation';
-import { FadeInView, StatHero } from '@/screens/EveSenseShared';
+import { FadeInView, SectionLabel } from '@/screens/EveSenseShared';
+import { SceneBanner } from '@/screens/EveSenseShared/appearance';
+import { TemplateFlow } from './components/TemplateFlow/TemplateFlow';
 
 const SECTION_META: Record<
   'output' | 'destination' | 'requirements' | 'costs',
@@ -47,16 +45,13 @@ export const TemplateDetailsScreen: React.FC<TemplateDetailsScreenProps> = ({
   route,
 }) => {
   const { t } = useTranslation();
-  const { theme } = useThemeMode();
-  const styles = createStyles(theme);
+  const { theme, radiusTokens } = useThemeMode();
+  const styles = createStyles(theme, radiusTokens.card);
   const hydration = useAppStore(state => state.storeHydrationStatus);
   const template = getEveSenseTemplate(route.params.templateId);
-  const { Icon, category } = templatePresentation(template?.id ?? 'expense');
-  const heroColor = CATEGORY_COLORS[category] ?? theme.primary;
 
   return (
     <AppScreenLayout
-      floatingHeader
       surface="theme"
       header={{
         title: t('evesense.templateDetails', 'Chi tiết mẫu'),
@@ -99,35 +94,30 @@ export const TemplateDetailsScreen: React.FC<TemplateDetailsScreenProps> = ({
       ) : (
         <>
           <FadeInView>
-            <StatHero
+            <SceneBanner
               title={t(`evesense.templates.${template.id}.title`)}
               subtitle={t(`evesense.templates.${template.id}.summary`)}
-              icon={Icon}
-              color={heroColor}
-              stats={[
-                {
-                  value: `v${template.version}`,
-                  label: t('evesense.details.statVersion'),
-                },
-                {
-                  value: template.requiredInputs.length,
-                  label: t('evesense.details.statInputs'),
-                },
-                {
-                  value: t(
-                    template.handler === 'gateway'
-                      ? 'evesense.details.modeAuto'
-                      : 'evesense.details.modeDevice',
-                  ),
-                  label: t('evesense.details.statMode'),
-                },
-              ]}
             />
           </FadeInView>
+          <View style={styles.stats}>
+            {[
+              { value: `v${template.version}`, label: t('evesense.details.statVersion') },
+              { value: String(template.requiredInputs.length), label: t('evesense.details.statInputs') },
+              {
+                value: t(template.handler === 'gateway' ? 'evesense.details.modeAuto' : 'evesense.details.modeDevice'),
+                label: t('evesense.details.statMode'),
+              },
+            ].map(stat => (
+              <View key={stat.label} style={styles.stat} accessible accessibilityLabel={`${stat.label}: ${stat.value}`}>
+                <AppText style={styles.statValue}>{stat.value}</AppText>
+                <AppText style={styles.statLabel}>{stat.label}</AppText>
+              </View>
+            ))}
+          </View>
+          <SectionLabel>{t('evesense.flow.title')}</SectionLabel>
+          <TemplateFlow template={template} />
+          <SectionLabel>{t('evesense.inputsTitle')}</SectionLabel>
           <AppCard surface="theme" variant="glass" shadow="sm" gap="md">
-            <AppText variant="subtitle" style={styles.detailTitle}>
-              {t('evesense.inputsTitle')}
-            </AppText>
             {template.requiredInputs.map(input => (
               <View key={input} style={styles.inputItemRow}>
                 <View style={styles.inputItemIconWrap}>
@@ -163,6 +153,7 @@ export const TemplateDetailsScreen: React.FC<TemplateDetailsScreenProps> = ({
               </View>
             )}
           </AppCard>
+          <SectionLabel>{t('evesense.details.what')}</SectionLabel>
           <AppCard surface="theme" variant="glass" shadow="sm" gap="md">
             {(['output', 'destination', 'requirements', 'costs'] as const).map(
               (section, index) => (

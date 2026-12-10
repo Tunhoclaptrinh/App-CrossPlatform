@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { plannedSend } from '@/services/evesense/captureText';
 import { CloudUpload, Plus, Smartphone, Trash2 } from 'lucide-react-native';
 import {
   AppActionSheet,
@@ -43,7 +44,7 @@ export const LocalQueuePanel: React.FC<LocalQueuePanelProps> = ({
   onChanged,
   onAddConnection,
 }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { theme } = useThemeMode();
   const styles = useMemo(() => createStyles(theme), [theme]);
   const tasks = useAppStore(state => state.quickTasks);
@@ -170,6 +171,9 @@ export const LocalQueuePanel: React.FC<LocalQueuePanelProps> = ({
           const localOnly = Boolean(event.localResult?.localOnly);
           const failed = event.status === 'failed';
           const autoRetry = event.status === 'pending' && !localOnly && Boolean(event.nextAttemptAt);
+          // A send the user planned has not failed yet, so it is not a "retry".
+          const waiting = autoRetry ? plannedSend(event) : null;
+          const planned = waiting && (waiting === 'scheduled' ? 'evesense.queue.scheduledAt' : 'evesense.queue.waitingWifi');
           return (
             <AppListItem
               key={event.id}
@@ -183,8 +187,8 @@ export const LocalQueuePanel: React.FC<LocalQueuePanelProps> = ({
                     ? t('evesense.queue.failedHttp', { status: event.lastHttpStatus })
                     : t('evesense.queue.failedTimes', { count: event.retryCount })
                   : autoRetry
-                  ? t('evesense.queue.autoRetry', {
-                      time: new Date(event.nextAttemptAt!).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                  ? t(planned ?? 'evesense.queue.autoRetry', {
+                      time: new Date(event.nextAttemptAt!).toLocaleTimeString(i18n.language.startsWith('vi') ? 'vi-VN' : 'en-US', { hour: '2-digit', minute: '2-digit' }),
                       attempt: (event.autoAttempts ?? 0) + 1,
                       max: MAX_AUTO_ATTEMPTS,
                     })

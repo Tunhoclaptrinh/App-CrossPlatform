@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import {
+  Cpu,
   Receipt,
   Server,
   ShieldCheck,
@@ -15,7 +16,6 @@ import {
   AppListGroup,
   AppListItem,
   AppScreenLayout,
-  AppText,
   CupertinoIconTile,
 } from '@/components';
 import { Palette } from '@/constants';
@@ -26,6 +26,7 @@ import { RoutingModePicker } from '@/screens/EveSenseSettings/components/Routing
 import { ConnectionManager } from '@/screens/EveSenseSettings/components/ConnectionManager';
 import { OnDeviceAiPanel } from '@/screens/EveSenseSettings/components/OnDeviceAiPanel/OnDeviceAiPanel';
 import { WorkflowCatalogPanel } from '@/screens/TemplateLibrary/components/WorkflowCatalogPanel/WorkflowCatalogPanel';
+import { Disclosure, SectionLabel } from '@/screens/EveSenseShared';
 import { createStyles } from './styles';
 
 const EXTENSION_ICONS: Record<string, LucideIcon> = {
@@ -53,7 +54,6 @@ export const AdvancedSettingsScreen: React.FC<AdvancedSettingsScreenProps> = ({
 
   return (
     <AppScreenLayout
-      floatingHeader
       surface="theme"
       contentContainerStyle={styles.content}
       header={{
@@ -65,13 +65,27 @@ export const AdvancedSettingsScreen: React.FC<AdvancedSettingsScreenProps> = ({
     >
       <RoutingModePicker />
       <ConnectionManager />
-      <OnDeviceAiPanel />
-      <WorkflowCatalogPanel query="" />
+      <SectionLabel>{t('evesense.localAi.title')}</SectionLabel>
+      <Disclosure
+        testID="toggle-on-device-ai"
+        icon={Cpu}
+        title={t('evesense.advanced.aiRow')}
+        subtitle={t('evesense.advanced.aiHint')}
+      >
+        <OnDeviceAiPanel />
+      </Disclosure>
+      <SectionLabel>{t('evesense.workflowCatalog.title')}</SectionLabel>
+      <Disclosure
+        testID="toggle-workflows"
+        icon={Workflow}
+        title={t('evesense.advanced.workflowRow')}
+        subtitle={t('evesense.advanced.workflowHint')}
+      >
+        <WorkflowCatalogPanel query="" />
+      </Disclosure>
 
       <View style={styles.section}>
-        <AppText variant="subtitle" color={theme.textSecondary}>
-          {t('evesense.advanced.extensions')}
-        </AppText>
+        <SectionLabel>{t('evesense.advanced.extensions')}</SectionLabel>
         <AppListGroup
           surface="theme"
           footer={t('evesense.advanced.extensionsHint')}

@@ -344,7 +344,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
     [navigation]
   );
 
-  const isGlass = themeStyle === 'apple-glass';
+  const isGlass = themeStyle !== 'default';
 
   return (
     <ScreenWrapper
@@ -391,7 +391,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
           <TouchableOpacity
             style={[
               styles.capsuleBtn,
-              themeStyle === 'apple-glass' && styles.capsuleBtnActive,
+              themeStyle !== 'default' && styles.capsuleBtnActive,
             ]}
             onPress={handleToggleThemeStyle}
             activeOpacity={0.7}
@@ -399,7 +399,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
           >
             <Sparkles
               size={15}
-              color={themeStyle === 'apple-glass' ? '#007AFF' : themeColors.textSecondary}
+              color={themeStyle !== 'default' ? '#007AFF' : themeColors.textSecondary}
             />
           </TouchableOpacity>
 

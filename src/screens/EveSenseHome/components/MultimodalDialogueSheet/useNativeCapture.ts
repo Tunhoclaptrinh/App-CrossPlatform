@@ -63,6 +63,8 @@ export function useNativeCapture(
   >(undefined);
   const pending = useRef(false);
   const listening = useRef(false);
+  /** The finger left the mic while the recorder was still starting. */
+  const releaseRequest = useRef<'keep' | 'discard' | undefined>(undefined);
   const onImageRef = useRef(onImage);
   const onTextRef = useRef(onText);
   onImageRef.current = onImage;
@@ -181,6 +183,7 @@ export function useNativeCapture(
         if (fileRef.current.length >= MAX_FILE_COUNT)
           throw new Error('tooManyFiles');
         setPhase('starting');
+        releaseRequest.current = undefined;
         recognizer.current?.dispose();
         recognizer.current = undefined;
         await player.current?.dispose();
@@ -210,6 +213,12 @@ export function useNativeCapture(
         await session.start();
         // Permission UI can temporarily background the application.
         if (!current() || recorder.current !== session) await session.dispose();
+        else if (releaseRequest.current) {
+          if (releaseRequest.current === 'keep') appendFile(await session.stop());
+          releaseRequest.current = undefined;
+          await session.dispose();
+          recorder.current = undefined;
+        }
       }
     } catch (reason) {
       await ownedSession?.dispose().catch(() => undefined);
@@ -223,6 +232,19 @@ export function useNativeCapture(
         pending.current = false;
         if (!recorder.current) setPhase('idle');
       }
+    }
+  };
+  /** End of a hold-to-record gesture: keep the clip or throw it away. */
+  const releaseRecording = async (keep: boolean) => {
+    if (pending.current) {
+      releaseRequest.current = keep ? 'keep' : 'discard';
+      return;
+    }
+    if (recorder.current?.phase !== 'recording') return;
+    if (keep) await toggleRecording();
+    else {
+      await stopAudio().catch(report);
+      setPhase('idle');
     }
   };
   const toggleDictation = async () => {
@@ -357,6 +379,7 @@ export function useNativeCapture(
     error,
     select,
     toggleRecording,
+    releaseRecording,
     toggleDictation,
     play,
     remove,

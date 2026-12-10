@@ -52,7 +52,7 @@ export const AppSearchBar: React.FC<AppSearchBarProps> = React.memo(({
   } = useThemeMode();
   const size = propSize ?? globalControlSize ?? 'md';
   const { themeStyle } = useAppStore();
-  const isGlass = themeStyle === 'apple-glass';
+  const isGlass = themeStyle !== 'default';
   const iconSize = ControlSize[size].iconSize;
 
   const [text, setText] = useState(controlledValue || '');

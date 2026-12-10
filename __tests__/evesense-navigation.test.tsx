@@ -8,7 +8,7 @@ import {
 } from '@react-navigation/native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { AppButton, ConfirmDialog } from '@/components';
+import { ConfirmDialog } from '@/components';
 import { AppNavigator } from '@/navigation/AppNavigator';
 import { linking } from '@/navigation/linking';
 import { useAppStore } from '@/hooks/useAppStore';
@@ -233,23 +233,17 @@ test('deletion requires confirmation, can be canceled, and persists after confir
   await press('save-quick-task');
   const id = useAppStore.getState().quickTasks[0].id;
   await press(`edit-task-${id}`);
-  const deleteButton = () =>
-    view.root.findAll(
-      node =>
-        node.type === (AppButton as unknown as { type: unknown }).type &&
-        node.props.title === 'Xóa cấu hình tác vụ',
-    )[0];
   const activeDialog = () =>
     view.root.findAll(
       node =>
         node.type === (ConfirmDialog as unknown as { type: unknown }).type &&
         node.props.visible,
     )[0];
-  await act(async () => deleteButton().props.onPress());
+  await press('delete-quick-task');
   expect(useAppStore.getState().quickTasks).toHaveLength(1);
   await act(async () => activeDialog().props.onCancel());
   expect(useAppStore.getState().quickTasks).toHaveLength(1);
-  await act(async () => deleteButton().props.onPress());
+  await press('delete-quick-task');
   await act(async () => {
     await activeDialog().props.onConfirm();
   });
@@ -497,7 +491,7 @@ test('recording keeps the photo viewer closed and sending disabled until the rec
   await attachDraftPhoto();
   const photoButton = () => view.root.findAll(node => node.props.testID === 'open-photo-viewer' && typeof node.props.onPress === 'function')[0];
   expect(photoButton().props.disabled).toBe(false);
-  await press('record-audio');
+  await press('attach-image'); await press('attach-record');
   expect(port.start).toHaveBeenCalledTimes(1);
   expect(photoButton().props.disabled).toBe(true);
   expect(view.root.findAll(node => node.props.testID === 'photo-viewer')).toHaveLength(0);

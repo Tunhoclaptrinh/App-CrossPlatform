@@ -2,32 +2,33 @@ import React, { useState, useMemo, useCallback } from 'react';
 import { View, TouchableOpacity, Alert } from 'react-native';
 import {
   ShieldCheck,
-  Cpu,
+  ShieldAlert,
   RotateCcw,
   Sparkles,
   Zap,
   Key,
   CheckCircle2,
-  Lock,
   Smartphone,
   Code2,
   Check,
-  Palette,
-  Terminal,
+  Fingerprint,
   Copy,
   Binary,
   Hash,
   Database,
 } from 'lucide-react-native';
 import {
-  ScreenWrapper,
-  AppHeader,
+  AppScreenLayout,
   AppText,
   AppButton,
   AppCard,
   AppBadge,
   AppSwitch,
+  AppListGroup,
+  AppListItem,
 } from '@/components';
+import { BorderRadius, Palette } from '@/constants';
+import { Disclosure, SectionLabel, SoftIcon } from '@/screens/EveSenseShared';
 import { useThemeMode } from '@/hooks/useThemeMode';
 import { useAppStore } from '@/hooks/useAppStore';
 import { useToast } from '@/hooks';
@@ -101,12 +102,18 @@ const ICON_PRESETS: AppIconPreset[] = [
   },
 ];
 
+const ICON_SHORT_NAMES: Record<string, string> = {
+  aurora: 'Aurora',
+  cyber: 'Neon',
+  gold: 'Gold',
+  midnight: 'Midnight',
+  matrix: 'Matrix',
+  monochrome: 'Mono',
+};
+
 export const SecuritySettingsScreen: React.FC<SecuritySettingsScreenProps> = ({ navigation }) => {
-  const { theme: themeColors, radiusTokens, isDark } = useThemeMode();
-  const styles = useMemo(
-    () => createSecuritySettingsStyles(themeColors, isDark, radiusTokens),
-    [themeColors, isDark, radiusTokens]
-  );
+  const { theme: themeColors } = useThemeMode();
+  const styles = useMemo(() => createSecuritySettingsStyles(themeColors), [themeColors]);
   const toast = useToast();
 
   const {
@@ -115,11 +122,9 @@ export const SecuritySettingsScreen: React.FC<SecuritySettingsScreenProps> = ({ 
     resetSecurityConfig,
     latestCryptoPacket,
     setLatestCryptoPacket,
-    headerVariant,
   } = useAppStore();
 
   const [activeIconId, setActiveIconId] = useState<string>('aurora');
-  const [showTechnicalDetails, setShowTechnicalDetails] = useState<boolean>(false);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [testingCrypto, setTestingCrypto] = useState<boolean>(false);
 
@@ -274,437 +279,302 @@ export const SecuritySettingsScreen: React.FC<SecuritySettingsScreenProps> = ({ 
   }, [securityConfig, setLatestCryptoPacket, toast]);
 
   const activePacket = latestCryptoPacket;
+  const selectedKdf = kdfOptions.find(option => option.id === securityConfig.keyDerivation) ?? kdfOptions[0];
+  // The hero only praises the setup when none of the weaker choices is active.
+  const strong =
+    securityConfig.enableZeroKnowledgeHash &&
+    securityConfig.keyDerivation !== 'SHA-256' &&
+    securityConfig.cipherAlgorithm !== 'AES-256-CBC';
+  const HeroIcon = strong ? ShieldCheck : ShieldAlert;
+
+  const switchRows = [
+    {
+      key: 'enableZeroKnowledgeHash' as const,
+      icon: Hash,
+      title: 'Băm Zero-Knowledge tại Client',
+      desc: 'Mật khẩu thô không bao giờ rời khỏi thiết bị. Client tự sinh Salt và băm trước khi gửi.',
+    },
+    {
+      key: 'requireBiometrics' as const,
+      icon: Fingerprint,
+      title: 'Bắt buộc Face ID / Vân tay khi Đăng nhập',
+      desc: 'Xác thực trực tiếp qua phần cứng Secure Enclave',
+    },
+    {
+      key: 'autoEnrollBiometrics' as const,
+      icon: Smartphone,
+      title: 'Tự động ghi nhớ Biometrics sau Đăng ký',
+      desc: 'Lưu trữ an toàn vào Android Keystore / iOS Keychain',
+    },
+  ];
+
+  const copyIcon = (key: string, size: number) =>
+    copiedKey === key ? (
+      <Check size={size} color={themeColors.successText} strokeWidth={2.5} />
+    ) : (
+      <Copy size={size} color={themeColors.textSecondary} />
+    );
+
+  const field = (label: string, value: string, copyKey?: string) => (
+    <View style={styles.fieldRow}>
+      <AppText style={styles.fieldKey}>{label}</AppText>
+      <View style={styles.fieldValueBox}>
+        <AppText style={styles.fieldValueText} numberOfLines={1}>{value}</AppText>
+        {copyKey ? (
+          <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel={`Sao chép ${label}`}
+            onPress={() => handleCopy(copyKey, value)}
+            style={styles.copyBtn}
+          >
+            {copyIcon(copyKey, 12)}
+          </TouchableOpacity>
+        ) : null}
+      </View>
+    </View>
+  );
 
   return (
-    <ScreenWrapper style={styles.container} scrollable contentContainerStyle={styles.scrollContent}>
-      {/* 1. Header Navigation */}
-      <AppHeader
-        title="Cài Đặt Bảo Mật & Mã Hóa"
-        subtitle="Chuẩn OWASP, KDF & Tùy biến Icon"
-        showBack
-        onBack={() => navigation.goBack()}
-        variant={headerVariant}
-      />
-
-      {/* 2. Thuật toán mã hóa đối xứng */}
-      <AppCard style={styles.sectionCard}>
-        <View style={styles.sectionHeader}>
-          <View style={styles.sectionTitleRow}>
-            <ShieldCheck size={18} color={themeColors.primary} strokeWidth={2.2} />
-            <AppText style={styles.sectionTitle}>1. Thuật Toán Mã Hóa Đối Xứng</AppText>
-          </View>
-          <AppBadge label={securityConfig.cipherAlgorithm} variant="primary" size="sm" />
+    <AppScreenLayout
+      surface="theme"
+      contentContainerStyle={styles.content}
+      header={{
+        title: 'Bảo mật & mã hóa',
+        subtitle: 'Chuẩn OWASP, KDF & biểu tượng',
+        showBack: true,
+        backStyle: 'circle',
+        onBack: () => navigation.goBack(),
+      }}
+      footer={
+        <View style={styles.footerRow}>
+          <AppButton
+            title="Khôi Phục OWASP"
+            variant="outline"
+            size="md"
+            borderRadius={BorderRadius.pill}
+            leftIcon={<RotateCcw size={15} color={themeColors.textSecondary} />}
+            onPress={() => {
+              haptics.medium();
+              resetSecurityConfig();
+              toast.show('success', 'Đã khôi phục thiết lập chuẩn bảo mật OWASP!');
+            }}
+            style={styles.btnFlex}
+          />
+          <AppButton
+            title="Lưu & Quay Lại"
+            variant="primary"
+            size="md"
+            borderRadius={BorderRadius.pill}
+            onPress={() => {
+              haptics.success();
+              navigation.goBack();
+            }}
+            style={styles.btnFlex}
+          />
         </View>
-        <AppText style={styles.sectionDesc}>
-          Bảo vệ dữ liệu tài khoản, payload truyền mạng và session token giữa Client và Máy chủ.
-        </AppText>
+      }
+    >
+      <View style={styles.hero}>
+        <SoftIcon icon={HeroIcon} />
+        <View style={styles.heroText}>
+          <AppText style={styles.heroTitle}>{strong ? 'Đang bảo vệ tốt' : 'Có thể bảo vệ mạnh hơn'}</AppText>
+          <AppText style={styles.note}>
+            {securityConfig.cipherAlgorithm} · {securityConfig.keyDerivation}
+          </AppText>
+        </View>
+      </View>
 
-        <View style={styles.optionGrid}>
-          {cipherOptions.map((opt) => {
-            const isActive = securityConfig.cipherAlgorithm === opt.id;
+      <SectionLabel>Cơ bản</SectionLabel>
+      <AppListGroup surface="theme">
+        {switchRows.map((row, index) => (
+          <AppListItem
+            key={row.key}
+            title={row.title}
+            subtitle={row.desc}
+            numberOfLinesTitle={2}
+            numberOfLinesSubtitle={3}
+            showDivider={index < switchRows.length - 1}
+            leading={<SoftIcon icon={row.icon} />}
+            trailing={
+              <AppSwitch
+                accessibilityLabel={row.title}
+                value={securityConfig[row.key]}
+                onValueChange={value => {
+                  haptics.selection();
+                  setSecurityConfig({ ...securityConfig, [row.key]: value });
+                }}
+              />
+            }
+          />
+        ))}
+      </AppListGroup>
+
+      <SectionLabel>Thuật toán mã hóa</SectionLabel>
+      <View accessibilityRole="radiogroup">
+        <AppListGroup
+          surface="theme"
+          footer="Bảo vệ dữ liệu tài khoản, payload truyền mạng và session token giữa Client và Máy chủ."
+        >
+          {cipherOptions.map((option, index) => {
+            const active = securityConfig.cipherAlgorithm === option.id;
             return (
-              <TouchableOpacity
-                key={opt.id}
-                activeOpacity={0.8}
-                style={[styles.optionCard, isActive && styles.optionCardActive]}
-                onPress={() => handleCipherChange(opt.id)}
-              >
-                <View style={styles.optionLeft}>
-                  <AppText style={[styles.optionName, isActive && styles.optionNameActive]}>
-                    {opt.title}
-                  </AppText>
-                  <AppText style={styles.optionDescText}>{opt.desc}</AppText>
-                </View>
-                {isActive && <CheckCircle2 size={18} color={themeColors.primary} strokeWidth={2.5} />}
-              </TouchableOpacity>
+              <AppListItem
+                key={option.id}
+                testID={`cipher-${option.id}`}
+                title={`${option.id} · ${option.badge}`}
+                subtitle={option.desc}
+                numberOfLinesSubtitle={3}
+                showChevron={false}
+                showDivider={index < cipherOptions.length - 1}
+                trailing={active ? <CheckCircle2 size={20} color={themeColors.primary} /> : undefined}
+                accessibilityLabel={`${option.title}${active ? ', đang chọn' : ''}`}
+                onPress={() => handleCipherChange(option.id)}
+              />
             );
           })}
-        </View>
-      </AppCard>
+        </AppListGroup>
+      </View>
 
-      {/* 3. Hàm Dẫn Xuất Khóa (KDF) & Zero-Knowledge Hashing */}
-      <AppCard style={styles.sectionCard}>
-        <View style={styles.sectionHeader}>
-          <View style={styles.sectionTitleRow}>
-            <Cpu size={18} color="#8B5CF6" strokeWidth={2.2} />
-            <AppText style={styles.sectionTitle}>2. Hàm Dẫn Xuất Khóa (KDF)</AppText>
-          </View>
-          <AppBadge label={securityConfig.keyDerivation} variant="info" size="sm" />
-        </View>
-        <AppText style={styles.sectionDesc}>
-          Số vòng lặp băm mật khẩu tại Client. Càng nhiều vòng càng ngăn chặn tấn công từ điển và dò mật khẩu GPU.
-        </AppText>
+      <SectionLabel>Hàm dẫn xuất khóa (KDF)</SectionLabel>
+      <View style={styles.chips} accessibilityRole="radiogroup">
+        {kdfOptions.map(option => {
+          const active = securityConfig.keyDerivation === option.id;
+          return (
+            <TouchableOpacity
+              key={option.id}
+              testID={`kdf-${option.id}`}
+              accessibilityRole="radio"
+              accessibilityLabel={option.title}
+              accessibilityState={{ checked: active }}
+              style={[styles.chip, active && styles.chipActive]}
+              onPress={() => handleKdfChange(option.id)}
+            >
+              <AppText style={[styles.chipText, active && styles.chipTextActive]}>{option.id}</AppText>
+            </TouchableOpacity>
+          );
+        })}
+      </View>
+      <AppText style={styles.note}>
+        {selectedKdf.badge} · {selectedKdf.desc}
+      </AppText>
 
-        <View style={styles.optionGrid}>
-          {kdfOptions.map((opt) => {
-            const isActive = securityConfig.keyDerivation === opt.id;
-            return (
-              <TouchableOpacity
-                key={opt.id}
-                activeOpacity={0.8}
-                style={[styles.optionCard, isActive && styles.optionCardActive]}
-                onPress={() => handleKdfChange(opt.id)}
-              >
-                <View style={styles.optionLeft}>
-                  <AppText style={[styles.optionName, isActive && styles.optionNameActive]}>
-                    {opt.title}
-                  </AppText>
-                  <AppText style={styles.optionDescText}>{opt.desc}</AppText>
-                </View>
-                {isActive && <CheckCircle2 size={18} color="#8B5CF6" strokeWidth={2.5} />}
-              </TouchableOpacity>
-            );
-          })}
-        </View>
+      <SectionLabel>Chuỗi bí mật (Pepper)</SectionLabel>
+      <AppListGroup
+        surface="theme"
+        footer="Chuỗi salt bí mật toàn cục của ứng dụng, kết hợp cùng Salt động để chống tra cứu Rainbow Table."
+      >
+        <AppListItem
+          title={securityConfig.secretPepper}
+          titleStyle={styles.pepperText}
+          numberOfLinesTitle={2}
+          showDivider={false}
+          showChevron={false}
+          leading={<SoftIcon icon={Key} />}
+          trailing={copyIcon('pepper', 16)}
+          accessibilityLabel="Sao chép Pepper"
+          onPress={() => handleCopy('pepper', securityConfig.secretPepper)}
+        />
+      </AppListGroup>
 
-        <View style={styles.switchRow}>
-          <View style={styles.switchInfo}>
-            <AppText style={styles.switchLabel}>Băm Zero-Knowledge tại Client</AppText>
-            <AppText style={styles.switchDesc}>
-              Mật khẩu thô không bao giờ rời khỏi thiết bị. Client tự sinh Salt và băm trước khi gửi.
-            </AppText>
-          </View>
-          <AppSwitch
-            value={securityConfig.enableZeroKnowledgeHash}
-            onValueChange={(val) => {
-              haptics.selection();
-              setSecurityConfig({ ...securityConfig, enableZeroKnowledgeHash: val });
-            }}
-          />
-        </View>
-      </AppCard>
-
-      {/* 4. Khóa bí mật Pepper */}
-      <AppCard style={styles.sectionCard}>
-        <View style={styles.sectionHeader}>
-          <View style={styles.sectionTitleRow}>
-            <Key size={18} color="#F59E0B" strokeWidth={2.2} />
-            <AppText style={styles.sectionTitle}>3. Chuỗi Bí Mật Ứng Dụng (Pepper)</AppText>
-          </View>
-          <AppBadge label="Secret Key" variant="warning" size="sm" />
-        </View>
-        <AppText style={styles.sectionDesc}>
-          Chuỗi salt bí mật toàn cục của ứng dụng, kết hợp cùng Salt động để chống tra cứu Rainbow Table.
-        </AppText>
-        <View style={styles.pepperRow}>
-          <Lock size={15} color="#F59E0B" />
-          <AppText style={styles.pepperText}>{securityConfig.secretPepper}</AppText>
-          <TouchableOpacity onPress={() => handleCopy('pepper', securityConfig.secretPepper)}>
-            {copiedKey === 'pepper' ? (
-              <Check size={14} color="#10B981" strokeWidth={2.5} />
-            ) : (
-              <Copy size={14} color={themeColors.textSecondary} />
-            )}
-          </TouchableOpacity>
-        </View>
-      </AppCard>
-
-      {/* 5. Sinh trắc học & Keystore */}
-      <AppCard style={styles.sectionCard}>
-        <View style={styles.sectionHeader}>
-          <View style={styles.sectionTitleRow}>
-            <Lock size={18} color="#10B981" strokeWidth={2.2} />
-            <AppText style={styles.sectionTitle}>4. Sinh Trắc Học & Lưu Trữ An Toàn</AppText>
-          </View>
-          <AppBadge label="Keystore / Enclave" variant="success" size="sm" />
-        </View>
-
-        <View style={styles.switchRow}>
-          <View style={styles.switchInfo}>
-            <AppText style={styles.switchLabel}>Bắt buộc Face ID / Vân tay khi Đăng nhập</AppText>
-            <AppText style={styles.switchDesc}>Xác thực trực tiếp qua phần cứng Secure Enclave</AppText>
-          </View>
-          <AppSwitch
-            value={securityConfig.requireBiometrics}
-            onValueChange={(val) => {
-              haptics.selection();
-              setSecurityConfig({ ...securityConfig, requireBiometrics: val });
-            }}
-          />
-        </View>
-
-        <View style={[styles.switchRow, styles.switchRowLast]}>
-          <View style={styles.switchInfo}>
-            <AppText style={styles.switchLabel}>Tự động ghi nhớ Biometrics sau Đăng ký</AppText>
-            <AppText style={styles.switchDesc}>Lưu trữ an toàn vào Android Keystore / iOS Keychain</AppText>
-          </View>
-          <AppSwitch
-            value={securityConfig.autoEnrollBiometrics}
-            onValueChange={(val) => {
-              haptics.selection();
-              setSecurityConfig({ ...securityConfig, autoEnrollBiometrics: val });
-            }}
-          />
-        </View>
-      </AppCard>
-
-      {/* 6. Tùy biến Icon App màn hình chính */}
-      <AppCard style={styles.sectionCard}>
-        <View style={styles.sectionHeader}>
-          <View style={styles.sectionTitleRow}>
-            <Palette size={18} color="#EC4899" strokeWidth={2.2} />
-            <AppText style={styles.sectionTitle}>5. Tùy Biến Icon Ứng Dụng Ngoài Màn Hình</AppText>
-          </View>
-          <AppBadge label={selectedPreset.badge} variant="primary" size="sm" />
-        </View>
-        <AppText style={styles.sectionDesc}>
-          Chọn biểu tượng hiển thị trên màn hình chính (Android Launcher / iOS SpringBoard).
-        </AppText>
-
-        <View style={styles.iconPreviewBanner}>
-          <View style={[styles.appIconMockupLarge, { backgroundColor: selectedPreset.primaryColor }]}>
-            <Sparkles size={28} color="#FFFFFF" strokeWidth={2.2} />
-          </View>
-          <View style={styles.iconBannerInfo}>
-            <View style={styles.iconBannerTitleRow}>
-              <AppText style={styles.iconBannerTitle}>{selectedPreset.name}</AppText>
-            </View>
-            <AppText style={styles.iconBannerDesc}>{selectedPreset.description}</AppText>
-          </View>
-        </View>
-
-        <View style={styles.iconGrid}>
-          {ICON_PRESETS.map((preset) => {
-            const isSelected = activeIconId === preset.id;
+      <SectionLabel>Biểu tượng ứng dụng</SectionLabel>
+      <AppCard surface="theme" shadow="none" gap="md">
+        <View style={styles.iconGrid} accessibilityRole="radiogroup">
+          {ICON_PRESETS.map(preset => {
+            const active = activeIconId === preset.id;
             return (
               <TouchableOpacity
                 key={preset.id}
-                activeOpacity={0.8}
-                style={[styles.iconItemCard, isSelected && styles.iconItemCardActive]}
+                accessibilityRole="radio"
+                accessibilityLabel={preset.name}
+                accessibilityState={{ checked: active }}
+                style={[styles.iconCell, active && styles.iconCellActive]}
                 onPress={() => handleSelectIcon(preset)}
               >
-                <View style={styles.iconItemLeft}>
-                  <View style={[styles.miniIconMockup, { backgroundColor: preset.primaryColor }]}>
-                    <Sparkles size={18} color="#FFFFFF" strokeWidth={2} />
-                  </View>
-                  <View style={styles.iconItemTexts}>
-                    <AppText style={[styles.iconItemName, isSelected && { color: themeColors.primary }]}>
-                      {preset.name}
-                    </AppText>
-                    <AppText style={styles.iconItemDesc} numberOfLines={1}>
-                      {preset.description}
-                    </AppText>
-                  </View>
+                <View style={[styles.iconMock, { backgroundColor: preset.primaryColor }]}>
+                  <Sparkles size={20} color={Palette.white} />
                 </View>
-                {isSelected && <CheckCircle2 size={18} color={themeColors.primary} strokeWidth={2.5} />}
+                <AppText style={styles.iconName}>{ICON_SHORT_NAMES[preset.id] ?? preset.name}</AppText>
               </TouchableOpacity>
             );
           })}
         </View>
-
+        <AppText style={styles.note}>
+          {selectedPreset.name} — {selectedPreset.description}
+        </AppText>
         <AppButton
-          title={`Áp Dụng Icon: ${selectedPreset.name}`}
-          variant="primary"
+          title={`Áp Dụng Icon: ${ICON_SHORT_NAMES[selectedPreset.id] ?? selectedPreset.name}`}
+          variant="outline"
           size="md"
-          leftIcon={<Check size={16} color="#FFFFFF" strokeWidth={2.5} />}
+          borderRadius={BorderRadius.pill}
           onPress={handleApplyIcon}
         />
+      </AppCard>
 
-        <TouchableOpacity
-          activeOpacity={0.7}
-          onPress={() => setShowTechnicalDetails(!showTechnicalDetails)}
-          style={styles.techToggleBtn}
-        >
-          <Code2 size={15} color={themeColors.primary} />
-          <AppText style={styles.techToggleText}>
-            {showTechnicalDetails ? 'Ẩn Hướng Dẫn Kỹ Thuật Native' : 'Xem Cơ Chế Đổi Icon Native (Android & iOS)'}
+      <Disclosure testID="toggle-icon-tech" icon={Code2} title="Cơ chế đổi icon native" subtitle="Android & iOS, dành cho lập trình viên">
+        <View style={styles.techSection}>
+          <AppText style={styles.note}>
+            <AppText style={styles.boldText}>1. Trên Android:</AppText> Sử dụng cơ chế <AppText style={styles.codeInline}>&lt;activity-alias&gt;</AppText> trong file <AppText style={styles.boldText}>AndroidManifest.xml</AppText>:
           </AppText>
-        </TouchableOpacity>
-
-        {showTechnicalDetails && (
-          <View style={styles.techSection}>
-            <View style={styles.techHeaderRow}>
-              <Smartphone size={16} color={themeColors.primary} />
-              <AppText style={styles.techTitle}>Cơ Chế Hoạt Động Dưới Tầng Native</AppText>
-            </View>
-
-            <AppText style={styles.techDesc}>
-              <AppText style={styles.boldText}>1. Trên Android:</AppText> Sử dụng cơ chế <AppText style={styles.codeInline}>&lt;activity-alias&gt;</AppText> trong file <AppText style={styles.boldTextInline}>AndroidManifest.xml</AppText>:
-            </AppText>
-
-            <AppText style={styles.codeSnippet}>
+          <AppText style={styles.codeSnippet}>
 {`// Android Java/Kotlin:
 packageManager.setComponentEnabledSetting(
   new ComponentName(context, "com.reactnative.MainActivityGold"),
   PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
   PackageManager.DONT_KILL_APP
 );`}
-            </AppText>
-
-            <AppText style={styles.techDescSpacing}>
-              <AppText style={styles.boldText}>2. Trên iOS:</AppText> Apple cung cấp API chính thức <AppText style={styles.codeInline}>UIApplication.shared.setAlternateIconName</AppText> từ iOS 10.3+. Khai báo icon trong <AppText style={styles.boldTextInline}>Info.plist</AppText> mục <AppText style={styles.boldTextInline}>CFBundleAlternateIcons</AppText>.
-            </AppText>
-
-            <AppText style={styles.codeSnippet}>
+          </AppText>
+          <AppText style={styles.note}>
+            <AppText style={styles.boldText}>2. Trên iOS:</AppText> Apple cung cấp API chính thức <AppText style={styles.codeInline}>UIApplication.shared.setAlternateIconName</AppText> từ iOS 10.3+. Khai báo icon trong <AppText style={styles.boldText}>Info.plist</AppText> mục <AppText style={styles.boldText}>CFBundleAlternateIcons</AppText>.
+          </AppText>
+          <AppText style={styles.codeSnippet}>
 {`// React Native library:
 import changeIcon from 'react-native-change-icon';
 await changeIcon('MainActivityGold');`}
-            </AppText>
-          </View>
-        )}
-      </AppCard>
-
-      {/* 7. Công cụ Soi Gói Tin Live & Giải Mã JWT */}
-      <AppCard style={styles.sectionCard}>
-        <View style={styles.sectionHeader}>
-          <View style={styles.sectionTitleRow}>
-            <Terminal size={18} color="#0284C7" strokeWidth={2.2} />
-            <AppText style={styles.sectionTitle}>6. Công Cụ Soi Gói Tin & Giải Mã JWT</AppText>
-          </View>
-          <AppBadge
-            label={activePacket ? 'Live Captured' : 'Sẵn Sàng'}
-            variant={activePacket ? 'success' : 'neutral'}
-            size="sm"
-          />
+          </AppText>
         </View>
-        <AppText style={styles.sectionDesc}>
-          Kiểm tra trực quan dữ liệu mã hóa thực tế sinh ra khi đăng nhập hoặc thử nghiệm live.
-        </AppText>
+      </Disclosure>
 
-        <AppButton
-          title={testingCrypto ? 'Đang mã hóa & xác thực...' : 'Thử Nghiệm Mã Hóa Gói Tin Ngay (Live Test)'}
-          variant="outline"
-          size="md"
-          loading={testingCrypto}
-          leftIcon={<Zap size={16} color={themeColors.primary} />}
+      <SectionLabel>Kiểm tra</SectionLabel>
+      <AppListGroup surface="theme">
+        <AppListItem
+          testID="run-crypto-test"
+          title={testingCrypto ? 'Đang mã hóa & xác thực...' : 'Thử mã hóa một gói tin'}
+          subtitle="Xem salt, hash, gói mã hóa và kết quả giải mã"
+          numberOfLinesSubtitle={2}
+          disabled={testingCrypto}
+          showDivider={false}
+          leading={<SoftIcon icon={Zap} />}
           onPress={handleRunLiveCryptoTest}
         />
+      </AppListGroup>
 
-        {activePacket && (
-          <View style={styles.terminalCard}>
-            {/* Salt & Hash */}
-            <View style={styles.terminalTitleRow}>
-              <View style={styles.sectionTitleRow}>
-                <Hash size={14} color="#F59E0B" />
-                <AppText style={styles.switchLabel}>1. Băm Mật Khẩu (Zero-Knowledge)</AppText>
-              </View>
-              <AppBadge label="Client Salt + Pepper" variant="warning" size="sm" />
-            </View>
-
-            <View style={styles.fieldRow}>
-              <AppText style={styles.fieldKey}>Salt (16 Hex):</AppText>
-              <View style={styles.fieldValueBox}>
-                <AppText style={styles.fieldValueText}>{activePacket.salt}</AppText>
-                <TouchableOpacity onPress={() => handleCopy('salt', activePacket.salt)} style={styles.copyBtn}>
-                  {copiedKey === 'salt' ? (
-                    <Check size={12} color="#10B981" />
-                  ) : (
-                    <Copy size={12} color={themeColors.textSecondary} />
-                  )}
-                </TouchableOpacity>
-              </View>
-            </View>
-
-            <View style={styles.fieldRow}>
-              <AppText style={styles.fieldKey}>Password Hash:</AppText>
-              <View style={styles.fieldValueBox}>
-                <AppText style={styles.fieldValueText} numberOfLines={1}>{activePacket.passwordHash}</AppText>
-                <TouchableOpacity onPress={() => handleCopy('hash', activePacket.passwordHash)} style={styles.copyBtn}>
-                  {copiedKey === 'hash' ? (
-                    <Check size={12} color="#10B981" />
-                  ) : (
-                    <Copy size={12} color={themeColors.textSecondary} />
-                  )}
-                </TouchableOpacity>
-              </View>
-            </View>
-
-            {/* Wire Packet */}
-            <View style={[styles.terminalTitleRow, styles.terminalTitleRowSpacing]}>
-              <View style={styles.sectionTitleRow}>
-                <Binary size={14} color="#3B82F6" />
-                <AppText style={styles.switchLabel}>2. Gói Tin Mã Hóa Đối Xứng</AppText>
-              </View>
-              <AppBadge label={securityConfig.cipherAlgorithm} variant="info" size="sm" />
-            </View>
-
-            <View style={styles.fieldRow}>
-              <AppText style={styles.fieldKey}>IV (16 bytes):</AppText>
-              <View style={styles.fieldValueBox}>
-                <AppText style={styles.fieldValueText} numberOfLines={1}>{activePacket.iv}</AppText>
-              </View>
-            </View>
-
-            <View style={styles.fieldRow}>
-              <AppText style={styles.fieldKey}>Ciphertext:</AppText>
-              <View style={styles.fieldValueBox}>
-                <AppText style={styles.fieldValueText} numberOfLines={1}>{activePacket.ciphertext}</AppText>
-              </View>
-            </View>
-
-            <View style={styles.fieldRow}>
-              <AppText style={styles.fieldKey}>Auth Tag:</AppText>
-              <View style={styles.fieldValueBox}>
-                <AppText style={styles.fieldValueText}>{activePacket.tag}</AppText>
-              </View>
-            </View>
-
-            {/* Full wire combined */}
-            <View style={styles.wirePayloadWrapper}>
-              <View style={styles.wirePayloadHeader}>
-                <AppText style={styles.wirePayloadTitle}>PAYLOAD CHUẨN TRUYỀN MẠNG:</AppText>
-                <TouchableOpacity
-                  onPress={() => handleCopy('combined', activePacket.combined)}
-                  style={styles.wirePayloadCopyBtn}
-                >
-                  {copiedKey === 'combined' ? (
-                    <Check size={12} color="#10B981" strokeWidth={2.5} />
-                  ) : (
-                    <Copy size={12} color={themeColors.primary} />
-                  )}
-                  <AppText style={styles.wirePayloadCopyText}>
-                    {copiedKey === 'combined' ? 'Đã sao chép' : 'Sao chép gói tin'}
-                  </AppText>
-                </TouchableOpacity>
-              </View>
-              <View style={styles.codeBlock}>
-                <AppText style={styles.codeText} numberOfLines={3}>{activePacket.combined}</AppText>
-              </View>
-            </View>
-
-            {/* Server proof */}
-            <View style={[styles.terminalTitleRow, styles.terminalTitleRowSpacing]}>
-              <View style={styles.sectionTitleRow}>
-                <Database size={14} color="#10B981" />
-                <AppText style={styles.switchLabel}>3. Bằng Chứng Giải Mã Tại Server</AppText>
-              </View>
-              <AppBadge label="Verified OK" variant="success" size="sm" />
-            </View>
-            <View style={styles.codeBlock}>
-              <AppText style={styles.codeText}>
-                {JSON.stringify(activePacket.decryptedData || {}, null, 2)}
-              </AppText>
-            </View>
+      {activePacket && (
+        <AppCard surface="theme" shadow="none" gap="sm">
+          <View style={styles.packetHeading}>
+            <Hash size={14} color={themeColors.textSecondary} />
+            <AppText style={styles.packetTitle}>1. Băm mật khẩu (Zero-Knowledge)</AppText>
           </View>
-        )}
-      </AppCard>
-
-      {/* 8. Reset Defaults & Quick Back */}
-      <View style={styles.footerRow}>
-        <AppButton
-          title="Khôi Phục Chuẩn OWASP"
-          variant="outline"
-          size="md"
-          leftIcon={<RotateCcw size={15} color={themeColors.textSecondary} />}
-          onPress={() => {
-            haptics.medium();
-            resetSecurityConfig();
-            toast.show('success', 'Đã khôi phục thiết lập chuẩn bảo mật OWASP!');
-          }}
-          style={styles.btnFlex}
-        />
-        <AppButton
-          title="Lưu & Quay Lại"
-          variant="primary"
-          size="md"
-          leftIcon={<CheckCircle2 size={16} color="#FFFFFF" />}
-          onPress={() => {
-            haptics.success();
-            navigation.goBack();
-          }}
-          style={styles.btnFlex}
-        />
-      </View>
-    </ScreenWrapper>
+          {field('Salt (16 Hex):', activePacket.salt, 'salt')}
+          {field('Password Hash:', activePacket.passwordHash, 'hash')}
+          <View style={styles.packetHeading}>
+            <Binary size={14} color={themeColors.textSecondary} />
+            <AppText style={styles.packetTitle}>2. Gói tin mã hóa đối xứng</AppText>
+            <AppBadge label={securityConfig.cipherAlgorithm} variant="info" size="sm" shape="pill" />
+          </View>
+          {field('IV (16 bytes):', activePacket.iv)}
+          {field('Ciphertext:', activePacket.ciphertext)}
+          {field('Auth Tag:', activePacket.tag)}
+          {field('Gói truyền:', activePacket.combined, 'combined')}
+          <View style={styles.packetHeading}>
+            <Database size={14} color={themeColors.textSecondary} />
+            <AppText style={styles.packetTitle}>3. Bằng chứng giải mã tại Server</AppText>
+            <AppBadge label="Verified OK" variant="success" size="sm" shape="pill" />
+          </View>
+          <AppText style={styles.codeSnippet}>
+            {JSON.stringify(activePacket.decryptedData || {}, null, 2)}
+          </AppText>
+        </AppCard>
+      )}
+    </AppScreenLayout>
   );
 };

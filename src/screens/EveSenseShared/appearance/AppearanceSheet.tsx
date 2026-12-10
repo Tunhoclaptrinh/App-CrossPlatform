@@ -19,6 +19,7 @@ export interface AppearanceSheetProps {
 
 /** "My look": scene, accent, shapes and home blocks, applied live. */
 export const AppearanceSheet: React.FC<AppearanceSheetProps> = ({ visible, onClose }) => {
+  const headerFloating = useAppStore(state => state.headerFloating);
   const { t } = useTranslation();
   const {
     theme, isDark, mode, setThemeMode, accentColor, setAccentColor, radiusPreset, setRadiusPreset,
@@ -129,14 +130,28 @@ export const AppearanceSheet: React.FC<AppearanceSheetProps> = ({ visible, onClo
       ))}
 
       {section(t('evesense.settings.surface'), (
-        <AppSegmentedControl<'apple-glass' | 'default'>
+        <AppSegmentedControl<'liquid' | 'apple-glass' | 'default'>
           value={themeStyle}
           onChange={setThemeStyle}
           variant="standard"
           fullWidth
           options={[
+            { value: 'liquid', label: t('evesense.settings.surfaceLiquid') },
             { value: 'apple-glass', label: t('evesense.settings.surfaceGlass') },
             { value: 'default', label: t('evesense.settings.surfaceFlat') },
+          ]}
+        />
+      ))}
+
+      {section(t('evesense.settings.header'), (
+        <AppSegmentedControl<'floating' | 'fixed'>
+          value={headerFloating ? 'floating' : 'fixed'}
+          onChange={value => useAppStore.getState().setHeaderFloating(value === 'floating')}
+          variant="standard"
+          fullWidth
+          options={[
+            { value: 'floating', label: t('evesense.settings.headerFloating') },
+            { value: 'fixed', label: t('evesense.settings.headerFixed') },
           ]}
         />
       ))}

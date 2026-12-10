@@ -14,6 +14,7 @@ import {
   SlidersHorizontal,
   Smartphone,
   Sparkles,
+  Droplets,
   Sun,
   Vibrate,
   Wind,
@@ -76,6 +77,7 @@ export const EveSenseSettingsScreen: React.FC<EveSenseSettingsScreenProps> = ({
   const connections = useAppStore(state => state.connections);
   const hydration = useAppStore(state => state.storeHydrationStatus);
   const disabled = hydration !== 'ready';
+  const headerFloating = useAppStore(state => state.headerFloating);
   const styles = useMemo(() => createStyles(theme), [theme]);
   const accentStyles = useMemo(
     () => createAccentStyles(ACCENT_OPTIONS.map(option => option.hex)),
@@ -269,6 +271,11 @@ export const EveSenseSettingsScreen: React.FC<EveSenseSettingsScreenProps> = ({
             fullWidth
             options={[
               {
+                value: 'liquid',
+                label: t('evesense.settings.surfaceLiquid'),
+                icon: <Droplets size={14} />,
+              },
+              {
                 value: 'apple-glass',
                 label: t('evesense.settings.surfaceGlass'),
                 icon: <Sparkles size={14} />,
@@ -278,6 +285,21 @@ export const EveSenseSettingsScreen: React.FC<EveSenseSettingsScreenProps> = ({
                 label: t('evesense.settings.surfaceFlat'),
                 icon: <Layers size={14} />,
               },
+            ]}
+          />
+
+          <AppText style={styles.fieldLabel}>
+            {t('evesense.settings.header')}
+          </AppText>
+          <AppSegmentedControl<'floating' | 'fixed'>
+            value={headerFloating ? 'floating' : 'fixed'}
+            onChange={value => useAppStore.getState().setHeaderFloating(value === 'floating')}
+            variant="standard"
+            disabled={disabled}
+            fullWidth
+            options={[
+              { value: 'floating', label: t('evesense.settings.headerFloating') },
+              { value: 'fixed', label: t('evesense.settings.headerFixed') },
             ]}
           />
 
