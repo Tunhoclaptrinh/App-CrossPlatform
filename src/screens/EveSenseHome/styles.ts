@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { BorderRadius, ControlSize, Spacing, Typography } from '@/constants';
+import { BorderRadius, ControlSize, Palette, Spacing, Typography } from '@/constants';
 import type { ThemeColors } from '@/constants/colors';
 import { readableAccentColor } from '@/utils';
 import { mix, readableHue, withAlpha } from '@/screens/EveSenseShared';
@@ -20,6 +20,7 @@ export const createStyles = (theme: ThemeColors, bottomClearance: number) => {
     },
     // Instagram-like: logo hugs the wordmark instead of the 70 dp slot.
     headerLeft: { minWidth: 0, marginRight: Spacing.sm },
+    headerActions: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs },
     headerBrandBadge: {
       width: ControlSize.sm.height,
       height: ControlSize.sm.height,
@@ -35,12 +36,12 @@ export const createStyles = (theme: ThemeColors, bottomClearance: number) => {
       minHeight: ControlSize.sm.height,
       paddingHorizontal: Spacing.md,
       borderRadius: BorderRadius.pill,
-      backgroundColor: theme.background,
+      paddingRight: Spacing.xs,
     },
     routingChipText: {
       ...Typography.caption,
-      color: theme.textSecondary,
-      fontWeight: '600',
+      color: accent,
+      fontWeight: '700',
     },
     storyRail: { flexGrow: 0, marginHorizontal: -Spacing.base },
     storyScroll: {
@@ -51,23 +52,19 @@ export const createStyles = (theme: ThemeColors, bottomClearance: number) => {
     },
     // One-screen Home: the capture area takes whatever height is left.
     captureArea: { flex: 1 },
-    dock: { gap: Spacing.md },
-    dockGroup: { gap: Spacing.sm },
-    dockLabel: {
-      ...Typography.caption,
-      fontWeight: '700',
-      letterSpacing: 0.4,
-      textTransform: 'uppercase',
-      color: theme.textSecondary,
-      paddingHorizontal: Spacing.xs,
-    },
-    dockRail: { flexGrow: 0, marginHorizontal: -Spacing.base },
-    dockRow: {
+    dock: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
+    // AppScrollView sets flexGrow: 0 itself, which would win over `flex`.
+    dockRail: { flexGrow: 1, flexShrink: 1, flexBasis: 0 },
+    dockRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
+    recentLink: {
       flexDirection: 'row',
       alignItems: 'center',
-      gap: Spacing.sm,
-      paddingHorizontal: Spacing.base,
+      gap: Spacing.xs,
+      minHeight: ControlSize.md.height,
     },
+    recentLinkText: { ...Typography.caption, fontWeight: '700', color: accent },
+    recentDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: theme.successText },
+    recentDotFailed: { backgroundColor: Palette.amber[600] },
     dockEmpty: {
       flexDirection: 'row',
       alignItems: 'center',

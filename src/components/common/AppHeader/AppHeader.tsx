@@ -348,7 +348,7 @@ const AppHeaderComponent: React.FC<AppHeaderProps> = React.memo(({
 
   // Resolve search appearance: automatically harmonizes with the header's variant by default
   const defaultSearchVariant: import('../surfaceUtils').ControlVariant =
-    (isCapsuleVariant || isIslandVariant || glass || isGlassTheme) ? 'glass' : 'filled';
+    isGlassTheme ? 'glass' : 'filled';
   const effectiveSearchVariant = searchVariant ?? defaultSearchVariant;
   const effectiveSearchContrast = searchContrast ?? resolvedContrast;
 

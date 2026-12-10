@@ -8,6 +8,9 @@ import { StyleSheet } from 'react-native';
 export const getGlassTint = (isDark: boolean) =>
   isDark ? 'rgba(17, 21, 32, 0.84)' : 'rgba(247, 248, 250, 0.86)';
 
+export const createSolidFillStyle = (backgroundColor: string) =>
+  StyleSheet.create({ fill: { backgroundColor } });
+
 export const styles = StyleSheet.create({
   fill: {
     position: 'absolute',

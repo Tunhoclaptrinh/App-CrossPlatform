@@ -989,3 +989,51 @@ keyboard listeners; do not edit shared keyboard/Base/native behavior.
 Styles stay in companion styles.ts. No store/schema/dependency changes.
 Android evidence and mocked failure/paging coverage live in the app dossier
 ui-archive-refinement-2026-11-05;31suites/324tests and workspace17 pass.
+
+## Flat surface style (UI refactor, batch 1 — 2026-12-10)
+
+`themeStyle` keeps two values. `default` (Settings label "Phẳng") is truly flat and is the style the UI refactor targets; `apple-glass` ("Kính mờ") keeps the previous look.
+
+- `LiquidGlassBackdrop` paints an opaque `theme.card` fill when not glass, so header and bottom nav need no per-screen handling.
+- `AppCard`, `AppButton`, `AppSegmentedControl` render their `glass` variant as outlined / outline / standard when flat. `AppHeader` search uses `filled`.
+- `StatusBarScrim` takes `solid` and drops the gradient fade when flat.
+- `Shadows.sm` is empty and `Shadows.md` is minimal: separate surfaces with border and background. Keep `lg`/`xl` for overlays.
+- Bottom nav active tint is `theme.primaryDark` (readable on both light and dark).
+- New screen code must not add blur, mesh or gradient chrome without checking `isGlassTheme`.
+
+## Home appearance ("Giao diện của tôi", 2026-12-10)
+
+- State: `useAppStore.homeAppearance` (`scene`, `mascot`, `showProfiles`, `showTasks`), changed with `setHomeAppearance(patch)`. Types and the storage parser live in `src/types/appearance.ts`; the store version is unchanged because missing values fall back to defaults. Reset with the theme settings and included (optional) in configuration backups.
+- UI: `src/screens/EveSenseShared/appearance/` (`AppearanceSheet`, `SceneBackdrop`, `JadeRabbit`, scene palettes with light and dark variants). Opened from the palette button on Capture and from Settings.
+- Accent, corner preset (including the pill preset), control size, surface style and light/dark reuse the existing theme settings; do not add parallel ones.
+- Capture controls take their corners from `radiusTokens.control` and their size from `globalControlSize`.
+- Scenery is decorative vector art: no pointer events, hidden from accessibility.
+
+### Capture screen layout and banner (2026-12-10)
+
+- Tab headers use the layout's default floating pill: do not pass `floatingHeader` on the four tab screens.
+- `CaptureHero` is the scenery banner with link-style status (mode, destination; the destination always opens connection setup) above one pill dock (record, raised shutter, message).
+- `BannerStage`: greeting, then tips every 4.5 s after 5 s idle. A `notice` (no destination, or undelivered captures) replaces greeting and tips. No rotation when unfocused, disabled, recording, a profile is picked, motion is reduced or `homeAppearance.tips` is off. Only advertise features that exist.
+- Home uses one accent: profile bubbles and task chips take `theme.primary`. Picking a scene also sets the matching accent (`SCENE_ACCENTS`).
+- Quick tasks are one swipeable rail with a pinned "Recent" link; thumbnails of recent captures are no longer shown on Home.
+- With `AppScrollView` inside a row, size it with `flexGrow/flexBasis` through `containerStyle`; its own `flexGrow: 0` overrides `flex`.
+- With `PressableScale`, layout of the touch target goes in `containerStyle`, not `style`.
+
+### Hands-free and edge tray (2026-12-10)
+
+- Swipe up from the record button (56 dp) locks hands-free; the banner tip and the edge tray also open it, so it does not depend on the gesture.
+- `useHandsFree` restarts `createNativeDictation` after each utterance, pauses after 30 s of silence, on background or on recognizer errors. Nothing is ever sent by voice: "gửi"/"send" as a whole utterance opens the review sheet with `initialNote`.
+- `EdgeTray` (Capture only) opens by tap, or by a drag starting clear of Android's edge back gesture; a drag from the very edge belongs to the system. Toggle: `homeAppearance.edgeHandle`.
+
+### Android home screen widget (2026-12-10)
+
+- `CaptureWidgetProvider` + `res/layout/widget_capture.xml` (RemoteViews, light and `-night` colors, `values-vi` strings). It shows no user data.
+- Taps go to `WidgetActionActivity`, which is **not exported**: no deep link, so web pages and other apps cannot open the mic or camera this way. Keep it that way.
+- JS reads the tap once through `consumeWidgetAction()`; `useWidgetActions` runs it on launch and resume. An open draft wins over a new shortcut. Nothing is sent without the review step.
+- Adding it: banner tip or Settings → "Widget màn hình chính" (`pinCaptureWidget`, Android 8+), else a manual-instructions alert. iOS has no widget yet.
+
+### Tab screens (2026-12-10)
+
+- Activity, Library and Settings headers lead with a `SoftIcon`; row and tile icons use the same single accent (no per-category rainbow on these tabs).
+- `SceneBanner` (EveSenseShared/appearance) is the shared scenery card: weekly sent count on Activity (local saves excluded), suggested template on Library. It follows the chosen scene and mascot.
+- Settings order: personalisation and widget, capture, connections (+ add link), display, experience, data, about.

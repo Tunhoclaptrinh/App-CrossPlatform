@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { LayoutGrid } from 'lucide-react-native';
 import {
   AppChip,
   AppScreenLayout,
@@ -10,11 +11,12 @@ import {
 } from '@/components';
 import { BorderRadius } from '@/constants';
 import { EVE_SENSE_TEMPLATES } from '@/constants/evesenseTemplates';
-import { CATEGORY_COLORS, templatePresentation } from './presentation';
-import { FeaturedTemplateCard, TemplateTile } from './components/TemplateTile';
+import { templatePresentation } from './presentation';
+import { TemplateTile } from './components/TemplateTile';
 import { useAppStore, useThemeMode } from '@/hooks';
 import { haptics } from '@/utils/haptics';
-import { useTabBarIndicatorInsets } from '@/screens/EveSenseShared';
+import { SoftIcon, useTabBarIndicatorInsets } from '@/screens/EveSenseShared';
+import { SceneBanner } from '@/screens/EveSenseShared/appearance';
 import type { TemplateLibraryScreenProps } from '@/navigation/types';
 import { createStyles } from './styles';
 
@@ -37,8 +39,7 @@ export const TemplateLibraryScreen: React.FC<TemplateLibraryScreenProps> = ({
     const template =
       EVE_SENSE_TEMPLATES.find(item => !installed.has(item.id)) ??
       EVE_SENSE_TEMPLATES[0];
-    const { Icon, category } = templatePresentation(template.id);
-    return { id: template.id, Icon, color: CATEGORY_COLORS[category] };
+    return template.id;
   }, [quickTasks]);
 
   const CATEGORY_CHIPS = useMemo(
@@ -75,7 +76,6 @@ export const TemplateLibraryScreen: React.FC<TemplateLibraryScreenProps> = ({
 
   return (
     <AppScreenLayout
-      floatingHeader
       indicatorInsets={tabBarIndicatorInsets}
       surface="theme"
       bottomInset={false}
@@ -85,6 +85,8 @@ export const TemplateLibraryScreen: React.FC<TemplateLibraryScreenProps> = ({
         subtitle: `${filteredTemplates.length} ${t(
           'evesense.templatesAvailable',
         )}`,
+        leftAction: <SoftIcon icon={LayoutGrid} />,
+        leftContainerStyle: styles.headerLeft,
         searchable: true,
         isSearching,
         onSearchToggle: setIsSearching,
@@ -117,16 +119,13 @@ export const TemplateLibraryScreen: React.FC<TemplateLibraryScreenProps> = ({
       </AppScrollView>
 
       {selectedCategory === 'all' && !searchQuery.trim() && (
-        <FeaturedTemplateCard
+        <SceneBanner
+          testID="featured-template"
           eyebrow={t('evesense.libraryFeatured')}
-          title={t(`evesense.templates.${featured.id}.title`)}
-          summary={t(`evesense.templates.${featured.id}.summary`)}
-          action={t('evesense.seeTemplate')}
-          icon={featured.Icon}
-          color={featured.color}
-          onPress={() =>
-            navigation.navigate('TemplateDetails', { templateId: featured.id })
-          }
+          title={t(`evesense.templates.${featured}.title`)}
+          subtitle={t(`evesense.templates.${featured}.summary`)}
+          link={t('evesense.seeTemplate')}
+          onPress={() => navigation.navigate('TemplateDetails', { templateId: featured })}
         />
       )}
       <AppText style={styles.libraryIntroText} color={theme.textSecondary}>
@@ -147,7 +146,7 @@ export const TemplateLibraryScreen: React.FC<TemplateLibraryScreenProps> = ({
       ) : (
         <View style={styles.templateGrid}>
         {displayedTemplates.map(template => {
-          const { Icon, category } = templatePresentation(template.id);
+          const { Icon } = templatePresentation(template.id);
           return (
             <TemplateTile
               key={template.id}
@@ -163,7 +162,6 @@ export const TemplateLibraryScreen: React.FC<TemplateLibraryScreenProps> = ({
                   : 'evesense.deviceOnly',
               )}
               icon={Icon}
-              color={CATEGORY_COLORS[category]}
               onPress={() =>
                 navigation.navigate('TemplateDetails', {
                   templateId: template.id,

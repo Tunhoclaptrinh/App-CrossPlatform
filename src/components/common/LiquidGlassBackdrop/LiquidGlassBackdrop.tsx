@@ -2,19 +2,23 @@ import React from 'react';
 import { View } from 'react-native';
 import { BlurView } from '@react-native-community/blur';
 import { useThemeMode } from '@/hooks/useThemeMode';
-import { styles, getGlassTint } from './styles';
+import { styles, getGlassTint, createSolidFillStyle } from './styles';
 import type { LiquidGlassBackdropProps } from './types';
 
 /**
  * Real-blur frosted fill for floating chrome (header pill, bottom nav), tuned
  * like Telegram's bars: strong blur under a neutral tint, no sheen or colour
- * cast. Renders as the first child of a rounded container with
+ * cast. In the flat surface style it paints a plain opaque fill. Renders as the first child of a rounded container with
  * `overflow: 'hidden'`. Works on iOS and Android (`@react-native-community/blur`).
  */
 export const LiquidGlassBackdrop: React.FC<LiquidGlassBackdropProps> = React.memo(
   ({ blurAmount = 32 }) => {
-    const { isDark } = useThemeMode();
+    const { isDark, isGlassTheme, theme } = useThemeMode();
     const tint = getGlassTint(isDark);
+    // Flat surface style: same container, plain opaque fill instead of blur.
+    if (!isGlassTheme) {
+      return <View pointerEvents="none" style={[styles.fill, createSolidFillStyle(theme.card).fill]} />;
+    }
     return (
       <View pointerEvents="none" style={styles.clip}>
         <BlurView

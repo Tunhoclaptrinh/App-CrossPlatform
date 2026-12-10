@@ -4,6 +4,7 @@ export * from './GradientRing';
 export * from './GlassSheen';
 export * from './GradientSurface';
 export * from './PressableScale';
+export * from './SoftIcon';
 export * from './StatHero';
 export * from './TextLinkButton';
 export * from './useConnectionSecretMigration';

@@ -192,7 +192,108 @@
       "capture": "Capture",
       "activity": "Activity"
     },
+    "handsFree": {
+      "title": "Hands-free",
+      "swipeUp": "Swipe up to lock",
+      "preparing": "Preparing the mic…",
+      "listening": "Listening",
+      "paused": "Paused",
+      "hint": "Say what you want to capture.",
+      "footnote": "Say “send” to review or “cancel” to leave. The mic stops after 30 seconds of silence.",
+      "review": "Review and send",
+      "stop": "Stop listening",
+      "resume": "Listen again",
+      "close": "Leave hands-free"
+    },
+    "edge": {
+      "handle": "Open quick actions",
+      "close": "Close quick actions"
+    },
+    "widget": {
+      "title": "Home screen widget",
+      "subtitle": "Photo, record, message, expense",
+      "manual": "Long-press an empty spot on your home screen, choose Widgets and find EveSense."
+    },
+    "banner": {
+      "connectTitle": "Nothing receives yet",
+      "connectText": "Photos and messages stay on this device.",
+      "unsentTitle": "{{count}} not delivered",
+      "unsentText": "Open Activity to review and send again.",
+      "unsentCta": "Review",
+      "tips": {
+        "shake": {
+          "title": "Shake to capture",
+          "text": "Shake the phone to open the task you picked.",
+          "cta": "Set sensitivity"
+        },
+        "doubleTap": {
+          "title": "Double tap the banner",
+          "text": "Jump straight to the task you use most.",
+          "cta": "Change task"
+        },
+        "hold": {
+          "title": "Hold the mic to talk",
+          "text": "Hold Record, release when you are done.",
+          "cta": "Gesture settings"
+        },
+        "lock": {
+          "title": "Hold the mic, swipe up",
+          "text": "Lock hands-free so you can let go.",
+          "cta": "Try it"
+        },
+        "widget": {
+          "title": "Capture from your home screen",
+          "text": "Add the widget to record or snap without opening the app first.",
+          "cta": "Add widget"
+        },
+        "look": {
+          "title": "Make it yours",
+          "text": "Change scenery, colour, corners and the rabbit.",
+          "cta": "My look"
+        }
+      }
+    },
+    "appearance": {
+      "title": "My look",
+      "scene": "Scenery",
+      "scenes": {
+        "peach": "Peach",
+        "jade": "Jade",
+        "moon": "Moon",
+        "none": "Off"
+      },
+      "accent": "Your colour",
+      "corners": "Corners",
+      "cornerOptions": {
+        "compact": "Compact",
+        "standard": "Apple",
+        "smooth": "Pill"
+      },
+      "buttonSize": "Button size",
+      "sizes": {
+        "sm": "Small",
+        "md": "Medium",
+        "lg": "Large"
+      },
+      "mode": "Light / dark",
+      "modes": {
+        "system": "System",
+        "light": "Light",
+        "dark": "Dark"
+      },
+      "blocks": "Show on home",
+      "mascot": "Jade rabbit",
+      "showProfiles": "Profile row",
+      "tips": "Banner tips",
+      "edgeHandle": "Right-edge handle",
+      "showTasks": "Quick tasks",
+      "reset": "Reset look",
+      "open": "Scenery, colour, corners, mascot"
+    },
     "settings": {
+      "groupConnections": "Connections",
+      "noConnection": "No connection yet",
+      "addConnection": "+ Add connection",
       "appearance": "Display",
       "theme": "Appearance",
       "system": "System",
@@ -818,6 +919,8 @@
       "noCloud": "No cloud connected"
     },
     "activity": {
+      "weekTitle": "{{count}} sent",
+      "weekSubtitle": "left this phone in the last 7 days",
       "title": "Activity",
       "subtitle": "Everything you captured",
       "sent": "Sent",

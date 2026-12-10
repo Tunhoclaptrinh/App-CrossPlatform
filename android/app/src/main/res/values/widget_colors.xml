@@ -1,0 +1,13 @@
+<resources>
+    <color name="widget_card">#FFFFFF</color>
+    <color name="widget_ink">#0F172A</color>
+    <color name="widget_sub">#475569</color>
+    <color name="widget_accent">#BE123C</color>
+    <color name="widget_soft">#FCE7EC</color>
+    <color name="widget_sky">#FFD3DD</color>
+    <color name="widget_moon">#FFF1BF</color>
+    <color name="widget_hill_far">#E9BEDB</color>
+    <color name="widget_hill_near">#BFAFDF</color>
+    <color name="widget_petal">#FF8FAB</color>
+    <color name="widget_on_accent">#FFFFFF</color>
+</resources>

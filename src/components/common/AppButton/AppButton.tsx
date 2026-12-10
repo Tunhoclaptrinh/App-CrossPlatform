@@ -23,7 +23,7 @@ import {
 
 const AppButtonComponent: React.FC<AppButtonProps> = ({
   title,
-  variant = 'primary',
+  variant: requestedVariant = 'primary',
   size: propSize,
   loading = false,
   disabled = false,
@@ -50,7 +50,10 @@ const AppButtonComponent: React.FC<AppButtonProps> = ({
     globalShadow,
     globalControlSize,
     reduceMotion,
+    isGlassTheme,
   } = useThemeMode();
+  // Flat surface style has no glass buttons; they read as outline buttons.
+  const variant = requestedVariant === 'glass' && !isGlassTheme ? 'outline' : requestedVariant;
   const size = propSize ?? globalControlSize ?? 'md';
   const styles = useMemo(
     () => createButtonStyles(themeColors, radiusTokens, isDark),

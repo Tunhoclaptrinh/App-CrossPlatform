@@ -33,6 +33,7 @@ import {
 import { testConnectionPing } from '@/services/evesense';
 import { parseConfigurationBackup, pickConfiguration } from '@/services/evesense/configurationBackup';
 import type { AccentColor } from '@/constants/colors';
+import { DEFAULT_HOME_APPEARANCE, parseHomeAppearance, type HomeAppearance } from '@/types/appearance';
 import type { RadiusPreset, ControlSizeKey } from '@/constants/theme';
 import type {
   ControlContrast,
@@ -133,6 +134,8 @@ export interface AppStoreState {
   setHeaderBorderRadius: (radius: number | undefined) => void;
 
   // Dynamic UI Customizations
+  homeAppearance: HomeAppearance;
+  setHomeAppearance: (patch: Partial<HomeAppearance>) => void;
   accentColor: AccentColor;
   setAccentColor: (accent: AccentColor) => void;
   radiusPreset: RadiusPreset;
@@ -412,6 +415,10 @@ const initializeAppStore: StateCreator<
       accentColor: 'blue',
       setAccentColor: (accent: AccentColor) => set({ accentColor: accent }),
 
+      homeAppearance: DEFAULT_HOME_APPEARANCE,
+      setHomeAppearance: (patch: Partial<HomeAppearance>) =>
+        set(state => ({ homeAppearance: { ...state.homeAppearance, ...patch } })),
+
       radiusPreset: 'standard',
       setRadiusPreset: (preset: RadiusPreset) => set({ radiusPreset: preset }),
 
@@ -429,6 +436,7 @@ const initializeAppStore: StateCreator<
 
       resetThemeSettings: () =>
         set({
+          homeAppearance: DEFAULT_HOME_APPEARANCE,
           accentColor: 'blue',
           radiusPreset: 'standard',
           themeStyle: 'apple-glass',
@@ -519,6 +527,7 @@ const initializeAppStore: StateCreator<
           voiceSettings: { ...DEFAULT_VOICE_SETTINGS, ...(stored.voiceSettings || {}) },
           gestureSettings: { ...DEFAULT_GESTURE_SETTINGS, ...(stored.gestureSettings || {}) },
           assistantMessages: stored.assistantMessages || [],
+          homeAppearance: parseHomeAppearance(stored.homeAppearance),
           storeHydrationStatus: currentState.storeHydrationStatus,
         };
       },
@@ -544,6 +553,7 @@ const initializeAppStore: StateCreator<
         headerTintColor: state.headerTintColor,
         headerBgColor: state.headerBgColor,
         headerBorderRadius: state.headerBorderRadius,
+        homeAppearance: state.homeAppearance,
         accentColor: state.accentColor,
         radiusPreset: state.radiusPreset,
         globalControlSize: state.globalControlSize,

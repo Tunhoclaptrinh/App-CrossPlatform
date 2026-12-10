@@ -1,6 +1,7 @@
 import { StyleSheet } from 'react-native';
-import { BorderRadius, ControlSize, Palette, Spacing, Typography } from '@/constants';
-import { vividBase } from '@/screens/EveSenseShared';
+import { ControlSize, Palette, Spacing, Typography } from '@/constants';
+import type { ThemeColors } from '@/constants/colors';
+import { withAlpha } from '@/screens/EveSenseShared';
 
 export const TASK_CHIP_HIT_SLOP = {
   top: Spacing.sm,
@@ -9,51 +10,24 @@ export const TASK_CHIP_HIT_SLOP = {
   right: Spacing.sm,
 };
 
-export const createTaskChipStyles = (color: string) => {
-  const base = vividBase(color);
-  return StyleSheet.create({
+export const createTaskChipStyles = (color: string, theme: ThemeColors, isDark: boolean, radius: number) =>
+  StyleSheet.create({
     chip: {
       flexDirection: 'row',
       alignItems: 'center',
       height: ControlSize.md.height,
       maxWidth: 220,
-      paddingLeft: Spacing.xs,
+      paddingLeft: Spacing.md,
       paddingRight: Spacing.xs,
-      borderRadius: BorderRadius.pill,
-      backgroundColor: base,
+      borderRadius: Math.min(radius * 1.6, ControlSize.md.height / 2),
+      backgroundColor: isDark ? 'rgba(255, 255, 255, 0.08)' : withAlpha(Palette.white, 0.85),
       borderWidth: StyleSheet.hairlineWidth,
-      borderColor: 'rgba(255, 255, 255, 0.22)',
+      borderColor: withAlpha(color, isDark ? 0.4 : 0.25),
     },
-    run: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: Spacing.sm,
-      flexShrink: 1,
-      paddingRight: Spacing.sm,
-    },
-    iconWrap: {
-      width: ControlSize.sm.height - 2,
-      height: ControlSize.sm.height - 2,
-      borderRadius: BorderRadius.circle,
-      alignItems: 'center',
-      justifyContent: 'center',
-      backgroundColor: 'rgba(255, 255, 255, 0.2)',
-    },
-    title: {
-      ...Typography.body2,
-      fontWeight: '700',
-      color: Palette.white,
-      flexShrink: 1,
-    },
-    edit: {
-      width: 28,
-      height: 28,
-      borderRadius: BorderRadius.circle,
-      alignItems: 'center',
-      justifyContent: 'center',
-      backgroundColor: 'rgba(0, 0, 0, 0.18)',
-    },
-    onColor: { color: Palette.white },
+    run: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, flexShrink: 1 },
+    title: { ...Typography.body2, fontWeight: '700', color: theme.text, flexShrink: 1 },
+    edit: { width: 28, height: 28, alignItems: 'center', justifyContent: 'center' },
+    iconColor: { color },
+    editColor: { color: theme.textSecondary },
     disabled: { opacity: 0.5 },
   });
-};

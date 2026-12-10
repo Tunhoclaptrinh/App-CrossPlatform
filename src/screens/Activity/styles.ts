@@ -12,4 +12,5 @@ export const createStyles = (theme: ThemeColors) =>
       gap: Spacing.base,
     },
     error: { color: theme.error },
+    headerLeft: { minWidth: 0, marginRight: Spacing.sm },
   });

@@ -192,7 +192,108 @@
       "capture": "Ghi nhận",
       "activity": "Hoạt động"
     },
+    "handsFree": {
+      "title": "Rảnh tay",
+      "swipeUp": "Vuốt lên để khóa",
+      "preparing": "Đang chuẩn bị mic…",
+      "listening": "Đang nghe",
+      "paused": "Đã tạm dừng",
+      "hint": "Cứ nói điều bạn muốn ghi.",
+      "footnote": "Nói “gửi” để xem lại, “bỏ” để thoát. Im lặng 30 giây thì tự tắt mic.",
+      "review": "Xem lại và gửi",
+      "stop": "Dừng nghe",
+      "resume": "Nghe tiếp",
+      "close": "Thoát rảnh tay"
+    },
+    "edge": {
+      "handle": "Mở tác vụ nhanh",
+      "close": "Đóng tác vụ nhanh"
+    },
+    "widget": {
+      "title": "Widget màn hình chính",
+      "subtitle": "Chụp, ghi âm, lời nhắn, chi tiêu",
+      "manual": "Giữ vào chỗ trống trên màn hình chính, chọn Tiện ích rồi tìm EveSense."
+    },
+    "banner": {
+      "connectTitle": "Chưa có nơi nhận",
+      "connectText": "Ảnh và lời nhắn đang chỉ lưu trên máy.",
+      "unsentTitle": "{{count}} bản chưa gửi được",
+      "unsentText": "Mở Hoạt động để xem lại và gửi tiếp.",
+      "unsentCta": "Xem lại",
+      "tips": {
+        "shake": {
+          "title": "Lắc là ghi ngay",
+          "text": "Lắc điện thoại để mở tác vụ bạn chọn.",
+          "cta": "Chỉnh độ nhạy"
+        },
+        "doubleTap": {
+          "title": "Chạm hai lần vào khung",
+          "text": "Mở ngay tác vụ bạn hay dùng.",
+          "cta": "Đổi tác vụ"
+        },
+        "hold": {
+          "title": "Giữ mic để nói",
+          "text": "Giữ nút Ghi âm rồi thả khi nói xong.",
+          "cta": "Chỉnh cử chỉ"
+        },
+        "lock": {
+          "title": "Giữ mic, vuốt lên",
+          "text": "Khóa chế độ rảnh tay, khỏi phải giữ nút.",
+          "cta": "Thử ngay"
+        },
+        "widget": {
+          "title": "Ghi từ màn hình chính",
+          "text": "Thêm widget để chụp, ghi âm mà không cần mở app trước.",
+          "cta": "Thêm widget"
+        },
+        "look": {
+          "title": "Làm góc nhỏ của bạn",
+          "text": "Đổi cảnh nền, màu, bo góc và thỏ ngọc.",
+          "cta": "Giao diện của tôi"
+        }
+      }
+    },
+    "appearance": {
+      "title": "Giao diện của tôi",
+      "scene": "Cảnh nền",
+      "scenes": {
+        "peach": "Đào nguyên",
+        "jade": "Ngọc bích",
+        "moon": "Đêm trăng",
+        "none": "Tắt"
+      },
+      "accent": "Màu của bạn",
+      "corners": "Bo góc",
+      "cornerOptions": {
+        "compact": "Gọn",
+        "standard": "Apple",
+        "smooth": "Viên thuốc"
+      },
+      "buttonSize": "Cỡ nút",
+      "sizes": {
+        "sm": "Nhỏ",
+        "md": "Vừa",
+        "lg": "To"
+      },
+      "mode": "Sáng / tối",
+      "modes": {
+        "system": "Theo máy",
+        "light": "Sáng",
+        "dark": "Tối"
+      },
+      "blocks": "Hiện trên màn chính",
+      "mascot": "Thỏ ngọc",
+      "showProfiles": "Hàng mẫu",
+      "tips": "Mẹo trên banner",
+      "edgeHandle": "Tay nắm mép phải",
+      "showTasks": "Tác vụ nhanh",
+      "reset": "Về mặc định",
+      "open": "Cảnh nền, màu, bo góc, thỏ ngọc"
+    },
     "settings": {
+      "groupConnections": "Kết nối",
+      "noConnection": "Chưa có kết nối",
+      "addConnection": "+ Thêm kết nối",
       "appearance": "Hiển thị",
       "theme": "Giao diện",
       "system": "Hệ thống",
@@ -812,6 +913,8 @@
       "noCloud": "Chưa kết nối đám mây"
     },
     "activity": {
+      "weekTitle": "{{count}} lượt",
+      "weekSubtitle": "đã gửi đi trong 7 ngày qua",
       "title": "Hoạt động",
       "subtitle": "Mọi thứ bạn đã ghi nhận",
       "sent": "Lần gửi",

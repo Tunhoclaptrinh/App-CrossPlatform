@@ -1,87 +1,76 @@
 import { StyleSheet } from 'react-native';
 import { BorderRadius, Palette, Spacing, Typography } from '@/constants';
 import type { ThemeColors } from '@/constants/colors';
+import type { RadiusPresetConfig } from '@/constants/theme';
 import { mix, readableHue, vividBase, withAlpha } from '@/screens/EveSenseShared';
 
 const ICON_STAGE = 56;
-/** Locket-style controls: one big shutter flanked by two compact actions. */
-export const SHUTTER = 76;
-const SHUTTER_CORE = SHUTTER - 14;
-const SIDE_BUTTON = 52;
-/** Keeps the viewfinder from swallowing the screen on tall phones. */
-const VIEWFINDER_MAX = 300;
-
+export const MASCOT_SIZE = 84;
+/** One big shutter flanked by two compact actions; follows the control size. */
+const SHUTTER_BY_SIZE = { sm: 66, md: 74, lg: 82 };
+const DOCK_BY_SIZE = { sm: 52, md: 58, lg: 66 };
 export const createHeroStyles = (
   color: string,
   theme: ThemeColors,
   isDark: boolean,
+  radius: RadiusPresetConfig,
+  size: keyof typeof SHUTTER_BY_SIZE,
 ) => {
   const solidCard = isDark ? '#181B26' : Palette.white;
   const stageBg = mix(color, isDark ? 0.14 : 0.08, solidCard);
   const accentText = readableHue(color, stageBg);
   const shutterFill = vividBase(color);
-  const quietFill = isDark ? 'rgba(255, 255, 255, 0.1)' : withAlpha(Palette.white, 0.75);
-  const quietBorder = isDark ? 'rgba(255, 255, 255, 0.12)' : withAlpha(Palette.slate[900], 0.08);
+  const quietFill = isDark ? 'rgba(255, 255, 255, 0.08)' : withAlpha(Palette.white, 0.85);
+  const quietBorder = isDark ? 'rgba(255, 255, 255, 0.14)' : withAlpha(Palette.slate[900], 0.08);
 
+  const SHUTTER = SHUTTER_BY_SIZE[size];
+  const SHUTTER_CORE = SHUTTER - 12;
+  const DOCK = DOCK_BY_SIZE[size];
+  // Pill preset gives circles; the Apple presets give soft squircles.
+  const shape = (box: number) => Math.min(radius.control * 1.6, box / 2);
   return StyleSheet.create({
-    // Leftover height is split evenly above and below the capture group.
-    root: { flex: 1, justifyContent: 'center', gap: Spacing.base },
+    root: { flex: 1, gap: Spacing.xl },
     overlayRow: {
       position: 'absolute',
       top: Spacing.md,
-      left: Spacing.md,
-      right: Spacing.md,
+      left: Spacing.base,
+      right: Spacing.base,
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
       gap: Spacing.sm,
     },
-    chip: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: Spacing.xs,
-      flexShrink: 1,
-      paddingHorizontal: Spacing.md,
-      paddingVertical: Spacing.xs + 2,
-      borderRadius: BorderRadius.pill,
-      backgroundColor: quietFill,
-      borderWidth: StyleSheet.hairlineWidth,
-      borderColor: quietBorder,
-    },
-    chipText: {
-      ...Typography.caption,
-      fontWeight: '600',
-      color: theme.text,
-      flexShrink: 1,
-    },
-    chipIcon: { color: theme.textSecondary },
-    chipWarning: {
-      backgroundColor: withAlpha(Palette.amber[500], isDark ? 0.2 : 0.16),
-      borderColor: withAlpha(Palette.amber[500], 0.4),
-    },
-    warningIcon: { color: isDark ? Palette.amber[200] : Palette.amber[700] },
-    statusText: {
-      ...Typography.caption,
-      fontWeight: '700',
-      color: theme.successText,
-      textAlign: 'center',
-    },
+    status: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, flexShrink: 1 },
+    linkText: { ...Typography.caption, fontWeight: '700', color: accentText, flexShrink: 1 },
+    underline: { textDecorationLine: 'underline' },
+    warningText: { color: isDark ? Palette.amber[200] : Palette.amber[700] },
     viewfinder: {
-      alignItems: 'center',
-      justifyContent: 'center',
-      gap: Spacing.xs,
       flex: 1,
-      minHeight: 150,
-      maxHeight: VIEWFINDER_MAX,
+      minHeight: 200,
       paddingTop: Spacing.xxl,
       paddingBottom: Spacing.xxl,
       paddingHorizontal: Spacing.lg,
-      borderRadius: BorderRadius.lg,
+      borderRadius: Math.min(radius.card * 1.8, 32),
       overflow: 'hidden',
       backgroundColor: stageBg,
       borderWidth: StyleSheet.hairlineWidth,
       borderColor: withAlpha(color, isDark ? 0.3 : 0.18),
     },
+    stage: { flex: 1 },
+    stageBody: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: Spacing.xs },
+    dots: { flexDirection: 'row', justifyContent: 'center', gap: Spacing.xs },
+    dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: withAlpha(color, 0.35) },
+    dotActive: { width: 18, backgroundColor: color },
+    noticeIcon: {
+      width: MASCOT_SIZE - Spacing.base,
+      height: MASCOT_SIZE - Spacing.base,
+      borderRadius: BorderRadius.circle,
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginBottom: Spacing.xs,
+      backgroundColor: solidCard,
+    },
+    cta: { minHeight: 32, justifyContent: 'center' },
     iconStage: {
       width: ICON_STAGE,
       height: ICON_STAGE,
@@ -104,6 +93,7 @@ export const createHeroStyles = (
       justifyContent: 'center',
       backgroundColor: withAlpha(color, isDark ? 0.22 : 0.14),
     },
+    mascot: { height: MASCOT_SIZE, marginBottom: Spacing.xs },
     accentColor: { color: accentText },
     prompt: {
       ...Typography.h3,
@@ -112,61 +102,8 @@ export const createHeroStyles = (
       textAlign: 'center',
       color: theme.text,
     },
-    subPrompt: {
-      ...Typography.caption,
-      color: theme.textSecondary,
-      textAlign: 'center',
-    },
-    controls: {
-      flexDirection: 'row',
-      alignItems: 'flex-start',
-      justifyContent: 'space-evenly',
-    },
-    control: { alignItems: 'center', gap: Spacing.xs, minWidth: 88 },
-    // Same-height slot for every button so all three captions share a baseline.
-    buttonSlot: { height: SHUTTER, alignItems: 'center', justifyContent: 'center' },
-    sideButton: {
-      width: SIDE_BUTTON,
-      height: SIDE_BUTTON,
-      borderRadius: BorderRadius.circle,
-      alignItems: 'center',
-      justifyContent: 'center',
-      backgroundColor: quietFill,
-      borderWidth: StyleSheet.hairlineWidth,
-      borderColor: quietBorder,
-    },
-    sideButtonActive: { backgroundColor: shutterFill, borderColor: shutterFill },
-    sideIcon: { color: theme.text },
-    shutter: {
-      width: SHUTTER,
-      height: SHUTTER,
-      borderRadius: BorderRadius.circle,
-      alignItems: 'center',
-      justifyContent: 'center',
-      borderWidth: 3,
-      borderColor: withAlpha(color, isDark ? 0.55 : 0.4),
-    },
-    shutterCore: {
-      width: SHUTTER_CORE,
-      height: SHUTTER_CORE,
-      borderRadius: BorderRadius.circle,
-      alignItems: 'center',
-      justifyContent: 'center',
-      backgroundColor: shutterFill,
-      shadowColor: shutterFill,
-      shadowOffset: { width: 0, height: 6 },
-      shadowOpacity: 0.35,
-      shadowRadius: 12,
-      elevation: 6,
-    },
-    onColor: { color: Palette.white },
-    controlLabel: {
-      ...Typography.caption,
-      fontWeight: '600',
-      color: theme.textSecondary,
-      textAlign: 'center',
-    },
-    controlLabelPrimary: { color: theme.text, fontWeight: '700' },
+    subPrompt: { ...Typography.caption, color: theme.textSecondary, textAlign: 'center' },
+    statusText: { ...Typography.caption, fontWeight: '700', color: theme.successText, textAlign: 'center' },
     hint: {
       ...Typography.caption,
       position: 'absolute',
@@ -176,6 +113,62 @@ export const createHeroStyles = (
       color: theme.textSecondary,
       textAlign: 'center',
     },
+    dock: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      height: DOCK,
+      paddingHorizontal: Spacing.xs,
+      borderRadius: shape(DOCK),
+      backgroundColor: quietFill,
+      borderWidth: StyleSheet.hairlineWidth,
+      borderColor: quietBorder,
+    },
+    sideSlot: { flex: 1 },
+    lockHint: {
+      position: 'absolute',
+      bottom: DOCK,
+      alignSelf: 'center',
+      alignItems: 'center',
+      paddingVertical: Spacing.sm,
+      paddingHorizontal: Spacing.md,
+      borderRadius: Math.min(radius.control * 2, 24),
+      backgroundColor: solidCard,
+      elevation: 6,
+    },
+    lockText: { ...Typography.caption, fontWeight: '700', color: theme.text },
+    sideAction: {
+      height: DOCK - Spacing.md,
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: Spacing.sm,
+      borderRadius: shape(DOCK - Spacing.md),
+    },
+    sideActionActive: { backgroundColor: shutterFill },
+    actionLabel: { ...Typography.body2, fontWeight: '600', color: theme.text, flexShrink: 1 },
+    shutterSlot: { width: SHUTTER + Spacing.md, height: DOCK, alignItems: 'center', justifyContent: 'center' },
+    // Raised above the pill: taller than the dock on purpose.
+    shutterTarget: { position: 'absolute', top: (DOCK - SHUTTER) / 2 - Spacing.xs },
+    shutter: {
+      width: SHUTTER,
+      height: SHUTTER,
+      borderRadius: shape(SHUTTER),
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: solidCard,
+      borderWidth: 3,
+      borderColor: withAlpha(color, isDark ? 0.55 : 0.4),
+    },
+    shutterCore: {
+      width: SHUTTER_CORE,
+      height: SHUTTER_CORE,
+      borderRadius: shape(SHUTTER_CORE),
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: shutterFill,
+    },
+    onShutter: { color: Palette.white },
+    onColor: { color: Palette.white },
     disabled: { opacity: 0.5 },
   });
 };

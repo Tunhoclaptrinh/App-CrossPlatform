@@ -14,6 +14,8 @@ export const createStyles = (theme: ThemeColors) => ({
       gap: Spacing.lg,
     },
     section: { gap: Spacing.sm },
+    linkRow: { flexDirection: 'row' },
+    headerLeft: { minWidth: 0, marginRight: Spacing.sm },
     groupTitle: {
       ...Typography.caption,
       fontWeight: '600',

@@ -3,6 +3,7 @@ import { Pressable, View } from 'react-native';
 import { Pencil } from 'lucide-react-native';
 import type { LucideIcon } from 'lucide-react-native';
 import { AppText } from '@/components';
+import { useThemeMode } from '@/hooks';
 import { PressableScale } from '@/screens/EveSenseShared';
 import { createTaskChipStyles, TASK_CHIP_HIT_SLOP } from './styles';
 
@@ -36,7 +37,11 @@ export const TaskChip: React.FC<TaskChipProps> = ({
   onRun,
   onEdit,
 }) => {
-  const styles = useMemo(() => createTaskChipStyles(color), [color]);
+  const { theme, isDark, radiusTokens } = useThemeMode();
+  const styles = useMemo(
+    () => createTaskChipStyles(color, theme, isDark, radiusTokens.control),
+    [color, theme, isDark, radiusTokens.control],
+  );
   return (
     <View style={[styles.chip, disabled && styles.disabled]}>
       <PressableScale
@@ -46,9 +51,7 @@ export const TaskChip: React.FC<TaskChipProps> = ({
         onPress={onRun}
         style={styles.run}
       >
-        <View style={styles.iconWrap}>
-          <Icon size={15} color={styles.onColor.color} strokeWidth={2.2} />
-        </View>
+        <Icon size={16} color={styles.iconColor.color} strokeWidth={2.2} />
         <AppText style={styles.title} numberOfLines={1}>
           {title}
         </AppText>
@@ -62,7 +65,7 @@ export const TaskChip: React.FC<TaskChipProps> = ({
           onPress={onEdit}
           style={styles.edit}
         >
-          <Pencil size={13} color={styles.onColor.color} />
+          <Pencil size={13} color={styles.editColor.color} />
         </Pressable>
       )}
     </View>

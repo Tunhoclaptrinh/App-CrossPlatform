@@ -210,7 +210,7 @@ test('settings switch language and theme while keeping saved tasks in place', as
   await act(async () => choice('English').props.onPress());
   expect(JSON.stringify(view.toJSON())).toContain('Settings');
   await press('tab-EveSenseHome');
-  expect(JSON.stringify(view.toJSON())).toContain('My quick tasks');
+  expect(JSON.stringify(view.toJSON())).toContain('Recent');
   expect(useAppStore.getState().quickTasks[0].name).toBe('Hóa đơn / chi tiêu');
 });
 

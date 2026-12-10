@@ -10,9 +10,8 @@ import {
   AppScrollView,
   AppText,
   ConfirmDialog,
-  CupertinoIconTile,
 } from '@/components';
-import { BorderRadius, Colors, Palette } from '@/constants';
+import { BorderRadius, Colors } from '@/constants';
 import { useThemeMode } from '@/hooks';
 import { readableAccentColor } from '@/utils';
 import { dispatchHistory } from '@/services/evesense/dispatchHistory';
@@ -118,7 +117,6 @@ export function DispatchHistoryPanel({
     <AppCard surface="theme" shadow="none" gap="md" testID="dispatch-history">
       <View style={styles.header}>
         <View style={styles.heading}>
-          <CupertinoIconTile icon={History} baseColor={Palette.primary[600]} size="md" />
           <View style={styles.headingText}>
             <View style={styles.titleRow}>
               <AppText
@@ -134,9 +132,6 @@ export function DispatchHistoryPanel({
                 </AppText>
               )}
             </View>
-            <AppText variant="caption" color={theme.textSecondary}>
-              {t('evesense.delivery.subtitle')}
-            </AppText>
           </View>
         </View>
         <View style={styles.headerActions}>
@@ -366,7 +361,7 @@ export function DispatchHistoryPanel({
               title={t('evesense.delivery.showMore', {
                 count: Math.min(HISTORY_PAGE_SIZE, results.length - limit),
               })}
-              variant="outline"
+              variant="ghost"
               onPress={() => setLimit(value => value + HISTORY_PAGE_SIZE)}
             />
           )}

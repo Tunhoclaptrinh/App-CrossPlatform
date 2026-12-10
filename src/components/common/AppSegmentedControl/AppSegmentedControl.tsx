@@ -17,7 +17,7 @@ const AppSegmentedControlComponent = <T extends string | number = string>({
   value,
   onChange,
   size: propSize,
-  variant = 'standard',
+  variant: requestedVariant = 'standard',
   contrast,
   shadow,
   haptic = true,
@@ -51,7 +51,9 @@ const AppSegmentedControlComponent = <T extends string | number = string>({
     globalControlSize,
     reduceMotion,
     hapticsEnabled,
+    isGlassTheme,
   } = useThemeMode();
+  const variant = requestedVariant === 'glass' && !isGlassTheme ? 'standard' : requestedVariant;
 
   const size = propSize ?? globalControlSize ?? 'md';
   const effectiveContrast = contrast ?? globalContrast ?? 'normal';

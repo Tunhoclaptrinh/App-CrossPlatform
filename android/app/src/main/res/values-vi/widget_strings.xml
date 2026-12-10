@@ -1,0 +1,8 @@
+<resources>
+    <string name="widget_hint">Chạm để ghi ngay</string>
+    <string name="widget_voice">Ghi âm</string>
+    <string name="widget_camera">Chụp</string>
+    <string name="widget_write">Lời nhắn</string>
+    <string name="widget_expense">Chi tiêu</string>
+    <string name="widget_description">Chụp, ghi âm không cần mở app</string>
+</resources>

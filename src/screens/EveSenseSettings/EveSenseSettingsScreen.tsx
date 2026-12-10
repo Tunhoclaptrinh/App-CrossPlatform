@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { View, TouchableOpacity } from 'react-native';
+import { Alert, View, TouchableOpacity } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import {
   Check,
@@ -17,6 +17,8 @@ import {
   Sun,
   Vibrate,
   Wind,
+  Link2,
+  Settings as SettingsIcon,
 } from 'lucide-react-native';
 import {
   AppButton,
@@ -27,18 +29,19 @@ import {
   AppSegmentedControl,
   AppSwitch,
   AppText,
-  CupertinoIconTile,
   ThemeStudioModal,
 } from '@/components';
 import { AppConfig, BorderRadius, Palette } from '@/constants';
 import type { AccentColor } from '@/constants/colors';
 import { useAppStore, useThemeMode } from '@/hooks';
 import { haptics } from '@/utils/haptics';
+import { isDeviceModuleAvailable, pinCaptureWidget } from '@/services/device/eveSenseDevice';
 import type { EveSenseSettingsScreenProps } from '@/navigation/types';
 import type { ThemeMode, ThemeStyle } from '@/hooks/useAppStore';
 import { ConfigurationBackupPanel } from './components/ConfigurationBackupPanel/ConfigurationBackupPanel';
 import { createStyles, createAccentStyles } from './styles';
-import { useTabBarIndicatorInsets } from '@/screens/EveSenseShared';
+import { SoftIcon, TextLinkButton, useTabBarIndicatorInsets } from '@/screens/EveSenseShared';
+import { AppearanceSheet } from '@/screens/EveSenseShared/appearance';
 
 const ACCENT_OPTIONS: Array<{ id: AccentColor; hex: string; label: string }> = [
   { id: 'blue', hex: '#2563EB', label: 'Royal Blue' },
@@ -70,6 +73,7 @@ export const EveSenseSettingsScreen: React.FC<EveSenseSettingsScreenProps> = ({
 
   const language = useAppStore(state => state.language);
   const routingMode = useAppStore(state => state.routingMode);
+  const connections = useAppStore(state => state.connections);
   const hydration = useAppStore(state => state.storeHydrationStatus);
   const disabled = hydration !== 'ready';
   const styles = useMemo(() => createStyles(theme), [theme]);
@@ -79,16 +83,18 @@ export const EveSenseSettingsScreen: React.FC<EveSenseSettingsScreenProps> = ({
   );
 
   const [themeStudioVisible, setThemeStudioVisible] = useState(false);
+  const [appearanceVisible, setAppearanceVisible] = useState(false);
 
   return (
     <AppScreenLayout
-      floatingHeader
       indicatorInsets={tabBarIndicatorInsets}
       surface="theme"
       bottomInset={false}
       contentContainerStyle={styles.content}
       header={{
         title: t('evesense.tabs.settings'),
+        leftAction: <SoftIcon icon={SettingsIcon} />,
+        leftContainerStyle: styles.headerLeft,
       }}
     >
       {hydration === 'error' && (
@@ -102,6 +108,35 @@ export const EveSenseSettingsScreen: React.FC<EveSenseSettingsScreenProps> = ({
         </AppCard>
       )}
 
+      <AppListGroup surface="theme">
+        <AppListItem
+          testID="open-appearance-settings"
+          title={t('evesense.appearance.title')}
+          subtitle={t('evesense.appearance.open')}
+          showDivider={isDeviceModuleAvailable()}
+          onPress={() => setAppearanceVisible(true)}
+          leading={
+            <SoftIcon icon={PaletteIcon} />
+          }
+        />
+        {isDeviceModuleAvailable() && (
+          <AppListItem
+            testID="add-widget"
+            title={t('evesense.widget.title')}
+            subtitle={t('evesense.widget.subtitle')}
+            showDivider={false}
+            onPress={() => {
+              pinCaptureWidget()
+                .catch(() => false)
+                .then(asked => {
+                  if (!asked) Alert.alert(t('evesense.widget.title'), t('evesense.widget.manual'));
+                });
+            }}
+            leading={<SoftIcon icon={LayoutGrid} />}
+          />
+        )}
+      </AppListGroup>
+
       {/* Capture */}
       <AppListGroup title={t('evesense.settings.groupCapture')} surface="theme">
         <AppListItem
@@ -110,11 +145,7 @@ export const EveSenseSettingsScreen: React.FC<EveSenseSettingsScreenProps> = ({
           subtitle={t('evesense.settings.shortcutsHint')}
           onPress={() => navigation.navigate('GestureVoiceSettings')}
           leading={
-            <CupertinoIconTile
-              icon={Hand}
-              baseColor={Palette.violet[600]}
-              size="sm"
-            />
+            <SoftIcon icon={Hand} />
           }
         />
         <AppListItem
@@ -125,14 +156,42 @@ export const EveSenseSettingsScreen: React.FC<EveSenseSettingsScreenProps> = ({
           showDivider={false}
           onPress={() => navigation.navigate('AdvancedSettings')}
           leading={
-            <CupertinoIconTile
-              icon={SlidersHorizontal}
-              baseColor={Palette.slate[600]}
-              size="sm"
-            />
+            <SoftIcon icon={SlidersHorizontal} />
           }
         />
       </AppListGroup>
+
+      <View style={styles.section}>
+        <AppListGroup title={t('evesense.settings.groupConnections')} surface="theme">
+          {connections.length === 0 ? (
+            <AppListItem
+              title={t('evesense.settings.noConnection')}
+              showDivider={false}
+              leading={<SoftIcon icon={Link2} />}
+              onPress={() => navigation.navigate('AdvancedSettings')}
+            />
+          ) : (
+            connections.map((connection, index) => (
+              <AppListItem
+                key={connection.id}
+                testID={`settings-connection-${connection.id}`}
+                title={connection.name}
+                numberOfLinesTitle={1}
+                showDivider={index < connections.length - 1}
+                leading={<SoftIcon icon={Link2} />}
+                onPress={() => navigation.navigate('AdvancedSettings')}
+              />
+            ))
+          )}
+        </AppListGroup>
+        <View style={styles.linkRow}>
+          <TextLinkButton
+            testID="settings-add-connection"
+            title={t('evesense.settings.addConnection')}
+            onPress={() => navigation.navigate('AdvancedSettings')}
+          />
+        </View>
+      </View>
 
       {/* Appearance */}
       <View style={styles.section}>
@@ -255,11 +314,7 @@ export const EveSenseSettingsScreen: React.FC<EveSenseSettingsScreenProps> = ({
               setThemeStudioVisible(true);
             }}
             leading={
-              <CupertinoIconTile
-                icon={PaletteIcon}
-                baseColor={Palette.rose[600]}
-                size="sm"
-              />
+              <SoftIcon icon={PaletteIcon} />
             }
           />
         </AppListGroup>
@@ -272,11 +327,7 @@ export const EveSenseSettingsScreen: React.FC<EveSenseSettingsScreenProps> = ({
           subtitle={t('evesense.settings.hapticsDescription')}
           numberOfLinesSubtitle={2}
           leading={
-            <CupertinoIconTile
-              icon={Vibrate}
-              baseColor={Palette.emerald[600]}
-              size="sm"
-            />
+            <SoftIcon icon={Vibrate} />
           }
           trailing={
             <AppSwitch
@@ -293,11 +344,7 @@ export const EveSenseSettingsScreen: React.FC<EveSenseSettingsScreenProps> = ({
           numberOfLinesSubtitle={2}
           showDivider={false}
           leading={
-            <CupertinoIconTile
-              icon={Wind}
-              baseColor={Palette.cyan[600]}
-              size="sm"
-            />
+            <SoftIcon icon={Wind} />
           }
           trailing={
             <AppSwitch
@@ -324,11 +371,7 @@ export const EveSenseSettingsScreen: React.FC<EveSenseSettingsScreenProps> = ({
           title={t('evesense.brand')}
           value={AppConfig.VERSION}
           leading={
-            <CupertinoIconTile
-              icon={Smartphone}
-              baseColor={Palette.primary[600]}
-              size="sm"
-            />
+            <SoftIcon icon={Smartphone} />
           }
         />
         <AppListItem
@@ -337,11 +380,7 @@ export const EveSenseSettingsScreen: React.FC<EveSenseSettingsScreenProps> = ({
           numberOfLinesSubtitle={2}
           showDivider={__DEV__}
           leading={
-            <CupertinoIconTile
-              icon={ShieldCheck}
-              baseColor={Palette.violet[600]}
-              size="sm"
-            />
+            <SoftIcon icon={ShieldCheck} />
           }
         />
         {__DEV__ && (
@@ -351,16 +390,13 @@ export const EveSenseSettingsScreen: React.FC<EveSenseSettingsScreenProps> = ({
             showDivider={false}
             onPress={() => navigation.navigate('Home')}
             leading={
-              <CupertinoIconTile
-                icon={LayoutGrid}
-                baseColor={Palette.amber[600]}
-                size="sm"
-              />
+              <SoftIcon icon={LayoutGrid} />
             }
           />
         )}
       </AppListGroup>
 
+      <AppearanceSheet visible={appearanceVisible} onClose={() => setAppearanceVisible(false)} />
       <ThemeStudioModal
         visible={themeStudioVisible}
         onClose={() => setThemeStudioVisible(false)}

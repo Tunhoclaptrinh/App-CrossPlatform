@@ -74,7 +74,8 @@ const AppBottomNavComponent: React.FC<AppBottomNavProps> = React.memo(({
   const isFloating = variant === 'floating-pill' || variant === 'frosted-glass';
   const resolvedContrast = contrast ?? globalContrast;
 
-  const effectiveActiveColor = activeColor || (isDark ? themeColors.primary : themeColors.primaryDark);
+  // primaryDark is the readable accent in both schemes (darker on light, brighter on dark).
+  const effectiveActiveColor = activeColor || themeColors.primaryDark;
   const effectiveInactiveColor = inactiveColor || (isDark ? themeColors.textSecondary : themeColors.secondary);
 
   // Segmented Sliding Indicator Layout State & Physics (Concentric 60fps continuous thumb)

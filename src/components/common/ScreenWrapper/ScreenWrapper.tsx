@@ -145,7 +145,11 @@ export const ScreenWrapper = React.memo(React.forwardRef<ScrollViewInstance, Scr
             // Rendered after the content so it paints above it on Android too.
             <View pointerEvents="box-none" style={styles.floatingHeader}>
               {headerScrim && (
-                <StatusBarScrim color={scrimColor} height={safeInsets.top + FLOATING_HEADER_GAP} />
+                <StatusBarScrim
+                  color={scrimColor}
+                  height={safeInsets.top + FLOATING_HEADER_GAP}
+                  solid={!isGlass}
+                />
               )}
               <View pointerEvents="box-none" onLayout={handleHeaderLayout}>{header}</View>
             </View>

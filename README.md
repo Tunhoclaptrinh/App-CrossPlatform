@@ -178,6 +178,11 @@ EveSense trang bị màn hình chuyên biệt **Cài đặt Cử chỉ & Giọng
 - **Bộ Ma Trận Gán Cử Chỉ Thành Action Node (Sensor-to-Action Binding Matrix):** Người dùng có toàn quyền gán cử chỉ vật lý (Lắc máy, Chạm đúp khung ngắm, Nhấn giữ Micro Push-to-Talk) tới từng Action Node tự động hóa độc lập (Báo sự cố hiện trường Jira/Slack, Quét hóa đơn Google Sheets, Ghi nhớ đồ Notion, hoặc Trợ lý AI).
 - **Bộ Điều Phối Ngữ Cảnh Cảm Biến (Multimodal Sensor Dispatcher):** Tự động thu thập dữ liệu chuyển động gia tốc, mức pin, vị trí GPS và nguồn kích hoạt (`triggerSource`) gửi kèm theo gói tin mã hóa E2EE tới Webhook/Gateway.
 - **Hộp Thoại Xác Nhận Action Node Chuẩn Base UI (Action Node Dispatch Modal):** Trình bày dưới dạng Modal toàn diện với backdrop mờ tối phủ kín màn hình, header đóng `X`, sóng âm Siri-style, bảng trích xuất dữ liệu AI, thanh nhập liệu đa phương thức, và cụm nút hành động ghim đáy **căn đều sang 2 bên đối xứng** (50/50 split).
+- **Banner màn Ghi nhận:** cảnh tiên và thỏ ngọc; việc cần xử lý (chưa có nơi nhận, bản chưa gửi được) hiện trước, rảnh 5 giây thì lần lượt hiện mẹo (lắc, chạm hai lần, giữ mic, giao diện). Cụm Ghi âm, Chụp, Lời nhắn gộp thành một thanh viên thuốc; tác vụ nhanh vuốt ngang cạnh link Gần đây.
+- **Ba tab đồng bộ:** Hoạt động, Mẫu, Cài đặt dùng chung header pill, icon tròn một màu nhấn và banner cảnh nền; Cài đặt có mục Kết nối.
+- **Widget Android:** Ghi âm, Chụp, Lời nhắn, Chi tiêu ngay từ màn hình chính. Thêm từ Cài đặt → “Widget màn hình chính”. Mọi nội dung vẫn là bản nháp chờ bạn duyệt.
+- **Rảnh tay và khay nhanh:** giữ mic rồi vuốt lên để app nghe liên tục (tự tắt sau 30 giây im lặng; nói “gửi” chỉ mở màn xem lại, không tự gửi). Tay nắm ở mép phải màn Ghi nhận mở khay Chụp, Rảnh tay, Lời nhắn và tác vụ.
+- **Giao diện của tôi:** người dùng tự chọn cảnh nền tiên cảnh (Đào nguyên, Ngọc bích, Đêm trăng hoặc tắt), thỏ ngọc, màu nhấn, bo góc (gồm kiểu viên thuốc), cỡ nút, kính mờ/phẳng, sáng/tối và các khối trên màn Ghi nhận. Mở từ nút bảng màu ở màn Ghi nhận hoặc trong Cài đặt.
 - **Màn Hình Cài Đặt Đồng Bộ Toàn Diện Base UI (Base UI Synchronized Settings):** Tích hợp bộ chọn nhanh 6 màu điểm nhấn chủ đạo (`AccentPalettes`), chuyển đổi phong cách bề mặt (`🍏 Liquid Glass` vs `📱 Flat Chuẩn`), nút mở `ThemeStudioModal` trực tiếp trên header và thẻ banner, cùng hệ thống danh sách `AppListGroup` kết hợp `CupertinoIconTile` chuẩn squircle Apple hiển thị trạng thái New Architecture (Fabric & TurboModules).
 
 Phần dưới mô tả các khả năng có sẵn của React Native base mà EveSense kế thừa.
@@ -563,3 +568,7 @@ Trạng thái Drive chưa xác nhận được phân biệt rõ; không tự g�
 Ô tìm kiếm tự cuộn trên bàn phím bằng scroll ref hiện có và đo vị trí viewport.
 Không sửa Core/store/native/dependencies. Lint0warnings/tsc0;31suites/324tests;
 workspace17tests pass. [Báo cáo và ảnh Android](docs/eveSense/ho-so-du-an/bao-cao/ui-archive-refinement-2026-11-05/README.md).
+
+## Kiểu bề mặt Phẳng (đợt 1 refactor giao diện — 10/12/2026)
+
+Cài đặt → Hiển thị → Kiểu bề mặt → **Phẳng**: nền một màu, thanh tiêu đề và thanh tab đặc, gần như không đổ bóng. **Kính mờ** vẫn giữ giao diện cũ và hiện vẫn là mặc định. Chi tiết kỹ thuật: `docs/CONVENTIONS.md`.

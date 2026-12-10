@@ -49,7 +49,7 @@ const AppCardComponent: React.FC<AppCardProps> = ({
 
   // In Apple Glass mode, all cards automatically adopt the Liquid Glass specular highlight
   const effectiveVariant =
-    surface === 'solid' && variant === 'glass'
+    variant === 'glass' && (surface === 'solid' || themeStyle !== 'apple-glass')
       ? 'outlined'
       : isGlassTheme
       ? 'glass'
