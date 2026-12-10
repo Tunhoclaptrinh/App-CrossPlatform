@@ -1,7 +1,17 @@
 import React from 'react';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { CalendarDays, Package, Receipt, Plus, Camera, FileText } from 'lucide-react-native';
+import {
+  Plus,
+  Camera,
+  FileText,
+  MessageSquare,
+  Target,
+  Route,
+  ListChecks,
+  Wallet,
+} from 'lucide-react-native';
+import type { LucideIcon } from 'lucide-react-native';
 import {
   AppBadge,
   AppButton,
@@ -9,12 +19,28 @@ import {
   AppScreenLayout,
   AppCard,
   AppDivider,
+  CupertinoIconTile,
 } from '@/components';
-import { BorderRadius } from '@/constants';
+import { BorderRadius, Palette } from '@/constants';
 import { getEveSenseTemplate } from '@/constants/evesenseTemplates';
 import { useAppStore, useThemeMode } from '@/hooks';
 import type { TemplateDetailsScreenProps } from '@/navigation/types';
 import { createStyles } from './styles';
+import {
+  CATEGORY_COLORS,
+  templatePresentation,
+} from '../TemplateLibrary/presentation';
+import { FadeInView, StatHero } from '@/screens/EveSenseShared';
+
+const SECTION_META: Record<
+  'output' | 'destination' | 'requirements' | 'costs',
+  { icon: LucideIcon; color: string }
+> = {
+  output: { icon: Target, color: Palette.primary[600] },
+  destination: { icon: Route, color: Palette.violet[600] },
+  requirements: { icon: ListChecks, color: Palette.emerald[600] },
+  costs: { icon: Wallet, color: Palette.amber[600] },
+};
 
 export const TemplateDetailsScreen: React.FC<TemplateDetailsScreenProps> = ({
   navigation,
@@ -25,27 +51,12 @@ export const TemplateDetailsScreen: React.FC<TemplateDetailsScreenProps> = ({
   const styles = createStyles(theme);
   const hydration = useAppStore(state => state.storeHydrationStatus);
   const template = getEveSenseTemplate(route.params.templateId);
-  const Icon =
-    template?.id === 'expense'
-      ? Receipt
-      : template?.id === 'inventory'
-      ? Package
-      : CalendarDays;
-  const iconColor =
-    template?.id === 'expense'
-      ? '#2563EB'
-      : template?.id === 'inventory'
-      ? '#059669'
-      : '#7C3AED';
-  const badgeStyle =
-    template?.id === 'expense'
-      ? styles.flatIconBadgeExpense
-      : template?.id === 'inventory'
-      ? styles.flatIconBadgeInventory
-      : styles.flatIconBadgeCalendar;
+  const { Icon, category } = templatePresentation(template?.id ?? 'expense');
+  const heroColor = CATEGORY_COLORS[category] ?? theme.primary;
 
   return (
     <AppScreenLayout
+      floatingHeader
       surface="theme"
       header={{
         title: t('evesense.templateDetails', 'Chi tiết mẫu'),
@@ -87,47 +98,42 @@ export const TemplateDetailsScreen: React.FC<TemplateDetailsScreenProps> = ({
         <AppText accessibilityRole="alert">{t('evesense.notFound')}</AppText>
       ) : (
         <>
-          <View style={styles.templateHeroCard}>
-            <View style={styles.templateHeroTopRow}>
-              <View style={[styles.flatIconBadge, badgeStyle, styles.templateHeroIcon]}>
-                <Icon size={24} color={iconColor} strokeWidth={2.2} />
-              </View>
-              <View style={styles.templateHeroTextCol}>
-                <AppText variant="h2" style={styles.templateHeroTitle}>
-                  {t(`evesense.templates.${template.id}.title`)}
-                </AppText>
-                <View style={styles.templateHeroBadges}>
-                  <AppBadge
-                    label={t('evesense.templateVersion', {
-                      version: template.version,
-                    })}
-                    variant="neutral"
-                    size="sm"
-                    shape="pill"
-                  />
-                  <AppBadge
-                    label={t(
-                      template.handler === 'gateway'
-                        ? 'evesense.universalAutomation'
-                        : 'evesense.deviceOnly',
-                    )}
-                    variant={template.handler === 'gateway' ? 'primary' : 'neutral'}
-                    size="sm"
-                    shape="pill"
-                  />
-                </View>
-              </View>
-            </View>
-            <AppText color={theme.textSecondary} style={styles.templateHeroSummary}>
-              {t(`evesense.templates.${template.id}.summary`)}
-            </AppText>
-          </View>
+          <FadeInView>
+            <StatHero
+              title={t(`evesense.templates.${template.id}.title`)}
+              subtitle={t(`evesense.templates.${template.id}.summary`)}
+              icon={Icon}
+              color={heroColor}
+              stats={[
+                {
+                  value: `v${template.version}`,
+                  label: t('evesense.details.statVersion'),
+                },
+                {
+                  value: template.requiredInputs.length,
+                  label: t('evesense.details.statInputs'),
+                },
+                {
+                  value: t(
+                    template.handler === 'gateway'
+                      ? 'evesense.details.modeAuto'
+                      : 'evesense.details.modeDevice',
+                  ),
+                  label: t('evesense.details.statMode'),
+                },
+              ]}
+            />
+          </FadeInView>
           <AppCard surface="theme" variant="glass" shadow="sm" gap="md">
-            <AppText variant="subtitle">{t('evesense.inputsTitle')}</AppText>
+            <AppText variant="subtitle" style={styles.detailTitle}>
+              {t('evesense.inputsTitle')}
+            </AppText>
             {template.requiredInputs.map(input => (
               <View key={input} style={styles.inputItemRow}>
                 <View style={styles.inputItemIconWrap}>
-                  <Camera size={15} color={theme.primary} strokeWidth={2.2} />
+                  {input === 'file' ? <FileText size={15} color={theme.primary} strokeWidth={2.2} />
+                    : input === 'conversation' ? <MessageSquare size={15} color={theme.primary} strokeWidth={2.2} />
+                    : <Camera size={15} color={theme.primary} strokeWidth={2.2} />}
                 </View>
                 <AppText color={theme.text} style={styles.inputItemText}>
                   {t(`evesense.inputs.${input}`)}
@@ -162,13 +168,20 @@ export const TemplateDetailsScreen: React.FC<TemplateDetailsScreenProps> = ({
               (section, index) => (
                 <React.Fragment key={section}>
                   {index > 0 && <AppDivider />}
-                  <View style={styles.section}>
-                    <AppText variant="subtitle">
-                      {t(`evesense.sections.${section}`)}
-                    </AppText>
-                    <AppText color={theme.textSecondary}>
-                      {t(`evesense.templates.${template.id}.${section}`)}
-                    </AppText>
+                  <View style={styles.detailRow}>
+                    <CupertinoIconTile
+                      icon={SECTION_META[section].icon}
+                      baseColor={SECTION_META[section].color}
+                      size="sm"
+                    />
+                    <View style={styles.detailText}>
+                      <AppText variant="subtitle" style={styles.detailTitle}>
+                        {t(`evesense.sections.${section}`)}
+                      </AppText>
+                      <AppText color={theme.textSecondary}>
+                        {t(`evesense.templates.${template.id}.${section}`)}
+                      </AppText>
+                    </View>
                   </View>
                 </React.Fragment>
               ),

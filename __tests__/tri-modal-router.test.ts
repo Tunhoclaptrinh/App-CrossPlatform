@@ -272,3 +272,20 @@ test('old settings without a routing mode migrate to Hybrid and invalid modes bl
   expect(useAppStore.getState().storeHydrationStatus).toBe('error');
   expect(await AsyncStorage.getItem('@app/unified_store')).toBe(raw);
 });
+
+
+test('sends audio/PDF bytes and Gemini parts without local cache paths', async () => {
+  const file = { id: 'pdf', name: 'receipt.pdf', mimeType: 'application/pdf' as const, byteLength: 9, base64: 'JVBERi0xLjQK', uri: 'file:///private/cache/receipt.pdf', ownedCachePath: '/private/cache/receipt.pdf' };
+  await dispatchTaskEvent(connection, task, { files: [file], routingMode: 'cloud_ai' });
+  const body = JSON.parse(fetchMock.mock.calls[0][1].body);
+  expect(body.files[0]).toMatchObject({ name: 'receipt.pdf', base64: file.base64, byteLength: 9 });
+  expect(body.geminiParts[1]).toEqual({ inlineData: { mimeType: 'application/pdf', data: file.base64 } });
+  expect(JSON.stringify(body)).not.toContain('/private/cache');
+});
+test('blocks oversized serialized webhook requests before any fetch', async () => {
+  const file = { id: 'audio', name: 'audio.m4a', mimeType: 'audio/mp4' as const, byteLength: 2097150, base64: 'AAAA'.repeat(699050) };
+  const result = await dispatchTaskEvent(connection, task, { files: [file] });
+  expect(result.success).toBe(false);
+  expect(result.message).toContain('5 MB');
+  expect(fetchMock).not.toHaveBeenCalled();
+});

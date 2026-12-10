@@ -1,5 +1,35 @@
 # Quy Chuẩn Hệ Thống Thiết Kế & Base Components (Design System Standards)
 
+## Xác nhận bỏ bản nháp — 05/11/2026
+
+Chat dùng notice màu warning theo theme ở chân modal, chữ rõ và hai nút bo pill:
+Tiếp tục sửa / Bỏ bản nháp (danger, tự tính màu chữ bằng Base). Không chồng thêm
+dialog che recorder, không đổi tokens/common. Dismiss bàn phím khi yêu cầu đóng;
+composer và nút dừng thu/nhập giọng nói vẫn hiện. Back hủy lựa chọn bỏ trước khi
+đóng chat; khi đang xem ảnh, Back đóng viewer trước.
+
+## Photo và draft chat — 04/11/2026
+
+Home/preview dùng frame vuông với tokens hiện có; viewer dùng nền tối và ảnh
+contain để xem toàn ảnh, không crop như thumbnail. Giữ pill controls, min 44dp,
+VI/EN và font/control preferences. Bubble có nhãn Bản nháp và nút menu trợ năng;
+sửa/xóa hiển thị hành động trong body cuộn, composer có banner sửa và nút hủy.
+Không dùng checkmark giao nhận hoặc phản hồi AI giả cho thao tác thêm note local.
+Các thay đổi chỉ ở component tính năng, không đổi design tokens hoặc Base.
+
+## Áp dụng tại Nhật ký gửi — 04/11/2026
+
+Màn Tác vụ tái sử dụng Base qua props có sẵn; không thay API/common components.
+Bộ lọc và nút icon dùng min-height 44dp từ `ControlSize.md`, viền/bo pill và màu
+theo theme. Filter cuộn ngang một hàng; badge có min-height theo token và
+height tự động để nhãn dài/chữ lớn không bị cắt. Chi tiết biên nhận mở trong
+dòng cuộn của ScreenWrapper, không tạo modal chồng lên composer.
+
+Home ưu tiên một CTA chụp ảnh và hai nút phụ có cả icon/nhãn. Nút phụ cho chữ
+co/xuống dòng khi cần. Tên, nơi nhận, thời gian của hoạt động tạo thành một nhóm;
+icon/badge dùng màu semantic, dữ liệu HTTP chuyển vào phần mở rộng. Không đổi
+font/control size đã lưu chỉ để có ảnh demo đẹp hơn.
+
 > **Phiên bản:** v2.0  
 > **Áp dụng cho:** Toàn bộ Base Components trong `src/components/common`, màn hình ứng dụng và Storybook Showcase.
 

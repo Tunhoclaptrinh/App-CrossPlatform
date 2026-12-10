@@ -1,0 +1,9 @@
+﻿id,question,owner,status,decision
+Q-01,Ai là owner quy trình và ai đại diện người dùng? Ưu tiên use case nào?,chưa gán,open,chưa gán
+Q-02,Mục tiêu giá trị/baseline/cách đo nào cần chốt? Không lấy heuristic 0.94 làm accuracy.,chưa gán,open,chưa gán
+Q-03,Side effect nào bắt buộc xác nhận trước gửi? Khi Auto mơ hồ phải hỏi lại thế nào?,chưa gán,open,chưa gán
+Q-04,"Cho phép gửi loại dữ liệu nào tới provider? Retention, xóa dữ liệu và mã hóa queue cần mức nào?",chưa gán,open,chưa gán
+Q-05,Có cần replay tự động/chống trùng không? Quy tắc eventId và retry khi timeout là gì?,chưa gán,open,chưa gán
+Q-06,"Ai chạy UAT vi-VN trên Android thật, iOS và từng đích Sheets/Calendar/Drive/Slack?",chưa gán,open,chưa gán
+Q-07,ERD snapshot có phản ánh đúng khái niệm nghiệp vụ? Task bị xóa thì lịch sử giữ bao lâu?,chưa gán,open,chưa gán
+Q-08,"Loại sơ đồ tiếp theo cần ưu tiên: Sequence, Activity, DFD hay State? Chưa có helper cho các loại này.",chưa gán,open,chưa gán

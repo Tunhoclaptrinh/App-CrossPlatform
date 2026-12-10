@@ -9,3 +9,5 @@ export * from './TemplateLibrary';
 export * from './TemplateDetails';
 export * from './QuickTaskEditor';
 export * from './GestureVoiceSettings';
+export * from './Activity';
+export * from './AdvancedSettings';

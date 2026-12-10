@@ -2,10 +2,14 @@ export const EVE_SENSE_TEMPLATE_IDS = [
   'expense',
   'inventory',
   'calendar',
+  'expense_evidence',
+  'conversation_journal',
+  'document_archive',
+  'field_report',
 ] as const;
 
 export type EveSenseTemplateId = (typeof EVE_SENSE_TEMPLATE_IDS)[number];
-export type EveSenseInput = 'photo' | 'itemDetails' | 'calendarForm';
+export type EveSenseInput = 'photo' | 'itemDetails' | 'calendarForm' | 'file' | 'conversation';
 
 export const AUTOMATION_PROVIDERS = [
   'make',
@@ -37,6 +41,10 @@ export interface AutomationConnection {
   authHeaderValue?: string;
   encryptionEnabled?: boolean;
   encryptionKey?: string;
+  /** HMAC-SHA256 shared secret for `X-EveSense-Signature` (SRS §7.3). */
+  signingSecret?: string;
+  /** Request body: JSON (default, matches the bundled workflows) or multipart (SRS §7.1). */
+  payloadFormat?: 'json' | 'multipart';
   deviceId?: string;
   createdAt: string;
   updatedAt: string;
@@ -54,7 +62,34 @@ export interface SaveConnectionInput {
   authHeaderValue?: string;
   encryptionEnabled?: boolean;
   encryptionKey?: string;
+  signingSecret?: string;
+  payloadFormat?: 'json' | 'multipart';
   deviceId?: string;
+}
+
+export interface EvidenceArchiveSettings {
+  enabled: boolean;
+  destination: 'local' | 'drive' | 'both';
+  policyId: 'expense-evidence-v1' | 'conversation-v1' | 'documents-v1' | 'field-evidence-v1';
+  includeConversation: boolean;
+  includeImages: boolean;
+}
+
+/** Metadata only. Bytes, conversation bodies and credentials never belong in this index. */
+export interface EvidenceArchiveEntry {
+  id: string;
+  destination?: 'local' | 'drive' | 'both';
+  revisionId: string;
+  receiptId?: string;
+  attempted?: boolean;
+  title: string;
+  createdAt: string;
+  updatedAt: string;
+  status: 'draft' | 'local_saved' | 'cloud_pending' | 'cloud_saved' | 'error';
+  bytes: number;
+  fileCount: number;
+  eventId?: string;
+  cloudFileIds?: string[];
 }
 
 export interface QuickTaskSettings {
@@ -64,6 +99,7 @@ export interface QuickTaskSettings {
   includeNote: boolean;
   feedbackEnabled: boolean;
   connectionId?: string;
+  archive?: EvidenceArchiveSettings;
 }
 
 export interface EveSenseTemplate {

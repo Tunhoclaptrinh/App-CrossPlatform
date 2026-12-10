@@ -1,0 +1,47 @@
+{
+  "source": "01-intent-routing/normal.drawio",
+  "sourceSha256": "597a5714639f4493d472cddccf175a1a64f9b531adad6d92b1b1b1cb24a604d4",
+  "tool": {
+    "version": "1.0.0-rc.2",
+    "sha256": "57c1a7dad7a0cbd0fd6a98428bbad969bf034e17019826956f3dbc5fb1493256",
+    "files": 17
+  },
+  "page_count": 1,
+  "pages": [
+    {
+      "name": "EveSense / Phân loại ý định theo mode — AS-IS",
+      "element_counts": {
+        "artifact": 2,
+        "text": 3,
+        "participant": 1,
+        "startEvent": 1,
+        "exclusiveGateway": 3,
+        "serviceTask": 5,
+        "endEvent": 4,
+        "sequenceFlow": 12
+      },
+      "rendered": true,
+      "errors": [],
+      "palette_errors": [],
+      "manual_review": [],
+      "unsupported_elements": [],
+      "layout_issues": [],
+      "label_checks_completed": true
+    }
+  ],
+  "errors": [],
+  "palette": "monochrome",
+  "palette_errors": [],
+  "limits": [
+    "Business scenarios and requirement coverage require a human/model review",
+    "Not an exhaustive BPMN validator or execution-soundness proof",
+    "Label collisions and visual readability require inspecting every image",
+    "Palette checks enforce a selected local presentation convention, not BPMN standard colors"
+  ],
+  "unsupported_elements": [],
+  "layout_issues": [],
+  "passed_structural_checks": true,
+  "passed_palette_checks": true,
+  "passed_all_requested_checks": true,
+  "rendered_checks_completed": true
+}

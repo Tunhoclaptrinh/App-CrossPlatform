@@ -1,0 +1,21 @@
+--- a/package.json
++++ b/package.json
+@@ -37,7 +37,8 @@
+     "react-native-file-access": "4.0.4",
+     "react-native-nitro-sound": "0.2.20",
+     "react-native-nitro-modules": "0.37.1",
+-    "react-native-nitro-speech": "0.4.9"
++    "react-native-nitro-speech": "0.4.9",
++    "llama.rn": "0.13.0-rc.9"
+   },
+   "devDependencies": {
+     "@babel/core": "^7.25.2",
+--- a/android/app/proguard-rules.pro
++++ b/android/app/proguard-rules.pro
+@@ -31,4 +31,5 @@
+ # React Native Screens & Safe Area Context
+ -keep class com.swmansion.rnscreens.** { *; }
+ -keep class com.th3rdwave.safeareacontext.** { *; }
+-
++# Optional on-device model runtime; CPU first, capability-gated.
++-keep class com.rnllama.** { *; }

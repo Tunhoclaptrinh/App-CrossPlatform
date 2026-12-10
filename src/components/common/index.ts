@@ -104,6 +104,7 @@ export const Molecules = {
 export * from './AppCard';
 export * from './AppleGlassCard';
 export * from './GlassTile';
+export * from './LiquidGlassBackdrop';
 export * from './WidgetCard';
 export * from './GestureCard';
 export * from './AppHeader';

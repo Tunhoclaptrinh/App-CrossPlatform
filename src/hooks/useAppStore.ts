@@ -13,6 +13,7 @@ import type {
   GestureSettings,
   AssistantMessage,
   RoutingMode,
+  EvidenceArchiveEntry,
 } from '@/types/evesense';
 import {
   DEFAULT_VOICE_SETTINGS,
@@ -26,6 +27,7 @@ import {
   moveQuickTask as reorderQuickTask,
   parseStoredConnections,
   parseStoredQuickTasks,
+  parseStoredEvidenceArchiveEntries,
   quickTaskSchema,
 } from '@/utils/evesense';
 import { testConnectionPing } from '@/services/evesense';
@@ -70,6 +72,8 @@ export interface AppStoreState {
   setRoutingMode: (mode: RoutingMode) => Promise<void>;
   storeHydrationStatus: 'loading' | 'ready' | 'error';
   quickTasks: QuickTask[];
+  evidenceArchiveEntries: EvidenceArchiveEntry[];
+  replaceEvidenceArchiveEntries: (entries: EvidenceArchiveEntry[]) => Promise<void>;
   saveQuickTask: (input: SaveQuickTaskInput) => Promise<string>;
   setQuickTaskPinned: (id: string, pinned: boolean) => Promise<void>;
   moveQuickTask: (id: string, direction: -1 | 1) => Promise<void>;
@@ -238,6 +242,13 @@ const initializeAppStore: StateCreator<
       }),
       storeHydrationStatus: 'loading',
       quickTasks: [],
+      evidenceArchiveEntries: [],
+      // Called only by the archive service after its private-file transaction is ready.
+      replaceEvidenceArchiveEntries: entries => mutateStore(() => ({
+        nextState: { evidenceArchiveEntries: parseStoredEvidenceArchiveEntries(entries) },
+        rollbackState: { evidenceArchiveEntries: getStore().evidenceArchiveEntries },
+        result: undefined,
+      })),
       connections: [],
       saveQuickTask: input => mutateTasks(tasks => {
         const template = getEveSenseTemplate(input.templateId);
@@ -293,6 +304,8 @@ const initializeAppStore: StateCreator<
           authHeaderValue: input.authHeaderValue?.trim() || undefined,
           encryptionEnabled: input.encryptionEnabled ?? (existingIndex >= 0 ? getStore().connections[existingIndex].encryptionEnabled : false),
           encryptionKey: input.encryptionKey?.trim() || (existingIndex >= 0 ? getStore().connections[existingIndex].encryptionKey : undefined),
+          signingSecret: input.signingSecret?.trim() || (existingIndex >= 0 ? getStore().connections[existingIndex].signingSecret : undefined),
+          payloadFormat: input.payloadFormat ?? (existingIndex >= 0 ? getStore().connections[existingIndex].payloadFormat : undefined),
           deviceId: input.deviceId?.trim() || (existingIndex >= 0 ? getStore().connections[existingIndex].deviceId : undefined),
           createdAt: existingIndex >= 0 ? getStore().connections[existingIndex].createdAt : now,
           updatedAt: now,
@@ -340,7 +353,7 @@ const initializeAppStore: StateCreator<
         await api.setState({ connections: nextConnections });
         return result;
       },
-      themeMode: 'light',
+      themeMode: 'dark',
       setThemeMode: (mode: ThemeMode) => set({ themeMode: mode }),
       toggleTheme: () => {
         const current = get().themeMode;
@@ -419,7 +432,7 @@ const initializeAppStore: StateCreator<
           accentColor: 'blue',
           radiusPreset: 'standard',
           themeStyle: 'apple-glass',
-          themeMode: 'light',
+          themeMode: 'dark',
           meshVariant: 'minimal',
           customCardRadius: undefined,
           headerVariant: 'floating-pill',
@@ -481,10 +494,10 @@ const initializeAppStore: StateCreator<
     }),
     {
       name: '@app/unified_store',
-      version: 1,
+      version: 2,
       storage: createJSONStorage(() => AsyncStorage),
       migrate: (persistedState, version) => {
-        if (version > 1) throw new QuickTaskError('storageUnavailable');
+        if (version > 2) throw new QuickTaskError('storageUnavailable');
         return persistedState as Partial<AppStoreState>;
       },
       merge: (persistedState, currentState) => {
@@ -501,6 +514,7 @@ const initializeAppStore: StateCreator<
           ...stored,
           routingMode: stored.routingMode ?? 'hybrid_auto',
           quickTasks: parseStoredQuickTasks(stored.quickTasks),
+          evidenceArchiveEntries: parseStoredEvidenceArchiveEntries(stored.evidenceArchiveEntries),
           connections: parseStoredConnections(stored.connections),
           voiceSettings: { ...DEFAULT_VOICE_SETTINGS, ...(stored.voiceSettings || {}) },
           gestureSettings: { ...DEFAULT_GESTURE_SETTINGS, ...(stored.gestureSettings || {}) },
@@ -511,6 +525,7 @@ const initializeAppStore: StateCreator<
       partialize: (state) => ({
         routingMode: state.routingMode,
         quickTasks: state.quickTasks,
+        evidenceArchiveEntries: state.evidenceArchiveEntries,
         connections: state.connections,
         voiceSettings: state.voiceSettings,
         gestureSettings: state.gestureSettings,

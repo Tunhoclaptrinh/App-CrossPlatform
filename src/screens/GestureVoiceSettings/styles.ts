@@ -1,9 +1,20 @@
 import { StyleSheet } from 'react-native';
-import { Spacing, BorderRadius } from '@/constants/theme';
+import type { Animated } from 'react-native';
+import {
+  Colors,
+  Palette,
+  Spacing,
+  BorderRadius,
+  Typography,
+  ControlSize,
+} from '@/constants';
 import type { ThemeColors } from '@/constants/colors';
+import { readableAccentColor } from '@/utils/colorContrast';
 
-export const createStyles = (theme: ThemeColors, isDark: boolean) =>
-  StyleSheet.create({
+export const createStyles = (theme: ThemeColors, isDark: boolean) => {
+  const surface = isDark ? Colors.dark : Colors.light;
+  const accent = readableAccentColor(theme);
+  return StyleSheet.create({
     contentContainer: {
       paddingHorizontal: Spacing.base,
       paddingTop: Spacing.sm,
@@ -14,27 +25,28 @@ export const createStyles = (theme: ThemeColors, isDark: boolean) =>
       padding: Spacing.lg,
       borderRadius: BorderRadius.xl,
       borderWidth: 1,
-      borderColor: isDark ? 'rgba(99, 102, 241, 0.25)' : 'rgba(99, 102, 241, 0.15)',
-      backgroundColor: isDark ? 'rgba(30, 27, 75, 0.35)' : 'rgba(238, 242, 255, 0.70)',
+      borderColor: surface.borderStrong,
+      backgroundColor: surface.surfaceSubtle,
       alignItems: 'center',
       gap: Spacing.md,
     },
     heroBadgeRow: {
       flexDirection: 'row',
+      flexWrap: 'wrap',
       alignItems: 'center',
       justifyContent: 'space-between',
+      gap: Spacing.sm,
       width: '100%',
     },
     heroTitle: {
-      fontSize: 17,
+      ...Typography.subtitle,
       fontWeight: '700',
       textAlign: 'center',
       color: theme.text,
     },
     heroDescription: {
-      fontSize: 13,
+      ...Typography.body2,
       textAlign: 'center',
-      lineHeight: 18,
       color: theme.textSecondary,
     },
     waveformContainer: {
@@ -42,40 +54,28 @@ export const createStyles = (theme: ThemeColors, isDark: boolean) =>
       alignItems: 'center',
       justifyContent: 'center',
       gap: Spacing.sm,
-      height: 68,
+      height: Spacing.massive + Spacing.xs,
       width: '100%',
-      backgroundColor: isDark ? 'rgba(0, 0, 0, 0.25)' : 'rgba(255, 255, 255, 0.55)',
+      backgroundColor: surface.card,
       borderRadius: BorderRadius.md,
       borderWidth: 1,
-      borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(99, 102, 241, 0.12)',
+      borderColor: surface.border,
       paddingHorizontal: Spacing.base,
     },
     waveBar: {
-      width: 5,
-      height: 44,
+      width: Spacing.xs,
+      height: ControlSize.md.height,
       borderRadius: BorderRadius.pill,
-      backgroundColor: '#6366F1',
-    },
-    waveBarCyan: {
-      backgroundColor: '#06B6D4',
-    },
-    waveBarPink: {
-      backgroundColor: '#EC4899',
-    },
-    waveBarAmber: {
-      backgroundColor: '#F59E0B',
+      backgroundColor: theme.primary,
     },
     heroActionRow: {
       flexDirection: 'row',
+      flexWrap: 'wrap',
       gap: Spacing.sm,
       width: '100%',
     },
-    heroActionBtn: {
-      flex: 1,
-    },
-    section: {
-      gap: Spacing.sm,
-    },
+    heroActionBtn: { flex: 1, minWidth: Spacing.massive * 2 },
+    section: { gap: Spacing.sm },
     sectionHeader: {
       flexDirection: 'row',
       alignItems: 'center',
@@ -83,57 +83,50 @@ export const createStyles = (theme: ThemeColors, isDark: boolean) =>
       marginBottom: Spacing.xxs,
     },
     sectionTitle: {
-      fontSize: 14,
+      ...Typography.subtitle2,
       fontWeight: '700',
-      letterSpacing: 0.4,
       color: theme.text,
       textTransform: 'uppercase',
+      flex: 1,
+      minWidth: 0,
     },
-    voiceGrid: {
-      gap: Spacing.sm,
-    },
+    voiceGrid: { gap: Spacing.sm },
     voiceCard: {
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
+      gap: Spacing.sm,
       padding: Spacing.md,
       borderRadius: BorderRadius.lg,
       borderWidth: 1,
-      borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.06)',
-      backgroundColor: isDark ? 'rgba(30, 41, 59, 0.45)' : 'rgba(255, 255, 255, 0.70)',
+      borderColor: surface.borderStrong,
+      backgroundColor: surface.card,
     },
     voiceCardSelected: {
-      borderWidth: 1.5,
       borderColor: theme.primary,
-      backgroundColor: isDark ? 'rgba(99, 102, 241, 0.16)' : 'rgba(238, 242, 255, 0.90)',
+      backgroundColor: theme.primaryLight,
     },
     voiceInfoLeft: {
       flexDirection: 'row',
       alignItems: 'center',
       gap: Spacing.md,
       flex: 1,
+      minWidth: 0,
     },
     voiceIconCircle: {
-      width: 42,
-      height: 42,
-      borderRadius: BorderRadius.full,
+      width: ControlSize.md.height,
+      height: ControlSize.md.height,
+      borderRadius: BorderRadius.circle,
       alignItems: 'center',
       justifyContent: 'center',
     },
-    voiceTextGroup: {
-      flex: 1,
-      gap: 2,
-    },
+    voiceTextGroup: { flex: 1, minWidth: 0, gap: Spacing.xxs },
     voiceName: {
-      fontSize: 15,
+      ...Typography.subtitle2,
       fontWeight: '600',
       color: theme.text,
     },
-    voiceDesc: {
-      fontSize: 12,
-      color: theme.textSecondary,
-      lineHeight: 16,
-    },
+    voiceDesc: { ...Typography.caption, color: theme.textSecondary },
     settingRow: {
       flexDirection: 'row',
       alignItems: 'center',
@@ -146,137 +139,114 @@ export const createStyles = (theme: ThemeColors, isDark: boolean) =>
       alignItems: 'center',
       gap: Spacing.sm,
       flex: 1,
+      minWidth: 0,
     },
     settingIconWrap: {
-      width: 36,
-      height: 36,
+      width: ControlSize.sm.height,
+      height: ControlSize.sm.height,
       borderRadius: BorderRadius.md,
       alignItems: 'center',
       justifyContent: 'center',
     },
-    iconWrapViolet: {
-      backgroundColor: 'rgba(99, 102, 241, 0.12)',
-    },
-    iconWrapCyan: {
-      backgroundColor: 'rgba(6, 182, 212, 0.12)',
-    },
-    iconWrapPink: {
-      backgroundColor: 'rgba(236, 72, 153, 0.12)',
-    },
-    iconWrapAmber: {
-      backgroundColor: 'rgba(245, 158, 11, 0.12)',
-    },
-    iconWrapEmerald: {
-      backgroundColor: 'rgba(16, 185, 129, 0.12)',
-    },
-    iconWrapBlue: {
-      backgroundColor: 'rgba(59, 130, 246, 0.12)',
-    },
-    settingTextGroup: {
-      flex: 1,
-      gap: 2,
-    },
-    settingTitle: {
-      fontSize: 14,
-      fontWeight: '600',
-      color: theme.text,
-    },
-    settingSubtitle: {
-      fontSize: 12,
-      color: theme.textSecondary,
-      lineHeight: 16,
-    },
+    iconWrapViolet: { backgroundColor: `${Palette.violet[500]}20` },
+    iconWrapCyan: { backgroundColor: `${Palette.cyan[500]}20` },
+    iconWrapPink: { backgroundColor: `${Palette.rose[500]}20` },
+    iconWrapAmber: { backgroundColor: `${Palette.amber[500]}20` },
+    iconWrapEmerald: { backgroundColor: `${Palette.emerald[500]}20` },
+    iconWrapBlue: { backgroundColor: theme.primaryLight },
+    settingTextGroup: { flex: 1, minWidth: 0, gap: Spacing.xxs },
+    settingTitle: { ...Typography.body, fontWeight: '600', color: theme.text },
+    settingSubtitle: { ...Typography.caption, color: theme.textSecondary },
     statusToast: {
       flexDirection: 'row',
       alignItems: 'center',
       gap: Spacing.sm,
       padding: Spacing.md,
-      borderRadius: BorderRadius.pill,
-      backgroundColor: isDark ? 'rgba(16, 185, 129, 0.2)' : 'rgba(209, 250, 229, 0.95)',
+      borderRadius: BorderRadius.lg,
+      backgroundColor: theme.successLight,
       borderWidth: 1,
-      borderColor: '#10B981',
+      borderColor: theme.success,
     },
     statusToastText: {
-      fontSize: 13,
+      ...Typography.body2,
       fontWeight: '600',
-      color: isDark ? '#34D399' : '#065F46',
+      color: theme.successText,
       flex: 1,
     },
     actionMappingBox: {
-      backgroundColor: isDark ? 'rgba(255, 255, 255, 0.03)' : 'rgba(0, 0, 0, 0.025)',
+      backgroundColor: surface.surfaceSubtle,
       borderRadius: BorderRadius.md,
       padding: Spacing.sm,
-      gap: Spacing.xs,
+      gap: Spacing.sm,
       marginTop: Spacing.xxs,
       borderWidth: 1,
-      borderColor: isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(0, 0, 0, 0.04)',
+      borderColor: surface.border,
     },
     actionMappingHeader: {
       flexDirection: 'row',
+      flexWrap: 'wrap',
       alignItems: 'center',
       justifyContent: 'space-between',
-    },
-    actionMappingTitle: {
-      fontSize: 11,
-      fontWeight: '700',
-      letterSpacing: 0.3,
-      textTransform: 'uppercase',
-      color: theme.textSecondary,
-    },
-    actionChipsWrap: {
-      flexDirection: 'row',
-      flexWrap: 'wrap',
       gap: Spacing.xs,
     },
-    actionChip: {
-      paddingVertical: 5,
-      paddingHorizontal: Spacing.sm,
-      borderRadius: BorderRadius.pill,
-      borderWidth: 1,
-      borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.06)',
-      backgroundColor: isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(255, 255, 255, 0.85)',
-    },
-    actionChipActive: {
-      borderColor: theme.primary,
-      backgroundColor: isDark ? 'rgba(99, 102, 241, 0.22)' : 'rgba(99, 102, 241, 0.12)',
-    },
-    actionChipText: {
-      fontSize: 11,
-      fontWeight: '500',
+    actionMappingTitle: {
+      ...Typography.caption,
+      fontWeight: '600',
       color: theme.textSecondary,
+      flexShrink: 1,
     },
-    actionChipTextActive: {
-      fontSize: 11,
-      fontWeight: '700',
-      color: theme.primary,
+    groupTitle: {
+      ...Typography.caption,
+      fontWeight: '600',
+      textTransform: 'uppercase',
+      letterSpacing: 0.4,
+      color: theme.textSecondary,
+      paddingHorizontal: Spacing.xs,
+      flex: 1,
     },
     sensitivityRow: {
       flexDirection: 'row',
+      flexWrap: 'wrap',
       gap: Spacing.xs,
       marginTop: Spacing.xxs,
     },
     sensitivityBtn: {
       flex: 1,
-      paddingVertical: 6,
+      minWidth: Spacing.massive,
+      minHeight: ControlSize.md.height,
+      paddingVertical: Spacing.sm,
+      paddingHorizontal: Spacing.xs,
       borderRadius: BorderRadius.pill,
       borderWidth: 1,
-      borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.06)',
-      backgroundColor: isDark ? 'rgba(255, 255, 255, 0.04)' : 'rgba(255, 255, 255, 0.70)',
+      borderColor: surface.borderStrong,
+      backgroundColor: surface.card,
       alignItems: 'center',
       justifyContent: 'center',
     },
     sensitivityBtnActive: {
       borderColor: theme.primary,
-      backgroundColor: isDark ? 'rgba(99, 102, 241, 0.22)' : 'rgba(99, 102, 241, 0.12)',
+      backgroundColor: theme.primaryLight,
     },
     sensitivityText: {
-      fontSize: 10,
+      ...Typography.caption,
       fontWeight: '500',
       color: theme.textSecondary,
+      textAlign: 'center',
     },
-    sensitivityTextActive: {
-      fontSize: 10,
-      fontWeight: '700',
-      color: theme.primary,
-    },
+    sensitivityTextActive: { fontWeight: '700', color: accent },
+  });
+};
+
+export const createVoiceAccentStyles = (color: string) =>
+  StyleSheet.create({ icon: { backgroundColor: `${color}20` } });
+
+export const createWaveMotionStyles = (values: readonly Animated.Value[]) =>
+  StyleSheet.create({
+    bar1: { transform: [{ scaleY: values[0] }] },
+    bar2: { transform: [{ scaleY: values[1] }] },
+    bar3: { transform: [{ scaleY: values[2] }] },
+    bar4: { transform: [{ scaleY: values[3] }] },
+    bar5: { transform: [{ scaleY: values[4] }] },
+    bar6: { transform: [{ scaleY: values[5] }] },
+    bar7: { transform: [{ scaleY: values[6] }] },
   });

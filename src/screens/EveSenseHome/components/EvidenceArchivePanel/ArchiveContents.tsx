@@ -1,0 +1,189 @@
+import React, { useMemo, useState } from 'react';
+import { Image, View } from 'react-native';
+import { FileText, ImageIcon } from 'lucide-react-native';
+import { useTranslation } from 'react-i18next';
+import { AppButton, AppText } from '@/components';
+import { useThemeMode } from '@/hooks';
+import type { evidenceArchive } from '@/services/evesense/evidenceArchiveStorage';
+import { formatArchiveBytes } from './presentation';
+import { createStyles } from './styles';
+
+export type SavedArchive = Awaited<ReturnType<typeof evidenceArchive.read>>;
+function ArchiveFile({ file }: { file: SavedArchive['files'][number] }) {
+  const { t, i18n } = useTranslation();
+  const { theme } = useThemeMode();
+  const styles = useMemo(() => createStyles(theme), [theme]);
+  const [imageFailed, setImageFailed] = useState(false);
+  const name =
+    file.sourceId === 'photo'
+      ? t('evesense.archive.savedPhoto')
+      : file.displayName;
+  return (
+    <View style={styles.file}>
+      <View style={styles.heading}>
+        {file.mimeType.startsWith('image/') ? (
+          <ImageIcon size={16} color={theme.textSecondary} />
+        ) : (
+          <FileText size={16} color={theme.textSecondary} />
+        )}
+        <AppText style={styles.fileTitle}>{name}</AppText>
+      </View>
+      <AppText style={styles.secondary}>
+        {formatArchiveBytes(file.bytes, i18n.resolvedLanguage ?? 'vi')}
+      </AppText>
+      {file.preview !== undefined ? (
+        <>
+          <AppText style={styles.secondary}>
+            {t('evesense.archive.textPreview')}
+          </AppText>
+          <AppText selectable>{file.preview}</AppText>
+        </>
+      ) : file.uri && file.mimeType.startsWith('image/') ? (
+        imageFailed ? (
+          <AppText accessibilityRole="alert" style={styles.error}>
+            {t('evesense.archive.imageUnavailable')}
+          </AppText>
+        ) : (
+          <Image
+            source={{ uri: file.uri }}
+            resizeMode="contain"
+            style={styles.image}
+            accessibilityLabel={name}
+            onError={() => setImageFailed(true)}
+          />
+        )
+      ) : (
+        <AppText style={styles.secondary}>
+          {t(
+            file.uri
+              ? 'evesense.archive.binarySaved'
+              : 'evesense.archive.cloudOnlyMedia',
+          )}
+        </AppText>
+      )}
+    </View>
+  );
+}
+
+export function ArchiveContents({
+  data,
+  busy,
+  onShare,
+  onDrive,
+}: {
+  data: SavedArchive;
+  busy: boolean;
+  onShare(): void;
+  onDrive(id: string): void;
+}) {
+  const { t, i18n } = useTranslation();
+  const { theme } = useThemeMode();
+  const styles = useMemo(() => createStyles(theme), [theme]);
+  const [messageLimit, setMessageLimit] = useState(10);
+  const locale = i18n.resolvedLanguage?.startsWith('vi') ? 'vi-VN' : 'en-US';
+  const state = data.receipt?.processingState ?? 'unknown';
+  const knownState = [
+    'accepted',
+    'completed',
+    'review_required',
+    'remote_error',
+    'unknown',
+    'local',
+    'queued',
+  ].includes(state)
+    ? state
+    : 'unknown';
+  return (
+    <View style={styles.body} testID={`archive-contents-${data.entry.id}`}>
+      <AppText selectable style={styles.secondary}>
+        {t('evesense.archive.eventId')}: {data.entry.eventId}
+      </AppText>
+      {data.entry.status === 'cloud_pending' && (
+        <AppText style={styles.secondary}>
+          {t('evesense.archive.pending')}
+        </AppText>
+      )}
+      {data.receipt && (
+        <AppText style={styles.secondary}>
+          {t('evesense.archive.receiptState', {
+            state: t(`evesense.delivery.states.${knownState}`),
+          })}
+          {data.receipt.httpStatus ? ` · HTTP ${data.receipt.httpStatus}` : ''}
+        </AppText>
+      )}
+      <AppText variant="subtitle">
+        {t('evesense.archive.conversationTitle', {
+          count: data.messages.length,
+        })}
+      </AppText>
+      {!data.messages.length && (
+        <AppText style={styles.secondary}>
+          {t('evesense.archive.noLocalConversation')}
+        </AppText>
+      )}
+      {data.messages.slice(0, messageLimit).map((message, index) => (
+        <View
+          key={`${message.id}-${index}`}
+          style={[
+            styles.message,
+            message.role === 'user' && styles.userMessage,
+          ]}
+        >
+          <AppText style={styles.secondary}>
+            {t(`evesense.archive.roles.${message.role}`)} ·{' '}
+            {new Date(message.timestamp).toLocaleString(locale)}
+          </AppText>
+          <AppText selectable>{message.text}</AppText>
+        </View>
+      ))}
+      {data.messages.length > messageLimit && (
+        <AppButton
+          testID="archive-more-messages"
+          title={t('evesense.archive.moreMessages', {
+            count: Math.min(10, data.messages.length - messageLimit),
+          })}
+          variant="outline"
+          onPress={() => setMessageLimit(value => value + 10)}
+        />
+      )}
+      {messageLimit > 10 && (
+        <AppButton
+          testID="archive-collapse-messages"
+          title={t('evesense.archive.lessMessages')}
+          variant="ghost"
+          onPress={() => setMessageLimit(10)}
+        />
+      )}
+      {data.messages.length > 0 && (
+        <AppButton
+          testID="share-archive-conversation"
+          title={t('evesense.archive.shareText')}
+          variant="outline"
+          disabled={busy}
+          onPress={onShare}
+        />
+      )}
+      {data.files.length > 0 && (
+        <AppText variant="subtitle">
+          {t('evesense.archive.filesTitle', { count: data.files.length })}
+        </AppText>
+      )}
+      {data.files.map(file => (
+        <ArchiveFile
+          key={`${data.entry.revisionId}-${file.sourceId}`}
+          file={file}
+        />
+      ))}
+      {(data.entry.cloudFileIds ?? []).map((id, index) => (
+        <AppButton
+          key={id}
+          testID={`archive-drive-${data.entry.id}-${index}`}
+          title={t('evesense.archive.openDrive', { number: index + 1 })}
+          variant="outline"
+          disabled={busy}
+          onPress={() => onDrive(id)}
+        />
+      ))}
+    </View>
+  );
+}

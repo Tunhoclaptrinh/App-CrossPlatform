@@ -1,0 +1,180 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" pages="1">
+  <diagram id="dispatch" name="EveSense / BPMN — kết quả xử lý trên ứng dụng">
+    <mxGraphModel page="1" pageScale="1" pageWidth="1900" pageHeight="1410" grid="1" gridSize="10" background="#ffffff">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <object id="TITLE" label="EveSense / BPMN — kết quả xử lý trên ứng dụng" bpmnType="text">
+          <mxCell vertex="1" parent="1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=25;fontColor=#172b42;strokeColor=none;strokeWidth=1.5;fillColor=none;align=left;verticalAlign=middle;fontStyle=1;">
+            <mxGeometry x="40" y="25" width="1820" height="50" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="SCOPE" label="AS-IS trừu tượng từ DispatchResult; không chứng minh side effect tại Make. Chủ quy trình chưa duyệt." bpmnType="text">
+          <mxCell vertex="1" parent="1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=15;fontColor=#172b42;strokeColor=none;strokeWidth=1.5;fillColor=none;align=left;verticalAlign=middle;">
+            <mxGeometry x="80" y="85" width="1720" height="35" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="APP" label="EveSense Mobile" bpmnType="participant" blackBox="false">
+          <mxCell vertex="1" parent="1" style="swimlane;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#172b42;strokeColor=#334155;strokeWidth=1.5;fillColor=#e2e8f0;horizontal=0;startSize=48;container=1;collapsible=0;recursiveResize=0;fontStyle=1;swimlaneFillColor=#ffffff;">
+            <mxGeometry x="80" y="145" width="1760" height="1140" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="START" label="Người dùng chạy&#10;tác vụ đã soạn" bpmnType="startEvent">
+          <mxCell vertex="1" parent="APP" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=12;fontColor=#172b42;strokeColor=#334155;strokeWidth=1.5;fillColor=#bbf7d0;shape=mxgraph.bpmn.event;perimeter=ellipsePerimeter;aspect=fixed;outlineConnect=0;verticalLabelPosition=bottom;verticalAlign=top;labelWidth=145;spacingTop=8;outline=standard;symbol=general;">
+            <mxGeometry x="100" y="543" width="38" height="38" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="DISPATCH" label="Xử lý theo mode&#10;và trả DispatchResult" bpmnType="serviceTask">
+          <mxCell vertex="1" parent="APP" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#172b42;strokeColor=#334155;strokeWidth=1.5;fillColor=#dbeafe;shape=mxgraph.bpmn.task2;rectStyle=rounded;arcSize=10;container=1;collapsible=0;spacingTop=8;taskMarker=service;">
+            <mxGeometry x="230" y="515" width="250" height="94" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="RESULT" label="Kết quả trả về?" bpmnType="exclusiveGateway">
+          <mxCell vertex="1" parent="APP" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#172b42;strokeColor=#334155;strokeWidth=1.5;fillColor=#fef08a;shape=mxgraph.bpmn.gateway2;perimeter=rhombusPerimeter;verticalLabelPosition=top;verticalAlign=bottom;labelWidth=150;spacingBottom=10;gwType=exclusive;outline=none;symbol=none;">
+            <mxGeometry x="580" y="535" width="54" height="54" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="F_START" label="" bpmnType="sequenceFlow">
+          <mxCell edge="1" parent="APP" source="START" target="DISPATCH" style="html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=12;fontColor=#172b42;strokeColor=#334155;strokeWidth=1.5;fillColor=#ffffff;edgeStyle=none;rounded=0;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;dashed=0;endArrow=blockThin;endFill=1;endSize=8;startArrow=none;">
+            <mxGeometry relative="1" as="geometry">
+              <mxPoint x="0" y="-14" as="offset" />
+            </mxGeometry>
+          </mxCell>
+        </object>
+        <object id="F_RESULT" label="" bpmnType="sequenceFlow">
+          <mxCell edge="1" parent="APP" source="DISPATCH" target="RESULT" style="html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=12;fontColor=#172b42;strokeColor=#334155;strokeWidth=1.5;fillColor=#ffffff;edgeStyle=none;rounded=0;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;dashed=0;endArrow=blockThin;endFill=1;endSize=8;startArrow=none;">
+            <mxGeometry relative="1" as="geometry">
+              <mxPoint x="0" y="-14" as="offset" />
+            </mxGeometry>
+          </mxCell>
+        </object>
+        <object id="LOCAL" label="Thông báo đã lưu&#10;trên thiết bị" bpmnType="serviceTask">
+          <mxCell vertex="1" parent="APP" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#172b42;strokeColor=#334155;strokeWidth=1.5;fillColor=#dbeafe;shape=mxgraph.bpmn.task2;rectStyle=rounded;arcSize=10;container=1;collapsible=0;spacingTop=8;taskMarker=service;">
+            <mxGeometry x="950" y="65" width="270" height="85" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="END_LOCAL" label="Đã lưu local" bpmnType="endEvent">
+          <mxCell vertex="1" parent="APP" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=12;fontColor=#172b42;strokeColor=#334155;strokeWidth=1.5;fillColor=#fecaca;shape=mxgraph.bpmn.event;perimeter=ellipsePerimeter;aspect=fixed;outlineConnect=0;verticalLabelPosition=bottom;verticalAlign=top;labelWidth=145;spacingTop=8;outline=end;symbol=general;">
+            <mxGeometry x="1550" y="89" width="38" height="38" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="F_LOCAL" label="Local" bpmnType="sequenceFlow" conditionExpression="delivery = local and success = true">
+          <mxCell edge="1" parent="APP" source="RESULT" target="LOCAL" style="html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=12;fontColor=#172b42;strokeColor=#334155;strokeWidth=1.5;fillColor=#ffffff;edgeStyle=none;rounded=0;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;dashed=0;endArrow=blockThin;endFill=1;endSize=8;startArrow=none;">
+            <mxGeometry relative="1" as="geometry">
+              <mxPoint x="0" y="-14" as="offset" />
+            </mxGeometry>
+          </mxCell>
+        </object>
+        <object id="TO_END_LOCAL" label="" bpmnType="sequenceFlow">
+          <mxCell edge="1" parent="APP" source="LOCAL" target="END_LOCAL" style="html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=12;fontColor=#172b42;strokeColor=#334155;strokeWidth=1.5;fillColor=#ffffff;edgeStyle=none;rounded=0;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;dashed=0;endArrow=blockThin;endFill=1;endSize=8;startArrow=none;">
+            <mxGeometry relative="1" as="geometry">
+              <mxPoint x="0" y="-14" as="offset" />
+            </mxGeometry>
+          </mxCell>
+        </object>
+        <object id="QUEUE" label="Thông báo đã xếp hàng;&#10;chưa gửi; không tự gửi lại" bpmnType="serviceTask">
+          <mxCell vertex="1" parent="APP" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#172b42;strokeColor=#334155;strokeWidth=1.5;fillColor=#dbeafe;shape=mxgraph.bpmn.task2;rectStyle=rounded;arcSize=10;container=1;collapsible=0;spacingTop=8;taskMarker=service;">
+            <mxGeometry x="950" y="275" width="270" height="85" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="END_QUEUE" label="Chưa gửi thành công" bpmnType="endEvent">
+          <mxCell vertex="1" parent="APP" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=12;fontColor=#172b42;strokeColor=#334155;strokeWidth=1.5;fillColor=#fecaca;shape=mxgraph.bpmn.event;perimeter=ellipsePerimeter;aspect=fixed;outlineConnect=0;verticalLabelPosition=bottom;verticalAlign=top;labelWidth=145;spacingTop=8;outline=end;symbol=general;">
+            <mxGeometry x="1550" y="299" width="38" height="38" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="F_QUEUE" label="Queued" bpmnType="sequenceFlow" conditionExpression="delivery = queued">
+          <mxCell edge="1" parent="APP" source="RESULT" target="QUEUE" style="html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=12;fontColor=#172b42;strokeColor=#334155;strokeWidth=1.5;fillColor=#ffffff;edgeStyle=none;rounded=0;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;dashed=0;endArrow=blockThin;endFill=1;endSize=8;startArrow=none;">
+            <mxGeometry relative="1" as="geometry">
+              <mxPoint x="0" y="-14" as="offset" />
+            </mxGeometry>
+          </mxCell>
+        </object>
+        <object id="TO_END_QUEUE" label="" bpmnType="sequenceFlow">
+          <mxCell edge="1" parent="APP" source="QUEUE" target="END_QUEUE" style="html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=12;fontColor=#172b42;strokeColor=#334155;strokeWidth=1.5;fillColor=#ffffff;edgeStyle=none;rounded=0;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;dashed=0;endArrow=blockThin;endFill=1;endSize=8;startArrow=none;">
+            <mxGeometry relative="1" as="geometry">
+              <mxPoint x="0" y="-14" as="offset" />
+            </mxGeometry>
+          </mxCell>
+        </object>
+        <object id="ACCEPT" label="Thông báo webhook&#10;đã nhận yêu cầu" bpmnType="serviceTask">
+          <mxCell vertex="1" parent="APP" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#172b42;strokeColor=#334155;strokeWidth=1.5;fillColor=#dbeafe;shape=mxgraph.bpmn.task2;rectStyle=rounded;arcSize=10;container=1;collapsible=0;spacingTop=8;taskMarker=service;">
+            <mxGeometry x="950" y="505" width="270" height="85" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="END_ACCEPT" label="Đã nhận; chưa xác nhận&#10;xử lý nghiệp vụ" bpmnType="endEvent">
+          <mxCell vertex="1" parent="APP" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=12;fontColor=#172b42;strokeColor=#334155;strokeWidth=1.5;fillColor=#fecaca;shape=mxgraph.bpmn.event;perimeter=ellipsePerimeter;aspect=fixed;outlineConnect=0;verticalLabelPosition=bottom;verticalAlign=top;labelWidth=145;spacingTop=8;outline=end;symbol=general;">
+            <mxGeometry x="1550" y="529" width="38" height="38" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="F_ACCEPT" label="Accepted" bpmnType="sequenceFlow" conditionExpression="delivery = remote and success = true and processingState = accepted">
+          <mxCell edge="1" parent="APP" source="RESULT" target="ACCEPT" style="html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=12;fontColor=#172b42;strokeColor=#334155;strokeWidth=1.5;fillColor=#ffffff;edgeStyle=none;rounded=0;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;dashed=0;endArrow=blockThin;endFill=1;endSize=8;startArrow=none;">
+            <mxGeometry relative="1" as="geometry">
+              <mxPoint x="0" y="-14" as="offset" />
+            </mxGeometry>
+          </mxCell>
+        </object>
+        <object id="TO_END_ACCEPT" label="" bpmnType="sequenceFlow">
+          <mxCell edge="1" parent="APP" source="ACCEPT" target="END_ACCEPT" style="html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=12;fontColor=#172b42;strokeColor=#334155;strokeWidth=1.5;fillColor=#ffffff;edgeStyle=none;rounded=0;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;dashed=0;endArrow=blockThin;endFill=1;endSize=8;startArrow=none;">
+            <mxGeometry relative="1" as="geometry">
+              <mxPoint x="0" y="-14" as="offset" />
+            </mxGeometry>
+          </mxCell>
+        </object>
+        <object id="DONE" label="Thông báo Cloud báo&#10;hoàn tất, khớp eventId" bpmnType="serviceTask">
+          <mxCell vertex="1" parent="APP" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#172b42;strokeColor=#334155;strokeWidth=1.5;fillColor=#dbeafe;shape=mxgraph.bpmn.task2;rectStyle=rounded;arcSize=10;container=1;collapsible=0;spacingTop=8;taskMarker=service;">
+            <mxGeometry x="950" y="735" width="270" height="85" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="END_DONE" label="Cloud báo hoàn tất;&#10;chưa UAT đích" bpmnType="endEvent">
+          <mxCell vertex="1" parent="APP" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=12;fontColor=#172b42;strokeColor=#334155;strokeWidth=1.5;fillColor=#fecaca;shape=mxgraph.bpmn.event;perimeter=ellipsePerimeter;aspect=fixed;outlineConnect=0;verticalLabelPosition=bottom;verticalAlign=top;labelWidth=145;spacingTop=8;outline=end;symbol=general;">
+            <mxGeometry x="1550" y="759" width="38" height="38" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="F_DONE" label="Completed" bpmnType="sequenceFlow" conditionExpression="delivery = remote and success = true and processingState = completed">
+          <mxCell edge="1" parent="APP" source="RESULT" target="DONE" style="html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=12;fontColor=#172b42;strokeColor=#334155;strokeWidth=1.5;fillColor=#ffffff;edgeStyle=none;rounded=0;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;dashed=0;endArrow=blockThin;endFill=1;endSize=8;startArrow=none;">
+            <mxGeometry relative="1" as="geometry">
+              <mxPoint x="0" y="-14" as="offset" />
+            </mxGeometry>
+          </mxCell>
+        </object>
+        <object id="TO_END_DONE" label="" bpmnType="sequenceFlow">
+          <mxCell edge="1" parent="APP" source="DONE" target="END_DONE" style="html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=12;fontColor=#172b42;strokeColor=#334155;strokeWidth=1.5;fillColor=#ffffff;edgeStyle=none;rounded=0;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;dashed=0;endArrow=blockThin;endFill=1;endSize=8;startArrow=none;">
+            <mxGeometry relative="1" as="geometry">
+              <mxPoint x="0" y="-14" as="offset" />
+            </mxGeometry>
+          </mxCell>
+        </object>
+        <object id="FAIL" label="Hiện lỗi / cần bổ sung;&#10;giữ nội dung để chỉnh sửa" bpmnType="serviceTask">
+          <mxCell vertex="1" parent="APP" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#172b42;strokeColor=#334155;strokeWidth=1.5;fillColor=#dbeafe;shape=mxgraph.bpmn.task2;rectStyle=rounded;arcSize=10;container=1;collapsible=0;spacingTop=8;taskMarker=service;">
+            <mxGeometry x="950" y="965" width="270" height="85" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="END_FAIL" label="Chưa xác nhận hoàn tất" bpmnType="endEvent">
+          <mxCell vertex="1" parent="APP" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=12;fontColor=#172b42;strokeColor=#334155;strokeWidth=1.5;fillColor=#fecaca;shape=mxgraph.bpmn.event;perimeter=ellipsePerimeter;aspect=fixed;outlineConnect=0;verticalLabelPosition=bottom;verticalAlign=top;labelWidth=145;spacingTop=8;outline=end;symbol=general;">
+            <mxGeometry x="1550" y="989" width="38" height="38" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="F_FAIL" label="Còn lại" bpmnType="sequenceFlow" isDefault="true">
+          <mxCell edge="1" parent="APP" source="RESULT" target="FAIL" style="html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=12;fontColor=#172b42;strokeColor=#334155;strokeWidth=1.5;fillColor=#ffffff;edgeStyle=none;rounded=0;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;dashed=0;endArrow=blockThin;endFill=1;endSize=8;startArrow=dash;startFill=0;startSize=7;">
+            <mxGeometry relative="1" as="geometry">
+              <mxPoint x="0" y="-14" as="offset" />
+            </mxGeometry>
+          </mxCell>
+        </object>
+        <object id="TO_END_FAIL" label="" bpmnType="sequenceFlow">
+          <mxCell edge="1" parent="APP" source="FAIL" target="END_FAIL" style="html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=12;fontColor=#172b42;strokeColor=#334155;strokeWidth=1.5;fillColor=#ffffff;edgeStyle=none;rounded=0;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;dashed=0;endArrow=blockThin;endFill=1;endSize=8;startArrow=none;">
+            <mxGeometry relative="1" as="geometry">
+              <mxPoint x="0" y="-14" as="offset" />
+            </mxGeometry>
+          </mxCell>
+        </object>
+        <object id="CONTRACT" label="DISPATCH: resolve intent → validate media/config → local save OR webhook response; network exception may queue.&#10;Entry: user requests execution. Exit: one DispatchResult. Queue/archive write failure belongs to Còn lại." bpmnType="text">
+          <mxCell vertex="1" parent="1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#172b42;strokeColor=none;strokeWidth=1.5;fillColor=none;align=left;verticalAlign=middle;">
+            <mxGeometry x="80" y="1310" width="1720" height="65" as="geometry" />
+          </mxCell>
+        </object>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

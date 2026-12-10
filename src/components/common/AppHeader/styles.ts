@@ -1,5 +1,4 @@
 import { StyleSheet, Platform } from 'react-native';
-import { Colors } from '@/constants/colors';
 import { BorderRadius, Spacing } from '@/constants/theme';
 
 export const styles = StyleSheet.create({
@@ -294,9 +293,11 @@ export const styles = StyleSheet.create({
     borderWidth: 1,
     overflow: 'hidden',
   },
+  // Frosted glass (Telegram-like): real blur + neutral tint from
+  // <LiquidGlassBackdrop /> (fill stays transparent) and one quiet hairline rim.
   dynamicIslandPillLight: {
-    backgroundColor: `${Colors.light.card}F5`,
-    borderColor: Colors.light.borderStrong,
+    backgroundColor: 'transparent',
+    borderColor: 'rgba(15, 23, 42, 0.08)',
     shadowColor: '#000000',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.08,
@@ -304,8 +305,8 @@ export const styles = StyleSheet.create({
     elevation: 2,
   },
   dynamicIslandPillDark: {
-    backgroundColor: `${Colors.dark.card}F5`,
-    borderColor: Colors.dark.borderStrong,
+    backgroundColor: 'transparent',
+    borderColor: 'rgba(255, 255, 255, 0.08)',
     shadowColor: '#000000',
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.40,

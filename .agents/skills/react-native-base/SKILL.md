@@ -5,6 +5,369 @@ description: Standard architectural patterns, unified state management, code con
 
 # React Native Universal Base App Skill
 
+### Connection security & SRS criteria — 2026-11-29
+
+- **Real crypto** (replaces the XOR "AESP256" helper, which is no longer used for
+  transport): in-app Kotlin module `EveSenseCrypto` (SecureRandom, SHA-256,
+  HMAC-SHA256, AES-256-GCM, PBKDF2, Android Keystore vault) → JS
+  `src/services/security/` (`nativeCrypto` fails closed when the module is
+  missing; Jest maps it to `test-utils/nodeCrypto.js` via `jest.setup.js`).
+- **Signing (SRS §7.3)**: every request/ping/HITL callback carries
+  `X-EveSense-Timestamp` (epoch s), `X-EveSense-Signature: v1=<hex>` over
+  `timestamp + "." + exact body` (multipart: the metadata part) and
+  `X-EveSense-Event-Id`. Each connection has a random 32-byte `signingSecret`.
+- **Gateway E2EE** `evesense-aead-v1`: AES-256-GCM, key = SHA-256(secret), AAD =
+  `protocol|eventId|timestamp|nonce`. Server (`server/src/modules/crypto`) opens
+  it, rejects the legacy format, verifies signatures when
+  `GATEWAY_SIGNING_SECRET` is set; no default keys/admin token anywhere.
+- **Secrets in Keystore** (`connectionSecrets.ts`): store keeps `__vault__`
+  markers; `resolveConnection` before sending; `useConnectionSecretMigration`
+  (Home) moves old plain secrets and adds signing secrets once.
+- **Outbox (FR-TXN-03/05/07)**: write-ahead enqueue (`syncing`) before fetch,
+  removed on 2xx; network/408/429/5xx → `pending` + `nextAttemptAt` (5 s, 30 s,
+  2 min, 10 min, 1 h, honours Retry-After; 5 attempts then `failed`); other 4xx →
+  `failed`. Same `event_id` replaces, never duplicates. `runDueDeliveries` (FIFO,
+  stale `syncing` recovery) driven by `useOutboxAutoSync` (foreground only).
+  `dispatchHistory.record/clear` emit `onHistoryChanged`; Activity listens so a
+  background resend updates the list without a manual reload.
+  Timeout 10 s.
+- **Connections UX**: auto signed ping after save (FR-PAI-02), 4-colour health
+  dot (`connectionHealth`, FR-PAI-03), HTTPS policy (`classifyEndpoint`: public
+  HTTP blocked, LAN HTTP confirmed, FR-PRV-03), clear history with confirm.
+- **HITL (§7.4)**: `parseHitlRequest` (strict schema, same-host HTTPS/LAN
+  callback, 15 s cap), `hitlStore` ("Chờ xác nhận" list in Activity),
+  `sendHitlChoice` (signed; 2xx sent, 404/410 expired, else failed), `HitlSheet`.
+- **QR pairing (§7.5)**: `parsePairingLink` (v, exp, URL, HTTPS, ≥32-byte
+  secret), Google code scanner (`scanQr`, play-services-code-scanner) + manifest
+  deep link `evesense://pair`, `PairingSheet` (destination + data shown, then
+  connect + signed ping). A Gateway invite (`provider: gateway`, `invite_code`,
+  `claim_url` on the webhook host, no secret) is traded via `claimGatewayInvite`
+  for device id/token + Gateway keys; the connection then sends
+  `x-evesense-token` and `x-evesense-device-id` on every request and ping.
+  Gateway builds the link in `server/src/modules/devices/pairing-link.ts` and
+  requires the admin token / a paired device in every environment.
+- **Media**: Kotlin `compressToWebp` (< 300 KB, edge ≥ 1280, q ≥ 45, sha256) →
+  `media` metadata; optional per-connection `payloadFormat: 'multipart'`
+  (default JSON for the bundled workflows).
+- **Backups (FR-ERR-03)**: export needs a ≥ 8-char password (PBKDF2-SHA256 210k →
+  AES-256-GCM, `evesense.configuration.encrypted`); import decrypts, legacy
+  JSON still accepted; restored secrets go into the vault.
+- Tests: `security`, `queue-sync`, `connection-policy`, `hitl`,
+  `pairing-media`, gateway/navigation updates; server `test/server.test.js`.
+
+### Button hierarchy: link & outline — 2026-11-29
+
+- Section-header actions ("Thêm", "Xem tất cả", "Gửi tất cả", "Thêm kết nối") use
+  `EveSenseShared/TextLinkButton` (AppButton `ghost`, size sm, accent text +
+  optional leading/trailing Lucide icon, no fill/border; keeps testIDs).
+- Secondary actions inside a card ("Gửi thử", "Thêm kết nối mới") use
+  `variant="outline"`; the Home dock "+" is an outlined circle. Tonal stays for
+  the main action of a block (e.g. "Kiểm tra lại", "Đọc từ Gateway").
+
+### Feature completion: resend queue, shake, TTS, on-device model — 2026-11-29
+
+- **Resend / delete queued captures** (`src/services/evesense/queueSync.ts`):
+  `pickResendConnection` (task connection → Make → any cloud, never device),
+  `resendQueuedEvent` (Edge Local items go out as Hybrid; success = markSynced +
+  clearSynced; failure = `recordFailure`, never re-queued thanks to
+  `dispatchTaskEvent(..., { queueOnFailure: false })`), `resendAllQueued`
+  (sequential). Home captures use ad-hoc tasks (id = event id); `taskFor` rebuilds
+  them from the queued name/template. `offlineQueue.remove(id)` deletes one item.
+  UI: `screens/Activity/components/LocalQueuePanel` (bar "N mục chưa gửi · Gửi tất
+  cả" or "Thêm kết nối", action sheet per item, ConfirmDialog before delete,
+  empty state inside the panel so result messages stay visible). Tests:
+  `__tests__/queue-sync.test.ts`.
+- **In-app Android module `EveSenseDevice`** (`android/app/src/main/java/com/reactnative/evesense/`,
+  registered in `MainApplication`; legacy module via New Arch interop). Shake:
+  accelerometer g-force over a threshold, 1.2 s cooldown, only while the app is
+  in the foreground. TTS: system `TextToSpeech` (manifest `<queries>` TTS_SERVICE).
+  JS wrapper `src/services/device/eveSenseDevice.ts`: `subscribeShake(sensitivity, cb)`
+  (`SHAKE_THRESHOLDS` low 3.2 g / medium 2.6 g / high 2.0 g), `speak(text, persona,
+  rate)` (`VOICE_TUNING` pitch/rate per persona) → 'ok' | 'languageFallback' |
+  'unavailable'. Degrades to no-ops without the module (iOS, Jest). Home arms the
+  shake listener only when the setting is on, Capture is focused and no sheet is
+  open; it reads replies aloud when "Tự đọc phản hồi" is on. Choosing a voice in
+  Shortcuts plays a sample. Tests: `__tests__/eve-sense-device.test.ts`.
+- **On-device model** (`src/services/ai/onDevice/`): `modelFiles.ts` (real
+  `ModelArtifactPort`, DocumentDir/models, cancellable `fetchManaged`),
+  `localModel.ts` (`localModelInstaller` gated by a fresh `modelFitsDevice` +
+  runtime check, `findInstalledModel` exact-size check, `generateLocalReply` via
+  llama.rn → `{ text, language }`, 45 s timeout, `enable_thinking: false`). Tiny
+  models get a one-line instruction plus one neutral worked example and the
+  reply is cut to its first sentence (`firstSentence`); they answer in the
+  model's own language (`replyLanguage`), which read-aloud follows. The panel
+  judges a displayed measurement as of `measuredAt` (it may sit on screen for
+  minutes); the installer always re-measures. Verified on the emulator:
+  SmolLM2 135M download + SHA-256 OK, ~2.6 s replies, local-save reply read aloud. UI:
+  `OnDeviceAiPanel/LocalModelSection` lists audited models with size/languages/
+  licence, consent switch, progress + cancel, test reply and remove (confirm).
+  Home adds the local reply after an on-device save. Tests:
+  `__tests__/local-model.test.ts`, `on-device-ai-panel.test.tsx` (downloads need
+  consent and never start on render).
+- Still not implemented: wake word "Hey Eve", continuous voice conversation, iOS
+  native module.
+
+### Settings, Shortcuts & Advanced cleanup — 2026-11-29
+
+- Shortcuts: each shortcut's "Tác vụ được gán" is one base `AppSelect` (size sm,
+  sheet picker) instead of a rail of six chips; shake keeps its sensitivity
+  segmented control. The simulated waveform and the voice persona icons use
+  `theme.primary` only (no rainbow bars / per-voice hues).
+- Advanced: connection presets (Make.com, n8n, Gateway, Zapier) are one `tonal`
+  button style (no brand colours); workflow filters read "Make · n8n · Gateway";
+  on-device AI memory shows three stat tiles (RAM / Khả dụng / Bộ nhớ trống) with
+  the full sentence as the accessibility label. Warnings, reasons and runtime
+  status stay visible (covered by `on-device-ai-panel.test.tsx`).
+- Settings: no decorative profile hero (version lives in "Về EveSense"); the data
+  row is titled "Dữ liệu trên máy" with the safety sentence as subtitle; the
+  backup card uses `surface="theme" shadow="none"` like the other groups. Its
+  sensitive-data notice stays as written.
+
+### Activity & quick fixes — 2026-11-29
+
+- Activity has no stats card: counts sit on the segment badges (Lần gửi =
+  `dispatchHistory.read().length`, Hồ sơ = archive entries, Trên máy = offline
+  queue). The old "Chờ gửi" stat counted on-device saves as waiting; gone. Header
+  shows the title only.
+- History rows are one iOS-style line: status icon · name + destination/time ·
+  status badge (max 38%) · icon-only chevron (`history-details-<id>`, label =
+  details-for, hint = show/hide). Filter chips use `AppScrollView` (no indicator)
+  bleeding to the card edges, `ControlSize.sm` height.
+- Template library "Gợi ý cho bạn" features the first template the user has not
+  installed yet (falls back to the first), so it no longer repeats the first tile.
+- Story bubble labels wrap to two lines instead of truncating.
+- `TaskWidget` is no longer used by any screen (kept for now).
+
+### One-screen Home, capture, history & chrome (Locket + Instagram) — 2026-11-28
+
+- Home fits one screen (no scrolling on a normal phone; it still scrolls as a
+  fallback if content overflows on a tiny screen). `contentContainer` has
+  `flexGrow: 1`, `paddingBottom = useTabBarIndicatorInsets().bottom + Spacing.sm`
+  and one 16 dp block rhythm; the capture area is `flex: 1` and centres its group,
+  so leftover height splits evenly above and below. Order: header › story rail ›
+  capture › dock.
+- `CaptureHero` is frameless and stretches: viewfinder `flex: 1` (min 150, max
+  300 so it never swallows tall screens) tinted
+  by the profile colour, mode chip + destination chip overlaid at the top. The
+  destination chip becomes the cloud-setup entry when nothing is connected
+  (`destinationWarning`, amber CloudOff, text `evesense.home.noCloud`,
+  `onDestinationPress` → AdvancedSettings, label `evesense.router.connect`) — it
+  replaces the old full-width banner. The
+  auto-detected profile line shows inside the viewfinder (`statusText`, live
+  region). Below: one big shutter (`capture-task`) flanked by 52 dp circles for
+  voice (`record-task`) and message (`write-task`). Every button sits in a
+  `SHUTTER`-high slot so all three captions share one baseline. The review hint
+  lives at the bottom of the viewfinder.
+- Dock (two groups, each a caption label above a horizontal `AppScrollView`
+  rail, no indicator):
+  1. "Tác vụ của tôi": `TaskChip` pills (vivid template colour, icon + name; tap
+     runs `run-task-<id>`, pencil `edit-task-<id>`), then a round "+" (add). With
+     no tasks a tinted pill links to the template library.
+  2. "Gần đây" (only when there are on-device captures): `RecentCaptures
+     variant="strip"` 44 dp thumbnails (photo or template icon, status dot; age in
+     the accessibility label) and "Xem tất cả" (`open-activity`).
+  Never put a flex:1 `AppScrollView` inside a row — make the whole row the rail.
+- `RecentCaptures` `variant="grid"` (default) keeps the 3-column square tiles.
+  Covered by `__tests__/recent-captures.test.tsx`.
+- Tab bar shows icon + label (22 px icons, active stroke 2.4).
+- `AppScreenLayout` with `floatingHeader` renders a slim full-width frosted bar:
+  `AppHeader` `variant="standard"` + `glass` (`LiquidGlassBackdrop` background,
+  hairline bottom) and `ScreenWrapper headerScrim={false}` (new prop, default
+  `true`). `LiquidGlassBackdrop` clips itself (`overflow: 'hidden'`) — Android's
+  blur view draws outside its bounds otherwise.
+
+### Theme defaults & liquid glass — 2026-11-28
+
+- Default `themeMode` (store init and `resetThemeSettings`) is `'dark'`; users who
+  already picked a mode keep their persisted choice.
+- `Colors.light.background` is `#EDF0F5` (cool grey) so white cards separate. The
+  `minimal` mesh in light mode uses that base plus glows tinted by `theme.primary`
+  (20% top-right, 10% bottom-left) and a soft white bloom; dark mesh is unchanged.
+- Floating header pill (`AppHeader` `dynamicIslandPill*`) and floating nav
+  (`AppBottomNav` `floatingPill*` / `frostedGlass*`) are frosted glass by default,
+  tuned like Telegram's bars: transparent fill + base `LiquidGlassBackdrop` (real
+  `BlurView` on iOS **and** Android, blurAmount 32, neutral tint
+  `rgba(247,248,250,0.86)` light / `rgba(17,21,32,0.84)` dark, no sheen) + one
+  hairline rim (`rgba(15,23,42,0.08)` / `rgba(255,255,255,0.08)`). Colourful
+  content underneath only shows as a faint hint, so chrome looks identical on
+  every screen. Nav pills use `overflow: 'hidden'`. Variants can be previewed in
+  Cài đặt › Về EveSense › Bộ UI Base & Storybook (Layout Lab).
+- `EveSenseShared/GlassSheen` (`tone: 'vivid' | 'soft'`) adds a top sheen (10% /
+  50% white) and a rim brighter on top. Render it right after a card's background
+  inside an `overflow: 'hidden'`, `BorderRadius.lg` parent. Used by StatHero,
+  CaptureHero, TaskWidget and TemplateTile (soft in light mode for pastel tiles).
+
+### Floating header (nav-style) — 2026-11-28
+
+Base `ScreenWrapper` (forwarded by `AppScreenLayout`) has an opt-in
+`floatingHeader` prop (default `false`; Core change approved by the user). When
+on, the header renders after the content in an absolute layer so it paints on
+top (Android too), content gets top padding = measured header height + 8 and the
+scroll indicator starts below it. Content scrolls visibly under and around the
+header pill exactly like under the bottom nav — no clipping line, no opaque band;
+only `StatusBarScrim` paints a near-opaque band (97% → 92%) behind the status bar
+and fades out in the 8 dp gap above the pill, so scrolled text never collides
+with the clock or icons. All EveSense screens
+enable it. Every Activity segment draws its empty state inside `AppCard surface="theme"
+shadow="none"`, matching the sent/archive panels. Covered by `__tests__/screen-wrapper-floating-header.test.tsx`.
+The floating bottom nav sits in an absolute layer React Navigation cannot
+measure, so the four tab screens pass `indicatorInsets` from
+`useTabBarIndicatorInsets()` (`getNavHeight('md', true)` + max(bottom inset, 12)
++ 8) to stop the scroll indicator above the nav.
+
+### Base scrollers — 2026-11-28
+
+All product scrollers (story rail, gesture action rail, template/workflow chip
+rails, capture-chat body, context chips, quick replies) use base `AppScrollView`; horizontal chip/story
+rails stay scrollable but set `indicatorVisible={false}` and
+`removeClippedSubviews={false}`. The capture sheet header is one compact row:
+avatar · title with a single meta line (`destination · routing mode · intent`,
+intent keeps `detected-intent` + live region and a Bot/Check icon) · round ⓘ
+details toggle (`chat-routing-details`, tinted while expanded) · close. No
+second chip row. Never put a flex:1 `AppScrollView` inside a row (it collapses
+to zero width); quick replies show only in the empty state and the draft status caption
+appears only under the latest bubble (each bubble keeps its `⋯` menu).
+Capture has no greeting block; its header shows the tagline, a gradient brand
+circle and a tinted routing capsule.
+
+### Contrast & anti-slop rules — 2026-11-28
+
+Vivid surfaces (widgets, StatHero, featured card) are single-hue and start from
+`vividBase(color)`, which darkens until white text (and 92% white on 12% glass)
+passes WCAG AA; coloured text on a tint uses `readableHue(color, background)`
+(darkens on light, lightens on dark). `__tests__/evesense-contrast.test.ts` locks
+this for every category and accent colour. No purple→pink blends, no tilted
+icons, no uppercase eyebrows outside list-group titles, and radii come from
+`BorderRadius` tokens (cards/tiles/bubbles `lg`, inner chips `md`, tail `xs`).
+
+### Apple-style visual layer — 2026-11-28
+
+Product-only helpers live in `src/screens/EveSenseShared/` (not Core):
+`GradientSurface` (measured SVG mesh gradient; rgba stops are split into
+`stopOpacity` because Android ignores alpha in `stopColor`), `GradientRing`,
+`PressableScale` (spring squish, `containerStyle` for flex layout), `FadeInView`
+(staggered entrance) and `StatHero` (gradient summary card with glass stats); all
+motion is skipped when Reduce Motion is on. Home uses `CaptureHero`, `StoryBubble`
+(selection via `accessibilityState.selected`) and `TaskWidget`; Templates use
+`TemplateTile`/`FeaturedTemplateCard`; QuickTaskEditor shows a live `TaskChip`
+preview — the same pill as the Home dock (no run/edit handlers = static preview,
+no pencil); its reset button is `tonal` and delete is `danger` and the capture sheet is styled like a modern messenger: grab handle,
+gradient avatar, one-line meta header, soft wallpaper behind iMessage-style bubbles
+(tail corner); single-row composer bar (attach · input · mic · dictation · send) separated from
+the message list, draft status shown as a caption under each bubble, the mic hint
+lives in "Details", centred empty state with gradient avatar.
+`CaptureHero`'s halo loop runs only while the Capture tab is focused. Every panel header (routing, connections, on-device AI, workflow
+catalog, backup, delivery history, evidence archive, template detail sections) uses
+a `CupertinoIconTile` + bold title; workflow items show a provider tile, a
+`Provider · vX` meta line and a soft status-dot pill instead of stacked badges.
+Category colours come from
+`CATEGORY_COLORS` in `TemplateLibrary/presentation.ts`.
+
+### UI/IA redesign — 2026-11-28
+
+Navigation follows `docs/IA_REDESIGN_EVESENSE.md`: tabs are Capture · Activity ·
+Templates · Settings. Capture keeps only the story-style profile rail (first bubble
+`open-template-library`), the capture card, a connection nudge, quick tasks
+(`run-task-*` row, `edit-task-*` icon) and three recent local events. Delivery
+history, evidence archive and the on-device queue live in `Activity` behind a
+segmented control. Settings is a grouped list (`open-gesture-settings`,
+`open-advanced-settings`); routing mode, connections, on-device AI, the workflow
+catalog and extensions live in `AdvancedSettings`. Voice-lab simulation stays in
+GestureVoiceSettings under an "experimental" badge. Core `src/components/common`
+and `src/constants` were not changed.
+
+### On-device AI preflight — 2026-11-05
+
+Settings reads volatile RAM/disk snapshots with existing FileAccess; no Core,
+store, native or dependency changes. Android /proc errors/iOS unknown memory fail
+closed; timeout and latest-request guards keep UI responsive. Initial language/
+resource profiles are candidates, not benchmarks. Hardware eligibility cannot
+enable installation without a tested runtime and pinned model artifacts. Current
+runtime is not_integrated; builtin_rules remain active, no model download/Cloud
+switch/preference writes. New native integration requires its own Rule0 approval.
+Gates26suites/280tests plus lint/TypeScript clean; see app dossier
+bao-cao/on-device-ai-2026-11-05/README.md and native proposal beside its tai-lieu.
+
+### Evidence archive implementation — 2026-11-05
+
+Owner approved exactly types/evesense.ts, constants/evesenseTemplates.ts,
+utils/evesense.ts and hooks/useAppStore.ts. Four new presets stay opt-in/OFF.
+Persist v2 migrates v0/v1 and keeps only a bounded metadata index; immutable
+private files hold messages/media, with SHA-256, quota and transactional rollback.
+Local commit precedes Cloud. Never replay attempted events after timeout; require
+correlated event/policy and every requested Drive file ID before cloud_saved.
+Edge/local save avoids Cloud, legacy queue and history; Drive-only retains metadata
+without raw local messages/media. Backup remains configuration-only. Preserve
+common/navigation/native/dependencies and existing capture/draft guards.
+Gallery previews images/TXT and real captured messages/replies; PDF/audio are raw
+storage only, video is deferred. Blueprint 06 is a manual expense setup sample;
+other policies need configured workflows. Gates: 24 suites / 255 tests, lint and
+TypeScript clean. See app dossier kho-minh-chung-2026-11-05/IMPLEMENTATION_STATUS.md
+(use docs/eveSense/ho-so-du-an in app; prefix app/ in workspace).
+
+### Unsent draft close protection — 2026-11-05
+
+EveSenseHome requests explicit discard consent for unsent text/messages, images,
+files, unfinished advanced input or active/pending capture. Keep editing and Back
+from this notice preserve the draft and parked composer; viewer Back has priority.
+Use an inline footer notice in the existing modal. Never cover stop-recording/
+dictation controls with another modal. Explicit discard delegates to existing
+onClose/media cleanup; an empty draft or completed receipt closes normally.
+This is transient close protection, not persistent draft storage. No Core changes.
+Gates: 22 suites / 221 tests, lint/TypeScript clean.
+Evidence: docs/eveSense/ho-so-du-an/bao-cao/ui-bao-ve-ban-nhap-2026-11-05/README.md.
+
+### Photo and editable draft chat — 2026-11-04
+
+Keep chat draft state in EveSenseHome's useDialogueDraft, with stable local
+message IDs. Editing parks/restores unfinished composer text and replaces one
+message in order; do not concatenate the edited copy again. Delete requires an
+explicit local confirmation. Block final dispatch while editing/deleting/viewing
+photos; capture/audio busy or completed requests cannot be edited. Never treat
+draft actions as edits/deletions of delivered Cloud data.
+
+CapturePhotoViewer is an overlay inside the existing modal, not a second native
+modal. Hide background touch/accessibility, blur composer, and let Back close the
+viewer first. Native onLoad/version guards remain the acceptance gate for bytes.
+Cancelled camera/photo picker must retain photo and notes. Do not open the viewer
+while capture/audio is busy: keep stop-recording controls visible. Home's square dark
+frame launches the existing native camera; it is not a live embedded preview.
+Design references, Android evidence and limits:
+docs/eveSense/ho-so-du-an/bao-cao/ui-telegram-locket-2026-11-04/README.md.
+Photo checkpoint gates: 22 suites / 217 tests, lint/TypeScript clean. No Core/native changes.
+
+### EveSense dispatch journal — 2026-11-04
+
+Home's feature-local DispatchHistoryPanel supports accent-insensitive metadata
+search, five counted status filters and one expanded receipt. Reuse existing
+AppInput/AppButton/AppBadge/AppCard; preserve shared components and store. Its
+query/filter/page/selection are transient React state, with a 3-entry preview and
+10-entry increments. Do not add network calls or replay to the read-only panel.
+Only completed belongs in completion; accepted/queued remain unconfirmed.
+Receipt explanations and selectable event IDs are bilingual. Keep 44dp controls,
+horizontal filters and auto-height status badges in the companion styles file.
+Home's labelled photo/record/write actions preserve all triggers. Start recording
+on a completed press; press-out alone must not activate capture. The write action
+focuses the composer on Modal.onShow. This feature modal uses a non-translucent
+status bar to keep its header/composer visible with the Android keyboard; do not
+propagate that change to common/native code. Short activity badges preserve long
+explanations and HTTP/event IDs in details. See the UI review at
+docs/eveSense/ho-so-du-an/bao-cao/ui-than-thien-2026-11-04/README.md.
+Behavioral tests: dispatch-history-panel.test.tsx and evesense-navigation.test.tsx. Full gates: 22 suites / 217 tests,
+lint/tsc clean. Android evidence and limits live in
+docs/eveSense/ho-so-du-an/bao-cao/ui-nhat-ky-2026-11-04/README.md.
+
+EveSense project dossier: use `docs/eveSense/ho-so-du-an/README.md` as the main index
+for app documents, reports, editable diagrams/exports and presentation resources.
+Put new project outputs in its tai-lieu/bao-cao/bieu-do/tai-nguyen groups with dated
+baselines, provenance and review status. Keep original BRD/SRS paths linked from
+the index, and keep skill source/vendor/private factory inputs outside the app.
+
+The 2026-11-04-chi-tiet dossier adds five BPMN views and local filter probes with
+findings. Keep AS-IS code views separate from undeployed blueprint views; mocked
+Jest evidence, static probes, UAT and independent model evaluation are distinct.
+Owner proposals/signoff forms remain pending until real decisions are supplied.
+
 This skill documents the conventions, directory structure, state protocols, and development workflows for this project. Any AI assistant or developer working on this codebase must follow these guidelines.
 
 ## 0. Intact Mobile Repository & Decoupled Architecture
@@ -150,8 +513,8 @@ Mọi AI Agent làm việc trên mã nguồn ứng dụng (`app/`) **BẮT BUỘ
   - `validators.ts`: Regex-based fast validation (email, VN phone, password, url, numbers).
   - `schemas.ts`: Bilingual Zod schemas (`loginSchema`, `registerSchema`, `searchSchema`) and `validateWithZod(schema, data, t?)` UI error helper.
 - `src/i18n/`: Multilingual system (vi, en) via `i18next` with structured namespaces (`common`, `validation`, `network`, `home`, `details`, `dialogs`, `splash`, `crypto`, `gestures`, `biometrics`, `widget`).
-- `src/navigation/`: React Navigation v7 Native Stack & 4-Tab MainTabs (`EveSenseHome` Tasks, `GestureVoiceSettings` Gestures & Macro, `TemplateLibrary` Templates & Make Blueprints, `EveSenseSettings` Settings) with `AppBottomNav` and deep linking (`linking.ts`).
-- `src/screens/`: Feature screens (`Splash/`, `Home/`, `Details/`, `EveSenseHome/` with `MultimodalDialogueSheet`, `GestureVoiceSettings/`). Each screen has `Screen.tsx`, `styles.ts`, `types.ts`, `index.ts`.
+- `src/navigation/`: React Navigation v7 Native Stack & 4-Tab MainTabs (`EveSenseHome` Capture, `Activity` delivery/records/on-device queue, `TemplateLibrary` Templates, `EveSenseSettings` Settings) with `AppBottomNav` and deep linking (`linking.ts`). `GestureVoiceSettings` (`settings/shortcuts`) and `AdvancedSettings` (`settings/advanced`) are root-stack screens opened from Settings.
+- `src/screens/`: Feature screens (`Splash/`, `Home/`, `Details/`, `EveSenseHome/` with `MultimodalDialogueSheet`, `Activity/`, `AdvancedSettings/`, `GestureVoiceSettings/`). Each screen has `Screen.tsx`, `styles.ts`, `types.ts`, `index.ts`.
 
 ## 2. Mandatory Maintenance & Refactoring Rules
 
@@ -523,3 +886,106 @@ Keep actual Make webhook identifiers out of versioned defaults/docs. ConnectionM
 ### Configuration portability and delivery receipts (2026-11-03)
 
 User explicitly approved useAppStore-only changes for restoreConfiguration validation/rollback and persistence of globalContrast/globalShadow/globalControlVariant. Backup schema is an allowlist; raw JSON contains connection secrets, requires consent and private storage, excludes user/session/media/chat/queue/voice/gesture data. Restore previews hostname/counts then confirms replacement through the existing mutation queue; preserve optional override clearing and strip stale ping results. Do not use raw storage writes or the legacy XOR helper for backup security. dispatchTrackedTask records metadata only, once per result; HTTP 2xx means accepted unless a SUCCESS/COMPLETED response matches eventId. Do not retry delivery for a journal write failure. See docs/eveSense/BACKUP_AND_DELIVERY_2026-11-03.md.
+
+Legacy Make aiReply remains readable with an explicit unconfirmed receipt; never turn it into completion without correlated eventId. Blueprint 01–04 response templates now echo eventId after business actions. Updating repository JSON does not deploy the live Make scenario.
+
+Xác minh cuối lượt backup/delivery: app lint/TypeScript sạch, 17 suites / 165 tests PASS; Share sheet và restore snapshot qua UI Android đã kiểm tra, mở lại app giữ cấu hình/kích thước. Server test và blueprint validation PASS; không gửi Make thật. Bằng chứng và giới hạn trong `docs/eveSense/BACKUP_AND_DELIVERY_2026-11-03.md` (từ root mobile repo).
+
+### Device capability audit (2026-11-03)
+
+Do not claim mic recording, camera capture, document/photo selection, wakeword, TTS or real accelerometer detection from existing UI/settings. These native integrations are absent; Android APK lacks RECORD_AUDIO. Voice lab now explicitly simulates, cancels timers on stop/unmount, respects reduced motion and never fabricates recognition/sensor success. Modal manual data-URI images must pass native onLoad before their bytes enter the draft or confirmation enables; onError preserves notes and blocks send; version guards reject stale image events. Native runtime audit confirmed 112-byte PNG preservation in Edge; no live Make request. 17 suites/167 tests pass but hardware remains unimplemented. See docs/eveSense/FUNCTIONAL_AUDIT_2026-11-03.md before reporting readiness.
+
+
+## Native capture — 04/11/2026
+
+Sáu dependency và quyền native đã được người dùng duyệt. Android đã build/cài và kiểm tra camera chụp ảnh thật, photo picker, PDF/TXT/M4A, ghi âm/dừng/nghe lại. Nút micro ghi M4A/AAC tối đa 60 giây; nút sóng âm chuyển lời nói thành chữ qua recognizer hệ điều hành. Edge chỉ chấp nhận model ngoại tuyến đã cài, không tự tải hoặc fallback mạng. iOS chưa được build/runtime trên Linux.
+
+Tối đa 3 tệp, 2 MiB/tệp; provider không báo kích thước cần tải tệp về máy trước. JSON gửi webhook tối đa 5 MiB theo byte UTF-8, không gửi URI/cache path. Payload offline trên 16 KiB được lưu trong Documents riêng, index AsyncStorage bị giới hạn 1 MiB để tránh tràn SQLite CursorWindow. Hàng đợi là plaintext, không tự gửi lại. `recordingSession.ts` và hook cục bộ quản lý quyền/start/stop/background, dọn đúng file app sở hữu và tránh callback của bản nháp cũ can thiệp bản mới. Nút hoàn tất/đóng biên nhận đóng dialog mà không gửi lại tác vụ.
+
+Kết quả byte, giới hạn STT/host microphone và ảnh UI: `docs/eveSense/NATIVE_MEDIA_VERIFICATION_2026-11-04.md` (đường dẫn tính từ root mobile repo). Ba gates cuối: lint/TypeScript sạch, 21 suites / 203 tests pass. Không thay common/navigation/store; toàn bộ cấu hình cá nhân được đối chiếu giống bản trước khi cài APK.
+
+Launcher workspace dev mặc định thêm `--active-arch-only` để build đúng kiến trúc thiết bị đang kết nối, giảm tải khi thử native. Giữ nguyên lựa chọn `reactNativeArchitectures` rõ ràng hoặc APK `--binary-path`; không đổi cấu hình ABI/release của mobile repo. Script workspace là cấu hình local ngoài hai Git repo; hướng dẫn trong `docs/LOCAL_DEVELOPMENT.md`.
+
+
+## Rà giao diện Cử chỉ — 04/11/2026
+
+Đối chiếu Home, hộp thoại native và màn Cử chỉ trên emulator với cấu hình cỡ chữ nhỏ hiện có. Chỉnh cục bộ GestureVoiceSettings: chip tác vụ/độ nhạy có vùng chạm tối thiểu44dp, nhãn/trạng thái có thể xuống dòng, thẻ giọng có khoảng cách cho badge. Dùng Typography/Colors/ControlSize từ tokens, đưa toàn bộ motion/tone style vào styles.ts qua StyleSheet.create; không sửa common/store/navigation/native/dependencies. Giữ đủ nút mô phỏng, các lựa chọn giọng và ánh xạ cử chỉ.
+
+Mô tả mới phân biệt ghi âm thật ở Tác vụ với mô phỏng tại màn Cử chỉ, không nói buông micro sẽ gửi ngay. Tiêu đề giọng nêu rõ chưa phát âm thanh; wakeword/TTS/accelerometer vẫn cần tích hợp như báo cáo native. Bằng chứng/QA mới nằm trong docs/eveSense/UI_POLISH_2026-11-04.md.
+
+
+## Workspace Git và onboarding team — 04/11/2026
+
+Mobile vẫn là repo độc lập trên `feat/evesense`; repo workspace cha ghim `app/` và `server/` bằng Git submodules. Khi có workspace, đọc `docs/TEAM_SETUP.md` tại workspace root và chạy `npm run setup`, sau đó `npm run dev` tại root. Nếu chỉ clone mobile, dùng hướng dẫn mobile hiện có. Commit/push repo con trước rồi mới cập nhật con trỏ repo cha; không commit trong detached HEAD. Credentials và dữ liệu app/AVD không được chuyển bằng Git.
+
+Workspace và Gateway đã có remote GitHub: [EveSense-Workspace](https://github.com/Tunhoclaptrinh/EveSense-Workspace), [EveSense-Gateway](https://github.com/Tunhoclaptrinh/EveSense-Gateway). Hướng dẫn clone/setup cho team: [TEAM_SETUP.md](https://github.com/Tunhoclaptrinh/EveSense-Workspace/blob/main/docs/TEAM_SETUP.md). Git dùng SSH; không cần gh auth login để push khi SSH key đã hoạt động.
+
+
+### Workflow catalog and deferred model artifacts — 2026-11-05
+
+WorkflowCatalogPanel is feature-local to TemplateLibrary; styles use tokens in
+styles.ts. Bundled manifests are generated from server/src/modules/workflows/catalog
+by root pnpm workflows:sync; workflows:check verifies canonical blueprint hashes,
+Gateway asset copies and app snapshot. Validate strict bounded schemas; metadata
+cannot define executable/credential fields or mutate global routing/connections.
+Keep Cloud setup_required until independently configured/UAT. GET catalog is public
+reviewed metadata; manual reads never forward saved auth, cookies/device IDs or task
+payloads. Retain current catalog on failure; remote state stays screen-local.
+Sharing paths uses OS Share because existing Base clipboard is in-memory only.
+
+Native dependency/runtime proposal is deferred by explicit user decision. No weights
+or module integration. modelInstaller is an unwired port/guard factory with pinned
+package revisions, consent, fresh checks, size/hash verification, partial/atomic
+commit and scoped cancellation/removal; mock tests are not inference benchmarks.
+Preserve current Core/store/native/dependencies; broader past archive approval does
+not authorize this runtime. See the app dossier workflow-catalog-2026-11-05 report.
+
+
+### Approved native runtime bridge — 2026-11-05
+
+The owner explicitly approved the previously deferred native proposal: pin
+llama.rn0.13.0-rc.9, update pnpm lock and necessary native autolink/build only.
+Keep common/navigation/store/RN and OS permissions unchanged. The native runtime
+probe lazily installs JSI and reads backend metadata, single-flight with a3s UI
+deadline; it never creates a model context or downloads weights. Linked status
+must remain distinct from hardware eligibility and inference readiness. The
+installer remains unwired/canInstall=false, so no misleading download action.
+Snapshot/foreground guards preserve screen lifecycle; fallback uses existing
+parser. Follow the native-runtime-2026-11-05 dossier for verified build/runtime
+scope, upstream checksum artifacts and pnpm postinstall recovery. iOS/physical
+inference/release require separate evidence; never infer them from unit mocks.
+
+
+### Recent activity refinement —2026-11-05
+
+Keep dispatch-history behavior local to EveSenseHome/DispatchHistoryPanel. Sort a
+copy and group visible results by device calendar day; show full year/time in
+expanded details. Header search is on-demand and clears keywords when closed,
+retaining status filter; reset scrolls the filter rail to All without animation.
+Preserve loaded rows on read failure, stale-read guards,3/10paging and all7receipt
+states. No resend/polling or storage protocol change. Row heading and explicit
+Details button share one expanded ID. Header actions stack for large fonts/narrow
+screens; all targets stay44dp and styles use companion StyleSheet/tokens.
+Use React.ComponentRef<typeof ScrollView> for RN0.87 refs, not the old class type.
+Android QA uses existing records only, restores exact preferences and compares all
+storage hashes; never inject successful Cloud events for screenshots. Evidence is
+in the ui-activity-refinement-2026-11-05 app dossier,30suites/313tests pass.
+
+
+### Evidence archive panel refinement — 2026-11-05
+
+Keep archive presentation in EveSenseHome/components/EvidenceArchivePanel;
+ArchiveContents handles bounded conversation/media previews, presentation.ts
+handles metadata search/status/size. Sort copies; preview3 entries, more10,
+collapse. Search metadata only; never eagerly read every archive. Message
+preview10/more10 must not truncate the full text sent to OS Share. Read/remove/
+share/Drive errors are separate; single-flight and lifecycle/revision guards
+prevent duplicate actions and stale reads. Deleting B preserves opened A.
+Keep confirmation, original media, Drive metadata and existing privacy/quota
+instructions. Pending Drive is not saved Drive or completed business work.
+For keyboard visibility use the existing Home scrollRef, the native wrapper ref,
+keyboardDidShow/onLayout and measured viewportTop + token spacing. Clean up
+keyboard listeners; do not edit shared keyboard/Base/native behavior.
+Styles stay in companion styles.ts. No store/schema/dependency changes.
+Android evidence and mocked failure/paging coverage live in the app dossier
+ui-archive-refinement-2026-11-05;31suites/324tests and workspace17 pass.

@@ -1,5 +1,275 @@
 # Quy Chuẩn Lập Trình & Bảo Trì (Code Conventions & Maintenance Rules)
 
+## Bảo mật kết nối & tiêu chí SRS — 29/11/2026
+
+- Mật mã thật qua module Kotlin `EveSenseCrypto` (AES-256-GCM, HMAC-SHA256, PBKDF2,
+  SecureRandom, Android Keystore); bộ XOR "AESP256" cũ không còn dùng để gửi. Thiếu
+  module thì từ chối gửi, không lặng lẽ hạ cấp. Jest dùng `test-utils/nodeCrypto.js`.
+- Mọi request, ping và callback HITL được ký `X-EveSense-Signature: v1=…` theo SRS
+  §7.3; mỗi kết nối có secret ký ngẫu nhiên 32 byte, hiển thị trong form để dán vào
+  workflow. Gateway dùng `evesense-aead-v1` (AES-256-GCM); server không còn khóa hay
+  token mặc định.
+- Secret kết nối nằm trong Keystore; store chỉ giữ dấu `__vault__`.
+- Hàng đợi ghi trước khi gửi, tự thử lại theo backoff (5 s → 1 giờ, tối đa 5 lần, tôn
+  trọng Retry-After), 4xx khác thì chờ gửi tay; timeout 10 s; chỉ chạy khi app mở.
+  `dispatchHistory` phát `onHistoryChanged` sau mỗi lần ghi/xóa để Hoạt động tự làm
+  mới khi một mục được gửi lại ngầm.
+- Kết nối: tự gửi thử sau khi lưu, đèn 4 màu, HTTPS bắt buộc với địa chỉ công cộng
+  (HTTP nội bộ phải xác nhận), xóa lịch sử có xác nhận.
+- HITL theo SRS §7.4 (bảng chọn có đếm ngược, gửi lựa chọn có ký, mục "Chờ xác nhận").
+- Ghép nối QR theo SRS §7.5 (trình quét Google hoặc link `evesense://pair`). Link mời của
+  Gateway cùng định dạng `?d=`, không chứa secret: app đổi mã mời dùng một lần ở `claim_url`
+  (`claimGatewayInvite`) lấy mã thiết bị, token và khóa Gateway. Gateway luôn đòi token quản trị
+  và thiết bị đã ghép nối, kể cả ngoài production.
+- Ảnh gửi lên dạng WebP < 300 KB kèm `media.sha256`; multipart là tùy chọn từng kết nối.
+- Bản sao cấu hình mã hóa bằng mật khẩu (PBKDF2 + AES-256-GCM).
+
+## Thứ bậc nút: link & viền — 29/11/2026
+
+- Nút hành động ở đầu mục ("Thêm", "Xem tất cả", "Gửi tất cả", "Thêm kết nối") dùng
+  `TextLinkButton` trong `EveSenseShared`: chữ màu nhấn, không nền, không viền.
+- Nút phụ trong thẻ ("Gửi thử", "Thêm kết nối mới") dùng `outline`; nút "+" ở dock
+  Trang chủ là vòng viền. `tonal` chỉ dành cho hành động chính của một khối.
+
+## Hoàn thiện tính năng: gửi lại, lắc máy, đọc phản hồi, AI trên máy — 29/11/2026
+
+- Gửi lại/xóa mục trên máy: `queueSync.ts` (chọn kết nối, gửi lại không tạo bản trùng
+  nhờ `queueOnFailure: false`, gửi tất cả tuần tự); `offlineQueue.remove`. Giao diện
+  `Activity/components/LocalQueuePanel`; xóa luôn hỏi xác nhận vì không hoàn tác.
+- Module Android trong app `EveSenseDevice` (Kotlin, `android/.../evesense/`): lắc máy
+  bằng gia tốc kế (chỉ khi app đang mở) và đọc giọng bằng TextToSpeech của hệ thống.
+  JS dùng qua `src/services/device` (`subscribeShake`, `speak`); thiếu module thì
+  tự bỏ qua. Thay đổi native/manifest đã được người dùng duyệt.
+- AI trên máy: tải model có đồng ý, kiểm tra SHA-256, hủy được, xóa có xác nhận;
+  sau khi lưu trên máy Eve trả lời ngắn bằng model đã cài, không gửi dữ liệu đi. Model
+  nhỏ dùng chỉ dẫn một dòng + một ví dụ, cắt lấy câu đầu, trả lời theo ngôn ngữ của
+  model và TTS đọc đúng ngôn ngữ đó.
+- Chưa có: từ khóa "Hey Eve", hội thoại liên tục bằng giọng, module native cho iOS.
+
+## Dọn Cài đặt, Phím tắt & Nâng cao — 29/11/2026
+
+- Phím tắt: mỗi phím tắt chọn tác vụ bằng một `AppSelect` thay cho hàng 6 chip; sóng
+  âm mô phỏng và biểu tượng giọng đọc chỉ dùng màu nhấn.
+- Nâng cao: nút thêm kết nối (Make.com, n8n, Gateway, Zapier) cùng kiểu `tonal`, bỏ
+  màu thương hiệu; bộ lọc kho workflow viết "Make · n8n · Gateway"; RAM/bộ nhớ của AI
+  trên thiết bị hiện 3 ô số (câu đầy đủ là nhãn trợ năng). Cảnh báo vẫn luôn hiện.
+- Cài đặt: bỏ thẻ trang trí đầu trang; mục dữ liệu có tiêu đề "Dữ liệu trên máy";
+  thẻ sao lưu cùng kiểu bề mặt với các nhóm khác, giữ nguyên thông báo bảo mật.
+
+## Hoạt động & sửa nhanh — 29/11/2026
+
+- Hoạt động bỏ thẻ thống kê; số lượng hiện trên huy hiệu của từng phân đoạn (Lần gửi,
+  Hồ sơ, Trên máy). Bỏ số "Chờ gửi" vì nó đếm cả mục đã lưu xong trên máy. Header chỉ
+  còn tiêu đề.
+- Mỗi dòng lịch sử gửi là một hàng: icon trạng thái · tên + nơi gửi/giờ · huy hiệu ·
+  nút mũi tên mở chi tiết (giữ `history-details-*`). Chip bộ lọc dùng `AppScrollView`
+  không thanh cuộn, chạy sát mép thẻ, cao `ControlSize.sm`.
+- "Gợi ý cho bạn" ở Thư viện mẫu chọn mẫu đầu tiên người dùng chưa cài.
+- Tên mẫu ở thanh story được xuống hai dòng thay vì bị cắt.
+
+## Header khung chat gọn một hàng — 28/11/2026
+
+- Header khung chat chỉ còn một hàng: ảnh đại diện · tiêu đề kèm một dòng thông tin
+  (`nơi lưu · chế độ xử lý · ý định`, giữ `detected-intent` và biểu tượng Bot/Check)
+  · nút tròn ⓘ "Chi tiết" (`chat-routing-details`, đổi màu khi mở) · nút đóng. Bỏ hàng
+  chip thứ hai.
+
+## Trang chủ một màn hình, ghi nhận & khung giao diện (Locket + Instagram) — 28/11/2026
+
+- Trang chủ vừa khít một màn hình, không cần cuộn (vẫn cuộn được nếu máy quá nhỏ):
+  header › thanh mẫu › phần chụp (co giãn, khung ngắm tối đa 300 dp, khoảng dư chia
+  đều trên/dưới) › dock. Nhịp khoảng cách 16 dp giữa các khối, 8 dp trong khối.
+- `CaptureHero` không khung thẻ, khung ngắm co giãn; chip nơi lưu thay cho banner
+  "Chưa có nơi nhận trên đám mây": khi chưa kết nối chip ghi "Chưa kết nối đám mây"
+  với icon cảnh báo vàng, chạm để mở kết nối. Dòng "đã nhận diện" và dòng nhắc xem
+  lại nằm trong khung ngắm. Nút chụp lớn ở giữa, Ghi âm / Viết lời nhắn hai bên; ba
+  nút cùng ô cao bằng nút chụp nên nhãn thẳng hàng (giữ nguyên testID).
+- Dock hai nhóm, mỗi nhóm có nhãn nhỏ phía trên và một hàng cuộn ngang: "Tác vụ của tôi" dạng viên thuốc màu (`TaskChip`: chạm
+  để chạy, bút chì để sửa, giữ `run-task-*`/`edit-task-*`) + nút "+"; "Gần đây" là
+  dải ảnh nhỏ (`RecentCaptures variant="strip"`) + "Xem tất cả".
+- Không đặt `AppScrollView` `flex: 1` bên trong một hàng ngang (bị co về 0) — cho cả
+  hàng làm thanh cuộn.
+- Thanh tab có icon và tên tab; màn có `floatingHeader` dùng header mỏng kính mờ toàn chiều
+  ngang (`AppHeader` `standard` + `glass`, `ScreenWrapper headerScrim={false}`).
+
+## Chế độ mặc định & hiệu ứng kính lỏng — 28/11/2026
+
+- `themeMode` mặc định là `'dark'` (cả khởi tạo store và `resetThemeSettings`);
+  người đã chọn chế độ vẫn giữ lựa chọn đã lưu. Thay đổi Core đã được duyệt.
+- Nền sáng `Colors.light.background` = `#EDF0F5` (xám lạnh) để thẻ trắng tách khỏi
+  nền. Mesh `minimal` khi sáng dùng nền đó cùng quầng sáng theo màu nhấn
+  (`theme.primary`), nên trang luôn cùng một tông màu. Mesh tối giữ nguyên.
+- Header nổi và thanh điều hướng nổi mặc định là kính mờ kiểu Telegram: nền trong
+  suốt + `LiquidGlassBackdrop` của base (blur thật bằng `BlurView` trên cả iOS và
+  Android, lớp phủ trung tính 86% khi sáng / 84% khi tối, không ánh sáng) và một viền
+  mảnh. Màu nội dung phía sau chỉ còn gợi nhẹ nên thanh điều khiển đồng nhất ở mọi
+  màn. Xem thử các biến thể trong Cài đặt › Về EveSense › Bộ UI Base & Storybook.
+- `GlassSheen` trong `EveSenseShared` (`tone: 'vivid' | 'soft'`) tạo lớp ánh kính
+  phía trên và viền sáng; đặt ngay sau nền của thẻ, trong khung `overflow: 'hidden'`
+  bo `BorderRadius.lg`. Dùng ở StatHero, CaptureHero, TaskWidget, TemplateTile.
+
+## Header nổi kiểu thanh điều hướng — 28/11/2026
+
+- Base `ScreenWrapper`/`AppScreenLayout` có prop tùy chọn `floatingHeader` (mặc định
+  tắt; thay đổi Core đã được người dùng phê duyệt). Bật lên thì nội dung cuộn hiện rõ
+  bên dưới và quanh header giống hệt thanh điều hướng dưới — không có đường cắt, không
+  có dải che; riêng vùng thanh trạng thái có dải gần đặc (97% → 92%, mờ dần trong khe
+  8 dp phía trên header) để chữ cuộn lên không chồng lên giờ và biểu tượng. Mọi màn
+  EveSense bật.
+- Trạng thái rỗng của mọi phân đoạn trong Hoạt động nằm trong `AppCard surface="theme"
+  shadow="none"` cho đồng bộ với Lần gửi và Hồ sơ.
+- Các màn trong tab truyền `indicatorInsets={useTabBarIndicatorInsets()}` để thanh cuộn
+  dừng phía trên thanh điều hướng nổi (tính theo `getNavHeight` của base + vùng an toàn).
+
+## Thanh cuộn base — 28/11/2026
+
+- Không dùng `ScrollView` của React Native trực tiếp trong màn sản phẩm; dùng
+  `AppScrollView` của base (kể cả thanh ngang và vùng chat). Hàng chip/story cuộn
+  ngang vẫn cuộn được nhưng đặt `indicatorVisible={false}` (không hiện thanh cuộn) và
+  `removeClippedSubviews={false}` (hàng ngắn có gradient SVG, không cần tối ưu cắt view). Hàng chỉ vài chip cố định
+  (như chip ngữ cảnh của khung chat) dùng `View` hàng ngang thường, không dùng
+  `AppScrollView` (đặt `flex: 1` trong hàng ngang sẽ bị co về bề rộng 0).
+- Khung chat: gợi ý nhanh chỉ hiện khi chưa có tin nhắn; chữ trạng thái "Bản nháp"
+  chỉ hiện dưới tin nhắn cuối cùng.
+
+## Tương phản & chống "AI slop" — 28/11/2026
+
+- Mọi bề mặt màu đậm có chữ trắng phải dựng từ `vividBase(color)`; chữ màu trên nền
+  tô nhạt dùng `readableHue(color, nền)`. Test `evesense-contrast.test.ts` kiểm tra
+  WCAG AA (≥ 4.5:1) cho mọi màu nhóm mẫu và mọi màu nhấn, cả Sáng lẫn Tối.
+- Một bề mặt = một sắc độ (theo màu nhấn hoặc màu nhóm). Không trộn tím–hồng, không
+  xoay icon, không lặp số liệu giữa các màn, không lặp chữ (ẩn phụ đề khi trùng tiêu đề).
+- Bo góc chỉ dùng token `BorderRadius` (thẻ/ô/bong bóng `lg`, chip trong `md`).
+
+## Lớp hiệu ứng kiểu Apple — 28/11/2026
+
+Các thành phần hình ảnh dành riêng cho EveSense nằm ở `src/screens/EveSenseShared/`
+(không phải Core): `GradientSurface`, `GradientRing`, `PressableScale`, `FadeInView`,
+`StatHero` và tiện ích màu `withAlpha`/`tint`. Quy tắc: không dùng `rgba()` trực tiếp
+làm `stopColor` của SVG (Android bỏ qua alpha — `GradientSurface` tự tách thành
+`stopOpacity`); mọi animation phải tắt khi bật Giảm chuyển động; màu theo nhóm mẫu
+lấy từ `CATEGORY_COLORS`; trạng thái chọn của nút tròn truyền qua
+`accessibilityState`. Màn hình sửa tác vụ hiển thị bản xem trước `TaskChip` đúng như viên
+thuốc sẽ hiện ở dock tab Ghi nhận; nút khôi phục dùng `tonal`, nút xóa dùng `danger`. Tiêu đề mỗi khối/panel dùng `CupertinoIconTile` (size sm/md) + chữ đậm; trạng thái
+dùng pill nhạt có chấm màu thay vì nhiều badge xếp chồng. Animation lặp vô hạn chỉ chạy khi màn hình đang focus (`useIsFocused`) để tiết kiệm pin
+và để UI có thể về trạng thái idle. Không chạy Prettier toàn file cho file đang có định dạng
+riêng — chỉ sửa đúng đoạn cần thiết.
+
+## Kiến trúc thông tin mới — 28/11/2026
+
+Theo `docs/IA_REDESIGN_EVESENSE.md`. Tab Ghi nhận chỉ giữ thanh mẫu dạng story, thẻ
+ghi nhận, nhắc kết nối, danh sách tác vụ nhanh và tối đa 3 mục gần đây; lịch sử gửi,
+kho hồ sơ và hàng đợi trên máy ở tab Hoạt động. Cài đặt là danh sách nhóm kiểu
+Telegram; mọi thứ kỹ thuật (chế độ xử lý, kết nối, AI trên máy, kho workflow, tiện
+ích) nằm ở màn hình Nâng cao. Tính năng giọng nói còn mô phỏng phải gắn nhãn
+"Thử nghiệm". Không chèn thuật ngữ kỹ thuật (webhook, gateway, blueprint, Docker)
+vào các tab chính.
+
+## Kiểm tra AI trên thiết bị — 05/11/2026
+
+OnDeviceAiPanel ở Settings dùng snapshot read-only trong component, không tạo
+persist/global store khác. DeviceProbe đọc Android /proc/meminfo + FileAccess.df,
+không có RAM iOS thì unknown/fail-closed. Probe timeout3s, chặn dữ liệu sai/cũ,
+recheck/foreground mới đọc lại. Không tải model, đổi routing hoặc gửi Cloud.
+Candidate ngôn ngữ/RAM/disk là ngân sách an toàn ban đầu, chưa phải benchmark.
+`hardwareEligible` không đủ để mở installer; runtime hiện not_integrated nên
+canInstall=false. Không gọi keyword parser là LLM; text model không nhận ảnh/
+audio. Thêm engine/dependency/native cần duyệt Rule0 riêng, không kế thừa quyền
+bốn file Core của archive. [Báo cáo](eveSense/ho-so-du-an/bao-cao/on-device-ai-2026-11-05/README.md).
+
+
+## Kho hội thoại/minh chứng — 05/11/2026
+
+Người dùng đã duyệt đúng 4 file types/templates/schema/store. Store persist v2
+migrate v0/v1, chỉ giữ index metadata; binary/messages nằm trong private Documents.
+Không đổi common/navigation/native/dependencies. 4 preset mới mặc định archive OFF;
+config cũ không phát sinh lưu/gửi mới. Backup cấu hình giữ tùy chọn archive của task,
+không xuất index, hội thoại hoặc tệp. Xem
+[triển khai và kiểm chứng](eveSense/ho-so-du-an/tai-lieu/kho-minh-chung-2026-11-05/IMPLEMENTATION_STATUS.md).
+
+Archive service dùng immutable revision + receipt riêng, SHA-256 media và serialized
+index commit/rollback. Kiểm quota cả orphan/trash, 200 hồ sơ/256 MiB; không tự xóa.
+Lưu local trước Cloud; attempted event không được tự gửi lại sau timeout/mất receipt.
+Chỉ cloud_saved khi event/policy và đủ file IDs khớp; HTTP 200 riêng lẻ chưa đủ.
+Local-only/Edge không gọi Cloud để lưu hồ sơ; Drive-only cần kết nối Cloud. Lựa chọn
+Chỉ lưu hồ sơ trên máy bỏ qua business dispatch/queue/history. Không tự đồng bộ lại.
+
+UI/style mới nằm trong màn tính năng, styles.ts/StyleSheet và tokens. TemplateLibrary
+rail ngang flexGrow 0 để không kéo giãn khi lọc ít thẻ. Không dùng hint Calendar cho
+preset archive. Gallery đọc ảnh/TXT và hội thoại; PDF/audio giữ raw, chưa có preview.
+Chỉ lưu khi xác nhận, không lưu nháp đã bỏ, không tự ghi âm/video. Privacy flags của
+archive không thay đổi nội dung cần gửi cho tác vụ nghiệp vụ. Các workflow Cloud cần
+cấu hình/UAT riêng; blueprint 06 chỉ xử lý hóa đơn + ảnh/snapshot/Sheets.
+
+## Bảo vệ bản nháp khi đóng — 05/11/2026
+
+`MultimodalDialogueSheet` kiểm tra nội dung chưa gửi trước khi đóng: message,
+composer, ảnh/tệp, Data URI chưa hoàn tất và phiên capture. Notice/nút Tiếp tục
+sửa/Bỏ bản nháp ở chân modal hiện có; không thêm Modal hoặc che điều khiển dừng
+thu/nhập giọng nói. Giữ lại không reset draft; Back ưu tiên đóng viewer, hủy notice,
+đóng menu, hủy edit rồi mới yêu cầu đóng draft. Gửi bị khóa trong bước xác nhận.
+Discard rõ ràng mới gọi onClose để cleanup native hiện có; draft trống hoặc
+receipt thành công đóng ngay. Không lưu qua restart/đóng app hoặc đổi store.
+[Hướng dẫn và kiểm chứng](eveSense/ho-so-du-an/bao-cao/ui-bao-ve-ban-nhap-2026-11-05/README.md).
+
+## Chat dạng bản nháp và ảnh — 04/11/2026
+
+`useDialogueDraft` chỉ giữ state cục bộ của modal; ID message ổn định trong phiên,
+không dùng làm eventId giao thức và không ghi AsyncStorage. Khi sửa message,
+giữ composer đang gõ riêng rồi phục hồi sau lưu/hủy; payload note thay đúng vị
+trí, không nhân đôi bản cũ. Chưa được gửi khi đang sửa hoặc xác nhận xóa. Xóa chỉ
+sau lựa chọn rõ ràng, không sửa nhật ký hoặc xóa tại dịch vụ đích.
+
+Preview ảnh vẫn phải qua native onLoad và guard version. Viewer hiển thị contain
+trong modal hiện có, ẩn nội dung phía sau khỏi touch/trợ năng và blur input; Back
+đóng viewer trước. Hủy camera/photos giữ ảnh cũ. Không mở viewer khi capture/audio
+bận, để điều khiển dừng thu không bị che. Sau xác nhận gửi, thao tác chỉnh sửa bị
+khóa; viewer còn xem được dưới dạng chỉ đọc.
+Home dùng frame vuông tối; đó là launcher cho camera native, không phải feed
+camera đang chạy. Không thay store/common/navigation/native/dependencies.
+[Nguồn thiết kế và kiểm chứng](eveSense/ho-so-du-an/bao-cao/ui-telegram-locket-2026-11-04/README.md).
+
+## Nhật ký gửi có tìm kiếm và lọc — 04/11/2026
+
+`EveSenseHome/components/DispatchHistoryPanel` chỉ đọc metadata hiện có, không
+ghi store, sửa queue hoặc gọi mạng khi tìm/lọc/xem chi tiết/đọc lại. Tìm kiếm
+chuẩn hóa NFC và bỏ dấu bằng helper sẵn có, kết hợp mọi từ khóa với bộ lọc.
+Nhóm completed chỉ nhận `completed`; accepted/queued thuộc chưa xác nhận,
+review/error/unknown thuộc cần xem lại. Nhãn VI/EN và giải thích từng trạng thái
+không được suy diễn kết quả nghiệp vụ từ HTTP 2xx.
+
+State từ khóa/bộ lọc/biên nhận mở/phân trang nằm trong component; không lưu bền
+hoặc thêm storage listener. Giữ thứ tự từ journal, xem trước 3/tăng thêm 10, hủy cập nhật
+async sau blur/unmount. Tái sử dụng AppInput/AppButton/AppBadge/AppCard; style
+cục bộ với token, tối thiểu 44dp cho nút và badge tự tăng chiều cao khi chữ xuống dòng.
+Xem [báo cáo triển khai](eveSense/ho-so-du-an/bao-cao/ui-nhat-ky-2026-11-04/README.md).
+
+Đợt UI thân thiện tiếp theo: nhãn hiển thị là Hoạt động gần đây, badge dùng
+`shortStates`; tìm kiếm vẫn nhận cả `states` cũ. Filter cuộn ngang một hàng;
+HTTP và diễn giải dài nằm trong Chi tiết/Về lịch sử hoạt động. Không ẩn dữ liệu
+khỏi khả năng tra cứu. Home đặt ba hành động có nhãn riêng; mic chỉ kích hoạt
+ở `onPress`, không chạy từ `onPressOut` khi hủy chạm hoặc cuộn.
+
+Copilot focus ô nhập từ `Modal.onShow` khi nguồn là `quick_chip`. Riêng modal
+này dùng `statusBarTranslucent=false` để tránh dịch khung chat trên Android khi
+bàn phím mở; giữ KeyboardAvoidingView và safe area hiện có. Đây là xử lý cục bộ,
+không đổi ScreenWrapper, native hoặc mẫu keyboard avoidance của Base. Xem
+[ảnh và kiểm chứng](eveSense/ho-so-du-an/bao-cao/ui-than-thien-2026-11-04/README.md).
+
+## Hồ sơ dự án EveSense
+
+Đầu ra tài liệu/BA riêng của app đặt tại `docs/eveSense/ho-so-du-an/`: `tai-lieu/`,
+`bao-cao/`, `bieu-do/`, `tai-nguyen/`. Cập nhật chỉ mục khi thêm đầu ra, ghi version,
+nguồn/hash, giả định và trạng thái review. Giữ tài liệu gốc hiện có làm nguồn duy
+nhất, dùng link trong chỉ mục. Không đưa mã xưởng/skill/vendor, tiêu chuẩn có giấy
+phép riêng, credentials hoặc dữ liệu người dùng vào hồ sơ Git. Biểu đồ đã sửa phải
+export/rà ảnh mới. Asset chạy trong app vẫn thuộc `src/assets/`.
+
+Đợt `2026-11-04-chi-tiet` phân biệt view AS-IS từ code và view blueprint mẫu chưa
+deploy. Báo cáo filter probe phải ghi rõ diễn giải local/typed inputs, counterexample
+và giới hạn, không ghi là Make runtime test. UAT matrix tách local evidence có mocks
+khỏi thực thi thật; quyết định đề xuất không tự trở thành approved baseline.
+
 ## 0. Quy Tắc Bất Khả Xâm Phạm: Không Tự Ý Sửa Đổi Code Base & Component Core (Phải Xin Phép Trước)
 
 - **TUYỆT ĐỐI KHÔNG TỰ Ý SỬA ĐỔI, XÓA BỎ HOẶC THAY ĐỔI HÀNH VI** của các Component Core (`src/components/common/`: `AppHeader`, `AppButton`, `AppScreenLayout`, `ScreenWrapper`, `AppCard`, `AppText`, `AppInput`, `AppBottomNav`, `AppSearchBar`...), các hooks nền tảng hoặc cấu trúc Base khi chưa được người dùng cho phép rõ ràng.
@@ -39,7 +309,7 @@ Dự án duy trì kho lưu trữ `App-CrossPlatform` là **mã nguồn nguyên v
     - Quy chuẩn kịch bản Tự động hóa: Trong Make.com hoặc n8n, luôn đặt một bộ lọc (Filter) kiểm tra `event = evesense.task.triggered` trước nhánh ghi dữ liệu vào Google Sheets hoặc Notion để các lượt Ping kiểm tra không tạo dòng trống.
   - Quy chuẩn Màu Tương Phản WCAG AA cho Nút Bấm Primary:
     - Toàn bộ 6 bảng màu (`cyan`, `blue`, `emerald`, `violet`, `amber`, `rose`) ở cả chế độ Sáng và Tối được chuẩn hóa màu Primary đạt độ tương phản $\ge 4.7:1$ so với nền trắng (`#FFFFFF`). Đảm bảo text và icon trên các nút bấm Primary (`Chụp ảnh quét`, `Xác nhận gửi đi`, `Áp dụng Icon`) luôn hiển thị sắc nét màu trắng tinh tế, tuyệt đối không bị chuyển sang màu đen.
-- Root stack mở `MainTabs` ngay gồm 4 tab điều hướng chuẩn: `EveSenseHome` (Tác vụ), `GestureVoiceSettings` (Cử chỉ & Macro cảm biến), `TemplateLibrary` (Thư viện mẫu & Kịch bản Make.com), `EveSenseSettings` (Cài đặt) dùng React Navigation bottom-tabs v7 và `AppBottomNav`. AppBottomNav nhận trạng thái thật từ navigator, phát tabPress/tabLongPress; Android Back về tab Tác vụ. TemplateDetails/QuickTaskEditor nằm trên root stack; lưu/xóa xong popTo MainTabs với screen EveSenseHome. Link thư viện/cài đặt/cử chỉ dùng nested linking; ID từ deep link vẫn kiểm tra lúc chạy.
+- Root stack mở `MainTabs` ngay gồm 4 tab: `EveSenseHome` (Ghi nhận), `Activity` (Hoạt động: lần gửi · hồ sơ · trên máy), `TemplateLibrary` (Mẫu), `EveSenseSettings` (Cài đặt), dùng React Navigation bottom-tabs v7 và `AppBottomNav`. AppBottomNav nhận trạng thái thật từ navigator, phát tabPress/tabLongPress; Android Back về tab Ghi nhận. TemplateDetails, QuickTaskEditor, `GestureVoiceSettings` (`settings/shortcuts`) và `AdvancedSettings` (`settings/advanced`) nằm trên root stack; lưu/xóa tác vụ xong popTo MainTabs với screen EveSenseHome. ID từ deep link vẫn kiểm tra lúc chạy.
   - Tối ưu Trải nghiệm Tìm kiếm & Thẻ Mẫu:
     - Trong Dynamic Island capsule (`AppHeader`), ẩn nút tròn quay lại `<` khi đang tìm kiếm để nhường không gian tối đa cho ô nhập liệu và nút "Hủy", tránh chật chội.
     - Thẻ Kịch Bản Make.com trong Thư viện: Tích hợp chạm để tự động sao chép đường dẫn kịch bản vào clipboard kèm haptic feedback và thông báo Toast.
@@ -522,3 +792,106 @@ Không nhúng URL Make thật vào mẫu mặc định hoặc tài liệu versio
 ### Configuration backup and delivery receipts
 
 Backup chỉ dùng allowlist `configurationSchema`, format/version rõ ràng, không xuất login/media/chat/queue. JSON chứa thông tin kết nối chưa mã hóa: cần consent trước Share, preview hostname/counts trước import và xác nhận thay thế. Restore chỉ qua action store đã được phê duyệt, cùng mutation queue/validation/rollback; không ghi trực tiếp AsyncStorage từ màn hình. Ba preference contrast/shadow/control variant phải được persist. HTTP 2xx chỉ là accepted; completed đòi status nghiệp vụ cùng eventId khớp. Lỗi ghi lịch sử không được gây gửi lặp. Nhật ký metadata tối đa 100, không chứa nội dung thu nhận hoặc credentials.
+
+Phản hồi AI từ scenario cũ vẫn được hiển thị kèm trạng thái accepted/chưa xác nhận nghiệp vụ nếu thiếu eventId. Các mẫu 01–04 echo eventId sau action thật; chỉnh blueprint trong repo không tự cập nhật scenario Make. Chỉ status nghiệp vụ cùng eventId khớp mới được gắn completed.
+
+Xác minh cuối lượt backup/delivery: app lint/TypeScript sạch, 17 suites / 165 tests PASS; Share sheet và restore snapshot qua UI Android đã kiểm tra, mở lại app giữ cấu hình/kích thước. Server test và blueprint validation PASS; không gửi Make thật. Bằng chứng và giới hạn trong `docs/eveSense/BACKUP_AND_DELIVERY_2026-11-03.md` (từ root mobile repo).
+
+### Phân biệt UI mô phỏng và chức năng thiết bị thật
+
+Không gọi waveform Animated/timer là thu âm, nhận diện lệnh, phát hiện sensor hoặc engine realtime. Các lựa chọn giọng/wakeword/TTS chưa có engine phải ghi rõ preference/mô phỏng; stop/unmount hủy timer demo. Với ảnh thu nhận, parser header/size không đủ xác nhận tệp đọc được: chỉ bật gửi và đưa byte vào draft khi Native Image onLoad; onError giữ note/chặn gửi, callback preview cũ phải bị vô hiệu hóa. Không bỏ nút để che feature chưa tích hợp. QA phải báo hardware chưa triển khai và Cloud chưa xác minh tách khỏi lint/tsc/Jest.
+
+
+## Native capture — 04/11/2026
+
+Sáu dependency và quyền native đã được người dùng duyệt. Android đã build/cài và kiểm tra camera chụp ảnh thật, photo picker, PDF/TXT/M4A, ghi âm/dừng/nghe lại. Nút micro ghi M4A/AAC tối đa 60 giây; nút sóng âm chuyển lời nói thành chữ qua recognizer hệ điều hành. Edge chỉ chấp nhận model ngoại tuyến đã cài, không tự tải hoặc fallback mạng. iOS chưa được build/runtime trên Linux.
+
+Tối đa 3 tệp, 2 MiB/tệp; provider không báo kích thước cần tải tệp về máy trước. JSON gửi webhook tối đa 5 MiB theo byte UTF-8, không gửi URI/cache path. Payload offline trên 16 KiB được lưu trong Documents riêng, index AsyncStorage bị giới hạn 1 MiB để tránh tràn SQLite CursorWindow. Hàng đợi vẫn là plaintext; mục lỗi mạng/408/429/5xx được tự gửi lại theo backoff khi app mở (cùng `event_id`, không trùng). `recordingSession.ts` và hook cục bộ quản lý quyền/start/stop/background, dọn đúng file app sở hữu và tránh callback của bản nháp cũ can thiệp bản mới. Nút hoàn tất/đóng biên nhận đóng dialog mà không gửi lại tác vụ.
+
+Kết quả byte, giới hạn STT/host microphone và ảnh UI: `docs/eveSense/NATIVE_MEDIA_VERIFICATION_2026-11-04.md` (đường dẫn tính từ root mobile repo). Ba gates cuối: lint/TypeScript sạch, 21 suites / 203 tests pass. Không thay common/navigation/store; toàn bộ cấu hình cá nhân được đối chiếu giống bản trước khi cài APK.
+
+Launcher workspace dev mặc định thêm `--active-arch-only` để build đúng kiến trúc thiết bị đang kết nối, giảm tải khi thử native. Giữ nguyên lựa chọn `reactNativeArchitectures` rõ ràng hoặc APK `--binary-path`; không đổi cấu hình ABI/release của mobile repo. Script workspace là cấu hình local ngoài hai Git repo; hướng dẫn trong `docs/LOCAL_DEVELOPMENT.md`.
+
+
+## Rà giao diện Cử chỉ — 04/11/2026
+
+Đối chiếu Home, hộp thoại native và màn Cử chỉ trên emulator với cấu hình cỡ chữ nhỏ hiện có. Chỉnh cục bộ GestureVoiceSettings: chip tác vụ/độ nhạy có vùng chạm tối thiểu44dp, nhãn/trạng thái có thể xuống dòng, thẻ giọng có khoảng cách cho badge. Dùng Typography/Colors/ControlSize từ tokens, đưa toàn bộ motion/tone style vào styles.ts qua StyleSheet.create; không sửa common/store/navigation/native/dependencies. Giữ đủ nút mô phỏng, các lựa chọn giọng và ánh xạ cử chỉ.
+
+Mô tả mới phân biệt ghi âm thật ở Tác vụ với mô phỏng tại màn Cử chỉ, không nói buông micro sẽ gửi ngay. Tiêu đề giọng nêu rõ chưa phát âm thanh; wakeword/TTS/accelerometer vẫn cần tích hợp như báo cáo native. Bằng chứng/QA mới nằm trong docs/eveSense/UI_POLISH_2026-11-04.md.
+
+
+## Workspace Git và onboarding team — 04/11/2026
+
+Mobile vẫn là repo độc lập trên `feat/evesense`; repo workspace cha ghim `app/` và `server/` bằng Git submodules. Khi có workspace, đọc `docs/TEAM_SETUP.md` tại workspace root và chạy `npm run setup`, sau đó `npm run dev` tại root. Nếu chỉ clone mobile, dùng hướng dẫn mobile hiện có. Commit/push repo con trước rồi mới cập nhật con trỏ repo cha; không commit trong detached HEAD. Credentials và dữ liệu app/AVD không được chuyển bằng Git.
+
+Workspace và Gateway đã có remote GitHub: [EveSense-Workspace](https://github.com/Tunhoclaptrinh/EveSense-Workspace), [EveSense-Gateway](https://github.com/Tunhoclaptrinh/EveSense-Gateway). Hướng dẫn clone/setup cho team: [TEAM_SETUP.md](https://github.com/Tunhoclaptrinh/EveSense-Workspace/blob/main/docs/TEAM_SETUP.md). Git dùng SSH; không cần gh auth login để push khi SSH key đã hoạt động.
+
+
+### Workflow catalog and deferred model artifacts — 2026-11-05
+
+WorkflowCatalogPanel is feature-local to TemplateLibrary; styles use tokens in
+styles.ts. Bundled manifests are generated from server/src/modules/workflows/catalog
+by root pnpm workflows:sync; workflows:check verifies canonical blueprint hashes,
+Gateway asset copies and app snapshot. Validate strict bounded schemas; metadata
+cannot define executable/credential fields or mutate global routing/connections.
+Keep Cloud setup_required until independently configured/UAT. GET catalog is public
+reviewed metadata; manual reads never forward saved auth, cookies/device IDs or task
+payloads. Retain current catalog on failure; remote state stays screen-local.
+Sharing paths uses OS Share because existing Base clipboard is in-memory only.
+
+Native dependency/runtime proposal is deferred by explicit user decision. No weights
+or module integration. modelInstaller is an unwired port/guard factory with pinned
+package revisions, consent, fresh checks, size/hash verification, partial/atomic
+commit and scoped cancellation/removal; mock tests are not inference benchmarks.
+Preserve current Core/store/native/dependencies; broader past archive approval does
+not authorize this runtime. See the app dossier workflow-catalog-2026-11-05 report.
+
+
+### Approved native runtime bridge — 2026-11-05
+
+The owner explicitly approved the previously deferred native proposal: pin
+llama.rn0.13.0-rc.9, update pnpm lock and necessary native autolink/build only.
+Keep common/navigation/store/RN and OS permissions unchanged. The native runtime
+probe lazily installs JSI and reads backend metadata, single-flight with a3s UI
+deadline; it never creates a model context or downloads weights. Linked status
+must remain distinct from hardware eligibility and inference readiness. The
+installer remains unwired/canInstall=false, so no misleading download action.
+Snapshot/foreground guards preserve screen lifecycle; fallback uses existing
+parser. Follow the native-runtime-2026-11-05 dossier for verified build/runtime
+scope, upstream checksum artifacts and pnpm postinstall recovery. iOS/physical
+inference/release require separate evidence; never infer them from unit mocks.
+
+
+### Recent activity refinement —2026-11-05
+
+Keep dispatch-history behavior local to EveSenseHome/DispatchHistoryPanel. Sort a
+copy and group visible results by device calendar day; show full year/time in
+expanded details. Header search is on-demand and clears keywords when closed,
+retaining status filter; reset scrolls the filter rail to All without animation.
+Preserve loaded rows on read failure, stale-read guards,3/10paging and all7receipt
+states. No resend/polling or storage protocol change. Row heading and explicit
+Details button share one expanded ID. Header actions stack for large fonts/narrow
+screens; all targets stay44dp and styles use companion StyleSheet/tokens.
+Use React.ComponentRef<typeof ScrollView> for RN0.87 refs, not the old class type.
+Android QA uses existing records only, restores exact preferences and compares all
+storage hashes; never inject successful Cloud events for screenshots. Evidence is
+in the ui-activity-refinement-2026-11-05 app dossier,30suites/313tests pass.
+
+
+### Evidence archive panel refinement — 2026-11-05
+
+Keep archive presentation in EveSenseHome/components/EvidenceArchivePanel;
+ArchiveContents handles bounded conversation/media previews, presentation.ts
+handles metadata search/status/size. Sort copies; preview3 entries, more10,
+collapse. Search metadata only; never eagerly read every archive. Message
+preview10/more10 must not truncate the full text sent to OS Share. Read/remove/
+share/Drive errors are separate; single-flight and lifecycle/revision guards
+prevent duplicate actions and stale reads. Deleting B preserves opened A.
+Keep confirmation, original media, Drive metadata and existing privacy/quota
+instructions. Pending Drive is not saved Drive or completed business work.
+For keyboard visibility use the existing Home scrollRef, the native wrapper ref,
+keyboardDidShow/onLayout and measured viewportTop + token spacing. Clean up
+keyboard listeners; do not edit shared keyboard/Base/native behavior.
+Styles stay in companion styles.ts. No store/schema/dependency changes.
+Android evidence and mocked failure/paging coverage live in the app dossier
+ui-archive-refinement-2026-11-05;31suites/324tests and workspace17 pass.

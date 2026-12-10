@@ -1,0 +1,882 @@
+{
+  "method": "restricted local interpretation of JSON filters against synthetic typed inputs",
+  "make_runtime_executed": false,
+  "model_executed": false,
+  "production_writes": 0,
+  "blueprint_sha256": "a50a9cec85eebd5dcd73a80500cf5e0f7d963986b840fe7061596266b6f80286",
+  "cases": 34,
+  "contract_examples": 30,
+  "counterexamples": 4,
+  "limits": [
+    "No Make coercion/runtime emulation; unsupported operators fail closed",
+    "Counterexamples exercise filters after extraction, not Gemini prompt compliance",
+    "Case expectations are author assertions, not independent gold or owner approval"
+  ],
+  "results": [
+    {
+      "id": "expense-valid",
+      "payload": {
+        "event": "evesense.task.triggered",
+        "eventId": "synthetic-event",
+        "inferredIntent": "auto",
+        "note": "Synthetic input"
+      },
+      "ai": {
+        "intent": "expense",
+        "confidence": 0.95,
+        "expenseData": {
+          "vendor": "Synthetic shop",
+          "amount": 65000,
+          "currency": "VND"
+        }
+      },
+      "expected_routes": [
+        8
+      ],
+      "expectation_basis": "existing blueprint route contract",
+      "matched_routes": [
+        8
+      ],
+      "result": "contract_example_matches"
+    },
+    {
+      "id": "expense-missing-confidence",
+      "payload": {
+        "event": "evesense.task.triggered",
+        "eventId": "synthetic-event",
+        "inferredIntent": "auto",
+        "note": "Synthetic input"
+      },
+      "ai": {
+        "intent": "expense",
+        "expenseData": {
+          "vendor": "Synthetic shop",
+          "amount": 65000,
+          "currency": "VND"
+        }
+      },
+      "expected_routes": [
+        20
+      ],
+      "expectation_basis": "existing blueprint route contract",
+      "matched_routes": [
+        20
+      ],
+      "result": "contract_example_matches"
+    },
+    {
+      "id": "expense-low-confidence",
+      "payload": {
+        "event": "evesense.task.triggered",
+        "eventId": "synthetic-event",
+        "inferredIntent": "auto",
+        "note": "Synthetic input"
+      },
+      "ai": {
+        "intent": "expense",
+        "confidence": 0.89,
+        "expenseData": {
+          "vendor": "Synthetic shop",
+          "amount": 65000,
+          "currency": "VND"
+        }
+      },
+      "expected_routes": [
+        20
+      ],
+      "expectation_basis": "existing blueprint route contract",
+      "matched_routes": [
+        20
+      ],
+      "result": "contract_example_matches"
+    },
+    {
+      "id": "expense-confidence-boundary",
+      "payload": {
+        "event": "evesense.task.triggered",
+        "eventId": "synthetic-event",
+        "inferredIntent": "auto",
+        "note": "Synthetic input"
+      },
+      "ai": {
+        "intent": "expense",
+        "confidence": 0.9,
+        "expenseData": {
+          "vendor": "Synthetic shop",
+          "amount": 65000,
+          "currency": "VND"
+        }
+      },
+      "expected_routes": [
+        8
+      ],
+      "expectation_basis": "existing blueprint route contract",
+      "matched_routes": [
+        8
+      ],
+      "result": "contract_example_matches"
+    },
+    {
+      "id": "expense-missing-vendor",
+      "payload": {
+        "event": "evesense.task.triggered",
+        "eventId": "synthetic-event",
+        "inferredIntent": "auto",
+        "note": "Synthetic input"
+      },
+      "ai": {
+        "intent": "expense",
+        "confidence": 0.95,
+        "expenseData": {
+          "amount": 65000,
+          "currency": "VND"
+        }
+      },
+      "expected_routes": [
+        20
+      ],
+      "expectation_basis": "existing blueprint route contract",
+      "matched_routes": [
+        20
+      ],
+      "result": "contract_example_matches"
+    },
+    {
+      "id": "expense-missing-amount",
+      "payload": {
+        "event": "evesense.task.triggered",
+        "eventId": "synthetic-event",
+        "inferredIntent": "auto",
+        "note": "Synthetic input"
+      },
+      "ai": {
+        "intent": "expense",
+        "confidence": 0.95,
+        "expenseData": {
+          "vendor": "Synthetic shop",
+          "currency": "VND"
+        }
+      },
+      "expected_routes": [
+        20
+      ],
+      "expectation_basis": "existing blueprint route contract",
+      "matched_routes": [
+        20
+      ],
+      "result": "contract_example_matches"
+    },
+    {
+      "id": "expense-missing-currency",
+      "payload": {
+        "event": "evesense.task.triggered",
+        "eventId": "synthetic-event",
+        "inferredIntent": "auto",
+        "note": "Synthetic input"
+      },
+      "ai": {
+        "intent": "expense",
+        "confidence": 0.95,
+        "expenseData": {
+          "vendor": "Synthetic shop",
+          "amount": 65000
+        }
+      },
+      "expected_routes": [
+        20
+      ],
+      "expectation_basis": "existing blueprint route contract",
+      "matched_routes": [
+        20
+      ],
+      "result": "contract_example_matches"
+    },
+    {
+      "id": "inventory-valid",
+      "payload": {
+        "event": "evesense.task.triggered",
+        "eventId": "synthetic-event",
+        "inferredIntent": "auto",
+        "note": "Synthetic input"
+      },
+      "ai": {
+        "intent": "inventory",
+        "confidence": 0.95,
+        "inventoryData": {
+          "itemName": "Synthetic keys",
+          "location": "Drawer A"
+        }
+      },
+      "expected_routes": [
+        14
+      ],
+      "expectation_basis": "existing blueprint route contract",
+      "matched_routes": [
+        14
+      ],
+      "result": "contract_example_matches"
+    },
+    {
+      "id": "inventory-missing-confidence",
+      "payload": {
+        "event": "evesense.task.triggered",
+        "eventId": "synthetic-event",
+        "inferredIntent": "auto",
+        "note": "Synthetic input"
+      },
+      "ai": {
+        "intent": "inventory",
+        "inventoryData": {
+          "itemName": "Synthetic keys",
+          "location": "Drawer A"
+        }
+      },
+      "expected_routes": [
+        20
+      ],
+      "expectation_basis": "existing blueprint route contract",
+      "matched_routes": [
+        20
+      ],
+      "result": "contract_example_matches"
+    },
+    {
+      "id": "inventory-low-confidence",
+      "payload": {
+        "event": "evesense.task.triggered",
+        "eventId": "synthetic-event",
+        "inferredIntent": "auto",
+        "note": "Synthetic input"
+      },
+      "ai": {
+        "intent": "inventory",
+        "confidence": 0.89,
+        "inventoryData": {
+          "itemName": "Synthetic keys",
+          "location": "Drawer A"
+        }
+      },
+      "expected_routes": [
+        20
+      ],
+      "expectation_basis": "existing blueprint route contract",
+      "matched_routes": [
+        20
+      ],
+      "result": "contract_example_matches"
+    },
+    {
+      "id": "inventory-confidence-boundary",
+      "payload": {
+        "event": "evesense.task.triggered",
+        "eventId": "synthetic-event",
+        "inferredIntent": "auto",
+        "note": "Synthetic input"
+      },
+      "ai": {
+        "intent": "inventory",
+        "confidence": 0.9,
+        "inventoryData": {
+          "itemName": "Synthetic keys",
+          "location": "Drawer A"
+        }
+      },
+      "expected_routes": [
+        14
+      ],
+      "expectation_basis": "existing blueprint route contract",
+      "matched_routes": [
+        14
+      ],
+      "result": "contract_example_matches"
+    },
+    {
+      "id": "inventory-missing-itemName",
+      "payload": {
+        "event": "evesense.task.triggered",
+        "eventId": "synthetic-event",
+        "inferredIntent": "auto",
+        "note": "Synthetic input"
+      },
+      "ai": {
+        "intent": "inventory",
+        "confidence": 0.95,
+        "inventoryData": {
+          "location": "Drawer A"
+        }
+      },
+      "expected_routes": [
+        20
+      ],
+      "expectation_basis": "existing blueprint route contract",
+      "matched_routes": [
+        20
+      ],
+      "result": "contract_example_matches"
+    },
+    {
+      "id": "inventory-missing-location",
+      "payload": {
+        "event": "evesense.task.triggered",
+        "eventId": "synthetic-event",
+        "inferredIntent": "auto",
+        "note": "Synthetic input"
+      },
+      "ai": {
+        "intent": "inventory",
+        "confidence": 0.95,
+        "inventoryData": {
+          "itemName": "Synthetic keys"
+        }
+      },
+      "expected_routes": [
+        20
+      ],
+      "expectation_basis": "existing blueprint route contract",
+      "matched_routes": [
+        20
+      ],
+      "result": "contract_example_matches"
+    },
+    {
+      "id": "calendar-valid",
+      "payload": {
+        "event": "evesense.task.triggered",
+        "eventId": "synthetic-event",
+        "inferredIntent": "auto",
+        "note": "Synthetic input"
+      },
+      "ai": {
+        "intent": "calendar",
+        "confidence": 0.95,
+        "calendarData": {
+          "title": "Synthetic meeting",
+          "startTime": "2026-11-05T09:00:00+07:00",
+          "endTime": "2026-11-05T10:00:00+07:00",
+          "location": "Room A"
+        }
+      },
+      "expected_routes": [
+        11
+      ],
+      "expectation_basis": "existing blueprint route contract",
+      "matched_routes": [
+        11
+      ],
+      "result": "contract_example_matches"
+    },
+    {
+      "id": "calendar-missing-confidence",
+      "payload": {
+        "event": "evesense.task.triggered",
+        "eventId": "synthetic-event",
+        "inferredIntent": "auto",
+        "note": "Synthetic input"
+      },
+      "ai": {
+        "intent": "calendar",
+        "calendarData": {
+          "title": "Synthetic meeting",
+          "startTime": "2026-11-05T09:00:00+07:00",
+          "endTime": "2026-11-05T10:00:00+07:00",
+          "location": "Room A"
+        }
+      },
+      "expected_routes": [
+        20
+      ],
+      "expectation_basis": "existing blueprint route contract",
+      "matched_routes": [
+        20
+      ],
+      "result": "contract_example_matches"
+    },
+    {
+      "id": "calendar-low-confidence",
+      "payload": {
+        "event": "evesense.task.triggered",
+        "eventId": "synthetic-event",
+        "inferredIntent": "auto",
+        "note": "Synthetic input"
+      },
+      "ai": {
+        "intent": "calendar",
+        "confidence": 0.89,
+        "calendarData": {
+          "title": "Synthetic meeting",
+          "startTime": "2026-11-05T09:00:00+07:00",
+          "endTime": "2026-11-05T10:00:00+07:00",
+          "location": "Room A"
+        }
+      },
+      "expected_routes": [
+        20
+      ],
+      "expectation_basis": "existing blueprint route contract",
+      "matched_routes": [
+        20
+      ],
+      "result": "contract_example_matches"
+    },
+    {
+      "id": "calendar-confidence-boundary",
+      "payload": {
+        "event": "evesense.task.triggered",
+        "eventId": "synthetic-event",
+        "inferredIntent": "auto",
+        "note": "Synthetic input"
+      },
+      "ai": {
+        "intent": "calendar",
+        "confidence": 0.9,
+        "calendarData": {
+          "title": "Synthetic meeting",
+          "startTime": "2026-11-05T09:00:00+07:00",
+          "endTime": "2026-11-05T10:00:00+07:00",
+          "location": "Room A"
+        }
+      },
+      "expected_routes": [
+        11
+      ],
+      "expectation_basis": "existing blueprint route contract",
+      "matched_routes": [
+        11
+      ],
+      "result": "contract_example_matches"
+    },
+    {
+      "id": "calendar-missing-title",
+      "payload": {
+        "event": "evesense.task.triggered",
+        "eventId": "synthetic-event",
+        "inferredIntent": "auto",
+        "note": "Synthetic input"
+      },
+      "ai": {
+        "intent": "calendar",
+        "confidence": 0.95,
+        "calendarData": {
+          "startTime": "2026-11-05T09:00:00+07:00",
+          "endTime": "2026-11-05T10:00:00+07:00",
+          "location": "Room A"
+        }
+      },
+      "expected_routes": [
+        20
+      ],
+      "expectation_basis": "existing blueprint route contract",
+      "matched_routes": [
+        20
+      ],
+      "result": "contract_example_matches"
+    },
+    {
+      "id": "calendar-missing-startTime",
+      "payload": {
+        "event": "evesense.task.triggered",
+        "eventId": "synthetic-event",
+        "inferredIntent": "auto",
+        "note": "Synthetic input"
+      },
+      "ai": {
+        "intent": "calendar",
+        "confidence": 0.95,
+        "calendarData": {
+          "title": "Synthetic meeting",
+          "endTime": "2026-11-05T10:00:00+07:00",
+          "location": "Room A"
+        }
+      },
+      "expected_routes": [
+        20
+      ],
+      "expectation_basis": "existing blueprint route contract",
+      "matched_routes": [
+        20
+      ],
+      "result": "contract_example_matches"
+    },
+    {
+      "id": "calendar-missing-endTime",
+      "payload": {
+        "event": "evesense.task.triggered",
+        "eventId": "synthetic-event",
+        "inferredIntent": "auto",
+        "note": "Synthetic input"
+      },
+      "ai": {
+        "intent": "calendar",
+        "confidence": 0.95,
+        "calendarData": {
+          "title": "Synthetic meeting",
+          "startTime": "2026-11-05T09:00:00+07:00",
+          "location": "Room A"
+        }
+      },
+      "expected_routes": [
+        20
+      ],
+      "expectation_basis": "existing blueprint route contract",
+      "matched_routes": [
+        20
+      ],
+      "result": "contract_example_matches"
+    },
+    {
+      "id": "incident-valid",
+      "payload": {
+        "event": "evesense.task.triggered",
+        "eventId": "synthetic-event",
+        "inferredIntent": "auto",
+        "note": "Synthetic input"
+      },
+      "ai": {
+        "intent": "incident",
+        "confidence": 0.95,
+        "incidentData": {
+          "description": "Synthetic pump stopped",
+          "severity": "MEDIUM"
+        }
+      },
+      "expected_routes": [
+        17
+      ],
+      "expectation_basis": "existing blueprint route contract",
+      "matched_routes": [
+        17
+      ],
+      "result": "contract_example_matches"
+    },
+    {
+      "id": "incident-missing-confidence",
+      "payload": {
+        "event": "evesense.task.triggered",
+        "eventId": "synthetic-event",
+        "inferredIntent": "auto",
+        "note": "Synthetic input"
+      },
+      "ai": {
+        "intent": "incident",
+        "incidentData": {
+          "description": "Synthetic pump stopped",
+          "severity": "MEDIUM"
+        }
+      },
+      "expected_routes": [
+        20
+      ],
+      "expectation_basis": "existing blueprint route contract",
+      "matched_routes": [
+        20
+      ],
+      "result": "contract_example_matches"
+    },
+    {
+      "id": "incident-low-confidence",
+      "payload": {
+        "event": "evesense.task.triggered",
+        "eventId": "synthetic-event",
+        "inferredIntent": "auto",
+        "note": "Synthetic input"
+      },
+      "ai": {
+        "intent": "incident",
+        "confidence": 0.89,
+        "incidentData": {
+          "description": "Synthetic pump stopped",
+          "severity": "MEDIUM"
+        }
+      },
+      "expected_routes": [
+        20
+      ],
+      "expectation_basis": "existing blueprint route contract",
+      "matched_routes": [
+        20
+      ],
+      "result": "contract_example_matches"
+    },
+    {
+      "id": "incident-confidence-boundary",
+      "payload": {
+        "event": "evesense.task.triggered",
+        "eventId": "synthetic-event",
+        "inferredIntent": "auto",
+        "note": "Synthetic input"
+      },
+      "ai": {
+        "intent": "incident",
+        "confidence": 0.9,
+        "incidentData": {
+          "description": "Synthetic pump stopped",
+          "severity": "MEDIUM"
+        }
+      },
+      "expected_routes": [
+        17
+      ],
+      "expectation_basis": "existing blueprint route contract",
+      "matched_routes": [
+        17
+      ],
+      "result": "contract_example_matches"
+    },
+    {
+      "id": "incident-missing-description",
+      "payload": {
+        "event": "evesense.task.triggered",
+        "eventId": "synthetic-event",
+        "inferredIntent": "auto",
+        "note": "Synthetic input"
+      },
+      "ai": {
+        "intent": "incident",
+        "confidence": 0.95,
+        "incidentData": {
+          "severity": "MEDIUM"
+        }
+      },
+      "expected_routes": [
+        20
+      ],
+      "expectation_basis": "existing blueprint route contract",
+      "matched_routes": [
+        20
+      ],
+      "result": "contract_example_matches"
+    },
+    {
+      "id": "incident-missing-severity",
+      "payload": {
+        "event": "evesense.task.triggered",
+        "eventId": "synthetic-event",
+        "inferredIntent": "auto",
+        "note": "Synthetic input"
+      },
+      "ai": {
+        "intent": "incident",
+        "confidence": 0.95,
+        "incidentData": {
+          "description": "Synthetic pump stopped"
+        }
+      },
+      "expected_routes": [
+        20
+      ],
+      "expectation_basis": "existing blueprint route contract",
+      "matched_routes": [
+        20
+      ],
+      "result": "contract_example_matches"
+    },
+    {
+      "id": "expense-amount-0",
+      "payload": {
+        "event": "evesense.task.triggered",
+        "eventId": "synthetic-event",
+        "inferredIntent": "auto",
+        "note": "Synthetic input"
+      },
+      "ai": {
+        "intent": "expense",
+        "confidence": 0.95,
+        "expenseData": {
+          "vendor": "Synthetic shop",
+          "amount": 0,
+          "currency": "VND"
+        }
+      },
+      "expected_routes": [
+        20
+      ],
+      "expectation_basis": "existing blueprint route contract",
+      "matched_routes": [
+        20
+      ],
+      "result": "contract_example_matches"
+    },
+    {
+      "id": "expense-amount--1",
+      "payload": {
+        "event": "evesense.task.triggered",
+        "eventId": "synthetic-event",
+        "inferredIntent": "auto",
+        "note": "Synthetic input"
+      },
+      "ai": {
+        "intent": "expense",
+        "confidence": 0.95,
+        "expenseData": {
+          "vendor": "Synthetic shop",
+          "amount": -1,
+          "currency": "VND"
+        }
+      },
+      "expected_routes": [
+        20
+      ],
+      "expectation_basis": "existing blueprint route contract",
+      "matched_routes": [
+        20
+      ],
+      "result": "contract_example_matches"
+    },
+    {
+      "id": "unknown-intent",
+      "payload": {
+        "event": "evesense.task.triggered",
+        "eventId": "synthetic-event",
+        "inferredIntent": "auto",
+        "note": "Synthetic input"
+      },
+      "ai": {
+        "intent": "unknown",
+        "confidence": 0.2
+      },
+      "expected_routes": [
+        20
+      ],
+      "expectation_basis": "existing blueprint route contract",
+      "matched_routes": [
+        20
+      ],
+      "result": "contract_example_matches"
+    },
+    {
+      "id": "question-only",
+      "payload": {
+        "event": "evesense.task.triggered",
+        "eventId": "synthetic-event",
+        "inferredIntent": "auto",
+        "note": "Synthetic input"
+      },
+      "ai": {
+        "intent": "qna",
+        "confidence": 0.99
+      },
+      "expected_routes": [
+        20
+      ],
+      "expectation_basis": "existing blueprint route contract",
+      "matched_routes": [
+        20
+      ],
+      "result": "contract_example_matches"
+    },
+    {
+      "id": "calendar-reversed-time",
+      "payload": {
+        "event": "evesense.task.triggered",
+        "eventId": "synthetic-event",
+        "inferredIntent": "auto",
+        "note": "Synthetic input"
+      },
+      "ai": {
+        "intent": "calendar",
+        "confidence": 0.95,
+        "calendarData": {
+          "title": "Synthetic meeting",
+          "startTime": "2026-11-05T09:00:00+07:00",
+          "endTime": "2026-11-05T08:00:00+07:00",
+          "location": "Room A"
+        }
+      },
+      "expected_routes": [
+        11
+      ],
+      "expectation_basis": "existing blueprint route contract",
+      "finding": "GAP-01",
+      "proposed_outcome": "review before Calendar call; end must be after start",
+      "matched_routes": [
+        11
+      ],
+      "result": "gap_demonstrated"
+    },
+    {
+      "id": "calendar-unparsed-time",
+      "payload": {
+        "event": "evesense.task.triggered",
+        "eventId": "synthetic-event",
+        "inferredIntent": "auto",
+        "note": "Synthetic input"
+      },
+      "ai": {
+        "intent": "calendar",
+        "confidence": 0.95,
+        "calendarData": {
+          "title": "Synthetic meeting",
+          "startTime": "tomorrow",
+          "endTime": "later",
+          "location": "Room A"
+        }
+      },
+      "expected_routes": [
+        11
+      ],
+      "expectation_basis": "existing blueprint route contract",
+      "finding": "GAP-01",
+      "proposed_outcome": "deterministic timestamp/timezone validation",
+      "matched_routes": [
+        11
+      ],
+      "result": "gap_demonstrated"
+    },
+    {
+      "id": "confidence-over-one",
+      "payload": {
+        "event": "evesense.task.triggered",
+        "eventId": "synthetic-event",
+        "inferredIntent": "auto",
+        "note": "Synthetic input"
+      },
+      "ai": {
+        "intent": "expense",
+        "confidence": 1.2,
+        "expenseData": {
+          "vendor": "Synthetic shop",
+          "amount": 65000,
+          "currency": "VND"
+        }
+      },
+      "expected_routes": [
+        8
+      ],
+      "expectation_basis": "existing blueprint route contract",
+      "finding": "GAP-02",
+      "proposed_outcome": "reject out-of-range scores; threshold is not measured accuracy",
+      "matched_routes": [
+        8
+      ],
+      "result": "gap_demonstrated"
+    },
+    {
+      "id": "manual-intent-contradiction",
+      "payload": {
+        "event": "evesense.task.triggered",
+        "eventId": "synthetic-event",
+        "inferredIntent": "calendar",
+        "note": "Synthetic input"
+      },
+      "ai": {
+        "intent": "expense",
+        "confidence": 0.95,
+        "expenseData": {
+          "vendor": "Synthetic shop",
+          "amount": 65000,
+          "currency": "VND"
+        }
+      },
+      "expected_routes": [
+        8
+      ],
+      "expectation_basis": "existing blueprint route contract",
+      "finding": "GAP-03",
+      "proposed_outcome": "manual calendar intent should not write an expense",
+      "matched_routes": [
+        8
+      ],
+      "result": "gap_demonstrated"
+    }
+  ]
+}

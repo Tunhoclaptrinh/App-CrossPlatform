@@ -14,6 +14,7 @@ import {
   BottomNavBadge,
   BottomNavCenterFabComponent,
 } from './components';
+import { LiquidGlassBackdrop } from '../LiquidGlassBackdrop';
 import { styles, getNavHeight } from './styles';
 import type {
   AppBottomNavProps,
@@ -311,6 +312,7 @@ const AppBottomNavComponent: React.FC<AppBottomNavProps> = React.memo(({
                 containerStyle,
               ]}
             >
+              <LiquidGlassBackdrop />
               {customContent}
             </View>
           ) : (
@@ -325,6 +327,7 @@ const AppBottomNavComponent: React.FC<AppBottomNavProps> = React.memo(({
                 containerStyle,
               ]}
             >
+              <LiquidGlassBackdrop />
               {customContent}
             </View>
           )}
@@ -459,6 +462,7 @@ const AppBottomNavComponent: React.FC<AppBottomNavProps> = React.memo(({
             containerStyle,
           ]}
         >
+          <LiquidGlassBackdrop />
           {renderSlidingIndicator()}
           {hasSplitFab ? (
             <>

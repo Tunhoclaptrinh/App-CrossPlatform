@@ -20,7 +20,7 @@ Sau checkpoint mobile `5f8f63c` / server `dcaade9f`, bổ sung hai luồng có t
 
 - Gửi qua wrapper `dispatchTrackedTask` trên Home; gọi dispatcher đúng một lần. Sau phản hồi ghi tối đa 100 event gần nhất vào key riêng; cùng eventId cập nhật bản ghi hiện có. Đây là dữ liệu giao dịch cục bộ, không tạo store global/config mới.
 - Chỉ lưu eventId, taskName cấu hình, destination name, ISO time, processingState, HTTP status. Không lưu nội dung AI/transcript/image/URL/headers/keys vào nhật ký này. Hàng đợi offline có chính sách khác, chưa mã hóa và không tự replay.
-- HTTP 2xx với plain Accepted hoặc JSON không đủ thông tin: `accepted`, UI ghi **đích đã nhận, chưa xác nhận xử lý**. Không hiển thị aiReply như bằng chứng hoàn tất.
+- HTTP 2xx với plain Accepted hoặc JSON không đủ thông tin: `accepted`, UI ghi **đích đã nhận, chưa xác nhận xử lý**. Vẫn hiển thị aiReply nếu scenario cũ có phản hồi, kèm rõ nhãn chưa xác nhận xử lý; không dùng nội dung AI làm bằng chứng hoàn tất.
 - `SUCCESS`/`COMPLETED` với eventId khớp: `completed` — **đích báo đã xử lý**. Đây là lời xác nhận từ endpoint, chưa phải app tự kiểm chứng từng row/file bên Google.
 - `REVIEW_REQUIRED`: cần bổ sung, giữ draft. `ERROR`/`FAILED` ngay cả HTTP 200: xử lý lỗi. eventId trả về khác: kết quả chưa xác định, không coi là hoàn tất.
 - Ghi history lỗi sau khi HTTP thành công không đổi kết quả delivery sang thất bại, không tự gửi lại; UI báo chưa ghi được lịch sử. Không ghi đè nhật ký không đọc được.
@@ -28,4 +28,29 @@ Sau checkpoint mobile `5f8f63c` / server `dcaade9f`, bổ sung hai luồng có t
 
 ## Tiến độ xác minh
 
-Đã thêm test validation/round-trip/rollback, serialization và phản hồi business so với transport; thêm test UI về consent/preview/confirmation và invalidation sau sửa JSON. Đang chạy gates và rà emulator; kết quả cuối bổ sung sau khi hoàn thành. Không gửi tác vụ thật ra Make trong lượt triển khai này.
+Đã hoàn tất gates và rà emulator. Không gửi tác vụ thật hoặc ping ra Make trong lượt này.
+
+| Kiểm tra | Kết quả |
+| --- | --- |
+| `npm run lint` (app) | PASS, 0 lỗi/cảnh báo |
+| `npx tsc --noEmit` (app) | PASS |
+| `npm test -- --runInBand` (app) | 17 suites / 165 tests PASS |
+| `npm test` (server) | PASS |
+| Validator blueprint 05 + JSON/mapping 01–04 | PASS; chưa deploy vào tài khoản Make |
+
+29 test bổ sung so với baseline 136: validation/round-trip/rollback, serialization và phân biệt nghiệp vụ/transport; UI consent/preview/xác nhận, không gửi mạng khi import và tương thích câu trả lời AI cũ. Không bỏ test/assertion cũ.
+
+Android Emulator Small_Phone_20_9: Share sheet hệ thống đã mở và được hủy mà không chọn người nhận. Đã import chính snapshot hiện tại qua native input, kiểm tra preview và dialog chưa thay đổi storage, xác nhận restore thành công. Đóng hẳn/mở lại app: connections/tasks/font/control/header/routing giữ nguyên; contrast/shadow/control variant được persist. Giữ density 272, system font scale 0.85 và app Light Mode như trước khi kiểm tra. Dữ liệu nhập và credentials không xuất hiện trong ảnh versioned.
+
+Đã tạo thêm một bản cấu hình JSON local trong `.evesense-backups/` tại workspace root; folder 700/file 600, ngoài cả app/server Git và được root `.gitignore` bỏ qua. Đây là bản sao chưa mã hóa, cần bảo quản riêng; các bản chẩn đoán tạm vẫn ở `/tmp` có quyền riêng. Không đưa credentials vào repo. Root workspace không có Git riêng nên quy tắc ignore này hiện là cấu hình local.
+
+Lúc tiếp tục phiên, Metro đã dừng khiến app đứng ở màn hình tải bundle; đã khởi động lại bằng `npm run dev:metro` và nối ADB reverse 8081, không cài lại/reset app. Metro đang phục vụ workspace hiện tại. Chỉ kiểm tra runtime Light Mode/size thiết bị hiện tại ở lượt này; không khẳng định đã rà mọi kích thước/iOS.
+
+Ảnh đã kiểm tra không chứa JSON/URL/token:
+- [Panel sao lưu](ui-review/configuration-backup-light.png)
+- [Khôi phục thành công](ui-review/configuration-restored-light.png)
+- [Nhật ký gửi trên Home](ui-review/dispatch-history-light.png)
+
+## Tương thích blueprint 01–04
+
+Các mẫu phản hồi AI đã thêm `eventId: {{1.eventId}}`, không đổi module xử lý nghiệp vụ. Bản source server và workspace được đồng bộ. Scenario Make đang chạy không tự đổi: người dùng cần cập nhật mapping Response sau action nghiệp vụ hoặc import bản mẫu rồi gán lại credentials. Cho tới khi phản hồi có eventId phù hợp, app giữ trạng thái accepted và vẫn cho xem nội dung AI. Test UI bảo vệ hành vi tương thích này.

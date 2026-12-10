@@ -8,6 +8,12 @@ import type {
 } from '@/types/evesense';
 import type { CaptureDraft } from '../../types';
 
+export interface DraftMessage {
+  id: string;
+  text: string;
+  timestamp: string;
+}
+
 export interface MultimodalDialogueSheetProps {
   visible: boolean;
   onClose: () => void;
@@ -21,6 +27,7 @@ export interface MultimodalDialogueSheetProps {
   inferredIntent: InferredIntent;
   onDraftChange: (draft: CaptureDraft) => void;
   onConfirmDispatch: (draft: CaptureDraft) => Promise<void>;
+  onSaveArchive?: (draft: CaptureDraft) => Promise<void>;
   isTransmitting: boolean;
   transmissionFeedback: {
     type: 'idle' | 'success' | 'error';

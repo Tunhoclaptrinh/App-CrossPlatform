@@ -14,7 +14,7 @@ export const createStyles = (theme: ThemeColors, isDark = false) =>
     heading: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
     headingText: {
       ...Typography.subtitle,
-      fontWeight: '600',
+      fontWeight: '700',
       color: theme.text,
       flex: 1,
     },

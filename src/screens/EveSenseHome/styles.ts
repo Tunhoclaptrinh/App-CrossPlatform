@@ -1,243 +1,25 @@
 import { StyleSheet } from 'react-native';
-import {
-  BorderRadius,
-  Spacing,
-  Typography,
-  ControlSize,
-  Palette,
-} from '@/constants';
+import { BorderRadius, ControlSize, Spacing, Typography } from '@/constants';
 import type { ThemeColors } from '@/constants/colors';
-import { readableAccentColor } from '@/utils/colorContrast';
+import { readableAccentColor } from '@/utils';
+import { mix, readableHue, withAlpha } from '@/screens/EveSenseShared';
 
-export const createProfileStyles = (color: string) =>
-  StyleSheet.create({
-    selected: { backgroundColor: color, borderColor: color },
-  });
-
-export const createStyles = (
-  theme: ThemeColors,
-  isDark: boolean,
-  color = theme.primary,
-) => {
-  const corner = {
-    position: 'absolute' as const,
-    width: Spacing.xl,
-    height: Spacing.xl,
-    borderColor: isDark ? readableAccentColor(theme) : color,
-  };
+/**
+ * @param bottomClearance space kept free above the floating tab bar so the
+ *   one-screen Home ends exactly at the nav (see `useTabBarIndicatorInsets`).
+ */
+export const createStyles = (theme: ThemeColors, bottomClearance: number) => {
+  const accent = readableAccentColor(theme);
   return StyleSheet.create({
     contentContainer: {
       flexGrow: 1,
       paddingHorizontal: Spacing.base,
       paddingTop: Spacing.xs,
-      paddingBottom: Spacing.massive * 2 + Spacing.base,
-      gap: Spacing.md,
+      paddingBottom: bottomClearance,
+      gap: Spacing.base,
     },
-    profileScrollContainer: { minHeight: ControlSize.md.height + Spacing.sm },
-    profileScroll: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: Spacing.sm,
-      paddingVertical: Spacing.xs,
-    },
-    modeChip: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: Spacing.xs,
-      minHeight: ControlSize.md.height,
-      paddingHorizontal: Spacing.md,
-      borderRadius: BorderRadius.pill,
-      backgroundColor: theme.card,
-      borderWidth: 1,
-      borderColor: theme.border,
-    },
-    modeChipText: {
-      ...Typography.body2,
-      fontWeight: '600',
-      color: theme.textSecondary,
-    },
-    modeChipActiveText: { color: Palette.white, fontWeight: '700' },
-    heroCanvasCard: {
-      flexGrow: 1,
-      minHeight: Spacing.massive * 6,
-      padding: Spacing.base,
-      gap: Spacing.md,
-    },
-    canvasHeader: {
-      flexDirection: 'row',
-      flexWrap: 'wrap',
-      alignItems: 'center',
-      justifyContent: 'space-between',
-      gap: Spacing.sm,
-    },
-    canvasHeaderLeft: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: Spacing.xs,
-      flexShrink: 1,
-    },
-    canvasHeaderTitle: {
-      ...Typography.body2,
-      fontWeight: '700',
-      color: theme.text,
-    },
-    routingChip: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: Spacing.xs,
-      minHeight: ControlSize.sm.height,
-      paddingHorizontal: Spacing.sm,
-      borderRadius: BorderRadius.pill,
-      backgroundColor: theme.background,
-    },
-    routingChipText: {
-      ...Typography.caption,
-      color: theme.textSecondary,
-      fontWeight: '600',
-    },
-    viewfinder: {
-      flexGrow: 1,
-      minHeight: Spacing.massive * 3 + Spacing.xl,
-      borderRadius: BorderRadius.md,
-      backgroundColor: `${color}${isDark ? '16' : '0A'}`,
-      position: 'relative',
-      alignItems: 'center',
-      justifyContent: 'center',
-      overflow: 'hidden',
-      padding: Spacing.lg,
-    },
-    cornerTL: {
-      ...corner,
-      top: Spacing.md,
-      left: Spacing.md,
-      borderTopWidth: 2,
-      borderLeftWidth: 2,
-      borderTopLeftRadius: BorderRadius.sm,
-    },
-    cornerTR: {
-      ...corner,
-      top: Spacing.md,
-      right: Spacing.md,
-      borderTopWidth: 2,
-      borderRightWidth: 2,
-      borderTopRightRadius: BorderRadius.sm,
-    },
-    cornerBL: {
-      ...corner,
-      bottom: Spacing.md,
-      left: Spacing.md,
-      borderBottomWidth: 2,
-      borderLeftWidth: 2,
-      borderBottomLeftRadius: BorderRadius.sm,
-    },
-    cornerBR: {
-      ...corner,
-      bottom: Spacing.md,
-      right: Spacing.md,
-      borderBottomWidth: 2,
-      borderRightWidth: 2,
-      borderBottomRightRadius: BorderRadius.sm,
-    },
-    viewfinderCenter: {
-      alignItems: 'center',
-      gap: Spacing.sm,
-      paddingVertical: Spacing.md,
-      width: '100%',
-    },
-    heroIconTile: {
-      width: Spacing.massive,
-      height: Spacing.massive,
-      borderRadius: BorderRadius.xl,
-      backgroundColor: theme.card,
-      alignItems: 'center',
-      justifyContent: 'center',
-      marginBottom: Spacing.xs,
-    },
-    heroPrompt: {
-      ...Typography.h4,
-      fontWeight: '700',
-      textAlign: 'center',
-      color: theme.text,
-    },
-    heroSubPrompt: {
-      ...Typography.body2,
-      color: theme.textSecondary,
-      textAlign: 'center',
-      flexShrink: 1,
-    },
-    destinationPill: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: Spacing.xs,
-      paddingHorizontal: Spacing.md,
-      paddingVertical: Spacing.sm,
-      borderRadius: BorderRadius.pill,
-      backgroundColor: theme.card,
-      marginTop: Spacing.xs,
-      maxWidth: '100%',
-    },
-    destinationText: {
-      ...Typography.caption,
-      fontWeight: '600',
-      color: theme.text,
-      flexShrink: 1,
-    },
-    detectionText: {
-      ...Typography.body2,
-      color: theme.successText,
-      fontWeight: '600',
-    },
-    gestureHintsRow: {
-      flexDirection: 'row',
-      flexWrap: 'wrap',
-      alignItems: 'center',
-      justifyContent: 'space-between',
-      gap: Spacing.xs,
-    },
-    gestureHintPill: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: Spacing.xs,
-    },
-    gestureHintText: { ...Typography.caption, color: theme.textSecondary },
-    shakeTestBtn: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: Spacing.xs,
-      minHeight: ControlSize.md.height,
-      paddingHorizontal: Spacing.sm,
-    },
-    shakeTestText: {
-      ...Typography.caption,
-      fontWeight: '600',
-      color: theme.text,
-    },
-    actionDock: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
-    mainScanBtn: { flex: 1 },
-    mainScanBtnText: {
-      color: Palette.white,
-      ...Typography.body,
-      fontWeight: '700',
-    },
-    circularActionBtn: {
-      width: ControlSize.lg.height,
-      height: ControlSize.lg.height,
-      borderRadius: BorderRadius.circle,
-      backgroundColor: theme.background,
-      borderWidth: 1,
-      borderColor: theme.border,
-      alignItems: 'center',
-      justifyContent: 'center',
-    },
-    circularActionBtnActive: {
-      backgroundColor: theme.primaryLight,
-      borderColor: theme.primary,
-    },
-    captureHint: {
-      ...Typography.caption,
-      color: theme.textSecondary,
-      textAlign: 'center',
-    },
+    // Instagram-like: logo hugs the wordmark instead of the 70 dp slot.
+    headerLeft: { minWidth: 0, marginRight: Spacing.sm },
     headerBrandBadge: {
       width: ControlSize.sm.height,
       height: ControlSize.sm.height,
@@ -246,43 +28,69 @@ export const createStyles = (
       justifyContent: 'center',
       backgroundColor: theme.primaryLight,
     },
-    headerLibraryAction: {
-      minHeight: ControlSize.md.height,
-      minWidth: ControlSize.md.height,
-      justifyContent: 'center',
-    },
-    connectionRow: {
+    routingChip: {
       flexDirection: 'row',
       alignItems: 'center',
-      gap: Spacing.md,
+      gap: Spacing.xs,
+      minHeight: ControlSize.sm.height,
+      paddingHorizontal: Spacing.md,
+      borderRadius: BorderRadius.pill,
+      backgroundColor: theme.background,
     },
-    connectionContent: { flex: 1, minWidth: 0, gap: Spacing.xs },
-    connectionDescription: { ...Typography.body2, color: theme.textSecondary },
-    connectionTitle: {
-      ...Typography.body,
+    routingChipText: {
+      ...Typography.caption,
+      color: theme.textSecondary,
       fontWeight: '600',
-      color: theme.text,
     },
-    savedTasksSection: { gap: Spacing.sm, marginTop: Spacing.xs },
-    savedTasksTitleRow: {
+    storyRail: { flexGrow: 0, marginHorizontal: -Spacing.base },
+    storyScroll: {
+      flexDirection: 'row',
+      gap: Spacing.xs,
+      paddingHorizontal: Spacing.md,
+      paddingVertical: Spacing.xs,
+    },
+    // One-screen Home: the capture area takes whatever height is left.
+    captureArea: { flex: 1 },
+    dock: { gap: Spacing.md },
+    dockGroup: { gap: Spacing.sm },
+    dockLabel: {
+      ...Typography.caption,
+      fontWeight: '700',
+      letterSpacing: 0.4,
+      textTransform: 'uppercase',
+      color: theme.textSecondary,
+      paddingHorizontal: Spacing.xs,
+    },
+    dockRail: { flexGrow: 0, marginHorizontal: -Spacing.base },
+    dockRow: {
       flexDirection: 'row',
       alignItems: 'center',
       gap: Spacing.sm,
+      paddingHorizontal: Spacing.base,
     },
-    savedTasksTitle: {
-      ...Typography.subtitle2,
-      fontWeight: '600',
-      color: theme.text,
-    },
-    savedTasksList: { gap: Spacing.sm },
-    savedTaskContent: {
+    dockEmpty: {
       flexDirection: 'row',
       alignItems: 'center',
-      justifyContent: 'space-between',
-      gap: Spacing.md,
+      gap: Spacing.sm,
+      height: ControlSize.md.height,
+      paddingHorizontal: Spacing.base,
+      borderRadius: BorderRadius.pill,
+      backgroundColor: withAlpha(theme.primary, 0.14),
     },
-    savedTaskInfo: { flex: 1, gap: Spacing.xxs },
-    savedTaskName: { ...Typography.body, fontWeight: '600', color: theme.text },
-    savedTaskDesc: { ...Typography.caption, color: theme.textSecondary },
+    dockEmptyText: {
+      ...Typography.body2,
+      fontWeight: '700',
+      color: readableHue(accent, mix(theme.primary, 0.14, theme.card)),
+    },
+    dockAdd: {
+      width: ControlSize.md.height,
+      height: ControlSize.md.height,
+      borderRadius: BorderRadius.circle,
+      alignItems: 'center',
+      justifyContent: 'center',
+      borderWidth: 1,
+      borderColor: withAlpha(theme.primary, 0.5),
+    },
+    recentError: { ...Typography.caption, color: theme.error },
   });
 };

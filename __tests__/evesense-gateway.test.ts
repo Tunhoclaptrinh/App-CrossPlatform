@@ -1,7 +1,7 @@
 import { useAppStore } from '@/hooks/useAppStore';
 import { parseStoredConnections } from '@/utils/evesense';
 import { testConnectionPing, dispatchTaskEvent } from '@/services/evesense';
-import { cryptoHelper } from '@/utils/crypto';
+import { openEnvelope } from '@/services/security';
 import type { AutomationConnection, QuickTask } from '@/types/evesense';
 
 beforeEach(async () => {
@@ -89,6 +89,7 @@ describe('EveSense Self-Hosted Gateway & E2EE Security', () => {
         authHeaderValue: 'token_val',
         encryptionEnabled: true,
         encryptionKey: secretKey,
+        signingSecret: 'sign_secret',
         deviceId: 'dev_galaxy_ultra',
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
@@ -119,34 +120,39 @@ describe('EveSense Self-Hosted Gateway & E2EE Security', () => {
       const [calledUrl, calledInit] = mockFetch.mock.calls[0];
       expect(calledUrl).toBe('http://10.0.2.2:4000/v1/tasks/dispatch');
 
-      // Verify Headers: E2EE and Anti-replay
+      // Verify Headers: E2EE, anti-replay and HMAC signature (SRS §7.3)
       const headers = calledInit.headers;
       expect(headers['x-evesense-encrypted']).toBe('true');
       expect(headers['x-evesense-device-id']).toBe('dev_galaxy_ultra');
-      expect(headers['x-evesense-timestamp']).toBeDefined();
+      expect(headers['X-EveSense-Timestamp']).toMatch(/^\d{10}$/);
       expect(headers['x-evesense-nonce']).toBeDefined();
       expect(headers['x-evesense-token']).toBe('token_val');
+      const expectedSignature = require('crypto')
+        .createHmac('sha256', 'sign_secret')
+        .update(`${headers['X-EveSense-Timestamp']}.${calledInit.body}`)
+        .digest('hex');
+      expect(headers['X-EveSense-Signature']).toBe(`v1=${expectedSignature}`);
 
-      // Verify Body: Crypto Envelope
+      // Verify Body: AES-256-GCM envelope, no legacy XOR fields
       const sentBody = JSON.parse(calledInit.body);
-      expect(sentBody.protocol).toBe('evesense-e2ee-v1');
+      expect(sentBody.protocol).toBe('evesense-aead-v1');
       expect(sentBody.deviceId).toBe('dev_galaxy_ultra');
-      expect(sentBody.iv).toBeDefined();
-      expect(sentBody.salt).toBeDefined();
-      expect(sentBody.ciphertext).toBeDefined();
-      expect(sentBody.tag).toBeDefined();
-      expect(sentBody.combined).toMatch(/^AESP256:/);
+      expect(sentBody.nonce).toBe(headers['x-evesense-nonce']);
+      expect(sentBody).not.toHaveProperty('combined');
+      expect(sentBody).not.toHaveProperty('salt');
+      expect(calledInit.body).not.toContain('Hóa đơn bảo mật');
 
-      // Verify that ciphertext can be decrypted back to original task data
-      const decryptedString = cryptoHelper.decryptFromServer(sentBody.combined, secretKey);
-      expect(decryptedString).not.toBeNull();
-      const originalPayload = JSON.parse(decryptedString!);
+      // Opens with the shared secret and fails closed on tampering or a wrong key
+      const decryptedString = await openEnvelope(secretKey, sentBody);
+      const originalPayload = JSON.parse(decryptedString);
       expect(originalPayload.taskId).toBe('task-e2ee-1');
       expect(originalPayload.taskName).toBe('Báo cáo chi phí bảo mật');
       expect(originalPayload.note).toBe('Hóa đơn bảo mật nội bộ công ty');
       expect(originalPayload.hasImage).toBe(true);
       expect(originalPayload.image.mimeType).toBe('image/png');
       expect(originalPayload.image.base64).toContain('iVBORw0KGgo');
+      await expect(openEnvelope('wrong_secret', sentBody)).rejects.toThrow();
+      await expect(openEnvelope(secretKey, { ...sentBody, eventId: 'forged' })).rejects.toThrow();
     });
 
     it('performs ping test successfully to Gateway', async () => {

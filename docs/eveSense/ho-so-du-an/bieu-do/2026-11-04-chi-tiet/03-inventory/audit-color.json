@@ -1,0 +1,49 @@
+{
+  "source": "03-inventory/color.drawio",
+  "sourceSha256": "bddd8587cf40ab56386738964eb7fb06854fc6f2f23cedd7fc5c7680d62f5807",
+  "tool": {
+    "version": "1.0.0-rc.2",
+    "sha256": "57c1a7dad7a0cbd0fd6a98428bbad969bf034e17019826956f3dbc5fb1493256",
+    "files": 17
+  },
+  "page_count": 1,
+  "pages": [
+    {
+      "name": "EveSense / Lưu đồ đạc → Google Drive — view blueprint 05",
+      "element_counts": {
+        "artifact": 2,
+        "text": 4,
+        "participant": 3,
+        "startEvent": 1,
+        "serviceTask": 4,
+        "exclusiveGateway": 1,
+        "endEvent": 3,
+        "sequenceFlow": 8,
+        "messageFlow": 4
+      },
+      "rendered": true,
+      "errors": [],
+      "palette_errors": [],
+      "manual_review": [],
+      "unsupported_elements": [],
+      "layout_issues": [],
+      "label_checks_completed": true
+    }
+  ],
+  "errors": [],
+  "palette": "bizagi-inspired",
+  "palette_errors": [],
+  "limits": [
+    "Business scenarios and requirement coverage require a human/model review",
+    "Not an exhaustive BPMN validator or execution-soundness proof",
+    "Label collisions and visual readability require inspecting every image",
+    "Palette checks enforce a selected local presentation convention, not BPMN standard colors"
+  ],
+  "only_color_differs": true,
+  "unsupported_elements": [],
+  "layout_issues": [],
+  "passed_structural_checks": true,
+  "passed_palette_checks": true,
+  "passed_all_requested_checks": true,
+  "rendered_checks_completed": true
+}

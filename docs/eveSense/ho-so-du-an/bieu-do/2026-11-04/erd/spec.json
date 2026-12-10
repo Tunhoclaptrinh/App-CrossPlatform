@@ -1,0 +1,187 @@
+{
+  "kind": "erd",
+  "title": "EveSense / ERD khái niệm — cấu hình & dữ liệu chờ",
+  "scope": "Snapshot tại lúc tạo event; không phải schema SQL, không khẳng định có FK hay cascade delete.",
+  "sources": [
+    "S-03, S-05, S-06, S-07 (sources.json)"
+  ],
+  "assumptions": [
+    "Quan hệ Task–Event mô tả lúc tạo. Task có thể bị xóa sau đó; queue giữ taskId/name snapshot.",
+    "Attachment là phần của payload, không phải kho file dùng chung.",
+    "0..* files được ràng buộc thêm tối đa 3; ảnh là thuộc tính riêng của payload."
+  ],
+  "nodes": [
+    {
+      "id": "CONNECTION",
+      "type": "entity",
+      "label": "AutomationConnection",
+      "box": [
+        100,
+        210,
+        330,
+        190
+      ],
+      "evidence": [
+        "S-05"
+      ],
+      "attributes": [
+        "id: định danh kết nối",
+        "provider: Make / device / ...",
+        "webhookUrl: cấu hình; không lộ giá trị"
+      ]
+    },
+    {
+      "id": "TASK",
+      "type": "entity",
+      "label": "QuickTask",
+      "box": [
+        690,
+        210,
+        340,
+        190
+      ],
+      "evidence": [
+        "S-05"
+      ],
+      "attributes": [
+        "id: định danh tác vụ",
+        "templateId / templateVersion",
+        "connectionId?: tham chiếu tùy chọn"
+      ]
+    },
+    {
+      "id": "EVENT",
+      "type": "entity",
+      "label": "QueuedOfflineEvent",
+      "box": [
+        690,
+        620,
+        340,
+        220
+      ],
+      "evidence": [
+        "S-06"
+      ],
+      "attributes": [
+        "id / taskId: snapshot lúc tạo",
+        "taskName / templateId: snapshot",
+        "queuedAt / status / retryCount",
+        "payloadFile?: vị trí archive riêng"
+      ]
+    },
+    {
+      "id": "PAYLOAD",
+      "type": "entity",
+      "label": "DispatchTaskPayload",
+      "box": [
+        1280,
+        620,
+        340,
+        220
+      ],
+      "evidence": [
+        "S-03",
+        "S-06"
+      ],
+      "attributes": [
+        "eventId / routingMode / inferredIntent",
+        "transcript? / imageBase64?",
+        "files: phần đính kèm",
+        "payload được nhúng hoặc archive"
+      ]
+    },
+    {
+      "id": "FILE",
+      "type": "entity",
+      "label": "Attachment trong payload",
+      "box": [
+        1280,
+        210,
+        340,
+        190
+      ],
+      "evidence": [
+        "S-07"
+      ],
+      "attributes": [
+        "id / name / mimeType",
+        "byteLength / base64",
+        "textContent?: với tệp văn bản"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "id": "REL_BIND",
+      "source": "CONNECTION",
+      "target": "TASK",
+      "relation": "relationship",
+      "evidence": [
+        "S-05: connectionId?"
+      ],
+      "source_card": "0..1",
+      "target_card": "0..*",
+      "label": "gắn cấu hình"
+    },
+    {
+      "id": "REL_TASK",
+      "source": "TASK",
+      "target": "EVENT",
+      "relation": "relationship",
+      "evidence": [
+        "S-06: task snapshot at enqueue"
+      ],
+      "source_card": "1",
+      "target_card": "0..*",
+      "label": "tạo / tại thời điểm enqueue",
+      "exit": [
+        0.5,
+        1
+      ],
+      "entry": [
+        0.5,
+        0
+      ],
+      "label_offset": [
+        -175,
+        0
+      ]
+    },
+    {
+      "id": "REL_PAYLOAD",
+      "source": "EVENT",
+      "target": "PAYLOAD",
+      "relation": "relationship",
+      "evidence": [
+        "S-06: one complete payload, inline/archive"
+      ],
+      "source_card": "1",
+      "target_card": "1",
+      "label": "chứa"
+    },
+    {
+      "id": "REL_FILES",
+      "source": "PAYLOAD",
+      "target": "FILE",
+      "relation": "relationship",
+      "evidence": [
+        "S-07: max 3 attachments"
+      ],
+      "source_card": "1",
+      "target_card": "0..*",
+      "label": "đính kèm; tối đa 3",
+      "exit": [
+        0.5,
+        0
+      ],
+      "entry": [
+        0.5,
+        1
+      ],
+      "label_offset": [
+        -160,
+        0
+      ]
+    }
+  ]
+}

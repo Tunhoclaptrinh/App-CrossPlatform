@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { dispatchHistory, dispatchTrackedTask } from '@/services/evesense/dispatchHistory';
+import { dispatchHistory, dispatchTrackedTask, onHistoryChanged } from '@/services/evesense/dispatchHistory';
 import { classifyCloudResponse } from '@/services/evesense/deliveryStatus';
 import type { AutomationConnection, QuickTask } from '@/types/evesense';
 
@@ -44,8 +44,14 @@ test('handles HTTP 200 with a business error as an error, never completion', asy
 test('does not retry delivery or report failure when only saving history fails', async () => {
   const fetchMock = jest.fn().mockResolvedValue({ ok: true, status: 200, json: async () => ({ status: 'SUCCESS', eventId: 'event' }) });
   globalThis.fetch = fetchMock;
-  jest.mocked(AsyncStorage.setItem).mockRejectedValueOnce(new Error('disk full'));
+  // Fail only the history journal write (the outbox write-ahead must still work).
+  const setItem = jest.mocked(AsyncStorage.setItem);
+  const realSetItem = setItem.getMockImplementation()!;
+  setItem.mockImplementation((key: string, value: string) =>
+    key === '@evesense_dispatch_history_v1' ? Promise.reject(new Error('disk full')) : realSetItem(key, value),
+  );
   const result = await dispatchTrackedTask(connection, task, { eventId: 'event', note: 'test' });
+  setItem.mockImplementation(realSetItem);
   expect(result).toMatchObject({ success: true, processingState: 'completed', historySaved: false });
   expect(fetchMock).toHaveBeenCalledTimes(1);
 });
@@ -64,4 +70,16 @@ test('serializes concurrent journal writes and updates the same correlation ID w
   const entries = await dispatchHistory.read();
   expect(entries).toHaveLength(8);
   expect(entries[0]).toMatchObject({ eventId: 'event-0', processingState: 'completed' });
+});
+
+test('announces journal writes and clears so Activity refreshes after a background resend', async () => {
+  const listener = jest.fn();
+  const unsubscribe = onHistoryChanged(listener);
+  await dispatchHistory.record({ eventId: 'evt', taskName: 'Inventory', destination: 'Make', timestamp: new Date().toISOString(), processingState: 'accepted' });
+  expect(listener).toHaveBeenCalledTimes(1);
+  await dispatchHistory.clear();
+  expect(listener).toHaveBeenCalledTimes(2);
+  unsubscribe();
+  await dispatchHistory.record({ eventId: 'evt2', taskName: 'Inventory', destination: 'Make', timestamp: new Date().toISOString(), processingState: 'accepted' });
+  expect(listener).toHaveBeenCalledTimes(2);
 });

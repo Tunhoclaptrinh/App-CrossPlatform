@@ -1,0 +1,32 @@
+import React from 'react';
+import { View } from 'react-native';
+import { BlurView } from '@react-native-community/blur';
+import { useThemeMode } from '@/hooks/useThemeMode';
+import { styles, getGlassTint } from './styles';
+import type { LiquidGlassBackdropProps } from './types';
+
+/**
+ * Real-blur frosted fill for floating chrome (header pill, bottom nav), tuned
+ * like Telegram's bars: strong blur under a neutral tint, no sheen or colour
+ * cast. Renders as the first child of a rounded container with
+ * `overflow: 'hidden'`. Works on iOS and Android (`@react-native-community/blur`).
+ */
+export const LiquidGlassBackdrop: React.FC<LiquidGlassBackdropProps> = React.memo(
+  ({ blurAmount = 32 }) => {
+    const { isDark } = useThemeMode();
+    const tint = getGlassTint(isDark);
+    return (
+      <View pointerEvents="none" style={styles.clip}>
+        <BlurView
+          style={styles.fill}
+          blurType={isDark ? 'dark' : 'light'}
+          blurAmount={blurAmount}
+          overlayColor={tint}
+          reducedTransparencyFallbackColor={isDark ? '#0F172A' : '#FFFFFF'}
+        />
+      </View>
+    );
+  },
+);
+
+LiquidGlassBackdrop.displayName = 'LiquidGlassBackdrop';

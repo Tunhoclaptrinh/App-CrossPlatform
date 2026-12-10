@@ -1,0 +1,245 @@
+{
+  "kind": "usecase",
+  "title": "EveSense / Use Case — ghi nhận tác vụ",
+  "scope": "Bản nháp AS-IS ở mức mục tiêu. Cloud là tác nhân ngoài ứng dụng; không mô tả thứ tự xử lý.",
+  "sources": [
+    "S-01, S-03, S-05, S-06, S-08 (sources.json)"
+  ],
+  "assumptions": [
+    "Tác nhân là vai trò ứng viên, chưa phỏng vấn người dùng.",
+    "Cloud chỉ tham gia khi mode và kết nối cho phép; association không có nghĩa luôn được gọi.",
+    "Lưu local nằm trong Ghi nhận tác vụ; Use Case không thay BPMN nhánh xử lý."
+  ],
+  "nodes": [
+    {
+      "id": "B",
+      "type": "boundary",
+      "label": "EveSense Mobile",
+      "box": [
+        320,
+        160,
+        1080,
+        780
+      ],
+      "evidence": [
+        "S-03"
+      ]
+    },
+    {
+      "id": "USER",
+      "type": "actor",
+      "label": "Người sử dụng",
+      "box": [
+        90,
+        485,
+        64,
+        110
+      ],
+      "evidence": [
+        "Vai trò đề xuất Q-01"
+      ]
+    },
+    {
+      "id": "CLOUD",
+      "type": "actor",
+      "label": "Dịch vụ webhook\nMake / Gateway / khác",
+      "box": [
+        1530,
+        620,
+        64,
+        110
+      ],
+      "evidence": [
+        "S-03"
+      ]
+    },
+    {
+      "id": "UC_CONFIG",
+      "type": "usecase",
+      "label": "Cấu hình kết nối\nvà chế độ xử lý",
+      "box": [
+        480,
+        225,
+        280,
+        100
+      ],
+      "evidence": [
+        "S-05",
+        "S-09"
+      ]
+    },
+    {
+      "id": "UC_RECORD",
+      "type": "usecase",
+      "label": "Ghi nhận tác vụ\nđa phương thức",
+      "box": [
+        480,
+        450,
+        280,
+        110
+      ],
+      "evidence": [
+        "S-03",
+        "S-08"
+      ]
+    },
+    {
+      "id": "UC_HISTORY",
+      "type": "usecase",
+      "label": "Xem tác vụ\nđã lưu cục bộ",
+      "box": [
+        480,
+        740,
+        280,
+        100
+      ],
+      "evidence": [
+        "S-06",
+        "S-08"
+      ]
+    },
+    {
+      "id": "UC_INTENT",
+      "type": "usecase",
+      "label": "Xác định ý định\ntheo mode / lựa chọn",
+      "box": [
+        1040,
+        265,
+        280,
+        100
+      ],
+      "evidence": [
+        "S-01",
+        "S-02"
+      ]
+    },
+    {
+      "id": "UC_REMOTE",
+      "type": "usecase",
+      "label": "Gửi tác vụ tới\nautomation từ xa",
+      "box": [
+        1040,
+        625,
+        280,
+        110
+      ],
+      "evidence": [
+        "S-03"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "id": "A_CONFIG",
+      "source": "USER",
+      "target": "UC_CONFIG",
+      "relation": "association",
+      "evidence": [
+        "Vai trò đề xuất Q-01"
+      ],
+      "exit": [
+        0.5,
+        0.33
+      ],
+      "points": [
+        [
+          250,
+          522
+        ],
+        [
+          250,
+          275
+        ]
+      ]
+    },
+    {
+      "id": "A_RECORD",
+      "source": "USER",
+      "target": "UC_RECORD",
+      "relation": "association",
+      "evidence": [
+        "Vai trò đề xuất Q-01"
+      ],
+      "exit": [
+        0.5,
+        0.33
+      ]
+    },
+    {
+      "id": "A_HISTORY",
+      "source": "USER",
+      "target": "UC_HISTORY",
+      "relation": "association",
+      "evidence": [
+        "Vai trò đề xuất Q-01"
+      ],
+      "exit": [
+        0.5,
+        0.33
+      ],
+      "points": [
+        [
+          250,
+          522
+        ],
+        [
+          250,
+          790
+        ]
+      ]
+    },
+    {
+      "id": "A_CLOUD",
+      "source": "CLOUD",
+      "target": "UC_REMOTE",
+      "relation": "association",
+      "evidence": [
+        "S-03"
+      ],
+      "exit": [
+        0.5,
+        0.33
+      ],
+      "entry": [
+        1,
+        0.5
+      ]
+    },
+    {
+      "id": "I_INTENT",
+      "source": "UC_RECORD",
+      "target": "UC_INTENT",
+      "relation": "include",
+      "evidence": [
+        "S-01; S-03: resolveIntent always called"
+      ],
+      "label_offset": [
+        0,
+        -26
+      ]
+    },
+    {
+      "id": "E_REMOTE",
+      "source": "UC_REMOTE",
+      "target": "UC_RECORD",
+      "relation": "extend",
+      "evidence": [
+        "S-03: local/cloud branch"
+      ],
+      "condition": "mode & kết nối cho phép Cloud",
+      "extension_point": "Phân phối tác vụ",
+      "exit": [
+        0,
+        0.5
+      ],
+      "entry": [
+        1,
+        0.7
+      ],
+      "label_offset": [
+        100,
+        -50
+      ]
+    }
+  ]
+}

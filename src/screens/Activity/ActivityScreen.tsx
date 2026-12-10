@@ -1,0 +1,191 @@
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ScrollView, View } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
+import { useTranslation } from 'react-i18next';
+import { CloudUpload, FolderOpen, MessageCircleQuestion, Smartphone } from 'lucide-react-native';
+import {
+  AppListGroup,
+  AppListItem,
+  AppScreenLayout,
+  AppSegmentedControl,
+  CupertinoIconTile,
+  AppText,
+} from '@/components';
+import { Palette, Spacing } from '@/constants';
+import { useAppStore, useThemeMode } from '@/hooks';
+import { useTabBarIndicatorInsets } from '@/screens/EveSenseShared';
+import { hitlStore, offlineQueue, onHitlChanged, onOutboxChanged } from '@/services/evesense';
+import type { HitlRecord } from '@/services/evesense';
+import { HitlSheet } from '@/screens/EveSenseHome/components/HitlSheet';
+import { dispatchHistory, onHistoryChanged } from '@/services/evesense/dispatchHistory';
+import type { QueuedOfflineEvent } from '@/services/evesense';
+import type { ActivityScreenProps } from '@/navigation/types';
+import { DispatchHistoryPanel } from '@/screens/EveSenseHome/components/DispatchHistoryPanel';
+import { EvidenceArchivePanel } from '@/screens/EveSenseHome/components/EvidenceArchivePanel/EvidenceArchivePanel';
+import { LocalQueuePanel } from './components/LocalQueuePanel';
+import { createStyles } from './styles';
+
+type ActivitySegment = 'sent' | 'archive' | 'device';
+
+/**
+ * One home for everything the user has captured: delivery history,
+ * saved evidence records and captures still on this device. Counts live on the
+ * segment badges (no separate stats card), Instagram-style.
+ */
+export const ActivityScreen: React.FC<ActivityScreenProps> = ({
+  navigation,
+}) => {
+  const tabBarIndicatorInsets = useTabBarIndicatorInsets();
+  const { t } = useTranslation();
+  const { theme } = useThemeMode();
+  const styles = useMemo(() => createStyles(theme), [theme]);
+  const [segment, setSegment] = useState<ActivitySegment>('sent');
+  const [localEvents, setLocalEvents] = useState<QueuedOfflineEvent[]>([]);
+  const [localError, setLocalError] = useState(false);
+  const [refreshKey, setRefreshKey] = useState(0);
+  const archiveCount = useAppStore(state => state.evidenceArchiveEntries.length);
+  const [sentCount, setSentCount] = useState(0);
+  const [pendingHitl, setPendingHitl] = useState<HitlRecord[]>([]);
+  const [openHitl, setOpenHitl] = useState<HitlRecord | null>(null);
+  const refreshHitl = useCallback(async () => {
+    setPendingHitl(await hitlStore.pending().catch(() => []));
+  }, []);
+  useEffect(() => {
+    refreshHitl();
+    return onHitlChanged(refreshHitl);
+  }, [refreshHitl]);
+  const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
+
+  const refreshLocal = useCallback(async () => {
+    try {
+      setLocalEvents(await offlineQueue.getQueue());
+      setLocalError(false);
+    } catch {
+      setLocalError(true);
+    }
+    // Sent count for the segment badge; the panel itself reports read errors.
+    try {
+      setSentCount((await dispatchHistory.read()).length);
+    } catch {
+      setSentCount(0);
+    }
+  }, []);
+
+  useFocusEffect(
+    useCallback(() => {
+      refreshLocal();
+      setRefreshKey(value => value + 1);
+    }, [refreshLocal]),
+  );
+  useEffect(() => onOutboxChanged(() => refreshLocal()), [refreshLocal]);
+  // A background resend rewrites the journal after the outbox entry is gone.
+  useEffect(
+    () =>
+      onHistoryChanged(() => {
+        refreshLocal();
+        setRefreshKey(value => value + 1);
+      }),
+    [refreshLocal],
+  );
+
+  const revealArchiveSearch = useCallback(
+    (target: React.ComponentRef<typeof View>) => {
+      const scroll = scrollRef.current;
+      scroll?.measureInWindow((_x, viewportTop) => {
+        scroll.scrollResponderScrollNativeHandleToKeyboard(
+          target,
+          viewportTop + Spacing.lg,
+          true,
+        );
+      });
+    },
+    [],
+  );
+
+  return (
+    <AppScreenLayout
+      floatingHeader
+      indicatorInsets={tabBarIndicatorInsets}
+      scrollRef={scrollRef}
+      surface="theme"
+      bottomInset={false}
+      contentContainerStyle={styles.content}
+      header={{
+        title: t('evesense.activity.title'),
+      }}
+    >
+      <AppSegmentedControl<ActivitySegment>
+        value={segment}
+        onChange={setSegment}
+        variant="pill"
+        fullWidth
+        options={[
+          {
+            value: 'sent',
+            label: t('evesense.activity.sent'),
+            icon: <CloudUpload size={14} />,
+            badge: sentCount || undefined,
+          },
+          {
+            value: 'archive',
+            label: t('evesense.activity.archive'),
+            icon: <FolderOpen size={14} />,
+            badge: archiveCount || undefined,
+          },
+          {
+            value: 'device',
+            label: t('evesense.activity.device'),
+            icon: <Smartphone size={14} />,
+            badge: localEvents.length || undefined,
+          },
+        ]}
+      />
+
+      {segment === 'sent' && pendingHitl.length > 0 && (
+        <AppListGroup
+          surface="theme"
+          title={t('evesense.hitl.pendingTitle')}
+          footer={t('evesense.hitl.pendingHint')}
+        >
+          {pendingHitl.map((record, index) => (
+            <AppListItem
+              key={record.eventId}
+              testID={`hitl-pending-${record.eventId}`}
+              title={record.request.title}
+              subtitle={`${record.taskName} · ${t(`evesense.hitl.status.${record.status}`)}`}
+              numberOfLinesTitle={1}
+              showDivider={index < pendingHitl.length - 1}
+              onPress={() => setOpenHitl(record)}
+              leading={<CupertinoIconTile icon={MessageCircleQuestion} baseColor={Palette.amber[600]} size="sm" />}
+            />
+          ))}
+        </AppListGroup>
+      )}
+      {segment === 'sent' && <DispatchHistoryPanel refreshKey={refreshKey} />}
+
+      {segment === 'archive' && (
+        <EvidenceArchivePanel
+          onOpenTemplates={() => navigation.navigate('TemplateLibrary')}
+          onRevealSearch={revealArchiveSearch}
+        />
+      )}
+
+      {segment === 'device' &&
+        (localError ? (
+          <AppText accessibilityRole="alert" style={styles.error}>
+            {t('evesense.storageError')}
+          </AppText>
+        ) : (
+          <LocalQueuePanel
+            events={localEvents}
+            onChanged={async () => {
+              await refreshLocal();
+              setRefreshKey(value => value + 1);
+            }}
+            onAddConnection={() => navigation.navigate('AdvancedSettings')}
+          />
+        ))}
+      <HitlSheet record={openHitl} onClose={() => setOpenHitl(null)} />
+    </AppScreenLayout>
+  );
+};

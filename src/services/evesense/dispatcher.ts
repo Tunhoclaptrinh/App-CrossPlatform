@@ -1,5 +1,19 @@
-import type { AutomationConnection, QuickTask, TriggerSource, RoutingMode, InferredIntent } from '@/types/evesense';
-import { cryptoHelper } from '@/utils/crypto';
+import type {
+  AutomationConnection,
+  QuickTask,
+  TriggerSource,
+  RoutingMode,
+  InferredIntent,
+} from '@/types/evesense';
+import {
+  CryptoUnavailableError,
+  generateNonce,
+  nowSeconds,
+  resolveConnection,
+  sealForGateway,
+  signedHeaders,
+  TIMESTAMP_HEADER,
+} from '@/services/security';
 import { parseReceiptText } from '@/services/ai/localParser';
 import { offlineQueue } from './offlineQueue';
 import { generateId } from '@/utils/id';
@@ -10,6 +24,14 @@ import { Platform } from 'react-native';
 import i18n from '@/i18n';
 import { classifyCloudResponse } from './deliveryStatus';
 import type { ProcessingState } from './deliveryStatus';
+import { serializeFileAttachments, fileGeminiParts } from './fileAttachments';
+import type { AttachmentBytes } from './fileAttachments';
+import { MAX_WEBHOOK_BYTES, utf8ByteLength } from './payloadLimits';
+import { hitlStore, parseHitlRequest } from './hitl';
+import { compressImageToWebp } from '@/services/device';
+import type { HitlRecord } from './hitl';
+import type { ArchiveMessage } from './evidenceArchive';
+import { serializeArchiveConversation } from './evidenceArchive';
 
 export interface SensorContext {
   motion?: 'shake_detected' | 'stationary' | 'double_tap';
@@ -20,6 +42,7 @@ export interface SensorContext {
 }
 
 export interface DispatchTaskPayload {
+  conversation?: ArchiveMessage[];
   eventId?: string;
   routingMode?: RoutingMode;
   inferredIntent?: InferredIntent;
@@ -33,9 +56,12 @@ export interface DispatchTaskPayload {
   imageUri?: string;
   imageBase64?: string;
   imageMimeType?: ImageMimeType;
+  files?: AttachmentBytes[];
 }
 
 export interface DispatchResult {
+  remoteAttempted?: boolean;
+  archive?: { id: string; localSaved: boolean; cloudSaved: boolean; pending: boolean };
   success: boolean;
   status?: number;
   message: string;
@@ -43,14 +69,59 @@ export interface DispatchResult {
   delivery?: 'local' | 'remote' | 'queued';
   processingState?: ProcessingState;
   historySaved?: boolean;
+  /** Seconds from a 429/503 `Retry-After` header. */
+  retryAfterSeconds?: number;
+  /** A validated confirmation request returned by the webhook (SRS §7.4). */
+  hitl?: HitlRecord;
 }
+
+/** Writes the media part of a multipart upload to the app cache (deleted after sending). */
+async function writeTempMedia(eventId: string, base64: string, extension: string): Promise<string> {
+  const { Dirs, FileSystem } = require('react-native-file-access') as typeof import('react-native-file-access');
+  const path = `${Dirs.CacheDir}/evesense-${eventId.replace(/[^A-Za-z0-9_-]/g, '')}.${extension}`;
+  await FileSystem.writeFile(path, base64, 'base64');
+  return `file://${path}`;
+}
+
+function removeTempMedia(uri?: string) {
+  if (!uri) return;
+  const { FileSystem } = require('react-native-file-access') as typeof import('react-native-file-access');
+  FileSystem.unlink(uri.replace(/^file:\/\//, '')).catch(() => undefined);
+}
+
+/** SRS FR-TXN-09: connection timeout. */
+export const REQUEST_TIMEOUT_MS = 10_000;
+/** SRS FR-TXN-05: automatic retry delays (5 s, 30 s, 2 min, 10 min, 1 h), then manual. */
+export const RETRY_BACKOFF_SECONDS = [5, 30, 120, 600, 3600] as const;
+export const MAX_AUTO_ATTEMPTS = RETRY_BACKOFF_SECONDS.length;
+
+/** Network errors (no status), 408, 429 and 5xx retry; other 4xx never auto-retry. */
+export function isRetryableStatus(status?: number) {
+  return status === undefined || status === 408 || status === 429 || status >= 500;
+}
+
+/** Next attempt time for the given 0-based attempt, honouring Retry-After. */
+export function nextAttemptAt(attempt: number, retryAfterSeconds?: number, now = Date.now()) {
+  const base = RETRY_BACKOFF_SECONDS[Math.min(attempt, RETRY_BACKOFF_SECONDS.length - 1)];
+  const wait = Math.max(base, Number.isFinite(retryAfterSeconds) ? (retryAfterSeconds as number) : 0);
+  return new Date(now + wait * 1000).toISOString();
+}
+const CRYPTO_UNAVAILABLE_MESSAGE =
+  'Thiết bị này chưa có bộ ký/mã hóa an toàn nên không gửi được. Nội dung vẫn được giữ lại.';
 
 /**
  * Performs a lightweight HTTP POST test ping to verify endpoint reachability and credentials.
  */
 export async function testConnectionPing(
-  connection: Pick<AutomationConnection, 'provider' | 'webhookUrl' | 'authHeaderKey' | 'authHeaderValue'>,
+  input: Pick<
+    AutomationConnection,
+    'provider' | 'webhookUrl' | 'authHeaderKey' | 'authHeaderValue' | 'signingSecret' | 'deviceId'
+  > & { id?: string },
 ): Promise<{ success: boolean; status?: number; message: string }> {
+  // Saved connections keep secrets in the Keystore vault; unsaved form values are used as is.
+  const connection = input.id
+    ? await resolveConnection({ ...input, id: input.id, name: '', createdAt: '', updatedAt: '' })
+    : input;
   if (connection.provider === 'device') {
     return { success: true, message: 'Thiết bị cục bộ luôn sẵn sàng' };
   }
@@ -59,12 +130,13 @@ export async function testConnectionPing(
   if (!url || (!url.startsWith('http://') && !url.startsWith('https://'))) {
     return {
       success: false,
-      message: 'URL webhook không hợp lệ (cần bắt đầu bằng http:// hoặc https://)',
+      message:
+        'URL webhook không hợp lệ (cần bắt đầu bằng http:// hoặc https://)',
     };
   }
 
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 8000);
+  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
 
   try {
     const headers: Record<string, string> = {
@@ -73,21 +145,33 @@ export async function testConnectionPing(
     };
 
     if (connection.authHeaderKey && connection.authHeaderValue) {
-      headers[connection.authHeaderKey.trim()] = connection.authHeaderValue.trim();
+      headers[connection.authHeaderKey.trim()] =
+        connection.authHeaderValue.trim();
+    }
+    // The Gateway authenticates the paired device on every request, pings included.
+    if (connection.deviceId) {
+      headers['x-evesense-device-id'] = connection.deviceId;
     }
 
+    const eventId = generateId();
     const payload = {
       event: 'evesense.ping',
+      event_type: 'ping',
+      event_id: eventId,
       provider: connection.provider,
       timestamp: new Date().toISOString(),
       source: 'EveSense Android Client',
       message: 'Ping test from EveSense Universal Sensing Node',
     };
+    const body = JSON.stringify(payload);
+    if (connection.signingSecret) {
+      Object.assign(headers, await signedHeaders(connection.signingSecret, eventId, body));
+    }
 
     const response = await fetch(url, {
       method: 'POST',
       headers,
-      body: JSON.stringify(payload),
+      body,
       signal: controller.signal,
     });
 
@@ -104,14 +188,23 @@ export async function testConnectionPing(
     return {
       success: false,
       status: response.status,
-      message: `Máy chủ trả về HTTP ${response.status} (${response.statusText || 'Lỗi'})`,
+      message: `Máy chủ trả về HTTP ${response.status} (${
+        response.statusText || 'Lỗi'
+      })`,
     };
   } catch (err: unknown) {
     clearTimeout(timer);
     if (err instanceof Error && err.name === 'AbortError') {
-      return { success: false, message: 'Hết thời gian chờ phản hồi (Timeout 8s)' };
+      return {
+        success: false,
+        message: `Hết thời gian chờ phản hồi (Timeout ${REQUEST_TIMEOUT_MS / 1000}s)`,
+      };
     }
-    const message = err instanceof Error ? err.message : 'Không thể gửi request';
+    if (err instanceof CryptoUnavailableError) {
+      return { success: false, message: CRYPTO_UNAVAILABLE_MESSAGE };
+    }
+    const message =
+      err instanceof Error ? err.message : 'Không thể gửi request';
     return { success: false, message: `Lỗi kết nối: ${message}` };
   }
 }
@@ -119,44 +212,111 @@ export async function testConnectionPing(
 /**
  * Dispatches a multimodal task event to the bound connection endpoint (Make, n8n, Zapier, Custom, or Local Device).
  */
+export interface DispatchOptions {
+  /**
+   * Default `true`: a failed remote send is saved to the offline queue. Resending
+   * an item that is already queued passes `false` so a failure never duplicates it.
+   */
+  queueOnFailure?: boolean;
+}
+
 export async function dispatchTaskEvent(
-  connection: AutomationConnection | undefined,
+  storedConnection: AutomationConnection | undefined,
   task: QuickTask,
   payload: DispatchTaskPayload = {},
+  options: DispatchOptions = {},
 ): Promise<DispatchResult> {
+  const connection = await resolveConnection(storedConnection);
   const routingMode = payload.routingMode ?? 'hybrid_auto';
   const transcript = payload.transcript?.trim() || payload.note?.trim() || '';
-  const detection = resolveIntent(routingMode, payload.inferredIntent ?? 'auto', transcript);
+  const detection = resolveIntent(
+    routingMode,
+    payload.inferredIntent ?? 'auto',
+    transcript,
+  );
   const eventId = payload.eventId ?? generateId();
   const inputImage = payload.imageBase64
-    ? payload.imageBase64.startsWith('data:') ? payload.imageBase64 : `data:${payload.imageMimeType ?? 'image/jpeg'};base64,${payload.imageBase64}`
+    ? payload.imageBase64.startsWith('data:')
+      ? payload.imageBase64
+      : `data:${payload.imageMimeType ?? 'image/jpeg'};base64,${
+          payload.imageBase64
+        }`
     : payload.imageUri;
   const image = inputImage ? parseImageDataUri(inputImage) : undefined;
   if (inputImage && !image) {
-    return { success: false, message: 'Ảnh cần dữ liệu JPEG/PNG base64 hợp lệ, tối đa 5 MB. Đường dẫn trên máy chưa thể gửi tới Cloud.' };
+    return {
+      success: false,
+      message:
+        'Ảnh cần dữ liệu JPEG/PNG base64 hợp lệ, tối đa 5 MB. Đường dẫn trên máy chưa thể gửi tới Cloud.',
+    };
+  }
+  let files: ReturnType<typeof serializeFileAttachments>;
+  let conversation: ArchiveMessage[] | undefined;
+  try {
+    files = serializeFileAttachments(payload.files ?? []);
+    if (task.archive?.enabled && task.archive.includeConversation)
+      conversation = serializeArchiveConversation(payload.conversation ?? []);
+  } catch {
+    return {
+      success: false,
+      message: 'Tệp đính kèm không hợp lệ hoặc vượt giới hạn 3 tệp, 2 MB/tệp.',
+    };
   }
   const routedPayload: DispatchTaskPayload = {
-    ...payload, eventId, routingMode, inferredIntent: detection.intent,
+    ...payload,
+    eventId,
+    conversation,
+    routingMode,
+    inferredIntent: detection.intent,
     confidenceScore: payload.confidenceScore ?? detection.confidence,
-    transcript, imageUri: undefined, imageBase64: image?.base64, imageMimeType: image?.mimeType,
+    transcript,
+    imageUri: undefined,
+    imageBase64: image?.base64,
+    imageMimeType: image?.mimeType,
+    files,
   };
   // Local device handling (100% Standalone & Offline Ready)
-  if (routingMode === 'edge_local' || !connection || connection.provider === 'device') {
+  if (
+    routingMode === 'edge_local' ||
+    !connection ||
+    connection.provider === 'device'
+  ) {
     if (routingMode === 'cloud_ai') {
-      return { success: false, message: 'Chế độ Cloud cần kết nối webhook. Hãy cấu hình kết nối trong Cài đặt.' };
+      return {
+        success: false,
+        message:
+          'Chế độ Cloud cần kết nối webhook. Hãy cấu hình kết nối trong Cài đặt.',
+      };
     }
-    const localEntity = detection.intent === 'expense' ? parseReceiptText(transcript) : undefined;
+    const localEntity =
+      detection.intent === 'expense' ? parseReceiptText(transcript) : undefined;
     try {
-      await offlineQueue.enqueue(task, routedPayload, { ...localEntity, inferredIntent: detection.intent, localOnly: true });
+      await offlineQueue.enqueue(task, routedPayload, {
+        ...localEntity,
+        inferredIntent: detection.intent,
+        localOnly: true,
+      });
     } catch {
-      return { success: false, message: 'Chưa lưu được trên thiết bị. Hãy giữ nội dung và thử lại.' };
+      return {
+        success: false,
+        message: 'Chưa lưu được trên thiết bị. Hãy giữ nội dung và thử lại.',
+      };
     }
-    const formatted = localEntity?.formattedAmount ? ` (${localEntity.formattedAmount})` : '';
+    const formatted = localEntity?.formattedAmount
+      ? ` (${localEntity.formattedAmount})`
+      : '';
     return {
       success: true,
       message: `Đã lưu trữ độc lập trên thiết bị${formatted}`,
       delivery: 'local',
-      data: { eventId, taskId: task.id, local: true, inferredIntent: detection.intent, timestamp: new Date().toISOString(), entity: localEntity },
+      data: {
+        eventId,
+        taskId: task.id,
+        local: true,
+        inferredIntent: detection.intent,
+        timestamp: new Date().toISOString(),
+        entity: localEntity,
+      },
     };
   }
 
@@ -168,12 +328,29 @@ export async function dispatchTaskEvent(
     };
   }
 
-  if (connection.provider === 'gateway' && connection.encryptionEnabled && !connection.encryptionKey?.trim()) {
-    return { success: false, message: 'Kết nối Gateway bật mã hóa nhưng chưa có khóa. Hãy kiểm tra cấu hình.' };
+  if (
+    connection.provider === 'gateway' &&
+    connection.encryptionEnabled &&
+    !connection.encryptionKey?.trim()
+  ) {
+    return {
+      success: false,
+      message:
+        'Kết nối Gateway bật mã hóa nhưng chưa có khóa. Hãy kiểm tra cấu hình.',
+    };
   }
 
+  const keepQueued = options.queueOnFailure === false;
+  let outboxed = false;
+  let outboxWriteFailed = false;
+  let tempMedia: string | undefined;
+  const outboxEntity = () =>
+    routingMode !== 'cloud_ai' && detection.intent === 'expense'
+      ? parseReceiptText(transcript)
+      : undefined;
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 12000);
+  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  let remoteAttempted = false;
 
   try {
     const headers: Record<string, string> = {
@@ -182,28 +359,73 @@ export async function dispatchTaskEvent(
     };
 
     if (connection.authHeaderKey && connection.authHeaderValue) {
-      headers[connection.authHeaderKey.trim()] = connection.authHeaderValue.trim();
+      headers[connection.authHeaderKey.trim()] =
+        connection.authHeaderValue.trim();
     }
 
     if (connection.deviceId) {
       headers['x-evesense-device-id'] = connection.deviceId;
     }
 
+    // SRS FR-CAP-05: re-encode the photo as WebP (< 300 KB) for upload when possible.
+    const webp = image ? await compressImageToWebp(image.base64) : undefined;
+    const upload = image
+      ? webp
+        ? { base64: webp.base64, mimeType: 'image/webp', bytes: webp.bytes, sha256: webp.sha256, oversize: webp.oversize }
+        : { base64: image.base64, mimeType: image.mimeType as string }
+      : undefined;
+    const textPart = {
+      text: JSON.stringify({
+        transcript,
+        inferredIntent: detection.intent,
+        taskName: task.name,
+        timestamp: new Date().toISOString(),
+        timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+      }),
+    };
+
     const dispatchBody = {
+      archive: task.archive?.enabled && task.archive.destination !== 'local' ? {
+        enabled: true, policyId: task.archive.policyId,
+        includeConversation: task.archive.includeConversation, includeImages: task.archive.includeImages,
+        extraFileCount: files.length,
+      } : undefined,
+      conversation: task.archive?.enabled && task.archive.destination !== 'local' && task.archive.includeConversation
+        ? conversation : undefined,
       eventId,
       routingMode,
       inferredIntent: detection.intent,
       confidenceScore: routedPayload.confidenceScore,
-      context: { platform: Platform.OS, deviceId: connection.deviceId, ...payload.sensorContext },
-      image: image ? { base64: image.base64, mimeType: image.mimeType } : undefined,
-      imageBase64: image?.base64,
-      imageMimeType: image?.mimeType,
+      context: {
+        platform: Platform.OS,
+        deviceId: connection.deviceId,
+        ...payload.sensorContext,
+      },
+      image: upload
+        ? { base64: upload.base64, mimeType: upload.mimeType }
+        : undefined,
+      imageBase64: upload?.base64,
+      imageMimeType: upload?.mimeType,
+      // SRS §7.2 media metadata (sha256/size only when the WebP step ran).
+      media: upload
+        ? {
+            mime_type: upload.mimeType,
+            size_bytes: upload.bytes,
+            sha256: upload.sha256,
+            oversize: upload.oversize,
+          }
+        : undefined,
       voice: transcript ? { transcript } : undefined,
+      files,
       geminiParts: [
-        { text: JSON.stringify({ transcript, inferredIntent: detection.intent, taskName: task.name, timestamp: new Date().toISOString(), timezone: Intl.DateTimeFormat().resolvedOptions().timeZone }) },
-        ...(image ? [{ inlineData: { mimeType: image.mimeType, data: image.base64 } }] : []),
+        textPart,
+        ...(upload
+          ? [{ inlineData: { mimeType: upload.mimeType, data: upload.base64 } }]
+          : []),
+        ...fileGeminiParts(payload.files ?? []),
       ],
       event: 'evesense.task.triggered',
+      event_type: 'capture',
       taskId: task.id,
       taskName: task.name,
       templateId: task.templateId,
@@ -219,40 +441,79 @@ export async function dispatchTaskEvent(
     };
 
     let bodyToSend: unknown = dispatchBody;
-    headers['x-evesense-event-id'] = eventId;
+    const sentAt = nowSeconds();
 
-    // Hỗ trợ mã hóa đầu cuối E2EE cho EveSense Gateway Container
+    // End-to-end encryption for the EveSense Gateway: AES-256-GCM (evesense-aead-v1).
     if (connection.provider === 'gateway' && connection.encryptionEnabled) {
-      const secretKey = connection.encryptionKey!;
-      const encrypted = cryptoHelper.encryptForServer(JSON.stringify(dispatchBody), secretKey);
-      const timestamp = Date.now();
-      const nonce = Math.random().toString(36).substring(2, 12) + Date.now().toString(36);
-
-      headers['x-evesense-encrypted'] = 'true';
-      headers['x-evesense-timestamp'] = String(timestamp);
-      headers['x-evesense-nonce'] = nonce;
-
-      bodyToSend = {
-        protocol: 'evesense-e2ee-v1',
+      const envelope = await sealForGateway(connection.encryptionKey!, JSON.stringify(dispatchBody), {
         deviceId: connection.deviceId || 'dev_mobile',
-        timestamp,
-        nonce,
-        iv: encrypted.iv,
-        salt: encrypted.salt,
-        ciphertext: encrypted.ciphertext,
-        tag: encrypted.tag,
-        combined: encrypted.combined,
-      };
+        eventId,
+        timestamp: sentAt,
+      });
+      headers['x-evesense-encrypted'] = 'true';
+      headers['x-evesense-nonce'] = envelope.nonce;
+      headers[TIMESTAMP_HEADER] = String(sentAt);
+      bodyToSend = envelope;
+    } else {
+      headers['x-evesense-nonce'] = await generateNonce();
     }
 
+    // SRS §7.1: optional multipart (metadata JSON + binary media); encrypted Gateway stays JSON.
+    const multipart =
+      connection.payloadFormat === 'multipart' &&
+      upload !== undefined &&
+      !(connection.provider === 'gateway' && connection.encryptionEnabled);
+    const serialized = multipart
+      ? JSON.stringify({
+          ...dispatchBody,
+          image: undefined,
+          imageBase64: undefined,
+          geminiParts: [textPart, ...fileGeminiParts(payload.files ?? [])],
+        })
+      : JSON.stringify(bodyToSend);
+    let fetchBody: string | FormData = serialized;
+    if (multipart) {
+      tempMedia = await writeTempMedia(eventId, upload.base64, upload.mimeType.split('/')[1]);
+      const form = new FormData();
+      form.append('metadata', serialized);
+      form.append('media', { uri: tempMedia, type: upload.mimeType, name: `${eventId}.${upload.mimeType.split('/')[1]}` } as unknown as Blob);
+      delete headers['Content-Type'];
+      fetchBody = form;
+    }
+    if (utf8ByteLength(serialized) > MAX_WEBHOOK_BYTES) {
+      clearTimeout(timer);
+      return {
+        success: false,
+        message:
+          'Gói gửi vượt 5 MB sau mã hóa base64. Hãy giảm kích thước ảnh hoặc gỡ bớt tệp; nội dung đang soạn được giữ lại.',
+      };
+    }
+    // SRS §7.3: sign the exact bytes that are sent (every provider).
+    if (connection.signingSecret) {
+      Object.assign(headers, await signedHeaders(connection.signingSecret, eventId, serialized, sentAt));
+    } else {
+      headers['x-evesense-event-id'] = eventId;
+    }
+    // SRS FR-TXN-03: persist to the outbox before the request leaves the device.
+    if (!keepQueued) {
+      try {
+        await offlineQueue.enqueue(task, routedPayload, { ...outboxEntity(), fallbackOffline: true }, { status: 'syncing' });
+        outboxed = true;
+      } catch {
+        // Outbox full or unwritable: still send, but report honestly if this fails too.
+        outboxWriteFailed = true;
+      }
+    }
+    remoteAttempted = true;
     const response = await fetch(url, {
       method: 'POST',
       headers,
-      body: JSON.stringify(bodyToSend),
+      body: fetchBody,
       signal: controller.signal,
     });
 
     clearTimeout(timer);
+    removeTempMedia(tempMedia);
 
     let responseData: unknown = null;
     try {
@@ -262,57 +523,143 @@ export async function dispatchTaskEvent(
     }
 
     if (response.ok || (response.status >= 200 && response.status < 300)) {
+      // Delivered (SRS FR-TXN-08): leave the outbox whatever the business status.
+      if (outboxed) await offlineQueue.remove(eventId).catch(() => undefined);
+      // HITL (SRS §7.4): a valid confirmation request is kept as "awaiting" right away.
+      const hitlRequest = parseHitlRequest(responseData, url);
+      if (hitlRequest) {
+        const record: HitlRecord = {
+          eventId,
+          connectionId: connection.id,
+          taskName: task.name,
+          request: hitlRequest,
+          receivedAt: new Date().toISOString(),
+          status: 'awaiting',
+        };
+        await hitlStore.save(record).catch(() => undefined);
+        return {
+          success: true,
+          delivery: 'remote',
+          status: response.status,
+          processingState: 'accepted',
+          remoteAttempted,
+          hitl: record,
+          message: hitlRequest.title,
+          data: responseData,
+        };
+      }
       const processingState = classifyCloudResponse(responseData, eventId);
       if (processingState === 'review_required') {
         return {
-          success: false, status: response.status, delivery: 'remote', data: responseData,
-          processingState,
-          message: 'Cần bổ sung thông tin trước khi thực hiện. Hãy xem phản hồi và chỉnh sửa nội dung.',
+          success: false,
+          status: response.status,
+          delivery: 'remote',
+          data: responseData,
+          processingState, remoteAttempted,
+          message:
+            'Cần bổ sung thông tin trước khi thực hiện. Hãy xem phản hồi và chỉnh sửa nội dung.',
         };
       }
       if (processingState === 'remote_error' || processingState === 'unknown') {
         return {
-          success: false, status: response.status, delivery: 'remote', data: responseData, processingState,
-          message: processingState === 'unknown'
-            ? i18n.t('evesense.delivery.mismatchResponse')
-            : i18n.t('evesense.delivery.businessErrorResponse'),
+          success: false,
+          status: response.status,
+          delivery: 'remote',
+          data: responseData,
+          processingState, remoteAttempted,
+          message:
+            processingState === 'unknown'
+              ? i18n.t('evesense.delivery.mismatchResponse')
+              : i18n.t('evesense.delivery.businessErrorResponse'),
         };
       }
       return {
         success: true,
         delivery: 'remote',
         status: response.status,
-        processingState,
-        message: processingState === 'completed'
-          ? i18n.t('evesense.delivery.completedResponse', { destination: connection.name, status: response.status })
-          : i18n.t('evesense.delivery.acceptedResponse', { status: response.status }),
+        processingState, remoteAttempted,
+        message:
+          processingState === 'completed'
+            ? i18n.t('evesense.delivery.completedResponse', {
+                destination: connection.name,
+                status: response.status,
+              })
+            : i18n.t('evesense.delivery.acceptedResponse', {
+                status: response.status,
+              }),
         data: responseData,
       };
     }
 
+    const retryAfter = Number(response.headers?.get?.('Retry-After'));
+    const retryAfterSeconds = Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter : undefined;
+    const retryable = isRetryableStatus(response.status);
+    if (outboxed) {
+      await offlineQueue
+        .update(eventId, retryable
+          ? { status: 'pending', nextAttemptAt: nextAttemptAt(0, retryAfterSeconds), autoAttempts: 0, lastHttpStatus: response.status }
+          : { status: 'failed', lastHttpStatus: response.status })
+        .catch(() => undefined);
+    }
     return {
       success: false,
       status: response.status,
-      processingState: 'remote_error',
-      message: `Máy chủ ${connection.provider} trả về HTTP ${response.status}`,
+      processingState: 'remote_error', remoteAttempted,
+      delivery: outboxed ? 'queued' : undefined,
+      retryAfterSeconds,
+      message: `Máy chủ ${connection.provider} trả về HTTP ${response.status}${
+        outboxed
+          ? retryable
+            ? '. Đã giữ trong hàng đợi và sẽ tự gửi lại.'
+            : '. Đã giữ trong hàng đợi; hãy kiểm tra cấu hình rồi gửi lại.'
+          : ''
+      }`,
       data: responseData,
     };
   } catch (err: unknown) {
     clearTimeout(timer);
-    // Offline resilience: enqueue event locally so data is never lost
+    removeTempMedia(tempMedia);
+    if (err instanceof CryptoUnavailableError) {
+      // Never send unsigned/unencrypted instead; the draft stays with the user.
+      return { success: false, remoteAttempted, message: CRYPTO_UNAVAILABLE_MESSAGE };
+    }
+    // Offline resilience: the outbox copy is kept and retried automatically.
     let queued = false;
-    try {
-      const localEntity = routingMode !== 'cloud_ai' && detection.intent === 'expense' ? parseReceiptText(transcript) : undefined;
-      await offlineQueue.enqueue(task, routedPayload, { ...localEntity, fallbackOffline: true });
-      queued = true;
-    } catch { /* Report the failed save honestly below. */ }
-    const suffix = queued ? 'Đã lưu hàng đợi cục bộ; chưa gửi thành công. Không tự gửi lại.' : 'Chưa lưu được hàng đợi. Hãy giữ nội dung và thử lại.';
+    if (outboxed) {
+      queued = await offlineQueue
+        .update(eventId, { status: 'pending', nextAttemptAt: nextAttemptAt(0), autoAttempts: 0, lastError: 'network' })
+        .then(() => true, () => false);
+    } else if (!keepQueued && !outboxWriteFailed) {
+      try {
+        await offlineQueue.enqueue(
+          task,
+          routedPayload,
+          { ...outboxEntity(), fallbackOffline: true },
+          { status: 'pending', nextAttemptAt: nextAttemptAt(0) },
+        );
+        queued = true;
+      } catch {
+        /* Report the failed save honestly below. */
+      }
+    }
+    const suffix = keepQueued
+      ? 'Mục vẫn nằm trong hàng đợi trên máy.'
+      : queued
+      ? 'Đã lưu hàng đợi trên máy và sẽ tự gửi lại khi có mạng (xem Hoạt động › Trên máy).'
+      : 'Chưa lưu được hàng đợi. Hãy giữ nội dung và thử lại.';
 
     if (err instanceof Error && err.name === 'AbortError') {
-      return { success: false, delivery: queued ? 'queued' : undefined, message: `Hết thời gian chờ phản hồi (Timeout 12s). ${suffix}` };
+      return {
+        success: false,
+        delivery: queued ? 'queued' : undefined, remoteAttempted,
+        message: `Hết thời gian chờ phản hồi (Timeout ${REQUEST_TIMEOUT_MS / 1000}s). ${suffix}`,
+      };
     }
     const message = err instanceof Error ? err.message : 'Không thể kết nối';
-    return { success: false, delivery: queued ? 'queued' : undefined, message: `Lỗi kết nối (${message}). ${suffix}` };
+    return {
+      success: false,
+      delivery: queued ? 'queued' : undefined, remoteAttempted,
+      message: `Lỗi kết nối (${message}). ${suffix}`,
+    };
   }
 }
-

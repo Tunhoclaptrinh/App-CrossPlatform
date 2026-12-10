@@ -133,3 +133,20 @@ n8n lần đầu cần tạo tài khoản, import workflow và bật workflow th
 ## Giữ cấu hình Make và kích thước đã chọn
 
 Make URL, font/control/header là dữ liệu trong package Android của từng AVD; `.env.local` chỉ cấu hình launcher. Giữ nguyên AVD và package khi chạy lại; tránh Wipe Data, clear data hoặc uninstall để sửa lỗi build. Trước khi rà giao diện, ghi lại các tùy chọn trong app cùng font/density Android. Trường hợp cấu hình cũ bị mất đã được điều tra và khôi phục tại [LOCAL_DATA_RECOVERY_2026-11-03.md](eveSense/LOCAL_DATA_RECOVERY_2026-11-03.md); nguyên nhân ban đầu chưa được xác định.
+
+
+## Native camera trên máy ảo — 04/11/2026
+
+Launcher workspace `npm run dev:app`/`npm run dev` khi tự boot AVD sẽ truyền `-camera-back emulated -camera-front emulated -no-snapshot-load -no-snapshot-save`. Không dùng webcam host và không wipe userdata. AVD Small_Phone_20_9 cũ cấu hình cả hai camera=none khiến chính app Camera Android crash; bật camera mô phỏng là điều kiện kiểm thử chụp ảnh. Thiết bị đang online vẫn được dùng lại; muốn áp dụng flag mới thì đóng AVD đó rồi chạy lại lệnh. Cỡ chữ/density và dữ liệu app nằm trong userdata, không bị reset khi cold boot.
+
+Ghi âm cần cấp Microphone khi bấm; chuyển lời nói thành chữ còn cần RecognitionService và model ngôn ngữ. Ở Edge, thiếu model cài sẵn sẽ báo rõ, không tự tải model. Không coi camera/speech trên máy ảo là thiết bị thật nếu AVD đã tắt phần cứng đó.
+
+### Nếu Metro chạy nhưng app vẫn báo Unable to load script
+
+Đã gặp trên AVD37.2: RN mặc định tìm `10.0.2.2:8081` nhưng địa chỉ này không kết nối được, trong khi host Metro trả bundleHTTP200. Đặt một lần trong React Native Dev Menu (Ctrl+M hoặc `adb shell input keyevent 82`) → Settings → Debug server host & port for device → `localhost:8081`, rồi khởi động lại app để xóa host đã cache. Chạy `adb reverse tcp:8081 tcp:8081`. Đây là cấu hình debug riêng của app, không phải Make webhook; được giữ khi install-r và cold boot. Với cổng Metro khác, cập nhật cổng tương ứng. Sau bước thiết lập này, tiếp tục dùng lệnh workspace `npm run dev:app` hoặc `npm run dev`.
+
+### Micro laptop cho AVD
+
+`EVESENSE_HOST_AUDIO=1` trong workspace `.env.local` cho phép launcher truyền `-allow-host-audio` khi tự boot emulator; mặc định0 và không dùng webcam host. Với máy ảo đang chạy, `adb -s emulator-5554 emu avd hostmicon` bật input, `hostmicoff` tắt. Người dùng đã duyệt bật trên máy local này. Không upload/commit bản ghi thật hoặc .env.local. Có file M4A không đồng nghĩa đã thu được lời nói nếu input host đang tắt; STT còn phụ thuộc engine/model ngôn ngữ.
+
+Dev launcher tự thêm `--active-arch-only` khi bạn không chỉ định kiến trúc hoặc APK có sẵn. Vì vậy `npm run dev`/`npm run dev:app` mặc định chỉ build ABI cần cho thiết bị đang online; build release vẫn theo cấu hình Android gốc. Khi chỉ cần mở lại APK native đã build, có thể chạy một lệnh: `npm run dev:app -- --binary-path android/app/build/outputs/apk/debug/app-debug.apk`. Cần build lại nếu đổi dependency/native.

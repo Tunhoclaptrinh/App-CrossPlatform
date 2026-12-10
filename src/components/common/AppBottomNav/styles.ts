@@ -1,4 +1,3 @@
-import { Colors } from '@/constants/colors';
 import { StyleSheet, Platform } from 'react-native';
 
 export const styles = StyleSheet.create({
@@ -77,8 +76,11 @@ export const styles = StyleSheet.create({
   },
 
   // Floating Pill Variant (Dynamic Island style bottom dock)
+  // Frosted glass (Telegram-like): real blur + neutral tint from
+  // <LiquidGlassBackdrop /> (fill stays transparent) and one quiet hairline rim.
   // Note: On Android, elevation is set to 0 for floating pills to prevent ugly rectangular shadow artifacts
   floatingPill: {
+    overflow: 'hidden',
     borderRadius: 34,
     borderWidth: 1,
     paddingHorizontal: 0,
@@ -92,17 +94,18 @@ export const styles = StyleSheet.create({
     elevation: Platform.OS === 'android' ? 0 : 4,
   },
   floatingPillLight: {
-    backgroundColor: `${Colors.light.card}F5`,
-    borderColor: Colors.light.borderStrong,
+    backgroundColor: 'transparent',
+    borderColor: 'rgba(15, 23, 42, 0.08)',
   },
   floatingPillDark: {
-    backgroundColor: `${Colors.dark.card}F5`,
-    borderColor: Colors.dark.borderStrong,
+    backgroundColor: 'transparent',
+    borderColor: 'rgba(255, 255, 255, 0.08)',
     shadowOpacity: 0.45,
   },
 
   // Frosted Glass Variant (Liquid Glass)
   frostedGlass: {
+    overflow: 'hidden',
     borderRadius: 30,
     borderWidth: 1,
     paddingHorizontal: 0,
@@ -116,12 +119,12 @@ export const styles = StyleSheet.create({
     elevation: Platform.OS === 'android' ? 0 : 2,
   },
   frostedGlassLight: {
-    backgroundColor: `${Colors.light.card}F5`,
-    borderColor: Colors.light.borderStrong,
+    backgroundColor: 'transparent',
+    borderColor: 'rgba(15, 23, 42, 0.08)',
   },
   frostedGlassDark: {
-    backgroundColor: `${Colors.dark.card}F5`,
-    borderColor: Colors.dark.borderStrong,
+    backgroundColor: 'transparent',
+    borderColor: 'rgba(255, 255, 255, 0.08)',
     shadowOpacity: 0.35,
   },
 

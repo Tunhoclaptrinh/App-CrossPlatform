@@ -1,0 +1,103 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net">
+  <diagram id="ba" name="EveSense / ERD khái niệm — cấu hình &amp; dữ liệu chờ">
+    <mxGraphModel grid="1" page="1" pageWidth="1700" pageHeight="1100" background="#ffffff">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="BA_TITLE" value="EveSense / ERD khái niệm — cấu hình &amp; dữ liệu chờ" vertex="1" parent="1" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=16;fontColor=#111111;strokeColor=#111111;strokeWidth=1.5;text;strokeColor=none;fillColor=none;align=left;fontSize=25;fontStyle=1;">
+          <mxGeometry x="40" y="20" width="1500" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="BA_SCOPE" value="Snapshot tại lúc tạo event; không phải schema SQL, không khẳng định có FK hay cascade delete." vertex="1" parent="1" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=16;fontColor=#111111;strokeColor=#111111;strokeWidth=1.5;text;strokeColor=none;fillColor=none;align=left;fontSize=14;">
+          <mxGeometry x="40" y="72" width="1500" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="CONNECTION" value="AutomationConnection" vertex="1" parent="1" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=16;fontColor=#111111;strokeColor=#111111;strokeWidth=1.5;swimlane;horizontal=1;startSize=38;collapsible=0;fontStyle=1;fillColor=#ffffff;swimlaneFillColor=#ffffff;">
+          <mxGeometry x="100" y="210" width="330" height="190" as="geometry" />
+        </mxCell>
+        <mxCell id="CONNECTION_ATTR_0" value="id: định danh kết nối" vertex="1" parent="CONNECTION" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=16;fontColor=#111111;strokeColor=#111111;strokeWidth=1.5;text;strokeColor=none;fillColor=none;align=left;fontSize=14;fontStyle=0;">
+          <mxGeometry x="12" y="46" width="306" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="CONNECTION_ATTR_1" value="provider: Make / device / ..." vertex="1" parent="CONNECTION" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=16;fontColor=#111111;strokeColor=#111111;strokeWidth=1.5;text;strokeColor=none;fillColor=none;align=left;fontSize=14;fontStyle=0;">
+          <mxGeometry x="12" y="72" width="306" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="CONNECTION_ATTR_2" value="webhookUrl: cấu hình; không lộ giá trị" vertex="1" parent="CONNECTION" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=16;fontColor=#111111;strokeColor=#111111;strokeWidth=1.5;text;strokeColor=none;fillColor=none;align=left;fontSize=14;fontStyle=0;">
+          <mxGeometry x="12" y="98" width="306" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="TASK" value="QuickTask" vertex="1" parent="1" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=16;fontColor=#111111;strokeColor=#111111;strokeWidth=1.5;swimlane;horizontal=1;startSize=38;collapsible=0;fontStyle=1;fillColor=#ffffff;swimlaneFillColor=#ffffff;">
+          <mxGeometry x="690" y="210" width="340" height="190" as="geometry" />
+        </mxCell>
+        <mxCell id="TASK_ATTR_0" value="id: định danh tác vụ" vertex="1" parent="TASK" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=16;fontColor=#111111;strokeColor=#111111;strokeWidth=1.5;text;strokeColor=none;fillColor=none;align=left;fontSize=14;fontStyle=0;">
+          <mxGeometry x="12" y="46" width="316" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="TASK_ATTR_1" value="templateId / templateVersion" vertex="1" parent="TASK" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=16;fontColor=#111111;strokeColor=#111111;strokeWidth=1.5;text;strokeColor=none;fillColor=none;align=left;fontSize=14;fontStyle=0;">
+          <mxGeometry x="12" y="72" width="316" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="TASK_ATTR_2" value="connectionId?: tham chiếu tùy chọn" vertex="1" parent="TASK" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=16;fontColor=#111111;strokeColor=#111111;strokeWidth=1.5;text;strokeColor=none;fillColor=none;align=left;fontSize=14;fontStyle=0;">
+          <mxGeometry x="12" y="98" width="316" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="EVENT" value="QueuedOfflineEvent" vertex="1" parent="1" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=16;fontColor=#111111;strokeColor=#111111;strokeWidth=1.5;swimlane;horizontal=1;startSize=38;collapsible=0;fontStyle=1;fillColor=#ffffff;swimlaneFillColor=#ffffff;">
+          <mxGeometry x="690" y="620" width="340" height="220" as="geometry" />
+        </mxCell>
+        <mxCell id="EVENT_ATTR_0" value="id / taskId: snapshot lúc tạo" vertex="1" parent="EVENT" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=16;fontColor=#111111;strokeColor=#111111;strokeWidth=1.5;text;strokeColor=none;fillColor=none;align=left;fontSize=14;fontStyle=0;">
+          <mxGeometry x="12" y="46" width="316" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="EVENT_ATTR_1" value="taskName / templateId: snapshot" vertex="1" parent="EVENT" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=16;fontColor=#111111;strokeColor=#111111;strokeWidth=1.5;text;strokeColor=none;fillColor=none;align=left;fontSize=14;fontStyle=0;">
+          <mxGeometry x="12" y="72" width="316" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="EVENT_ATTR_2" value="queuedAt / status / retryCount" vertex="1" parent="EVENT" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=16;fontColor=#111111;strokeColor=#111111;strokeWidth=1.5;text;strokeColor=none;fillColor=none;align=left;fontSize=14;fontStyle=0;">
+          <mxGeometry x="12" y="98" width="316" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="EVENT_ATTR_3" value="payloadFile?: vị trí archive riêng" vertex="1" parent="EVENT" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=16;fontColor=#111111;strokeColor=#111111;strokeWidth=1.5;text;strokeColor=none;fillColor=none;align=left;fontSize=14;fontStyle=0;">
+          <mxGeometry x="12" y="124" width="316" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="PAYLOAD" value="DispatchTaskPayload" vertex="1" parent="1" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=16;fontColor=#111111;strokeColor=#111111;strokeWidth=1.5;swimlane;horizontal=1;startSize=38;collapsible=0;fontStyle=1;fillColor=#ffffff;swimlaneFillColor=#ffffff;">
+          <mxGeometry x="1280" y="620" width="340" height="220" as="geometry" />
+        </mxCell>
+        <mxCell id="PAYLOAD_ATTR_0" value="eventId / routingMode / inferredIntent" vertex="1" parent="PAYLOAD" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=16;fontColor=#111111;strokeColor=#111111;strokeWidth=1.5;text;strokeColor=none;fillColor=none;align=left;fontSize=14;fontStyle=0;">
+          <mxGeometry x="12" y="46" width="316" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="PAYLOAD_ATTR_1" value="transcript? / imageBase64?" vertex="1" parent="PAYLOAD" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=16;fontColor=#111111;strokeColor=#111111;strokeWidth=1.5;text;strokeColor=none;fillColor=none;align=left;fontSize=14;fontStyle=0;">
+          <mxGeometry x="12" y="72" width="316" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="PAYLOAD_ATTR_2" value="files: phần đính kèm" vertex="1" parent="PAYLOAD" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=16;fontColor=#111111;strokeColor=#111111;strokeWidth=1.5;text;strokeColor=none;fillColor=none;align=left;fontSize=14;fontStyle=0;">
+          <mxGeometry x="12" y="98" width="316" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="PAYLOAD_ATTR_3" value="payload được nhúng hoặc archive" vertex="1" parent="PAYLOAD" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=16;fontColor=#111111;strokeColor=#111111;strokeWidth=1.5;text;strokeColor=none;fillColor=none;align=left;fontSize=14;fontStyle=0;">
+          <mxGeometry x="12" y="124" width="316" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="FILE" value="Attachment trong payload" vertex="1" parent="1" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=16;fontColor=#111111;strokeColor=#111111;strokeWidth=1.5;swimlane;horizontal=1;startSize=38;collapsible=0;fontStyle=1;fillColor=#ffffff;swimlaneFillColor=#ffffff;">
+          <mxGeometry x="1280" y="210" width="340" height="190" as="geometry" />
+        </mxCell>
+        <mxCell id="FILE_ATTR_0" value="id / name / mimeType" vertex="1" parent="FILE" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=16;fontColor=#111111;strokeColor=#111111;strokeWidth=1.5;text;strokeColor=none;fillColor=none;align=left;fontSize=14;fontStyle=0;">
+          <mxGeometry x="12" y="46" width="316" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="FILE_ATTR_1" value="byteLength / base64" vertex="1" parent="FILE" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=16;fontColor=#111111;strokeColor=#111111;strokeWidth=1.5;text;strokeColor=none;fillColor=none;align=left;fontSize=14;fontStyle=0;">
+          <mxGeometry x="12" y="72" width="316" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="FILE_ATTR_2" value="textContent?: với tệp văn bản" vertex="1" parent="FILE" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=16;fontColor=#111111;strokeColor=#111111;strokeWidth=1.5;text;strokeColor=none;fillColor=none;align=left;fontSize=14;fontStyle=0;">
+          <mxGeometry x="12" y="98" width="316" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="REL_BIND" value="gắn cấu hình (0..1 / 0..*)" edge="1" parent="1" source="CONNECTION" target="TASK" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=16;fontColor=#111111;strokeColor=#111111;strokeWidth=1.5;edgeStyle=none;rounded=0;labelBackgroundColor=#ffffff;fontSize=13;startArrow=none;endArrow=none;startArrow=ERzeroToOne;endArrow=ERzeroToMany;startFill=0;endFill=0;startSize=14;endSize=14;exitX=1;exitY=0.5;entryX=0;entryY=0.5;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="0" y="-16" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="REL_TASK" value="tạo / tại thời điểm enqueue (1 / 0..*)" edge="1" parent="1" source="TASK" target="EVENT" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=16;fontColor=#111111;strokeColor=#111111;strokeWidth=1.5;edgeStyle=none;rounded=0;labelBackgroundColor=#ffffff;fontSize=13;startArrow=none;endArrow=none;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;startSize=14;endSize=14;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="-175" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="REL_PAYLOAD" value="chứa (1 / 1)" edge="1" parent="1" source="EVENT" target="PAYLOAD" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=16;fontColor=#111111;strokeColor=#111111;strokeWidth=1.5;edgeStyle=none;rounded=0;labelBackgroundColor=#ffffff;fontSize=13;startArrow=none;endArrow=none;startArrow=ERmandOne;endArrow=ERmandOne;startFill=0;endFill=0;startSize=14;endSize=14;exitX=1;exitY=0.5;entryX=0;entryY=0.5;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="0" y="-16" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="REL_FILES" value="đính kèm; tối đa 3 (1 / 0..*)" edge="1" parent="1" source="PAYLOAD" target="FILE" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=16;fontColor=#111111;strokeColor=#111111;strokeWidth=1.5;edgeStyle=none;rounded=0;labelBackgroundColor=#ffffff;fontSize=13;startArrow=none;endArrow=none;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;startSize=14;endSize=14;exitX=0.5;exitY=0;entryX=0.5;entryY=1;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="-160" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

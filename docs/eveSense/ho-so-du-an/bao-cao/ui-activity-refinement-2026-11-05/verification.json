@@ -1,0 +1,47 @@
+{
+  "date": "2026-11-05",
+  "scope": "feature-local recent activity polish",
+  "gates": {
+    "lintErrors": 0,
+    "lintWarnings": 0,
+    "typescriptErrors": 0,
+    "jestSuites": 30,
+    "jestTests": 313,
+    "jestFailed": 0,
+    "panelTests": 12,
+    "workspaceTests": 17
+  },
+  "android": {
+    "realExistingEvents": 1,
+    "realState": "accepted",
+    "fixtureInjected": false,
+    "rowDisclosure": "passed",
+    "searchKeyboard": "passed",
+    "closeSearch": "passed",
+    "noMatchesAndReset": "passed",
+    "resetReturnsAllChipIntoView": "passed",
+    "lightDark": "inspected",
+    "narrowLargeText": "360dp, system font1.3, Dark",
+    "longDetailsScroll": "passed"
+  },
+  "preservation": {
+    "allStorageKeyValueHashesUnchanged": true,
+    "keysCompared": 2,
+    "restored": {
+      "themeMode": "light",
+      "language": "vi",
+      "fontScale": "small",
+      "globalControlSize": "sm",
+      "headerSize": "sm",
+      "androidDensity": 272,
+      "androidFontScale": 0.85
+    },
+    "clearOrUninstall": false,
+    "makeCalls": false
+  },
+  "limitations": [
+    "iOS and physical device not tested",
+    "Other states and read failure covered by mocks, not live Cloud",
+    "No replay/polling added"
+  ]
+}

@@ -1,0 +1,79 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net">
+  <diagram id="ba" name="EveSense / Use Case — ghi nhận tác vụ">
+    <mxGraphModel grid="1" page="1" pageWidth="1700" pageHeight="1100" background="#ffffff">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="BA_TITLE" value="EveSense / Use Case — ghi nhận tác vụ" vertex="1" parent="1" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=16;fontColor=#172b42;strokeColor=#172b42;strokeWidth=1.5;text;strokeColor=none;fillColor=none;align=left;fontSize=25;fontStyle=1;">
+          <mxGeometry x="40" y="20" width="1500" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="BA_SCOPE" value="Bản nháp AS-IS ở mức mục tiêu. Cloud là tác nhân ngoài ứng dụng; không mô tả thứ tự xử lý." vertex="1" parent="1" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=16;fontColor=#172b42;strokeColor=#172b42;strokeWidth=1.5;text;strokeColor=none;fillColor=none;align=left;fontSize=14;">
+          <mxGeometry x="40" y="72" width="1500" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="B" value="EveSense Mobile" vertex="1" parent="1" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=16;fontColor=#172b42;strokeColor=#172b42;strokeWidth=1.5;rounded=0;verticalAlign=top;align=left;spacingLeft=20;spacingTop=12;fontStyle=1;fillColor=#ffffff;">
+          <mxGeometry x="320" y="160" width="1080" height="780" as="geometry" />
+        </mxCell>
+        <mxCell id="USER" value="Người sử dụng" vertex="1" parent="1" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=16;fontColor=#172b42;strokeColor=#172b42;strokeWidth=1.5;shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;labelWidth=180;fillColor=#ffffff;">
+          <mxGeometry x="90" y="485" width="64" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="CLOUD" value="Dịch vụ webhook&#10;Make / Gateway / khác" vertex="1" parent="1" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=16;fontColor=#172b42;strokeColor=#172b42;strokeWidth=1.5;shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;labelWidth=180;fillColor=#ffffff;">
+          <mxGeometry x="1530" y="620" width="64" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_CONFIG" value="Cấu hình kết nối&#10;và chế độ xử lý" vertex="1" parent="1" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=16;fontColor=#172b42;strokeColor=#172b42;strokeWidth=1.5;ellipse;fillColor=#e9f3fc;">
+          <mxGeometry x="480" y="225" width="280" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_RECORD" value="Ghi nhận tác vụ&#10;đa phương thức" vertex="1" parent="1" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=16;fontColor=#172b42;strokeColor=#172b42;strokeWidth=1.5;ellipse;fillColor=#e9f3fc;">
+          <mxGeometry x="480" y="450" width="280" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_HISTORY" value="Xem tác vụ&#10;đã lưu cục bộ" vertex="1" parent="1" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=16;fontColor=#172b42;strokeColor=#172b42;strokeWidth=1.5;ellipse;fillColor=#e9f3fc;">
+          <mxGeometry x="480" y="740" width="280" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_INTENT" value="Xác định ý định&#10;theo mode / lựa chọn" vertex="1" parent="1" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=16;fontColor=#172b42;strokeColor=#172b42;strokeWidth=1.5;ellipse;fillColor=#e9f3fc;">
+          <mxGeometry x="1040" y="265" width="280" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_REMOTE" value="Gửi tác vụ tới&#10;automation từ xa" vertex="1" parent="1" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=16;fontColor=#172b42;strokeColor=#172b42;strokeWidth=1.5;ellipse;fillColor=#e9f3fc;">
+          <mxGeometry x="1040" y="625" width="280" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="A_CONFIG" value="" edge="1" parent="1" source="USER" target="UC_CONFIG" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=16;fontColor=#172b42;strokeColor=#172b42;strokeWidth=1.5;edgeStyle=none;rounded=0;labelBackgroundColor=#ffffff;fontSize=13;startArrow=none;endArrow=none;exitX=0.5;exitY=0.33;entryX=0;entryY=0.5;exitPerimeter=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="250" y="522" />
+              <mxPoint x="250" y="275" />
+            </Array>
+            <mxPoint x="0" y="-16" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="A_RECORD" value="" edge="1" parent="1" source="USER" target="UC_RECORD" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=16;fontColor=#172b42;strokeColor=#172b42;strokeWidth=1.5;edgeStyle=none;rounded=0;labelBackgroundColor=#ffffff;fontSize=13;startArrow=none;endArrow=none;exitX=0.5;exitY=0.33;entryX=0;entryY=0.5;exitPerimeter=0;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="0" y="-16" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="A_HISTORY" value="" edge="1" parent="1" source="USER" target="UC_HISTORY" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=16;fontColor=#172b42;strokeColor=#172b42;strokeWidth=1.5;edgeStyle=none;rounded=0;labelBackgroundColor=#ffffff;fontSize=13;startArrow=none;endArrow=none;exitX=0.5;exitY=0.33;entryX=0;entryY=0.5;exitPerimeter=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="250" y="522" />
+              <mxPoint x="250" y="790" />
+            </Array>
+            <mxPoint x="0" y="-16" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="A_CLOUD" value="" edge="1" parent="1" source="CLOUD" target="UC_REMOTE" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=16;fontColor=#172b42;strokeColor=#172b42;strokeWidth=1.5;edgeStyle=none;rounded=0;labelBackgroundColor=#ffffff;fontSize=13;startArrow=none;endArrow=none;exitX=0.5;exitY=0.33;entryX=1;entryY=0.5;exitPerimeter=0;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="0" y="-16" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="I_INTENT" value="«include»" edge="1" parent="1" source="UC_RECORD" target="UC_INTENT" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=16;fontColor=#172b42;strokeColor=#172b42;strokeWidth=1.5;edgeStyle=none;rounded=0;labelBackgroundColor=#ffffff;fontSize=13;startArrow=none;endArrow=none;dashed=1;dashPattern=6 4;endArrow=open;endFill=0;exitX=1;exitY=0.5;entryX=0;entryY=0.5;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="0" y="-26" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="E_REMOTE" value="«extend»&#10;[mode &amp; kết nối cho phép Cloud]" edge="1" parent="1" source="UC_REMOTE" target="UC_RECORD" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=16;fontColor=#172b42;strokeColor=#172b42;strokeWidth=1.5;edgeStyle=none;rounded=0;labelBackgroundColor=#ffffff;fontSize=13;startArrow=none;endArrow=none;dashed=1;dashPattern=6 4;endArrow=open;endFill=0;exitX=0;exitY=0.5;entryX=1;entryY=0.7;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="100" y="-50" as="offset" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
