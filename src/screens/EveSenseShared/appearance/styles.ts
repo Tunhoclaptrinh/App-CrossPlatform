@@ -48,3 +48,23 @@ export const createSheetStyles = (theme: ThemeColors, radius: RadiusPresetConfig
     },
     switches: { gap: Spacing.sm },
   });
+
+export const createBannerStyles = (theme: ThemeColors, isDark: boolean, radius: RadiusPresetConfig) =>
+  StyleSheet.create({
+    card: {
+      minHeight: 124,
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: Spacing.md,
+      paddingHorizontal: Spacing.lg,
+      paddingVertical: Spacing.base,
+      overflow: 'hidden',
+      borderRadius: Math.min(radius.card * 1.8, 32),
+      backgroundColor: isDark ? Palette.slate[900] : Palette.white,
+    },
+    copy: { flex: 1, gap: Spacing.xxs },
+    eyebrow: { ...Typography.caption, fontWeight: '700', color: theme.textSecondary },
+    title: { ...Typography.h2, fontWeight: '800', color: theme.text },
+    subtitle: { ...Typography.body2, color: theme.textSecondary },
+    link: { ...Typography.body2, fontWeight: '700', marginTop: Spacing.xs },
+  });

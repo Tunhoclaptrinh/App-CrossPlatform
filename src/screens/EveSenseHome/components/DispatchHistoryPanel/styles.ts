@@ -107,7 +107,7 @@ export const createStyles = (
     statusIcon: {
       width: ControlSize.sm.height,
       height: ControlSize.sm.height,
-      borderRadius: BorderRadius.md,
+      borderRadius: BorderRadius.circle,
       alignItems: 'center',
       justifyContent: 'center',
     },

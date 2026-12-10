@@ -291,6 +291,9 @@
       "open": "Cảnh nền, màu, bo góc, thỏ ngọc"
     },
     "settings": {
+      "groupConnections": "Kết nối",
+      "noConnection": "Chưa có kết nối",
+      "addConnection": "+ Thêm kết nối",
       "appearance": "Hiển thị",
       "theme": "Giao diện",
       "system": "Hệ thống",
@@ -910,6 +913,8 @@
       "noCloud": "Chưa kết nối đám mây"
     },
     "activity": {
+      "weekTitle": "{{count}} lượt",
+      "weekSubtitle": "đã gửi đi trong 7 ngày qua",
       "title": "Hoạt động",
       "subtitle": "Mọi thứ bạn đã ghi nhận",
       "sent": "Lần gửi",

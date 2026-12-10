@@ -2,18 +2,18 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ScrollView, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
-import { CloudUpload, FolderOpen, MessageCircleQuestion, Smartphone } from 'lucide-react-native';
+import { CloudUpload, FolderOpen, MessageCircleQuestion, MessagesSquare, Smartphone } from 'lucide-react-native';
 import {
   AppListGroup,
   AppListItem,
   AppScreenLayout,
   AppSegmentedControl,
-  CupertinoIconTile,
   AppText,
 } from '@/components';
-import { Palette, Spacing } from '@/constants';
+import { Spacing } from '@/constants';
 import { useAppStore, useThemeMode } from '@/hooks';
-import { useTabBarIndicatorInsets } from '@/screens/EveSenseShared';
+import { SoftIcon, useTabBarIndicatorInsets } from '@/screens/EveSenseShared';
+import { SceneBanner } from '@/screens/EveSenseShared/appearance';
 import { hitlStore, offlineQueue, onHitlChanged, onOutboxChanged } from '@/services/evesense';
 import type { HitlRecord } from '@/services/evesense';
 import { HitlSheet } from '@/screens/EveSenseHome/components/HitlSheet';
@@ -26,6 +26,8 @@ import { LocalQueuePanel } from './components/LocalQueuePanel';
 import { createStyles } from './styles';
 
 type ActivitySegment = 'sent' | 'archive' | 'device';
+
+const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 
 /**
  * One home for everything the user has captured: delivery history,
@@ -45,6 +47,7 @@ export const ActivityScreen: React.FC<ActivityScreenProps> = ({
   const [refreshKey, setRefreshKey] = useState(0);
   const archiveCount = useAppStore(state => state.evidenceArchiveEntries.length);
   const [sentCount, setSentCount] = useState(0);
+  const [weekCount, setWeekCount] = useState(0);
   const [pendingHitl, setPendingHitl] = useState<HitlRecord[]>([]);
   const [openHitl, setOpenHitl] = useState<HitlRecord | null>(null);
   const refreshHitl = useCallback(async () => {
@@ -65,9 +68,16 @@ export const ActivityScreen: React.FC<ActivityScreenProps> = ({
     }
     // Sent count for the segment badge; the panel itself reports read errors.
     try {
-      setSentCount((await dispatchHistory.read()).length);
+      const history = await dispatchHistory.read();
+      setSentCount(history.length);
+      // "Sent" means it left the phone: local saves are not counted here.
+      const since = Date.now() - WEEK_MS;
+      setWeekCount(
+        history.filter(entry => entry.destination !== 'device' && Date.parse(String(entry.timestamp)) >= since).length,
+      );
     } catch {
       setSentCount(0);
+      setWeekCount(0);
     }
   }, []);
 
@@ -111,8 +121,15 @@ export const ActivityScreen: React.FC<ActivityScreenProps> = ({
       contentContainerStyle={styles.content}
       header={{
         title: t('evesense.activity.title'),
+        leftAction: <SoftIcon icon={MessagesSquare} />,
+        leftContainerStyle: styles.headerLeft,
       }}
     >
+      <SceneBanner
+        testID="activity-banner"
+        title={t('evesense.activity.weekTitle', { count: weekCount })}
+        subtitle={t('evesense.activity.weekSubtitle')}
+      />
       <AppSegmentedControl<ActivitySegment>
         value={segment}
         onChange={setSegment}
@@ -155,7 +172,7 @@ export const ActivityScreen: React.FC<ActivityScreenProps> = ({
               numberOfLinesTitle={1}
               showDivider={index < pendingHitl.length - 1}
               onPress={() => setOpenHitl(record)}
-              leading={<CupertinoIconTile icon={MessageCircleQuestion} baseColor={Palette.amber[600]} size="sm" />}
+              leading={<SoftIcon icon={MessageCircleQuestion} />}
             />
           ))}
         </AppListGroup>

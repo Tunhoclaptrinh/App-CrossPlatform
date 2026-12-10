@@ -1031,3 +1031,9 @@ ui-archive-refinement-2026-11-05;31suites/324tests and workspace17 pass.
 - Taps go to `WidgetActionActivity`, which is **not exported**: no deep link, so web pages and other apps cannot open the mic or camera this way. Keep it that way.
 - JS reads the tap once through `consumeWidgetAction()`; `useWidgetActions` runs it on launch and resume. An open draft wins over a new shortcut. Nothing is sent without the review step.
 - Adding it: banner tip or Settings → "Widget màn hình chính" (`pinCaptureWidget`, Android 8+), else a manual-instructions alert. iOS has no widget yet.
+
+### Tab screens (2026-12-10)
+
+- Activity, Library and Settings headers lead with a `SoftIcon`; row and tile icons use the same single accent (no per-category rainbow on these tabs).
+- `SceneBanner` (EveSenseShared/appearance) is the shared scenery card: weekly sent count on Activity (local saves excluded), suggested template on Library. It follows the chosen scene and mascot.
+- Settings order: personalisation and widget, capture, connections (+ add link), display, experience, data, about.

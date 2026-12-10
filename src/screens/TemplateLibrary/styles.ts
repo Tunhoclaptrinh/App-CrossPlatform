@@ -14,6 +14,7 @@ const localStyles = StyleSheet.create({
     justifyContent: 'space-between',
     rowGap: Spacing.md,
   },
+  headerLeft: { minWidth: 0, marginRight: Spacing.sm },
   libraryIntroText: { ...Typography.body2, marginTop: Spacing.xs },
 });
 

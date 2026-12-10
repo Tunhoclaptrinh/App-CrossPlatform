@@ -291,6 +291,9 @@
       "open": "Scenery, colour, corners, mascot"
     },
     "settings": {
+      "groupConnections": "Connections",
+      "noConnection": "No connection yet",
+      "addConnection": "+ Add connection",
       "appearance": "Display",
       "theme": "Appearance",
       "system": "System",
@@ -916,6 +919,8 @@
       "noCloud": "No cloud connected"
     },
     "activity": {
+      "weekTitle": "{{count}} sent",
+      "weekSubtitle": "left this phone in the last 7 days",
       "title": "Activity",
       "subtitle": "Everything you captured",
       "sent": "Sent",
