@@ -1,11 +1,13 @@
 import React, { useId } from 'react';
 import { View } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
-import { styles, createScrimHeightStyle } from './styles';
+import { styles, createScrimHeightStyle, createBackgroundStyle } from './styles';
 
 interface StatusBarScrimProps {
   color: string;
   height: number;
+  /** Flat surface style: one opaque band, no gradient fade. */
+  solid?: boolean;
 }
 
 /**
@@ -14,9 +16,17 @@ interface StatusBarScrimProps {
  * icons while it passes under a floating header. The header pill itself and the
  * space around it stay fully see-through, like the floating bottom nav.
  */
-export const StatusBarScrim: React.FC<StatusBarScrimProps> = React.memo(({ color, height }) => {
+export const StatusBarScrim: React.FC<StatusBarScrimProps> = React.memo(({ color, height, solid = false }) => {
   const id = useId().replace(/[^a-zA-Z0-9]/g, '');
   if (height <= 0) return null;
+  if (solid) {
+    return (
+      <View
+        pointerEvents="none"
+        style={[styles.scrim, createScrimHeightStyle(height).height, createBackgroundStyle(color).background]}
+      />
+    );
+  }
   return (
     <View pointerEvents="none" style={[styles.scrim, createScrimHeightStyle(height).height]}>
       <Svg width="100%" height={height}>

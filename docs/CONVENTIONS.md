@@ -895,3 +895,14 @@ keyboard listeners; do not edit shared keyboard/Base/native behavior.
 Styles stay in companion styles.ts. No store/schema/dependency changes.
 Android evidence and mocked failure/paging coverage live in the app dossier
 ui-archive-refinement-2026-11-05;31suites/324tests and workspace17 pass.
+
+## Flat surface style (UI refactor, batch 1 — 2026-12-10)
+
+`themeStyle` keeps two values. `default` (Settings label "Phẳng") is truly flat and is the style the UI refactor targets; `apple-glass` ("Kính mờ") keeps the previous look.
+
+- `LiquidGlassBackdrop` paints an opaque `theme.card` fill when not glass, so header and bottom nav need no per-screen handling.
+- `AppCard`, `AppButton`, `AppSegmentedControl` render their `glass` variant as outlined / outline / standard when flat. `AppHeader` search uses `filled`.
+- `StatusBarScrim` takes `solid` and drops the gradient fade when flat.
+- `Shadows.sm` is empty and `Shadows.md` is minimal: separate surfaces with border and background. Keep `lg`/`xl` for overlays.
+- Bottom nav active tint is `theme.primaryDark` (readable on both light and dark).
+- New screen code must not add blur, mesh or gradient chrome without checking `isGlassTheme`.

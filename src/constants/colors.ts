@@ -211,8 +211,8 @@ export const Colors = {
     accent: Palette.violet[500],
 
     // Surfaces & Backgrounds
-    // Cool grey (between iOS grouped #F2F2F7 and slate) so white cards separate.
-    background: '#EDF0F5',
+    // Quiet neutral grey: just enough for white cards to separate without shadows.
+    background: '#F5F6F8',
     card: '#FFFFFF',
     surface: '#FFFFFF',
     surfaceSubtle: Palette.slate[100],
@@ -257,10 +257,10 @@ export const Colors = {
     accent: Palette.violet[500],
 
     // Surfaces & Backgrounds
-    background: Palette.slate[950],
-    card: Palette.slate[900],
-    surface: Palette.slate[800],
-    surfaceSubtle: Palette.slate[800],
+    background: '#0B0F17',
+    card: '#131A26',
+    surface: '#1B2332',
+    surfaceSubtle: '#1B2332',
     overlay: 'rgba(0, 0, 0, 0.75)',
 
     // Typography
@@ -270,8 +270,8 @@ export const Colors = {
     textInverse: Palette.slate[900],
 
     // Borders & Dividers
-    border: Palette.slate[800],
-    borderLight: Palette.slate[800],
+    border: '#252F40',
+    borderLight: '#1E2736',
     borderStrong: Palette.slate[700],
 
     // Status / Feedback

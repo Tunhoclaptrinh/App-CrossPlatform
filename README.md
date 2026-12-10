@@ -563,3 +563,7 @@ Trạng thái Drive chưa xác nhận được phân biệt rõ; không tự g�
 Ô tìm kiếm tự cuộn trên bàn phím bằng scroll ref hiện có và đo vị trí viewport.
 Không sửa Core/store/native/dependencies. Lint0warnings/tsc0;31suites/324tests;
 workspace17tests pass. [Báo cáo và ảnh Android](docs/eveSense/ho-so-du-an/bao-cao/ui-archive-refinement-2026-11-05/README.md).
+
+## Kiểu bề mặt Phẳng (đợt 1 refactor giao diện — 10/12/2026)
+
+Cài đặt → Hiển thị → Kiểu bề mặt → **Phẳng**: nền một màu, thanh tiêu đề và thanh tab đặc, gần như không đổ bóng. **Kính mờ** vẫn giữ giao diện cũ và hiện vẫn là mặc định. Chi tiết kỹ thuật: `docs/CONVENTIONS.md`.
