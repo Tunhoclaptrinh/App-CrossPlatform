@@ -18,6 +18,8 @@ export interface MultimodalDialogueSheetProps {
   visible: boolean;
   onClose: () => void;
   selectedTask: QuickTask | null;
+  /** Text already heard (hands-free); the user reviews it before sending. */
+  initialNote?: string;
   activeProfileLabel: string;
   activeProfileColor: string;
   boundConnection?: AutomationConnection;

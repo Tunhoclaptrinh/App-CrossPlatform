@@ -58,6 +58,7 @@ export const MultimodalDialogueSheet: React.FC<
   visible,
   onClose,
   selectedTask,
+  initialNote,
   activeProfileLabel,
   activeProfileColor,
   boundConnection,
@@ -170,6 +171,7 @@ export const MultimodalDialogueSheet: React.FC<
     setAttachmentReady(false);
     if (visible) {
       resetDialogue();
+      if (initialNote) setInputQuestion(initialNote);
       setMessageMenu(null);
       setDeleteMessageId(null);
       setPhotoVisible(false);
@@ -183,7 +185,7 @@ export const MultimodalDialogueSheet: React.FC<
       followLatest.current = true;
       readingEarlier.current = false;
     }
-  }, [visible, selectedTask?.id, resetDialogue]);
+  }, [visible, selectedTask?.id, resetDialogue, initialNote, setInputQuestion]);
   useEffect(() => {
     if (visible) onDraftChange(draft);
   }, [visible, draft, onDraftChange]);

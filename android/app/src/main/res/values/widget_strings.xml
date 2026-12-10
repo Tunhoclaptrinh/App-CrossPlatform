@@ -1,0 +1,8 @@
+<resources>
+    <string name="widget_hint">Tap to capture</string>
+    <string name="widget_voice">Record</string>
+    <string name="widget_camera">Photo</string>
+    <string name="widget_write">Message</string>
+    <string name="widget_expense">Expense</string>
+    <string name="widget_description">Capture without opening the app</string>
+</resources>

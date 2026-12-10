@@ -104,7 +104,6 @@ export const ActivityScreen: React.FC<ActivityScreenProps> = ({
 
   return (
     <AppScreenLayout
-      floatingHeader
       indicatorInsets={tabBarIndicatorInsets}
       scrollRef={scrollRef}
       surface="theme"

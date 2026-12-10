@@ -13,6 +13,8 @@ interface EveSenseDeviceNative {
   speak(text: string, language: string, pitch: number, rate: number): Promise<SpeakResult>;
   stopSpeaking(): void;
   scanQr(): Promise<string | null>;
+  consumeWidgetAction(): Promise<string | null>;
+  pinWidget(): Promise<boolean>;
   compressToWebp(
     base64: string,
     maxBytes: number,
@@ -35,6 +37,19 @@ export interface WebpResult {
 
 const native: EveSenseDeviceNative | undefined =
   Platform.OS === 'android' ? NativeModules.EveSenseDevice : undefined;
+
+const WIDGET_ACTIONS = ['open', 'voice', 'camera', 'write', 'expense'] as const;
+export type WidgetAction = (typeof WIDGET_ACTIONS)[number];
+
+/** The shortcut tapped on the home screen widget, returned once. */
+export async function consumeWidgetAction(): Promise<WidgetAction | undefined> {
+  const action = await native?.consumeWidgetAction?.();
+  return WIDGET_ACTIONS.find(item => item === action);
+}
+
+export async function pinCaptureWidget(): Promise<boolean> {
+  return (await native?.pinWidget?.()) ?? false;
+}
 
 export const SHAKE_EVENT = 'EveSenseShake';
 

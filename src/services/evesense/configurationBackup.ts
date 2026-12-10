@@ -1,3 +1,4 @@
+import { HOME_SCENES } from '@/types/appearance';
 import { z } from 'zod';
 import { ROUTING_MODES } from '@/types/evesense';
 import { automationConnectionSchema, quickTaskSchema } from '@/utils/evesense';
@@ -32,6 +33,14 @@ export const configurationSchema = z.object({
   themeMode: z.enum(['system', 'light', 'dark']),
   themeStyle: z.enum(['default', 'apple-glass']),
   meshVariant: z.enum(['aurora', 'sunset', 'ocean', 'minimal']),
+  homeAppearance: z.object({
+    scene: z.enum(HOME_SCENES),
+    mascot: z.boolean(),
+    showProfiles: z.boolean(),
+    showTasks: z.boolean(),
+    tips: z.boolean(),
+    edgeHandle: z.boolean(),
+  }).optional(),
   accentColor: z.enum(['cyan', 'blue', 'emerald', 'violet', 'amber', 'rose']),
   radiusPreset: z.enum(['sharp', 'compact', 'standard', 'smooth']),
   globalControlSize: z.enum(['sm', 'md', 'lg']),

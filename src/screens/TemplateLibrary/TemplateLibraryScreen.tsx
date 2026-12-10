@@ -75,7 +75,6 @@ export const TemplateLibraryScreen: React.FC<TemplateLibraryScreenProps> = ({
 
   return (
     <AppScreenLayout
-      floatingHeader
       indicatorInsets={tabBarIndicatorInsets}
       surface="theme"
       bottomInset={false}

@@ -48,5 +48,23 @@
             <data android:scheme="evesense" android:host="pair" />
         </intent-filter>
       </activity>
+      <!-- Home screen widget. The tap receiver stays private to this app. -->
+      <activity
+        android:name=".evesense.WidgetActionActivity"
+        android:exported="false"
+        android:excludeFromRecents="true"
+        android:taskAffinity=""
+        android:theme="@android:style/Theme.NoDisplay" />
+      <receiver
+        android:name=".evesense.CaptureWidgetProvider"
+        android:label="EveSense"
+        android:exported="false">
+        <intent-filter>
+            <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+        </intent-filter>
+        <meta-data
+            android:name="android.appwidget.provider"
+            android:resource="@xml/capture_widget_info" />
+      </receiver>
     </application>
 </manifest>

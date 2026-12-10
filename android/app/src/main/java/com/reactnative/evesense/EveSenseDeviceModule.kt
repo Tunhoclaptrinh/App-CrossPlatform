@@ -1,5 +1,7 @@
 package com.reactnative.evesense
 
+import android.appwidget.AppWidgetManager
+import android.content.ComponentName
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -53,6 +55,29 @@ class EveSenseDeviceModule(private val context: ReactApplicationContext) :
 
   init {
     context.addLifecycleEventListener(this)
+  }
+
+  // ---- Home screen widget ------------------------------------------------
+
+  @ReactMethod
+  fun consumeWidgetAction(promise: Promise) {
+    val action = WidgetActionActivity.pending
+    WidgetActionActivity.pending = null
+    promise.resolve(action)
+  }
+
+  /** Asks the launcher to add the widget; false when it does not support that. */
+  @ReactMethod
+  fun pinWidget(promise: Promise) {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
+      promise.resolve(false)
+      return
+    }
+    val manager = AppWidgetManager.getInstance(context)
+    promise.resolve(
+      manager.isRequestPinAppWidgetSupported &&
+        manager.requestPinAppWidget(ComponentName(context, CaptureWidgetProvider::class.java), null, null),
+    )
   }
 
   // ---- Shake -------------------------------------------------------------

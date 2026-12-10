@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { View, TouchableOpacity } from 'react-native';
+import { Alert, View, TouchableOpacity } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import {
   Check,
@@ -34,11 +34,13 @@ import { AppConfig, BorderRadius, Palette } from '@/constants';
 import type { AccentColor } from '@/constants/colors';
 import { useAppStore, useThemeMode } from '@/hooks';
 import { haptics } from '@/utils/haptics';
+import { isDeviceModuleAvailable, pinCaptureWidget } from '@/services/device/eveSenseDevice';
 import type { EveSenseSettingsScreenProps } from '@/navigation/types';
 import type { ThemeMode, ThemeStyle } from '@/hooks/useAppStore';
 import { ConfigurationBackupPanel } from './components/ConfigurationBackupPanel/ConfigurationBackupPanel';
 import { createStyles, createAccentStyles } from './styles';
 import { useTabBarIndicatorInsets } from '@/screens/EveSenseShared';
+import { AppearanceSheet } from '@/screens/EveSenseShared/appearance';
 
 const ACCENT_OPTIONS: Array<{ id: AccentColor; hex: string; label: string }> = [
   { id: 'blue', hex: '#2563EB', label: 'Royal Blue' },
@@ -79,10 +81,10 @@ export const EveSenseSettingsScreen: React.FC<EveSenseSettingsScreenProps> = ({
   );
 
   const [themeStudioVisible, setThemeStudioVisible] = useState(false);
+  const [appearanceVisible, setAppearanceVisible] = useState(false);
 
   return (
     <AppScreenLayout
-      floatingHeader
       indicatorInsets={tabBarIndicatorInsets}
       surface="theme"
       bottomInset={false}
@@ -310,6 +312,39 @@ export const EveSenseSettingsScreen: React.FC<EveSenseSettingsScreenProps> = ({
         />
       </AppListGroup>
 
+      <AppListGroup surface="theme">
+        <AppListItem
+          testID="open-appearance-settings"
+          title={t('evesense.appearance.title')}
+          subtitle={t('evesense.appearance.open')}
+          showDivider={isDeviceModuleAvailable()}
+          onPress={() => setAppearanceVisible(true)}
+          leading={
+            <CupertinoIconTile
+              icon={PaletteIcon}
+              baseColor={Palette.violet[600]}
+              size="sm"
+            />
+          }
+        />
+        {isDeviceModuleAvailable() && (
+          <AppListItem
+            testID="add-widget"
+            title={t('evesense.widget.title')}
+            subtitle={t('evesense.widget.subtitle')}
+            showDivider={false}
+            onPress={() => {
+              pinCaptureWidget()
+                .catch(() => false)
+                .then(asked => {
+                  if (!asked) Alert.alert(t('evesense.widget.title'), t('evesense.widget.manual'));
+                });
+            }}
+            leading={<CupertinoIconTile icon={LayoutGrid} baseColor={Palette.violet[600]} size="sm" />}
+          />
+        )}
+      </AppListGroup>
+
       {/* Data */}
       <View style={styles.section}>
         <AppText style={styles.groupTitle}>
@@ -361,6 +396,7 @@ export const EveSenseSettingsScreen: React.FC<EveSenseSettingsScreenProps> = ({
         )}
       </AppListGroup>
 
+      <AppearanceSheet visible={appearanceVisible} onClose={() => setAppearanceVisible(false)} />
       <ThemeStudioModal
         visible={themeStudioVisible}
         onClose={() => setThemeStudioVisible(false)}
