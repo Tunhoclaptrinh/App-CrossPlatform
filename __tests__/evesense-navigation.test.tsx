@@ -205,6 +205,7 @@ test('settings switch language and theme while keeping saved tasks in place', as
         node.props.accessibilityLabel === label &&
         typeof node.props.onPress === 'function',
     )[0];
+  await press('open-appearance-settings');
   await act(async () => choice('Tối').props.onPress());
   expect(useAppStore.getState().themeMode).toBe('dark');
   await act(async () => choice('English').props.onPress());

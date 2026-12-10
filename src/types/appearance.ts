@@ -14,6 +14,8 @@ export interface HomeAppearance {
   tips: boolean;
   /** Quick-action handle on the right edge of Capture. */
   edgeHandle: boolean;
+  /** The user's own banner photo (an app-private file); replaces the painted scene. */
+  bannerUri?: string;
 }
 
 export const DEFAULT_HOME_APPEARANCE: HomeAppearance = {
@@ -36,5 +38,8 @@ export const parseHomeAppearance = (value: unknown): HomeAppearance => {
     showTasks: flag(stored.showTasks, DEFAULT_HOME_APPEARANCE.showTasks),
     tips: flag(stored.tips, DEFAULT_HOME_APPEARANCE.tips),
     edgeHandle: flag(stored.edgeHandle, DEFAULT_HOME_APPEARANCE.edgeHandle),
+    ...(typeof stored.bannerUri === 'string' && stored.bannerUri.startsWith('file://')
+      ? { bannerUri: stored.bannerUri }
+      : null),
   };
 };

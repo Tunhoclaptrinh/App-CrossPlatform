@@ -313,6 +313,7 @@ export const styles = StyleSheet.create({
     shadowRadius: 18,
     elevation: 3,
   },
+  islandFlat: { shadowOpacity: 0, elevation: 0 },
   islandLeft: {
     minWidth: 36,
     alignItems: 'flex-start',

@@ -21,6 +21,7 @@ import {
 } from '@/services/ai/onDevice/localModel';
 import type { InstalledModel } from '@/services/ai/onDevice/localModel';
 import { MODEL_PACKAGES } from '@/services/ai/onDevice/modelPackages';
+import { TextLinkButton } from '@/screens/EveSenseShared/TextLinkButton';
 import { createStyles } from './styles';
 
 const MIB = 1024 ** 2;
@@ -126,8 +127,8 @@ export function LocalModelSection({ snapshot, onInstalledChange }: LocalModelSec
     codes.map(code => t(`evesense.localAi.language.${code}`, code)).join(', ');
 
   return (
-    <View style={styles.warning} testID="local-model-section">
-      <AppText variant="subtitle">{t('evesense.localAi.modelsTitle')}</AppText>
+    <View style={styles.model} testID="local-model-section">
+      <AppText style={styles.modelTitle}>{t('evesense.localAi.modelsTitle')}</AppText>
       {installed ? (
         <>
           <View style={styles.modelRow}>
@@ -137,19 +138,17 @@ export function LocalModelSection({ snapshot, onInstalledChange }: LocalModelSec
             </View>
             <AppBadge label={t('evesense.localAi.installedBadge')} variant="success" size="sm" shape="pill" />
           </View>
-          <View style={styles.actions}>
-            <AppButton
+          <View style={styles.links}>
+            <TextLinkButton
               testID="test-local-model"
               title={t('evesense.localAi.test')}
-              variant="tonal"
               loading={testing}
               disabled={testing}
               onPress={tryReply}
             />
-            <AppButton
+            <TextLinkButton
               testID="remove-local-model"
               title={t('evesense.localAi.remove')}
-              variant="outline"
               disabled={testing}
               onPress={() => setConfirmRemove(true)}
             />

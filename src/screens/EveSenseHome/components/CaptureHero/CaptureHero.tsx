@@ -15,7 +15,7 @@ import {
 import { AppText } from '@/components';
 import { useAppStore, useThemeMode } from '@/hooks';
 import { PressableScale } from '@/screens/EveSenseShared';
-import { JadeRabbit, SceneBackdrop } from '@/screens/EveSenseShared/appearance';
+import { HomeBackdrop, JadeRabbit } from '@/screens/EveSenseShared/appearance';
 import type { SensingProfile } from '../../types';
 import { BannerStage, type BannerItem } from './BannerStage';
 import { createHeroStyles, MASCOT_SIZE } from './styles';
@@ -144,7 +144,7 @@ export const CaptureHero: React.FC<CaptureHeroProps> = ({
         accessibilityLabel={t('evesense.router.openCapture')}
         style={styles.viewfinder}
       >
-        {scene !== 'none' && <SceneBackdrop scene={scene} isDark={isDark} />}
+        <HomeBackdrop scene={scene} isDark={isDark} />
         <View pointerEvents="box-none" style={styles.overlayRow}>
           <View style={styles.status}>
             <ScanLine size={14} color={styles.linkText.color} />

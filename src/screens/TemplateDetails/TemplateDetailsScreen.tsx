@@ -53,6 +53,7 @@ export const TemplateDetailsScreen: React.FC<TemplateDetailsScreenProps> = ({
   return (
     <AppScreenLayout
       surface="theme"
+      contentContainerStyle={styles.content}
       header={{
         title: t('evesense.templateDetails', 'Chi tiết mẫu'),
         subtitle: template

@@ -1,12 +1,13 @@
 import { StyleSheet } from 'react-native';
 import {
   BorderRadius,
-  Colors,
   ControlSize,
   Spacing,
   Typography,
 } from '@/constants';
 import type { ThemeColors } from '@/constants/colors';
+import { readableAccentColor } from '@/utils/colorContrast';
+import { mix } from '@/screens/EveSenseShared';
 
 export const createStyles = (
   theme: ThemeColors,
@@ -66,6 +67,9 @@ export const createStyles = (
     },
     filter: { minHeight: ControlSize.sm.height, maxWidth: '100%' },
     inactiveFilterText: { color: theme.textSecondary },
+    // Soft selected chip, the same look as the tabs above.
+    activeFilter: { backgroundColor: mix(theme.primary, isDark ? 0.24 : 0.11, theme.card) },
+    activeFilterText: { color: readableAccentColor(theme), fontWeight: '700' },
     empty: {
       gap: Spacing.md,
       paddingVertical: Spacing.lg,
@@ -79,14 +83,20 @@ export const createStyles = (
       justifyContent: 'center',
       backgroundColor: theme.primaryLight,
     },
+    // Each record is its own soft tile, so rows separate without hairlines.
     entry: {
       gap: Spacing.sm,
-      borderBottomWidth: StyleSheet.hairlineWidth,
-      borderBottomColor: theme.border,
-      paddingVertical: Spacing.sm,
+      padding: Spacing.sm,
+      borderRadius: BorderRadius.xl,
+      borderWidth: 1,
+      // Solid colours: translucent fills dropped the bottom edge on Android.
+      borderColor: mix(theme.primary, isDark ? 0.4 : 0.2, theme.card),
+      backgroundColor: mix(theme.primary, isDark ? 0.1 : 0.04, theme.card),
     },
-    lastEntry: { borderBottomWidth: 0, paddingBottom: Spacing.none },
-    dayGroup: { gap: Spacing.xs },
+    dayGroup: { gap: Spacing.sm },
+    showMoreText: { color: readableAccentColor(theme), fontWeight: '700' },
+    footer: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs },
+    footerSpacer: { flex: 1 },
     dayTitle: {
       fontWeight: Typography.title.fontWeight,
       color: theme.textSecondary,
@@ -134,15 +144,8 @@ export const createStyles = (
     details: {
       gap: Spacing.sm,
       padding: Spacing.base,
-      borderRadius: BorderRadius.md,
-      backgroundColor: isDark
-        ? Colors.dark.background
-        : Colors.light.background,
+      borderRadius: BorderRadius.lg,
+      backgroundColor: theme.card,
     },
     detailTitle: { ...Typography.subtitle2, color: theme.text },
-    infoButton: {
-      alignSelf: 'flex-start',
-      minHeight: ControlSize.md.height,
-      maxWidth: '100%',
-    },
   });

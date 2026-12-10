@@ -75,6 +75,6 @@ describe('ScreenWrapper floatingHeader', () => {
       (value, style) => (style?.paddingTop !== undefined ? style.paddingTop : value),
       0,
     );
-    expect(paddingTop).toBe(108);
+    expect(paddingTop).toBe(112);
   });
 });

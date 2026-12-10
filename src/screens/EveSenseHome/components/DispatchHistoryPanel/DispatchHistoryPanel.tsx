@@ -2,7 +2,16 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ScrollView, useWindowDimensions, View } from 'react-native';
 import { useIsFocused } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
-import { History, Info, RefreshCw, Search, Trash2, X } from 'lucide-react-native';
+import {
+  History,
+  Info,
+  RefreshCw,
+  Search,
+  Trash2,
+  X,
+  ChevronDown,
+  ChevronUp,
+} from 'lucide-react-native';
 import {
   AppButton,
   AppCard,
@@ -27,9 +36,12 @@ import {
   matchesHistoryQuery,
 } from './historyFilters';
 import type { DispatchHistoryPanelProps, HistoryFilter } from './types';
+import { mix } from '@/screens/EveSenseShared';
 
 export function DispatchHistoryPanel({
   refreshKey,
+  query: headerQuery,
+  onClearQuery,
 }: DispatchHistoryPanelProps) {
   const { t, i18n } = useTranslation();
   const { theme, isDark, fontScale } = useThemeMode();
@@ -44,7 +56,9 @@ export function DispatchHistoryPanel({
   const [entries, setEntries] = useState<DispatchHistoryEntry[]>([]);
   const [error, setError] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [query, setQuery] = useState('');
+  const [ownQuery, setQuery] = useState('');
+  const headerSearch = headerQuery !== undefined;
+  const query = headerQuery ?? ownQuery;
   const [searchVisible, setSearchVisible] = useState(false);
   const [filter, setFilter] = useState<HistoryFilter>('all');
   const [limit, setLimit] = useState(HISTORY_PREVIEW_SIZE);
@@ -100,8 +114,14 @@ export function DispatchHistoryPanel({
     setLimit(HISTORY_PREVIEW_SIZE);
     setSelectedId(null);
   };
+  // A new header search starts again from the first page.
+  useEffect(() => {
+    setLimit(HISTORY_PREVIEW_SIZE);
+    setSelectedId(null);
+  }, [headerQuery]);
   const resetFilters = () => {
     setQuery('');
+    onClearQuery?.();
     setSearchVisible(false);
     setFilter('all');
     filtersRef.current?.scrollTo({ x: 0, animated: false });
@@ -135,7 +155,7 @@ export function DispatchHistoryPanel({
           </View>
         </View>
         <View style={styles.headerActions}>
-          {entries.length > 0 && (
+          {entries.length > 0 && !headerSearch && (
             <AppButton
               testID="history-toggle-search"
               accessibilityLabel={t(
@@ -224,7 +244,7 @@ export function DispatchHistoryPanel({
         )
       ) : (
         <>
-          {searchVisible && (
+          {searchVisible && !headerSearch && (
             <AppInput
               testID="history-search"
               accessibilityLabel={t('evesense.delivery.searchLabel')}
@@ -287,10 +307,10 @@ export function DispatchHistoryPanel({
                 variant={filter === value ? 'tonal' : 'outline'}
                 size="sm"
                 borderRadius={BorderRadius.pill}
-                style={styles.filter}
-                borderColor={theme.borderStrong}
+                style={filter === value ? [styles.filter, styles.activeFilter] : styles.filter}
+                borderColor={filter === value ? mix(theme.primary, 0.3, theme.card) : theme.borderStrong}
                 textStyle={
-                  filter === value ? undefined : styles.inactiveFilterText
+                  filter === value ? styles.activeFilterText : styles.inactiveFilterText
                 }
                 accessibilityState={{ selected: filter === value }}
                 onPress={() => {
@@ -340,12 +360,11 @@ export function DispatchHistoryPanel({
               >
                 {group.title}
               </AppText>
-              {group.entries.map((entry, index) => (
+              {group.entries.map(entry => (
                 <DispatchHistoryRow
                   key={entry.eventId}
                   entry={entry}
                   expanded={selectedId === entry.eventId}
-                  last={index === group.entries.length - 1}
                   onToggle={() =>
                     setSelectedId(current =>
                       current === entry.eventId ? null : entry.eventId,
@@ -355,35 +374,44 @@ export function DispatchHistoryPanel({
               ))}
             </View>
           ))}
-          {results.length > limit && (
+          {/* One quiet row: open more downwards on the left, about on the right. */}
+          <View style={styles.footer}>
+            {results.length > limit && (
+              <AppButton
+                testID="history-show-more"
+                title={t('evesense.delivery.showMore', {
+                  count: Math.min(HISTORY_PAGE_SIZE, results.length - limit),
+                })}
+                variant="ghost"
+                size="sm"
+                textStyle={styles.showMoreText}
+                rightIcon={<ChevronDown size={16} color={accentColor} />}
+                onPress={() => setLimit(value => value + HISTORY_PAGE_SIZE)}
+              />
+            )}
+            {limit > HISTORY_PREVIEW_SIZE && (
+              <AppButton
+                testID="history-collapse"
+                title={t('evesense.delivery.collapse')}
+                variant="ghost"
+                size="sm"
+                textStyle={styles.inactiveFilterText}
+                rightIcon={<ChevronUp size={16} color={theme.textSecondary} />}
+                onPress={resetSelection}
+              />
+            )}
+            <View style={styles.footerSpacer} />
             <AppButton
-              testID="history-show-more"
-              title={t('evesense.delivery.showMore', {
-                count: Math.min(HISTORY_PAGE_SIZE, results.length - limit),
-              })}
+              testID="history-info"
+              accessibilityLabel={t('evesense.delivery.aboutHistory')}
               variant="ghost"
-              onPress={() => setLimit(value => value + HISTORY_PAGE_SIZE)}
+              size="sm"
+              style={styles.iconButton}
+              leftIcon={<Info size={18} color={theme.textSecondary} />}
+              accessibilityState={{ expanded: showInfo }}
+              onPress={() => setShowInfo(value => !value)}
             />
-          )}
-          {limit > HISTORY_PREVIEW_SIZE && (
-            <AppButton
-              testID="history-collapse"
-              title={t('evesense.delivery.collapse')}
-              variant="ghost"
-              onPress={resetSelection}
-            />
-          )}
-          <AppButton
-            testID="history-info"
-            title={t('evesense.delivery.aboutHistory')}
-            variant="ghost"
-            size="sm"
-            style={styles.infoButton}
-            textStyle={styles.inactiveFilterText}
-            leftIcon={<Info size={15} color={theme.textSecondary} />}
-            accessibilityState={{ expanded: showInfo }}
-            onPress={() => setShowInfo(value => !value)}
-          />
+          </View>
           {showInfo && (
             <AppText variant="caption" color={theme.textSecondary}>
               {t('evesense.delivery.description')}

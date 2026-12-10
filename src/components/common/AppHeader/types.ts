@@ -58,6 +58,11 @@ export interface AppHeaderProps {
 
   // Header Variant (Standard iOS navbar, Floating Pill with Island Capsule, or Frosted Capsule)
   variant?: AppHeaderVariant;
+  /**
+   * How far the floating pill lifts off the page: 'flat' (rim only), 'soft'
+   * (default, a thin shadow) or 'strong' (the deep accent glow of floating bars).
+   */
+  shadowLevel?: 'flat' | 'soft' | 'strong';
   size?: AppHeaderSize;
   borderRadius?: number;
 

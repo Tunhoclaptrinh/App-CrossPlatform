@@ -4,6 +4,7 @@ export const Routes = {
   EVE_SENSE_HOME: 'EveSenseHome',
   ACTIVITY: 'Activity',
   ADVANCED_SETTINGS: 'AdvancedSettings',
+  APPEARANCE_SETTINGS: 'AppearanceSettings',
   GESTURE_VOICE_SETTINGS: 'GestureVoiceSettings',
   TEMPLATE_LIBRARY: 'TemplateLibrary',
   TEMPLATE_DETAILS: 'TemplateDetails',

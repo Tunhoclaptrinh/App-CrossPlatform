@@ -9,6 +9,7 @@ import { SecuritySettingsScreen } from '@/screens/SecuritySettings';
 import { TemplateDetailsScreen } from '@/screens/TemplateDetails';
 import { QuickTaskEditorScreen } from '@/screens/QuickTaskEditor';
 import { GestureVoiceSettingsScreen } from '@/screens/GestureVoiceSettings';
+import { AppearanceSettingsScreen } from '@/screens/AppearanceSettings';
 import { AdvancedSettingsScreen } from '@/screens/AdvancedSettings';
 import { useThemeMode } from '@/hooks';
 import { MainTabs } from './MainTabs';
@@ -34,6 +35,7 @@ export const AppNavigator: React.FC = () => {
         component={GestureVoiceSettingsScreen}
       />
       <Stack.Screen name="AdvancedSettings" component={AdvancedSettingsScreen} />
+      <Stack.Screen name="AppearanceSettings" component={AppearanceSettingsScreen} />
       {__DEV__ && (
         <Stack.Group>
           <Stack.Screen name="Splash" component={SplashScreen} />

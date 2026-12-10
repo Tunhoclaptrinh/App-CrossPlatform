@@ -12,7 +12,7 @@ import {
 } from '@/components';
 import { Spacing } from '@/constants';
 import { useAppStore, useThemeMode } from '@/hooks';
-import { SoftIcon, useTabBarIndicatorInsets } from '@/screens/EveSenseShared';
+import { SoftIcon, useTabBarIndicatorInsets, useSegmentedLook } from '@/screens/EveSenseShared';
 import { SceneBanner } from '@/screens/EveSenseShared/appearance';
 import { hitlStore, offlineQueue, onHitlChanged, onOutboxChanged } from '@/services/evesense';
 import type { HitlRecord } from '@/services/evesense';
@@ -39,9 +39,12 @@ export const ActivityScreen: React.FC<ActivityScreenProps> = ({
 }) => {
   const tabBarIndicatorInsets = useTabBarIndicatorInsets();
   const { t } = useTranslation();
-  const { theme } = useThemeMode();
-  const styles = useMemo(() => createStyles(theme), [theme]);
+  const { theme, isDark } = useThemeMode();
+  const segmentedLook = useSegmentedLook();
+  const styles = useMemo(() => createStyles(theme, isDark), [theme, isDark]);
   const [segment, setSegment] = useState<ActivitySegment>('sent');
+  const [searching, setSearching] = useState(false);
+  const [query, setQuery] = useState('');
   const [localEvents, setLocalEvents] = useState<QueuedOfflineEvent[]>([]);
   const [localError, setLocalError] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
@@ -123,6 +126,16 @@ export const ActivityScreen: React.FC<ActivityScreenProps> = ({
         title: t('evesense.activity.title'),
         leftAction: <SoftIcon icon={MessagesSquare} />,
         leftContainerStyle: styles.headerLeft,
+        // Search lives in the header like the template library; only sends can be searched.
+        searchable: segment === 'sent',
+        isSearching: searching,
+        onSearchToggle: (next: boolean) => {
+          setSearching(next);
+          if (!next) setQuery('');
+        },
+        searchValue: query,
+        onSearchChange: setQuery,
+        searchPlaceholder: t('evesense.delivery.searchPlaceholder'),
       }}
     >
       <SceneBanner
@@ -132,9 +145,15 @@ export const ActivityScreen: React.FC<ActivityScreenProps> = ({
       />
       <AppSegmentedControl<ActivitySegment>
         value={segment}
-        onChange={setSegment}
-        variant="pill"
+        onChange={next => {
+          setSegment(next);
+          setSearching(false);
+          setQuery('');
+        }}
         fullWidth
+        {...segmentedLook}
+        badgeStyle={styles.segmentBadge}
+        activeBadgeStyle={styles.segmentBadgeActive}
         options={[
           {
             value: 'sent',
@@ -177,7 +196,11 @@ export const ActivityScreen: React.FC<ActivityScreenProps> = ({
           ))}
         </AppListGroup>
       )}
-      {segment === 'sent' && <DispatchHistoryPanel refreshKey={refreshKey} />}
+      {segment === 'sent' && <DispatchHistoryPanel
+          refreshKey={refreshKey}
+          query={query}
+          onClearQuery={() => setQuery('')}
+        />}
 
       {segment === 'archive' && (
         <EvidenceArchivePanel

@@ -3,6 +3,7 @@ import { Palette, Spacing, Typography } from '@/constants';
 import { readableAccentColor } from '@/utils';
 import type { ThemeColors } from '@/constants';
 import { createEveSenseStyles } from '../eveSenseStyles';
+import { screenRhythm } from '@/screens/EveSenseShared/screenRhythm';
 
 const localStyles = StyleSheet.create({
   categoryRail: {
@@ -17,7 +18,7 @@ const localStyles = StyleSheet.create({
   },
   headerLeft: { minWidth: 0, marginRight: Spacing.sm },
   // Tighter than the base layout's section gap: chips, card and grid are one list.
-  content: { gap: Spacing.md },
+  content: { ...screenRhythm, gap: Spacing.md },
   libraryIntroText: { ...Typography.body2, fontWeight: '700' },
 });
 

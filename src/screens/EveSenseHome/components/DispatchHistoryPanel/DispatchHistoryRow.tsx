@@ -12,12 +12,10 @@ import { createStyles } from './styles';
 export function DispatchHistoryRow({
   entry,
   expanded,
-  last,
   onToggle,
 }: {
   entry: DispatchHistoryEntry;
   expanded: boolean;
-  last: boolean;
   onToggle(): void;
 }) {
   const { t, i18n } = useTranslation();
@@ -35,7 +33,7 @@ export function DispatchHistoryRow({
   const label = t('evesense.delivery.detailsFor', { name });
 
   return (
-    <View style={[styles.entry, last && styles.lastEntry]}>
+    <View style={styles.entry}>
       <View style={styles.entryMain}>
         <View style={[styles.statusIcon, styles[tone]]}>
           <Icon

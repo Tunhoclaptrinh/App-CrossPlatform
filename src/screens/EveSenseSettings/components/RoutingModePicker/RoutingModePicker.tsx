@@ -8,7 +8,7 @@ import {
 } from 'lucide-react-native';
 import { AppText } from '@/components';
 import { useAppStore, useThemeMode } from '@/hooks';
-import { haptics, readableAccentColor, readableOnColor } from '@/utils';
+import { haptics, readableAccentColor } from '@/utils';
 import { SectionLabel } from '@/screens/EveSenseShared/Disclosure';
 import type { RoutingMode } from '@/types/evesense';
 import type { RoutingOption } from './types';
@@ -25,7 +25,6 @@ export const RoutingModePicker = () => {
   const { theme, hapticsEnabled } = useThemeMode();
   const styles = createStyles(theme);
   const accentColor = readableAccentColor(theme);
-  const onPrimary = readableOnColor(theme.primary);
   const mode = useAppStore(state => state.routingMode);
   const hydration = useAppStore(state => state.storeHydrationStatus);
   const [saving, setSaving] = useState(false);
@@ -65,8 +64,8 @@ export const RoutingModePicker = () => {
               save(value);
             }}
           >
-            <Icon size={16} color={value === mode ? onPrimary : accentColor} />
-            <AppText style={[styles.optionText, value === mode && { color: onPrimary }]} numberOfLines={1}>
+            <Icon size={16} color={value === mode ? accentColor : theme.textSecondary} />
+            <AppText style={[styles.optionText, value === mode && styles.optionTextSelected]} numberOfLines={1}>
               {t(`evesense.router.modes.${value}.short`)}
             </AppText>
           </TouchableOpacity>
@@ -81,7 +80,6 @@ export const RoutingModePicker = () => {
           {t('evesense.storageError')}
         </AppText>
       )}
-      <AppText style={styles.footer}>{t('evesense.router.settingsFooter')}</AppText>
     </View>
   );
 };

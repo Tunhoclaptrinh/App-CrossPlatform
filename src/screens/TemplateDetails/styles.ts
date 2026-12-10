@@ -2,10 +2,12 @@ import { StyleSheet } from 'react-native';
 import { BorderRadius, Spacing, Typography } from '@/constants';
 import type { ThemeColors } from '@/constants';
 import { createEveSenseStyles } from '../eveSenseStyles';
+import { screenRhythm } from '@/screens/EveSenseShared/screenRhythm';
 
 export const createStyles = (theme: ThemeColors, cardRadius: number = BorderRadius.xl) => ({
   ...createEveSenseStyles(theme),
   ...StyleSheet.create({
+    content: { ...screenRhythm, gap: Spacing.base },
     detailRow: { flexDirection: 'row', alignItems: 'flex-start', gap: Spacing.md },
     detailText: { flex: 1, gap: Spacing.xxs },
     detailTitle: { fontWeight: '700' },
