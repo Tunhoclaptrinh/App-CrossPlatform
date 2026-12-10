@@ -8,8 +8,8 @@ Dự án: EveSense – Nút hành động di động (Mobile Action Node) cho qu
 
 | Mã tài liệu | ES-AUTO-UC-01 |
 | --- | --- |
-| Phiên bản | 2.1 |
-| Ngày phát hành | 10/12/2026 |
+| Phiên bản | 2.2 |
+| Ngày phát hành | 11/12/2026 |
 | Trạng thái | Dự thảo – chờ nhóm rà soát |
 | Người soạn thảo | BA – Nhóm dự án EveSense (3 thành viên) |
 
@@ -24,6 +24,7 @@ Dự án: EveSense – Nút hành động di động (Mobile Action Node) cho qu
 | 1.1 | 20/11/2026 | BA | Tách 2 gói Cá nhân và Doanh nghiệp |
 | 2.0 | 01/12/2026 | BA | Viết lại theo BRD/SRS/FRS v2.0: 14 use case xoay quanh nút hành động, 31 user story trong 7 epic, gắn gói và hiện trạng bản dựng. Kế hoạch sprint theo lộ trình Business Case v2.0 và nhóm 3 người, chỉ còn phần chưa làm cùng việc chuẩn bị thí điểm. |
 | 2.1 | 10/12/2026 | BA | UC-04 bổ sung luồng thay thế cho màn trò chuyện và cách gửi; thêm US-32 – US-36 (EP-02), tổng 36 story. Story point của phần mới là ước lượng đề xuất. Cập nhật UC-11, UC-12 theo mã gia cố Gateway ngày 10/12/2026. |
+| 2.2 | 11/12/2026 | BA | Chuẩn hóa theo mẫu TechCoffee: thêm yêu cầu đặc biệt cho UC-03, UC-06, UC-08, UC-11, UC-12; ghi rõ UC-13 chưa có trong bản dựng và nơi đặt mã Gateway; nêu nguyên tắc INVEST cho backlog; thêm cột user story vào kế hoạch phát hành; thêm Định nghĩa hoàn thành (DoD). |
 
 **Danh sách rà soát và phê duyệt**
 
@@ -78,7 +79,7 @@ flowchart LR
         UC06(["UC-06 Tự gửi lại"])
         UC07(["UC-07 Xem mục chờ và lịch sử"])
         UC14(["UC-14 Lưu trên máy, gửi sau"])
-        UC13(["UC-13 Kích hoạt gói"])
+        UC13(["UC-13 Kích hoạt gói<br>(chưa làm)"])
         UC05(["UC-05 Kích hoạt bằng lắc máy / phím tắt"])
         UC08(["UC-08 Trả lời yêu cầu hỏi lại"])
         UC09(["UC-09 Nghe phản hồi, dùng AI trên máy"])
@@ -115,7 +116,7 @@ flowchart LR
     class UC11,UC12 ent;
 ```
 
-*Hình 1 – Sơ đồ use case tổng quát (xanh dương: gói Cơ bản; vàng: Cao cấp; xanh lá: Doanh nghiệp)*
+*Hình 1 – Sơ đồ use case tổng quát (xanh dương: gói Cơ bản; vàng: Cao cấp; xanh lá: Doanh nghiệp). UC-13 thuộc phạm vi nhưng chưa có trong bản dựng.*
 
 # 4. Danh sách use case
 
@@ -135,6 +136,8 @@ flowchart LR
 | UC-12 | Quản trị thiết bị, phát cấu hình | Quản trị viên doanh nghiệp | Kiểm soát thiết bị; triển khai nhanh cho đội | FR-32, FR-33 | Doanh nghiệp | Cao |
 | UC-13 | Kích hoạt gói | Người dùng | Mở tính năng theo gói | FR-34, FR-35 | Tất cả | Vừa |
 | UC-14 | Lưu trên máy, gửi sau | Người dùng | Ghi nhận khi chưa có hoặc chưa muốn gửi tới đích | FR-19 | Cơ bản | Vừa |
+
+Ghi chú hiện trạng: UC-01 – UC-10 và UC-14 nằm trong ứng dụng EveSense (repo App-CrossPlatform). UC-11, UC-12 nằm ở repo EveSense-Gateway riêng. UC-13 chưa được làm (US-27, US-28 ở trạng thái Chưa) và được xếp vào Sprint 3 – 4.
 
 # 5. Đặc tả use case chi tiết
 
@@ -173,6 +176,8 @@ flowchart LR
 | A3 | 4 | Người dùng bấm Hủy: không lưu gì. |
 | E1 | 2 | Mã sai, hết hạn, URL công cộng không HTTPS, khóa ngắn: hiển thị lỗi tương ứng (FRS mục 3.3), không lưu gì. |
 | E2 | 4 | Ping lỗi: kết nối vẫn được lưu, hiển thị lỗi; đèn trạng thái đỏ. |
+
+Yêu cầu đặc biệt: từ lúc quét tới khi kết nối được lưu và ping đã gửi không quá 2 phút (US-05); khóa ký không bao giờ hiển thị trên màn hình hay lưu ngoài Keystore (FR-25).
 
 ---
 
@@ -247,6 +252,8 @@ Yêu cầu đặc biệt: từ bước 1 tới bước 3 không quá 10 giây v�
 | A2 | 1 | Không còn kết nối nào: hẹn lại sau 1 giờ. |
 | E1 | 3 | Hết 5 lượt hoặc 4xx khác: chuyển Lỗi cần xử lý, chờ người dùng (UC-07). |
 
+Yêu cầu đặc biệt: mọi lần gửi lại giữ nguyên `X-EveSense-Event-Id` để đích không ghi trùng (US-11); nội dung đã nằm trong hàng đợi trước khi gửi nên tắt ứng dụng giữa chừng không làm mất dữ liệu (US-10).
+
 ---
 
 ## 5.4 UC-08: Trả lời yêu cầu hỏi lại
@@ -279,6 +286,8 @@ Yêu cầu đặc biệt: từ bước 1 tới bước 3 không quá 10 giây v�
 | A2 | 1 | Mở từ "Chờ xác nhận": hiển thị lại bảng với thời gian còn lại. |
 | E1 | 3 | Callback 404/410: "Yêu cầu đã hết hạn ở phía workflow." |
 | E2 | 3 | Lỗi khác: "Chưa gửi được lựa chọn. Bạn có thể thử lại."; yêu cầu giữ ở "Chờ xác nhận". |
+
+Yêu cầu đặc biệt: yêu cầu hỏi lại chỉ hợp lệ khi có 2 – 5 lựa chọn và `callback_url` cùng máy chủ với kết nối (HTTPS, hoặc HTTP nội bộ khi kết nối cũng là HTTP nội bộ); đếm ngược tối đa 15 giây; lựa chọn gửi về được ký như một lần gửi thường.
 
 ---
 
@@ -316,6 +325,8 @@ Yêu cầu đặc biệt: từ bước 1 tới bước 3 không quá 10 giây v�
 | E5 | 1 | Thiết bị đã bị thu hồi: 401. |
 | E6 | 4 | Quy trình nội bộ lỗi: Gateway trả 502; thiết bị giữ bản ghi và tự gửi lại (UC-06). |
 
+Yêu cầu đặc biệt: mã nguồn và cấu hình mẫu không chứa khóa hay token mặc định (US-26); Gateway chạy bằng Docker Compose.
+
 ---
 
 ## 5.6 UC-12: Quản trị thiết bị, phát cấu hình
@@ -346,6 +357,8 @@ Yêu cầu đặc biệt: từ bước 1 tới bước 3 không quá 10 giây v�
 | --- | --- | --- |
 | A1 | 1 | Thu hồi thiết bị: gọi API thu hồi (trang quản trị chưa có nút); Gateway từ chối mọi request sau đó từ thiết bị này. |
 | E1 | 1 | Token sai: từ chối, không hiển thị danh sách. |
+
+Yêu cầu đặc biệt: mọi API quản trị đều yêu cầu token ở mọi môi trường (US-25); liên kết ghép nối dùng một lần và không chứa khóa.
 
 Ghi chú hiện trạng: Gateway tạo link `evesense://pair?d=…` dùng một lần, không chứa khóa; ứng dụng đổi mã mời lấy token và khóa (đã chạy trên emulator). Trang quản trị chưa vẽ mã QR và chưa cho chọn mẫu tác vụ (US-29).
 
@@ -379,7 +392,7 @@ Ghi chú hiện trạng: Gateway tạo link `evesense://pair?d=…` dùng một 
 
 ## 7.2 Product Backlog
 
-Ưu tiên MoSCoW; ước lượng story point theo dãy Fibonacci. Cột "Hiện trạng" theo bản dựng ngày 01/12/2026: Có / Một phần / Chưa.
+Ưu tiên MoSCoW (M: bắt buộc, S: nên có, C: có thì tốt); ước lượng story point theo dãy Fibonacci. Mỗi story tuân thủ nguyên tắc INVEST: độc lập, thương lượng được, có giá trị, ước lượng được, đủ nhỏ để xong trong một sprint, và có tiêu chí chấp nhận kiểm thử được theo mẫu Cho trước – Khi – Thì. Cột "Hiện trạng" theo bản dựng ngày 01/12/2026, riêng US-32 – US-36 theo bản dựng ngày 10/12/2026: Có / Một phần / Chưa.
 
 | Mã | User story | Tiêu chí chấp nhận (Cho trước – Khi – Thì) | Ưu tiên | SP | UC / FR | Hiện trạng |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -431,12 +444,24 @@ Ghi chú hiện trạng: Gateway tạo link `evesense://pair?d=…` dùng một 
 
 Theo lộ trình Business Case v2.0 mục 8. Phần lớn backlog đã có trong bản dựng; các sprint tập trung vào phần còn thiếu, kiểm thử trên máy thật và chuẩn bị thí điểm. Mỗi sprint 2 tuần, nhóm 3 người.
 
-| Sprint | Thời gian | Mục tiêu và hạng mục | SP còn lại |
-| --- | --- | --- | --- |
-| Sprint 1 | 16/12 – 31/12/2026 | Kiểm thử hồi quy gói Cơ bản trên máy Android thật (EP-01 – EP-04); sửa lỗi; mẫu quy trình cho các tác vụ phổ biến (Make/n8n) để người thí điểm kết nối được | – |
-| Sprint 2 | 01/01 – 15/01/2027 | Kiểm thử hồi quy tính năng Cao cấp (EP-05); hướng dẫn kết nối; công cụ ghi số liệu cho BO-01 – BO-04 | – |
-| Sprint 3 | 16/01 – 31/01/2027 | US-29 (vẽ mã QR trên trang quản trị, phát kèm mẫu tác vụ), US-27 (mã kích hoạt) | 10 |
-| Sprint 4 | 01/02 – 15/02/2027 | US-28 (hết hạn gói), US-18 (phím tắt hệ điều hành); đóng băng tính năng, chuẩn bị thí điểm | 8 |
-| Thí điểm | 16/02 – 15/03/2027 | 10–15 người dùng cá nhân và 1 nhóm hiện trường 3–5 người; đo BO-01 – BO-06 | – |
-| Đánh giá | 16/03 – 31/03/2027 | Báo cáo thí điểm; quyết định về các gói trả phí | – |
-| **Tổng** | | **36 story, 149 SP; còn lại 18 SP** | **18** |
+| Sprint | Thời gian | Mục tiêu và hạng mục | User story | SP còn lại |
+| --- | --- | --- | --- | --- |
+| Sprint 1 | 16/12 – 31/12/2026 | Kiểm thử hồi quy gói Cơ bản trên máy Android thật (EP-01 – EP-04); sửa lỗi; mẫu quy trình cho các tác vụ phổ biến (Make/n8n) để người thí điểm kết nối được | Kiểm thử lại EP-01 – EP-04 | – |
+| Sprint 2 | 01/01 – 15/01/2027 | Kiểm thử hồi quy tính năng Cao cấp (EP-05); hướng dẫn kết nối; công cụ ghi số liệu cho BO-01 – BO-04 | Kiểm thử lại EP-05 | – |
+| Sprint 3 | 16/01 – 31/01/2027 | US-29 (vẽ mã QR trên trang quản trị, phát kèm mẫu tác vụ), US-27 (mã kích hoạt) | US-29, US-27 | 10 |
+| Sprint 4 | 01/02 – 15/02/2027 | US-28 (hết hạn gói), US-18 (phím tắt hệ điều hành); đóng băng tính năng, chuẩn bị thí điểm | US-28, US-18 | 8 |
+| Thí điểm | 16/02 – 15/03/2027 | 10–15 người dùng cá nhân và 1 nhóm hiện trường 3–5 người; đo BO-01 – BO-06 | – | – |
+| Đánh giá | 16/03 – 31/03/2027 | Báo cáo thí điểm; quyết định về các gói trả phí | – | – |
+| **Tổng** | | **36 story, 149 SP; còn lại 18 SP** | | **18** |
+
+## 7.4 Định nghĩa hoàn thành (Definition of Done)
+
+Một user story chỉ được tính là hoàn thành khi đạt đủ các điều kiện sau. Tiêu chí chấp nhận là riêng từng story; DoD là chung cho mọi story.
+
+1. Mọi tiêu chí chấp nhận (Cho trước – Khi – Thì) của story đã được kiểm tra đạt.
+2. Mã nguồn đã được một thành viên khác review và gộp vào nhánh `main`.
+3. Kiểm thử tự động (Jest) chạy đạt; phần logic mới có kiểm thử đi kèm.
+4. Chạy được trên máy ảo Android và ít nhất một máy Android thật.
+5. Không còn lỗi mức nghiêm trọng liên quan tới story.
+6. Chuỗi hiển thị có đủ tiếng Việt và tiếng Anh.
+7. Tài liệu liên quan (FRS, Test Plan, file này) đã cập nhật cột "Hiện trạng" và truy vết.
