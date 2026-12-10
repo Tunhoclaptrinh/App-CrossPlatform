@@ -548,12 +548,16 @@
       "edgeHandle": "Right-edge handle",
       "showTasks": "Quick tasks",
       "reset": "Reset look",
-      "open": "Scenery, colour, corners, mascot"
+      "open": "Scenery, colour, corners, mascot",
+      "photoChoose": "Choose a banner photo",
+      "photoChange": "Change banner photo",
+      "photoRemove": "Remove photo, use a scene",
+      "photoError": "That photo could not be used. Try another."
     },
     "settings": {
       "groupConnections": "Connections",
       "noConnection": "No connection yet",
-      "addConnection": "+ Add connection",
+      "addConnection": "Add connection",
       "appearance": "Display",
       "theme": "Appearance",
       "system": "System",
@@ -591,7 +595,14 @@
       "uiKit": "Base UI kit & Storybook",
       "statTasks": "Tasks",
       "statRecords": "Records",
-      "statConnections": "Connections"
+      "statConnections": "Connections",
+      "searchPlaceholder": "Search settings",
+      "noResults": "No matching settings",
+      "connectionState": {
+        "success": "Test passed",
+        "failed": "Test failed",
+        "untested": "Not tested"
+      }
     },
     "connections": {
       "title": "Connections & Automation",
@@ -1157,7 +1168,9 @@
         "ai_reply": "AI reply",
         "local_archive": "Local evidence"
       },
-      "all": "All"
+      "all": "All",
+      "showAll": "Show {{count}} more",
+      "showLess": "Show less"
     },
     "home": {
       "subtitle": "Save what matters, fast",
@@ -1212,7 +1225,10 @@
       "aiRow": "On-device recognition & models",
       "aiHint": "Hardware check, download or remove models",
       "workflowRow": "Workflow catalog",
-      "workflowHint": "Bundled with the app or read from a Gateway"
+      "workflowHint": "Bundled with the app or read from a Gateway",
+      "extensionsRow": "{{count}} built-in modules",
+      "tools": "Tools and modules",
+      "searchPlaceholder": "Search advanced settings"
     },
     "libraryFeatured": "Suggested for you",
     "details": {

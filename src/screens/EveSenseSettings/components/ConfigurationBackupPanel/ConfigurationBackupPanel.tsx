@@ -2,9 +2,8 @@ import React, { useCallback, useRef, useState } from 'react';
 import { Share, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
-import { AppButton, AppCard, AppInput, AppSwitch, AppText, ConfirmDialog, CupertinoIconTile } from '@/components';
-import { ArchiveRestore } from 'lucide-react-native';
-import { Palette } from '@/constants';
+import { AppButton, AppCard, AppInput, AppSwitch, AppText, ConfirmDialog } from '@/components';
+import { ArchiveRestore, ShieldAlert } from 'lucide-react-native';
 import { useAppStore, useThemeMode } from '@/hooks';
 import { createConfigurationBackup, MAX_BACKUP_LENGTH, parseConfigurationBackup } from '@/services/evesense/configurationBackup';
 import type { ConfigurationBackup } from '@/services/evesense/configurationBackup';
@@ -16,12 +15,14 @@ import {
   MIN_BACKUP_PASSWORD_LENGTH,
   resolveConnection,
 } from '@/services/security';
+import { BorderRadius } from '@/constants';
+import { SoftIcon } from '@/screens/EveSenseShared/SoftIcon';
 import { createStyles } from './styles';
 
 export function ConfigurationBackupPanel() {
   const { t } = useTranslation();
   const { theme } = useThemeMode();
-  const styles = createStyles();
+  const styles = createStyles(theme);
   const hydration = useAppStore(state => state.storeHydrationStatus);
   const restore = useAppStore(state => state.restoreConfiguration);
   const [sensitiveConsent, setSensitiveConsent] = useState(false);
@@ -87,11 +88,14 @@ export function ConfigurationBackupPanel() {
   return (
     <AppCard surface="theme" shadow="none" gap="md" testID="configuration-backup-panel">
       <View style={styles.header}>
-        <CupertinoIconTile icon={ArchiveRestore} baseColor={Palette.cyan[600]} size="sm" />
+        <SoftIcon icon={ArchiveRestore} />
         <AppText variant="subtitle" style={styles.headerTitle}>{t('evesense.backup.title')}</AppText>
       </View>
       <AppText color={theme.textSecondary}>{t('evesense.backup.description')}</AppText>
-      <AppText variant="caption" color={theme.textSecondary}>{t('evesense.backup.sensitiveNotice')}</AppText>
+      <View style={styles.notice}>
+        <ShieldAlert size={16} color={theme.textSecondary} />
+        <AppText variant="caption" color={theme.textSecondary} style={styles.noticeText}>{t('evesense.backup.sensitiveNotice')}</AppText>
+      </View>
       <AppSwitch
         testID="backup-sensitive-consent"
         label={t('evesense.backup.consent')}
@@ -99,6 +103,7 @@ export function ConfigurationBackupPanel() {
         onValueChange={setSensitiveConsent}
         disabled={disabled}
       />
+      <View style={styles.field}>
       <AppInput
         testID="backup-password" variant="filled" contrast="high"
         label={t('evesense.backup.passwordLabel')}
@@ -106,11 +111,12 @@ export function ConfigurationBackupPanel() {
         disabled={disabled} onChangeText={setPassword}
       />
       <AppText variant="caption" color={theme.textSecondary}>{t('evesense.backup.passwordHint')}</AppText>
-      <AppButton testID="export-configuration" title={t('evesense.backup.export')} variant="outline" onPress={exportBackup} disabled={disabled || !sensitiveConsent || !passwordReady} />
+      </View>
+      <AppButton testID="export-configuration" title={t('evesense.backup.export')} borderRadius={BorderRadius.pill} onPress={exportBackup} disabled={disabled || !sensitiveConsent || !passwordReady} />
       <AppButton
         testID="open-configuration-import"
         title={t(importVisible ? 'evesense.backup.closeImport' : 'evesense.backup.import')}
-        variant="outline" disabled={disabled}
+        variant="tonal" borderRadius={BorderRadius.pill} disabled={disabled}
         onPress={() => { setImportVisible(value => !value); setText(''); setPreview(undefined); setMessage(''); }}
       />
       {importVisible && (

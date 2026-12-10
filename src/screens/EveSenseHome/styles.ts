@@ -3,6 +3,7 @@ import { BorderRadius, ControlSize, Palette, Spacing, Typography } from '@/const
 import type { ThemeColors } from '@/constants/colors';
 import { readableAccentColor } from '@/utils';
 import { mix, readableHue, withAlpha } from '@/screens/EveSenseShared';
+import { screenRhythm } from '@/screens/EveSenseShared/screenRhythm';
 
 /**
  * @param bottomClearance space kept free above the floating tab bar so the
@@ -12,9 +13,8 @@ export const createStyles = (theme: ThemeColors, bottomClearance: number, tileRa
   const accent = readableAccentColor(theme);
   return StyleSheet.create({
     contentContainer: {
+      ...screenRhythm,
       flexGrow: 1,
-      paddingHorizontal: Spacing.base,
-      paddingTop: Spacing.xs,
       paddingBottom: bottomClearance,
       gap: Spacing.base,
     },
@@ -43,7 +43,7 @@ export const createStyles = (theme: ThemeColors, bottomClearance: number, tileRa
       color: accent,
       fontWeight: '700',
     },
-    storyRail: { flexGrow: 0, marginHorizontal: -Spacing.base },
+    storyRail: { flexGrow: 0, marginHorizontal: -Spacing.md },
     storyScroll: {
       flexDirection: 'row',
       gap: Spacing.xs,
@@ -56,8 +56,8 @@ export const createStyles = (theme: ThemeColors, bottomClearance: number, tileRa
     // AppScrollView sets flexGrow: 0 itself, which would win over `flex`.
     // The rail reaches the screen edge and its content is padded by the width of
     // the soft edge, so nothing at rest (or at the end) is dimmed.
-    dockRail: { flexGrow: 1, flexShrink: 1, flexBasis: 0, marginLeft: -Spacing.base },
-    dockRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, paddingHorizontal: Spacing.base },
+    dockRail: { flexGrow: 1, flexShrink: 1, flexBasis: 0, marginLeft: -Spacing.md },
+    dockRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, paddingHorizontal: Spacing.md },
     recentLink: {
       flexDirection: 'row',
       alignItems: 'center',

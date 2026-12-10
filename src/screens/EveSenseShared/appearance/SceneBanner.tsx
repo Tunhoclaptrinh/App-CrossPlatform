@@ -7,7 +7,7 @@ import { useAppStore, useThemeMode } from '@/hooks';
 import { readableAccentColor } from '@/utils';
 import { PressableScale } from '../PressableScale';
 import { JadeRabbit } from './JadeRabbit';
-import { SceneBackdrop } from './SceneBackdrop';
+import { HomeBackdrop } from './HomeBackdrop';
 import { createBannerStyles } from './styles';
 
 export interface SceneBannerProps {
@@ -48,8 +48,8 @@ export const SceneBanner: React.FC<SceneBannerProps> = ({ eyebrow, title, subtit
   const styles = useMemo(() => createBannerStyles(theme, isDark, radiusTokens), [theme, isDark, radiusTokens]);
   const body = (
     <>
-      {appearance.scene !== 'none' && <SceneBackdrop scene={appearance.scene} isDark={isDark} />}
-      {appearance.scene !== 'none' && <TextVeil color={isDark ? Palette.slate[900] : Palette.white} />}
+      <HomeBackdrop scene={appearance.scene} isDark={isDark} />
+      {(appearance.scene !== 'none' || appearance.bannerUri) && <TextVeil color={isDark ? Palette.slate[900] : Palette.white} />}
       <View style={styles.copy}>
         {eyebrow ? <AppText style={styles.eyebrow}>{eyebrow}</AppText> : null}
         <AppText style={styles.title} accessibilityRole="header">{title}</AppText>

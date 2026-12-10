@@ -1,13 +1,22 @@
 import { StyleSheet } from 'react-native';
-import { Spacing } from '@/constants';
+import { BorderRadius, Palette, Spacing } from '@/constants';
 import type { ThemeColors } from '@/constants/colors';
+import { screenRhythm } from '@/screens/EveSenseShared/screenRhythm';
 
-export const createStyles = (theme: ThemeColors) =>
+export const createStyles = (theme: ThemeColors, isDark = false) =>
   StyleSheet.create({
+    segmentBadge: {
+      minWidth: 20,
+      alignItems: 'center',
+      borderRadius: BorderRadius.pill,
+      backgroundColor: isDark ? Palette.slate[800] : Palette.slate[100],
+    },
+    segmentBadgeActive: {
+      backgroundColor: isDark ? Palette.slate[900] : Palette.white,
+    },
     content: {
+      ...screenRhythm,
       flexGrow: 1,
-      paddingHorizontal: Spacing.base,
-      paddingTop: Spacing.xs,
       paddingBottom: Spacing.massive * 2 + Spacing.base,
       gap: Spacing.base,
     },

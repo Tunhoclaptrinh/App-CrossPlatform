@@ -72,7 +72,6 @@ import {
   usePairingState,
   useTabBarIndicatorInsets,
 } from '@/screens/EveSenseShared';
-import { AppearanceSheet } from '@/screens/EveSenseShared/appearance';
 import { templatePresentation } from '@/screens/TemplateLibrary/presentation';
 import { dispatchTrackedTask } from '@/services/evesense/dispatchHistory';
 import { speak, subscribeShake } from '@/services/device';
@@ -107,7 +106,6 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
   const routingMode = useAppStore(state => state.routingMode);
   const hydration = useAppStore(state => state.storeHydrationStatus);
   const appearance = useAppStore(state => state.homeAppearance);
-  const [appearanceVisible, setAppearanceVisible] = useState(false);
   const [handsFree, setHandsFree] = useState(false);
   const [heardNote, setHeardNote] = useState('');
   const [activeProfile, setActiveProfile] = useState<InferredIntent>('auto');
@@ -550,7 +548,6 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
   useWidgetActions(!disabled, action => {
     // A draft that is already open wins over a new shortcut.
     if (action === 'open' || confirmationVisible || handsFree) return;
-    setAppearanceVisible(false);
     navigation.dispatch(StackActions.popTo('MainTabs', { screen: 'EveSenseHome' }));
     if (action === 'voice') triggerActionNode(activeProfile, 'push_to_talk');
     else if (action === 'camera') triggerActionNode(activeProfile, 'manual_fab');
@@ -618,7 +615,7 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
     ...(isDeviceModuleAvailable()
       ? [tip('widget', LayoutGrid, () => { pinCaptureWidget().catch(() => undefined); })]
       : []),
-    tip('look', PaletteIcon, () => setAppearanceVisible(true)),
+    tip('look', PaletteIcon, () => navigation.navigate('AppearanceSettings')),
   ];
   return (
     <AppScreenLayout
@@ -640,7 +637,7 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
             <PressableScale
               testID="open-appearance"
               accessibilityLabel={t('evesense.appearance.title')}
-              onPress={() => setAppearanceVisible(true)}
+              onPress={() => navigation.navigate('AppearanceSettings')}
               style={styles.headerBrandBadge}
             >
               <PaletteIcon size={18} color={accentColor} />
@@ -864,7 +861,6 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
       </FadeInView>
 
       <HitlSheet record={hitlLive} countdown onClose={() => setHitlLive(null)} />
-      <AppearanceSheet visible={appearanceVisible} onClose={() => setAppearanceVisible(false)} />
       <HandsFreeSheet
         visible={handsFree && focused}
         offline={routingMode === 'edge_local'}

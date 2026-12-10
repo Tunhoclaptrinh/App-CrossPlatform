@@ -110,6 +110,7 @@ const AppHeaderComponent: React.FC<AppHeaderProps> = React.memo(({
   backgroundColor,
   backgroundOpacity,
   glass = false,
+  shadowLevel = 'soft',
   borderBottom,
   contrast,
   borderRadius,
@@ -152,6 +153,11 @@ const AppHeaderComponent: React.FC<AppHeaderProps> = React.memo(({
   const islandBtnRadius = borderRadius !== undefined ? Math.min(borderRadius, 16) : 16;
 
   const isCapsuleVariant = variant === 'frosted-capsule';
+  // The pill's lift, shared by the plain, custom-content and search layouts.
+  const pillShadow = [
+    isLiquid && liquidSurface(themeColors.primary, isDark, shadowLevel === 'strong' ? 'floating' : shadowLevel),
+    !isLiquid && shadowLevel === 'flat' && styles.islandFlat,
+  ];
   const isIslandVariant = variant === 'floating-pill';
   const isStandardVariant = variant === 'standard';
   const collapseEmptyLeft = titleAlign === 'left' && !showBack && !leftAction && !leftActions?.length;
@@ -572,7 +578,7 @@ const AppHeaderComponent: React.FC<AppHeaderProps> = React.memo(({
               styles.dynamicIslandPill,
               isDark ? styles.dynamicIslandPillDark : styles.dynamicIslandPillLight,
               { borderRadius: islandRadius },
-              isLiquid && liquidSurface(themeColors.primary, isDark, 'floating'),
+              pillShadow,
               islandStyle,
             ]}
           >
@@ -648,7 +654,7 @@ const AppHeaderComponent: React.FC<AppHeaderProps> = React.memo(({
               styles.dynamicIslandPill,
               isDark ? styles.dynamicIslandPillDark : styles.dynamicIslandPillLight,
               { borderRadius: islandRadius },
-              isLiquid && liquidSurface(themeColors.primary, isDark, 'floating'),
+              pillShadow,
               islandStyle,
               searchPillStyle,
             ]}
@@ -820,7 +826,7 @@ const AppHeaderComponent: React.FC<AppHeaderProps> = React.memo(({
             styles.dynamicIslandPill,
             isDark ? styles.dynamicIslandPillDark : styles.dynamicIslandPillLight,
             { borderRadius: islandRadius },
-            isLiquid && liquidSurface(themeColors.primary, isDark, 'floating'),
+            pillShadow,
             islandStyle,
           ]}
         >

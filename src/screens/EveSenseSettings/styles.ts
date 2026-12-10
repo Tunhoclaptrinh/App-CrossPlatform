@@ -2,36 +2,34 @@ import { StyleSheet } from 'react-native';
 import { Spacing, Typography } from '@/constants';
 import type { ThemeColors } from '@/constants';
 import { createEveSenseStyles } from '../eveSenseStyles';
+import { screenRhythm } from '@/screens/EveSenseShared/screenRhythm';
 
 export const createStyles = (theme: ThemeColors) => ({
   ...createEveSenseStyles(theme),
   ...StyleSheet.create({
     content: {
+      ...screenRhythm,
       flexGrow: 1,
-      paddingHorizontal: Spacing.base,
-      paddingTop: Spacing.xs,
       paddingBottom: Spacing.massive * 2 + Spacing.base,
       gap: Spacing.lg,
     },
     section: { gap: Spacing.sm },
-    linkRow: { flexDirection: 'row' },
+    // List groups carry their own bottom margin; the screen gap already spaces them.
+    group: { marginBottom: Spacing.none },
     headerLeft: { minWidth: 0, marginRight: Spacing.sm },
+    // Same type and inset as the AppListGroup headings above and below.
     groupTitle: {
       ...Typography.caption,
-      fontWeight: '600',
+      fontWeight: '700',
       textTransform: 'uppercase',
-      letterSpacing: 0.4,
+      letterSpacing: 0.6,
       color: theme.textSecondary,
-      paddingHorizontal: Spacing.xs,
+      paddingHorizontal: Spacing.base,
     },
-    fieldLabel: {
-      ...Typography.body2,
-      fontWeight: '600',
-      color: theme.text,
+    groupHint: {
+      ...Typography.caption,
+      color: theme.textSecondary,
+      paddingHorizontal: Spacing.base,
     },
   }),
 });
-
-/** One background swatch per accent option, kept out of inline styles. */
-export const createAccentStyles = (colors: string[]) =>
-  colors.map(color => StyleSheet.create({ swatch: { backgroundColor: color } }).swatch);

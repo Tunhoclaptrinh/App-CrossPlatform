@@ -147,6 +147,7 @@ export const QuickTaskEditorScreen: React.FC<QuickTaskEditorScreenProps> = ({
   return (
     <AppScreenLayout
       surface="theme"
+      contentContainerStyle={styles.content}
       header={{
         title: t(taskId ? 'evesense.editTask' : 'evesense.newTask'),
         subtitle: template

@@ -6,9 +6,7 @@ import type { ThemeColors } from '@/constants';
 export const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
     section: { gap: Spacing.md },
-    heading: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
-    title: { flex: 1, ...Typography.subtitle, color: theme.text },
-    text: { ...Typography.body2, color: theme.textSecondary },
+    text: { ...Typography.caption, color: theme.textSecondary },
     actions: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
     badges: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.xs },
     details: {
@@ -54,6 +52,7 @@ export const createStyles = (theme: ThemeColors) =>
       flexDirection: 'row',
       alignItems: 'center',
       flexWrap: 'wrap',
+      justifyContent: 'space-between',
       gap: Spacing.xs,
     },
     rail: { flexGrow: 0 },

@@ -1,15 +1,15 @@
 import { Platform, StyleSheet } from 'react-native';
 import { BorderRadius, ControlSize, Spacing, Typography } from '@/constants';
 import type { ThemeColors } from '@/constants/colors';
+import { screenRhythm } from '@/screens/EveSenseShared/screenRhythm';
 
 const MONO = Platform.OS === 'ios' ? 'Menlo' : 'monospace';
 
 export const createSecuritySettingsStyles = (theme: ThemeColors) =>
   StyleSheet.create({
     content: {
+      ...screenRhythm,
       flexGrow: 1,
-      paddingHorizontal: Spacing.base,
-      paddingTop: Spacing.xs,
       paddingBottom: Spacing.huge,
       gap: Spacing.lg,
     },

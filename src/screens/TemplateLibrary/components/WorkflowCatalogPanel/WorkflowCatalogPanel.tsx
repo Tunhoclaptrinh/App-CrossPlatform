@@ -7,12 +7,10 @@ import {
   Cpu,
   Share2,
   Sparkles,
-  Workflow,
   Zap,
 } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import {
-  AppBadge,
   AppButton,
   AppCard,
   AppChip,
@@ -29,6 +27,7 @@ import {
   fetchWorkflowCatalog,
   filterWorkflows,
 } from '@/services/evesense/workflows/catalog';
+import { TextLinkButton } from '@/screens/EveSenseShared/TextLinkButton';
 import { createStyles } from './styles';
 
 const PROVIDER_COLORS: Record<string, string> = {
@@ -45,6 +44,9 @@ const PROVIDER_LABELS: Record<string, string> = {
   gateway: 'Gateway',
 };
 
+/** The catalogue is long; a few entries show until the rest is asked for. */
+const PREVIEW = 4;
+
 export function WorkflowCatalogPanel({ query }: { query: string }) {
   const { t, i18n } = useTranslation();
   const { theme } = useThemeMode();
@@ -59,6 +61,7 @@ export function WorkflowCatalogPanel({ query }: { query: string }) {
   const [source, setSource] = useState<string>();
   const [expanded, setExpanded] = useState<string>();
   const [busy, setBusy] = useState(false);
+  const [showAll, setShowAll] = useState(false);
   const [error, setError] = useState(false);
   const request = useRef<AbortController | null>(null);
   const cancelPending = useCallback(() => {
@@ -99,20 +102,12 @@ export function WorkflowCatalogPanel({ query }: { query: string }) {
   };
   return (
     <View style={styles.section} testID="workflow-catalog-panel">
-      <View style={styles.heading}>
-        <CupertinoIconTile icon={Workflow} baseColor={theme.primary} size="sm" />
-        <AppText style={styles.title}>
-          {t('evesense.workflowCatalog.title')}
-        </AppText>
-        <AppBadge label={String(visible.length)} variant="neutral" />
-      </View>
       <AppText style={styles.text}>
-        {t('evesense.workflowCatalog.intro')}
-      </AppText>
-      <AppText style={styles.text}>
-        {source
-          ? t('evesense.workflowCatalog.remoteSource', { name: source })
-          : t('evesense.workflowCatalog.bundledSource')}
+        {`${visible.length} workflow · ${
+          source
+            ? t('evesense.workflowCatalog.remoteSource', { name: source })
+            : t('evesense.workflowCatalog.bundledSource')
+        }`}
       </AppText>
       {gateways.length > 0 && (
         <AppSelect
@@ -124,18 +119,16 @@ export function WorkflowCatalogPanel({ query }: { query: string }) {
         />
       )}
       <View style={styles.actions}>
-        <AppButton
+        <TextLinkButton
           title={t('evesense.workflowCatalog.refresh')}
-          variant="tonal"
           testID="refresh-workflow-catalog"
           loading={busy}
           disabled={!gateway || busy}
           onPress={refresh}
         />
         {source && (
-          <AppButton
+          <TextLinkButton
             title={t('evesense.workflowCatalog.restoreBundled')}
-            variant="outline"
             disabled={busy}
             testID="restore-bundled-catalog"
             onPress={() => {
@@ -184,7 +177,7 @@ export function WorkflowCatalogPanel({ query }: { query: string }) {
       {!visible.length && (
         <AppText>{t('evesense.workflowCatalog.empty')}</AppText>
       )}
-      {visible.map(item => {
+      {(showAll || query ? visible : visible.slice(0, PREVIEW)).map(item => {
         const Icon =
           item.id === 'expense-copilot'
             ? Bot
@@ -198,7 +191,7 @@ export function WorkflowCatalogPanel({ query }: { query: string }) {
             key={item.id}
             surface="theme"
             shadow="none"
-            gap="md"
+            gap="sm"
             testID={`workflow-${item.id}`}
             onPress={() =>
               copy(
@@ -212,7 +205,7 @@ export function WorkflowCatalogPanel({ query }: { query: string }) {
               <CupertinoIconTile
                 icon={Icon}
                 baseColor={PROVIDER_COLORS[item.provider] ?? theme.primary}
-                size="md"
+                size="sm"
               />
               <View style={styles.itemText}>
                 <AppText style={styles.itemTitle}>{item.name[language]}</AppText>
@@ -251,28 +244,18 @@ export function WorkflowCatalogPanel({ query }: { query: string }) {
               </View>
             </View>
             <View style={styles.itemActions}>
-              <AppButton
+              <TextLinkButton
                 title={t('evesense.workflowCatalog.setup')}
-                variant="tonal"
-                size="sm"
-                rightIcon={
-                  expanded === item.id ? (
-                    <ChevronUp size={16} color={theme.primary} />
-                  ) : (
-                    <ChevronDown size={16} color={theme.primary} />
-                  )
-                }
+                trailingIcon={expanded === item.id ? ChevronUp : ChevronDown}
                 testID={`workflow-details-${item.id}`}
                 onPress={() =>
                   setExpanded(expanded === item.id ? undefined : item.id)
                 }
               />
               {item.artifact && (
-                <AppButton
+                <TextLinkButton
                   title={t('evesense.workflowCatalog.copyBlueprint')}
-                  variant="ghost"
-                  size="sm"
-                  leftIcon={<Share2 color={theme.primary} size={15} />}
+                  icon={Share2}
                   testID={`copy-workflow-${item.id}`}
                   onPress={() => copy(`server/${item.artifact!.path}`)}
                 />
@@ -337,6 +320,18 @@ export function WorkflowCatalogPanel({ query }: { query: string }) {
           </AppCard>
         );
       })}
+      {!query && visible.length > PREVIEW && (
+        <TextLinkButton
+          testID="show-all-workflows"
+          title={
+            showAll
+              ? t('evesense.workflowCatalog.showLess')
+              : t('evesense.workflowCatalog.showAll', { count: visible.length - PREVIEW })
+          }
+          trailingIcon={showAll ? ChevronUp : ChevronDown}
+          onPress={() => setShowAll(value => !value)}
+        />
+      )}
     </View>
   );
 }

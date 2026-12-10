@@ -1,11 +1,9 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, AppState, View } from 'react-native';
-import { Cpu } from 'lucide-react-native';
-import { Palette } from '@/constants';
+import { Info, RotateCw } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
-import { AppBadge, AppButton, AppCard, AppText,
-  CupertinoIconTile,
-} from '@/components';
+import { AppBadge, AppCard, AppText } from '@/components';
+import { TextLinkButton } from '@/screens/EveSenseShared/TextLinkButton';
 import { useThemeMode } from '@/hooks';
 import { assessLocalAi, GIB } from '@/services/ai/onDevice/compatibility';
 import type { DeviceAiSnapshot } from '@/services/ai/onDevice/compatibility';
@@ -76,10 +74,6 @@ export function OnDeviceAiPanel() {
 
   return (
     <View style={styles.section} testID="on-device-ai-panel">
-      <View style={styles.heading}>
-        <CupertinoIconTile icon={Cpu} baseColor={Palette.cyan[600]} size="sm" />
-        <AppText style={styles.title}>{t('evesense.localAi.title')}</AppText>
-      </View>
       <AppCard surface="theme" gap="md">
         <AppBadge label={t('evesense.localAi.builtin')} variant="info" />
         <AppText style={styles.text}>
@@ -127,19 +121,22 @@ export function OnDeviceAiPanel() {
               </View>
             )}
             {assessment && (
-              <View style={styles.warning}>
-                <AppText variant="subtitle">
-                  {t(
-                    assessment.hardwareEligible
-                      ? 'evesense.localAi.hardwareEligible'
-                      : 'evesense.localAi.hardwareBlocked',
-                  )}
-                </AppText>
-                {assessment.reasons.map(reason => (
-                  <AppText key={reason} style={styles.text}>
-                    {t(`evesense.localAi.reasons.${reason}`)}
+              <View style={styles.callout}>
+                <Info size={16} color={theme.textSecondary} />
+                <View style={styles.modelText}>
+                  <AppText style={styles.modelName}>
+                    {t(
+                      assessment.hardwareEligible
+                        ? 'evesense.localAi.hardwareEligible'
+                        : 'evesense.localAi.hardwareBlocked',
+                    )}
                   </AppText>
-                ))}
+                  {assessment.reasons.map(reason => (
+                    <AppText key={reason} style={styles.text}>
+                      {t(`evesense.localAi.reasons.${reason}`)}
+                    </AppText>
+                  ))}
+                </View>
               </View>
             )}
             <AppText testID="local-ai-runtime-status" style={styles.text}>
@@ -157,18 +154,17 @@ export function OnDeviceAiPanel() {
             )}
           </>
         )}
-        <View style={styles.actions}>
-          <AppButton
+        <View style={styles.links}>
+          <TextLinkButton
             title={t('evesense.localAi.recheck')}
             testID="recheck-local-ai"
-            variant="tonal"
+            icon={RotateCw}
             disabled={loading}
             onPress={refresh}
           />
-          <AppButton
+          <TextLinkButton
             title={t('evesense.localAi.details')}
             testID="local-ai-details"
-            variant="outline"
             onPress={() => setDetails(value => !value)}
           />
         </View>
@@ -200,9 +196,9 @@ export function OnDeviceAiPanel() {
             <AppText style={styles.text}>
               {t('evesense.localAi.textOnly')}
             </AppText>
+            <AppText style={styles.text}>{t('evesense.localAi.privacy')}</AppText>
           </View>
         )}
-        <AppText style={styles.text}>{t('evesense.localAi.privacy')}</AppText>
       </AppCard>
     </View>
   );

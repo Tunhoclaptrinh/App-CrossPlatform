@@ -46,6 +46,7 @@ import {
   createWaveMotionStyles,
 } from './styles';
 import type { GestureVoiceSettingsScreenProps } from './types';
+import { useSegmentedLook } from '@/screens/EveSenseShared/segmented';
 
 const ACTION_NODE_OPTIONS: Array<{
   id: GestureTriggerAction;
@@ -99,6 +100,7 @@ export const GestureVoiceSettingsScreen: React.FC<
   GestureVoiceSettingsScreenProps
 > = ({ navigation }) => {
   const { t } = useTranslation();
+  const segmentedLook = useSegmentedLook();
   const { theme, isDark, reduceMotion } = useThemeMode();
   const styles = useMemo(() => createStyles(theme, isDark), [theme, isDark]);
   const onPrimary = readableOnColor(theme.primary);
@@ -400,7 +402,7 @@ export const GestureVoiceSettingsScreen: React.FC<
               <AppSegmentedControl<GestureSensitivity>
                 value={gestureSettings.shakeSensitivity}
                 onChange={value => setGestureSettings({ shakeSensitivity: value })}
-                variant="standard"
+                {...segmentedLook}
                 size="sm"
                 fullWidth
                 options={SENSITIVITY_OPTIONS.map(option => ({

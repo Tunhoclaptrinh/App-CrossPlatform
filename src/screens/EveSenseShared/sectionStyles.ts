@@ -7,11 +7,13 @@ export const createSectionStyles = (theme: ThemeColors) =>
     label: {
       ...Typography.caption,
       fontWeight: '700',
-      letterSpacing: 0.4,
+      letterSpacing: 0.6,
       textTransform: 'uppercase',
       color: theme.textSecondary,
-      paddingHorizontal: Spacing.xs,
+      paddingHorizontal: Spacing.base,
       marginBottom: -Spacing.xs,
     },
     disclosure: { gap: Spacing.sm },
+    // The screen gap spaces groups; the list's own bottom margin would double it.
+    group: { marginBottom: Spacing.none },
   });

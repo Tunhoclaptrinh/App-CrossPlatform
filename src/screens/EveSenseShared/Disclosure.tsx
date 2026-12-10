@@ -32,7 +32,7 @@ export const Disclosure: React.FC<{
   const Chevron = open ? ChevronUp : ChevronDown;
   return (
     <View style={styles.disclosure}>
-      <AppListGroup surface="theme">
+      <AppListGroup surface="theme" style={styles.group}>
         <AppListItem
           testID={testID}
           title={title}

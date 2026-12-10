@@ -34,7 +34,7 @@ export const styles = StyleSheet.create({
 });
 
 /** Space between a floating header and the first content row at rest. */
-export const FLOATING_HEADER_GAP = 8;
+export const FLOATING_HEADER_GAP = 12;
 
 export const createTopPaddingStyle = (paddingTop: number) =>
   StyleSheet.create({ padding: { paddingTop } });

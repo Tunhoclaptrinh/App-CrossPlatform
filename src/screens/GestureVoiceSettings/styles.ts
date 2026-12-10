@@ -10,14 +10,14 @@ import {
 } from '@/constants';
 import type { ThemeColors } from '@/constants/colors';
 import { readableAccentColor } from '@/utils/colorContrast';
+import { screenRhythm } from '@/screens/EveSenseShared/screenRhythm';
 
 export const createStyles = (theme: ThemeColors, isDark: boolean) => {
   const surface = isDark ? Colors.dark : Colors.light;
   const accent = readableAccentColor(theme);
   return StyleSheet.create({
     contentContainer: {
-      paddingHorizontal: Spacing.base,
-      paddingTop: Spacing.sm,
+      ...screenRhythm,
       paddingBottom: Spacing.massive * 2,
       gap: Spacing.lg,
     },

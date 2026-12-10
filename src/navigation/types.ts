@@ -20,6 +20,7 @@ export type RootStackParamList = {
   QuickTaskEditor: { templateId: EveSenseTemplateId; taskId?: string };
   GestureVoiceSettings: undefined;
   AdvancedSettings: undefined;
+  AppearanceSettings: undefined;
   Home: undefined;
   Details: {
     itemId: string;
@@ -82,4 +83,8 @@ export type AuthScreenProps = NativeStackScreenProps<
 export type SecuritySettingsScreenProps = NativeStackScreenProps<
   RootStackParamList,
   'SecuritySettings'
+>;
+export type AppearanceSettingsScreenProps = NativeStackScreenProps<
+  RootStackParamList,
+  'AppearanceSettings'
 >;

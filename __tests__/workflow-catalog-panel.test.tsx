@@ -20,6 +20,8 @@ async function render(query = '') {
   await act(async () => {
     view = TestRenderer.create(<WorkflowCatalogPanel query={query} />);
   });
+  // The panel previews a few entries; these tests read the whole catalogue.
+  if (!query) await press('show-all-workflows');
 }
 async function press(id: string) {
   const button = view.root.findAll(

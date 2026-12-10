@@ -1,11 +1,22 @@
 import { StyleSheet } from 'react-native';
 import { BorderRadius, ControlSize, Spacing, Typography } from '@/constants';
 import type { ThemeColors } from '@/constants/colors';
+import { mix } from '@/screens/EveSenseShared/color';
+import { readableAccentColor } from '@/utils/colorContrast';
 
 export const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
     section: { gap: Spacing.sm },
-    list: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.xs },
+    // Same shape as the other choice bars: a soft accent thumb on a clean track.
+    list: {
+      flexDirection: 'row',
+      gap: Spacing.xs,
+      padding: Spacing.xs,
+      borderRadius: BorderRadius.pill,
+      borderWidth: 1,
+      borderColor: mix(theme.primary, 0.12, theme.card),
+      backgroundColor: theme.card,
+    },
     option: {
       flexGrow: 1,
       minHeight: ControlSize.md.height,
@@ -13,15 +24,17 @@ export const createStyles = (theme: ThemeColors) =>
       alignItems: 'center',
       justifyContent: 'center',
       gap: Spacing.xs,
-      paddingHorizontal: Spacing.md,
+      paddingHorizontal: Spacing.sm,
       borderRadius: BorderRadius.pill,
       borderWidth: 1,
-      borderColor: theme.border,
-      backgroundColor: theme.card,
+      borderColor: 'transparent',
     },
-    selected: { borderColor: theme.primary, backgroundColor: theme.primary },
-    optionText: { ...Typography.body2, fontWeight: '700', color: theme.text },
+    selected: {
+      borderColor: mix(theme.primary, 0.22, theme.card),
+      backgroundColor: mix(theme.primary, 0.11, theme.card),
+    },
+    optionText: { ...Typography.body2, fontWeight: '700', color: theme.textSecondary },
+    optionTextSelected: { color: readableAccentColor(theme) },
     description: { ...Typography.body2, color: theme.textSecondary, paddingHorizontal: Spacing.xs },
     error: { ...Typography.caption, color: theme.errorText },
-    footer: { ...Typography.caption, color: theme.textSecondary, paddingHorizontal: Spacing.xs },
   });

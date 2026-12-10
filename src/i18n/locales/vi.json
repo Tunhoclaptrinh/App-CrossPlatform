@@ -548,12 +548,16 @@
       "edgeHandle": "Tay nắm mép phải",
       "showTasks": "Tác vụ nhanh",
       "reset": "Về mặc định",
-      "open": "Cảnh nền, màu, bo góc, thỏ ngọc"
+      "open": "Cảnh nền, màu, bo góc, thỏ ngọc",
+      "photoChoose": "Chọn ảnh banner từ máy",
+      "photoChange": "Đổi ảnh banner",
+      "photoRemove": "Bỏ ảnh, dùng cảnh vẽ",
+      "photoError": "Không mở được ảnh này, thử ảnh khác."
     },
     "settings": {
       "groupConnections": "Kết nối",
       "noConnection": "Chưa có kết nối",
-      "addConnection": "+ Thêm kết nối",
+      "addConnection": "Thêm kết nối",
       "appearance": "Hiển thị",
       "theme": "Giao diện",
       "system": "Hệ thống",
@@ -591,7 +595,14 @@
       "uiKit": "Bộ UI Base & Storybook",
       "statTasks": "Tác vụ",
       "statRecords": "Hồ sơ",
-      "statConnections": "Kết nối"
+      "statConnections": "Kết nối",
+      "searchPlaceholder": "Tìm cài đặt",
+      "noResults": "Không có cài đặt nào khớp",
+      "connectionState": {
+        "success": "Gửi thử thành công",
+        "failed": "Gửi thử lỗi",
+        "untested": "Chưa gửi thử"
+      }
     },
     "connections": {
       "title": "Kết nối & Tự động hóa",
@@ -1151,7 +1162,9 @@
         "ai_reply": "Phản hồi AI",
         "local_archive": "Hồ sơ local"
       },
-      "all": "Tất cả"
+      "all": "Tất cả",
+      "showAll": "Xem thêm {{count}} workflow",
+      "showLess": "Thu gọn"
     },
     "home": {
       "subtitle": "Lưu nhanh mọi điều quan trọng",
@@ -1206,7 +1219,10 @@
       "aiRow": "Nhận diện & model trên máy",
       "aiHint": "Phần cứng, tải hoặc xóa model",
       "workflowRow": "Danh mục workflow",
-      "workflowHint": "Đi kèm app hoặc đọc từ Gateway"
+      "workflowHint": "Đi kèm app hoặc đọc từ Gateway",
+      "extensionsRow": "{{count}} mô-đun tích hợp",
+      "tools": "Công cụ & mô-đun",
+      "searchPlaceholder": "Tìm trong Nâng cao"
     },
     "libraryFeatured": "Gợi ý cho bạn",
     "details": {

@@ -20,6 +20,7 @@ export const linking: LinkingOptions<RootStackParamList> = {
       QuickTaskEditor: 'tasks/configure/:templateId/:taskId?',
       GestureVoiceSettings: 'settings/shortcuts',
       AdvancedSettings: 'settings/advanced',
+      AppearanceSettings: 'settings/appearance',
       Splash: 'splash',
       Home: 'home',
       Details: 'details/:itemId',

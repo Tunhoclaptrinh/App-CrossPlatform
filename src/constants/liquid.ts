@@ -12,9 +12,11 @@ export const LIQUID_CARD_RADIUS = 26;
 export const liquidSurface = (
   accent: string,
   isDark: boolean,
-  level: 'card' | 'floating',
+  level: 'card' | 'floating' | 'soft' | 'flat',
 ): ViewStyle => {
   const floating = level === 'floating';
+  // 'soft' and 'flat' keep the glass rim but pull the accent shadow back.
+  const quiet = level === 'soft' || level === 'flat';
   const rim = isDark ? 'rgba(255, 255, 255, 0.12)' : 'rgba(255, 255, 255, 0.70)';
   const glint = isDark ? 'rgba(255, 255, 255, 0.18)' : 'rgba(255, 255, 255, 1)';
   const shade = isDark ? '#000000' : accent;
@@ -27,13 +29,18 @@ export const liquidSurface = (
     boxShadow: [
       { offsetX: 0, offsetY: 1, blurRadius: 0, color: glint, inset: true },
       { offsetX: 0, offsetY: 0, blurRadius: 0, spreadDistance: 1, color: rim, inset: true },
-      {
-        offsetX: 0,
-        offsetY: floating ? 12 : 8,
-        blurRadius: floating ? 30 : 22,
-        color: `${shade}${isDark ? '66' : floating ? '2E' : '1C'}`,
-      },
-      { offsetX: 0, offsetY: 1, blurRadius: 4, color: `${shade}${isDark ? '33' : '12'}` },
+      ...(quiet ? [] : [
+        {
+          offsetX: 0,
+          offsetY: floating ? 12 : 8,
+          blurRadius: floating ? 30 : 22,
+          color: `${shade}${isDark ? '66' : floating ? '2E' : '1C'}`,
+        },
+        { offsetX: 0, offsetY: 1, blurRadius: 4, color: `${shade}${isDark ? '33' : '12'}` },
+      ]),
+      ...(level === 'soft'
+        ? [{ offsetX: 0, offsetY: 3, blurRadius: 12, color: `${shade}${isDark ? '40' : '14'}` }]
+        : []),
     ],
   };
 };
