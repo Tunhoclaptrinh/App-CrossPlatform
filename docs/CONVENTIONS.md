@@ -1105,3 +1105,8 @@ Theo `CHAT_LINK_STYLE_PROMPT.md`, quy tắc mới thay kích thước bo góc c�
 ## Số tiền OCR thuộc về bản nháp ảnh — 11/12/2026
 
 `MultimodalDialogueSheet` đưa số tiền OCR vào `fields.amount` và các trường mẫu tương đương `amount`/`total`, không bật `edited`. Theo dõi nguồn tự điền ở phạm vi màn hình: bỏ/đổi ảnh chỉ xóa số của ảnh cũ còn nguyên; số người dùng sửa, xác nhận lại hoặc xóa trống được giữ. Kết quả OCR về muộn sau đổi ảnh/đóng/gửi bị bỏ qua. Đổi tác vụ từ thẻ xác nhận giữ ảnh và các giá trị tương thích trong form mới. Kết quả workflow `completed` vẫn cập nhật giá trị cuối. Không đổi Core/store/native hay định dạng lưu trữ. Test hồi quy: `__tests__/photo-amount.test.tsx`.
+
+
+## Tên tác vụ đã cài trong chat — 11/12/2026
+
+`MultimodalDialogueSheet` so tác vụ đang chọn với danh sách đã cài theo `name`, cùng quy tắc với thẻ xác nhận ảnh. Nếu khớp, tiêu đề và dòng Loại trong bản nháp cùng dùng tên tác vụ (kể cả tên riêng); không dùng profile auto để suy ra rằng tác vụ chưa được chọn. Giữ ưu tiên tên khi archive bật và các fallback Tự động/ghi nhanh hiện có. Đây chỉ là nhãn hiển thị, không đổi profile, nơi gửi hoặc payload.
