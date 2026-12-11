@@ -5,7 +5,6 @@ import {
   ChevronDown,
   ChevronUp,
   Cpu,
-  Share2,
   Sparkles,
   Zap,
 } from 'lucide-react-native';
@@ -28,6 +27,7 @@ import {
   filterWorkflows,
 } from '@/services/evesense/workflows/catalog';
 import { TextLinkButton } from '@/screens/EveSenseShared/TextLinkButton';
+import { BlueprintActions } from '@/screens/EveSenseShared/BlueprintActions';
 import { createStyles } from './styles';
 
 const PROVIDER_COLORS: Record<string, string> = {
@@ -194,11 +194,7 @@ export function WorkflowCatalogPanel({ query }: { query: string }) {
             gap="sm"
             testID={`workflow-${item.id}`}
             onPress={() =>
-              copy(
-                `${item.provider === 'device' ? 'app' : 'server'}/${
-                  item.artifact?.path ?? item.guidePath
-                }`,
-              )
+              setExpanded(expanded === item.id ? undefined : item.id)
             }
           >
             <View style={styles.itemRow}>
@@ -253,12 +249,7 @@ export function WorkflowCatalogPanel({ query }: { query: string }) {
                 }
               />
               {item.artifact && (
-                <TextLinkButton
-                  title={t('evesense.workflowCatalog.copyBlueprint')}
-                  icon={Share2}
-                  testID={`copy-workflow-${item.id}`}
-                  onPress={() => copy(`server/${item.artifact!.path}`)}
-                />
+                <BlueprintActions id={item.id} provider={item.provider} />
               )}
             </View>
             {expanded === item.id && (

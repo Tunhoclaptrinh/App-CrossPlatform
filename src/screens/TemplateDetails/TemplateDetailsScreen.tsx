@@ -35,6 +35,7 @@ import {
 } from '@/screens/EveSenseShared';
 import { SceneBanner } from '@/screens/EveSenseShared/appearance';
 import { TemplateFlow } from './components/TemplateFlow/TemplateFlow';
+import { TemplateBlueprints } from './components/TemplateBlueprints/TemplateBlueprints';
 
 const SECTION_ICONS: Record<
   'output' | 'destination' | 'requirements' | 'costs',
@@ -176,6 +177,7 @@ export const TemplateDetailsScreen: React.FC<TemplateDetailsScreenProps> = ({
               ),
             )}
           </AppListGroup>
+          <TemplateBlueprints templateId={template.id} />
           <AppText variant="caption" color={theme.textSecondary}>
             {t('evesense.templateOfficialNotice')}
           </AppText>

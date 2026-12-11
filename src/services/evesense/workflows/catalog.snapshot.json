@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "revision": "562cb7b98b43058f1ce82b3bf909c0b22a6fea6636613aee28c9aea2dd660ccc",
+  "revision": "1d7d9c03703de96548ec3a68c9b46e395894649b81a17a7d20dc17de57e37883",
   "workflows": [
     {
       "schemaVersion": 1,
@@ -46,7 +46,7 @@
       },
       "artifact": {
         "path": "deploy/n8n/workflows/evesense_ai_asset_handover.json",
-        "sha256": "4d01282a2699e81d3d0ca7bd5e2d5a5c26d3783e4f55aca18b7a34277cce0a68"
+        "sha256": "7dde30cfb0d392c84c612b9602993eb67885aee72709b08cf1a0453d476c0a6b"
       },
       "guidePath": "deploy/n8n/AI_TEMPLATES.md",
       "setup": [
@@ -105,7 +105,7 @@
       },
       "artifact": {
         "path": "deploy/n8n/workflows/evesense_ai_business_card.json",
-        "sha256": "b4e5ff890486f33e3dc209db4cbce3bf45d3484accb4f7ad9f26b7e15ce9a52e"
+        "sha256": "5d821756c79dfe83776f15d978d9badcff72bbd533243c96bd8b3101562a5446"
       },
       "guidePath": "deploy/n8n/AI_TEMPLATES.md",
       "setup": [
@@ -164,7 +164,7 @@
       },
       "artifact": {
         "path": "deploy/n8n/workflows/evesense_ai_customer_feedback.json",
-        "sha256": "b3235079d8b638c79985bd1b2fe22ad19f0b4c8ff604d86307ea44749571799e"
+        "sha256": "fc7c13f637601bb21925cc8cddc1c1463d54aefc42b2cc598d327dc061468599"
       },
       "guidePath": "deploy/n8n/AI_TEMPLATES.md",
       "setup": [
@@ -223,7 +223,7 @@
       },
       "artifact": {
         "path": "deploy/n8n/workflows/evesense_ai_customer_visit.json",
-        "sha256": "6848a840b1e1f15cdc1fc9a0b9624a111f51e2c8e1f58a4aaa472f65fa63f34d"
+        "sha256": "3d36d5c139111cd5a3ae8a42337f10190d427cad9200c1dd0900408a03a550df"
       },
       "guidePath": "deploy/n8n/AI_TEMPLATES.md",
       "setup": [
@@ -282,7 +282,7 @@
       },
       "artifact": {
         "path": "deploy/n8n/workflows/evesense_ai_daily_report.json",
-        "sha256": "64c7cdcbb4253768ccd4b40d448f1bcc5df95fd9e649d3048afb6b4873b7ced2"
+        "sha256": "c9de42aaeccc43802324a219be0985da0f03353c20970a0ebbfaba37bda75c16"
       },
       "guidePath": "deploy/n8n/AI_TEMPLATES.md",
       "setup": [
@@ -341,7 +341,7 @@
       },
       "artifact": {
         "path": "deploy/n8n/workflows/evesense_ai_debt_note.json",
-        "sha256": "ce8ba69c8664f27c681d496159dd46bdf69e1409e56e95ade6e991f72af54613"
+        "sha256": "8ebb5d77d76588393718bc7f71004857e09a41dd858ba9803b1a1f740bc8dec9"
       },
       "guidePath": "deploy/n8n/AI_TEMPLATES.md",
       "setup": [
@@ -400,7 +400,7 @@
       },
       "artifact": {
         "path": "deploy/n8n/workflows/evesense_ai_delivery_proof.json",
-        "sha256": "63c628772303b23fb2e5c7f6cf477782ab0f31238e6d9cb74e3cb2d65672ea2f"
+        "sha256": "48084f03cb647e589cc1743d7aef51acb38639e562539b41fb0b7ea37085ade2"
       },
       "guidePath": "deploy/n8n/AI_TEMPLATES.md",
       "setup": [
@@ -459,7 +459,7 @@
       },
       "artifact": {
         "path": "deploy/n8n/workflows/evesense_ai_document_summary.json",
-        "sha256": "2e15df6b2b02c95e7a167700b54a691f34ddc9ddc382c530b61110fde1bdc80c"
+        "sha256": "17df06c170afaa07bda8c6f3ce47f0d5e4db0ecafb2fba5afc0b2f1a77342913"
       },
       "guidePath": "deploy/n8n/AI_TEMPLATES.md",
       "setup": [
@@ -518,7 +518,7 @@
       },
       "artifact": {
         "path": "deploy/n8n/workflows/evesense_ai_follow_up.json",
-        "sha256": "382b02cf638b0b1134529a76c2d0a8c549f97acb2223d06bcd38e6e429f96edb"
+        "sha256": "46af4010f41a0ab66e2e62652e0c1becddb35940774c8e5b13237feb39cf6da9"
       },
       "guidePath": "deploy/n8n/AI_TEMPLATES.md",
       "setup": [
@@ -577,7 +577,7 @@
       },
       "artifact": {
         "path": "deploy/n8n/workflows/evesense_ai_idea_note.json",
-        "sha256": "f47d426ccbdee461ddf23bfa871c42228213d74df536da97900d7cfecd9a3c92"
+        "sha256": "9b6a33aa8f5d6b5ccd5ef884e6c78b544d497a8b72b4a61127f698b5b2794506"
       },
       "guidePath": "deploy/n8n/AI_TEMPLATES.md",
       "setup": [
@@ -639,7 +639,7 @@
       },
       "artifact": {
         "path": "deploy/n8n/workflows/evesense_ai_maintenance_request.json",
-        "sha256": "7226a7c60fff4621d80e64cde224e6fd3dfff72b2653ca3e4a9a8b35b7797c9d"
+        "sha256": "88f6e8ecde601308f51126521d017fffc4d4179bc4c67f57c7d366a899fe8a87"
       },
       "guidePath": "deploy/n8n/AI_TEMPLATES.md",
       "setup": [
@@ -698,7 +698,7 @@
       },
       "artifact": {
         "path": "deploy/n8n/workflows/evesense_ai_medicine_cabinet.json",
-        "sha256": "6dfc4c95d02f83d25d9d20a596a8b59002b85e3498042625764b1cd6794c3ff4"
+        "sha256": "ba8ff3ff039fffbbee761bb54c2bc6a122fee50d6f786d14a01ae584d84691be"
       },
       "guidePath": "deploy/n8n/AI_TEMPLATES.md",
       "setup": [
@@ -757,7 +757,7 @@
       },
       "artifact": {
         "path": "deploy/n8n/workflows/evesense_ai_meeting_minutes.json",
-        "sha256": "573b8fb368aaf94a4096d7e90e65d16f2c76c5a46ee0167e65b48bcaa1697d89"
+        "sha256": "d835684d6594f899ea731c1e859ae54a7dc1cfd96f4d1083b990cddd044ed9f2"
       },
       "guidePath": "deploy/n8n/AI_TEMPLATES.md",
       "setup": [
@@ -816,7 +816,7 @@
       },
       "artifact": {
         "path": "deploy/n8n/workflows/evesense_ai_photo_translate.json",
-        "sha256": "df20f24edcedfedeace83706394d88393a39476946f32f67b1293d3519b1ed6a"
+        "sha256": "39bb576e95b41077128dcc3ac724b81028dedd0c715062f32349fe7096946d2e"
       },
       "guidePath": "deploy/n8n/AI_TEMPLATES.md",
       "setup": [
@@ -875,7 +875,7 @@
       },
       "artifact": {
         "path": "deploy/n8n/workflows/evesense_ai_price_check.json",
-        "sha256": "5b15a3538f0c2b1d1f113d56b46b1ad2983b76c03de0df31d22a3aa2ab5329bd"
+        "sha256": "4b18b84b43ddad1ec951d0837f0b93bf7c56e6761d7ab390a22de8985ac5d479"
       },
       "guidePath": "deploy/n8n/AI_TEMPLATES.md",
       "setup": [
@@ -934,7 +934,7 @@
       },
       "artifact": {
         "path": "deploy/n8n/workflows/evesense_ai_site_checkin.json",
-        "sha256": "d3f9c2cbb1cc42a04232471edbddab60adbaffc4d32420695b51ada096f56105"
+        "sha256": "a63f7d97761b420585564a6df526a157cea8c0bec74aa66e7cc21d30adc61e3f"
       },
       "guidePath": "deploy/n8n/AI_TEMPLATES.md",
       "setup": [
@@ -993,7 +993,7 @@
       },
       "artifact": {
         "path": "deploy/n8n/workflows/evesense_ai_split_bill.json",
-        "sha256": "124f16ad5cfac1eb94586353fd9066e8c5ce1851a2ccc794fb2de298c9920d0b"
+        "sha256": "6ffc4f5ec1e170288f52e701e185adae1122da248fa9269bf1a0ffebf6f8a0c3"
       },
       "guidePath": "deploy/n8n/AI_TEMPLATES.md",
       "setup": [
@@ -1055,7 +1055,7 @@
       },
       "artifact": {
         "path": "deploy/n8n/workflows/evesense_ai_stock_count.json",
-        "sha256": "ba2faf5d93ea4eca7193bb101e7cfe219cbb5f7a9b1040bd35c144f92a5ad7f6"
+        "sha256": "13c8e27b414fac3fedf7f2835c26a3a9acf91323e36390fcb94831f6e164b4fe"
       },
       "guidePath": "deploy/n8n/AI_TEMPLATES.md",
       "setup": [
@@ -1114,7 +1114,7 @@
       },
       "artifact": {
         "path": "deploy/n8n/workflows/evesense_ai_study_note.json",
-        "sha256": "64cf28cfaeea7313a91d731ef28583146c2981d7e8de8d17fcf3a71f5565103e"
+        "sha256": "7ed6ac3189a7af706b920d1270ee6e1df518d6a76d90d946f234f24281eda4f4"
       },
       "guidePath": "deploy/n8n/AI_TEMPLATES.md",
       "setup": [
@@ -1173,7 +1173,7 @@
       },
       "artifact": {
         "path": "deploy/n8n/workflows/evesense_ai_todo_list.json",
-        "sha256": "02f2f443a8f754abfc3398b4f007f32f5ae9a7a0265b244c76896bd1dc5b4813"
+        "sha256": "5d3ed77da6cd17d47c89d8c718ebfe3dd7f5ec9195f8e2b272cef618d2b34a1c"
       },
       "guidePath": "deploy/n8n/AI_TEMPLATES.md",
       "setup": [
@@ -1232,7 +1232,7 @@
       },
       "artifact": {
         "path": "deploy/n8n/workflows/evesense_ai_utility_bill.json",
-        "sha256": "fd3c0d220cc1cd0860617e539b3a59730f6c056d16e9914d35562fbd748b414d"
+        "sha256": "c2fea86d2506927a0083349a6a6e3cb1f67da329c9383452bcd5cd8cf686310d"
       },
       "guidePath": "deploy/n8n/AI_TEMPLATES.md",
       "setup": [
@@ -1291,7 +1291,7 @@
       },
       "artifact": {
         "path": "deploy/n8n/workflows/evesense_ai_warranty_card.json",
-        "sha256": "d2458cb0e3a7f4753e3941c6ecacecfb48c0c60e2570bef271289e72469be0a0"
+        "sha256": "d70d173cbc36d0ea33b40ff73f262012e592e85154c3ae4a8606489d95253ba3"
       },
       "guidePath": "deploy/n8n/AI_TEMPLATES.md",
       "setup": [
