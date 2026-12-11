@@ -12,6 +12,7 @@ import { BorderRadius } from '@/constants';
 import { EVE_SENSE_TEMPLATES } from '@/constants/evesenseTemplates';
 import { CATEGORY_COLORS, templatePresentation } from './presentation';
 import { TemplateTile } from './components/TemplateTile';
+import { WorkflowTemplates } from './components/WorkflowTemplates';
 import { useAppStore, useThemeMode } from '@/hooks';
 import { haptics } from '@/utils/haptics';
 import {
@@ -125,6 +126,7 @@ export const TemplateLibraryScreen: React.FC<TemplateLibraryScreenProps> = ({
         ))}
       </AppScrollView>
 
+      {selectedCategory === 'all' && !searchQuery.trim() && <WorkflowTemplates />}
       {selectedCategory === 'all' && !searchQuery.trim() && (
         <SceneBanner
           testID="featured-template"

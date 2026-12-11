@@ -1245,6 +1245,37 @@
       },
       "runtimeLinkedWithModel": "llama.rn {{version}} runtime linked (experimental) with a model on this device. The lightweight recogniser keeps working."
     },
+    "workflowTemplates": {
+      "fill": "Fill in keys",
+      "fillHint": "What you type only goes into the copied text or saved file; the app keeps none of it. The filled file contains your keys: delete it after importing into Make/n8n and do not share it.",
+      "copyFilled": "Copy the filled version",
+      "saveFilled": "Save the filled file",
+      "fields": {
+        "DAN_KHOA_VAO_DAY": "API key",
+        "DAN_KHOA_GEMINI_VAO_DAY": "Gemini key",
+        "DAN_KHOA_OPENROUTER_VAO_DAY": "OpenRouter key",
+        "DAN_MA_BI_MAT_VAO_DAY": "Secret code",
+        "DAN_WEBHOOK_VAO_DAY": "Webhook address",
+        "DAN_ID_UNG_DUNG_WEB": "Apps Script web app ID"
+      },
+      "title": "Workflow templates",
+      "import": "Import template",
+      "chooseFile": "Choose a .json file",
+      "paste": "Or paste the JSON",
+      "addPasted": "Add the pasted text",
+      "hint": "Takes a Make \"Export Blueprint\" file or an n8n workflow. Keys, secrets, webhooks, accounts, folder and sheet IDs and e-mail addresses are removed before saving.",
+      "untitled": "My template",
+      "mine": "yours · {{count}} private values removed",
+      "saved": "Template saved, {{count}} private values removed.",
+      "invalidTemplate": "Could not read it. A Make or n8n JSON file is needed.",
+      "templateTooLarge": "The file is too large (about 200 KB at most).",
+      "templateLimit": "20 templates already. Delete some first.",
+      "delete": "Delete",
+      "deleteTitle": "Delete this template?",
+      "cancel": "Cancel",
+      "showAll": "See all ({{count}})",
+      "showLess": "Show less"
+    },
     "workflowCatalog": {
       "title": "Workflow catalog",
       "category": "Workflows",

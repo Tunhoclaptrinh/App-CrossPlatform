@@ -1239,6 +1239,37 @@
       },
       "runtimeLinkedWithModel": "Bộ chạy llama.rn {{version}} đã liên kết (thử nghiệm) và có model trên máy. Bộ nhận diện gọn nhẹ vẫn hoạt động."
     },
+    "workflowTemplates": {
+      "fill": "Điền khóa",
+      "fillHint": "Giá trị bạn điền chỉ vào bản sao chép hoặc file xuất ra, app không lưu. Bản đã điền có chứa khóa: nhập vào Make/n8n xong thì xóa file và đừng gửi cho ai.",
+      "copyFilled": "Sao chép bản đã điền",
+      "saveFilled": "Lưu file đã điền",
+      "fields": {
+        "DAN_KHOA_VAO_DAY": "Khóa API",
+        "DAN_KHOA_GEMINI_VAO_DAY": "Khóa Gemini",
+        "DAN_KHOA_OPENROUTER_VAO_DAY": "Khóa OpenRouter",
+        "DAN_MA_BI_MAT_VAO_DAY": "Mã bí mật",
+        "DAN_WEBHOOK_VAO_DAY": "Địa chỉ webhook",
+        "DAN_ID_UNG_DUNG_WEB": "ID ứng dụng web Apps Script"
+      },
+      "title": "Mẫu quy trình",
+      "import": "Nhập mẫu",
+      "chooseFile": "Chọn file .json",
+      "paste": "Hoặc dán nội dung JSON",
+      "addPasted": "Thêm nội dung đã dán",
+      "hint": "Nhận file Export Blueprint của Make hoặc workflow n8n. Khóa, mã bí mật, webhook, tài khoản, ID thư mục, ID bảng và email được gỡ trước khi lưu.",
+      "untitled": "Mẫu của tôi",
+      "mine": "của bạn · đã gỡ {{count}} thông tin riêng",
+      "saved": "Đã lưu mẫu, gỡ {{count}} thông tin riêng.",
+      "invalidTemplate": "Không đọc được. Cần file JSON của Make hoặc n8n.",
+      "templateTooLarge": "File quá lớn (tối đa khoảng 200 KB).",
+      "templateLimit": "Đã đủ 20 mẫu. Hãy xóa bớt.",
+      "delete": "Xóa",
+      "deleteTitle": "Xóa mẫu này?",
+      "cancel": "Hủy",
+      "showAll": "Xem tất cả ({{count}})",
+      "showLess": "Thu gọn"
+    },
     "workflowCatalog": {
       "title": "Kho workflow",
       "category": "Workflow",
