@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
+import { TouchableOpacity } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { Clock, HardDriveDownload, EyeOff, SendHorizontal, Split, Wifi, Server } from 'lucide-react-native';
+import { ArrowLeft, Clock, HardDriveDownload, EyeOff, SendHorizontal, Split, Wifi, Server } from 'lucide-react-native';
 import { AppButton, AppText } from '@/components';
 import type { AutomationConnection } from '@/types/evesense';
 import { Panel, Rows, type RowSpec } from './parts';
@@ -59,6 +60,7 @@ export const SendPanel: React.FC<{
             testID: `send-many-${connection.id}`,
             icon: Server,
             title: connection.name,
+            radio: true,
             checked: chosen.includes(connection.id),
             onPress: () =>
               setChosen(current =>
@@ -69,20 +71,27 @@ export const SendPanel: React.FC<{
             { key: 'now', testID: 'send-now', icon: SendHorizontal, title: t('evesense.chat.send.now'), subtitle: destination, disabled: !canSend, onPress: onNow },
             ...(onSchedule
               ? [
-                  { key: 'later', testID: 'send-later', icon: Clock, title: t('evesense.chat.send.later'), subtitle: t('evesense.chat.send.queueHint'), disabled: !cloudRows, onPress: () => setView('time') },
+                  { key: 'later', testID: 'send-later', icon: Clock, title: t('evesense.chat.send.later'), subtitle: t('evesense.chat.send.laterHint', { time: times.tonight.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' }) }), disabled: !cloudRows, onPress: () => setView('time') },
                   { key: 'wifi', testID: 'send-wifi', icon: Wifi, title: t('evesense.chat.send.wifi'), subtitle: t('evesense.chat.send.queueHint'), disabled: !cloudRows, onPress: () => onSchedule({ wifiOnly: true }) },
                 ]
               : []),
             ...(onMany && connections.length > 1
-              ? [{ key: 'many', testID: 'send-many', icon: Split, title: t('evesense.chat.send.many'), disabled: !cloudRows, onPress: () => setView('many') }]
+              ? [{ key: 'many', testID: 'send-many', icon: Split, title: t('evesense.chat.send.many'), subtitle: t('evesense.chat.send.manyHint'), disabled: !cloudRows, onPress: () => setView('many') }]
               : []),
-            ...(onLocal ? [{ key: 'local', testID: 'send-local', icon: HardDriveDownload, title: t('evesense.chat.send.local'), disabled: !canSend, onPress: onLocal }] : []),
+            ...(onLocal ? [{ key: 'local', testID: 'send-local', icon: HardDriveDownload, title: t('evesense.chat.send.local'), subtitle: t('evesense.chat.send.localHint'), disabled: !canSend, onPress: onLocal }] : []),
             { key: 'masked', testID: 'send-masked', icon: EyeOff, title: t('evesense.chat.send.masked'), subtitle: t('evesense.chat.send.maskedHint'), disabled: !canSend, onPress: onMasked },
           ];
 
   return (
-    <Panel styles={styles} title={t('evesense.chat.send.title')} closeLabel={t('evesense.chat.close')} onClose={onClose} testID="send-panel">
+    <Panel styles={styles} textClose title={t('evesense.chat.send.title')} closeLabel={t('evesense.chat.close')} onClose={onClose} testID="send-panel">
+      {view !== 'main' && (
+        <TouchableOpacity testID="send-back" accessibilityRole="button" style={styles.textAction} onPress={() => setView('main')}>
+          <ArrowLeft size={16} color={styles.accent} />
+          <AppText style={styles.link}>{t('evesense.chat.send.back')}</AppText>
+        </TouchableOpacity>
+      )}
       <Rows styles={styles} rows={rows} />
+      {view === 'main' && !canCloud && <AppText style={styles.centerText}>{t('evesense.chat.send.deviceMode')}</AppText>}
       {view === 'many' && (
         <AppButton
           testID="send-many-confirm"

@@ -16,6 +16,8 @@ export interface TaskChipProps {
   disabled?: boolean;
   accessibilityLabel: string;
   editLabel?: string;
+  /** No pill of its own: an equal share of a row inside a panel, split by hairlines. */
+  flat?: boolean;
   /** Omit `onRun` and `onEdit` for a static preview (e.g. the task editor). */
   onRun?: () => void;
   onEdit?: () => void;
@@ -34,6 +36,7 @@ export const TaskChip: React.FC<TaskChipProps> = ({
   disabled = false,
   accessibilityLabel,
   editLabel,
+  flat = false,
   onRun,
   onEdit,
 }) => {
@@ -43,12 +46,13 @@ export const TaskChip: React.FC<TaskChipProps> = ({
     [color, theme, isDark, radiusTokens.control],
   );
   return (
-    <View style={[styles.chip, disabled && styles.disabled]}>
+    <View style={[styles.chip, flat && styles.flat, disabled && styles.disabled]}>
       <PressableScale
         testID={testID}
         accessibilityLabel={accessibilityLabel}
         disabled={disabled || !onRun}
         onPress={onRun}
+        containerStyle={flat ? styles.flatRunSlot : undefined}
         style={styles.run}
       >
         <Icon size={16} color={styles.iconColor.color} strokeWidth={2.2} />

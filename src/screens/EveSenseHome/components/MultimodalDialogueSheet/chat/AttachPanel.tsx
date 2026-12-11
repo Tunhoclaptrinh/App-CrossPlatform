@@ -17,6 +17,7 @@ import { AppText } from '@/components';
 import { SLASH_COMMANDS } from '@/services/evesense/captureText';
 import type { EveSenseTemplateId } from '@/types/evesense';
 import { Chip, Panel } from './parts';
+import { TEMPLATE_ICONS } from './SlashMenu';
 import type { ChatStyles } from './styles';
 
 export interface AttachAction {
@@ -75,6 +76,7 @@ export const AttachPanel: React.FC<{
             key={item.templateId}
             testID={`attach-template-${item.templateId}`}
             styles={styles}
+            icon={TEMPLATE_ICONS[item.templateId]}
             label={t(`evesense.templates.${item.templateId}.title`)}
             onPress={() => onTemplate(item.templateId)}
           />

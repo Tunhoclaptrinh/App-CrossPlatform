@@ -12,6 +12,9 @@ export const createStyles = (theme: ThemeColors) =>
       gap: Spacing.sm,
     },
     barText: { ...Typography.body2, fontWeight: '700', color: theme.text, flexShrink: 1 },
+    filters: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.xs },
+    reminderText: { flex: 1 },
+    reminderTitle: { ...Typography.body2, color: theme.text },
     hint: { ...Typography.caption, color: theme.textSecondary },
     message: { ...Typography.caption, color: theme.textSecondary, textAlign: 'center' },
   });

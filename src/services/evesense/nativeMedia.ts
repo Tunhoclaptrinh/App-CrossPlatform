@@ -70,17 +70,80 @@ export async function pickNativeImage(
   return image;
 }
 
+const MIME_ALIASES: Readonly<Record<string, FileMimeType>> = {
+  'audio/x-wav': 'audio/wav',
+  'audio/wave': 'audio/wav',
+  'audio/x-m4a': 'audio/mp4',
+  'text/comma-separated-values': 'text/csv',
+};
+const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+
+export type SharedRejection = 'photoLimit' | 'unsupported' | 'tooLarge' | 'tooMany' | 'unreadable';
+
+export interface SharedFiles {
+  /** The first shared photo, not yet re-encoded. */
+  image?: { base64: string; mimeType: string };
+  files: CapturedFile[];
+  rejected: SharedRejection[];
+}
+
+/** Reads files another app shared into app storage. Nothing is sent from here. */
+export async function readSharedFiles(
+  shared: { uri: string; mimeType: string; name: string }[],
+): Promise<SharedFiles> {
+  const result: SharedFiles = { files: [], rejected: [] };
+  if (!shared.length) return result;
+  const {
+    FileSystem,
+  }: typeof import('react-native-file-access') = require('react-native-file-access');
+  for (const item of shared) {
+    const photo = item.mimeType.startsWith('image/');
+    const mimeType = MIME_ALIASES[item.mimeType] ?? (item.mimeType as FileMimeType);
+    if (!photo && !FILE_MIME_TYPES.includes(mimeType)) {
+      result.rejected.push('unsupported');
+      continue;
+    }
+    if (photo && result.image) {
+      result.rejected.push('photoLimit');
+      continue;
+    }
+    try {
+      const path = item.uri.replace(/^file:\/\//, '');
+      const stat = await FileSystem.stat(path);
+      if (stat.size > (photo ? MAX_IMAGE_BYTES * 3 : MAX_FILE_BYTES)) {
+        result.rejected.push('tooLarge');
+        continue;
+      }
+      const base64 = await FileSystem.readFile(path, 'base64');
+      if (photo) {
+        result.image = { base64, mimeType: item.mimeType };
+        continue;
+      }
+      result.files.push(
+        validateCapturedFile({
+          id: generateId(),
+          name: item.name || 'attachment',
+          mimeType,
+          byteLength: stat.size,
+          base64,
+          uri: item.uri.startsWith('/') ? `file://${item.uri}` : item.uri,
+          ownedCachePath: item.uri,
+          textContent: mimeType.startsWith('text/') ? await FileSystem.readFile(path, 'utf8') : undefined,
+        }),
+      );
+    } catch {
+      result.rejected.push('unreadable');
+    }
+  }
+  return result;
+}
+
 export async function pickNativeDocument(): Promise<CapturedFile | undefined> {
   const picker: typeof import('@react-native-documents/picker') = require('@react-native-documents/picker');
   const {
     FileSystem,
   }: typeof import('react-native-file-access') = require('react-native-file-access');
-  const aliases: Readonly<Record<string, FileMimeType>> = {
-    'audio/x-wav': 'audio/wav',
-    'audio/wave': 'audio/wav',
-    'audio/x-m4a': 'audio/mp4',
-    'text/comma-separated-values': 'text/csv',
-  };
+  const aliases = MIME_ALIASES;
   let owned: string | undefined;
   try {
     const [selected] = await picker.pick({

@@ -19,6 +19,8 @@ export interface MicButtonProps {
   onLongPress: () => void;
   onHoldRelease: () => void;
   onHoldCancel: () => void;
+  /** Slid up while holding: the recording continues hands-free. */
+  onLock?: () => void;
 }
 
 /** One mic: tap to dictate, hold to record, slide up to lock, slide left to drop. */
@@ -45,7 +47,7 @@ export const MicButton: React.FC<MicButtonProps> = props => {
         onPanResponderRelease: (_, gesture) => {
           clearTimeout(timer.current);
           if (!held.current) latest.current.onPress();
-          else if (gesture.dy < -LOCK_DISTANCE) held.current = false; // locked: keep recording
+          else if (gesture.dy < -LOCK_DISTANCE) latest.current.onLock?.(); // keep recording
           else if (gesture.dx < -CANCEL_DISTANCE) latest.current.onHoldCancel();
           else latest.current.onHoldRelease();
           held.current = false;
@@ -71,7 +73,7 @@ export const MicButton: React.FC<MicButtonProps> = props => {
       style={[styles.iconButton, styles.iconSolid, disabled && styles.disabled]}
       {...responder.panHandlers}
     >
-      {active ? <Square size={18} color={styles.white} /> : <Mic size={20} color={styles.white} />}
+      {active ? <Square size={18} color={styles.onPrimary} /> : <Mic size={20} color={styles.onPrimary} />}
     </View>
   );
 };

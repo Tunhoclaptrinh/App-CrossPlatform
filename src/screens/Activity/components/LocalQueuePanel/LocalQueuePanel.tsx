@@ -1,11 +1,11 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { plannedSend } from '@/services/evesense/captureText';
-import { CloudUpload, Plus, Smartphone, Trash2 } from 'lucide-react-native';
+import { CloudUpload, Plus, Smartphone } from 'lucide-react-native';
 import {
-  AppActionSheet,
   AppBadge,
+  AppButton,
   AppCard,
   AppListGroup,
   AppListItem,
@@ -26,6 +26,13 @@ import {
 import type { QueuedOfflineEvent, ResendOutcome } from '@/services/evesense';
 import { haptics } from '@/utils/haptics';
 import { TextLinkButton } from '@/screens/EveSenseShared';
+import { cancelReminder, getReminders, remindersSupported } from '@/services/device/reminders';
+import type { Reminder } from '@/services/device/reminders';
+import { matchesQueued, queuedFields, queuedText, queuedTime } from '@/services/evesense/queueSearch';
+import type { InferredIntent } from '@/types/evesense';
+import { LocalItemDetail } from '../LocalItemDetail';
+import { UpcomingReminders } from './UpcomingReminders';
+import { formatMoment } from '../LocalItemDetail/format';
 import { createStyles } from './styles';
 
 export interface LocalQueuePanelProps {
@@ -33,16 +40,22 @@ export interface LocalQueuePanelProps {
   /** Re-read the queue after a send or delete. */
   onChanged: () => void | Promise<void>;
   onAddConnection: () => void;
+  /** Header search text. */
+  query?: string;
+  onClearQuery?: () => void;
 }
 
 /**
- * Captures still on this device: send one or all to the cloud, or delete one.
- * Sending never duplicates an item; deleting asks first because it is permanent.
+ * Captures still on this device: open one to read or edit it, send one or all to
+ * the cloud, or delete one. Sending never duplicates an item; deleting asks
+ * first because it is permanent.
  */
 export const LocalQueuePanel: React.FC<LocalQueuePanelProps> = ({
   events,
   onChanged,
   onAddConnection,
+  query = '',
+  onClearQuery,
 }) => {
   const { t, i18n } = useTranslation();
   const { theme } = useThemeMode();
@@ -52,7 +65,23 @@ export const LocalQueuePanel: React.FC<LocalQueuePanelProps> = ({
   const cloud = pickResendConnection(connections);
   const [busy, setBusy] = useState<string | null>(null);
   const [message, setMessage] = useState('');
-  const [sheetItem, setSheetItem] = useState<QueuedOfflineEvent | null>(null);
+  const [openId, setOpenId] = useState<string | null>(null);
+  const [category, setCategory] = useState<InferredIntent | null>(null);
+  const [reminders, setReminders] = useState<Reminder[]>([]);
+  // The detail view reads the live entry, so edits and sends show at once.
+  const openItem = events.find(event => event.id === openId) ?? null;
+  useEffect(() => {
+    if (!remindersSupported() || openId !== null) return;
+    let active = true;
+    getReminders()
+      .then(value => {
+        if (active) setReminders(value);
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [events, openId]);
   const [deleteItem, setDeleteItem] = useState<QueuedOfflineEvent | null>(null);
 
   const describe = (item: QueuedOfflineEvent, outcome: ResendOutcome) => {
@@ -64,19 +93,23 @@ export const LocalQueuePanel: React.FC<LocalQueuePanelProps> = ({
       }
       case 'failed':
         return t('evesense.queue.failed', { message: outcome.result.message });
+      case 'skipped':
+        return '';
       default:
         return t('evesense.queue.noConnection');
     }
   };
 
   const resendOne = async (item: QueuedOfflineEvent) => {
-    setSheetItem(null);
+    setOpenId(null);
     setBusy(item.id);
     setMessage('');
     try {
       const outcome = await resendQueuedEvent(item, tasks, connections);
       if (outcome.status === 'sent') haptics.success();
       setMessage(describe(item, outcome));
+    } catch {
+      setMessage(t('evesense.storageError'));
     } finally {
       setBusy(null);
       await onChanged();
@@ -90,6 +123,8 @@ export const LocalQueuePanel: React.FC<LocalQueuePanelProps> = ({
       const summary = await resendAllQueued(events, tasks, connections);
       if (summary.sent > 0) haptics.success();
       setMessage(t('evesense.queue.summary', { ...summary }));
+    } catch {
+      setMessage(t('evesense.storageError'));
     } finally {
       setBusy(null);
       await onChanged();
@@ -102,12 +137,59 @@ export const LocalQueuePanel: React.FC<LocalQueuePanelProps> = ({
     if (!item) return;
     try {
       await offlineQueue.remove(item.id);
+      await cancelReminder(item.id).catch(() => undefined);
+      setReminders(list => list.filter(entry => entry.id !== item.id));
       setMessage(t('evesense.queue.deleted'));
     } catch {
       setMessage(t('evesense.queue.deleteError'));
     }
     await onChanged();
   };
+
+  const intentOf = (event: QueuedOfflineEvent): InferredIntent =>
+    event.payload.inferredIntent ?? 'auto';
+  const timeLabel = (value: string) =>
+    new Date(value).toLocaleTimeString(i18n.language.startsWith('vi') ? 'vi-VN' : 'en-US', {
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+  const statusOf = (event: QueuedOfflineEvent) => {
+    const localOnly = Boolean(event.localResult?.localOnly);
+    if (event.status === 'syncing') return t('evesense.queue.syncing');
+    if (event.status === 'failed')
+      return event.lastHttpStatus
+        ? t('evesense.queue.failedHttp', { status: event.lastHttpStatus })
+        : t('evesense.queue.failedTimes', { count: event.retryCount });
+    if (event.status === 'pending' && !localOnly && event.nextAttemptAt) {
+      // A send the user planned has not failed yet, so it is not a "retry".
+      const waiting = plannedSend(event);
+      const planned = waiting && (waiting === 'scheduled' ? 'evesense.queue.scheduledAt' : 'evesense.queue.waitingWifi');
+      return t(planned ?? 'evesense.queue.autoRetry', {
+        time: timeLabel(event.nextAttemptAt),
+        attempt: (event.autoAttempts ?? 0) + 1,
+        max: MAX_AUTO_ATTEMPTS,
+      });
+    }
+    return t(localOnly ? 'evesense.router.savedLocally' : 'evesense.router.queuedLocally');
+  };
+  const categories = [...new Set(events.map(intentOf))];
+  const activeCategory = category && categories.includes(category) ? category : null;
+  const visible = events.filter(
+    event =>
+      (!activeCategory || intentOf(event) === activeCategory) &&
+      matchesQueued(event, query, t(`evesense.router.intents.${intentOf(event)}`)),
+  );
+
+  const cancelUpcoming = async (id: string) => {
+    try {
+      await cancelReminder(id);
+      setReminders(list => list.filter(entry => entry.id !== id));
+      setMessage(t('evesense.localItem.reminder.cancelled'));
+    } catch {
+      setMessage(t('evesense.localItem.reminder.error'));
+    }
+  };
+  const upcoming = <UpcomingReminders reminders={reminders} onCancel={cancelUpcoming} />;
 
   const messageLine =
     message !== '' ? (
@@ -123,15 +205,18 @@ export const LocalQueuePanel: React.FC<LocalQueuePanelProps> = ({
   if (events.length === 0) {
     // Empty state lives here so a "sent" message stays visible after the last item.
     return (
-      <AppCard surface="theme" shadow="none" gap="sm" testID="device-empty">
-        <EmptyState
-          size="sm"
-          icon={<Smartphone size={28} color={theme.primary} />}
-          title={t('evesense.activity.deviceEmptyTitle')}
-          description={t('evesense.activity.deviceEmptyHint')}
-        />
-        {messageLine}
-      </AppCard>
+      <View style={styles.root}>
+        <AppCard surface="theme" shadow="none" gap="sm" testID="device-empty">
+          <EmptyState
+            size="sm"
+            icon={<Smartphone size={28} color={theme.primary} />}
+            title={t('evesense.activity.deviceEmptyTitle')}
+            description={t('evesense.activity.deviceEmptyHint')}
+          />
+          {messageLine}
+        </AppCard>
+        {upcoming}
+      </View>
     );
   }
 
@@ -166,90 +251,106 @@ export const LocalQueuePanel: React.FC<LocalQueuePanelProps> = ({
         {messageLine}
       </AppCard>
 
-      <AppListGroup surface="theme">
-        {events.map((event, index) => {
-          const localOnly = Boolean(event.localResult?.localOnly);
-          const failed = event.status === 'failed';
-          const autoRetry = event.status === 'pending' && !localOnly && Boolean(event.nextAttemptAt);
-          // A send the user planned has not failed yet, so it is not a "retry".
-          const waiting = autoRetry ? plannedSend(event) : null;
-          const planned = waiting && (waiting === 'scheduled' ? 'evesense.queue.scheduledAt' : 'evesense.queue.waitingWifi');
-          return (
-            <AppListItem
-              key={event.id}
-              testID={`local-event-${event.id}`}
-              title={event.payload.note || event.taskName}
-              subtitle={
-                event.status === 'syncing'
-                  ? t('evesense.queue.syncing')
-                  : failed
-                  ? event.lastHttpStatus
-                    ? t('evesense.queue.failedHttp', { status: event.lastHttpStatus })
-                    : t('evesense.queue.failedTimes', { count: event.retryCount })
-                  : autoRetry
-                  ? t(planned ?? 'evesense.queue.autoRetry', {
-                      time: new Date(event.nextAttemptAt!).toLocaleTimeString(i18n.language.startsWith('vi') ? 'vi-VN' : 'en-US', { hour: '2-digit', minute: '2-digit' }),
-                      attempt: (event.autoAttempts ?? 0) + 1,
-                      max: MAX_AUTO_ATTEMPTS,
-                    })
-                  : t(localOnly ? 'evesense.router.savedLocally' : 'evesense.router.queuedLocally')
-              }
-              numberOfLinesTitle={1}
-              showDivider={index < events.length - 1}
-              disabled={busy !== null}
-              onPress={() => setSheetItem(event)}
-              leading={
-                <CupertinoIconTile
-                  icon={Smartphone}
-                  baseColor={
-                    failed ? Palette.rose[500] : localOnly ? Palette.emerald[600] : Palette.amber[600]
-                  }
-                  size="sm"
-                />
-              }
-              trailing={
-                <AppBadge
-                  label={
-                    busy === event.id
-                      ? '…'
-                      : t(`evesense.router.intents.${event.payload.inferredIntent ?? 'auto'}`)
-                  }
-                  variant="neutral"
-                  size="sm"
-                  shape="pill"
-                />
-              }
-            />
-          );
-        })}
-      </AppListGroup>
+      {upcoming}
 
-      <AppActionSheet
-        visible={sheetItem !== null}
-        onClose={() => setSheetItem(null)}
-        title={t('evesense.queue.actionsTitle')}
-        message={sheetItem ? sheetItem.payload.note || sheetItem.taskName : undefined}
-        cancelLabel={t('common.cancel')}
-        actions={[
-          {
-            id: 'resend',
-            label: t('evesense.queue.resend'),
-            description: cloud ? cloud.name : t('evesense.queue.noConnection'),
-            icon: <CloudUpload size={18} color={theme.primary} />,
-            disabled: !cloud,
-            onPress: () => sheetItem && resendOne(sheetItem),
-          },
-          {
-            id: 'delete',
-            label: t('evesense.queue.delete'),
-            icon: <Trash2 size={18} color={theme.error} />,
-            destructive: true,
-            onPress: () => {
-              setDeleteItem(sheetItem);
-              setSheetItem(null);
-            },
-          },
-        ]}
+      {categories.length > 1 && (
+        <View style={styles.filters}>
+          {[null, ...categories].map(value => (
+            <AppButton
+              key={value ?? 'all'}
+              testID={`queue-filter-${value ?? 'all'}`}
+              title={
+                value === null
+                  ? t('evesense.queue.filterAll', { count: events.length })
+                  : t('evesense.queue.filterIntent', {
+                      label: t(`evesense.router.intents.${value}`),
+                      count: events.filter(event => intentOf(event) === value).length,
+                    })
+              }
+              size="sm"
+              variant={activeCategory === value ? 'tonal' : 'outline'}
+              accessibilityState={{ selected: activeCategory === value }}
+              onPress={() => setCategory(value)}
+            />
+          ))}
+        </View>
+      )}
+
+      {visible.length === 0 ? (
+        <AppCard surface="theme" shadow="none" gap="sm" testID="queue-no-results">
+          <AppText style={styles.message}>{t('evesense.queue.noResults')}</AppText>
+          <TextLinkButton
+            testID="queue-clear-search"
+            title={t('evesense.queue.clearSearch')}
+            onPress={() => {
+              setCategory(null);
+              onClearQuery?.();
+            }}
+          />
+        </AppCard>
+      ) : (
+        <AppListGroup surface="theme">
+          {visible.map((event, index) => {
+            const localOnly = Boolean(event.localResult?.localOnly);
+            const failed = event.status === 'failed';
+            const reminder = reminders.find(entry => entry.id === event.id && entry.at > Date.now());
+            return (
+              <AppListItem
+                key={event.id}
+                testID={`local-event-${event.id}`}
+                title={queuedText(event) || queuedFields(event).vendor || event.taskName}
+                subtitle={[
+                  formatMoment(queuedTime(event), i18n.language),
+                  statusOf(event),
+                  reminder
+                    ? t('evesense.queue.reminderAt', { time: formatMoment(reminder.at, i18n.language) })
+                    : '',
+                ]
+                  .filter(Boolean)
+                  .join(' · ')}
+                numberOfLinesTitle={2}
+                showDivider={index < visible.length - 1}
+                disabled={busy !== null}
+                onPress={() => setOpenId(event.id)}
+                leading={
+                  <CupertinoIconTile
+                    icon={Smartphone}
+                    baseColor={
+                      failed ? Palette.rose[500] : localOnly ? Palette.emerald[600] : Palette.amber[600]
+                    }
+                    size="sm"
+                  />
+                }
+                trailing={
+                  <AppBadge
+                    label={busy === event.id ? '…' : t(`evesense.router.intents.${intentOf(event)}`)}
+                    variant="neutral"
+                    size="sm"
+                    shape="pill"
+                  />
+                }
+              />
+            );
+          })}
+        </AppListGroup>
+      )}
+
+      <LocalItemDetail
+        item={openItem}
+        status={openItem ? statusOf(openItem) : ''}
+        cloudName={cloud?.name}
+        busy={busy !== null}
+        onClose={() => setOpenId(null)}
+        onResend={resendOne}
+        onDelete={item => {
+          setDeleteItem(item);
+          setOpenId(null);
+        }}
+        onAddConnection={() => {
+          setOpenId(null);
+          onAddConnection();
+        }}
+        onSaved={onChanged}
       />
       <ConfirmDialog
         visible={deleteItem !== null}

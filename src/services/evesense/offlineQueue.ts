@@ -1,7 +1,9 @@
 import { DeviceEventEmitter } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { DispatchTaskPayload } from './dispatcher';
-import type { QuickTask } from '@/types/evesense';
+import type { InferredIntent, QuickTask } from '@/types/evesense';
+import { parseReceiptText } from '@/services/ai/localParser';
+import { generateId } from '@/utils/id';
 import { offlinePayloadArchive } from './offlinePayloadArchive';
 import {
   INLINE_QUEUE_PAYLOAD_BYTES,
@@ -40,6 +42,75 @@ export function onOutboxChanged(listener: () => void) {
 
 const OFFLINE_QUEUE_STORAGE_KEY = '@evesense_offline_queue_v1';
 let queueWrites: Promise<unknown> = Promise.resolve();
+/** Ids claimed by a resend that is running now: never edited or claimed twice. */
+const inFlight = new Set<string>();
+
+export interface QueuedEdit {
+  text?: string;
+  intent?: InferredIntent;
+  /** Digits only; used by captures that carry a named amount. */
+  amount?: string;
+}
+
+export type EditOutcome = 'saved' | 'busy' | 'missing';
+
+/** The receiver may already hold this event id (idempotency), so an edit needs a new one. */
+export function wasSendAttempted(item: QueuedOfflineEvent) {
+  return Boolean(
+    item.retryCount ||
+      item.autoAttempts ||
+      item.lastHttpStatus ||
+      item.lastError ||
+      item.localResult?.fallbackOffline,
+  );
+}
+
+async function withPayload(item: QueuedOfflineEvent): Promise<QueuedOfflineEvent> {
+  return item.payloadFile
+    ? { ...item, payload: await offlinePayloadArchive.read(item.payloadFile) }
+    : item;
+}
+
+async function writeIndex(queue: QueuedOfflineEvent[]) {
+  const index = JSON.stringify(queue);
+  if (utf8ByteLength(index) > MAX_QUEUE_INDEX_BYTES)
+    throw new Error('Hàng đợi đã đạt giới hạn dung lượng. Không ghi đè dữ liệu cũ.');
+  await AsyncStorage.setItem(OFFLINE_QUEUE_STORAGE_KEY, index);
+}
+
+function applyEdit(item: QueuedOfflineEvent, changes: QueuedEdit): QueuedOfflineEvent {
+  const payload: DispatchTaskPayload = { ...item.payload };
+  const localResult = item.localResult ? { ...item.localResult } : undefined;
+  if (changes.text !== undefined) {
+    payload.note = changes.text;
+    payload.transcript = changes.text;
+    // An older transcript in the conversation must not travel with the new text.
+    if (payload.conversation?.length)
+      payload.conversation = changes.text
+        ? [{ id: 'note', role: 'user', text: changes.text, timestamp: payload.capturedAt ?? item.queuedAt }]
+        : [];
+  }
+  if (changes.intent !== undefined && changes.intent !== (payload.inferredIntent ?? 'auto')) {
+    payload.inferredIntent = changes.intent;
+    payload.confidenceScore = 1;
+    if (localResult) localResult.inferredIntent = changes.intent;
+  }
+  if (changes.amount !== undefined) {
+    const fields = { ...(payload.data?.fields as Record<string, unknown> | undefined) };
+    if (changes.amount) fields.amount = changes.amount;
+    else delete fields.amount;
+    payload.data = { ...payload.data, fields };
+  }
+  // The receipt parsed at save time describes the old text.
+  if (localResult && (changes.text !== undefined || changes.intent !== undefined)) {
+    for (const key of Object.keys(localResult))
+      if (!['localOnly', 'fallbackOffline', 'inferredIntent'].includes(key)) delete localResult[key];
+    if (payload.inferredIntent === 'expense')
+      Object.assign(localResult, parseReceiptText(payload.transcript ?? ''));
+  }
+  if (wasSendAttempted(item)) payload.eventId = generateId();
+  return { ...item, payload, localResult };
+}
 
 function serializeQueueWrite<T>(operation: () => Promise<T>): Promise<T> {
   const next = queueWrites.then(operation);
@@ -78,16 +149,63 @@ async function readIndex(): Promise<QueuedOfflineEvent[]> {
 export const offlineQueue = {
   async getQueue(): Promise<QueuedOfflineEvent[]> {
     const queue = await readIndex();
-    return Promise.all(
-      queue.map(async item =>
-        item.payloadFile
-          ? {
-              ...item,
-              payload: await offlinePayloadArchive.read(item.payloadFile),
-            }
-          : item,
-      ),
-    );
+    return Promise.all(queue.map(withPayload));
+  },
+
+  isSending(id: string): boolean {
+    return inFlight.has(id);
+  },
+
+  /**
+   * Takes one item for sending: marks it "syncing" and returns what was stored
+   * until now (with its previous status). Undefined when it was deleted or is
+   * already being sent.
+   */
+  async claim(id: string): Promise<QueuedOfflineEvent | undefined> {
+    return serializeQueueWrite(async () => {
+      const queue = await readIndex();
+      const target = queue.find(item => item.id === id);
+      if (!target || inFlight.has(id)) return undefined;
+      const full = await withPayload(target);
+      await writeIndex(
+        queue.map(item => (item.id === id ? { ...item, status: 'syncing' as const } : item)),
+      );
+      inFlight.add(id);
+      notifyOutboxChanged();
+      return full;
+    });
+  },
+
+  release(id: string): void {
+    inFlight.delete(id);
+  },
+
+  /**
+   * Rewrites the text/category of one saved capture. The queued body is signed
+   * only when it is sent, so editing it here keeps signatures valid. The new
+   * payload file is written before the old one is removed.
+   */
+  async edit(id: string, changes: QueuedEdit): Promise<EditOutcome> {
+    return serializeQueueWrite(async () => {
+      const queue = await readIndex();
+      const target = queue.find(item => item.id === id);
+      if (!target) return 'missing';
+      if (inFlight.has(id) || target.status === 'syncing') return 'busy';
+      const next = applyEdit(await withPayload(target), changes);
+      const large = utf8ByteLength(JSON.stringify(next.payload)) > INLINE_QUEUE_PAYLOAD_BYTES;
+      const payloadFile = large ? await offlinePayloadArchive.write(next.payload) : undefined;
+      const stored = { ...next, payload: payloadFile ? {} : next.payload, payloadFile };
+      try {
+        await writeIndex(queue.map(item => (item.id === id ? stored : item)));
+      } catch (error) {
+        if (payloadFile) await offlinePayloadArchive.remove(payloadFile).catch(() => undefined);
+        throw error;
+      }
+      if (target.payloadFile)
+        await offlinePayloadArchive.remove(target.payloadFile).catch(() => undefined);
+      notifyOutboxChanged();
+      return 'saved';
+    });
   },
 
   async enqueue(
@@ -101,8 +219,6 @@ export const offlineQueue = {
       // Same event_id = same record (SRS FR-TXN-06): replace instead of duplicating.
       const existing = payload.eventId ? all.find(entry => entry.id === payload.eventId) : undefined;
       const queue = existing ? all.filter(entry => entry.id !== existing.id) : all;
-      if (existing?.payloadFile)
-        await offlinePayloadArchive.remove(existing.payloadFile).catch(() => undefined);
       if (queue.length >= 50)
         throw new Error('Hàng đợi cục bộ đã đầy. Không ghi đè bản ghi cũ.');
       const item: QueuedOfflineEvent = {
@@ -133,6 +249,8 @@ export const offlineQueue = {
             'Hàng đợi đã đạt giới hạn dung lượng. Không ghi đè dữ liệu cũ.',
           );
         await AsyncStorage.setItem(OFFLINE_QUEUE_STORAGE_KEY, index);
+        if (existing?.payloadFile)
+          await offlinePayloadArchive.remove(existing.payloadFile).catch(() => undefined);
         notifyOutboxChanged();
       } catch (error) {
         if (payloadFile)

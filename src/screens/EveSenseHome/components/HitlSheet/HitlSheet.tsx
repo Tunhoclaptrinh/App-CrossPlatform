@@ -8,6 +8,7 @@ import { sendHitlChoice } from '@/services/evesense';
 import type { HitlChoiceResult, HitlRecord } from '@/services/evesense';
 import { haptics } from '@/utils/haptics';
 import { createHitlStyles } from './styles';
+import { useSolidSheetStyle } from '@/screens/EveSenseShared/solidSheet';
 
 export interface HitlSheetProps {
   record: HitlRecord | null;
@@ -21,21 +22,33 @@ export interface HitlSheetProps {
  * options; Cancel is always there; the app never chooses on the user's behalf.
  * When the countdown ends the request stays in "Chờ xác nhận" to answer later.
  */
-export const HitlSheet: React.FC<HitlSheetProps> = ({ record, countdown = false, onClose }) => {
+export const HitlSheet: React.FC<HitlSheetProps> = ({
+  record,
+  countdown = false,
+  onClose,
+}) => {
   const { t } = useTranslation();
+  const solid = useSolidSheetStyle();
   const { theme } = useThemeMode();
   const styles = useMemo(() => createHitlStyles(theme), [theme]);
   const connections = useAppStore(state => state.connections);
   const [sending, setSending] = useState<string | null>(null);
   const [outcome, setOutcome] = useState<HitlChoiceResult | null>(null);
   const [now, setNow] = useState(() => Date.now());
-  const closeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
+    undefined,
+  );
   // A fixed deadline per opened request, so the first render never reads "0 s left".
   const deadline = useMemo(
-    () => (record && countdown ? Date.now() + record.request.timeoutSeconds * 1000 : 0),
+    () =>
+      record && countdown
+        ? Date.now() + record.request.timeoutSeconds * 1000
+        : 0,
     [record, countdown],
   );
-  const remaining = deadline ? Math.max(0, Math.ceil((deadline - now) / 1000)) : 0;
+  const remaining = deadline
+    ? Math.max(0, Math.ceil((deadline - now) / 1000))
+    : 0;
 
   useEffect(() => {
     setOutcome(null);
@@ -72,6 +85,7 @@ export const HitlSheet: React.FC<HitlSheetProps> = ({ record, countdown = false,
 
   return (
     <AppBottomSheet
+      style={solid}
       visible={record !== null}
       onClose={onClose}
       title={record.request.title}
@@ -93,18 +107,26 @@ export const HitlSheet: React.FC<HitlSheetProps> = ({ record, countdown = false,
               variant="tonal"
               borderRadius={BorderRadius.pill}
               loading={sending === option.id}
-              disabled={sending !== null || outcome === 'sent' || outcome === 'expired'}
+              disabled={
+                sending !== null || outcome === 'sent' || outcome === 'expired'
+              }
               onPress={() => choose(option.id)}
             />
           ))}
         </View>
         {outcome && (
-          <AppText accessibilityLiveRegion="polite" style={styles.status} testID="hitl-outcome">
+          <AppText
+            accessibilityLiveRegion="polite"
+            style={styles.status}
+            testID="hitl-outcome"
+          >
             {t(`evesense.hitl.outcome.${outcome}`)}
           </AppText>
         )}
         {countdown && !outcome && remaining > 0 && (
-          <AppText style={styles.countdown}>{t('evesense.hitl.countdown', { seconds: remaining })}</AppText>
+          <AppText style={styles.countdown}>
+            {t('evesense.hitl.countdown', { seconds: remaining })}
+          </AppText>
         )}
         <AppButton
           testID="hitl-cancel"

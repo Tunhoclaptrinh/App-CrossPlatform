@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import type { AutomationConnection } from '@/types/evesense';
+import { classifyEndpoint } from '@/services/security/endpoint';
 import { utf8ByteLength } from '../payloadLimits';
 import bundled from './catalog.snapshot.json';
 
@@ -161,20 +162,15 @@ export function filterWorkflows(
   );
 }
 
+const isAllowedEndpoint = (url: string) =>
+  ['https', 'lan-http'].includes(classifyEndpoint(url));
+
 export function catalogEndpoint(connection: AutomationConnection): string {
   if (connection.provider !== 'gateway')
     throw new Error('catalogGatewayRequired');
   const url = new URL(connection.webhookUrl);
-  if (
-    url.username ||
-    url.password ||
-    (url.protocol !== 'https:' &&
-      !(
-        __DEV__ &&
-        url.protocol === 'http:' &&
-        ['localhost', '127.0.0.1', '10.0.2.2'].includes(url.hostname)
-      ))
-  )
+  // Same rule as sending (FR-PRV-03): HTTPS, or plain HTTP to a private network.
+  if (url.username || url.password || !isAllowedEndpoint(connection.webhookUrl))
     throw new Error('catalogInvalidEndpoint');
   let pathname: string;
   if (url.pathname === '/' || url.pathname === '')
@@ -185,7 +181,10 @@ export function catalogEndpoint(connection: AutomationConnection): string {
       '/v1/workflows/catalog',
     );
   else throw new Error('catalogInvalidEndpoint');
-  return `${url.origin}${pathname}`;
+  // Checked again on the exact address requested: React Native's URL can misread a host.
+  const target = `${url.origin}${pathname}`;
+  if (!isAllowedEndpoint(target)) throw new Error('catalogInvalidEndpoint');
+  return target;
 }
 
 /** User-initiated public metadata read. Never forwards saved auth keys or webhook payloads. */

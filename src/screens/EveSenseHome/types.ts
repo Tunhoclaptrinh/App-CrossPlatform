@@ -13,6 +13,8 @@ export interface SensingProfile {
 export interface CaptureDraft {
   conversation?: import('@/services/evesense/evidenceArchive').ArchiveMessage[];
   note: string;
+  /** Earlier turns of this chat, so the AI can follow up. */
+  history?: import('@/services/evesense/chatTurns').HistoryMessage[];
   files?: import('@/services/evesense/fileAttachments').CapturedFile[];
   imageBase64?: string;
   imageMimeType?: 'image/jpeg' | 'image/png';

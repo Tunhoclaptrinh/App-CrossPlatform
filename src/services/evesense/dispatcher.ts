@@ -6,6 +6,7 @@ import type {
   InferredIntent,
 } from '@/types/evesense';
 import {
+  classifyEndpoint,
   CryptoUnavailableError,
   generateNonce,
   nowSeconds,
@@ -28,6 +29,7 @@ import { serializeFileAttachments, fileGeminiParts } from './fileAttachments';
 import type { AttachmentBytes } from './fileAttachments';
 import { MAX_WEBHOOK_BYTES, utf8ByteLength } from './payloadLimits';
 import { hitlStore, parseHitlRequest } from './hitl';
+import type { HistoryMessage } from './chatTurns';
 import { compressImageToWebp } from '@/services/device';
 import type { HitlRecord } from './hitl';
 import type { ArchiveMessage } from './evidenceArchive';
@@ -42,6 +44,8 @@ export interface SensorContext {
 }
 
 export interface DispatchTaskPayload {
+  /** Earlier turns of the chat, sent only to the connection that already has them. */
+  history?: HistoryMessage[];
   conversation?: ArchiveMessage[];
   eventId?: string;
   routingMode?: RoutingMode;
@@ -91,6 +95,8 @@ function removeTempMedia(uri?: string) {
 
 /** SRS FR-TXN-09: connection timeout. */
 export const REQUEST_TIMEOUT_MS = 10_000;
+/** A capture also waits for the reply, and an AI reading a photo needs longer. */
+export const REPLY_TIMEOUT_MS = 30_000;
 /** SRS FR-TXN-05: automatic retry delays (5 s, 30 s, 2 min, 10 min, 1 h), then manual. */
 export const RETRY_BACKOFF_SECONDS = [5, 30, 120, 600, 3600] as const;
 export const MAX_AUTO_ATTEMPTS = RETRY_BACKOFF_SECONDS.length;
@@ -106,8 +112,8 @@ export function nextAttemptAt(attempt: number, retryAfterSeconds?: number, now =
   const wait = Math.max(base, Number.isFinite(retryAfterSeconds) ? (retryAfterSeconds as number) : 0);
   return new Date(now + wait * 1000).toISOString();
 }
-const CRYPTO_UNAVAILABLE_MESSAGE =
-  'Thiết bị này chưa có bộ ký/mã hóa an toàn nên không gửi được. Nội dung vẫn được giữ lại.';
+const errorText = (key: string, values?: Record<string, unknown>): string =>
+  i18n.t(`evesense.delivery.errors.${key}`, values);
 
 /**
  * Performs a lightweight HTTP POST test ping to verify endpoint reachability and credentials.
@@ -123,15 +129,22 @@ export async function testConnectionPing(
     ? await resolveConnection({ ...input, id: input.id, name: '', createdAt: '', updatedAt: '' })
     : input;
   if (connection.provider === 'device') {
-    return { success: true, message: 'Thiết bị cục bộ luôn sẵn sàng' };
+    return { success: true, message: errorText('deviceReady') };
   }
 
   const url = connection.webhookUrl.trim();
   if (!url || (!url.startsWith('http://') && !url.startsWith('https://'))) {
     return {
       success: false,
-      message:
-        'URL webhook không hợp lệ (cần bắt đầu bằng http:// hoặc https://)',
+      message: errorText('invalidUrl'),
+    };
+  }
+  // SRS FR-PRV-03: the OS lets cleartext through for LAN gateways; public HTTP stops here.
+  const kind = classifyEndpoint(url);
+  if (kind === 'invalid' || kind === 'public-http') {
+    return {
+      success: false,
+      message: errorText(kind === 'invalid' ? 'invalidUrl' : 'publicHttp'),
     };
   }
 
@@ -181,31 +194,28 @@ export async function testConnectionPing(
       return {
         success: true,
         status: response.status,
-        message: `Kết nối thành công (HTTP ${response.status} OK)`,
+        message: errorText('pingOk', { status: response.status }),
       };
     }
 
     return {
       success: false,
       status: response.status,
-      message: `Máy chủ trả về HTTP ${response.status} (${
-        response.statusText || 'Lỗi'
-      })`,
+      message: errorText('pingHttp', { status: response.status }),
     };
   } catch (err: unknown) {
     clearTimeout(timer);
     if (err instanceof Error && err.name === 'AbortError') {
       return {
         success: false,
-        message: `Hết thời gian chờ phản hồi (Timeout ${REQUEST_TIMEOUT_MS / 1000}s)`,
+        message: errorText('timeout', { seconds: REQUEST_TIMEOUT_MS / 1000 }),
       };
     }
     if (err instanceof CryptoUnavailableError) {
-      return { success: false, message: CRYPTO_UNAVAILABLE_MESSAGE };
+      return { success: false, message: errorText('cryptoUnavailable') };
     }
-    const message =
-      err instanceof Error ? err.message : 'Không thể gửi request';
-    return { success: false, message: `Lỗi kết nối: ${message}` };
+    // The raw platform text ("Network request failed") means nothing to people.
+    return { success: false, message: errorText('network') };
   }
 }
 
@@ -246,8 +256,7 @@ export async function dispatchTaskEvent(
   if (inputImage && !image) {
     return {
       success: false,
-      message:
-        'Ảnh cần dữ liệu JPEG/PNG base64 hợp lệ, tối đa 5 MB. Đường dẫn trên máy chưa thể gửi tới Cloud.',
+      message: errorText('invalidImage'),
     };
   }
   let files: ReturnType<typeof serializeFileAttachments>;
@@ -259,7 +268,7 @@ export async function dispatchTaskEvent(
   } catch {
     return {
       success: false,
-      message: 'Tệp đính kèm không hợp lệ hoặc vượt giới hạn 3 tệp, 2 MB/tệp.',
+      message: errorText('invalidFiles'),
     };
   }
   const routedPayload: DispatchTaskPayload = {
@@ -284,8 +293,7 @@ export async function dispatchTaskEvent(
     if (routingMode === 'cloud_ai') {
       return {
         success: false,
-        message:
-          'Chế độ Cloud cần kết nối webhook. Hãy cấu hình kết nối trong Cài đặt.',
+        message: errorText('cloudNeedsConnection'),
       };
     }
     const localEntity =
@@ -299,7 +307,7 @@ export async function dispatchTaskEvent(
     } catch {
       return {
         success: false,
-        message: 'Chưa lưu được trên thiết bị. Hãy giữ nội dung và thử lại.',
+        message: errorText('localSaveFailed'),
       };
     }
     const formatted = localEntity?.formattedAmount
@@ -307,7 +315,7 @@ export async function dispatchTaskEvent(
       : '';
     return {
       success: true,
-      message: `Đã lưu trữ độc lập trên thiết bị${formatted}`,
+      message: `${errorText('savedOnDevice')}${formatted}`,
       delivery: 'local',
       data: {
         eventId,
@@ -324,7 +332,7 @@ export async function dispatchTaskEvent(
   if (!url) {
     return {
       success: false,
-      message: 'Chưa cấu hình Webhook URL cho kết nối này',
+      message: errorText('missingUrl'),
     };
   }
 
@@ -335,8 +343,32 @@ export async function dispatchTaskEvent(
   ) {
     return {
       success: false,
-      message:
-        'Kết nối Gateway bật mã hóa nhưng chưa có khóa. Hãy kiểm tra cấu hình.',
+      message: errorText('gatewayKeyMissing'),
+    };
+  }
+
+  // SRS FR-PRV-03 (imported or older connections): keep the content, never send it over public HTTP.
+  const endpoint = classifyEndpoint(url);
+  if (endpoint === 'invalid' || endpoint === 'public-http') {
+    const reason = errorText(endpoint === 'invalid' ? 'invalidUrl' : 'publicHttp');
+    if (options.queueOnFailure === false) {
+      return { success: false, message: `${reason} ${errorText('stillQueued')}` };
+    }
+    const queued = await offlineQueue
+      .enqueue(
+        task,
+        routedPayload,
+        {
+          ...(routingMode !== 'cloud_ai' && detection.intent === 'expense' ? parseReceiptText(transcript) : undefined),
+          fallbackOffline: true,
+        },
+        { status: 'failed' },
+      )
+      .then(() => true, () => false);
+    return {
+      success: false,
+      delivery: queued ? 'queued' : undefined,
+      message: `${reason} ${errorText(queued ? 'keptCheckSettings' : 'queueFailed')}`,
     };
   }
 
@@ -349,7 +381,7 @@ export async function dispatchTaskEvent(
       ? parseReceiptText(transcript)
       : undefined;
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  const timer = setTimeout(() => controller.abort(), REPLY_TIMEOUT_MS);
   let remoteAttempted = false;
 
   try {
@@ -376,6 +408,7 @@ export async function dispatchTaskEvent(
       : undefined;
     const textPart = {
       text: JSON.stringify({
+        ...(payload.history?.length ? { history: payload.history } : null),
         transcript,
         inferredIntent: detection.intent,
         taskName: task.name,
@@ -392,6 +425,7 @@ export async function dispatchTaskEvent(
       } : undefined,
       conversation: task.archive?.enabled && task.archive.destination !== 'local' && task.archive.includeConversation
         ? conversation : undefined,
+      history: payload.history?.length ? payload.history : undefined,
       eventId,
       routingMode,
       inferredIntent: detection.intent,
@@ -484,8 +518,7 @@ export async function dispatchTaskEvent(
       clearTimeout(timer);
       return {
         success: false,
-        message:
-          'Gói gửi vượt 5 MB sau mã hóa base64. Hãy giảm kích thước ảnh hoặc gỡ bớt tệp; nội dung đang soạn được giữ lại.',
+        message: errorText('tooLarge'),
       };
     }
     // SRS §7.3: sign the exact bytes that are sent (every provider).
@@ -556,8 +589,7 @@ export async function dispatchTaskEvent(
           delivery: 'remote',
           data: responseData,
           processingState, remoteAttempted,
-          message:
-            'Cần bổ sung thông tin trước khi thực hiện. Hãy xem phản hồi và chỉnh sửa nội dung.',
+          message: errorText('reviewRequired'),
         };
       }
       if (processingState === 'remote_error' || processingState === 'unknown') {
@@ -607,13 +639,12 @@ export async function dispatchTaskEvent(
       processingState: 'remote_error', remoteAttempted,
       delivery: outboxed ? 'queued' : undefined,
       retryAfterSeconds,
-      message: `Máy chủ ${connection.provider} trả về HTTP ${response.status}${
-        outboxed
-          ? retryable
-            ? '. Đã giữ trong hàng đợi và sẽ tự gửi lại.'
-            : '. Đã giữ trong hàng đợi; hãy kiểm tra cấu hình rồi gửi lại.'
-          : ''
-      }`,
+      message: [
+        errorText('serverHttp', { destination: connection.name, status: response.status }),
+        outboxed ? errorText(retryable ? 'keptRetrying' : 'keptCheckSettings') : '',
+      ]
+        .filter(Boolean)
+        .join(' '),
       data: responseData,
     };
   } catch (err: unknown) {
@@ -621,7 +652,7 @@ export async function dispatchTaskEvent(
     removeTempMedia(tempMedia);
     if (err instanceof CryptoUnavailableError) {
       // Never send unsigned/unencrypted instead; the draft stays with the user.
-      return { success: false, remoteAttempted, message: CRYPTO_UNAVAILABLE_MESSAGE };
+      return { success: false, remoteAttempted, message: errorText('cryptoUnavailable') };
     }
     // Offline resilience: the outbox copy is kept and retried automatically.
     let queued = false;
@@ -642,24 +673,17 @@ export async function dispatchTaskEvent(
         /* Report the failed save honestly below. */
       }
     }
-    const suffix = keepQueued
-      ? 'Mục vẫn nằm trong hàng đợi trên máy.'
-      : queued
-      ? 'Đã lưu hàng đợi trên máy và sẽ tự gửi lại khi có mạng (xem Hoạt động › Trên máy).'
-      : 'Chưa lưu được hàng đợi. Hãy giữ nội dung và thử lại.';
-
-    if (err instanceof Error && err.name === 'AbortError') {
-      return {
-        success: false,
-        delivery: queued ? 'queued' : undefined, remoteAttempted,
-        message: `Hết thời gian chờ phản hồi (Timeout ${REQUEST_TIMEOUT_MS / 1000}s). ${suffix}`,
-      };
-    }
-    const message = err instanceof Error ? err.message : 'Không thể kết nối';
+    const suffix = errorText(
+      keepQueued ? 'stillQueued' : queued ? 'queuedForRetry' : 'queueFailed',
+    );
+    const reason =
+      err instanceof Error && err.name === 'AbortError'
+        ? errorText('timeout', { seconds: REPLY_TIMEOUT_MS / 1000 })
+        : errorText('network');
     return {
       success: false,
       delivery: queued ? 'queued' : undefined, remoteAttempted,
-      message: `Lỗi kết nối (${message}). ${suffix}`,
+      message: `${reason} ${suffix}`,
     };
   }
 }

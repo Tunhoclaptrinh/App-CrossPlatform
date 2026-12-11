@@ -2,8 +2,8 @@ import React, { useCallback, useRef, useState } from 'react';
 import { Share, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
-import { AppButton, AppCard, AppInput, AppSwitch, AppText, ConfirmDialog } from '@/components';
-import { ArchiveRestore, ShieldAlert } from 'lucide-react-native';
+import { AppBottomSheet, AppButton, AppInput, AppSwitch, AppText, ConfirmDialog } from '@/components';
+import { ShieldAlert } from 'lucide-react-native';
 import { useAppStore, useThemeMode } from '@/hooks';
 import { createConfigurationBackup, MAX_BACKUP_LENGTH, parseConfigurationBackup } from '@/services/evesense/configurationBackup';
 import type { ConfigurationBackup } from '@/services/evesense/configurationBackup';
@@ -16,13 +16,20 @@ import {
   resolveConnection,
 } from '@/services/security';
 import { BorderRadius } from '@/constants';
-import { SoftIcon } from '@/screens/EveSenseShared/SoftIcon';
+import { useSolidSheetStyle } from '@/screens/EveSenseShared/solidSheet';
 import { createStyles } from './styles';
 
-export function ConfigurationBackupPanel() {
+export interface ConfigurationBackupPanelProps {
+  visible: boolean;
+  onClose(): void;
+}
+
+/** Backup and restore, opened from its settings row so the long form stays off the list. */
+export function ConfigurationBackupPanel({ visible, onClose }: ConfigurationBackupPanelProps) {
   const { t } = useTranslation();
   const { theme } = useThemeMode();
   const styles = createStyles(theme);
+  const solid = useSolidSheetStyle();
   const hydration = useAppStore(state => state.storeHydrationStatus);
   const restore = useAppStore(state => state.restoreConfiguration);
   const [sensitiveConsent, setSensitiveConsent] = useState(false);
@@ -38,10 +45,13 @@ export function ConfigurationBackupPanel() {
   const [error, setError] = useState(false);
   const operation = useRef(false);
   const disabled = busy || hydration !== 'ready';
-  useFocusEffect(useCallback(() => () => {
+  // Passwords and pasted backups never outlive the sheet or the screen.
+  const forget = useCallback(() => {
     setText(''); setPreview(undefined); setConfirmVisible(false); setSensitiveConsent(false);
-    setPassword(''); setImportPassword(''); setPlainBackup('');
-  }, []));
+    setPassword(''); setImportPassword(''); setPlainBackup(''); setImportVisible(false); setMessage('');
+  }, []);
+  useFocusEffect(useCallback(() => forget, [forget]));
+  const close = () => { if (!busy) { forget(); onClose(); } };
   const encryptedImport = isEncryptedBackup(text);
   const passwordReady = password.length >= MIN_BACKUP_PASSWORD_LENGTH;
 
@@ -86,11 +96,8 @@ export function ConfigurationBackupPanel() {
   };
 
   return (
-    <AppCard surface="theme" shadow="none" gap="md" testID="configuration-backup-panel">
-      <View style={styles.header}>
-        <SoftIcon icon={ArchiveRestore} />
-        <AppText variant="subtitle" style={styles.headerTitle}>{t('evesense.backup.title')}</AppText>
-      </View>
+    <AppBottomSheet visible={visible} onClose={close} title={t('evesense.backup.title')} snapPoint="full" style={solid}>
+      <View style={styles.body} testID="configuration-backup-panel">
       <AppText color={theme.textSecondary}>{t('evesense.backup.description')}</AppText>
       <View style={styles.notice}>
         <ShieldAlert size={16} color={theme.textSecondary} />
@@ -166,6 +173,7 @@ export function ConfigurationBackupPanel() {
         destructive loading={busy} onConfirm={restoreBackup}
         onCancel={() => { if (!busy) setConfirmVisible(false); }}
       />
-    </AppCard>
+      </View>
+    </AppBottomSheet>
   );
 }

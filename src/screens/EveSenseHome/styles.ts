@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { BorderRadius, ControlSize, Palette, Spacing, Typography } from '@/constants';
+import { BorderRadius, ControlSize, Spacing, Typography } from '@/constants';
 import type { ThemeColors } from '@/constants/colors';
 import { readableAccentColor } from '@/utils';
 import { mix, readableHue, withAlpha } from '@/screens/EveSenseShared';
@@ -9,7 +9,7 @@ import { screenRhythm } from '@/screens/EveSenseShared/screenRhythm';
  * @param bottomClearance space kept free above the floating tab bar so the
  *   one-screen Home ends exactly at the nav (see `useTabBarIndicatorInsets`).
  */
-export const createStyles = (theme: ThemeColors, bottomClearance: number, tileRadius: number = BorderRadius.md, isDark = false) => {
+export const createStyles = (theme: ThemeColors, bottomClearance: number, tileRadius: number = BorderRadius.md) => {
   const accent = readableAccentColor(theme);
   return StyleSheet.create({
     contentContainer: {
@@ -52,27 +52,15 @@ export const createStyles = (theme: ThemeColors, bottomClearance: number, tileRa
     },
     // One-screen Home: the capture area takes whatever height is left.
     captureArea: { flex: 1 },
-    dock: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
-    // AppScrollView sets flexGrow: 0 itself, which would win over `flex`.
-    // The rail reaches the screen edge and its content is padded by the width of
-    // the soft edge, so nothing at rest (or at the end) is dimmed.
-    dockRail: { flexGrow: 1, flexShrink: 1, flexBasis: 0, marginLeft: -Spacing.md },
-    dockRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, paddingHorizontal: Spacing.md },
-    recentLink: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: Spacing.xs,
-      height: ControlSize.md.height,
-      paddingLeft: Spacing.md,
-      paddingRight: Spacing.sm,
-      borderRadius: BorderRadius.pill,
-      backgroundColor: isDark ? 'rgba(255, 255, 255, 0.08)' : withAlpha(Palette.white, 0.85),
-      borderWidth: StyleSheet.hairlineWidth,
-      borderColor: withAlpha(theme.primary, isDark ? 0.4 : 0.25),
+    // Saved tasks scroll sideways inside the capture panel.
+    dockRail: {
+      flexGrow: 0,
+      marginHorizontal: Spacing.md,
+      borderBottomWidth: StyleSheet.hairlineWidth,
+      borderBottomColor: theme.border,
     },
-    recentLinkText: { ...Typography.caption, fontWeight: '700', color: accent },
-    recentDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: theme.successText },
-    recentDotFailed: { backgroundColor: Palette.amber[600] },
+    // `flexGrow` lets a few tasks share the whole width; more of them scroll.
+    dockRow: { flexGrow: 1, flexDirection: 'row', alignItems: 'center', paddingVertical: Spacing.xxs },
     dockEmpty: {
       flexDirection: 'row',
       alignItems: 'center',
@@ -90,11 +78,8 @@ export const createStyles = (theme: ThemeColors, bottomClearance: number, tileRa
     dockAdd: {
       width: ControlSize.md.height,
       height: ControlSize.md.height,
-      borderRadius: BorderRadius.circle,
       alignItems: 'center',
       justifyContent: 'center',
-      backgroundColor: withAlpha(theme.primary, 0.12),
     },
-    recentError: { ...Typography.caption, color: theme.error },
   });
 };

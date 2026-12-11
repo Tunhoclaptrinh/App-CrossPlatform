@@ -10,6 +10,7 @@ import { saveConnectionSecrets } from '@/services/security';
 import type { ConnectionSecrets } from '@/services/security';
 import { generateId } from '@/utils/id';
 import { createPairingStyles } from './styles';
+import { useSolidSheetStyle } from '@/screens/EveSenseShared/solidSheet';
 
 export interface PairingSheetProps {
   payload: PairingPayload | null;
@@ -24,12 +25,16 @@ export interface PairingSheetProps {
  */
 export function PairingSheet({ payload, error, onClose }: PairingSheetProps) {
   const { t } = useTranslation();
+  const solid = useSolidSheetStyle();
   const { theme } = useThemeMode();
   const styles = useMemo(() => createPairingStyles(theme), [theme]);
   const saveConnection = useAppStore(state => state.saveConnection);
   const testConnection = useAppStore(state => state.testConnection);
   const [busy, setBusy] = useState(false);
-  const [result, setResult] = useState<{ success: boolean; message: string } | null>(null);
+  const [result, setResult] = useState<{
+    success: boolean;
+    message: string;
+  } | null>(null);
 
   useEffect(() => {
     setBusy(false);
@@ -45,7 +50,9 @@ export function PairingSheet({ payload, error, onClose }: PairingSheetProps) {
     try {
       const id = generateId('conn');
       // A Gateway invite is traded first for this device's token and the Gateway keys.
-      const claim = payload.invite ? await claimGatewayInvite(payload.invite) : undefined;
+      const claim = payload.invite
+        ? await claimGatewayInvite(payload.invite)
+        : undefined;
       const secrets: ConnectionSecrets = claim
         ? {
             signingSecret: claim.signingSecret,
@@ -84,36 +91,72 @@ export function PairingSheet({ payload, error, onClose }: PairingSheetProps) {
   };
 
   return (
-    <AppBottomSheet visible={visible} onClose={onClose} title={t('evesense.pairing.title')}>
+    <AppBottomSheet
+      style={solid}
+      visible={visible}
+      onClose={onClose}
+      title={t('evesense.pairing.title')}
+    >
       <View style={styles.body} testID="pairing-sheet">
         {error ? (
           <AppText accessibilityRole="alert" style={styles.error}>
-            {t(`evesense.pairing.errors.${error}`, t('evesense.pairing.errors.invalidPayload'))}
+            {t(
+              `evesense.pairing.errors.${error}`,
+              t('evesense.pairing.errors.invalidPayload'),
+            )}
           </AppText>
         ) : payload ? (
           <>
             <AppText style={styles.name}>{payload.name}</AppText>
             <View style={styles.row}>
-              <AppText style={styles.label}>{t('evesense.pairing.destination')}</AppText>
-              <AppText style={styles.value} testID="pairing-host">{host}</AppText>
-            </View>
-            <View style={styles.row}>
-              <AppText style={styles.label}>{t('evesense.pairing.data')}</AppText>
-              <AppText style={styles.value}>
-                {t(payload.profile?.gps ? 'evesense.pairing.dataWithLocation' : 'evesense.pairing.dataBasic')}
+              <AppText style={styles.label}>
+                {t('evesense.pairing.destination')}
+              </AppText>
+              <AppText style={styles.value} testID="pairing-host">
+                {host}
               </AppText>
             </View>
-            {payload.invite && <AppText style={styles.label}>{t('evesense.pairing.inviteNote')}</AppText>}
-            {payload.lanHttp && <AppText style={styles.warning}>{t('evesense.connections.lanHttpMessage')}</AppText>}
+            <View style={styles.row}>
+              <AppText style={styles.label}>
+                {t('evesense.pairing.data')}
+              </AppText>
+              <AppText style={styles.value}>
+                {t(
+                  payload.profile?.gps
+                    ? 'evesense.pairing.dataWithLocation'
+                    : 'evesense.pairing.dataBasic',
+                )}
+              </AppText>
+            </View>
+            {payload.invite && (
+              <AppText style={styles.label}>
+                {t('evesense.pairing.inviteNote')}
+              </AppText>
+            )}
+            {payload.lanHttp && (
+              <AppText style={styles.warning}>
+                {t('evesense.connections.lanHttpMessage')}
+              </AppText>
+            )}
             {result && (
-              <AppText accessibilityLiveRegion="polite" style={result.success ? styles.ok : styles.error} testID="pairing-result">
-                {result.success ? t('evesense.pairing.connected') : result.message}
+              <AppText
+                accessibilityLiveRegion="polite"
+                style={result.success ? styles.ok : styles.error}
+                testID="pairing-result"
+              >
+                {result.success
+                  ? t('evesense.pairing.connected')
+                  : result.message}
               </AppText>
             )}
             {!result?.success && (
               <AppButton
                 testID="pairing-connect"
-                title={t(payload.lanHttp ? 'evesense.pairing.connectHttp' : 'evesense.pairing.connect')}
+                title={t(
+                  payload.lanHttp
+                    ? 'evesense.pairing.connectHttp'
+                    : 'evesense.pairing.connect',
+                )}
                 borderRadius={BorderRadius.pill}
                 loading={busy}
                 disabled={busy}

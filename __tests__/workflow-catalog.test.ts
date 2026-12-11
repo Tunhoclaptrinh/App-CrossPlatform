@@ -94,9 +94,14 @@ test('derives only an explicit Gateway catalog endpoint, strips queries, and pre
       webhookUrl: 'https://example.test/unknown-dispatch',
     }),
   ).toThrow('catalogInvalidEndpoint');
-  expect(() =>
-    catalogEndpoint({ ...gateway, webhookUrl: 'http://example.test/' }),
-  ).toThrow('catalogInvalidEndpoint');
+  expect(
+    catalogEndpoint({ ...gateway, webhookUrl: 'http://192.168.1.25:4000/v1/tasks/dispatch' }),
+  ).toBe('http://192.168.1.25:4000/v1/workflows/catalog');
+  for (const webhookUrl of ['http://example.test/', 'http://example.test#@10.0.0.1']) {
+    expect(() => catalogEndpoint({ ...gateway, webhookUrl })).toThrow(
+      'catalogInvalidEndpoint',
+    );
+  }
 });
 test('public metadata fetch never forwards connection keys, cookie credentials or task payloads', async () => {
   const fetch = jest

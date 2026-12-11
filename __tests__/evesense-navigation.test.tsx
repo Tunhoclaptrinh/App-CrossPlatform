@@ -73,6 +73,8 @@ beforeEach(async () => {
     quickTasks: [],
     evidenceArchiveEntries: [],
     storeHydrationStatus: 'ready',
+    // The first-run introduction covers Capture; it has its own test.
+    introSeen: true,
     language: 'vi',
     themeMode: 'light',
     themeStyle: 'default',
@@ -730,6 +732,7 @@ test('backup sharing requires explicit private-data consent and never sends a we
   const share = jest.spyOn(Share, 'share').mockResolvedValue({ action: Share.sharedAction, activityType: undefined });
   const network = jest.spyOn(globalThis, 'fetch');
   await press('tab-EveSenseSettings');
+  await press('open-backup-sheet');
   const exportButton = () => view.root.findAll(node => node.props.testID === 'export-configuration' && typeof node.props.onPress === 'function')[0];
   expect(exportButton().props.disabled).toBe(true);
   await press('export-configuration');
@@ -756,6 +759,7 @@ test('backup restore previews configuration and changes nothing until explicit c
   const original = createConfigurationBackup(useAppStore.getState());
   await act(async () => { await useAppStore.setState({ fontScale: 'large', globalControlSize: 'lg', headerSize: 'lg' }); });
   await press('tab-EveSenseSettings');
+  await press('open-backup-sheet');
   await press('open-configuration-import');
   const input = () => view.root.findAll(node => node.props.testID === 'configuration-import-input' && typeof node.props.onChangeText === 'function')[0];
   await act(async () => input().props.onChangeText(original));
@@ -775,6 +779,7 @@ test('backup restore previews configuration and changes nothing until explicit c
 test('editing an import after inspection removes the restore action until revalidated', async () => {
   const original = createConfigurationBackup(useAppStore.getState());
   await press('tab-EveSenseSettings');
+  await press('open-backup-sheet');
   await press('open-configuration-import');
   const input = () => view.root.findAll(node => node.props.testID === 'configuration-import-input' && typeof node.props.onChangeText === 'function')[0];
   await act(async () => input().props.onChangeText(original));
@@ -837,25 +842,17 @@ test('native image decode failure blocks confirmation and preserves the composed
   expect(note().props.value).toBe('Keep this note even if the image is broken');
 });
 
-test('voice simulation is labelled honestly and stopping cancels its pending result', async () => {
-  jest.useFakeTimers();
-  try {
-    await press('tab-EveSenseSettings');
-    await press('open-gesture-settings');
-    expect(navigation.getCurrentRoute()?.name).toBe('GestureVoiceSettings');
-    expect(JSON.stringify(view.toJSON())).toContain('Không thu âm');
-    expect(JSON.stringify(view.toJSON())).toContain('Ghi âm thật ở Tác vụ');
-    expect(JSON.stringify(view.toJSON())).not.toContain('buông tay để gửi ngay');
-    await press('simulate-voice');
-    await act(async () => { jest.advanceTimersByTime(1000); });
-    await press('simulate-voice');
-    await act(async () => { jest.advanceTimersByTime(2500); });
-    const rendered = JSON.stringify(view.toJSON());
-    expect(rendered).toContain('Đã dừng mô phỏng');
-    expect(rendered).not.toContain('Đã kết thúc mô phỏng. Kịch bản được gán:');
-    expect(rendered).not.toContain('Đã nhận diện lệnh thoại');
-  } finally {
-    jest.clearAllTimers();
-    jest.useRealTimers();
-  }
+test('shortcut settings open from Settings with a real try-out, not a simulation', async () => {
+  await press('tab-EveSenseSettings');
+  await press('open-gesture-settings');
+  expect(navigation.getCurrentRoute()?.name).toBe('GestureVoiceSettings');
+  const rendered = JSON.stringify(view.toJSON());
+  expect(rendered).toContain('Không lưu, không gửi đi đâu');
+  expect(rendered).not.toContain('mô phỏng');
+  expect(rendered).not.toContain('Mô phỏng');
+  expect(rendered).not.toContain('buông tay để gửi ngay');
+  expect(rendered).not.toContain('Đã nhận diện lệnh thoại');
+  expect(rendered).toContain('Chưa hỗ trợ');
+  expect(view.root.findAll(node => node.props.testID === 'try-mic').length).toBeGreaterThan(0);
+  expect(view.root.findAll(node => node.props.testID === 'try-shake').length).toBeGreaterThan(0);
 });

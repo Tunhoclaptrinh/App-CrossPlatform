@@ -14,7 +14,6 @@ import {
 } from 'lucide-react-native';
 import {
   AppButton,
-  AppCard,
   AppInput,
   AppScrollView,
   AppText,
@@ -134,7 +133,8 @@ export function DispatchHistoryPanel({
   });
 
   return (
-    <AppCard surface="theme" shadow="none" gap="md" testID="dispatch-history">
+    // No outer card: each record is already a tile, so a frame would only nest boxes.
+    <View style={styles.panel} testID="dispatch-history">
       <View style={styles.header}>
         <View style={styles.heading}>
           <View style={styles.headingText}>
@@ -320,9 +320,8 @@ export function DispatchHistoryPanel({
               />
             ))}
           </AppScrollView>
-          {(query.trim() ||
-            filter !== 'all' ||
-            entries.length > HISTORY_PREVIEW_SIZE) && (
+          {/* Only while narrowing: otherwise the tab badge and "show more" say it. */}
+          {(query.trim() !== '' || filter !== 'all') && (
             <AppText
               testID="history-result-count"
               variant="caption"
@@ -433,6 +432,6 @@ export function DispatchHistoryPanel({
         }}
         onCancel={() => setConfirmClear(false)}
       />
-    </AppCard>
+    </View>
   );
 }

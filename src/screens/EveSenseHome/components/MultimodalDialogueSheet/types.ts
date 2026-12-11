@@ -8,6 +8,7 @@ import type {
   InferredIntent,
 } from '@/types/evesense';
 import type { CaptureDraft } from '../../types';
+import type { SharedContent } from '@/services/device/shareIn';
 
 export interface DraftMessage {
   id: string;
@@ -44,11 +45,20 @@ export interface MultimodalDialogueSheetProps {
   onNewCapture?: () => void;
   onHandsFree?: () => void;
   onOpenActivity?: () => void;
+  /** Text and files sent from another app; added to the draft, never sent by itself. */
+  shared?: SharedContent | null;
+  onSharedConsumed?: () => void;
+  /** Reopening to continue the same conversation (hands-free follow-up). */
+  keepThread?: boolean;
   isTransmitting: boolean;
   transmissionFeedback: {
     type: 'idle' | 'success' | 'error';
     message: string;
     processingState?: ProcessingState;
+    /** The AI's own words, without the delivery message. */
+    reply?: string;
+    /** Short answers the user can tap. */
+    suggestions?: string[];
   };
 }
 

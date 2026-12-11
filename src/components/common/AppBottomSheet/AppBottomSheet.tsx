@@ -110,6 +110,7 @@ export const AppBottomSheet: React.FC<AppBottomSheetProps> = React.memo(({
             nestedScrollEnabled={true}
             contentContainerStyle={[styles.content, contentStyle]}
             bounces={false}
+            keyboardShouldPersistTaps="handled"
           >
             {children}
           </AppScrollView>

@@ -173,7 +173,7 @@
       "split_bill": {
         "title": "Chia tiền nhóm",
         "summary": "Chụp hóa đơn, ghi ai cùng ăn để chia phần.",
-        "output": "Dữ liệu có cấu trúc do AI trích ra: total, merchant, people[], per_person, payer.",
+        "output": "Dữ liệu có cấu trúc do AI trích ra: tổng tiền, nơi mua, người cùng chia, mỗi người, người trả.",
         "destination": "Webhook n8n hoặc Gateway của bạn, rồi tới nơi bạn cấu hình trong workflow.",
         "requirements": "Cần ảnh. Cần kết nối đang hoạt động và workflow AI đã gắn khóa model.",
         "costs": "Phí máy chủ và model AI (nếu có) là khoản riêng của bạn.",
@@ -184,7 +184,7 @@
       "debt_note": {
         "title": "Ghi nợ, cho vay",
         "summary": "Ai nợ ai bao nhiêu và hẹn trả khi nào.",
-        "output": "Dữ liệu có cấu trúc do AI trích ra: counterparty, direction, amount, due_date, reason.",
+        "output": "Dữ liệu có cấu trúc do AI trích ra: người nợ hoặc cho nợ, chiều nợ, số tiền, hạn thanh toán, lý do.",
         "destination": "Webhook n8n hoặc Gateway của bạn, rồi tới nơi bạn cấu hình trong workflow.",
         "requirements": "Cần lời nhắn. Cần kết nối đang hoạt động và workflow AI đã gắn khóa model.",
         "costs": "Phí máy chủ và model AI (nếu có) là khoản riêng của bạn.",
@@ -195,7 +195,7 @@
       "utility_bill": {
         "title": "Hóa đơn điện, nước",
         "summary": "Đọc kỳ, số tiền và hạn thanh toán.",
-        "output": "Dữ liệu có cấu trúc do AI trích ra: provider, customer_code, period, amount, due_date.",
+        "output": "Dữ liệu có cấu trúc do AI trích ra: nhà cung cấp, mã khách hàng, kỳ, số tiền, hạn thanh toán.",
         "destination": "Webhook n8n hoặc Gateway của bạn, rồi tới nơi bạn cấu hình trong workflow.",
         "requirements": "Cần ảnh. Cần kết nối đang hoạt động và workflow AI đã gắn khóa model.",
         "costs": "Phí máy chủ và model AI (nếu có) là khoản riêng của bạn.",
@@ -206,7 +206,7 @@
       "warranty_card": {
         "title": "Phiếu bảo hành",
         "summary": "Lưu ngày mua và hạn bảo hành.",
-        "output": "Dữ liệu có cấu trúc do AI trích ra: product, serial, purchase_date, warranty_months, store.",
+        "output": "Dữ liệu có cấu trúc do AI trích ra: sản phẩm, số serial, ngày mua, số tháng bảo hành, cửa hàng.",
         "destination": "Webhook n8n hoặc Gateway của bạn, rồi tới nơi bạn cấu hình trong workflow.",
         "requirements": "Cần ảnh. Cần kết nối đang hoạt động và workflow AI đã gắn khóa model.",
         "costs": "Phí máy chủ và model AI (nếu có) là khoản riêng của bạn.",
@@ -217,7 +217,7 @@
       "stock_count": {
         "title": "Kiểm hàng tồn",
         "summary": "Chụp kệ hàng, ghi số lượng đếm được.",
-        "output": "Dữ liệu có cấu trúc do AI trích ra: items[{name,quantity,unit}], location, low_stock[].",
+        "output": "Dữ liệu có cấu trúc do AI trích ra: danh sách món, vị trí, hàng sắp hết.",
         "destination": "Webhook n8n hoặc Gateway của bạn, rồi tới nơi bạn cấu hình trong workflow.",
         "requirements": "Cần ảnh và mô tả. Cần kết nối đang hoạt động và workflow AI đã gắn khóa model.",
         "costs": "Phí máy chủ và model AI (nếu có) là khoản riêng của bạn.",
@@ -228,7 +228,7 @@
       "asset_handover": {
         "title": "Bàn giao tài sản",
         "summary": "Ghi tình trạng, người giao và người nhận.",
-        "output": "Dữ liệu có cấu trúc do AI trích ra: asset, serial, condition, from, to, handover_date.",
+        "output": "Dữ liệu có cấu trúc do AI trích ra: tài sản, số serial, tình trạng, bên giao, bên nhận, ngày bàn giao.",
         "destination": "Webhook n8n hoặc Gateway của bạn, rồi tới nơi bạn cấu hình trong workflow.",
         "requirements": "Cần ảnh và mô tả. Cần kết nối đang hoạt động và workflow AI đã gắn khóa model.",
         "costs": "Phí máy chủ và model AI (nếu có) là khoản riêng của bạn.",
@@ -239,7 +239,7 @@
       "price_check": {
         "title": "Soi giá",
         "summary": "Chụp nhãn giá để lưu và so sánh sau.",
-        "output": "Dữ liệu có cấu trúc do AI trích ra: product, price, unit_price, store, promotion.",
+        "output": "Dữ liệu có cấu trúc do AI trích ra: sản phẩm, giá, đơn giá, cửa hàng, khuyến mãi.",
         "destination": "Webhook n8n hoặc Gateway của bạn, rồi tới nơi bạn cấu hình trong workflow.",
         "requirements": "Cần ảnh. Cần kết nối đang hoạt động và workflow AI đã gắn khóa model.",
         "costs": "Phí máy chủ và model AI (nếu có) là khoản riêng của bạn.",
@@ -250,7 +250,7 @@
       "medicine_cabinet": {
         "title": "Tủ thuốc",
         "summary": "Ghi tên thuốc và hạn dùng từ vỏ hộp.",
-        "output": "Dữ liệu có cấu trúc do AI trích ra: name, strength, quantity, expiry_date, storage.",
+        "output": "Dữ liệu có cấu trúc do AI trích ra: tên, hàm lượng, số lượng, hạn dùng, cách bảo quản.",
         "destination": "Webhook n8n hoặc Gateway của bạn, rồi tới nơi bạn cấu hình trong workflow.",
         "requirements": "Cần ảnh. Cần kết nối đang hoạt động và workflow AI đã gắn khóa model.",
         "costs": "Phí máy chủ và model AI (nếu có) là khoản riêng của bạn.",
@@ -261,7 +261,7 @@
       "meeting_minutes": {
         "title": "Biên bản họp",
         "summary": "Gom ý chính, quyết định và việc được giao.",
-        "output": "Dữ liệu có cấu trúc do AI trích ra: topic, attendees[], decisions[], actions[{task,owner,due}].",
+        "output": "Dữ liệu có cấu trúc do AI trích ra: chủ đề, người dự, quyết định, việc được giao.",
         "destination": "Webhook n8n hoặc Gateway của bạn, rồi tới nơi bạn cấu hình trong workflow.",
         "requirements": "Cần lời nhắn. Cần kết nối đang hoạt động và workflow AI đã gắn khóa model.",
         "costs": "Phí máy chủ và model AI (nếu có) là khoản riêng của bạn.",
@@ -272,7 +272,7 @@
       "todo_list": {
         "title": "Việc cần làm",
         "summary": "Nói một mạch, nhận danh sách việc.",
-        "output": "Dữ liệu có cấu trúc do AI trích ra: tasks[{title,priority,due}].",
+        "output": "Dữ liệu có cấu trúc do AI trích ra: danh sách việc.",
         "destination": "Webhook n8n hoặc Gateway của bạn, rồi tới nơi bạn cấu hình trong workflow.",
         "requirements": "Cần lời nhắn. Cần kết nối đang hoạt động và workflow AI đã gắn khóa model.",
         "costs": "Phí máy chủ và model AI (nếu có) là khoản riêng của bạn.",
@@ -283,7 +283,7 @@
       "daily_report": {
         "title": "Báo cáo ngày",
         "summary": "Tóm tắt việc đã làm, vướng mắc, kế hoạch.",
-        "output": "Dữ liệu có cấu trúc do AI trích ra: done[], blockers[], next[].",
+        "output": "Dữ liệu có cấu trúc do AI trích ra: việc đã làm, vướng mắc, kế hoạch tiếp theo.",
         "destination": "Webhook n8n hoặc Gateway của bạn, rồi tới nơi bạn cấu hình trong workflow.",
         "requirements": "Cần lời nhắn. Cần kết nối đang hoạt động và workflow AI đã gắn khóa model.",
         "costs": "Phí máy chủ và model AI (nếu có) là khoản riêng của bạn.",
@@ -294,7 +294,7 @@
       "follow_up": {
         "title": "Hẹn gọi lại",
         "summary": "Ghi khách cần liên hệ lại và nội dung.",
-        "output": "Dữ liệu có cấu trúc do AI trích ra: contact, phone, topic, when, next_action.",
+        "output": "Dữ liệu có cấu trúc do AI trích ra: người liên hệ, số điện thoại, chủ đề, thời điểm, việc cần làm tiếp.",
         "destination": "Webhook n8n hoặc Gateway của bạn, rồi tới nơi bạn cấu hình trong workflow.",
         "requirements": "Cần lời nhắn. Cần kết nối đang hoạt động và workflow AI đã gắn khóa model.",
         "costs": "Phí máy chủ và model AI (nếu có) là khoản riêng của bạn.",
@@ -305,7 +305,7 @@
       "maintenance_request": {
         "title": "Báo hỏng, bảo trì",
         "summary": "Ảnh chỗ hỏng và vị trí để lập phiếu.",
-        "output": "Dữ liệu có cấu trúc do AI trích ra: asset, location, problem, severity, suggested_action.",
+        "output": "Dữ liệu có cấu trúc do AI trích ra: tài sản, vị trí, sự cố, mức độ, hướng xử lý đề xuất.",
         "destination": "Webhook n8n hoặc Gateway của bạn, rồi tới nơi bạn cấu hình trong workflow.",
         "requirements": "Cần ảnh và mô tả. Cần kết nối đang hoạt động và workflow AI đã gắn khóa model.",
         "costs": "Phí máy chủ và model AI (nếu có) là khoản riêng của bạn.",
@@ -316,7 +316,7 @@
       "delivery_proof": {
         "title": "Xác nhận giao hàng",
         "summary": "Ảnh kiện hàng làm bằng chứng đã giao.",
-        "output": "Dữ liệu có cấu trúc do AI trích ra: order_code, recipient, condition, delivered_at, note.",
+        "output": "Dữ liệu có cấu trúc do AI trích ra: mã đơn, người nhận, tình trạng, giờ giao, ghi chú.",
         "destination": "Webhook n8n hoặc Gateway của bạn, rồi tới nơi bạn cấu hình trong workflow.",
         "requirements": "Cần ảnh. Cần kết nối đang hoạt động và workflow AI đã gắn khóa model.",
         "costs": "Phí máy chủ và model AI (nếu có) là khoản riêng của bạn.",
@@ -327,7 +327,7 @@
       "site_checkin": {
         "title": "Check-in hiện trường",
         "summary": "Ảnh tại chỗ kèm vị trí và giờ đến.",
-        "output": "Dữ liệu có cấu trúc do AI trích ra: site, arrived_at, location, people_count, safety_notes.",
+        "output": "Dữ liệu có cấu trúc do AI trích ra: địa điểm, giờ đến, vị trí, số người, ghi chú an toàn.",
         "destination": "Webhook n8n hoặc Gateway của bạn, rồi tới nơi bạn cấu hình trong workflow.",
         "requirements": "Cần ảnh. Cần kết nối đang hoạt động và workflow AI đã gắn khóa model.",
         "costs": "Phí máy chủ và model AI (nếu có) là khoản riêng của bạn.",
@@ -338,7 +338,7 @@
       "customer_visit": {
         "title": "Thăm khách hàng",
         "summary": "Ghi nhu cầu, phản hồi và bước tiếp theo.",
-        "output": "Dữ liệu có cấu trúc do AI trích ra: customer, needs[], objections[], next_step, follow_up_date.",
+        "output": "Dữ liệu có cấu trúc do AI trích ra: khách hàng, nhu cầu, băn khoăn, bước tiếp theo, ngày hẹn lại.",
         "destination": "Webhook n8n hoặc Gateway của bạn, rồi tới nơi bạn cấu hình trong workflow.",
         "requirements": "Cần lời nhắn. Cần kết nối đang hoạt động và workflow AI đã gắn khóa model.",
         "costs": "Phí máy chủ và model AI (nếu có) là khoản riêng của bạn.",
@@ -349,7 +349,7 @@
       "business_card": {
         "title": "Danh thiếp",
         "summary": "Chụp danh thiếp thành thông tin liên hệ.",
-        "output": "Dữ liệu có cấu trúc do AI trích ra: name, title, company, phone, email, address.",
+        "output": "Dữ liệu có cấu trúc do AI trích ra: tên, tiêu đề, công ty, số điện thoại, email, địa chỉ.",
         "destination": "Webhook n8n hoặc Gateway của bạn, rồi tới nơi bạn cấu hình trong workflow.",
         "requirements": "Cần ảnh. Cần kết nối đang hoạt động và workflow AI đã gắn khóa model.",
         "costs": "Phí máy chủ và model AI (nếu có) là khoản riêng của bạn.",
@@ -360,7 +360,7 @@
       "photo_translate": {
         "title": "Dịch từ ảnh",
         "summary": "Chụp biển, thực đơn, tài liệu để dịch.",
-        "output": "Dữ liệu có cấu trúc do AI trích ra: source_language, original_text, translation.",
+        "output": "Dữ liệu có cấu trúc do AI trích ra: ngôn ngữ gốc, chữ gốc, bản dịch.",
         "destination": "Webhook n8n hoặc Gateway của bạn, rồi tới nơi bạn cấu hình trong workflow.",
         "requirements": "Cần ảnh. Cần kết nối đang hoạt động và workflow AI đã gắn khóa model.",
         "costs": "Phí máy chủ và model AI (nếu có) là khoản riêng của bạn.",
@@ -371,7 +371,7 @@
       "document_summary": {
         "title": "Tóm tắt tài liệu",
         "summary": "Gửi PDF, nhận ý chính và việc cần chú ý.",
-        "output": "Dữ liệu có cấu trúc do AI trích ra: title, summary, key_points[], deadlines[], risks[].",
+        "output": "Dữ liệu có cấu trúc do AI trích ra: tiêu đề, tóm tắt, điểm chính, hạn chót, rủi ro.",
         "destination": "Webhook n8n hoặc Gateway của bạn, rồi tới nơi bạn cấu hình trong workflow.",
         "requirements": "Cần tệp. Cần kết nối đang hoạt động và workflow AI đã gắn khóa model.",
         "costs": "Phí máy chủ và model AI (nếu có) là khoản riêng của bạn.",
@@ -382,7 +382,7 @@
       "study_note": {
         "title": "Ghi chép bài học",
         "summary": "Chụp bảng, trang sách thành ghi chú gọn.",
-        "output": "Dữ liệu có cấu trúc do AI trích ra: subject, key_ideas[], definitions[], questions[].",
+        "output": "Dữ liệu có cấu trúc do AI trích ra: môn hoặc chủ đề, ý chính, định nghĩa, câu hỏi.",
         "destination": "Webhook n8n hoặc Gateway của bạn, rồi tới nơi bạn cấu hình trong workflow.",
         "requirements": "Cần ảnh. Cần kết nối đang hoạt động và workflow AI đã gắn khóa model.",
         "costs": "Phí máy chủ và model AI (nếu có) là khoản riêng của bạn.",
@@ -393,7 +393,7 @@
       "idea_note": {
         "title": "Ý tưởng nhanh",
         "summary": "Nói ý tưởng, nhận bản viết gọn và nhãn.",
-        "output": "Dữ liệu có cấu trúc do AI trích ra: title, summary, tags[], next_experiment.",
+        "output": "Dữ liệu có cấu trúc do AI trích ra: tiêu đề, tóm tắt, nhãn, bước thử tiếp theo.",
         "destination": "Webhook n8n hoặc Gateway của bạn, rồi tới nơi bạn cấu hình trong workflow.",
         "requirements": "Cần lời nhắn. Cần kết nối đang hoạt động và workflow AI đã gắn khóa model.",
         "costs": "Phí máy chủ và model AI (nếu có) là khoản riêng của bạn.",
@@ -404,7 +404,7 @@
       "customer_feedback": {
         "title": "Phản ánh khách hàng",
         "summary": "Phân loại mức độ và gợi ý trả lời.",
-        "output": "Dữ liệu có cấu trúc do AI trích ra: customer, issue, sentiment, severity, suggested_reply.",
+        "output": "Dữ liệu có cấu trúc do AI trích ra: khách hàng, vấn đề, thái độ, mức độ, câu trả lời gợi ý.",
         "destination": "Webhook n8n hoặc Gateway của bạn, rồi tới nơi bạn cấu hình trong workflow.",
         "requirements": "Cần lời nhắn. Cần kết nối đang hoạt động và workflow AI đã gắn khóa model.",
         "costs": "Phí máy chủ và model AI (nếu có) là khoản riêng của bạn.",
@@ -463,11 +463,15 @@
       "review": "Xem lại và gửi",
       "stop": "Dừng nghe",
       "resume": "Nghe tiếp",
-      "close": "Thoát rảnh tay"
+      "close": "Thoát rảnh tay",
+      "youSaid": "Bạn nói",
+      "lastReply": "Phản hồi vừa rồi",
+      "listeningTimed": "Đang nghe · {{time}}"
     },
     "edge": {
       "handle": "Mở tác vụ nhanh",
-      "close": "Đóng tác vụ nhanh"
+      "close": "Đóng tác vụ nhanh",
+      "manage": "Chỉnh khay"
     },
     "widget": {
       "title": "Widget màn hình chính",
@@ -510,8 +514,26 @@
           "title": "Làm góc nhỏ của bạn",
           "text": "Đổi cảnh nền, màu, bo góc và thỏ ngọc.",
           "cta": "Giao diện của tôi"
+        },
+        "guide": {
+          "title": "Mới dùng EveSense?",
+          "text": "Xem lại phần giới thiệu ngắn.",
+          "cta": "Xem hướng dẫn"
+        },
+        "edge": {
+          "title": "Tay nắm ở mép phải",
+          "text": "Chạm hoặc kéo sang trái để mở tác vụ nhanh.",
+          "cta": "Tùy chỉnh"
+        },
+        "offline": {
+          "title": "Mất mạng vẫn ghi",
+          "text": "Bản ghi nằm trên máy, có mạng thì gửi tiếp được.",
+          "cta": "Xem hoạt động"
         }
-      }
+      },
+      "sentTitle": "Đã gửi tới {{destination}}",
+      "sentText": "{{name}} · {{time}}",
+      "sentCta": "Xem kết quả"
     },
     "appearance": {
       "title": "Giao diện của tôi",
@@ -649,7 +671,19 @@
         "untested": "Chưa kiểm tra"
       },
       "multipart": "Gửi dạng multipart (ảnh WebP nhị phân)",
-      "multipartHint": "Chỉ bật khi workflow đọc phần metadata và media. Blueprint Make, template n8n và Gateway đi kèm đọc JSON."
+      "multipartHint": "Chỉ bật khi workflow đọc phần metadata và media. Blueprint Make, template n8n và Gateway đi kèm đọc JSON.",
+      "nameRequired": "Hãy đặt tên cho kết nối.",
+      "urlInvalid": "Địa chỉ webhook chưa đúng. Địa chỉ phải bắt đầu bằng https:// (hoặc http:// trong mạng nội bộ).",
+      "testError": "Không kiểm tra được kết nối. Hãy thử lại.",
+      "saveError": "Chưa lưu được kết nối. Hãy thử lại.",
+      "deleteError": "Chưa xóa được kết nối. Hãy thử lại.",
+      "custom": "Khác",
+      "signingSecret": "Mã ký xác thực",
+      "signingSecretHint": "Mỗi lần gửi đều được ký bằng chuỗi này. Dán cùng chuỗi vào bước kiểm tra chữ ký ở Make, n8n hoặc Gateway.",
+      "e2eeLabel": "Mã hóa đầu cuối (AES-256-GCM)",
+      "e2eeHint": "Mã hóa nội dung trước khi gửi tới Gateway. Nếu hai bên khác khóa, Gateway sẽ từ chối.",
+      "e2eeKey": "Khóa mã hóa",
+      "e2eeKeyPlaceholder": "Dán đúng khóa đã đặt ở Gateway"
     },
     "router": {
       "auto": "Tự động",
@@ -881,38 +915,122 @@
       "recordedAt": "Thời điểm: {{value}}",
       "clearHistory": "Xóa lịch sử",
       "clearHistoryTitle": "Xóa toàn bộ lịch sử gửi?",
-      "clearHistoryMessage": "Nhật ký các lần gửi trên máy sẽ bị xóa vĩnh viễn. Dữ liệu đã gửi tới đích và các mục đang chờ trong hàng đợi không bị ảnh hưởng."
+      "clearHistoryMessage": "Nhật ký các lần gửi trên máy sẽ bị xóa vĩnh viễn. Dữ liệu đã gửi tới đích và các mục đang chờ trong hàng đợi không bị ảnh hưởng.",
+      "errors": {
+        "deviceReady": "Thiết bị cục bộ luôn sẵn sàng",
+        "invalidUrl": "Địa chỉ nhận chưa đúng (cần bắt đầu bằng http:// hoặc https://).",
+        "pingOk": "Kết nối thành công (mã {{status}}).",
+        "pingHttp": "Nơi nhận từ chối yêu cầu thử (mã {{status}}). Hãy kiểm tra địa chỉ và khóa.",
+        "timeout": "Nơi nhận không trả lời sau {{seconds}} giây.",
+        "network": "Không kết nối được tới nơi nhận. Hãy kiểm tra mạng và địa chỉ kết nối.",
+        "cryptoUnavailable": "Thiết bị này chưa có bộ ký/mã hóa an toàn nên không gửi được. Nội dung vẫn được giữ lại.",
+        "invalidImage": "Chưa gửi được ảnh này: cần ảnh JPEG hoặc PNG, tối đa 5 MB.",
+        "invalidFiles": "Tệp đính kèm không hợp lệ hoặc vượt giới hạn 3 tệp, 2 MB/tệp.",
+        "cloudNeedsConnection": "Chế độ Cloud cần một kết nối. Hãy thêm kết nối trong Cài đặt.",
+        "localSaveFailed": "Chưa lưu được trên thiết bị. Hãy giữ nội dung và thử lại.",
+        "savedOnDevice": "Đã lưu trữ độc lập trên thiết bị",
+        "missingUrl": "Kết nối này chưa có địa chỉ nhận.",
+        "gatewayKeyMissing": "Kết nối Gateway bật mã hóa nhưng chưa có khóa. Hãy kiểm tra cấu hình.",
+        "publicHttp": "Địa chỉ công cộng phải dùng HTTPS; HTTP chỉ dùng được trong mạng nội bộ.",
+        "tooLarge": "Gói gửi vượt 5 MB. Hãy giảm kích thước ảnh hoặc gỡ bớt tệp; nội dung đang soạn được giữ lại.",
+        "reviewRequired": "Cần bổ sung thông tin trước khi thực hiện. Hãy xem phản hồi và chỉnh sửa nội dung.",
+        "serverHttp": "{{destination}} đang báo lỗi (mã {{status}}).",
+        "keptRetrying": "Đã giữ trong hàng đợi và sẽ tự gửi lại.",
+        "keptCheckSettings": "Đã giữ trong hàng đợi; hãy kiểm tra cấu hình rồi gửi lại.",
+        "stillQueued": "Mục vẫn nằm trong hàng đợi trên máy.",
+        "queuedForRetry": "Đã lưu hàng đợi trên máy và sẽ tự gửi lại khi có mạng (xem Hoạt động › Trên máy).",
+        "queueFailed": "Chưa lưu được hàng đợi. Hãy giữ nội dung và thử lại."
+      }
     },
     "voiceLab": {
-      "title": "Giọng nói & cử chỉ",
-      "description": "Ghi âm thật ở Tác vụ. Đọc phản hồi dùng giọng của hệ thống. Từ khóa đánh thức và hội thoại liên tục chưa có; nút thử lệnh thoại tại đây chỉ mô phỏng.",
+      "title": "Chạy thử",
+      "description": "Thử mic và cú lắc ngay tại đây. Không lưu, không gửi đi đâu.",
       "idle": "Sóng âm mô phỏng",
       "active": "Đang mô phỏng",
       "notRecording": "Không thu âm",
       "start": "Mô phỏng lệnh thoại",
       "stop": "Dừng mô phỏng",
-      "shake": "Mô phỏng lắc máy",
+      "shake": "Thử lắc máy",
       "started": "Đang mô phỏng giao diện, không sử dụng micro.",
       "finished": "Đã kết thúc mô phỏng. Kịch bản được gán: {{action}}; chưa nghe hoặc chạy lệnh thật.",
       "cancelled": "Đã dừng mô phỏng.",
       "shakeMessage": "Mô phỏng lắc: tác vụ được gán là {{action}}. Lắc máy thật khi đang mở Ghi nhận để chạy.",
-      "voiceSaved": "Đã chọn giọng {{voice}}.",
-      "voiceOptions": "LỰA CHỌN GIỌNG · CHẠM ĐỂ NGHE THỬ",
-      "wakePreference": "Lưu lựa chọn từ khóa; hiện chưa nghe micro hoặc đánh thức ứng dụng.",
+      "voiceSaved": "Đã chọn: {{voice}}.",
+      "voiceOptions": "Giọng đọc · chạm để nghe thử",
+      "wakePreference": "App không nghe mic liên tục. Hãy dùng widget, lắc máy hoặc rảnh tay (giữ mic rồi vuốt lên).",
       "ttsPreference": "Đọc to phản hồi sau khi gửi hoặc lưu, bằng giọng đã chọn.",
-      "conversationPreference": "Lưu lựa chọn hội thoại liên tục; hiện chưa giữ micro hoặc đối thoại bằng giọng nói.",
+      "conversationPreference": "Khi dùng rảnh tay: gửi xong và đọc phản hồi, mic nghe tiếp một lượt. Mỗi lượt bạn vẫn xác nhận trước khi gửi.",
       "entryDescription": "Lắc máy, chạm đúp, phím micro và đọc phản hồi. Từ khóa đánh thức chưa có.",
       "preferenceOn": "Cấu hình bật",
       "preferenceOff": "Cấu hình tắt",
       "mappingTitle": "Tác vụ được gán",
       "sensitivityTitle": "Độ nhạy lắc máy",
-      "shakePreference": "Lắc mạnh khi đang mở Ghi nhận để chạy tác vụ đã gán. Chỉ nghe khi app đang mở.",
-      "doubleTapPreference": "Chạm đúp khung ngắm ở Tác vụ để mở tác vụ đã gán. Luôn xem lại trước khi gửi.",
-      "holdTitle": "Phím Micro ở Tác vụ",
-      "holdPreference": "Nhấn phím Micro ở Tác vụ để mở ghi âm. Dừng, nghe lại rồi xác nhận gửi.",
+      "shakePreference": "Chỉ khi đang mở màn Ghi nhận.",
+      "doubleTapPreference": "Mở tác vụ đã gán, bạn luôn xem lại trước khi gửi.",
+      "holdTitle": "Phím mic ở màn Ghi nhận",
+      "holdPreference": "Mở ghi âm. Dừng, nghe lại rồi mới xác nhận gửi.",
       "sample": "Xin chào, mình là Eve. Đây là giọng đọc bạn vừa chọn.",
       "ttsUnavailable": "Máy chưa có bộ đọc giọng nói. Hãy cài Google Text-to-Speech.",
-      "ttsFallback": "Chưa có giọng tiếng Việt; đang dùng giọng mặc định của máy."
+      "ttsFallback": "Máy chưa có giọng cho ngôn ngữ này nên đang dùng giọng mặc định.",
+      "screenTitle": "Cử chỉ & phím tắt",
+      "screenSubtitle": "Ghi nhận nhanh không cần mở menu",
+      "micStart": "Chạm để thử nói",
+      "micStop": "Dừng nghe",
+      "micPreparing": "Đang chuẩn bị mic…",
+      "micListening": "Đang nghe, hãy nói một câu",
+      "heard": "Máy nghe được",
+      "shakeStop": "Dừng thử lắc",
+      "shakeWaiting": "Hãy lắc điện thoại ngay bây giờ…",
+      "shakeDetected": "Đã nhận cú lắc. Ở màn Ghi nhận sẽ mở: {{action}}.",
+      "shakeDetectedOff": "Đã nhận cú lắc. Bạn đang tắt lắc để chạy tác vụ.",
+      "shakeTimeout": "Chưa thấy cú lắc nào. Hãy lắc mạnh hơn hoặc chọn độ nhạy cao.",
+      "shakeUnavailable": "Máy này chưa hỗ trợ nhận biết lắc.",
+      "shakeGroup": "Lắc máy",
+      "shakeTitle": "Lắc để chạy tác vụ",
+      "sensitivityHint": "Mức thấp cần lắc mạnh hơn.",
+      "sensitivity": {
+        "low": "Thấp",
+        "medium": "Tiêu chuẩn",
+        "high": "Nhạy cao"
+      },
+      "touchGroup": "Chạm đúp & phím mic",
+      "doubleTapTitle": "Chạm đúp khung ngắm",
+      "actions": {
+        "task_field": "Báo sự cố",
+        "task_expense": "Quét hóa đơn",
+        "task_inventory": "Ghi nhớ đồ",
+        "voice_assistant": "Mở trợ lý",
+        "quick_capture": "Ghi nhận nhanh",
+        "none": "Không làm gì"
+      },
+      "assigned": "{{gesture}}: {{action}}",
+      "feedbackGroup": "Phản hồi",
+      "hapticsTitle": "Rung đa nhịp",
+      "hapticsPreference": "Sau khi ghi nhận, rung theo nhịp riêng cho từng kết quả: đã xong, đang chờ gửi hoặc bị lỗi.",
+      "hapticsOff": "Phản hồi rung đang tắt trong Cài đặt nên máy sẽ không rung.",
+      "voiceNote": "Đều là giọng đọc có sẵn của máy, chỉ khác độ cao và tốc độ.",
+      "voices": {
+        "female_warm": {
+          "name": "Giọng cao",
+          "description": "Cao hơn một chút, tốc độ thường · mặc định"
+        },
+        "male_deep": {
+          "name": "Giọng trầm",
+          "description": "Trầm và chậm hơn một chút"
+        },
+        "synth_modern": {
+          "name": "Giọng nhanh",
+          "description": "Cao hẳn và đọc nhanh hơn"
+        }
+      },
+      "assistantGroup": "Trợ lý",
+      "wakeTitle": "Từ khóa “Hey Eve”",
+      "unsupported": "Chưa hỗ trợ",
+      "ttsTitle": "Tự đọc phản hồi",
+      "conversationTitle": "Hội thoại liên tục",
+      "outsideGroup": "Ngoài app",
+      "reset": "Khôi phục mặc định",
+      "resetDone": "Đã đưa cài đặt giọng nói và cử chỉ về mặc định."
     },
     "nativeMedia": {
       "camera": "Chụp ảnh",
@@ -1183,6 +1301,13 @@
       "emptyWidgetAction": "Chọn mẫu",
       "modeAuto": "Tự nhận diện",
       "modeManual": "Đã chọn",
+      "recentStatus": {
+        "sent": "Đã gửi",
+        "waiting": "Chờ gửi",
+        "failed": "Gửi lỗi",
+        "local": "Trên máy",
+        "attention": "Cần xem"
+      },
       "justNow": "Vừa xong",
       "minutesAgo": "{{count}} phút",
       "hoursAgo": "{{count}} giờ",
@@ -1222,7 +1347,33 @@
       "workflowHint": "Đi kèm app hoặc đọc từ Gateway",
       "extensionsRow": "{{count}} mô-đun tích hợp",
       "tools": "Công cụ & mô-đun",
-      "searchPlaceholder": "Tìm trong Nâng cao"
+      "searchPlaceholder": "Tìm trong Nâng cao",
+      "module": {
+        "ext-local-receipt-ocr": {
+          "name": "Đọc khoản chi từ ghi chú",
+          "description": "Tìm số tiền, ngày, nơi bán và mã số thuế trong chữ bạn nhập, ngay trên máy."
+        },
+        "ext-shake-sensor": {
+          "name": "Lắc máy để thao tác nhanh",
+          "description": "Lắc điện thoại khi đang mở ứng dụng để chạy thao tác đã chọn trong phần Cử chỉ."
+        },
+        "ext-e2ee-vault": {
+          "name": "Mã hóa khi gửi tới Gateway",
+          "description": "Nội dung gửi tới Gateway của bạn có thể mã hóa bằng AES-256-GCM. Make, n8n và Zapier nhận dữ liệu có chữ ký, không mã hóa đầu cuối."
+        },
+        "ext-gateway-selfhost": {
+          "name": "Gateway tự cài đặt",
+          "description": "Gửi tới máy chủ Gateway do bạn tự chạy bằng Docker."
+        },
+        "ext-make-cloud": {
+          "name": "Kết nối Make.com",
+          "description": "Gửi dữ liệu tới kịch bản Make.com của bạn qua webhook."
+        },
+        "ext-gemini-vision": {
+          "name": "Dữ liệu cho bước AI Gemini",
+          "description": "Chuẩn bị ảnh và tệp để bước Gemini trong workflow của bạn đọc được. Ứng dụng không tự gọi Gemini."
+        }
+      }
     },
     "libraryFeatured": "Gợi ý cho bạn",
     "details": {
@@ -1231,13 +1382,16 @@
       "statMode": "Xử lý",
       "modeAuto": "Tự động",
       "modeDevice": "Trên máy",
-      "what": "Mẫu này làm gì"
+      "what": "Mẫu này làm gì",
+      "required": "Bắt buộc",
+      "optional": "Tùy chọn"
     },
     "editor": {
       "previewEyebrow": "XEM TRƯỚC",
       "previewHint": "Nút này sẽ xuất hiện trong mục Tác vụ của tôi ở tab Ghi nhận.",
       "whenRun": "Khi chạy",
-      "configuration": "Cấu hình"
+      "configuration": "Cấu hình",
+      "aiNeedsConnection": "Mẫu này cần AI trên máy chủ của bạn. Chọn đích tự động hóa là n8n hoặc Gateway; để trống thì nội dung chỉ lưu trên máy."
     },
     "queue": {
       "pendingCount": "{{count}} mục chưa gửi lên cloud",
@@ -1260,7 +1414,14 @@
       "autoRetry": "Tự gửi lại lúc {{time}} (lần {{attempt}}/{{max}})",
       "scheduledAt": "Hẹn gửi lúc {{time}}",
       "waitingWifi": "Chờ Wi-Fi để gửi",
-      "failedHttp": "Lỗi HTTP {{status}} · cần gửi lại thủ công"
+      "failedHttp": "Lỗi HTTP {{status}} · cần gửi lại thủ công",
+      "filterAll": "Tất cả · {{count}}",
+      "filterIntent": "{{label}} · {{count}}",
+      "noResults": "Không tìm thấy mục nào khớp.",
+      "clearSearch": "Xóa tìm kiếm và bộ lọc",
+      "reminderAt": "Nhắc {{time}}",
+      "searchPlaceholder": "Tìm nội dung, nơi cất, số tiền…",
+      "reminding": "Đang nhắc"
     },
     "hitl": {
       "countdown": "Tự đóng sau {{seconds}} giây; bạn có thể trả lời sau ở Hoạt động.",
@@ -1379,7 +1540,7 @@
       "pinDraft": "Ghim vào bản nháp",
       "draftSaved": "Đã ghim bản nháp",
       "toCalendar": "Chuyển thành lịch hẹn",
-      "remindMe": "Nhắc tôi",
+      "remindMe": "Nhắc tôi về việc này",
       "remind": "Đặt nhắc",
       "splitOff": "Tách thành ghi chép khác",
       "saveDraft": "Lưu nháp",
@@ -1414,7 +1575,12 @@
         "manyConfirm": "Gửi tới {{count}} nơi",
         "appMustRun": "Tới giờ, tin được gửi khi ứng dụng đang mở hoặc ở lần mở kế tiếp.",
         "scheduled": "Đã xếp hàng, sẽ gửi từ {{time}} khi ứng dụng đang mở.",
-        "waitingWifi": "Đã xếp hàng, sẽ gửi khi có Wi-Fi và ứng dụng đang mở."
+        "waitingWifi": "Đã xếp hàng, sẽ gửi khi có Wi-Fi và ứng dụng đang mở.",
+        "laterHint": "Ví dụ tối nay {{time}}",
+        "manyHint": "Chọn thêm kết nối",
+        "localHint": "Gửi sau từ Hoạt động",
+        "back": "Quay lại",
+        "deviceMode": "Đang ở chế độ Trên thiết bị nên không gửi đi. Đổi chế độ trong Tùy chọn."
       },
       "history": {
         "title": "Nháp và đã gửi",
@@ -1425,7 +1591,11 @@
         "pinned": "Đã ghim",
         "empty": "Chưa có gì ở đây.",
         "untitled": "Không có chữ",
-        "localNote": "Chỉ lưu trên máy này. Tệp và ghi âm không được giữ trong nháp."
+        "localNote": "Chỉ lưu trên máy này. Tệp và ghi âm không được giữ trong nháp.",
+        "onDevice": "Trên máy",
+        "queued": "Đã xếp hàng",
+        "open": "Đang dở",
+        "finished": "Đã xong"
       },
       "photo": {
         "title": "Sửa ảnh",
@@ -1437,7 +1607,12 @@
         "use": "Dùng ảnh này",
         "failed": "Chưa xử lý được ảnh.",
         "scanned": "Đã thêm chữ đọc được vào ô nhập.",
-        "noText": "Không thấy chữ trong ảnh."
+        "noText": "Không thấy chữ trong ảnh.",
+        "hints": {
+          "crop": "Kéo trên ảnh để chọn vùng giữ lại",
+          "cover": "Kéo trên ảnh để che",
+          "draw": "Vẽ lên ảnh"
+        }
       },
       "addTitle": "Thêm nội dung",
       "often": "Hay dùng: {{value}}",
@@ -1453,16 +1628,59 @@
         "title": "Nhắc chia khoản {{amount}}"
       },
       "voices": {
-        "female_warm": "Giọng nữ ấm",
-        "male_deep": "Giọng nam trầm",
-        "synth_modern": "Giọng tổng hợp"
+        "female_warm": "Giọng cao",
+        "male_deep": "Giọng trầm",
+        "synth_modern": "Giọng nhanh"
       },
-      "locating": "Đang lấy vị trí…"
+      "locating": "Đang lấy vị trí…",
+      "shared": {
+        "added": "Đã đưa nội dung chia sẻ vào bản nháp. Xem lại rồi hãy gửi.",
+        "skipped_one": "Chưa thêm được {{count}} tệp: {{reason}}.",
+        "skipped_other": "Chưa thêm được {{count}} tệp: {{reason}}.",
+        "trimmed": "Phần chữ quá dài đã được cắt bớt.",
+        "reasons": {
+          "photoLimit": "mỗi ghi chép chỉ giữ 1 ảnh",
+          "unsupported": "định dạng chưa hỗ trợ",
+          "tooLarge": "tệp quá lớn",
+          "tooMany": "tối đa 3 tệp",
+          "unreadable": "không đọc được tệp"
+        }
+      },
+      "unfinishedAt": "Bản nháp dở · {{time}}",
+      "selected": "Đang chọn",
+      "deviceOnlyHint": "Không gửi đi",
+      "status": {
+        "recording": "Đang ghi âm",
+        "done": "Đã xử lý",
+        "accepted": "Đã tiếp nhận",
+        "completed": "Đã hoàn tất",
+        "review_required": "Chờ duyệt",
+        "remote_error": "Nơi nhận báo lỗi",
+        "unknown": "Đã gửi, chưa rõ kết quả",
+        "local": "Đã lưu trên máy",
+        "queued": "Đang chờ gửi"
+      },
+      "sendNow": "Gửi",
+      "tapToEdit": "chạm để sửa",
+      "morePlaceholder": "Bổ sung thêm…",
+      "lockedHint": "Chạm nút vuông để dừng và thêm vào bản nháp",
+      "discardRecording": "Bỏ đoạn ghi âm",
+      "thread": {
+        "waiting": "Đang chờ {{destination}} trả lời…",
+        "slow": "Vẫn đang xử lý, ảnh có thể lâu hơn một chút…",
+        "attachment": "Đã gửi tệp đính kèm",
+        "sent": "Đã gửi",
+        "waitingAnswer": "Chờ bạn trả lời"
+      }
     },
     "categories": {
       "work": "Công việc",
       "field": "Hiện trường",
-      "docs": "Tài liệu"
+      "docs": "Tài liệu",
+      "all": "Tất cả",
+      "expense": "Chi tiêu",
+      "inventory": "Kiểm kê",
+      "calendar": "Lịch hẹn"
     },
     "flow": {
       "title": "Luồng xử lý",
@@ -1496,6 +1714,138 @@
       "save": {
         "title": "Bạn lưu lịch",
         "detail": "Lịch chỉ được tạo khi bạn bấm lưu."
+      }
+    },
+    "localItem": {
+      "title": "Mục trên máy",
+      "noText": "Mục này không có chữ.",
+      "photo": "Ảnh đã lưu",
+      "play": "Nghe",
+      "stop": "Dừng",
+      "playError": "Chưa phát được bản ghi âm này.",
+      "copy": "Sao chép",
+      "copied": "Đã sao chép.",
+      "copyError": "Chưa sao chép được. Hãy nhấn giữ vào chữ để chọn.",
+      "share": "Chia sẻ",
+      "shareError": "Chưa mở được phần chia sẻ.",
+      "textOnly": "Sao chép và chia sẻ chỉ gồm phần chữ.",
+      "resendTo": "Gửi lên {{destination}}",
+      "fields": {
+        "amount": "Số tiền",
+        "category": "Hạng mục",
+        "vendor": "Nơi bán",
+        "location": "Địa điểm"
+      },
+      "edit": {
+        "start": "Sửa",
+        "textLabel": "Nội dung",
+        "category": "Loại",
+        "save": "Lưu",
+        "saved": "Đã lưu thay đổi.",
+        "busy": "Mục đang được gửi, chờ xong rồi mới sửa được.",
+        "missing": "Mục này không còn trên máy (có thể đã gửi xong).",
+        "error": "Chưa lưu được. Nội dung cũ vẫn còn nguyên.",
+        "resentAsNew": "Mục này đã từng được gửi thử. Bản sửa sẽ được gửi như một mục mới, nên nơi nhận có thể thấy cả bản cũ."
+      },
+      "reminder": {
+        "add": "Nhắc tôi",
+        "set": "Đặt nhắc",
+        "title": "EveSense nhắc bạn",
+        "scheduledFor": "Sẽ nhắc lúc {{time}}",
+        "cancel": "Hủy nhắc",
+        "cancelled": "Đã hủy nhắc.",
+        "date": "Ngày",
+        "time": "Giờ",
+        "choices": {
+          "suggested": "Theo nội dung: {{time}}",
+          "tonight": "Tối nay 20:00",
+          "tomorrow": "Sáng mai 8:00",
+          "custom": "Chọn ngày giờ"
+        },
+        "denied": "Bạn chưa cho phép thông báo. Hãy bật thông báo cho EveSense trong cài đặt điện thoại.",
+        "past": "Thời điểm này đã qua. Hãy chọn giờ khác.",
+        "unsupported": "Điện thoại này chưa hỗ trợ nhắc việc.",
+        "error": "Chưa đặt hoặc hủy được nhắc. Hãy thử lại."
+      },
+      "recording": "Bản ghi âm"
+    },
+    "intro": {
+      "step": "Bước {{current}}/{{total}}",
+      "skip": "Bỏ qua",
+      "next": "Tiếp tục",
+      "back": "Quay lại",
+      "start": "Bắt đầu ghi",
+      "reopen": "Xem lại phần giới thiệu",
+      "welcome": {
+        "title": "Chào bạn, đây là EveSense",
+        "text": "Ghi lại thật nhanh điều bạn không muốn quên: hóa đơn, món đồ, cuộc hẹn hay một ý vừa nghĩ ra."
+      },
+      "ways": {
+        "title": "Ba cách để ghi",
+        "text": "Bạn luôn được xem lại trước khi lưu hoặc gửi."
+      },
+      "storage": {
+        "title": "Dữ liệu ở trên máy bạn",
+        "text": "Bản ghi được lưu trong điện thoại. Nội dung chỉ được gửi đi khi bạn đã thêm nơi nhận và bấm gửi."
+      },
+      "connect": {
+        "title": "Kết nối tự động hóa là tùy chọn",
+        "text": "Nếu bạn có n8n, Make hay Gateway riêng, hãy kết nối để chuyển tiếp bản ghi. Chưa kết nối vẫn dùng được."
+      },
+      "more": {
+        "title": "Thêm hai điều tiện lợi",
+        "text": "Dùng được ngay khi bạn cần."
+      },
+      "rows": {
+        "photo": "Chụp: bấm nút máy ảnh để lưu hóa đơn, đồ vật.",
+        "voice": "Ghi âm: nói điều cần nhớ; giữ nút mic rồi vuốt lên để rảnh tay.",
+        "text": "Lời nhắn: gõ vài dòng ngắn là đủ.",
+        "share": "Trong ứng dụng khác, bấm Chia sẻ rồi chọn EveSense để đưa ảnh, chữ hay tệp vào.",
+        "remind": "Trong tab Hoạt động, mở một mục lưu trên máy để hẹn nhắc."
+      }
+    },
+    "security": {
+      "title": "Bảo mật & dữ liệu",
+      "subtitle": "Dữ liệu nằm ở đâu và được bảo vệ ra sao",
+      "intro": "Những gì ứng dụng đang làm. Phần này chỉ để đọc.",
+      "encryptOn": "Đang bật mã hóa cho: {{names}}.",
+      "encryptOff": "Hiện chưa kết nối nào bật mã hóa.",
+      "items": {
+        "storage": {
+          "title": "Ghi nhận nằm ở đâu",
+          "body": "Lịch sử, mục chờ gửi và hồ sơ minh chứng nằm trong bộ nhớ riêng của ứng dụng trên điện thoại này, không được ứng dụng mã hóa thêm. Gỡ ứng dụng sẽ xóa chúng. Ứng dụng tắt sao lưu tự động của Android."
+        },
+        "sending": {
+          "title": "Khi nào dữ liệu rời máy",
+          "body": "Khi bạn gửi tới đích đã kết nối (mục lỗi mạng được tự gửi lại khi đang mở ứng dụng) hoặc khi bạn tự chia sẻ. Đọc chính tả dùng dịch vụ nhận giọng nói của điện thoại, dịch vụ đó có thể dùng mạng."
+        },
+        "https": {
+          "title": "Địa chỉ trên Internet phải dùng HTTPS",
+          "body": "Khi thêm, sửa kết nối hoặc quét mã QR, địa chỉ HTTP công khai bị từ chối. HTTP trong mạng nội bộ không được mã hóa đường truyền, cần bạn xác nhận và Android vẫn có thể chặn."
+        },
+        "signing": {
+          "title": "Mỗi lần gửi có chữ ký",
+          "body": "Với mọi đích, khi kết nối có mã ký xác thực (ứng dụng tự tạo), lần gửi được ký bằng HMAC-SHA256. Chữ ký không giấu nội dung và chỉ có tác dụng khi bên nhận kiểm tra."
+        },
+        "e2ee": {
+          "title": "Mã hóa đầu cuối chỉ dành cho Gateway",
+          "body": "Khi bật trong kết nối Gateway, nội dung ghi nhận gửi đi (chữ, ảnh, tệp) được mã hóa AES-256-GCM và chỉ mở được bằng cùng khóa. Make, n8n, Zapier và webhook khác không có lớp này."
+        },
+        "secrets": {
+          "title": "Token và khóa kết nối",
+          "body": "Token, khóa mã hóa và mã ký được mã hóa bằng khóa trong Android Keystore. Địa chỉ webhook và tên header được lưu bình thường trong bộ nhớ riêng của ứng dụng."
+        },
+        "backup": {
+          "title": "Bản sao lưu cấu hình",
+          "body": "Được mã hóa bằng mật khẩu bạn đặt, ít nhất 8 ký tự (AES-256-GCM, PBKDF2). Bên trong có địa chỉ webhook và khóa kết nối; không có ảnh, tin nhắn hay lịch sử."
+        }
+      },
+      "ios": {
+        "storage": "Lịch sử, mục chờ gửi và hồ sơ minh chứng nằm trong bộ nhớ riêng của ứng dụng, không được ứng dụng mã hóa thêm. Gỡ ứng dụng sẽ xóa chúng khỏi máy.",
+        "sending": "Bản iOS chưa có phần mật mã của ứng dụng nên chưa gửi được ghi nhận tới kết nối, chưa ký và chưa mã hóa đầu cuối.",
+        "https": "Khi thêm hoặc sửa kết nối, địa chỉ HTTP công khai bị từ chối. HTTP trong mạng nội bộ không được mã hóa đường truyền và cần bạn xác nhận.",
+        "secrets": "Bản iOS chưa dùng kho khóa: token và khóa được lưu như dữ liệu thường trong bộ nhớ riêng của ứng dụng.",
+        "backup": "Bản iOS chưa tạo được bản sao lưu mã hóa."
       }
     }
   },

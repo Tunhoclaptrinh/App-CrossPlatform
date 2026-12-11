@@ -118,7 +118,16 @@ export const PhotoEditor: React.FC<{
   ];
 
   return (
-    <Panel styles={styles} full title={t('evesense.chat.photo.title')} closeLabel={t('evesense.chat.close')} onClose={onClose} testID="photo-editor">
+    <Panel
+      styles={styles}
+      full
+      fixed
+      title={t('evesense.chat.photo.title')}
+      subtitle={`${Math.ceil((working.base64.length * 3) / 4 / 1024)} KB · ${t(`evesense.chat.photo.hints.${tool}`)}`}
+      closeLabel={t('evesense.chat.close')}
+      onClose={onClose}
+      testID="photo-editor"
+    >
       <View
         style={styles.photoStage}
         onLayout={(event: LayoutChangeEvent) => setStage(event.nativeEvent.layout)}

@@ -1,11 +1,12 @@
 import React from 'react';
-import { TouchableOpacity, View } from 'react-native';
+import { ScrollView, TouchableOpacity, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { AlertTriangle, CalendarDays, Camera, CornerDownRight, History, Mic, Package, ScanText } from 'lucide-react-native';
 import { AppText } from '@/components';
 import { SceneBanner } from '@/screens/EveSenseShared/appearance';
 import type { SavedCapture } from '@/services/evesense/captureDrafts';
-import { Chip } from './parts';
+import { formatVnd } from '@/services/evesense/captureText';
+import { Chip, INTENT_ICONS } from './parts';
 import { captureTitle } from './HistoryPanel';
 import type { ChatStyles } from './styles';
 
@@ -28,19 +29,40 @@ export const EmptyState: React.FC<{
   onResume: (entry: SavedCapture) => void;
   onReuse: (text: string) => void;
 }> = ({ styles, entries, onTile, onResume, onReuse }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const unfinished = entries.find(entry => entry.status === 'draft');
-  const recent = entries.filter(entry => entry.status === 'sent' && entry.note.trim()).slice(0, 2);
+  // Newest first: the same capture sent twice is one choice.
+  const seen = new Set<string>();
+  const recent = entries
+    .filter(entry => {
+      const key = `${entry.intent}|${entry.note.trim().toLowerCase()}`;
+      if (entry.status !== 'sent' || !entry.note.trim() || seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    })
+    .slice(0, 3);
   const untitled = t('evesense.chat.history.untitled');
+  const locale = i18n.language.startsWith('vi') ? 'vi-VN' : 'en-US';
+  const again = (entry: SavedCapture) => {
+    const text = captureTitle(entry, untitled);
+    const short = text.length > 28 ? `${text.slice(0, 27)}…` : text;
+    return entry.fields.amount ? `${short} · ${formatVnd(Number(entry.fields.amount))}` : short;
+  };
+  /** The same capture as before, except where it was made. */
+  const repeat = (entry: SavedCapture) => onResume({ ...entry, fields: { ...entry.fields, location: undefined } });
 
   return (
     <View style={styles.hero}>
       <SceneBanner title={t('evesense.chat.emptyTitle')} subtitle={t('evesense.router.reviewDescription')} />
       {unfinished && (
         <TouchableOpacity testID="resume-draft" accessibilityRole="button" style={styles.resume} onPress={() => onResume(unfinished)}>
-          <History size={18} color={styles.accent} />
+          <View style={styles.rowIcon}>
+            <History size={17} color={styles.accent} />
+          </View>
           <View style={styles.tileText}>
-            <AppText style={styles.strong}>{t('evesense.chat.unfinished')}</AppText>
+            <AppText style={styles.strong} numberOfLines={1}>
+              {t('evesense.chat.unfinishedAt', { time: new Date(unfinished.updatedAt).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' }) })}
+            </AppText>
             <AppText style={styles.muted} numberOfLines={1}>{captureTitle(unfinished, untitled)}</AppText>
           </View>
           <AppText style={styles.link}>{t('evesense.chat.resume')}</AppText>
@@ -52,7 +74,7 @@ export const EmptyState: React.FC<{
             <View style={[styles.iconButton, styles.iconSoft]}>
               <Icon size={18} color={styles.accent} />
             </View>
-            <View style={styles.tileText}>
+            <View style={styles.tileCopy}>
               <AppText style={styles.strong} numberOfLines={1}>{t(`evesense.chat.tiles.${id}.title`)}</AppText>
               <AppText style={styles.muted} numberOfLines={1}>{t(`evesense.chat.tiles.${id}.hint`)}</AppText>
             </View>
@@ -62,19 +84,19 @@ export const EmptyState: React.FC<{
       {recent.length > 0 && (
         <>
           <AppText style={styles.sectionLabel}>{t('evesense.chat.again')}</AppText>
-          <View style={styles.wrapRow}>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" style={styles.rail} contentContainerStyle={styles.railRow}>
             {recent.map(entry => (
-              <Chip key={entry.id} testID={`again-${entry.id}`} styles={styles} icon={History} label={captureTitle(entry, untitled).slice(0, 32)} onPress={() => onReuse(entry.note)} />
+              <Chip key={entry.id} testID={`again-${entry.id}`} styles={styles} icon={INTENT_ICONS[entry.intent] ?? History} label={again(entry)} onPress={() => repeat(entry)} />
             ))}
-          </View>
+          </ScrollView>
         </>
       )}
       <AppText style={styles.sectionLabel}>{t('evesense.chat.examples')}</AppText>
-      <View style={styles.wrapRow}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" style={styles.rail} contentContainerStyle={styles.railRow}>
         {EXAMPLES.map(intent => (
           <Chip key={intent} styles={styles} icon={CornerDownRight} label={t(`evesense.router.intents.${intent}`)} onPress={() => onReuse(t(`evesense.router.examples.${intent}`))} />
         ))}
-      </View>
+      </ScrollView>
     </View>
   );
 };

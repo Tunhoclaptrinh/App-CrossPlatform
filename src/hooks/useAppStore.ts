@@ -162,6 +162,10 @@ export interface AppStoreState {
   language: Language;
   setLanguage: (lang: Language) => void;
 
+  // First-run introduction (false shows it on Capture again)
+  introSeen: boolean;
+  setIntroSeen: (seen: boolean) => void;
+
   // Authentication & User Session
   user: User | null;
   setUser: (user: User | null) => void;
@@ -480,6 +484,9 @@ const initializeAppStore: StateCreator<
         set({ language: lang });
       },
 
+      introSeen: false,
+      setIntroSeen: (introSeen: boolean) => set({ introSeen }),
+
       user: null,
       setUser: (user: User | null) => set({ user }),
       logout: () => set({ user: null }),
@@ -546,6 +553,7 @@ const initializeAppStore: StateCreator<
           gestureSettings: { ...DEFAULT_GESTURE_SETTINGS, ...(stored.gestureSettings || {}) },
           assistantMessages: stored.assistantMessages || [],
           homeAppearance: parseHomeAppearance(stored.homeAppearance),
+          introSeen: stored.introSeen === true,
           storeHydrationStatus: currentState.storeHydrationStatus,
         };
       },
@@ -584,6 +592,7 @@ const initializeAppStore: StateCreator<
         reduceMotion: state.reduceMotion,
         hapticsEnabled: state.hapticsEnabled,
         language: state.language,
+        introSeen: state.introSeen,
         user: state.user,
         counter: state.counter,
         securityConfig: state.securityConfig,
