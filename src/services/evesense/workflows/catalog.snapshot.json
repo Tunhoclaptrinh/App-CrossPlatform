@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "revision": "f5d2263817380f38edea082367854ff24b6c571f98fc7830e594fee3615331ce",
+  "revision": "5a2a95fd7501d68c6cb44785f4f8879a5a0f08775408a4c43a0448e659b003a9",
   "workflows": [
     {
       "schemaVersion": 1,
@@ -601,7 +601,7 @@
       "version": "1.0.0",
       "provider": "make",
       "readiness": "setup_required",
-      "templateId": "expense",
+      "templateId": "ai_invoice",
       "name": {
         "vi": "Chụp hóa đơn, AI ghi bảng",
         "en": "Snap a receipt, AI fills the sheet"

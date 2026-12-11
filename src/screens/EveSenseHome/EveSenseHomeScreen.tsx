@@ -376,7 +376,7 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
     captureEventId.current = generateId();
     setDestinationId(undefined);
     setSelectedTask(task);
-    setActiveProfile(task.templateId === 'expense' || task.templateId === 'expense_evidence' ? 'expense'
+    setActiveProfile(task.templateId === 'ai_invoice' || task.templateId === 'expense' || task.templateId === 'expense_evidence' ? 'expense'
       : task.templateId === 'inventory' ? 'inventory' : task.templateId === 'calendar' ? 'calendar'
       : task.templateId === 'field_report' ? 'incident' : 'auto');
     setDraft({ note: '' });
@@ -604,7 +604,7 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
   const selectTemplate = (templateId: EveSenseTemplateId) => {
     const preset = EVE_SENSE_TEMPLATES.find(item => item.id === templateId);
     setActiveProfile(
-      templateId === 'expense' || templateId === 'expense_evidence' ? 'expense'
+      templateId === 'ai_invoice' || templateId === 'expense' || templateId === 'expense_evidence' ? 'expense'
         : templateId === 'inventory' ? 'inventory'
         : templateId === 'calendar' ? 'calendar'
         : templateId === 'field_report' ? 'incident'

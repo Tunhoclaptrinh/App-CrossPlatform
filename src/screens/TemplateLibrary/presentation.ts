@@ -24,6 +24,7 @@ export const CATEGORY_COLORS: Record<string, string> = {
 
 export function templatePresentation(id: EveSenseTemplateId) {
   switch (id) {
+    case 'ai_invoice':
     case 'expense':
     case 'expense_evidence':
       return { Icon: Receipt, category: 'expense' };

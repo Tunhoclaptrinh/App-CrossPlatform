@@ -77,6 +77,21 @@
       "conversation": "Lời nhắn hội thoại"
     },
     "templates": {
+      "ai_invoice": {
+        "title": "Chụp hóa đơn, AI ghi bảng",
+        "summary": "Chỉ cần gửi ảnh: lưu Drive, AI đọc số tiền và ghi vào bảng chi tiêu.",
+        "output": "Một dòng trong bảng chi tiêu và ảnh hóa đơn trên Google Drive.",
+        "destination": "Điện thoại → Make → Google Drive → Gemini → Google Sheets.",
+        "requirements": "Kịch bản Make đã import và bật; tài khoản Google; khóa Gemini.",
+        "costs": "Make và Gemini tính theo gói bạn dùng.",
+        "pending": "Hiện có thể lưu cấu hình. Chụp ảnh và kết nối Gateway chưa khả dụng trong bản này.",
+        "prompt": "Lia camera vào hóa đơn để quét OCR",
+        "subPrompt": "AI tự động bóc tách số tiền & lưu Google Sheets",
+        "targetSystem": "Make → Google Drive, Sheets",
+        "fields": "tổng tiền, nơi mua, ngày, nhóm chi, danh sách món",
+        "check": "tổng tiền",
+        "rule": ""
+      },
       "expense": {
         "title": "Hóa đơn / chi tiêu",
         "summary": "Chuẩn bị một khoản chi từ ảnh hóa đơn và ngữ cảnh bạn cung cấp.",

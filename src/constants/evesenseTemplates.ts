@@ -16,6 +16,16 @@ const PRACTICAL_TEMPLATES: EveSenseTemplate[] = PRACTICAL_TEMPLATE_IDS.map(id =>
 
 export const EVE_SENSE_TEMPLATES: readonly EveSenseTemplate[] = [
   {
+    // One photo, one workflow: the Make scenario reads the receipt itself.
+    id: 'ai_invoice',
+    version: 1,
+    handler: 'gateway',
+    requiredInputs: ['photo'],
+    allowsNote: true,
+    requiresReview: false,
+    defaults: { pinned: true, reviewBeforeRun: true, includeNote: true, feedbackEnabled: true },
+  },
+  {
     id: 'expense',
     version: 1,
     handler: 'gateway',
