@@ -54,8 +54,8 @@ it('keeps user edits while accepting new AI fields and updated unedited amounts'
 it('seeds each bundled form in both languages without blocking the first AI extraction', () => {
   const fields = templateForm('asset_handover', 'vi');
   expect(fields.map(field => field.key)).toEqual(['asset', 'serial', 'condition', 'from', 'to', 'handover_date']);
-  expect(fields.find(field => field.key === 'asset')?.label).toBe('tài sản');
-  expect(templateForm('asset_handover', 'en')[0].label).toBe('asset');
+  expect(fields.find(field => field.key === 'asset')?.label).toBe('Tài sản');
+  expect(templateForm('asset_handover', 'en')[0].label).toBe('Asset');
   expect(captureFieldsError({ workflow: fields })).toBeUndefined();
   expect(hasCaptureFieldContent({ workflow: fields })).toBe(false);
   expect(templateForm('unknown', 'vi')).toEqual([]);

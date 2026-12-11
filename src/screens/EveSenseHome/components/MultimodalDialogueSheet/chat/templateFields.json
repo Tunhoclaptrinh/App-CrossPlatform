@@ -3,40 +3,40 @@
     {
       "key": "total",
       "label": {
-        "vi": "tổng tiền",
-        "en": "total"
+        "vi": "Tổng tiền",
+        "en": "Total"
       },
       "type": "number"
     },
     {
       "key": "merchant",
       "label": {
-        "vi": "nơi mua",
-        "en": "merchant"
+        "vi": "Nơi mua",
+        "en": "Merchant"
       },
       "type": "text"
     },
     {
       "key": "people",
       "label": {
-        "vi": "người cùng chia",
-        "en": "people"
+        "vi": "Người cùng chia",
+        "en": "People"
       },
       "type": "json"
     },
     {
       "key": "per_person",
       "label": {
-        "vi": "mỗi người",
-        "en": "per person"
+        "vi": "Mỗi người",
+        "en": "Per person"
       },
       "type": "number"
     },
     {
       "key": "payer",
       "label": {
-        "vi": "người trả",
-        "en": "payer"
+        "vi": "Người trả",
+        "en": "Payer"
       },
       "type": "text"
     }
@@ -45,16 +45,16 @@
     {
       "key": "counterparty",
       "label": {
-        "vi": "người nợ hoặc cho nợ",
-        "en": "counterparty"
+        "vi": "Người nợ hoặc cho nợ",
+        "en": "Counterparty"
       },
       "type": "text"
     },
     {
       "key": "direction",
       "label": {
-        "vi": "chiều nợ",
-        "en": "direction"
+        "vi": "Chiều nợ",
+        "en": "Direction"
       },
       "type": "text",
       "options": [
@@ -65,24 +65,24 @@
     {
       "key": "amount",
       "label": {
-        "vi": "số tiền",
-        "en": "amount"
+        "vi": "Số tiền",
+        "en": "Amount"
       },
       "type": "number"
     },
     {
       "key": "due_date",
       "label": {
-        "vi": "hạn thanh toán",
-        "en": "due date"
+        "vi": "Hạn thanh toán",
+        "en": "Due date"
       },
       "type": "date"
     },
     {
       "key": "reason",
       "label": {
-        "vi": "lý do",
-        "en": "reason"
+        "vi": "Lý do",
+        "en": "Reason"
       },
       "type": "text"
     }
@@ -91,40 +91,40 @@
     {
       "key": "provider",
       "label": {
-        "vi": "nhà cung cấp",
-        "en": "provider"
+        "vi": "Nhà cung cấp",
+        "en": "Provider"
       },
       "type": "text"
     },
     {
       "key": "customer_code",
       "label": {
-        "vi": "mã khách hàng",
-        "en": "customer code"
+        "vi": "Mã khách hàng",
+        "en": "Customer code"
       },
       "type": "text"
     },
     {
       "key": "period",
       "label": {
-        "vi": "kỳ",
-        "en": "period"
+        "vi": "Kỳ",
+        "en": "Period"
       },
       "type": "text"
     },
     {
       "key": "amount",
       "label": {
-        "vi": "số tiền",
-        "en": "amount"
+        "vi": "Số tiền",
+        "en": "Amount"
       },
       "type": "number"
     },
     {
       "key": "due_date",
       "label": {
-        "vi": "hạn thanh toán",
-        "en": "due date"
+        "vi": "Hạn thanh toán",
+        "en": "Due date"
       },
       "type": "date"
     }
@@ -133,40 +133,40 @@
     {
       "key": "product",
       "label": {
-        "vi": "sản phẩm",
-        "en": "product"
+        "vi": "Sản phẩm",
+        "en": "Product"
       },
       "type": "text"
     },
     {
       "key": "serial",
       "label": {
-        "vi": "số serial",
-        "en": "serial number"
+        "vi": "Số serial",
+        "en": "Serial number"
       },
       "type": "text"
     },
     {
       "key": "purchase_date",
       "label": {
-        "vi": "ngày mua",
-        "en": "purchase date"
+        "vi": "Ngày mua",
+        "en": "Purchase date"
       },
       "type": "date"
     },
     {
       "key": "warranty_months",
       "label": {
-        "vi": "số tháng bảo hành",
-        "en": "warranty months"
+        "vi": "Số tháng bảo hành",
+        "en": "Warranty months"
       },
       "type": "number"
     },
     {
       "key": "store",
       "label": {
-        "vi": "cửa hàng",
-        "en": "store"
+        "vi": "Cửa hàng",
+        "en": "Store"
       },
       "type": "text"
     }
@@ -175,24 +175,24 @@
     {
       "key": "items",
       "label": {
-        "vi": "danh sách món",
-        "en": "items"
+        "vi": "Danh sách món",
+        "en": "Items"
       },
       "type": "json"
     },
     {
       "key": "location",
       "label": {
-        "vi": "vị trí",
-        "en": "location"
+        "vi": "Vị trí",
+        "en": "Location"
       },
       "type": "text"
     },
     {
       "key": "low_stock",
       "label": {
-        "vi": "hàng sắp hết",
-        "en": "low stock"
+        "vi": "Hàng sắp hết",
+        "en": "Low stock"
       },
       "type": "json"
     }
@@ -201,48 +201,48 @@
     {
       "key": "asset",
       "label": {
-        "vi": "tài sản",
-        "en": "asset"
+        "vi": "Tài sản",
+        "en": "Asset"
       },
       "type": "text"
     },
     {
       "key": "serial",
       "label": {
-        "vi": "số serial",
-        "en": "serial number"
+        "vi": "Số serial",
+        "en": "Serial number"
       },
       "type": "text"
     },
     {
       "key": "condition",
       "label": {
-        "vi": "tình trạng",
-        "en": "condition"
+        "vi": "Tình trạng",
+        "en": "Condition"
       },
       "type": "text"
     },
     {
       "key": "from",
       "label": {
-        "vi": "bên giao",
-        "en": "from"
+        "vi": "Bên giao",
+        "en": "From"
       },
       "type": "text"
     },
     {
       "key": "to",
       "label": {
-        "vi": "bên nhận",
-        "en": "to"
+        "vi": "Bên nhận",
+        "en": "To"
       },
       "type": "text"
     },
     {
       "key": "handover_date",
       "label": {
-        "vi": "ngày bàn giao",
-        "en": "handover date"
+        "vi": "Ngày bàn giao",
+        "en": "Handover date"
       },
       "type": "date"
     }
@@ -251,40 +251,40 @@
     {
       "key": "product",
       "label": {
-        "vi": "sản phẩm",
-        "en": "product"
+        "vi": "Sản phẩm",
+        "en": "Product"
       },
       "type": "text"
     },
     {
       "key": "price",
       "label": {
-        "vi": "giá",
-        "en": "price"
+        "vi": "Giá",
+        "en": "Price"
       },
       "type": "number"
     },
     {
       "key": "unit_price",
       "label": {
-        "vi": "đơn giá",
-        "en": "unit price"
+        "vi": "Đơn giá",
+        "en": "Unit price"
       },
       "type": "number"
     },
     {
       "key": "store",
       "label": {
-        "vi": "cửa hàng",
-        "en": "store"
+        "vi": "Cửa hàng",
+        "en": "Store"
       },
       "type": "text"
     },
     {
       "key": "promotion",
       "label": {
-        "vi": "khuyến mãi",
-        "en": "promotion"
+        "vi": "Khuyến mãi",
+        "en": "Promotion"
       },
       "type": "text"
     }
@@ -293,40 +293,40 @@
     {
       "key": "name",
       "label": {
-        "vi": "tên",
-        "en": "name"
+        "vi": "Tên",
+        "en": "Name"
       },
       "type": "text"
     },
     {
       "key": "strength",
       "label": {
-        "vi": "hàm lượng",
-        "en": "strength"
+        "vi": "Hàm lượng",
+        "en": "Strength"
       },
       "type": "text"
     },
     {
       "key": "quantity",
       "label": {
-        "vi": "số lượng",
-        "en": "quantity"
+        "vi": "Số lượng",
+        "en": "Quantity"
       },
       "type": "number"
     },
     {
       "key": "expiry_date",
       "label": {
-        "vi": "hạn dùng",
-        "en": "expiry date"
+        "vi": "Hạn dùng",
+        "en": "Expiry date"
       },
       "type": "date"
     },
     {
       "key": "storage",
       "label": {
-        "vi": "cách bảo quản",
-        "en": "storage"
+        "vi": "Cách bảo quản",
+        "en": "Storage"
       },
       "type": "text"
     }
@@ -335,32 +335,32 @@
     {
       "key": "topic",
       "label": {
-        "vi": "chủ đề",
-        "en": "topic"
+        "vi": "Chủ đề",
+        "en": "Topic"
       },
       "type": "text"
     },
     {
       "key": "attendees",
       "label": {
-        "vi": "người dự",
-        "en": "attendees"
+        "vi": "Người dự",
+        "en": "Attendees"
       },
       "type": "json"
     },
     {
       "key": "decisions",
       "label": {
-        "vi": "quyết định",
-        "en": "decisions"
+        "vi": "Quyết định",
+        "en": "Decisions"
       },
       "type": "json"
     },
     {
       "key": "actions",
       "label": {
-        "vi": "việc được giao",
-        "en": "action items"
+        "vi": "Việc được giao",
+        "en": "Action items"
       },
       "type": "json"
     }
@@ -369,8 +369,8 @@
     {
       "key": "tasks",
       "label": {
-        "vi": "danh sách việc",
-        "en": "tasks"
+        "vi": "Danh sách việc",
+        "en": "Tasks"
       },
       "type": "json"
     }
@@ -379,24 +379,24 @@
     {
       "key": "done",
       "label": {
-        "vi": "việc đã làm",
-        "en": "done"
+        "vi": "Việc đã làm",
+        "en": "Done"
       },
       "type": "json"
     },
     {
       "key": "blockers",
       "label": {
-        "vi": "vướng mắc",
-        "en": "blockers"
+        "vi": "Vướng mắc",
+        "en": "Blockers"
       },
       "type": "json"
     },
     {
       "key": "next",
       "label": {
-        "vi": "kế hoạch tiếp theo",
-        "en": "next steps"
+        "vi": "Kế hoạch tiếp theo",
+        "en": "Next steps"
       },
       "type": "json"
     }
@@ -405,40 +405,40 @@
     {
       "key": "contact",
       "label": {
-        "vi": "người liên hệ",
-        "en": "contact"
+        "vi": "Người liên hệ",
+        "en": "Contact"
       },
       "type": "text"
     },
     {
       "key": "phone",
       "label": {
-        "vi": "số điện thoại",
-        "en": "phone"
+        "vi": "Số điện thoại",
+        "en": "Phone"
       },
       "type": "text"
     },
     {
       "key": "topic",
       "label": {
-        "vi": "chủ đề",
-        "en": "topic"
+        "vi": "Chủ đề",
+        "en": "Topic"
       },
       "type": "text"
     },
     {
       "key": "when",
       "label": {
-        "vi": "thời điểm",
-        "en": "when"
+        "vi": "Thời điểm",
+        "en": "When"
       },
       "type": "text"
     },
     {
       "key": "next_action",
       "label": {
-        "vi": "việc cần làm tiếp",
-        "en": "next action"
+        "vi": "Việc cần làm tiếp",
+        "en": "Next action"
       },
       "type": "text"
     }
@@ -447,32 +447,32 @@
     {
       "key": "asset",
       "label": {
-        "vi": "tài sản",
-        "en": "asset"
+        "vi": "Tài sản",
+        "en": "Asset"
       },
       "type": "text"
     },
     {
       "key": "location",
       "label": {
-        "vi": "vị trí",
-        "en": "location"
+        "vi": "Vị trí",
+        "en": "Location"
       },
       "type": "text"
     },
     {
       "key": "problem",
       "label": {
-        "vi": "sự cố",
-        "en": "problem"
+        "vi": "Sự cố",
+        "en": "Problem"
       },
       "type": "text"
     },
     {
       "key": "severity",
       "label": {
-        "vi": "mức độ",
-        "en": "severity"
+        "vi": "Mức độ",
+        "en": "Severity"
       },
       "type": "text",
       "options": [
@@ -484,8 +484,8 @@
     {
       "key": "suggested_action",
       "label": {
-        "vi": "hướng xử lý đề xuất",
-        "en": "suggested action"
+        "vi": "Hướng xử lý đề xuất",
+        "en": "Suggested action"
       },
       "type": "text"
     }
@@ -494,40 +494,40 @@
     {
       "key": "order_code",
       "label": {
-        "vi": "mã đơn",
-        "en": "order code"
+        "vi": "Mã đơn",
+        "en": "Order code"
       },
       "type": "text"
     },
     {
       "key": "recipient",
       "label": {
-        "vi": "người nhận",
-        "en": "recipient"
+        "vi": "Người nhận",
+        "en": "Recipient"
       },
       "type": "text"
     },
     {
       "key": "condition",
       "label": {
-        "vi": "tình trạng",
-        "en": "condition"
+        "vi": "Tình trạng",
+        "en": "Condition"
       },
       "type": "text"
     },
     {
       "key": "delivered_at",
       "label": {
-        "vi": "giờ giao",
-        "en": "delivery time"
+        "vi": "Giờ giao",
+        "en": "Delivery time"
       },
       "type": "text"
     },
     {
       "key": "note",
       "label": {
-        "vi": "ghi chú",
-        "en": "note"
+        "vi": "Ghi chú",
+        "en": "Note"
       },
       "type": "text"
     }
@@ -536,40 +536,40 @@
     {
       "key": "site",
       "label": {
-        "vi": "địa điểm",
-        "en": "site"
+        "vi": "Địa điểm",
+        "en": "Site"
       },
       "type": "text"
     },
     {
       "key": "arrived_at",
       "label": {
-        "vi": "giờ đến",
-        "en": "arrival time"
+        "vi": "Giờ đến",
+        "en": "Arrival time"
       },
       "type": "text"
     },
     {
       "key": "location",
       "label": {
-        "vi": "vị trí",
-        "en": "location"
+        "vi": "Vị trí",
+        "en": "Location"
       },
       "type": "text"
     },
     {
       "key": "people_count",
       "label": {
-        "vi": "số người",
-        "en": "head count"
+        "vi": "Số người",
+        "en": "Head count"
       },
       "type": "number"
     },
     {
       "key": "safety_notes",
       "label": {
-        "vi": "ghi chú an toàn",
-        "en": "safety notes"
+        "vi": "Ghi chú an toàn",
+        "en": "Safety notes"
       },
       "type": "text"
     }
@@ -578,40 +578,40 @@
     {
       "key": "customer",
       "label": {
-        "vi": "khách hàng",
-        "en": "customer"
+        "vi": "Khách hàng",
+        "en": "Customer"
       },
       "type": "text"
     },
     {
       "key": "needs",
       "label": {
-        "vi": "nhu cầu",
-        "en": "needs"
+        "vi": "Nhu cầu",
+        "en": "Needs"
       },
       "type": "json"
     },
     {
       "key": "objections",
       "label": {
-        "vi": "băn khoăn",
-        "en": "objections"
+        "vi": "Băn khoăn",
+        "en": "Objections"
       },
       "type": "json"
     },
     {
       "key": "next_step",
       "label": {
-        "vi": "bước tiếp theo",
-        "en": "next step"
+        "vi": "Bước tiếp theo",
+        "en": "Next step"
       },
       "type": "text"
     },
     {
       "key": "follow_up_date",
       "label": {
-        "vi": "ngày hẹn lại",
-        "en": "follow-up date"
+        "vi": "Ngày hẹn lại",
+        "en": "Follow-up date"
       },
       "type": "date"
     }
@@ -620,48 +620,48 @@
     {
       "key": "name",
       "label": {
-        "vi": "tên",
-        "en": "name"
+        "vi": "Tên",
+        "en": "Name"
       },
       "type": "text"
     },
     {
       "key": "title",
       "label": {
-        "vi": "tiêu đề",
-        "en": "title"
+        "vi": "Tiêu đề",
+        "en": "Title"
       },
       "type": "text"
     },
     {
       "key": "company",
       "label": {
-        "vi": "công ty",
-        "en": "company"
+        "vi": "Công ty",
+        "en": "Company"
       },
       "type": "text"
     },
     {
       "key": "phone",
       "label": {
-        "vi": "số điện thoại",
-        "en": "phone"
+        "vi": "Số điện thoại",
+        "en": "Phone"
       },
       "type": "text"
     },
     {
       "key": "email",
       "label": {
-        "vi": "email",
-        "en": "email"
+        "vi": "Email",
+        "en": "Email"
       },
       "type": "text"
     },
     {
       "key": "address",
       "label": {
-        "vi": "địa chỉ",
-        "en": "address"
+        "vi": "Địa chỉ",
+        "en": "Address"
       },
       "type": "text"
     }
@@ -670,24 +670,24 @@
     {
       "key": "source_language",
       "label": {
-        "vi": "ngôn ngữ gốc",
-        "en": "source language"
+        "vi": "Ngôn ngữ gốc",
+        "en": "Source language"
       },
       "type": "text"
     },
     {
       "key": "original_text",
       "label": {
-        "vi": "chữ gốc",
-        "en": "original text"
+        "vi": "Chữ gốc",
+        "en": "Original text"
       },
       "type": "text"
     },
     {
       "key": "translation",
       "label": {
-        "vi": "bản dịch",
-        "en": "translation"
+        "vi": "Bản dịch",
+        "en": "Translation"
       },
       "type": "text"
     }
@@ -696,40 +696,40 @@
     {
       "key": "title",
       "label": {
-        "vi": "tiêu đề",
-        "en": "title"
+        "vi": "Tiêu đề",
+        "en": "Title"
       },
       "type": "text"
     },
     {
       "key": "summary",
       "label": {
-        "vi": "tóm tắt",
-        "en": "summary"
+        "vi": "Tóm tắt",
+        "en": "Summary"
       },
       "type": "text"
     },
     {
       "key": "key_points",
       "label": {
-        "vi": "điểm chính",
-        "en": "key points"
+        "vi": "Điểm chính",
+        "en": "Key points"
       },
       "type": "json"
     },
     {
       "key": "deadlines",
       "label": {
-        "vi": "hạn chót",
-        "en": "deadlines"
+        "vi": "Hạn chót",
+        "en": "Deadlines"
       },
       "type": "json"
     },
     {
       "key": "risks",
       "label": {
-        "vi": "rủi ro",
-        "en": "risks"
+        "vi": "Rủi ro",
+        "en": "Risks"
       },
       "type": "json"
     }
@@ -738,32 +738,32 @@
     {
       "key": "subject",
       "label": {
-        "vi": "môn hoặc chủ đề",
-        "en": "subject"
+        "vi": "Môn hoặc chủ đề",
+        "en": "Subject"
       },
       "type": "text"
     },
     {
       "key": "key_ideas",
       "label": {
-        "vi": "ý chính",
-        "en": "key ideas"
+        "vi": "Ý chính",
+        "en": "Key ideas"
       },
       "type": "json"
     },
     {
       "key": "definitions",
       "label": {
-        "vi": "định nghĩa",
-        "en": "definitions"
+        "vi": "Định nghĩa",
+        "en": "Definitions"
       },
       "type": "json"
     },
     {
       "key": "questions",
       "label": {
-        "vi": "câu hỏi",
-        "en": "questions"
+        "vi": "Câu hỏi",
+        "en": "Questions"
       },
       "type": "json"
     }
@@ -772,32 +772,32 @@
     {
       "key": "title",
       "label": {
-        "vi": "tiêu đề",
-        "en": "title"
+        "vi": "Tiêu đề",
+        "en": "Title"
       },
       "type": "text"
     },
     {
       "key": "summary",
       "label": {
-        "vi": "tóm tắt",
-        "en": "summary"
+        "vi": "Tóm tắt",
+        "en": "Summary"
       },
       "type": "text"
     },
     {
       "key": "tags",
       "label": {
-        "vi": "nhãn",
-        "en": "tags"
+        "vi": "Nhãn",
+        "en": "Tags"
       },
       "type": "json"
     },
     {
       "key": "next_experiment",
       "label": {
-        "vi": "bước thử tiếp theo",
-        "en": "next experiment"
+        "vi": "Bước thử tiếp theo",
+        "en": "Next experiment"
       },
       "type": "text"
     }
@@ -806,24 +806,24 @@
     {
       "key": "customer",
       "label": {
-        "vi": "khách hàng",
-        "en": "customer"
+        "vi": "Khách hàng",
+        "en": "Customer"
       },
       "type": "text"
     },
     {
       "key": "issue",
       "label": {
-        "vi": "vấn đề",
-        "en": "issue"
+        "vi": "Vấn đề",
+        "en": "Issue"
       },
       "type": "text"
     },
     {
       "key": "sentiment",
       "label": {
-        "vi": "thái độ",
-        "en": "sentiment"
+        "vi": "Thái độ",
+        "en": "Sentiment"
       },
       "type": "text",
       "options": [
@@ -835,8 +835,8 @@
     {
       "key": "severity",
       "label": {
-        "vi": "mức độ",
-        "en": "severity"
+        "vi": "Mức độ",
+        "en": "Severity"
       },
       "type": "text",
       "options": [
@@ -848,8 +848,8 @@
     {
       "key": "suggested_reply",
       "label": {
-        "vi": "câu trả lời gợi ý",
-        "en": "suggested reply"
+        "vi": "Câu trả lời gợi ý",
+        "en": "Suggested reply"
       },
       "type": "text"
     }
@@ -858,40 +858,40 @@
     {
       "key": "total",
       "label": {
-        "vi": "tổng tiền",
-        "en": "total"
+        "vi": "Tổng tiền",
+        "en": "Total"
       },
       "type": "number"
     },
     {
       "key": "merchant",
       "label": {
-        "vi": "nơi mua",
-        "en": "merchant"
+        "vi": "Nơi mua",
+        "en": "Merchant"
       },
       "type": "text"
     },
     {
       "key": "date",
       "label": {
-        "vi": "ngày",
-        "en": "date"
+        "vi": "Ngày",
+        "en": "Date"
       },
       "type": "date"
     },
     {
       "key": "category",
       "label": {
-        "vi": "nhóm chi",
-        "en": "category"
+        "vi": "Nhóm chi",
+        "en": "Category"
       },
       "type": "text"
     },
     {
       "key": "items",
       "label": {
-        "vi": "danh sách món",
-        "en": "items"
+        "vi": "Danh sách món",
+        "en": "Items"
       },
       "type": "json"
     }
@@ -900,24 +900,24 @@
     {
       "key": "item",
       "label": {
-        "vi": "đồ vật",
-        "en": "item"
+        "vi": "Đồ vật",
+        "en": "Item"
       },
       "type": "text"
     },
     {
       "key": "location",
       "label": {
-        "vi": "vị trí",
-        "en": "location"
+        "vi": "Vị trí",
+        "en": "Location"
       },
       "type": "text"
     },
     {
       "key": "description",
       "label": {
-        "vi": "mô tả",
-        "en": "description"
+        "vi": "Mô tả",
+        "en": "Description"
       },
       "type": "text"
     }
@@ -926,40 +926,40 @@
     {
       "key": "total",
       "label": {
-        "vi": "tổng tiền",
-        "en": "total"
+        "vi": "Tổng tiền",
+        "en": "Total"
       },
       "type": "number"
     },
     {
       "key": "merchant",
       "label": {
-        "vi": "nơi mua",
-        "en": "merchant"
+        "vi": "Nơi mua",
+        "en": "Merchant"
       },
       "type": "text"
     },
     {
       "key": "date",
       "label": {
-        "vi": "ngày",
-        "en": "date"
+        "vi": "Ngày",
+        "en": "Date"
       },
       "type": "date"
     },
     {
       "key": "category",
       "label": {
-        "vi": "nhóm chi",
-        "en": "category"
+        "vi": "Nhóm chi",
+        "en": "Category"
       },
       "type": "text"
     },
     {
       "key": "items",
       "label": {
-        "vi": "danh sách món",
-        "en": "items"
+        "vi": "Danh sách món",
+        "en": "Items"
       },
       "type": "json"
     }
@@ -968,24 +968,24 @@
     {
       "key": "title",
       "label": {
-        "vi": "tiêu đề",
-        "en": "title"
+        "vi": "Tiêu đề",
+        "en": "Title"
       },
       "type": "text"
     },
     {
       "key": "summary",
       "label": {
-        "vi": "tóm tắt",
-        "en": "summary"
+        "vi": "Tóm tắt",
+        "en": "Summary"
       },
       "type": "text"
     },
     {
       "key": "tags",
       "label": {
-        "vi": "nhãn",
-        "en": "tags"
+        "vi": "Nhãn",
+        "en": "Tags"
       },
       "type": "json"
     }
@@ -994,24 +994,24 @@
     {
       "key": "title",
       "label": {
-        "vi": "tiêu đề",
-        "en": "title"
+        "vi": "Tiêu đề",
+        "en": "Title"
       },
       "type": "text"
     },
     {
       "key": "document_type",
       "label": {
-        "vi": "loại tài liệu",
-        "en": "document type"
+        "vi": "Loại tài liệu",
+        "en": "Document type"
       },
       "type": "text"
     },
     {
       "key": "summary",
       "label": {
-        "vi": "tóm tắt",
-        "en": "summary"
+        "vi": "Tóm tắt",
+        "en": "Summary"
       },
       "type": "text"
     }
@@ -1020,24 +1020,24 @@
     {
       "key": "incident",
       "label": {
-        "vi": "sự việc",
-        "en": "incident"
+        "vi": "Sự việc",
+        "en": "Incident"
       },
       "type": "text"
     },
     {
       "key": "location",
       "label": {
-        "vi": "vị trí",
-        "en": "location"
+        "vi": "Vị trí",
+        "en": "Location"
       },
       "type": "text"
     },
     {
       "key": "severity",
       "label": {
-        "vi": "mức độ",
-        "en": "severity"
+        "vi": "Mức độ",
+        "en": "Severity"
       },
       "type": "text",
       "options": [
@@ -1049,8 +1049,8 @@
     {
       "key": "action",
       "label": {
-        "vi": "hướng xử lý",
-        "en": "action"
+        "vi": "Hướng xử lý",
+        "en": "Action"
       },
       "type": "text"
     }
@@ -1059,40 +1059,40 @@
     {
       "key": "total",
       "label": {
-        "vi": "tổng tiền",
-        "en": "total"
+        "vi": "Tổng tiền",
+        "en": "Total"
       },
       "type": "number"
     },
     {
       "key": "merchant",
       "label": {
-        "vi": "nơi mua",
-        "en": "merchant"
+        "vi": "Nơi mua",
+        "en": "Merchant"
       },
       "type": "text"
     },
     {
       "key": "date",
       "label": {
-        "vi": "ngày",
-        "en": "date"
+        "vi": "Ngày",
+        "en": "Date"
       },
       "type": "date"
     },
     {
       "key": "category",
       "label": {
-        "vi": "nhóm chi",
-        "en": "category"
+        "vi": "Nhóm chi",
+        "en": "Category"
       },
       "type": "text"
     },
     {
       "key": "items",
       "label": {
-        "vi": "danh sách món",
-        "en": "items"
+        "vi": "Danh sách món",
+        "en": "Items"
       },
       "type": "json"
     }
@@ -1101,32 +1101,32 @@
     {
       "key": "amount",
       "label": {
-        "vi": "số tiền",
-        "en": "amount"
+        "vi": "Số tiền",
+        "en": "Amount"
       },
       "type": "number"
     },
     {
       "key": "from",
       "label": {
-        "vi": "bên giao",
-        "en": "from"
+        "vi": "Bên giao",
+        "en": "From"
       },
       "type": "text"
     },
     {
       "key": "date",
       "label": {
-        "vi": "ngày",
-        "en": "date"
+        "vi": "Ngày",
+        "en": "Date"
       },
       "type": "date"
     },
     {
       "key": "note",
       "label": {
-        "vi": "ghi chú",
-        "en": "note"
+        "vi": "Ghi chú",
+        "en": "Note"
       },
       "type": "text"
     }
