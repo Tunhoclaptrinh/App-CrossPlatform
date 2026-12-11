@@ -1148,4 +1148,14 @@ Launcher icon (11/12/2026): the moon-rabbit mascot head on a rose gradient, as a
 - Server tests run against `dist`: build first (`npm run build && npm test`).
 
 ### AI money book on Make (11/12/2026)
-- `scripts/gen_make_money_book.py` builds the Make blueprint `07_so_tai_chinh_ai.json`, its sheet template, guide and catalog entry `ai-money-book` (listed first under the expense template): one Gemini step picks the table (Chi tiêu, Thu nhập, Tiết kiệm, Nợ cho vay), one Sheets step appends the row, and an unsure model asks back. Add a table in `TABLES` and rerun. Not yet imported into a real Make account.
+- `scripts/gen_make_money_book.py` builds the Make blueprint `07_so_tai_chinh_ai.json`, its guide and catalog entry `ai-money-book`: Make calls the AI (gemini-3.8-flash, then gemini-3.5-flash-lite, then openrouter/free) and `server/deploy/make/sheets/so_tai_chinh.gs` writes the user's private spreadsheet and any linked shared funds from whatever columns each tab has (adds rows, appends columns and tables on request, asks back when a value does not fit). Not yet run in a real Make or Google account.
+
+### Simple receipt template for Make (11/12/2026)
+- Catalog entry `receipt-drive-sheets` (`server/deploy/make/workflows/08_hoa_don_drive_sheets.json`, guide `09_HOA_DON_DON_GIAN_GUIDE.md`): webhook → Google Drive upload → Google Sheets row → reply, with no AI or Apps Script. Amount, vendor and category come from `data.fields` as the user entered them. A first import showed empty File Name and Data (wrong Drive mapper keys, since fixed); the fixed file has not been re-imported.
+
+## Workflow templates: featured and imported (11/12/2026)
+- The Template library shows "Mẫu quy trình": the bundled `ai-invoice-drive` Make scenario first, then the user's imports. It is also first on the expense template screen (`FEATURED_WORKFLOW_ID`).
+- Imports (file picker or paste) go through `sanitizeBlueprint` before anything is stored: connections, webhooks, resource ids, e-mail addresses are removed; keys and secrets become `DAN_*` placeholders. Imported templates live in AsyncStorage (`@evesense_custom_templates_v1`, 20 at most), not in `useAppStore` or backups.
+- A template with placeholders offers "Điền khóa": typed values go only into the copied text or saved file and are never stored.
+- The cleaner works by key names and known key formats; a secret under an unusual name can pass, so check a file before sharing it.
+- `ai-invoice-drive` is the Gemini scenario that ran in Make on 11/12/2026 with one synthetic receipt, with account values stripped; the stripped file itself has not been re-imported.

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "revision": "f279224981585038d3c59119838090d27439b90163f7555c8b8d627d7d64c6e0",
+  "revision": "f5d2263817380f38edea082367854ff24b6c571f98fc7830e594fee3615331ce",
   "workflows": [
     {
       "schemaVersion": 1,
@@ -597,6 +597,74 @@
     },
     {
       "schemaVersion": 1,
+      "id": "ai-invoice-drive",
+      "version": "1.0.0",
+      "provider": "make",
+      "readiness": "setup_required",
+      "templateId": "expense",
+      "name": {
+        "vi": "Chụp hóa đơn, AI ghi bảng",
+        "en": "Snap a receipt, AI fills the sheet"
+      },
+      "summary": {
+        "vi": "Chỉ cần gửi ảnh: lưu vào Google Drive, Gemini đọc số tiền, nơi bán, danh mục rồi thêm một dòng vào bảng chi tiêu.",
+        "en": "Send a photo only: save it to Drive, let Gemini read amount, vendor and category, then add a sheet row."
+      },
+      "category": "expense",
+      "inputs": [
+        "image",
+        "text"
+      ],
+      "requiredInputs": [
+        "image"
+      ],
+      "inputPolicy": "all_required",
+      "outputs": [
+        "drive_file",
+        "sheets_row",
+        "ai_reply"
+      ],
+      "requirements": [
+        "gemini",
+        "google_drive",
+        "google_sheets"
+      ],
+      "reviewRequired": true,
+      "offlineSupported": false,
+      "model": {
+        "execution": "external_workflow",
+        "capabilities": [
+          "image",
+          "text"
+        ],
+        "configurable": true
+      },
+      "artifact": {
+        "path": "deploy/make/workflows/09_hoa_don_ai_drive_sheets.json",
+        "sha256": "297ab74c7dbe1d728a9d088c65d88b23762aac97663166c65486b7b866dc055e"
+      },
+      "guidePath": "deploy/make/09_HOA_DON_DON_GIAN_GUIDE.md",
+      "setup": [
+        {
+          "vi": "Trong Make: scenario mới → Import Blueprint → Add webhook và dán địa chỉ vào kết nối Make của app.",
+          "en": "In Make: new scenario → Import Blueprint → add the webhook and paste its address into the app connection."
+        },
+        {
+          "vi": "Chọn tài khoản và thư mục ở module Drive; chọn file và tab \"Chi tiêu\" ở module Sheets.",
+          "en": "Pick the account and folder in the Drive step; pick the spreadsheet and the \"Chi tiêu\" tab in the Sheets step."
+        },
+        {
+          "vi": "Dán khóa Gemini (aistudio.google.com) vào header x-goog-api-key của module \"Gemini đọc hóa đơn\".",
+          "en": "Paste your Gemini key (aistudio.google.com) into the x-goog-api-key header of the Gemini step."
+        },
+        {
+          "vi": "Bật scenario (Immediately), rồi gửi một ảnh hóa đơn từ app.",
+          "en": "Switch the scenario on, then send a receipt photo from the app."
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
       "id": "ai-maintenance-request",
       "version": "1.0.0",
       "provider": "n8n",
@@ -778,7 +846,7 @@
     {
       "schemaVersion": 1,
       "id": "ai-money-book",
-      "version": "1.0.0",
+      "version": "1.2.0",
       "provider": "make",
       "readiness": "setup_required",
       "templateId": "expense",
@@ -787,8 +855,8 @@
         "en": "AI money book"
       },
       "summary": {
-        "vi": "Chụp hóa đơn hoặc nhắn một câu, AI ghi vào đúng bảng: chi tiêu, thu nhập, tiết kiệm, nợ.",
-        "en": "Snap a receipt or write a line; AI files it under expenses, income, savings or debts."
+        "vi": "Chụp hóa đơn hoặc nhắn một câu, AI ghi vào bảng chi tiêu hoặc sổ tiết kiệm của bạn, có AI dự phòng.",
+        "en": "Snap a receipt or write a line; AI files it in your expense or savings sheet, with fallbacks."
       },
       "category": "expense",
       "inputs": [
@@ -820,29 +888,29 @@
       },
       "artifact": {
         "path": "deploy/make/workflows/07_so_tai_chinh_ai.json",
-        "sha256": "7a6101a54f636995f26377c0eb3a20da8ba9bb61dc160b299ab06804e39dd9a4"
+        "sha256": "017463f99d4b88e6cdbd5ba4fcd7a02f574ad3c4990565594ffba6de5d192081"
       },
       "guidePath": "deploy/make/08_SO_TAI_CHINH_GUIDE.md",
       "setup": [
         {
-          "vi": "Tạo Google Trang tính có 4 tab: Chi tiêu, Thu nhập, Tiết kiệm, Nợ cho vay (hoặc tải lên file mẫu So_tai_chinh_EveSense.xlsx), rồi chép ID trong địa chỉ.",
-          "en": "Make a Google Sheet with the tabs Chi tiêu, Thu nhập, Tiết kiệm, Nợ cho vay (or upload So_tai_chinh_EveSense.xlsx) and copy its id."
+          "vi": "Tạo một file Google Trang tính riêng tên \"Sổ tài chính\" (không chia sẻ) → Tiện ích mở rộng → Apps Script, dán toàn bộ so_tai_chinh.gs, lưu, chạy hàm setup, chép mã bí mật; rồi dán link từng quỹ chung vào tab \"Sổ liên kết\".",
+          "en": "Create a private Google Sheet → Extensions → Apps Script, paste so_tai_chinh.gs, run setup, copy the secret; then list each shared fund in the \"Sổ liên kết\" tab."
         },
         {
-          "vi": "Trong Make: tạo scenario mới → ba chấm → Import Blueprint → chọn file vừa lưu.",
-          "en": "In Make: new scenario → three dots → Import Blueprint → pick the saved file."
+          "vi": "Trong Apps Script: Triển khai → Tùy chọn triển khai mới → Ứng dụng web; chạy bằng tên bạn, quyền truy cập \"Bất kỳ ai\"; chép địa chỉ /exec.",
+          "en": "Deploy → New deployment → Web app; execute as you, access \"Anyone\"; copy the /exec address."
         },
         {
-          "vi": "Bấm \"Nhận từ EveSense\" → Add để tạo webhook, chép địa chỉ dán vào kết nối Make của app.",
-          "en": "Open \"Nhận từ EveSense\" → Add to create the webhook, then paste its address into the app connection."
+          "vi": "Trong Make: tạo scenario mới → Import Blueprint → bấm \"Nhận từ EveSense\" → Add để tạo webhook, dán địa chỉ webhook vào kết nối Make của app.",
+          "en": "In Make: new scenario → Import Blueprint → create the webhook and paste its address into the app connection."
         },
         {
-          "vi": "Mở \"AI đọc ảnh và chọn bảng\", thay DAN_KHOA_GEMINI_VAO_DAY bằng khóa lấy ở aistudio.google.com.",
-          "en": "Open the AI step and replace DAN_KHOA_GEMINI_VAO_DAY with your key from aistudio.google.com."
+          "vi": "Điền địa chỉ /exec và mã bí mật vào các module bảng tính; khóa Gemini (aistudio.google.com) vào AI chính và AI dự phòng 1.",
+          "en": "Put the /exec address and secret into the sheet modules; your Gemini key (aistudio.google.com) into the first two AI steps."
         },
         {
-          "vi": "Mở \"Ghi vào đúng bảng\": thêm kết nối Google, dán ID bảng tính, rồi bật scenario.",
-          "en": "Open the Sheets step: add the Google connection, paste the spreadsheet id, then switch the scenario on."
+          "vi": "Tùy chọn: điền khóa openrouter.ai vào \"AI dự phòng 2\". Bật scenario rồi gửi thử một khoản.",
+          "en": "Optional: put an openrouter.ai key into the second fallback. Switch the scenario on and send a test entry."
         }
       ]
     },
@@ -1546,7 +1614,7 @@
       },
       "artifact": {
         "path": "deploy/make/workflows/06_expense_evidence_drive_sheets.json",
-        "sha256": "159b365d0ee42725443cb5700cfda31604ed93a2a605525bd93aa7dacdeb181e"
+        "sha256": "e698ed0a66593541caa66a1f861b42c8132c9069c36a043edd9b41f10484d045"
       },
       "guidePath": "deploy/make/06_EVIDENCE_SETUP.md",
       "setup": [
@@ -1687,6 +1755,72 @@
     },
     {
       "schemaVersion": 1,
+      "id": "receipt-drive-sheets",
+      "version": "1.0.0",
+      "provider": "make",
+      "readiness": "setup_required",
+      "templateId": "expense",
+      "name": {
+        "vi": "Hóa đơn → Drive + bảng chi tiêu",
+        "en": "Receipt to Drive and sheet"
+      },
+      "summary": {
+        "vi": "Không AI: lưu ảnh hóa đơn vào Google Drive và thêm một dòng vào bảng Chi tiêu từ số tiền, nơi bán, danh mục bạn nhập.",
+        "en": "No AI: save the receipt photo to Google Drive and add a sheet row from the amount, vendor and category you enter."
+      },
+      "category": "expense",
+      "inputs": [
+        "image",
+        "text"
+      ],
+      "requiredInputs": [
+        "image"
+      ],
+      "inputPolicy": "all_required",
+      "outputs": [
+        "drive_file",
+        "sheets_row"
+      ],
+      "requirements": [
+        "google_drive",
+        "google_sheets"
+      ],
+      "reviewRequired": true,
+      "offlineSupported": false,
+      "model": {
+        "execution": "external_workflow",
+        "capabilities": [
+          "image",
+          "text"
+        ],
+        "configurable": true
+      },
+      "artifact": {
+        "path": "deploy/make/workflows/08_hoa_don_drive_sheets.json",
+        "sha256": "3d2285c7c9a40c3a40edc8f6edbc374e7d9f9ca124c8ee8e2e79c2057a205bea"
+      },
+      "guidePath": "deploy/make/09_HOA_DON_DON_GIAN_GUIDE.md",
+      "setup": [
+        {
+          "vi": "Chuẩn bị tab \"Chi tiêu\" có dòng tiêu đề: Ngày, Số tiền, Danh mục, Nơi mua, Người chi, Cách trả, Ghi chú, Ảnh hóa đơn, Mã.",
+          "en": "Prepare a \"Chi tiêu\" tab with the header row: Ngày, Số tiền, Danh mục, Nơi mua, Người chi, Cách trả, Ghi chú, Ảnh hóa đơn, Mã."
+        },
+        {
+          "vi": "Trong Make: scenario mới → Import Blueprint → tạo webhook và dán địa chỉ vào kết nối Make của app.",
+          "en": "In Make: new scenario → Import Blueprint → create the webhook and paste its address into the app connection."
+        },
+        {
+          "vi": "Chọn tài khoản và thư mục ở module Drive; chọn file và tab ở module Sheets.",
+          "en": "Pick the account and folder in the Drive step; pick the spreadsheet and tab in the Sheets step."
+        },
+        {
+          "vi": "Bật scenario. Trong app, chụp hóa đơn, nhập số tiền, nơi bán, danh mục rồi gửi.",
+          "en": "Switch the scenario on. In the app, attach a receipt, enter amount, vendor and category, then send."
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
       "id": "universal-router",
       "version": "1.0.0",
       "provider": "make",
@@ -1732,7 +1866,7 @@
       },
       "artifact": {
         "path": "deploy/make/workflows/05_gemini_universal_multimodal_router.json",
-        "sha256": "a50a9cec85eebd5dcd73a80500cf5e0f7d963986b840fe7061596266b6f80286"
+        "sha256": "27138a220ba5b91cc7f03259b9f2ccd294bc85334148192e642c7e84ec4dac01"
       },
       "guidePath": "deploy/make/05_UNIVERSAL_ROUTER_SETUP.md",
       "setup": [
