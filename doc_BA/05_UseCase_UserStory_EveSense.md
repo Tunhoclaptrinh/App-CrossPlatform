@@ -28,6 +28,7 @@ Dự án: EveSense – Nút hành động di động (Mobile Action Node) cho qu
 | 2.3 | 11/12/2026 | BA | Cập nhật theo bản dựng ngày 11/12/2026: UC-04 thêm luồng thay thế cho nội dung chia sẻ từ ứng dụng khác, chọn nơi nhận, trò chuyện AI nhiều lượt, câu hỏi bổ sung của AI, nghe tiếp và ngoại lệ chờ phản hồi 30 giây; làm rõ khác biệt giữa thời gian chờ 30 giây (UC-04) và đếm ngược 15 giây (UC-08); UC-01, UC-07 rút gọn thêm xuất luồng mẫu, chi tiết mục trên máy và nhắc việc. Thêm US-37 – US-43, tổng 43 story, 176 SP; story point của phần mới là ước lượng đề xuất, FR tương ứng chưa có trong FRS. |
 | 3.0 | 11/12/2026 | BA | Chuẩn hóa ngôn ngữ cho người đọc nghiệp vụ: thay thuật ngữ kỹ thuật bằng cách diễn đạt thường, thêm bảng thuật ngữ, chi tiết kỹ thuật chuyển về SRS/FRS. Khớp định vị mới của Business Case v3.0 (nhóm triển khai và duy trì cho doanh nghiệp nhỏ, bộ định tuyến AI): UC-04 thêm A11 (chào hỏi, ngoài phạm vi); UC-01 thêm nhập mẫu; thêm US-44, tổng 44 story, 179 SP. US-37 – US-44 truy vết về FR-44 – FR-52 mới của SRS/FRS v3.0. |
 | 3.1 | 11/12/2026 | BA | Theo góp ý của nhóm: giữ 3 gói – Miễn phí (cá nhân, nút hành động, là sản phẩm gốc), Cao cấp (tính năng nâng cao cho cả cá nhân và doanh nghiệp), Doanh nghiệp (B2B: thiết lập quy trình tự động, hướng kinh doanh chính); đổi tên gói Cơ bản thành Miễn phí; bổ sung lại mô tả khái quát sản phẩm theo bản v2.x. Nội dung nghiệp vụ và tính năng giữ nguyên. |
+| 3.1 | 12/12/2026 | BA | UC-05, US-17, US-18 chuyển sang gói Miễn phí, tác nhân Người dùng. Vẽ lại sơ đồ use case tổng quát (UC-05 nối với Người dùng; tác nhân Người vận hành / Quản trị viên Gateway). |
 
 **Danh sách rà soát và phê duyệt**
 
@@ -48,7 +49,7 @@ Tài liệu mô tả yêu cầu của EveSense dưới hai góc nhìn:
 - **Use case:** tương tác giữa tác nhân và hệ thống theo từng kịch bản (luồng chính, thay thế, ngoại lệ); làm cơ sở thiết kế màn hình và ca kiểm thử.
 - **User story:** nhu cầu dạng *"Là [ai], tôi muốn [gì] để [lợi ích gì]"* kèm tiêu chí chấp nhận; là Product Backlog của nhóm.
 
-Use case và user story truy vết về BR (BRD ES-AUTO-BRD-01 v3.0) và FR (SRS ES-AUTO-SRS-01 v3.0, FRS ES-AUTO-FRS-01 v3.0). Các use case mô tả hành vi của EveSense; việc xử lý nghiệp vụ (ghi sổ, phân loại, duyệt) thuộc quy trình đích và không được đặc tả ở đây.
+Use case và user story truy vết về BR (BRD ES-AUTO-BRD-01 v3.1) và FR (SRS ES-AUTO-SRS-01 v3.1, FRS ES-AUTO-FRS-01 v3.1). Các use case mô tả hành vi của EveSense; việc xử lý nghiệp vụ (ghi sổ, phân loại, duyệt) thuộc quy trình đích và không được đặc tả ở đây.
 
 EveSense xuất phát là nút hành động miễn phí cho cá nhân; gói Cao cấp thêm tính năng nâng cao cho cả cá nhân và doanh nghiệp; gói Doanh nghiệp (B2B, hướng kinh doanh chính) thêm Gateway, quản lý thiết bị và dịch vụ thiết lập quy trình tự động. Cột "Gói" ở các bảng ghi gói thấp nhất có chức năng đó.
 
@@ -70,7 +71,7 @@ Tài liệu viết cho người đọc nghiệp vụ. Chi tiết kỹ thuật (�
 | Tác nhân | Loại | Vai trò | Gói |
 | --- | --- | --- | --- |
 | Người dùng | Chính, con người | Tạo tác vụ, ghi nhận, gửi, theo dõi. Gồm người dùng cá nhân, người dùng nâng cao và nhân viên của doanh nghiệp | Mọi gói |
-| Người dùng Cao cấp | Chính, con người (kế thừa Người dùng) | Dùng thêm lắc máy, phím tắt, hỏi lại, đọc phản hồi, AI trên máy, sao lưu mã hóa | Cao cấp, Doanh nghiệp |
+| Người dùng Cao cấp | Chính, con người (kế thừa Người dùng) | Dùng thêm hỏi lại, đọc phản hồi, AI trên máy, sao lưu mã hóa | Cao cấp, Doanh nghiệp |
 | Quản trị viên (của doanh nghiệp hoặc nhóm triển khai) | Chính, con người | Cài Gateway, phát cấu hình, quản lý thiết bị; với doanh nghiệp không có người làm kỹ thuật, nhóm triển khai đảm nhận | Doanh nghiệp |
 | Quy trình đích | Phụ, hệ thống ngoài | Make, n8n, Zapier, quy trình riêng hoặc quy trình nội bộ sau Gateway; thường bắt đầu bằng bộ định tuyến AI; nhận dữ liệu, trả phản hồi, gửi yêu cầu hỏi lại | Mọi gói |
 | EveSense Gateway | Phụ, hệ thống của doanh nghiệp | Nhận phong bì mã hóa, kiểm tra, chuyển tiếp | Doanh nghiệp |
@@ -109,8 +110,8 @@ flowchart LR
         UC12(["UC-12 Quản trị thiết bị, phát cấu hình"])
     end
 
-    U --- UC01 & UC02 & UC03 & UC04 & UC07 & UC14 & UC13
-    P --- UC05 & UC08 & UC09 & UC10
+    U --- UC01 & UC02 & UC03 & UC04 & UC05 & UC07 & UC14 & UC13
+    P --- UC08 & UC09 & UC10
     P -. "kế thừa" .-> U
     A --- UC12
     UC04 -. "«include»" .-> UC06
@@ -129,12 +130,12 @@ flowchart LR
     classDef ent fill:#dcfce7,stroke:#16a34a,stroke-width:1.5px,color:#14532d;
     class U,P,A actor;
     class W,G ext;
-    class UC01,UC02,UC03,UC04,UC06,UC07,UC13,UC14 uc;
-    class UC05,UC08,UC09,UC10 pro;
+    class UC01,UC02,UC03,UC04,UC05,UC06,UC07,UC13,UC14 uc;
+    class UC08,UC09,UC10 pro;
     class UC11,UC12 ent;
 ```
 
-*Hình 1 – Sơ đồ use case tổng quát (xanh dương: gói Miễn phí; vàng: Cao cấp; xanh lá: Doanh nghiệp). UC-13 thuộc phạm vi nhưng chưa có trong bản dựng.*
+*Hình 1 – Sơ đồ use case tổng quát (xanh dương: gói Miễn phí; vàng: Cao cấp; xanh lá: Gateway, từ gói Cao cấp và trọn gói khi triển khai Doanh nghiệp). UC-13 thuộc phạm vi nhưng chưa có trong bản dựng.*
 
 # 4. Danh sách use case
 
@@ -144,14 +145,14 @@ flowchart LR
 | UC-02 | Thêm và kiểm tra kết nối | Người dùng | Có đích gửi hoạt động, bí mật an toàn | FR-03, FR-04, FR-06, FR-25, FR-26 | Miễn phí | Cao |
 | UC-03 | Ghép nối bằng mã QR | Người dùng | Thêm kết nối không phải gõ địa chỉ, khóa | FR-05 | Miễn phí | Cao |
 | UC-04 | Ghi nhận và gửi | Người dùng | Đưa thông tin vào quy trình, nhận phản hồi | FR-07 – FR-11, FR-14, FR-15, FR-20, FR-24, FR-36 – FR-42 | Miễn phí | Cao |
-| UC-05 | Kích hoạt bằng lắc máy / phím tắt | Người dùng Cao cấp | Mở tác vụ khi bận tay | FR-12, FR-13, FR-43 | Cao cấp | Vừa |
+| UC-05 | Kích hoạt bằng lắc máy / phím tắt | Người dùng | Mở tác vụ khi bận tay | FR-12, FR-13, FR-43 | Miễn phí | Vừa |
 | UC-06 | Tự gửi lại | Bộ hẹn giờ của ứng dụng | Không mất, không trùng khi lỗi tạm thời | FR-14 – FR-16 | Miễn phí | Cao |
 | UC-07 | Xem mục chờ và lịch sử | Người dùng | Biết lần gửi đã tới đâu; gửi lại, xóa | FR-17, FR-18 | Miễn phí | Cao |
 | UC-08 | Trả lời yêu cầu hỏi lại | Người dùng Cao cấp | Quyết định ngay trên điện thoại | FR-21 | Cao cấp | Vừa |
 | UC-09 | Nghe phản hồi, dùng AI trên máy | Người dùng Cao cấp | Nhận phản hồi không cần nhìn; gợi ý khi không có mạng | FR-22, FR-23 | Cao cấp | Thấp |
 | UC-10 | Sao lưu và khôi phục cấu hình | Người dùng Cao cấp | Chuyển máy không phải cấu hình lại | FR-27 | Cao cấp | Vừa |
-| UC-11 | Gateway tiếp nhận và chuyển tiếp | EveSense Gateway | Chỉ dữ liệu hợp lệ vào quy trình nội bộ | FR-28 – FR-31 | Doanh nghiệp | Cao |
-| UC-12 | Quản trị thiết bị, phát cấu hình | Quản trị viên | Kiểm soát thiết bị; triển khai nhanh cho đội | FR-32, FR-33 | Doanh nghiệp | Cao |
+| UC-11 | Gateway tiếp nhận và chuyển tiếp | EveSense Gateway | Chỉ dữ liệu hợp lệ vào quy trình riêng/nội bộ | FR-28 – FR-31 | Cao cấp | Cao |
+| UC-12 | Quản trị thiết bị, phát cấu hình | Người vận hành / Quản trị viên Gateway | Kiểm soát thiết bị; ghép nối nhanh qua QR | FR-32, FR-33 | Cao cấp | Cao |
 | UC-13 | Kích hoạt gói | Người dùng | Mở tính năng theo gói | FR-34, FR-35 | Tất cả | Vừa |
 | UC-14 | Lưu trên máy, gửi sau | Người dùng | Ghi nhận khi chưa có hoặc chưa muốn gửi tới đích | FR-19 | Miễn phí | Vừa |
 
@@ -437,7 +438,7 @@ Ghi chú hiện trạng: Gateway tạo liên kết ghép nối dùng một lần
 | US-07 | Là người dùng, tôi muốn nói thay vì gõ để ghi nhận khi đang di chuyển. | Cho trước quyền micro đã cấp, Khi nói một câu tiếng Việt, Thì văn bản hiện trong ô ghi chú và sửa được trước khi gửi. | M | 3 | UC-04 / FR-09 | Có |
 | US-08 | Là người dùng, tôi muốn viết một ghi chú ngắn kèm ảnh để quy trình có thêm ngữ cảnh. | Cho trước bảng thu nhận đang mở, Khi nhập chữ và gửi, Thì nội dung chữ có trong lần gửi tới nơi nhận. | M | 2 | UC-04 / FR-10 | Có |
 | US-09 | Là người dùng, tôi muốn xem lại trước khi gửi và được hỏi trước khi bỏ bản nháp để không gửi nhầm hay mất nội dung. | Cho trước bản nháp có nội dung, Khi đóng bảng, Thì ứng dụng hỏi "Bỏ bản nháp chưa gửi?" với Tiếp tục sửa / Bỏ bản nháp. | M | 3 | UC-04 / FR-11 | Có |
-| US-32 | Là người dùng, tôi muốn sửa số tiền, nơi bán, danh mục thành từng trường để quy trình nhận dữ liệu có cấu trúc. | Cho trước bản nháp chi tiêu, Khi sửa số tiền và thêm trường tự đặt, Thì lần gửi chứa đúng giá trị; không thêm được trường thứ 7. | S | 3 | UC-04 / FR-36 | Có |
+| US-32 | Là người dùng, tôi muốn chỉnh sửa nội dung thành từng trường có cấu trúc theo mẫu tác vụ (như mức độ lỗi, thông tin đối tác, hạng mục, số liệu…) để quy trình nhận dữ liệu chuẩn xác. | Cho trước bản nháp của một mẫu tác vụ có trường cấu trúc, Khi sửa giá trị trường và thêm trường tự đặt, Thì lần gửi chứa đúng các trường đó; tối đa 6 trường tự đặt. | S | 3 | UC-04 / FR-36 | Có |
 | US-33 | Là người dùng, tôi muốn thêm tệp, vị trí và chữ quét từ ảnh, che phần riêng tư trên ảnh trước khi gửi. | Cho trước một ảnh, Khi che một vùng rồi dùng ảnh, Thì ảnh gửi đi là ảnh đã che; tệp quá 2 MB bị từ chối. | S | 5 | UC-04 / FR-37 | Có |
 | US-34 | Là người đang bận tay, tôi muốn giữ mic để ghi âm hoặc dùng rảnh tay mà không sợ bị gửi tự động. | Cho trước chế độ rảnh tay, Khi nói xong và thoát, Thì lời nói nằm trong bản nháp và chưa gửi gì. | S | 5 | UC-04 / FR-38 | Có |
 | US-35 | Là người dùng, tôi muốn hẹn giờ, chờ Wi-Fi hoặc gửi nhiều nơi để chủ động về thời điểm và đích. | Cho trước bản ghi hẹn sau 1 giờ, Khi ứng dụng đang mở và đến giờ, Thì gửi đúng một lần. | S | 5 | UC-04 / FR-40 | Có |
@@ -459,8 +460,8 @@ Ghi chú hiện trạng: Gateway tạo liên kết ghép nối dùng một lần
 | US-41 | Là người dùng, tôi muốn trả lời ngay trong khung trò chuyện khi AI cần thêm thông tin để việc không bị dừng giữa chừng. | Cho trước bộ định tuyến AI báo thiếu thông tin kèm câu hỏi và gợi ý, Khi chạm một gợi ý, Thì câu trả lời được gửi lại tới cùng kết nối; hiển thị tối đa 4 gợi ý, mỗi gợi ý ≤ 60 ký tự. | S | 5 | UC-04 / FR-47, FR-52 | Có |
 | US-42 | Là người dùng, tôi muốn đặt nhắc cho một mục trên máy để không quên xử lý việc đã ghi. | Cho trước mục có chữ "tối mai 7h", Khi bấm Nhắc tôi, Thì gợi ý đúng 19:00 ngày mai; Khi chọn thời điểm đã qua, Thì báo "Thời điểm này đã qua. Hãy chọn giờ khác."; xóa mục thì lời nhắc bị hủy. | S | 5 | UC-07 / FR-51 | Có (Android) |
 | **EP-05 – Tính năng Cao cấp** | | | | | | |
-| US-17 | Là người dùng Cao cấp, tôi muốn lắc máy để mở tác vụ khi đang bận tay. | Cho trước tác vụ đã gán cho cử chỉ lắc, Khi lắc máy ở màn hình chính, Thì đúng tác vụ đó mở ra một lần. | S | 3 | UC-05 / FR-12 | Có |
-| US-18 | Là người dùng Cao cấp, tôi muốn mở tác vụ từ phím tắt của hệ điều hành để không phải mở ứng dụng rồi tìm. | Cho trước tác vụ đã gán phím tắt, Khi chọn phím tắt từ biểu tượng ứng dụng, Thì bảng thu nhận của tác vụ mở thẳng. | S | 5 | UC-05 / FR-13 | Một phần |
+| US-17 | Là người dùng, tôi muốn lắc máy để mở tác vụ khi đang bận tay. | Cho trước tác vụ đã gán cho cử chỉ lắc, Khi lắc máy ở màn hình chính, Thì đúng tác vụ đó mở ra một lần. | S | 3 | UC-05 / FR-12 | Có |
+| US-18 | Là người dùng, tôi muốn mở tác vụ từ phím tắt của hệ điều hành để không phải mở ứng dụng rồi tìm. | Cho trước tác vụ đã gán phím tắt, Khi chọn phím tắt từ biểu tượng ứng dụng, Thì bảng thu nhận của tác vụ mở thẳng. | S | 5 | UC-05 / FR-13 | Một phần |
 | US-19 | Là người dùng Cao cấp, tôi muốn nghe phản hồi để không phải nhìn màn hình. | Cho trước đọc phản hồi đang bật, Khi nhận phản hồi tiếng Anh, Thì phản hồi được đọc bằng giọng tiếng Anh. | C | 2 | UC-09 / FR-22 | Có |
 | US-20 | Là người dùng Cao cấp, tôi muốn AI chạy trên máy để có phản hồi ngắn cả khi không có mạng mà dữ liệu không rời máy. | Cho trước máy đủ cấu hình và người dùng đồng ý tải, Khi lưu một ghi nhận trên máy, Thì nhận phản hồi một câu và không gửi gì tới dịch vụ AI bên ngoài. | C | 8 | UC-09 / FR-23 | Có |
 | US-21 | Là người dùng Cao cấp, tôi muốn dùng nhiều kết nối để mỗi tác vụ gửi tới đúng quy trình riêng. | Cho trước hai kết nối, Khi gán tác vụ A cho kết nối 1 và tác vụ B cho kết nối 2, Thì mỗi tác vụ gửi tới đúng kết nối của nó. | S | 3 | UC-02 / FR-06 | Có (chưa giới hạn theo gói) |
@@ -477,7 +478,7 @@ Ghi chú hiện trạng: Gateway tạo liên kết ghép nối dùng một lần
 
 ## 7.3 Kế hoạch phát hành
 
-Theo lộ trình Business Case v3.0 mục 8. Phần lớn backlog đã có trong bản dựng; các sprint tập trung vào phần còn thiếu, kiểm thử trên máy thật và chuẩn bị thí điểm. Mỗi sprint 2 tuần, nhóm 3 người.
+Theo lộ trình Business Case v3.1 mục 8. Phần lớn backlog đã có trong bản dựng; các sprint tập trung vào phần còn thiếu, kiểm thử trên máy thật và chuẩn bị thí điểm. Mỗi sprint 2 tuần, nhóm 3 người.
 
 | Sprint | Thời gian | Mục tiêu và hạng mục | User story | SP còn lại |
 | --- | --- | --- | --- | --- |

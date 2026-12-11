@@ -15,9 +15,9 @@ Mô tả bài toán nghiệp vụ của dự án EveSense
 
 # 1. Bối cảnh và vấn đề nghiệp vụ
 
-EveSense xuất phát là một **nút hành động miễn phí cho cá nhân**: chạm, chụp ảnh, nói hoặc gõ một câu, ứng dụng gửi thông tin vào đúng nơi người dùng đang lưu (Google Sheets, Notion, Make, n8n…), giữ lại khi mất mạng và báo kết quả. Sản phẩm có 3 gói: Miễn phí (cá nhân), Cao cấp (tính năng nâng cao cho cả cá nhân và doanh nghiệp) và Doanh nghiệp (B2B: nhóm thiết lập quy trình tự động cho doanh nghiệp). Gói Doanh nghiệp là hướng kinh doanh chính, vì doanh nghiệp có thiệt hại đo được bằng tiền và sẵn lòng trả cho người làm hộ, còn người dùng cá nhân ít trả phí. Vì vậy bài toán dưới đây tập trung vào doanh nghiệp.
+EveSense xuất phát là một **nút hành động miễn phí cho cá nhân**: chạm, chụp ảnh, nói hoặc gõ một câu, ứng dụng gửi thông tin vào đúng nơi người dùng đang lưu (Google Sheets, Notion, Make, n8n…), giữ lại khi mất mạng và báo kết quả. Sản phẩm có 3 gói: Miễn phí (cá nhân), Cao cấp (đầy đủ tính năng phần mềm nâng cao gồm cả Gateway mã hóa riêng cho cá nhân và doanh nghiệp tự vận hành, có hỗ trợ kỹ thuật khi cần) và Doanh nghiệp (B2B: kèm dịch vụ nhóm trực tiếp thiết lập và duy trì quy trình tự động cho doanh nghiệp). Gói Doanh nghiệp là hướng kinh doanh chính, vì doanh nghiệp có thiệt hại vận hành rõ ràng và sẵn lòng trả phí cho đơn vị triển khai trọn gói, còn người dùng cá nhân ít trả phí. Vì vậy bài toán dưới đây tập trung vào doanh nghiệp.
 
-Nhiều doanh nghiệp nhỏ có nhân viên làm việc ngoài văn phòng (thợ sửa chữa, kho, giao hàng, công trình). Thông tin từ hiện trường như việc đã làm, tiền đã thu, chi phí hay sự cố hiện được báo qua nhóm Zalo, rồi kế toán hoặc quản lý nhập lại vào bảng tính. Cách làm này tốn giờ công, dễ sai số tiền, sót ảnh, mất tin khi ở nơi sóng yếu, việc cần duyệt bị treo, và thông tin khách hàng nằm trong tài khoản chat cá nhân của nhân viên. Doanh nghiệp không có người kỹ thuật nên không tự làm được công cụ riêng.
+Nhiều doanh nghiệp nhỏ có nhân viên làm việc ngoài văn phòng (kỹ thuật, sửa chữa, kho, giao nhận, công trình, kinh doanh). Thông tin thực tế phát sinh như báo cáo lỗi/sự cố, thông tin quan trọng từ đối tác/khách hàng, tiến độ công việc, biên bản bàn giao hay chứng từ thu chi hiện được báo qua nhóm Zalo, rồi người phụ trách ở văn phòng (quản lý, điều phối, kỹ thuật, CSKH, kế toán…) phải đọc lại và nhập tay vào bảng tính hoặc hệ thống. Cách làm này tốn giờ công, dễ sai sót hoặc bỏ lỡ thông tin quan trọng, thất lạc ảnh minh chứng, mất tin khi ở nơi sóng yếu, việc cần xác nhận/phê duyệt bị treo, và dữ liệu công việc nằm trong tài khoản chat cá nhân của nhân viên. Doanh nghiệp không có người kỹ thuật nên không tự dựng được công cụ riêng.
 
 Mức độ tốn thời gian và sai sót chưa được đo; nhóm sẽ phỏng vấn sơ bộ 5 – 10 người (Business Case, Phụ lục A) và đo ở tuần đầu thí điểm.
 
@@ -34,14 +34,14 @@ Mức độ tốn thời gian và sai sót chưa được đo; nhóm sẽ phỏn
 
 # 3. Phạm vi và yêu cầu nghiệp vụ cấp cao
 
-- Cho phép nhân viên ghi nhận bằng ảnh, giọng nói hoặc chữ chỉ với một chạm, xem lại rồi gửi vào bảng tính hoặc quy trình của công ty.
+- Cho phép nhân viên ghi nhận bằng ảnh (mặc định tự nén nhẹ để gửi nhanh, hoặc giữ nguyên chất lượng ảnh gốc khi cần lưu làm tư liệu/minh chứng), giọng nói hoặc chữ chỉ với một chạm, xem lại rồi gửi vào bảng tính hoặc quy trình của công ty.
 - Gửi tin cậy: lưu trên máy khi mất sóng, tự gửi lại, không tạo bản ghi trùng; hiển thị trạng thái và kết quả.
 - Dùng AI có sẵn để đọc nội dung và chọn đúng việc cần ghi; thiếu thông tin thì hỏi lại; cho phép quản lý duyệt ngay trên điện thoại.
 - Cho phép quản trị viên phát cấu hình cho nhân viên bằng mã QR và thu hồi thiết bị.
-- Nhóm triển khai và duy trì hộ cho doanh nghiệp không có người kỹ thuật (gói Doanh nghiệp, B2B).
-- Người dùng cá nhân dùng gói Miễn phí; ai cần tính năng nâng cao (lắc máy, hỏi lại, đọc phản hồi, AI trên máy, nhiều kết nối) dùng gói Cao cấp.
-- Ngoài phạm vi: EveSense không thay phần mềm kế toán hay quản lý; dữ liệu chính nằm ở bảng tính hoặc hệ thống của doanh nghiệp.
+- Nhóm khảo sát, thiết lập quy trình tự động và duy trì trọn gói hộ doanh nghiệp không có người kỹ thuật (gói Doanh nghiệp, B2B – hướng kinh doanh chính).
+- Người dùng cá nhân dùng gói Miễn phí; người dùng nâng cao hoặc đơn vị có người kỹ thuật tự vận hành dùng gói Cao cấp (mở đầy đủ tính năng nâng cao: hỏi lại hai chiều, đọc phản hồi, AI trên máy, nhiều kết nối, tự cài Gateway riêng và được hỗ trợ kỹ thuật khi cần, chỉ không bao gồm dịch vụ nhóm thiết lập quy trình tự động hộ).
+- Ngoài phạm vi: EveSense không thay thế các phần mềm nghiệp vụ chuyên dụng (quản lý công việc, kỹ thuật, CRM, kho, kế toán…); dữ liệu chính nằm ở bảng tính hoặc hệ thống đích của người dùng và doanh nghiệp.
 
 # 4. Các bên liên quan
 
-Chủ doanh nghiệp, quản lý và kế toán, người dùng cá nhân (gói Miễn phí, Cao cấp), nhân viên làm việc ngoài văn phòng, quản trị viên (của doanh nghiệp hoặc nhóm triển khai), nhóm dự án (BA/quản lý dự án, phát triển di động, phát triển Gateway/tích hợp), nền tảng tự động hóa và dịch vụ AI bên thứ ba, giảng viên hướng dẫn.
+Chủ doanh nghiệp, quản lý và bộ phận tiếp nhận/xử lý nghiệp vụ (điều phối vận hành, kỹ thuật, đối tác/CSKH, kho, kế toán…), người dùng cá nhân và nâng cao (gói Miễn phí, Cao cấp), nhân viên làm việc ngoài văn phòng, quản trị viên Gateway (tự vận hành hoặc nhóm triển khai), nhóm dự án (BA/quản lý dự án, phát triển di động, phát triển Gateway/tích hợp), nền tảng tự động hóa và dịch vụ AI bên thứ ba, giảng viên hướng dẫn.

@@ -27,6 +27,7 @@ Tài liệu Yêu cầu Nghiệp vụ (Business Requirements Document) — EveSen
 | 2.1 | 10/12/2026 | BA | Thêm BR-26 – BR-28 (soạn nhiều thành phần, chọn cách gửi, lưu hồ sơ minh chứng), năng lực S17 – S19 và hai rủi ro của Gateway. Gói của các mục mới là đề xuất [ĐX]. Cập nhật quy tắc và rủi ro Gateway theo mã gia cố ngày 10/12/2026. |
 | 3.0 | 11/12/2026 | BA | Đồng bộ với Business Case v3.0: khách hàng ưu tiên là doanh nghiệp nhỏ không có người kỹ thuật, nhóm triển khai và duy trì hộ; thêm bộ định tuyến AI. Viết lại mục 1 – 5 bằng ngôn ngữ nghiệp vụ; thay sơ đồ xem nhanh bằng sơ đồ BPMN; thêm năng lực S20 – S24, BR-29 – BR-34, BRL-12 – BRL-13, bên liên quan nhóm triển khai; thời gian chờ một lần gửi ghi nhận là 30 giây; thuật ngữ kỹ thuật chuyển về SRS. |
 | 3.1 | 11/12/2026 | BA | Theo góp ý của nhóm: giữ 3 gói – Miễn phí (cá nhân, nút hành động, là sản phẩm gốc), Cao cấp (tính năng nâng cao cho cả cá nhân và doanh nghiệp), Doanh nghiệp (B2B: thiết lập quy trình tự động, hướng kinh doanh chính); đổi tên gói Cơ bản thành Miễn phí; bổ sung lại mô tả khái quát sản phẩm theo bản v2.x; ghi credit AI và gói mẫu là hướng sau thí điểm. Nội dung nghiệp vụ và tính năng giữ nguyên. |
+| 3.1 | 12/12/2026 | BA | Chuyển lắc máy, phím tắt sang gói Miễn phí (S9 đổi tên thành Kích hoạt nhanh, BR-08). Mục 6: thêm hình bộ định tuyến AI và câu hỏi bổ sung; gộp trang 1 và 2 của TO-BE Doanh nghiệp thành một hình (thêm kiểm tra link, hủy, từ chối mã mời, quá thời gian chờ); hình trang 3 thêm bước kiểm mã sự kiện đã xử lý và lý do từ chối. |
 
 **Danh sách rà soát và phê duyệt**
 
@@ -50,11 +51,11 @@ Cùng cơ chế đó giải quyết được bài toán của **doanh nghiệp n
 
 Sản phẩm có 3 gói [ĐX]; gói cao hơn có đủ năng lực của gói thấp hơn:
 
-- **Miễn phí (cá nhân) – sản phẩm gốc:** nút hành động cơ bản – mẫu tác vụ, chụp/nói/nhập, gửi tới một kết nối tự cấu hình, hàng đợi khi mất mạng, lịch sử, nhắc việc. Nhóm gần như không tốn chi phí nuôi gói này: dữ liệu đi thẳng từ điện thoại tới quy trình do người dùng tự kết nối, nhóm không chạy máy chủ cho gói Miễn phí. Gói này giúp người dùng biết đến và tin EveSense; người đã quen dùng có thể đưa EveSense vào nơi làm việc, trở thành khách của gói Doanh nghiệp [CX].
-- **Cao cấp (cá nhân và doanh nghiệp tự vận hành):** tính năng nâng cao – nhiều kết nối, lắc máy và phím tắt, hỏi lại hai chiều, đọc phản hồi bằng giọng nói, AI chạy trên máy, sao lưu cấu hình mã hóa, hồ sơ minh chứng. Mua theo **từng người dùng**, kích hoạt bằng mã; người dùng tự cài, tự cấu hình. Hợp với người dùng nâng cao và doanh nghiệp có người kỹ thuật muốn tự làm. Giá giả định 49.000 đ/người/tháng [ĐX]; là doanh thu phụ, chưa tính vào dòng tiền [CX].
-- **Doanh nghiệp (B2B) – hướng kinh doanh chính:** tính theo **từng công ty**. Mọi máy nhân viên có đủ tính năng Cao cấp, cộng thêm phần chỉ gói này có: quản trị viên quản lý thiết bị (Gateway, phát mã QR, thu hồi máy nhân viên nghỉ việc) và nhóm **thiết lập quy trình tự động cho doanh nghiệp** – khảo sát việc nhân viên hay báo, dựng quy trình và bộ định tuyến AI, duy trì hằng tháng. Thu phí triển khai 4 triệu đồng và phí duy trì 700.000 đ/tháng cho tối đa 10 máy [ĐX].
+- **Miễn phí (cá nhân) – sản phẩm gốc:** nút hành động cơ bản – mẫu tác vụ, mở nhanh bằng chạm, widget, lắc máy hoặc phím tắt, chụp/nói/nhập, gửi tới một kết nối tự cấu hình, hàng đợi khi mất mạng, lịch sử, nhắc việc. Nhóm gần như không tốn chi phí nuôi gói này: dữ liệu đi thẳng từ điện thoại tới quy trình do người dùng tự kết nối, nhóm không chạy máy chủ cho gói Miễn phí. Gói này giúp người dùng biết đến và tin EveSense; người đã quen dùng có thể đưa EveSense vào nơi làm việc, trở thành khách của gói Doanh nghiệp [CX].
+- **Cao cấp (cá nhân nâng cao và doanh nghiệp tự vận hành):** mở đầy đủ toàn bộ tính năng phần mềm – nhiều kết nối, hộp thoại hỏi lại hai chiều, đọc phản hồi bằng giọng nói, AI chạy trên máy, sao lưu cấu hình mã hóa, hồ sơ minh chứng, cùng quyền sử dụng **Gateway mã hóa riêng** (tự cài đặt, phát mã QR ghép nối, quản lý và thu hồi thiết bị). Mua theo **từng người dùng**, kích hoạt bằng mã; người dùng tự cài đặt, tự cấu hình quy trình (có kênh hỗ trợ kỹ thuật riêng khi cần giải đáp, chỉ không bao gồm dịch vụ nhóm thiết lập quy trình tự động hộ). Giá giả định 49.000 đ/người/tháng [ĐX]; là doanh thu phụ, chưa tính vào dòng tiền [CX].
+- **Doanh nghiệp (B2B) – hướng kinh doanh chính:** tính theo **từng công ty**. Mọi máy nhân viên có đầy đủ tính năng phần mềm và Gateway như gói Cao cấp, cộng thêm phần khác biệt cốt lõi chỉ gói này có là dịch vụ **nhóm thiết lập quy trình tự động cho doanh nghiệp** – khảo sát các đầu việc thực tế, dựng quy trình tự động và bộ định tuyến AI riêng theo nghiệp vụ công ty, cài đặt/vận hành Gateway, phát mã QR cho đội ngũ và duy trì hằng tháng. Thu phí triển khai 4 triệu đồng và phí duy trì 700.000 đ/tháng cho tối đa 10 máy [ĐX].
 
-**Vì sao gói Doanh nghiệp là hướng kinh doanh chính:** người dùng cá nhân cần sản phẩm nhưng ít sẵn lòng trả phí. Doanh nghiệp nhỏ có thiệt hại đo được bằng tiền (giờ công nhập lại, sai số tiền, mất ảnh bảo hành) và không tự làm được kỹ thuật, nên sẵn lòng trả cho người làm hộ [CX]. Chi tiết ở Business Case mục 1 và 5.1.
+**Vì sao gói Doanh nghiệp là hướng kinh doanh chính:** người dùng cá nhân cần sản phẩm nhưng ít sẵn lòng trả phí. Doanh nghiệp nhỏ có thiệt hại vận hành thực tế (giờ công nhập lại, sót lỗi kỹ thuật hoặc thông tin đối tác, sai lệch số liệu, mất ảnh minh chứng) và không tự làm được kỹ thuật, nên sẵn lòng trả phí cho người thiết lập và duy trì trọn gói [CX]. Chi tiết ở Business Case mục 1 và 5.1.
 
 Dữ liệu nghiệp vụ chính nằm ở bảng tính hoặc hệ thống của người dùng, không nằm trong EveSense [XN]. Tài liệu này xác định yêu cầu nghiệp vụ làm căn cứ cho SRS, FRS, thiết kế và nghiệm thu. Tài liệu tham chiếu: Business Case ES-AUTO-BC-01 v3.1.
 
@@ -69,7 +70,7 @@ Chi tiết và ví dụ công ty điều hòa ở Business Case mục 2.1. Tóm 
 **Doanh nghiệp nhỏ** (gói Doanh nghiệp, hướng kinh doanh chính):
 
 - Doanh nghiệp nhỏ đã có nơi lưu dữ liệu (Excel, Google Sheets, phần mềm quản lý đơn giản).
-- Nhân viên ở hiện trường báo việc qua nhóm Zalo bằng tin nhắn và ảnh; cuối ngày kế toán hoặc quản lý đọc lại và nhập tay.
+- Nhân viên ở ngoài văn phòng báo cáo sự cố/lỗi kỹ thuật, thông tin quan trọng từ đối tác/khách hàng, tiến độ công việc hoặc chứng từ qua nhóm Zalo bằng tin nhắn và ảnh; cuối ngày quản lý hoặc bộ phận nghiệp vụ phụ trách phải đọc lại và nhập tay.
 - Việc cần duyệt phải gọi điện hoặc chờ trả lời trong nhóm chat; người gửi không biết thông tin đã được xử lý chưa.
 - Doanh nghiệp không có người kỹ thuật nên không tự dựng được công cụ riêng.
 
@@ -78,8 +79,8 @@ Chi tiết và ví dụ công ty điều hòa ở Business Case mục 2.1. Tóm 
 | Phát biểu vấn đề | Người dùng cá nhân và nâng cao (Miễn phí, Cao cấp) | Doanh nghiệp nhỏ (gói Doanh nghiệp) |
 | --- | --- | --- |
 | **Vấn đề** | Đưa thông tin vào nơi mình đang dùng mất nhiều bước; không có nút kích hoạt nhanh nối thẳng vào quy trình | Thông tin hiện trường đi vòng qua chat rồi được nhập lại; dễ sót, dễ sai, mất khi sóng yếu; việc cần duyệt bị treo |
-| **Ảnh hưởng đến** | Người ghi nhận, người tự dựng quy trình | Nhân viên hiện trường, kế toán / quản lý văn phòng, chủ doanh nghiệp |
-| **Tác động** | Bỏ qua việc ghi nhận, dữ liệu rải rác | Tốn giờ công nhập lại, thất thoát tiền, khó xử lý bảo hành, lộ thông tin khách khi nhân viên nghỉ việc |
+| **Ảnh hưởng đến** | Người ghi nhận, người tự dựng quy trình | Nhân viên hiện trường/kinh doanh, bộ phận tiếp nhận & xử lý nghiệp vụ, quản lý và chủ doanh nghiệp |
+| **Tác động** | Bỏ qua việc ghi nhận, dữ liệu rải rác | Tốn giờ công nhập lại, sai sót hoặc bỏ lỡ thông tin quan trọng (lỗi kỹ thuật, yêu cầu đối tác, số liệu), thiếu minh chứng đối chiếu, lộ dữ liệu công việc khi nhân viên nghỉ việc |
 | **Giải pháp thành công sẽ** | Kích hoạt một mẫu tác vụ trong vài thao tác, gửi tới đúng quy trình, nhận phản hồi | Nhân viên ghi nhận trong vài giây, dữ liệu vào thẳng nơi lưu của công ty, hỏi lại khi thiếu; doanh nghiệp không cần tự làm kỹ thuật |
 
 # 3. Mục tiêu nghiệp vụ và chỉ số thành công
@@ -104,34 +105,34 @@ Cột "Gói" ghi gói thấp nhất có năng lực đó; gói cao hơn có đ�
 | # | Năng lực | Mô tả | Gói |
 | --- | --- | --- | --- |
 | S1 | Mẫu tác vụ và tác vụ nhanh | Tạo tác vụ từ mẫu; đặt tên, biểu tượng, cách thu nhận và kết nối đích | Miễn phí |
-| S2 | Thu nhận đa phương thức | Chụp ảnh (tự nén nhỏ để gửi nhanh), nói (chuyển thành chữ), nhập chữ | Miễn phí |
+| S2 | Thu nhận đa phương thức | Chụp ảnh (mặc định tự nén < 300 KB để gửi nhanh, hoặc giữ nguyên ảnh gốc làm tài nguyên đính kèm), nói (chuyển thành chữ), nhập chữ | Miễn phí |
 | S3 | Xem lại trước khi gửi | Hiển thị nội dung sắp gửi, cho sửa hoặc hủy | Miễn phí |
 | S4 | Kết nối đích | Nối tới quy trình trên Make, n8n, Zapier hoặc địa chỉ riêng; gửi thử; đèn trạng thái. Miễn phí: 1 kết nối; Cao cấp: nhiều kết nối, chọn theo tác vụ | Miễn phí |
 | S5 | Ghép nối bằng mã QR | Quét mã để có sẵn kết nối, không phải gõ; hiển thị đích và dữ liệu sẽ gửi trước khi lưu | Miễn phí |
 | S6 | Gửi tin cậy | Lưu trên máy trước khi gửi; giữ lại khi mất mạng; tự gửi lại; nơi nhận không ghi trùng | Miễn phí |
 | S7 | Trạng thái và lịch sử | Trạng thái từng lần gửi; lịch sử hoạt động; gửi lại hoặc xóa mục đang chờ; lưu trên máy mà không gửi | Miễn phí |
 | S8 | Bảo mật nền | Mọi lần gửi có chữ ký; khóa bí mật cất trong kho bảo mật của điện thoại; chặn địa chỉ Internet không mã hóa | Miễn phí |
-| S9 | Kích hoạt nâng cao | Lắc máy, phím tắt mở thẳng một tác vụ | Cao cấp |
-| S10 | Phản hồi và hỏi lại | Hiển thị phản hồi của quy trình; hỏi lại khi quy trình cần xác nhận hay lựa chọn; đọc phản hồi bằng giọng nói | Cao cấp |
+| S9 | Kích hoạt nhanh | Lắc máy, phím tắt mở thẳng một tác vụ | Miễn phí |
+| S10 | Hộp thoại hỏi lại quyết định & đọc giọng nói | Bảng hỏi lại hai chiều có nút lựa chọn xác nhận/phê duyệt gửi về callback riêng của quy trình (khác trò chuyện văn bản ở S21); đọc phản hồi bằng giọng nói | Cao cấp |
 | S11 | AI chạy trên máy | Gợi ý và phản hồi ngắn khi không có mạng; tải mô hình khi người dùng đồng ý; không gửi dữ liệu ra ngoài | Cao cấp |
 | S12 | Sao lưu cấu hình | Xuất và nhập cấu hình (tác vụ, kết nối) dạng mã hóa bằng mật khẩu | Cao cấp |
-| S13 | Gateway | Cổng đặt tại doanh nghiệp: nhận dữ liệu đã mã hóa, kiểm tra thiết bị, chặn dữ liệu giả hoặc gửi lặp, chuyển vào quy trình nội bộ | Doanh nghiệp |
-| S14 | Phát cấu hình cho đội | Quản trị viên tạo mã QR chứa kết nối và mẫu tác vụ để nhân viên quét | Doanh nghiệp |
-| S15 | Quản lý thiết bị | Danh sách thiết bị đã ghép nối; thu hồi quyền ngay khi cần | Doanh nghiệp |
+| S13 | Gateway mã hóa riêng | Cổng tự cài đặt (cho người dùng Cao cấp hoặc doanh nghiệp): nhận dữ liệu mã hóa, kiểm tra thiết bị, chặn dữ liệu giả hoặc gửi lặp, chuyển vào quy trình riêng/nội bộ | Cao cấp |
+| S14 | Phát cấu hình bằng mã QR | Người vận hành Gateway tạo mã QR/liên kết chứa kết nối và mẫu tác vụ để ghép nối nhanh thiết bị | Cao cấp |
+| S15 | Quản lý thiết bị | Xem danh sách thiết bị đã ghép nối vào Gateway; thu hồi quyền gửi ngay lập tức khi cần | Cao cấp |
 | S16 | Kích hoạt gói | Mở tính năng theo gói bằng mã kích hoạt; hết hạn không mất cấu hình và lịch sử | Tất cả |
 | S17 | Soạn nhiều thành phần | Một màn hội thoại gom ảnh, tệp, giọng nói, chữ, vị trí và trường có cấu trúc; giữ bản nháp dở | Miễn phí |
 | S18 | Chọn cách gửi | Hẹn giờ, chờ Wi-Fi, gửi nhiều nơi, che dãy số dài | Miễn phí |
 | S19 | Hồ sơ minh chứng | Giữ bản minh chứng của lần ghi nhận để xem và chia sẻ lại | Cao cấp |
 | S20 | Nhận nội dung chia sẻ | Chia sẻ chữ, ảnh, tệp từ ứng dụng khác vào bản nháp EveSense; không tự gửi | Miễn phí |
-| S21 | Trò chuyện với quy trình AI | AI nhớ các câu trước, hỏi bổ sung khi thiếu thông tin, nghe tiếp khi dùng rảnh tay; chọn nơi nhận cho từng lần gửi | Miễn phí |
+| S21 | Trò chuyện bổ sung thông tin với AI | AI nhớ các câu trước trong hội thoại, nhắn hỏi bổ sung khi thiếu trường thông tin, nghe tiếp khi rảnh tay; chọn nơi nhận cho từng lần gửi | Miễn phí |
 | S22 | Thư viện quy trình mẫu | Lấy quy trình mẫu cho Make, n8n; nhập mẫu riêng của doanh nghiệp, tự gỡ khóa và tài khoản trước khi lưu | Miễn phí |
 | S23 | Bộ định tuyến AI | Bước đầu của quy trình mẫu: chọn đúng việc theo nội dung; chào hỏi, ngoài lề chỉ trả lời; thiếu thông tin thì hỏi lại | Doanh nghiệp (qua dịch vụ triển khai) |
-| S24 | Dịch vụ triển khai và duy trì [ĐX] | Khảo sát 2 – 5 việc hay báo; dựng quy trình và danh sách việc; phát mã QR; theo dõi, sửa khi thay đổi; thêm, thu hồi nhân viên | Doanh nghiệp (Trọn gói) |
+| S24 | Dịch vụ thiết lập quy trình tự động & duy trì [ĐX] | Chỉ có ở gói Doanh nghiệp: khảo sát 2 – 5 việc thực tế, dựng quy trình tự động & bộ định tuyến AI riêng, cài Gateway/phát QR, theo dõi và sửa đổi định kỳ (gói Cao cấp có kênh hỗ trợ kỹ thuật khi người dùng tự làm) | Doanh nghiệp (Trọn gói) |
 
 ## 4.2 Ngoài phạm vi
 
 - Sổ chi tiêu, kho ghi chú, gắn nhãn và tìm kiếm nội dung nghiệp vụ: thuộc hệ thống đích [XN].
-- Thay thế ERP, phần mềm kho, kế toán hay quy trình duyệt nội bộ.
+- Thay thế các hệ thống nghiệp vụ chuyên dụng (quản lý công việc, kỹ thuật, CRM, ERP, kho, kế toán…) hay quy trình phê duyệt nội bộ.
 - Nền tảng chạy quy trình tự động bán cho mọi người dùng (hosted workflow). Nhóm chỉ vận hành máy chủ quy trình cho doanh nghiệp dùng dịch vụ triển khai.
 - Nhóm không tự phát triển model AI; dùng model có sẵn (ví dụ Gemini) và thay được.
 - Hỏi đáp tài liệu nội bộ của doanh nghiệp bằng AI: giai đoạn sau thí điểm [ĐX].
@@ -147,12 +148,12 @@ Cột "Gói" ghi gói thấp nhất có năng lực đó; gói cao hơn có đ�
 | --- | --- | --- | --- |
 | Chủ sản phẩm | Quyết định định hướng, phạm vi và ranh giới gói | Sản phẩm đúng định vị, kiểm chứng được nhu cầu | Cao |
 | Chủ doanh nghiệp nhỏ (khách hàng) | Người quyết định mua và trả phí triển khai, duy trì | Bớt giờ nhập lại, bớt thất thoát, chi phí rõ ràng, không phải tự làm kỹ thuật | Cao |
-| Kế toán / quản lý văn phòng | Nhận và dùng dữ liệu từ hiện trường; duyệt khoản chi | Dữ liệu đúng mẫu, đủ ảnh, có ngay trong ngày | Cao |
+| Bộ phận tiếp nhận nghiệp vụ / Quản lý phụ trách | Tiếp nhận, xử lý dữ liệu từ quy trình (báo cáo lỗi/sự cố, thông tin quan trọng từ đối tác, tiến độ, chứng từ…) và xác nhận/phê duyệt yêu cầu phát sinh | Dữ liệu đúng cấu trúc mẫu, đủ ảnh/tệp minh chứng, cập nhật ngay trong ngày mà không phải nhập lại | Cao |
 | Nhóm dự án (3 thành viên), kiêm nhóm triển khai | Xây dựng sản phẩm; dựng quy trình và bộ định tuyến AI cho từng doanh nghiệp; duy trì sau triển khai | Yêu cầu rõ, phạm vi vừa sức, công triển khai mỗi khách không quá lớn | Cao |
 | Người dùng cá nhân | Đối tượng ban đầu; dùng gói Miễn phí với mẫu tác vụ có sẵn | Dễ bắt đầu, ít thao tác, dữ liệu về đúng nơi mình dùng | Trung bình |
-| Người dùng nâng cao / người dựng quy trình | Dùng gói Cao cấp; tự dựng quy trình trên Make, n8n, Zapier | Dữ liệu đúng định dạng, có chữ ký, không trùng; nhiều kết nối | Trung bình |
+| Người dùng nâng cao / đơn vị tự vận hành | Dùng gói Cao cấp; tự dựng quy trình trên Make, n8n, Zapier và có thể tự cài Gateway riêng (kèm hỗ trợ kỹ thuật khi cần) | Đầy đủ tính năng phần mềm, dữ liệu đúng định dạng, mã hóa an toàn, không trùng, quản lý được nhiều kết nối và thiết bị | Trung bình |
 | Nhân viên làm việc ngoài văn phòng | Người dùng hằng ngày trong gói Doanh nghiệp | Mở tác vụ nhanh, mất mạng vẫn ghi được, biết thông tin đã được nhận | Cao |
-| Quản trị viên (của doanh nghiệp hoặc nhóm triển khai) | Cài Gateway, phát mã QR, quản lý thiết bị; doanh nghiệp không có người kỹ thuật thì nhóm triển khai đảm nhận | Cài đặt rõ ràng, không có khóa mặc định, thu hồi thiết bị được ngay | Trung bình |
+| Người vận hành / Quản trị viên Gateway | Cài đặt Gateway, phát mã QR, quản lý/thu hồi thiết bị (do người dùng Cao cấp tự làm, IT doanh nghiệp làm, hoặc nhóm triển khai đảm nhận ở gói Doanh nghiệp) | Cài đặt rõ ràng bằng Docker, không có khóa mặc định, thu hồi thiết bị có hiệu lực ngay | Trung bình |
 | Nền tảng tự động hóa và nhà cung cấp AI | Nơi chạy quy trình đích (Make, n8n) và model AI của bộ định tuyến | Dữ liệu đúng định dạng, không gửi trùng; chi phí AI do doanh nghiệp trả | Thấp (bên ngoài) |
 
 # 6. Quy trình nghiệp vụ
@@ -179,6 +180,10 @@ Sơ đồ dưới đây là bản BPMN của nhóm (file chỉnh sửa được 
 | Đúng một việc nhưng thiếu thông tin bắt buộc | Hỏi lại nhân viên kèm gợi ý trả lời; nhân viên trả lời ngay trong ứng dụng, đủ thì mới ghi | Chỉ khi đã đủ |
 | Chào hỏi hoặc ngoài công việc | Trả lời ngắn, gợi ý việc có thể làm | Không |
 
+![](images/BPMN_TO_BE_Bo_dinh_tuyen_AI_Co_mau.png)
+
+*Hình 3 – TO-BE: bộ định tuyến AI và câu hỏi bổ sung khi thiếu hoặc chưa chắc thông tin*
+
 **Ranh giới trách nhiệm [XN]:**
 
 | Thành phần | Chịu trách nhiệm | Không hứa |
@@ -194,17 +199,13 @@ Sơ đồ dưới đây là bản BPMN của nhóm (file chỉnh sửa được 
 
 Doanh nghiệp giữ nguyên quy trình duyệt nội bộ. EveSense chỉ thay bước "đưa thông tin vào". Với doanh nghiệp không có người kỹ thuật, vai "quản trị viên" trong sơ đồ do nhóm triển khai đảm nhận: khảo sát việc hay báo, dựng quy trình và bộ định tuyến, phát mã QR, sau đó duy trì hằng tháng.
 
-![](images/BPMN_TO_BE_Doanh_nghiep_1_Co_mau.png)
+![](images/BPMN_TO_BE_DN_Ghep_noi_Co_mau.png)
 
-*Hình 3 – TO-BE Doanh nghiệp (trang 1): cắm vào quy trình sẵn có*
-
-![](images/BPMN_TO_BE_Doanh_nghiep_2_Co_mau.png)
-
-*Hình 4 – TO-BE Doanh nghiệp (trang 2)*
+*Hình 4 – TO-BE Doanh nghiệp (phần 1): phát link mời và ghép nối thiết bị*
 
 ![](images/BPMN_TO_BE_Doanh_nghiep_3_Co_mau.png)
 
-*Hình 5 – TO-BE Doanh nghiệp (trang 3)*
+*Hình 5 – TO-BE Doanh nghiệp (phần 2): Gateway tiếp nhận bản ghi và thu hồi thiết bị*
 
 ## 6.4 Ví dụ mẫu tác vụ
 
@@ -212,9 +213,9 @@ Các ví dụ dưới đây minh họa cách một kịch bản trở thành m�
 
 | Mẫu tác vụ | Thu nhận | Đích ví dụ | Phản hồi có thể có |
 | --- | --- | --- | --- |
-| Hóa đơn / chi tiêu | Ảnh hóa đơn + ghi chú | Bảng tính chi tiêu, phần mềm kế toán | Đã ghi; hỏi lại danh mục chi |
-| Ghi nhớ đồ | Ảnh + nơi cất | Notion, bảng tính | Đã lưu, kèm liên kết |
-| Báo sự cố hiện trường | Ảnh + mô tả bằng giọng nói | Hệ thống phiếu việc nội bộ qua Gateway | Đã tạo phiếu; hỏi lại mức độ ưu tiên |
+| Ghi nhận thông tin đối tác / khách hàng | Giọng nói hoặc chữ + ảnh danh thiếp/tài liệu | CRM, Notion hoặc bảng theo dõi đối tác | Đã lưu hồ sơ đối tác; hỏi lại hạn phản hồi nếu thiếu |
+| Báo lỗi kỹ thuật / sự cố hiện trường | Ảnh (nén nhanh hoặc ảnh gốc chi tiết) + mô tả giọng nói | Hệ thống quản lý lỗi/phiếu việc (Jira, Trello, nội bộ qua Gateway) | Đã tạo mã lỗi; hỏi lại mức độ nghiêm trọng |
+| Chứng từ / thu chi / ghi nhớ cá nhân | Ảnh + ghi chú ngắn | Bảng tính quản lý, Notion, kho tài liệu | Đã ghi nhận; hỏi lại danh mục nếu cần |
 | Báo xong ca (ví dụ công ty điều hòa) | Giọng nói "xong nhà chị Lan, thay tụ 350k, thu 1tr2" + ảnh | Sổ ca trên Google Sheets, qua bộ định tuyến AI | Đã ghi; thiếu số tiền thì hỏi lại |
 | Thêm lịch | Chữ hoặc giọng nói | Lịch của người dùng | Hỏi lại xác nhận ngày giờ |
 
@@ -233,7 +234,7 @@ Mức ưu tiên MoSCoW: M – bắt buộc cho bản phát hành của gói đó
 | BR-05 | Ứng dụng phải thu nhận được ảnh, giọng nói (chuyển thành chữ) và chữ theo cấu hình của tác vụ. | BO-01 | Miễn phí | M |
 | BR-06 | Ứng dụng phải cho người dùng xem lại, sửa hoặc hủy nội dung trước khi gửi. | BO-01, BO-02 | Miễn phí | M |
 | BR-07 | Người dùng phải mở được một tác vụ từ màn hình chính với tối đa 2 lần chạm. | BO-01 | Miễn phí | M |
-| BR-08 | Người dùng nên kích hoạt được tác vụ bằng lắc máy hoặc phím tắt. | BO-01 | Cao cấp | S |
+| BR-08 | Người dùng nên kích hoạt được tác vụ bằng lắc máy hoặc phím tắt. | BO-01 | Miễn phí | S |
 | BR-26 | Người dùng nên soạn được một bản ghi gồm nhiều thành phần (ảnh, tệp, giọng nói, chữ, vị trí) và giữ được bản nháp dở. | BO-01 | Miễn phí | S |
 | **Nhóm 3 – Gửi và theo dõi** | | | | |
 | BR-09 | Ứng dụng phải lưu bền nội dung đã xác nhận trước khi gửi, không làm mất nội dung khi mất mạng hoặc khi ứng dụng bị đóng. | BO-02 | Miễn phí | M |
@@ -252,10 +253,10 @@ Mức ưu tiên MoSCoW: M – bắt buộc cho bản phát hành của gói đó
 | BR-18 | Khóa bí mật của kết nối phải lưu trong kho bảo mật của hệ điều hành, không lưu dạng văn bản thường. | BO-05 | Miễn phí | M |
 | BR-19 | Ứng dụng phải chặn kết nối không mã hóa tới địa chỉ Internet công cộng và hỏi xác nhận với địa chỉ trong mạng nội bộ. | BO-05 | Miễn phí | M |
 | BR-20 | Người dùng nên xuất và nhập được cấu hình dạng mã hóa bằng mật khẩu. | BO-05 | Cao cấp | S |
-| **Nhóm 6 – Doanh nghiệp** | | | | |
-| BR-21 | Gateway phải giải mã dữ liệu đã mã hóa, kiểm tra chữ ký, từ chối dữ liệu quá hạn hoặc gửi lặp lại, và chuyển tiếp vào quy trình nội bộ. | BO-02, BO-05 | Doanh nghiệp | M |
-| BR-22 | Quản trị viên phải xem được danh sách thiết bị và thu hồi quyền của một thiết bị. | BO-05 | Doanh nghiệp | M |
-| BR-23 | Quản trị viên nên phát được kết nối và mẫu tác vụ cho nhiều nhân viên bằng mã QR. | BO-04 | Doanh nghiệp | S |
+| **Nhóm 6 – Gateway mã hóa riêng và quản trị thiết bị** | | | | |
+| BR-21 | Gateway phải giải mã dữ liệu đã mã hóa, kiểm tra chữ ký, từ chối dữ liệu quá hạn hoặc gửi lặp lại, và chuyển tiếp vào quy trình riêng/nội bộ. | BO-02, BO-05 | Cao cấp | M |
+| BR-22 | Người vận hành/quản trị Gateway phải xem được danh sách thiết bị kết nối và thu hồi quyền của một thiết bị ngay khi cần. | BO-05 | Cao cấp | M |
+| BR-23 | Người vận hành/quản trị Gateway nên phát được kết nối và mẫu tác vụ cho các thiết bị bằng mã QR hoặc liên kết ghép nối. | BO-04 | Cao cấp | S |
 | **Nhóm 7 – Gói** | | | | |
 | BR-24 | Ứng dụng phải mở hoặc khóa tính năng theo gói đang dùng; khi gói hết hạn không được mất cấu hình hay lịch sử. | BO-06 | Tất cả | M |
 | BR-25 | Người dùng nên kích hoạt được gói bằng mã kích hoạt. | BO-06 | Tất cả | S |
@@ -265,7 +266,7 @@ Mức ưu tiên MoSCoW: M – bắt buộc cho bản phát hành của gói đó
 | BR-31 | Người dùng nên lấy được quy trình mẫu cho Make, n8n và nhập được mẫu riêng; ứng dụng phải gỡ khóa, tài khoản, email trước khi lưu mẫu nhập vào. | BO-04, BO-05 | Miễn phí | S |
 | BR-32 | Người dùng có thể đặt nhắc việc cho một mục đã lưu trên máy. | BO-03 | Miễn phí | C |
 | BR-33 | Quy trình mẫu do nhóm triển khai nên có bộ định tuyến AI chọn đúng việc theo nội dung; không ghi dữ liệu với câu chào hỏi, ngoài công việc; hỏi lại khi thiếu thông tin bắt buộc. | BO-01, BO-02 | Doanh nghiệp | S |
-| BR-34 | Nhóm dự án phải cung cấp được dịch vụ triển khai và duy trì cho doanh nghiệp không có người kỹ thuật: dựng quy trình, phát mã QR, theo dõi lỗi, sửa khi thay đổi. | BO-04, BO-06 | Doanh nghiệp | M |
+| BR-34 | Nhóm dự án phải cung cấp dịch vụ thiết lập quy trình tự động và duy trì trọn gói cho khách gói Doanh nghiệp (khảo sát, dựng quy trình & bộ định tuyến AI, phát mã QR, theo dõi và sửa đổi), đồng thời có kênh hỗ trợ kỹ thuật cho người dùng gói Cao cấp khi cần. | BO-04, BO-06 | Doanh nghiệp | M |
 
 # 8. Quy tắc nghiệp vụ
 
@@ -275,7 +276,7 @@ Mức ưu tiên MoSCoW: M – bắt buộc cho bản phát hành của gói đó
 | BRL-02 | Mỗi lần ghi nhận có một mã sự kiện duy nhất. Gửi lại luôn dùng cùng mã; quy trình đích dùng mã này để chống trùng. | BR-09, BR-10 |
 | BRL-03 | Chỉ báo "đã lưu trên máy" sau khi ghi bền thành công; "đã tiếp nhận" khi đích trả mã thành công; "hoàn tất" khi quy trình xác nhận đúng mã sự kiện. | BR-11, BR-13 |
 | BRL-04 | Chỉ tự gửi lại với lỗi tạm thời (mất mạng, hết thời gian chờ, nơi nhận quá tải hoặc lỗi máy chủ); tối đa 5 lần, giãn cách tăng dần, tôn trọng thời gian chờ do đích yêu cầu. Lỗi khác chờ người dùng xử lý. | BR-10 |
-| BRL-05 | Ảnh được nén dưới 300 KB trước khi gửi, kèm mã kiểm tra để nơi nhận biết ảnh không bị hỏng. | BR-05 |
+| BRL-05 | Ở chế độ chụp gửi nhanh mặc định, ảnh được nén dưới 300 KB kèm mã kiểm tra SHA-256; khi người dùng cần giữ nguyên chất lượng ảnh gốc làm tài nguyên/minh chứng chi tiết, ứng dụng cho phép gửi dưới dạng tệp đính kèm gốc theo giới hạn dung lượng của kết nối (tối đa 2 MB/tệp hoặc chờ Wi-Fi). | BR-05, BR-26 |
 | BRL-06 | Chữ ký tính trên thời điểm gửi và đúng nội dung gửi đi. Gateway từ chối dữ liệu lệch thời gian quá 5 phút hoặc bị gửi lặp lại; mã sự kiện đã chuyển tiếp thành công thì không chuyển tiếp lần nữa. | BR-17, BR-21 |
 | BRL-07 | Yêu cầu hỏi lại chỉ hợp lệ khi đúng định dạng, có thời hạn, và địa chỉ gửi quyết định cùng máy chủ với kết nối. Ứng dụng không tự chọn thay người dùng; quá hạn thì bỏ yêu cầu. | BR-14 |
 | BRL-08 | Mã QR ghép nối có thể có hạn dùng. Ứng dụng chỉ lưu kết nối sau khi người dùng xem đích và xác nhận. | BR-03, BR-23 |
@@ -337,7 +338,7 @@ Danh sách đầy đủ ở Business Case mục 7. Các rủi ro ảnh hưởng 
 | Hỏi lại (Human-in-the-loop) | Quy trình yêu cầu người dùng xác nhận hoặc chọn trước khi tiếp tục |
 | Mã sự kiện (event_id) | Mã duy nhất của một lần ghi nhận, dùng để chống trùng khi gửi lại |
 | Hàng đợi (Outbox) | Nơi lưu bền các lần gửi chưa được đích xác nhận, để tự gửi lại |
-| Gateway | Phần mềm doanh nghiệp tự cài, nhận dữ liệu mã hóa từ thiết bị và chuyển vào quy trình nội bộ |
+| Gateway | Phần mềm cổng bảo mật tự cài đặt (mở từ gói Cao cấp trở lên), nhận dữ liệu mã hóa từ thiết bị và chuyển tiếp an toàn vào quy trình riêng hoặc nội bộ doanh nghiệp |
 | Chữ ký | Dấu kiểm tra gắn vào mỗi lần gửi để nơi nhận biết đúng nguồn và không bị sửa (thuật toán ở SRS) |
 | Bộ định tuyến AI | Bước đầu của quy trình mẫu, đọc nội dung và chọn đúng việc cần làm; dùng cơ chế chọn chức năng (function calling) của model AI có sẵn |
 | Nhóm triển khai | Nhóm dự án khi dựng, cài đặt và duy trì EveSense cho doanh nghiệp không có người kỹ thuật |

@@ -26,6 +26,7 @@ Dự án: EveSense – Nút hành động di động (Mobile Action Node) cho qu
 | 2.1 | 10/12/2026 | BA | Thêm mục 3.11 (FR-36 – FR-43) cho màn trò chuyện ghi nhận, cách gửi, lưu hồ sơ và widget theo bản dựng ngày 10/12/2026. Thêm 3 sơ đồ BPMN mức chức năng (mục 3.3, 3.5, 3.7). Chi tiết từng màn hình chuyển sang tài liệu 06_FDD. Cập nhật mục 3.9 theo mã gia cố Gateway ngày 10/12/2026. |
 | 3.0 | 11/12/2026 | BA | Đồng bộ với SRS v3.0: thêm mục 3.12 đặc tả FR-44 – FR-52 (nhận chia sẻ, chọn nơi nhận, trò chuyện nhiều lượt, câu hỏi bổ sung của AI, hội thoại liên tục, xuất và nhập mẫu quy trình, nhắc việc, bộ định tuyến AI); thời gian chờ một lần gửi ghi nhận 30 giây, gửi thử 10 giây; thêm quyền nhập mẫu và vai trò nhóm triển khai vào ma trận phân quyền. |
 | 3.1 | 11/12/2026 | BA | Theo góp ý của nhóm: giữ 3 gói – Miễn phí (cá nhân, nút hành động, là sản phẩm gốc), Cao cấp (tính năng nâng cao cho cả cá nhân và doanh nghiệp), Doanh nghiệp (B2B: thiết lập quy trình tự động, hướng kinh doanh chính); đổi tên gói Cơ bản thành Miễn phí; bổ sung lại mô tả khái quát sản phẩm theo bản v2.x. Nội dung nghiệp vụ và tính năng giữ nguyên. |
+| 3.1 | 12/12/2026 | BA | FR-12, FR-13 chuyển sang gói Miễn phí (bảng tổng quan, ma trận phân quyền, mục 3.8, FR-34/35). Vẽ lại sơ đồ ghép nối QR (chọn Kết nối hoặc Hủy, phân loại link, từ chối mã mời) và sơ đồ hỏi lại (Hủy giữ ở Chờ xác nhận). |
 
 **Danh sách rà soát và phê duyệt**
 
@@ -43,11 +44,11 @@ Dự án: EveSense – Nút hành động di động (Mobile Action Node) cho qu
 
 ## 1.1 Mục đích
 
-FRS đặc tả hành vi chi tiết của các chức năng trong SRS ES-AUTO-SRS-01 v3.0: đầu vào, các bước xử lý, đầu ra, quy tắc, màn hình, câu thông báo và tiêu chí chấp nhận. Người đọc: người phát triển ứng dụng di động và Gateway, người kiểm thử, người nghiệm thu.
+FRS đặc tả hành vi chi tiết của các chức năng trong SRS ES-AUTO-SRS-01 v3.1: đầu vào, các bước xử lý, đầu ra, quy tắc, màn hình, câu thông báo và tiêu chí chấp nhận. Người đọc: người phát triển ứng dụng di động và Gateway, người kiểm thử, người nghiệm thu.
 
 ## 1.2 Quy ước
 
-- Mỗi đặc tả có mã FR truy vết về BR (BRD v3.0), UC và US (ES-AUTO-UC-01 v3.0).
+- Mỗi đặc tả có mã FR truy vết về BR (BRD v3.1), UC và US (ES-AUTO-UC-01 v3.1).
 - Quy tắc nghiệp vụ BRL-xx định nghĩa ở BRD mục 8; yêu cầu phi chức năng NFR-xx ở SRS mục 3.4–3.6.
 - Tiêu chí chấp nhận viết theo dạng Cho trước – Khi – Thì.
 - Tham số trong câu thông báo đặt trong `{}`.
@@ -64,8 +65,8 @@ FRS đặc tả hành vi chi tiết của các chức năng trong SRS ES-AUTO-SR
 | 3.5 | FR-14 – FR-16, FR-24 | Gửi có chữ ký, hàng đợi và tự gửi lại | Miễn phí |
 | 3.6 | FR-17, FR-18 | Mục chờ và lịch sử hoạt động | Miễn phí |
 | 3.7 | FR-20, FR-21 | Phản hồi và hỏi lại | Miễn phí / Cao cấp |
-| 3.8 | FR-12, FR-13 | Kích hoạt bằng lắc máy và phím tắt | Cao cấp |
-| 3.9 | FR-28 – FR-32 | Gateway và quản lý thiết bị | Doanh nghiệp |
+| 3.8 | FR-12, FR-13 | Kích hoạt bằng lắc máy và phím tắt | Miễn phí |
+| 3.9 | FR-28 – FR-32 | Gateway mã hóa riêng và quản lý thiết bị | Cao cấp |
 | 3.10 | FR-34, FR-35 | Gói và mã kích hoạt | Tất cả |
 | 3.11 | FR-36 – FR-43 | Trò chuyện ghi nhận, cách gửi, lưu hồ sơ, widget | Miễn phí / Cao cấp |
 | 3.12 | FR-44 – FR-52 | Nhận chia sẻ, nơi nhận, trò chuyện với AI, mẫu quy trình, nhắc việc, bộ định tuyến AI | Miễn phí / Doanh nghiệp |
@@ -99,10 +100,10 @@ Sơ đồ trạng thái ở SRS mục 3.3. Bảng chuyển trạng thái:
 | Thêm kết nối | 1 kết nối | Nhiều | Qua mã QR | Có |
 | Ghi nhận, xem lại, gửi | Có | Có | Có | Có |
 | Mục chờ, lịch sử | Có | Có | Có | Có |
-| Lắc máy, phím tắt | Không | Có | Có | Có |
+| Lắc máy, phím tắt | Có | Có | Có | Có |
 | Hỏi lại, đọc phản hồi, AI trên máy | Không | Có | Có | Có |
 | Sao lưu cấu hình mã hóa | Không | Có | Có | Có |
-| Trang quản trị Gateway, thu hồi thiết bị | Không | Không | Không | Có |
+| Trang quản trị Gateway, thu hồi thiết bị | Không | Có (trên Gateway tự cài) | Không | Có |
 | Nhập mẫu quy trình, Điền khóa | Có | Có | Không (nhận mẫu qua mã QR) | Có |
 
 Với doanh nghiệp không có người kỹ thuật, nhóm triển khai giữ quyền của cột "Quản trị viên doanh nghiệp" theo thỏa thuận dịch vụ (BRD BR-34).
@@ -454,7 +455,7 @@ Với doanh nghiệp không có người kỹ thuật, nhóm triển khai giữ 
 
 | Mô tả & mục đích | Người dùng mở tác vụ đã gán mà không cần tìm trên màn hình, ví dụ khi đang bận tay. |
 | --- | --- |
-| Tác nhân | Người dùng gói Cao cấp trở lên |
+| Tác nhân | Mọi người dùng (từ gói Miễn phí) |
 | Truy vết | BR-08; UC-05; US-17, US-18 |
 | Điều kiện tiên quyết | Đã gán tác vụ cho cử chỉ lắc hoặc phím tắt; ứng dụng đang mở ở màn hình chính, không có bảng nào đang mở. |
 | Kích hoạt | Lắc máy, hoặc dùng phím tắt. |
@@ -466,7 +467,7 @@ Với doanh nghiệp không có người kỹ thuật, nhóm triển khai giữ 
 3. Hệ thống nhận sự kiện từ cảm biến gia tốc, áp dụng khoảng nghỉ 1,2 giây chống kích hoạt lặp, mở tác vụ đã gán.
 
 ### Luồng ngoại lệ
-- E1 – Gói hết hạn: không lắng nghe cử chỉ; tác vụ vẫn mở được bằng chạm (BRL-09).
+- E1 – Máy không có cảm biến gia tốc: không lắng nghe cử chỉ lắc; tác vụ vẫn mở được bằng chạm hoặc phím tắt.
 
 ### Tiêu chí chấp nhận
 - Cho trước tác vụ đã gán cho cử chỉ lắc, Khi người dùng lắc máy ở màn hình chính, Thì đúng tác vụ đó mở ra một lần, không mở trùng.
@@ -531,7 +532,7 @@ Với doanh nghiệp không có người kỹ thuật, nhóm triển khai giữ 
 3. Hệ thống mở các tính năng của gói theo SRS mục 2.2.
 
 ### Luồng thay thế
-- A1 – Gói hết hạn: khóa tính năng của gói, giữ nguyên cấu hình và lịch sử; tác vụ dùng lắc máy vẫn mở được bằng chạm; kết nối vượt giới hạn gói Miễn phí vẫn hiển thị nhưng chỉ kết nối mặc định được dùng để gửi.
+- A1 – Gói hết hạn: khóa tính năng của gói, giữ nguyên cấu hình và lịch sử; kết nối vượt giới hạn gói Miễn phí vẫn hiển thị nhưng chỉ kết nối mặc định được dùng để gửi.
 
 ### Luồng ngoại lệ
 - E1 – Mã sai hoặc đã dùng: báo lỗi, không đổi gói hiện tại.
@@ -541,7 +542,7 @@ Với doanh nghiệp không có người kỹ thuật, nhóm triển khai giữ 
 - Cách sinh và kiểm tra mã kích hoạt cần chốt khi thiết kế [ĐX].
 
 ### Tiêu chí chấp nhận
-- Cho trước gói Cao cấp vừa hết hạn, Khi mở ứng dụng, Thì mọi tác vụ, kết nối và lịch sử còn nguyên, cử chỉ lắc không còn mở tác vụ, và chạm vào tác vụ vẫn hoạt động.
+- Cho trước gói Cao cấp vừa hết hạn, Khi mở ứng dụng, Thì mọi tác vụ, kết nối và lịch sử còn nguyên, hỏi lại, đọc phản hồi và AI trên máy bị khóa, và chạm vào tác vụ vẫn hoạt động.
 
 ---
 
@@ -555,14 +556,14 @@ Với doanh nghiệp không có người kỹ thuật, nhóm triển khai giữ 
 
 | Mã FR | Chức năng | Hành vi và ràng buộc |
 | --- | --- | --- |
-| FR-36 | Trường có cấu trúc | Thẻ bản nháp có Loại, Số tiền, Nơi bán, Danh mục, Chia khoản và tối đa 6 trường tự đặt; số tiền chỉ nhận chữ số; phần chia làm tròn lên 1.000 đ; hỏi đặt lịch nhắc chia tiền, người dùng chọn. |
+| FR-36 | Trường có cấu trúc theo mẫu | Thẻ bản nháp hiển thị các trường có cấu trúc tương ứng với mẫu tác vụ đang chọn (ví dụ mẫu Ghi lỗi: Tên/Mã lỗi, Mức độ, Khu vực; mẫu Đối tác: Tên đối tác, Nội dung chính, Hạn xử lý; mẫu Thu chi: Loại, Số tiền, Danh mục, Chia khoản…) và cho phép thêm tối đa 6 trường tự đặt. |
 | FR-37 | Đính kèm và xử lý ảnh | Máy ảnh, thư viện, tài liệu, vị trí, quét chữ từ ảnh; xoay, cắt, che, vẽ trên ảnh. Tối đa 3 tệp, mỗi tệp 2 MB. Lỗi xử lý ảnh thì giữ ảnh gốc. |
 | FR-38 | Giọng nói và rảnh tay | Chạm mic: nói thành chữ. Giữ 300 ms: ghi âm; vuốt lên: khóa; vuốt trái: bỏ. Chế độ rảnh tay gom lời nói vào bản nháp và không tự gửi. |
 | FR-39 | Bắt đầu nhanh | Màn trống có 6 gợi ý, làm lại như lần trước, tiếp tục bản nháp dở; gõ `/` chọn mẫu (`/chi`, `/cat`, `/lich`, `/nhatky`, `/hoso`, `/suco`). |
 | FR-40 | Chọn cách gửi | Gửi ngay; hẹn giờ (sau 1 giờ, 20:00, 08:00 hôm sau); khi có Wi-Fi; gửi nhiều nơi; chỉ lưu trên máy; gửi bản đã che dãy số dài (giữ 3 số cuối, không che số tiền). Hẹn giờ và Wi-Fi chỉ chạy khi ứng dụng đang mở. |
 | FR-41 | Lịch sử soạn và thao tác tin nhắn | Tìm và lọc Nháp / Đã gửi / Đã ghim. Trên tin nhắn: sao chép, nghe đọc, ghim vào bản nháp, chuyển thành lịch hẹn, nhắc, tách ghi chép, sửa, xóa có xác nhận. |
 | FR-42 | Lưu hồ sơ minh chứng | Tác vụ bật lưu hồ sơ thì giữ hội thoại, ảnh, tệp trên máy hoặc gửi kèm lên đích; xem, chia sẻ, xóa. Giới hạn 256 MB trên máy. Đây là bản minh chứng, không thay kho dữ liệu của hệ thống đích (BRL-01). |
-| FR-43 | Widget màn hình chính | Lối tắt chụp, ghi âm, lời nhắn, chi tiêu; chỉ thu nhận sau khi ứng dụng đã hiện. |
+| FR-43 | Widget màn hình chính | Lối tắt mở nhanh chụp ảnh, ghi âm, viết lời nhắn hoặc tác vụ đã ghim; chỉ bắt đầu thu nhận sau khi ứng dụng đã hiển thị trên màn hình. |
 
 ### Luồng ngoại lệ
 - E1 – Thiếu quyền micro hoặc gói nhận diện ngoại tuyến: báo lỗi, giữ nguyên bản nháp.
