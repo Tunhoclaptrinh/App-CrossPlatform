@@ -59,6 +59,7 @@ import { createStyles } from './styles';
 import { CaptureHero } from './components/CaptureHero';
 import { StoryBubble } from './components/StoryBubble';
 import { TaskChip } from './components/TaskChip';
+import { pinnedTaskSectionStyles } from './components/TaskChip/styles';
 import { HitlSheet } from './components/HitlSheet';
 import { HandsFreeSheet, useFollowUpListening } from './components/HandsFree';
 import { IntroGuide } from './components/IntroGuide';
@@ -71,6 +72,7 @@ import { PairingSheet } from '@/screens/EveSenseSettings/components/PairingSheet
 import {
   FadeInView,
   PressableScale,
+  TextLinkButton,
   useConnectionSecretMigration,
   useOutboxAutoSync,
   usePairingLinks,
@@ -97,9 +99,6 @@ import { missingCaptureInput } from './captureRequirements';
 import { EVE_SENSE_TEMPLATES } from '@/constants/evesenseTemplates';
 import type { SensingProfile, CaptureDraft } from './types';
 
-
-/** Width of the soft edge on the quick-task rail; equals its content padding. */
-const DOCK_FADE = Spacing.xxl;
 
 export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
   navigation,
@@ -205,6 +204,13 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
     ],
     [t, theme.primary],
   );
+  const profileTasks = useMemo(() => new Map(profiles.flatMap(profile => {
+    const task = tasks.find(item => item.pinned && item.templateId === (profile.id === 'incident' ? 'field_report' : profile.id) && item.name === profile.label);
+    return task ? [[profile.id, task] as const] : [];
+  })), [tasks, profiles]);
+  const pinnedTasks = useMemo(() => tasks.filter(task => task.pinned && !(
+    appearance.showProfiles && [...profileTasks.values()].some(item => item.id === task.id)
+  )), [tasks, profileTasks, appearance.showProfiles]);
   const detection = useMemo(
     () => resolveIntent(routingMode, activeProfile, draft.note),
     [routingMode, activeProfile, draft.note],
@@ -851,8 +857,16 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
               color={theme.primary}
               onPress={() => navigation.navigate('TemplateLibrary')}
             />
-            {profiles.map(profile => (
-              <StoryBubble
+            {profiles.map(profile => {
+              const task = profileTasks.get(profile.id);
+              return task ? (
+                <View key={profile.id} testID={`profile-${profile.id}`} onLayout={event => {
+                  profileLayouts.current.set(profile.id, event.nativeEvent.layout);
+                  if (profile.id === detection.intent) revealSelectedProfile();
+                }}>
+                  <TaskChip circular testID={`run-task-${task.id}`} editTestID={`edit-task-${task.id}`} title={task.name} icon={profile.icon} color={theme.primary} disabled={disabled} selected={detection.intent === profile.id} locked={activeProfile === profile.id && activeProfile !== 'auto'} accessibilityLabel={t('evesense.home.runTask', { name: task.name })} editLabel={t('evesense.editTask')} onRun={() => openSavedTask(task)} onEdit={() => navigation.navigate('QuickTaskEditor', { templateId: task.templateId, taskId: task.id })} />
+                </View>
+              ) : <StoryBubble
                 key={profile.id}
                 testID={`profile-${profile.id}`}
                 label={profile.label}
@@ -874,8 +888,8 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
                   setActiveProfile(profile.id);
                   setDraft({ note: '' });
                 }}
-              />
-            ))}
+              />;
+            })}
           </AppScrollView>
         </FadeInView>
       )}
@@ -915,67 +929,61 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
           onWrite={() => triggerActionNode(activeProfile, 'quick_chip')}
           footer={
             <>
-            {appearance.showTasks && (
-              <AppScrollView
-                horizontal
-                indicatorVisible={false}
-                removeClippedSubviews={false}
-                showsHorizontalScrollIndicator={false}
-                // Chips dissolve at the edge instead of being sliced (Android).
-                fadingEdgeLength={DOCK_FADE}
-                containerStyle={styles.dockRail}
-                contentContainerStyle={styles.dockRow}
-              >
-                {tasks.length === 0 ? (
-                  <PressableScale
-                    accessibilityLabel={t('evesense.home.emptyWidgetAction')}
-                    onPress={() => navigation.navigate('TemplateLibrary')}
-                    style={styles.dockEmpty}
+              {appearance.showTasks && pinnedTasks.length > 0 && (
+                <View testID="pinned-tasks" style={pinnedTaskSectionStyles.section}>
+                  <AppText variant="caption" color={theme.textSecondary} style={pinnedTaskSectionStyles.label}>
+                    {t('evesense.home.pinnedTasks')}
+                  </AppText>
+                  <AppScrollView
+                    horizontal
+                    indicatorVisible={false}
+                    removeClippedSubviews={false}
+                    showsHorizontalScrollIndicator={false}
+                    containerStyle={styles.dockRail}
+                    contentContainerStyle={styles.dockRow}
                   >
-                    <Sparkles size={15} color={accentColor} />
-                    <AppText style={styles.dockEmptyText}>
-                      {t('evesense.home.emptyWidgetTitle')}
-                    </AppText>
-                  </PressableScale>
-                ) : (
-                  tasks.map(task => {
-                    const { Icon } = templatePresentation(
-                      task.templateId,
-                    );
-                    return (
-                      <TaskChip
-                        key={task.id}
-                        testID={`run-task-${task.id}`}
-                        editTestID={`edit-task-${task.id}`}
-                        flat
-                        title={task.name}
-                        icon={Icon}
-                        color={theme.primary}
-                        disabled={disabled}
-                        accessibilityLabel={t('evesense.home.runTask', {
-                          name: task.name,
-                        })}
-                        editLabel={t('evesense.editTask')}
-                        onRun={() => openSavedTask(task)}
-                        onEdit={() =>
-                          navigation.navigate('QuickTaskEditor', {
-                            templateId: task.templateId,
-                            taskId: task.id,
-                          })
-                        }
-                      />
-                    );
-                  })
-                )}
-                <PressableScale
-                  accessibilityLabel={t('evesense.home.add')}
-                  onPress={() => navigation.navigate('TemplateLibrary')}
-                  style={styles.dockAdd}
-                >
-                  <Plus size={18} color={accentColor} />
-                </PressableScale>
-              </AppScrollView>
-            )}
+                    {pinnedTasks.map(task => {
+                        const { Icon } = templatePresentation(
+                          task.templateId,
+                        );
+                        return (
+                          <TaskChip
+                            key={task.id}
+                            testID={`run-task-${task.id}`}
+                            editTestID={`edit-task-${task.id}`}
+                            flat
+                            title={task.name}
+                            icon={Icon}
+                            color={theme.primary}
+                            disabled={disabled}
+                            accessibilityLabel={t('evesense.home.runTask', {
+                              name: task.name,
+                            })}
+                            editLabel={t('evesense.editTask')}
+                            onRun={() => openSavedTask(task)}
+                            onEdit={() =>
+                              navigation.navigate('QuickTaskEditor', {
+                                templateId: task.templateId,
+                                taskId: task.id,
+                              })
+                            }
+                          />
+                        );
+                      })}
+                    <PressableScale
+                      testID="home-add-task"
+                      accessibilityLabel={t('evesense.home.add')}
+                      onPress={() => navigation.navigate('TemplateLibrary')}
+                      style={styles.dockAdd}
+                    >
+                      <Plus size={18} color={accentColor} />
+                    </PressableScale>
+                  </AppScrollView>
+                </View>
+              )}
+              {!appearance.showProfiles && (!appearance.showTasks || pinnedTasks.length === 0) && (
+                <TextLinkButton testID="home-add-task" title={t('evesense.home.add')} icon={Plus} accessibilityLabel={t('evesense.home.emptyWidgetAction')} onPress={() => navigation.navigate('TemplateLibrary')} />
+              )}
               <RecentRow
                 latest={latestCapture(localEvents, sentEntries, tasks)}
                 error={historyError ? t('evesense.storageError') : undefined}

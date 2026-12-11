@@ -11,7 +11,7 @@ import { createTileStyles } from './styles';
 export interface TemplateTileProps {
   title: string;
   summary: string;
-  badge: string;
+  badge?: string;
   icon: LucideIcon;
   color: string;
   input: EveSenseInput;
@@ -48,9 +48,9 @@ export const TemplateTile: React.FC<TemplateTileProps> = ({
       style={styles.tile}
     >
       <TemplateThumb icon={icon} color={color} input={input} onDevice={onDevice} />
-      <View style={styles.badge}>
+      {badge && <View style={styles.badge}>
         <AppText style={styles.badgeText} numberOfLines={1}>{badge}</AppText>
-      </View>
+      </View>}
       <AppText style={styles.title} numberOfLines={2}>
         {title}
       </AppText>

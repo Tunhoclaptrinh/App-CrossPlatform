@@ -1,14 +1,14 @@
 import React, { useMemo, useState } from 'react';
-import { View } from 'react-native';
+import { TouchableOpacity, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { LayoutGrid } from 'lucide-react-native';
 import {
-  AppChip,
+  AppText,
   AppScreenLayout,
   EmptyState,
   AppScrollView,
 } from '@/components';
-import { BorderRadius } from '@/constants';
+import { BorderRadius, HitSlop } from '@/constants';
 import { EVE_SENSE_TEMPLATES } from '@/constants/evesenseTemplates';
 import { CATEGORY_COLORS, templatePresentation } from './presentation';
 import { TemplateTile } from './components/TemplateTile';
@@ -17,7 +17,6 @@ import { useAppStore, useThemeMode } from '@/hooks';
 import { haptics } from '@/utils/haptics';
 import {
   SoftIcon,
-  useSegmentedLook,
   useTabBarIndicatorInsets,
 } from '@/screens/EveSenseShared';
 import { matchesSettings } from '@/screens/EveSenseSettings/settingsSearch';
@@ -31,9 +30,8 @@ export const TemplateLibraryScreen: React.FC<TemplateLibraryScreenProps> = ({
 }) => {
   const tabBarIndicatorInsets = useTabBarIndicatorInsets();
   const { t } = useTranslation();
-  const { theme, isDark } = useThemeMode();
-  const look = useSegmentedLook();
-  const styles = createStyles(theme, isDark, look);
+  const { theme } = useThemeMode();
+  const styles = createStyles(theme);
   const [searchQuery, setSearchQuery] = useState('');
   const [isSearching, setIsSearching] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
@@ -101,7 +99,7 @@ export const TemplateLibraryScreen: React.FC<TemplateLibraryScreenProps> = ({
         searchPlaceholder: t('evesense.searchTemplates'),
       }}
     >
-      {/* Category Filter Chips */}
+      {/* Plain, horizontally scrollable categories match Activity filters. */}
       <AppScrollView
         horizontal
         indicatorVisible={false}
@@ -111,18 +109,23 @@ export const TemplateLibraryScreen: React.FC<TemplateLibraryScreenProps> = ({
         contentContainerStyle={styles.categoryChipsScroll}
       >
         {CATEGORY_CHIPS.map(chip => (
-          <AppChip
+          <TouchableOpacity
             key={chip.id}
-            label={chip.label}
-            selected={selectedCategory === chip.id}
-            size="md"
-            style={selectedCategory === chip.id ? styles.chipSelected : styles.chip}
-            labelStyle={selectedCategory === chip.id ? styles.chipLabelSelected : undefined}
+            testID={`library-filter-${chip.id}`}
+            accessibilityRole="button"
+            accessibilityLabel={chip.label}
+            accessibilityState={{ selected: selectedCategory === chip.id }}
+            hitSlop={HitSlop.xs}
+            style={[styles.filter, selectedCategory === chip.id && styles.activeFilter]}
             onPress={() => {
               haptics.selection();
               setSelectedCategory(chip.id);
             }}
-          />
+          >
+            <AppText style={[styles.filterText, selectedCategory === chip.id && styles.activeFilterText]}>
+              {chip.label}
+            </AppText>
+          </TouchableOpacity>
         ))}
       </AppScrollView>
 
@@ -162,11 +165,7 @@ export const TemplateLibraryScreen: React.FC<TemplateLibraryScreenProps> = ({
               })}
               title={t(`evesense.templates.${template.id}.title`)}
               summary={t(`evesense.templates.${template.id}.summary`)}
-              badge={t(
-                template.handler === 'gateway'
-                  ? 'evesense.automationReady'
-                  : 'evesense.deviceOnly',
-              )}
+              badge={template.handler === 'gateway' ? undefined : t('evesense.deviceOnly')}
               icon={Icon}
               color={CATEGORY_COLORS[category]}
               input={template.requiredInputs[0]}

@@ -27,19 +27,18 @@ export const createStyles = (theme: ThemeColors) => ({
     configName: { flexShrink: 1 },
     // Mirrors the Home dock: the real task pill, then where it will appear.
     previewRow: {
+      flexDirection: 'row',
       gap: Spacing.md,
       alignItems: 'center',
-      paddingVertical: Spacing.lg,
-      paddingHorizontal: Spacing.base,
+      paddingVertical: Spacing.sm,
+      paddingHorizontal: Spacing.md,
       borderRadius: BorderRadius.xl,
-      borderWidth: 1,
-      borderColor: mix(theme.primary, 0.14, theme.card),
       backgroundColor: mix(theme.primary, 0.07, theme.card),
     },
     previewHint: {
       ...Typography.caption,
+      flex: 1,
       color: theme.textSecondary,
-      textAlign: 'center',
     },
   }),
 });

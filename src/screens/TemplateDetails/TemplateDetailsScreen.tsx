@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import {
@@ -35,7 +35,23 @@ import {
 } from '@/screens/EveSenseShared';
 import { SceneBanner } from '@/screens/EveSenseShared/appearance';
 import { TemplateFlow } from './components/TemplateFlow/TemplateFlow';
+import { bundledWorkflowCatalog } from '@/services/evesense/workflows/catalog';
 import { TemplateBlueprints } from './components/TemplateBlueprints/TemplateBlueprints';
+
+const PROVIDER_NAMES: Record<string, string> = {
+  make: 'Make.com',
+  n8n: 'n8n',
+  gateway: 'Gateway',
+};
+
+/** Which connection kinds this template really ships workflows for, in catalog order. */
+export function templateProviders(templateId: string): string[] {
+  const names = bundledWorkflowCatalog()
+    .workflows.filter(item => item.templateId === templateId && item.artifact)
+    .map(item => PROVIDER_NAMES[item.provider])
+    .filter(Boolean);
+  return Array.from(new Set(names));
+}
 
 const SECTION_ICONS: Record<
   'output' | 'destination' | 'requirements' | 'costs',
@@ -64,6 +80,10 @@ export const TemplateDetailsScreen: React.FC<TemplateDetailsScreenProps> = ({
   const styles = createStyles(theme, radiusTokens.card);
   const hydration = useAppStore(state => state.storeHydrationStatus);
   const template = getEveSenseTemplate(route.params.templateId);
+  const providers = useMemo(
+    () => templateProviders(route.params.templateId),
+    [route.params.templateId],
+  );
 
   return (
     <AppScreenLayout
@@ -117,7 +137,6 @@ export const TemplateDetailsScreen: React.FC<TemplateDetailsScreenProps> = ({
           </FadeInView>
           <View style={styles.stats}>
             {[
-              { value: `v${template.version}`, label: t('evesense.details.statVersion') },
               { value: String(template.requiredInputs.length), label: t('evesense.details.statInputs') },
               {
                 value: t(template.handler === 'gateway' ? 'evesense.details.modeAuto' : 'evesense.details.modeDevice'),
@@ -179,7 +198,13 @@ export const TemplateDetailsScreen: React.FC<TemplateDetailsScreenProps> = ({
           </AppListGroup>
           <TemplateBlueprints templateId={template.id} />
           <AppText variant="caption" color={theme.textSecondary}>
-            {t('evesense.templateOfficialNotice')}
+            {template.handler === 'calendarEditor'
+              ? t('evesense.templateOfficialNoticeDevice')
+              : providers.length > 0
+                ? t('evesense.templateOfficialNoticeProviders', {
+                    providers: providers.join(', '),
+                  })
+                : t('evesense.templateOfficialNotice')}
           </AppText>
         </>
       )}

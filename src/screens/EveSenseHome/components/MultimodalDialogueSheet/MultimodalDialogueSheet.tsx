@@ -61,6 +61,7 @@ import {
 } from '@/services/device/captureTools';
 import { captureDrafts, type CaptureFields, type SavedCapture } from '@/services/evesense/captureDrafts';
 import { captureFieldsError, hasCaptureFieldContent, maskWorkflowField, mergeCaptureFields, standardFieldKey, type WorkflowField } from '@/services/evesense/workflowFields';
+import { scheduleQuickReminder } from '@/services/evesense/quickReminder';
 import { historyFor, recordTurn, type ChatTurn } from '@/services/evesense/chatTurns';
 import { formatVnd, frequentAmounts, maskSensitive, matchSlashCommands, parseAmountDigits } from '@/services/evesense/captureText';
 import { jpegRotation, parseImageDataUri } from '@/services/evesense/media';
@@ -660,6 +661,15 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
     const opened = await openCalendarEvent(text.split('\n')[0].slice(0, 80), text).catch(() => false);
     if (!opened) setNotice(t('evesense.chat.calendarUnavailable'));
   };
+  // One tap: a reminder in the app at 20:00 (or 08:00 tomorrow). The calendar app is the fallback.
+  const remindTonight = async (text: string) => {
+    const { result, label } = await scheduleQuickReminder(
+      t('evesense.localItem.reminder.title'),
+      text,
+    );
+    if (result === 'scheduled') setNotice(t('evesense.chat.reminderSet', { time: label }));
+    else await remind(text);
+  };
   const copy = async (text: string) => {
     if (await copyText(text).catch(() => false)) setNotice(t('evesense.chat.copied'));
     else Share.share({ message: text }).catch(() => undefined);
@@ -1009,7 +1019,6 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
                     icon={Crop}
                     testID="edit-photo"
                     label={t('evesense.chat.photo.title')}
-                    tone="soft"
                     disabled={busy || !attachmentReady || imageError || media.audioBusy || media.picking || !hasCaptureTools()}
                     onPress={() => openPanel('editor')}
                   />
@@ -1299,7 +1308,7 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
                     label={t('evesense.chat.splitReminder.yes')}
                     onPress={() => {
                       setReminderHandled(true);
-                      remind(t('evesense.chat.splitReminder.title', { amount }));
+                      remindTonight(t('evesense.chat.splitReminder.title', { amount }));
                     }}
                   />
                   <Chip styles={styles} testID="split-reminder-no" label={t('evesense.chat.splitReminder.no')} onPress={() => setReminderHandled(true)} />

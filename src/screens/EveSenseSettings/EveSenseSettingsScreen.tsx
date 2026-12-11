@@ -8,6 +8,7 @@ import {
   Languages,
   LayoutGrid,
   Lock,
+  Plug,
   Palette as PaletteIcon,
   ShieldCheck,
   SlidersHorizontal,
@@ -36,7 +37,7 @@ import {
 import type { EveSenseSettingsScreenProps } from '@/navigation/types';
 import { ConfigurationBackupPanel } from './components/ConfigurationBackupPanel/ConfigurationBackupPanel';
 import { createStyles } from './styles';
-import { ConnectionOverview } from './components/ConnectionOverview/ConnectionOverview';
+import { ProviderMark } from './components/ConnectionOverview/ProviderMark';
 import { matchesSettings } from './settingsSearch';
 import { SecuritySheet } from './components/SecuritySheet/SecuritySheet';
 import { securityFacts } from './components/SecuritySheet/securityFacts';
@@ -146,6 +147,9 @@ export const EveSenseSettingsScreen: React.FC<EveSenseSettingsScreenProps> = ({
       connection.name,
     ),
   );
+  const needCheck = shownConnections.filter(
+    connection => connection.lastTestStatus === 'failed',
+  ).length;
   const showConnections = shownConnections.length > 0 || show.addConnection;
   const nothingFound = !showConnections && !Object.values(show).some(Boolean);
 
@@ -259,20 +263,46 @@ export const EveSenseSettingsScreen: React.FC<EveSenseSettingsScreenProps> = ({
       )}
 
       {showConnections && (
-        <View style={styles.section}>
-          <AppText style={styles.groupTitle}>
-            {t('evesense.settings.groupConnections')}
-          </AppText>
-          {connections.length === 0 && (
-            <AppText style={styles.groupHint}>
-              {t('evesense.settings.noConnection')}
-            </AppText>
-          )}
-          <ConnectionOverview
-            connections={shownConnections}
-            onOpen={() => navigation.navigate('AdvancedSettings')}
+        <AppListGroup
+          style={styles.group}
+          title={t('evesense.settings.groupConnections')}
+          surface="theme"
+        >
+          <AppListItem
+            testID="settings-connections-summary"
+            title={
+              shownConnections.length === 0
+                ? t('evesense.settings.noConnection')
+                : t('evesense.settings.connectionsCount', {
+                    count: shownConnections.length,
+                  })
+            }
+            subtitle={
+              shownConnections.length === 0
+                ? t('evesense.settings.addConnection')
+                : [
+                    shownConnections.map(item => item.name).join(', '),
+                    needCheck > 0
+                      ? t('evesense.settings.connectionsNeedCheck', {
+                          count: needCheck,
+                        })
+                      : '',
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')
+            }
+            numberOfLinesSubtitle={2}
+            showDivider={false}
+            onPress={() => navigation.navigate('AdvancedSettings')}
+            leading={
+              shownConnections.length > 0 ? (
+                <ProviderMark provider={shownConnections[0].provider} />
+              ) : (
+                <SoftIcon icon={Plug} />
+              )
+            }
           />
-        </View>
+        </AppListGroup>
       )}
 
       {show.language && (

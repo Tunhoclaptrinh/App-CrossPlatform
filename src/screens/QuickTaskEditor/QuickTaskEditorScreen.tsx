@@ -233,23 +233,6 @@ export const QuickTaskEditorScreen: React.FC<QuickTaskEditorScreenProps> = ({
       )}
       {hydration === 'ready' && template && !missingTask && draft && (
         <>
-          <SectionLabel>{t('evesense.editor.previewEyebrow')}</SectionLabel>
-          {/* Only the button itself: where it sends is the field below. */}
-          <View style={styles.previewRow}>
-            <TaskChip
-              testID="quick-task-preview"
-              title={
-                draft.name.trim() ||
-                t(`evesense.templates.${template.id}.title`)
-              }
-              icon={PreviewIcon}
-              color={CATEGORY_COLORS[previewCategory] ?? theme.primary}
-              accessibilityLabel={t('evesense.editor.previewEyebrow')}
-            />
-            <AppText style={styles.previewHint}>
-              {t('evesense.editor.previewHint')}
-            </AppText>
-          </View>
           <AppInput
             label={t('evesense.nameLabel')}
             accessibilityLabel={t('evesense.nameLabel')}
@@ -320,6 +303,22 @@ export const QuickTaskEditorScreen: React.FC<QuickTaskEditorScreenProps> = ({
               )}
             </View>
           )}
+          {/* A slim strip under the inputs: the task button and one line on where it appears. */}
+          <View style={styles.previewRow}>
+            <TaskChip
+              testID="quick-task-preview"
+              title={
+                draft.name.trim() ||
+                t(`evesense.templates.${template.id}.title`)
+              }
+              icon={PreviewIcon}
+              color={CATEGORY_COLORS[previewCategory] ?? theme.primary}
+              accessibilityLabel={t('evesense.editor.previewEyebrow')}
+            />
+            <AppText style={styles.previewHint} numberOfLines={2}>
+              {t('evesense.editor.previewHint')}
+            </AppText>
+          </View>
           <SectionLabel>{t('evesense.editor.whenRun')}</SectionLabel>
           <AppListGroup surface="theme" style={styles.group}>
             <SwitchRow

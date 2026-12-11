@@ -10,8 +10,15 @@ export const TASK_CHIP_HIT_SLOP = {
   right: Spacing.sm,
 };
 
+export const pinnedTaskSectionStyles = StyleSheet.create({
+  section: { gap: Spacing.xs },
+  label: { fontWeight: '700', marginHorizontal: Spacing.base },
+});
+
 export const createTaskChipStyles = (color: string, theme: ThemeColors, isDark: boolean, radius: number) =>
   StyleSheet.create({
+    circular: { position: 'relative' },
+    circularEdit: { position: 'absolute', top: Spacing.none, right: Spacing.none, width: ControlSize.sm.height, height: ControlSize.sm.height, alignItems: 'center', justifyContent: 'center' },
     chip: {
       flexDirection: 'row',
       alignItems: 'center',
@@ -25,7 +32,8 @@ export const createTaskChipStyles = (color: string, theme: ThemeColors, isDark: 
       borderColor: withAlpha(color, isDark ? 0.4 : 0.25),
     },
     flat: {
-      flexGrow: 1,
+      flexGrow: 0,
+      flexShrink: 0,
       justifyContent: 'center',
       borderRadius: 0,
       borderWidth: 0,
@@ -33,10 +41,10 @@ export const createTaskChipStyles = (color: string, theme: ThemeColors, isDark: 
       borderRightColor: theme.border,
       backgroundColor: 'transparent',
     },
-    flatRunSlot: { flexShrink: 1 },
+    flatRunSlot: { flexShrink: 1, minWidth: 0 },
     run: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, flexShrink: 1 },
-    title: { ...Typography.body2, fontWeight: '700', color: theme.text, flexShrink: 1 },
-    edit: { width: 28, height: 28, alignItems: 'center', justifyContent: 'center' },
+    title: { ...Typography.body2, fontWeight: '700', color: theme.text, flexShrink: 1, minWidth: 0 },
+    edit: { width: 28, height: 28, flexShrink: 0, alignItems: 'center', justifyContent: 'center' },
     iconColor: { color },
     editColor: { color: theme.textSecondary },
     disabled: { opacity: 0.5 },

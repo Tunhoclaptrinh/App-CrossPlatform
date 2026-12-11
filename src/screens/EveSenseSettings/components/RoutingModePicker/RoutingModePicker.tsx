@@ -71,10 +71,33 @@ export const RoutingModePicker = () => {
           </TouchableOpacity>
         ))}
       </View>
-      <AppText style={styles.description}>
-        {mode === 'hybrid_auto' ? `${t('evesense.router.recommended')} · ` : ''}
-        {t(`evesense.router.modes.${mode}.description`)}
-      </AppText>
+      <View style={styles.descriptions}>
+        {options.map(({ mode: value }) => (
+          <AppText
+            key={value}
+            testID={`routing-mode-description-${value}`}
+            style={[
+              styles.description,
+              value === mode && styles.descriptionSelected,
+            ]}
+          >
+            <AppText
+              style={[
+                styles.description,
+                styles.descriptionName,
+                value === mode && styles.descriptionSelected,
+              ]}
+            >
+              {t(`evesense.router.modes.${value}.short`)}
+              {value === 'hybrid_auto'
+                ? ` (${t('evesense.router.recommended')})`
+                : ''}
+              {': '}
+            </AppText>
+            {t(`evesense.router.modes.${value}.description`)}
+          </AppText>
+        ))}
+      </View>
       {error && (
         <AppText accessibilityRole="alert" style={styles.error}>
           {t('evesense.storageError')}

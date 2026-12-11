@@ -25,7 +25,9 @@
     "universalAutomation": "Universal Automation",
     "readyNotice": "Configuration ready for execution and event dispatching.",
     "deviceProcessNotice": "Task will be safely processed directly on device.",
-    "templateOfficialNotice": "Standardized EveSense template. Ready to connect to Make.com, n8n, Zapier, or run on device.",
+    "templateOfficialNotice": "Standardized EveSense template. Sends to the connections you added in Settings.",
+    "templateOfficialNoticeProviders": "Standardized EveSense template. Ready-made workflows for {{providers}}; sends to the connections you added in Settings.",
+    "templateOfficialNoticeDevice": "Standardized EveSense template. Runs on this device, no connection needed.",
     "inputsTitle": "Information to capture",
     "optionalNote": "Additional note (optional)",
     "nameLabel": "Task name",
@@ -609,6 +611,9 @@
     "settings": {
       "groupConnections": "Connections",
       "noConnection": "No connection yet",
+      "connectionsCount_one": "{{count}} connection",
+      "connectionsCount_other": "{{count}} connections",
+      "connectionsNeedCheck": "{{count}} to check",
       "addConnection": "Add connection",
       "appearance": "Display",
       "theme": "Appearance",
@@ -757,17 +762,17 @@
         "hybrid_auto": {
           "short": "Hybrid",
           "title": "Automatic hybrid",
-          "description": "Classify notes on device. Send images and unclear content to the cloud; save locally if no connection is configured."
+          "description": "Reads note text on your phone; only photos and hard cases go to the cloud. With no connection, everything stays on the phone."
         },
         "cloud_ai": {
           "short": "Cloud AI",
           "title": "Cloud AI Only",
-          "description": "Cloud classification in Auto mode. Requires a configured webhook; network failures are queued locally."
+          "description": "Sends everything to the cloud to read: more accurate, but needs a connection. If you are offline it waits and sends later."
         },
         "edge_local": {
           "short": "On device",
           "title": "Edge Local Offline",
-          "description": "Classify notes and save on this device. Never call a webhook, even when online."
+          "description": "Everything stays on your phone and is never sent out, even online. Results may be less accurate."
         }
       },
       "intents": {
@@ -1381,6 +1386,7 @@
     "home": {
       "subtitle": "Save what matters, fast",
       "newTemplate": "Add template",
+      "pinnedTasks": "PINNED",
       "recentTitle": "Recent",
       "seeAll": "See all",
       "noTasksTitle": "No quick tasks yet",
@@ -1411,6 +1417,7 @@
     "activity": {
       "weekTitle": "{{count}} sent",
       "weekSubtitle": "left this phone in the last 7 days",
+      "weekSummary": "Sent {{count}} times this week.",
       "title": "Activity",
       "subtitle": "Everything you captured",
       "sent": "Sent",
@@ -1643,6 +1650,7 @@
       "pin": "Pin",
       "unpin": "Unpin",
       "calendarUnavailable": "No calendar app on this phone.",
+      "reminderSet": "Reminder set for {{time}}",
       "locationUnavailable": "Location unavailable. Check permission and GPS.",
       "sensitiveHint": "Long numbers found (card, account). Tap to send them masked.",
       "options": "Options",
