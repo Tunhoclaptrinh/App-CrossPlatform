@@ -26,7 +26,7 @@ Tài liệu Yêu cầu Nghiệp vụ (Business Requirements Document) — EveSen
 | 2.0 | 01/12/2026 | BA | Viết lại theo Business Case v2.0: EveSense là nút hành động, dữ liệu nghiệp vụ nằm ở hệ thống đích. Quy trình TO-BE thành một luồng chung và một luồng triển khai cho doanh nghiệp; các kịch bản cụ thể chỉ còn là ví dụ mẫu tác vụ. Yêu cầu được đánh số lại và gắn gói. Bỏ sổ chi tiêu, kho thông tin, gắn hashtag và chuyển đổi chế độ khỏi phạm vi. |
 | 2.1 | 10/12/2026 | BA | Thêm BR-26 – BR-28 (soạn nhiều thành phần, chọn cách gửi, lưu hồ sơ minh chứng), năng lực S17 – S19 và hai rủi ro của Gateway. Gói của các mục mới là đề xuất [ĐX]. Cập nhật quy tắc và rủi ro Gateway theo mã gia cố ngày 10/12/2026. |
 | 3.0 | 11/12/2026 | BA | Đồng bộ với Business Case v3.0: khách hàng ưu tiên là doanh nghiệp nhỏ không có người kỹ thuật, nhóm triển khai và duy trì hộ; thêm bộ định tuyến AI. Viết lại mục 1 – 5 bằng ngôn ngữ nghiệp vụ; thay sơ đồ xem nhanh bằng sơ đồ BPMN; thêm năng lực S20 – S24, BR-29 – BR-34, BRL-12 – BRL-13, bên liên quan nhóm triển khai; thời gian chờ một lần gửi ghi nhận là 30 giây; thuật ngữ kỹ thuật chuyển về SRS. |
-| 3.1 | 11/12/2026 | BA | Theo góp ý của nhóm: giữ 3 gói – Miễn phí (cá nhân, nút hành động, là sản phẩm gốc), Cao cấp (tính năng nâng cao cho cả cá nhân và doanh nghiệp), Doanh nghiệp (B2B: thiết lập quy trình tự động, hướng kinh doanh chính); đổi tên gói Cơ bản thành Miễn phí; bổ sung lại mô tả khái quát sản phẩm theo bản v2.x. Nội dung nghiệp vụ và tính năng giữ nguyên. |
+| 3.1 | 11/12/2026 | BA | Theo góp ý của nhóm: giữ 3 gói – Miễn phí (cá nhân, nút hành động, là sản phẩm gốc), Cao cấp (tính năng nâng cao cho cả cá nhân và doanh nghiệp), Doanh nghiệp (B2B: thiết lập quy trình tự động, hướng kinh doanh chính); đổi tên gói Cơ bản thành Miễn phí; bổ sung lại mô tả khái quát sản phẩm theo bản v2.x; ghi credit AI và gói mẫu là hướng sau thí điểm. Nội dung nghiệp vụ và tính năng giữ nguyên. |
 
 **Danh sách rà soát và phê duyệt**
 
@@ -136,6 +136,7 @@ Cột "Gói" ghi gói thấp nhất có năng lực đó; gói cao hơn có đ�
 - Nhóm không tự phát triển model AI; dùng model có sẵn (ví dụ Gemini) và thay được.
 - Hỏi đáp tài liệu nội bộ của doanh nghiệp bằng AI: giai đoạn sau thí điểm [ĐX].
 - Thanh toán trong ứng dụng (App Store, Google Play Billing) trong giai đoạn này [ĐX].
+- Credit AI (nạp tiền dùng luôn, nhóm giữ khóa AI) và bán gói mẫu theo chủ đề cho người dùng cá nhân: hướng mở rộng sau thí điểm (Business Case mục 5.1) [ĐX].
 - Thu nhận tự động chạy liên tục ở nền; mọi thu nhận do người dùng chủ động kích hoạt [XN].
 - Phát hành iOS trước khi hoàn tất thí điểm trên Android [ĐX].
 - Đo doanh thu từ người dùng cá nhân trong thí điểm: thí điểm tập trung vào gói Doanh nghiệp; gói Miễn phí và Cao cấp phát hành song song.

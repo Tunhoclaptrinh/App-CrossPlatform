@@ -28,7 +28,7 @@ Dự án: EveSense – Nút hành động di động (Mobile Action Node) cho qu
 | 2.2 | 11/12/2026 | BA | Thêm mục 2.3 về bằng chứng hiện có và kế hoạch phỏng vấn sơ bộ (Phụ lục A). Bổ sung phạm vi theo bản dựng ngày 11/12/2026: trò chuyện AI nhiều lượt, nhận nội dung chia sẻ, nhắc việc trên máy, luồng mẫu cho cả n8n và Make. Thêm so sánh các cách thu tiền (mục 6.3), tiêu chí tiếp tục – điều chỉnh – dừng sau thí điểm (mục 6.6), giả định và rủi ro R11, R12. |
 | 2.3 | 11/12/2026 | BA | Viết lại phần mô hình kinh doanh: thêm Business Model Canvas (6.3) và khách hàng mục tiêu ưu tiên (6.4); gói Doanh nghiệp đổi sang phí nền theo doanh nghiệp cộng phí theo thiết bị vượt mức, kèm phí triển khai; đối chiếu giá với AppSheet và SafetyCulture; tính lại kịch bản và thời gian hòa vốn (6.6). Đánh số lại: giả định thành 6.7, tiêu chí quyết định thành 6.8. |
 | 3.0 | 11/12/2026 | BA | Chuẩn hóa theo mẫu Business Case của giảng viên (10 mục; mục 6 gồm giả định tài chính, chi phí, lợi ích định lượng, dòng tiền – NPV – hoàn vốn, phân tích độ nhạy). Chốt định vị: EveSense là ứng dụng ghi nhận ở hiện trường, nhóm triển khai và duy trì hộ cho doanh nghiệp nhỏ không có người kỹ thuật. Thêm ví dụ khách hàng, bộ định tuyến AI chọn quy trình, so sánh với tự dựng bot và trợ lý AI kết nối MCP. Lược bỏ chi tiết kỹ thuật (đã có ở SRS, FRS); chuyển Business Model Canvas và câu hỏi phỏng vấn xuống phụ lục. |
-| 3.1 | 11/12/2026 | BA | Theo góp ý của nhóm: giữ 3 gói – Miễn phí (cá nhân, nút hành động, là sản phẩm gốc), Cao cấp (tính năng nâng cao cho cả cá nhân và doanh nghiệp), Doanh nghiệp (B2B: thiết lập quy trình tự động, hướng kinh doanh chính); đổi tên gói Cơ bản thành Miễn phí; bổ sung lại mô tả khái quát sản phẩm theo bản v2.x; nêu lý do giữ gói Miễn phí, ranh giới gói Cao cấp – Doanh nghiệp, giá giả định gói Cao cấp (chưa tính vào dòng tiền), rủi ro R11 – R12, câu phỏng vấn 9; sửa khuyến nghị mục 10 theo định vị mới. Nội dung nghiệp vụ, tính năng và số liệu tài chính giữ nguyên. |
+| 3.1 | 11/12/2026 | BA | Theo góp ý của nhóm: giữ 3 gói – Miễn phí (cá nhân, nút hành động, là sản phẩm gốc), Cao cấp (tính năng nâng cao cho cả cá nhân và doanh nghiệp), Doanh nghiệp (B2B: thiết lập quy trình tự động, hướng kinh doanh chính); đổi tên gói Cơ bản thành Miễn phí; bổ sung lại mô tả khái quát sản phẩm theo bản v2.x; nêu lý do giữ gói Miễn phí, ranh giới gói Cao cấp – Doanh nghiệp, giá giả định gói Cao cấp (chưa tính vào dòng tiền), rủi ro R11 – R12, câu phỏng vấn 9; sửa khuyến nghị mục 10 theo định vị mới; thêm hướng mở rộng sau thí điểm cho cá nhân (gói mẫu, mẫu nói ý tưởng ra video, credit AI, kênh video ngắn), rủi ro R13 – R16, câu phỏng vấn 10, giai đoạn 6 của lộ trình. Nội dung nghiệp vụ, tính năng và số liệu tài chính giữ nguyên. |
 
 **Danh sách rà soát và phê duyệt**
 
@@ -112,7 +112,7 @@ Hiện trạng đo ở tuần đầu thí điểm; mục tiêu đo ở cuối th
 | BO-05 | Gửi dữ liệu an toàn | Tỷ lệ lần gửi được xác thực; số khóa bí mật để lộ trong mã nguồn | 100%; 0 | Từ bản MVP |
 | BO-06 | Kiểm chứng nhu cầu trả phí [CX] | Số doanh nghiệp thí điểm muốn dùng tiếp và chịu trả phí | ≥ 1 | Cuối thí điểm |
 
-Chỉ số theo dõi thêm cho gói Miễn phí và Cao cấp [ĐX] (không dùng để quyết định ở mục 10): số người dùng Miễn phí hoạt động mỗi tháng; tỷ lệ chuyển từ Miễn phí sang Cao cấp; số doanh nghiệp tiềm năng biết đến EveSense qua người dùng Miễn phí.
+Chỉ số theo dõi thêm cho gói Miễn phí và Cao cấp [ĐX] (không dùng để quyết định ở mục 10): số người dùng Miễn phí hoạt động mỗi tháng; tỷ lệ chuyển từ Miễn phí sang Cao cấp; số doanh nghiệp tiềm năng biết đến EveSense qua người dùng Miễn phí; lượt tải ứng dụng đến từ video ngắn.
 
 ## 3.2 Lợi ích kinh doanh
 
@@ -171,12 +171,19 @@ Lý do chọn PA3: khách hàng ưu tiên là doanh nghiệp không có người
 
 Gói cao hơn có đủ năng lực của gói thấp hơn. Ranh giới giữa Cao cấp và Doanh nghiệp: Cao cấp mở tính năng cho **một người** tự dùng, tự cấu hình; Doanh nghiệp dành cho **cả công ty**, có quản trị viên quản lý máy nhân viên và có nhóm dựng, duy trì quy trình hộ. Doanh nghiệp có người kỹ thuật vẫn có thể mua Cao cấp cho từng người và tự vận hành. Doanh thu chính đến từ gói Doanh nghiệp; thuê bao Cao cấp là doanh thu phụ, chưa tính trong mục 6 vì giá và nhu cầu chưa kiểm chứng [CX].
 
+**Hướng mở rộng cho người dùng cá nhân sau thí điểm [ĐX]** (không thuộc MVP, không tính vào mục 6):
+
+- **Gói mẫu theo chủ đề:** mẫu cơ bản (3 – 5 mẫu) vẫn miễn phí; gói mẫu nâng cao theo chủ đề (tài chính cá nhân, học tập, nhóm bạn, bán hàng online) bán một lần khoảng 29.000 – 99.000 đ/gói hoặc tặng kèm gói Cao cấp [CX]. Mỗi mẫu gồm mẫu tác vụ trên ứng dụng và quy trình làm sẵn.
+- **Ví dụ mẫu cho người làm nội dung – "nói ý tưởng, ra video ngắn":** người dùng nói hoặc gõ ý tưởng; quy trình dùng AI viết kịch bản rồi hỏi lại trên điện thoại để duyệt trước khi tạo video (tránh tốn tiền AI vô ích); tạo giọng đọc, hình ảnh, ghép video và gửi link kết quả về ứng dụng. Video mất vài phút để tạo nên kết quả được gửi về sau; cần kiểm tra bản dựng đã hỗ trợ nhận kết quả gửi về muộn chưa.
+- **Credit AI – nạp tiền, dùng luôn:** người dùng cá nhân không phải tự lấy khóa AI. Nhóm giữ khóa AI trên máy chủ (mở rộng từ Gateway), người dùng nạp credit và mỗi lần dùng mẫu có AI bị trừ credit trước khi chạy. Giá credit bằng chi phí AI × 1,5 – 2 [CX]. Tùy chọn **dùng khóa AI riêng** vẫn giữ cho người rành kỹ thuật và cho doanh nghiệp (doanh nghiệp trả tiền AI theo hóa đơn như mục 6.1).
+- **Video ngắn làm kênh tiếp thị:** mỗi video giới thiệu một mẫu (ghi chi tiêu bằng giọng nói, chia tiền đi chơi, thợ báo việc bằng một chạm, nói ý tưởng ra video), cuối video dẫn tới bản Miễn phí; video về doanh nghiệp dẫn tới gói Doanh nghiệp.
+
 ## 5.2 Ngoài phạm vi (Out-of-scope)
 
 - EveSense không thay phần mềm kế toán, kho hay quản lý; dữ liệu chính nằm ở bảng tính hoặc hệ thống của doanh nghiệp [XN].
 - Nhóm không tự phát triển model AI; dùng model có sẵn và thay được.
 - Hỏi đáp tài liệu nội bộ của doanh nghiệp bằng AI: để giai đoạn sau thí điểm [ĐX].
-- Thanh toán trong ứng dụng qua cửa hàng ứng dụng; gói được kích hoạt bằng mã [ĐX].
+- Thanh toán trong ứng dụng qua cửa hàng ứng dụng; gói được kích hoạt bằng mã [ĐX]. Ví credit AI và bán gói mẫu để sau thí điểm (mục 5.1).
 - Không có cảm biến chạy ngầm; mọi ghi nhận do người dùng chủ động [XN].
 
 # 6. Phân tích chi phí – lợi ích
@@ -210,7 +217,7 @@ Gói cao hơn có đủ năng lực của gói thấp hơn. Ranh giới giữa C
 | Máy chủ quy trình cho khách | Hằng năm | 3,0 / 10 doanh nghiệp | Tăng theo số khách |
 | Công triển khai và hỗ trợ | Theo khách | 0,4/lần triển khai; 1,2/doanh nghiệp/năm | Bù bằng phí triển khai và duy trì |
 
-Gói Miễn phí và Cao cấp không làm tăng chi phí máy chủ của nhóm: dữ liệu đi thẳng từ điện thoại tới quy trình của người dùng; hỗ trợ chỉ qua mẫu và hướng dẫn tự phục vụ.
+Gói Miễn phí và Cao cấp không làm tăng chi phí máy chủ của nhóm: dữ liệu đi thẳng từ điện thoại tới quy trình của người dùng; hỗ trợ chỉ qua mẫu và hướng dẫn tự phục vụ. Credit AI sau thí điểm sẽ phát sinh chi phí máy chủ, tiền AI ứng trước và phí thanh toán; các khoản này được tính khi lập kế hoạch cho giai đoạn đó.
 
 ## 6.3 Lợi ích định lượng
 
@@ -233,7 +240,7 @@ Doanh nghiệp hoàn vốn phí triển khai 4 triệu đồng sau khoảng 10 t
 | Phí triển khai | Số doanh nghiệp mới × 4 | 20,0 | 40,0 | 60,0 |
 | **Tổng (triệu đ)** |  | **41,0** | **124,0** | **249,0** |
 
-Thuê bao Cao cấp chưa được tính, coi như phần có thêm nếu có. Ví dụ: nếu có 50 người dùng Cao cấp, doanh thu thêm khoảng 50 × 49.000 đ × 12 ≈ 29,4 triệu đ/năm [CX].
+Thuê bao Cao cấp chưa được tính, coi như phần có thêm nếu có. Ví dụ: nếu có 50 người dùng Cao cấp, doanh thu thêm khoảng 50 × 49.000 đ × 12 ≈ 29,4 triệu đ/năm [CX]. Doanh thu từ gói mẫu và credit AI (sau thí điểm) cũng chưa tính.
 
 ## 6.4 Dòng tiền và chỉ số đầu tư
 
@@ -277,6 +284,10 @@ Kết quả phụ thuộc mạnh vào số doanh nghiệp trả phí, là giả 
 | R10 | Lộ khóa bí mật hoặc địa chỉ nhận dữ liệu | Thấp | Cao | Khóa lưu trong kho bảo mật của điện thoại; mẫu nhập vào tự gỡ khóa; mọi lần gửi được xác thực |
 | R11 | Gói Miễn phí tốn công hỗ trợ mà không tạo doanh thu | Trung bình | Thấp | Chỉ hỗ trợ qua mẫu và hướng dẫn tự phục vụ; nhóm không chạy máy chủ cho gói Miễn phí; ưu tiên công sức cho gói Doanh nghiệp |
 | R12 | Doanh nghiệp mua Cao cấp cho từng người thay vì gói Doanh nghiệp | Trung bình | Trung bình | Quản lý thiết bị, phát mã QR, thu hồi máy và dịch vụ dựng, duy trì quy trình chỉ có ở gói Doanh nghiệp; nếu nhiều doanh nghiệp chọn tự vận hành thì coi đó là doanh thu Cao cấp và điều chỉnh giá sau thí điểm |
+| R13 | Credit AI: nhóm ứng tiền AI trước, bị lạm dụng hoặc tính giá sai thì lỗ | Trung bình | Trung bình | Trừ credit trước khi chạy; giới hạn lượt mỗi ngày; giá theo chi phí thật × hệ số; theo dõi chi phí AI hằng ngày |
+| R14 | Phí và chính sách thanh toán của cửa hàng ứng dụng (thường khoảng 15 – 30% với hàng số) | Cao | Trung bình | Kiểm tra chính sách Google Play cho thị trường Việt Nam trước khi làm; tính phí vào giá credit và gói mẫu |
+| R15 | Mẫu bị chia sẻ lại sau khi mua | Cao | Thấp | Mẫu chạy kèm ứng dụng; cập nhật mẫu thường xuyên; giá trị chính nằm ở trải nghiệm trên ứng dụng |
+| R16 | Nội dung do AI tạo (video, giọng, hình) vi phạm bản quyền hoặc không phù hợp | Trung bình | Trung bình | Chỉ dùng nhạc, hình, giọng có quyền sử dụng; điều khoản ghi rõ người dùng chịu trách nhiệm nội dung; bước duyệt kịch bản trước khi tạo |
 
 # 8. Lộ trình triển khai dự kiến
 
@@ -287,6 +298,7 @@ Kết quả phụ thuộc mạnh vào số doanh nghiệp trả phí, là giả 
 | 3. Gói Doanh nghiệp | 16/01 – 15/02/2027 | Gateway, phát mã QR, thu hồi thiết bị, kích hoạt gói bằng mã; bộ mẫu cho 1 ngành |
 | 4. Thí điểm | 16/02 – 15/03/2027 | 1 – 2 doanh nghiệp, 3 – 10 nhân viên; đo BO-01 đến BO-06 |
 | 5. Đánh giá và quyết định | 16/03 – 31/03/2027 | Báo cáo thí điểm; quyết định theo mục 10 |
+| 6. Mở rộng cho cá nhân [ĐX] | Từ 04/2027, nếu quyết định tiếp tục | Gói mẫu theo chủ đề, mẫu nói ý tưởng ra video, credit AI, video ngắn giới thiệu mẫu |
 
 # 9. Giả định, ràng buộc và phụ thuộc
 
@@ -300,6 +312,7 @@ Giả định: nhân viên dùng điện thoại Android 10 trở lên có camer
 | Bộ định tuyến AI chọn đúng việc với câu nói thật của nhân viên | [CX] | Thử với ít nhất 20 câu thật mỗi doanh nghiệp; tỷ lệ chọn đúng ≥ 90% |
 | Công triển khai ≤ 8 giờ, hỗ trợ ≤ 2 giờ/tháng mỗi doanh nghiệp | [CX] | Ghi giờ thực tế khi thí điểm |
 | Người dùng cá nhân chịu trả 49.000 đ/tháng cho gói Cao cấp | [CX] | Câu 9 ở Phụ lục A; tỷ lệ chuyển từ Miễn phí sang Cao cấp sau khi phát hành |
+| Người dùng cá nhân chịu nạp credit để dùng mẫu có AI (ví dụ tạo video) | [CX] | Câu 10 ở Phụ lục A; tỷ lệ người dùng nạp credit sau khi mở |
 
 Ràng buộc: nhóm 3 người, khoảng 16 tuần; tuân thủ Nghị định 13/2023/NĐ-CP về bảo vệ dữ liệu cá nhân; tiền model AI do doanh nghiệp trả.
 
@@ -327,7 +340,7 @@ Các bước tiếp theo sau phê duyệt:
 
 # Phụ lục A. Bộ câu hỏi phỏng vấn sơ bộ
 
-Đối tượng: 5 – 10 người, gồm chủ hoặc quản lý doanh nghiệp nhỏ có nhân viên làm việc ngoài văn phòng (sửa chữa, kho, giao hàng, công trình) và nhân viên hiện trường. Khoảng 15 phút mỗi người. Không ghi thông tin cá nhân ngoài vai trò công việc. Câu 9 hỏi thêm 3 – 5 người dùng cá nhân đang dùng bảng tính, Notion hoặc công cụ tự động hóa.
+Đối tượng: 5 – 10 người, gồm chủ hoặc quản lý doanh nghiệp nhỏ có nhân viên làm việc ngoài văn phòng (sửa chữa, kho, giao hàng, công trình) và nhân viên hiện trường. Khoảng 15 phút mỗi người. Không ghi thông tin cá nhân ngoài vai trò công việc. Câu 9 – 10 hỏi thêm 3 – 5 người dùng cá nhân hoặc người làm nội dung đang dùng bảng tính, Notion hoặc công cụ tự động hóa.
 
 | # | Câu hỏi | Kiểm chứng điều gì |
 | --- | --- | --- |
@@ -340,6 +353,7 @@ Các bước tiếp theo sau phê duyệt:
 | 7 | (Cho xem bản trình diễn) Nhân viên có dùng thay cho Zalo không? Điều gì khiến họ không dùng? | Rủi ro R2 |
 | 8 | Nếu có người dựng sẵn và lo duy trì, công ty chịu trả khoảng bao nhiêu? | Giá ở mục 6.1, rủi ro R1 |
 | 9 | (Người dùng cá nhân) Bạn hay ghi gì vào bảng tính, Notion, lịch? Bạn có trả 49.000 đ/tháng để có lắc máy, hỏi lại, đọc phản hồi, nhiều kết nối không? | Giá gói Cao cấp ở mục 6.1 |
+| 10 | (Người dùng cá nhân, người làm nội dung) Bạn có nạp tiền để dùng ngay mẫu tạo video hoặc trợ lý AI mà không phải tự lấy khóa AI không? Khoảng bao nhiêu mỗi tháng? | Credit AI và gói mẫu ở mục 5.1 |
 
 Mẫu ghi kết quả cho mỗi người: vai trò; ngành; số nhân viên hiện trường; cách làm hiện tại; thời gian nhập lại; vấn đề gặp phải (P1 – P5); phản ứng với bản trình diễn; mức sẵn lòng trả phí; trích dẫn đáng chú ý.
 
@@ -347,12 +361,12 @@ Mẫu ghi kết quả cho mỗi người: vai trò; ngành; số nhân viên hi�
 
 | Thành phần | Nội dung |
 | --- | --- |
-| Phân khúc khách hàng | Chính (gói Doanh nghiệp, B2B): doanh nghiệp nhỏ 5 – 30 người làm việc ngoài văn phòng, không có người kỹ thuật. Phụ: người dùng cá nhân (gói Miễn phí, Cao cấp); doanh nghiệp có người kỹ thuật tự vận hành (gói Cao cấp). |
+| Phân khúc khách hàng | Chính (gói Doanh nghiệp, B2B): doanh nghiệp nhỏ 5 – 30 người làm việc ngoài văn phòng, không có người kỹ thuật. Phụ: người dùng cá nhân (gói Miễn phí, Cao cấp); doanh nghiệp có người kỹ thuật tự vận hành (gói Cao cấp); sau thí điểm: người làm nội dung, bán hàng online (gói mẫu, credit AI). |
 | Giá trị đề xuất | Cá nhân: một nút đưa thông tin vào đúng nơi mình đang dùng, miễn phí. Doanh nghiệp: ghi nhận nhanh như nhắn tin, dữ liệu gọn như biểu mẫu, đi thẳng vào bảng tính; không mất khi mất sóng; có người lo triển khai và duy trì. |
-| Kênh | Doanh nghiệp: gặp trực tiếp, demo 15 phút, thí điểm miễn phí 2 tuần; giới thiệu từ khách cũ; cộng đồng chủ doanh nghiệp nhỏ; người dùng Miễn phí giới thiệu vào nơi làm việc. Cá nhân: cửa hàng ứng dụng, cộng đồng người dùng Make, n8n. |
+| Kênh | Doanh nghiệp: gặp trực tiếp, demo 15 phút, thí điểm miễn phí 2 tuần; giới thiệu từ khách cũ; cộng đồng chủ doanh nghiệp nhỏ; người dùng Miễn phí giới thiệu vào nơi làm việc. Cá nhân: cửa hàng ứng dụng, cộng đồng người dùng Make, n8n, video ngắn giới thiệu mẫu (TikTok, YouTube, Facebook). |
 | Quan hệ khách hàng | Hỗ trợ riêng cho từng doanh nghiệp; cá nhân tự phục vụ bằng mẫu và hướng dẫn. |
-| Dòng doanh thu | Chính: phí triển khai một lần (4 triệu đ) và phí duy trì hằng tháng (700.000 đ) của gói Doanh nghiệp. Phụ: thuê bao Cao cấp (giả định 49.000 đ/người/tháng). Gói Miễn phí không thu tiền, không có quảng cáo. |
+| Dòng doanh thu | Chính: phí triển khai một lần (4 triệu đ) và phí duy trì hằng tháng (700.000 đ) của gói Doanh nghiệp. Phụ: thuê bao Cao cấp (giả định 49.000 đ/người/tháng). Sau thí điểm: bán gói mẫu, credit AI. Gói Miễn phí không thu tiền, không có quảng cáo. |
 | Nguồn lực chính | Ứng dụng, Gateway, bộ định tuyến AI, thư viện mẫu theo ngành; 3 thành viên. |
 | Hoạt động chính | Phát triển ứng dụng; dựng mẫu theo ngành; triển khai, hỗ trợ khách. |
 | Đối tác chính | n8n, Make; Google Sheets; nhà cung cấp model AI; người dựng quy trình tự do làm đối tác triển khai. |
-| Cơ cấu chi phí | Công sức nhóm; máy chủ quy trình cho khách Doanh nghiệp; công triển khai và hỗ trợ theo từng khách. Gói Miễn phí, Cao cấp gần như không tốn chi phí máy chủ. |
+| Cơ cấu chi phí | Công sức nhóm; máy chủ quy trình cho khách Doanh nghiệp; công triển khai và hỗ trợ theo từng khách. Gói Miễn phí, Cao cấp gần như không tốn chi phí máy chủ. Sau thí điểm: tiền AI ứng trước cho credit, phí cửa hàng ứng dụng. |
