@@ -4,21 +4,21 @@ import {
   Keyboard,
   Linking,
   Share,
-  useWindowDimensions,
+  TouchableOpacity,
   View,
 } from 'react-native';
 import {
+  ArrowRight,
   ChevronDown,
   ChevronUp,
   FolderArchive,
-  Info,
   Search,
-  Trash2,
   X,
 } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
-import { AppBadge, AppButton, AppCard, AppInput, AppText, CupertinoIconTile } from '@/components';
-import { BorderRadius, Palette } from '@/constants';
+import { AppButton, AppCard, AppInput, AppText } from '@/components';
+import { BorderRadius } from '@/constants';
+import { TextLinkButton } from '@/screens/EveSenseShared';
 import { useAppStore, useThemeMode } from '@/hooks';
 import { readableAccentColor } from '@/utils';
 import { evidenceArchive } from '@/services/evesense/evidenceArchiveStorage';
@@ -49,20 +49,14 @@ export function EvidenceArchivePanel({
   onClearQuery?: () => void;
 }) {
   const { t, i18n } = useTranslation();
-  const { theme, fontScale } = useThemeMode();
-  const dimensions = useWindowDimensions();
-  const stackHeader =
-    dimensions.fontScale > 1.1 ||
-    fontScale === 'large' ||
-    dimensions.width < 360;
-  const styles = useMemo(
-    () => createStyles(theme, stackHeader),
-    [theme, stackHeader],
-  );
+  const { theme } = useThemeMode();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   const accent = readableAccentColor(theme);
   const entries = useAppStore(state => state.evidenceArchiveEntries);
   const [limit, setLimit] = useState(ARCHIVE_PREVIEW_SIZE);
   const [opened, setOpened] = useState<SavedArchive>();
+  // Actions are separate from reading, so a record that cannot be read can still be removed.
+  const [shownActions, setShownActions] = useState<string>();
   const [removing, setRemoving] = useState<string>();
   const [pending, setPending] = useState<Operation>();
   const [error, setError] = useState<Operation>();
@@ -135,8 +129,10 @@ export function EvidenceArchivePanel({
     setError(undefined);
     if (opened?.entry.id === id) {
       setOpened(undefined);
+      setShownActions(undefined);
       return;
     }
+    setShownActions(id);
     return run('read', id, async current => {
       const data = await evidenceArchive.read(id);
       if (!current()) return;
@@ -168,52 +164,38 @@ export function EvidenceArchivePanel({
     setRemoving(undefined);
   };
   return (
-    <AppCard surface="theme" gap="md" testID="evidence-archive-panel">
-      <View style={styles.header}>
-        <View style={styles.headingContent}>
-          <CupertinoIconTile icon={FolderArchive} baseColor={Palette.amber[600]} size="md" />
-          <View style={styles.titleRow}>
-            <AppText
-              variant="subtitle"
-              style={styles.title}
-              accessibilityRole="header"
-            >
-              {t('evesense.archive.title')}
-            </AppText>
-            <AppText variant="caption" style={styles.total}>
-              {entries.length}
-            </AppText>
-          </View>
+    <View style={styles.panel} testID="evidence-archive-panel">
+      {entries.length > 0 && (
+        <View style={styles.header}>
+          <AppText style={styles.secondary}>
+            {t('evesense.archive.fileTotal', { count: entries.length })}
+          </AppText>
+          {!headerSearch && (
+            <AppButton
+              testID="archive-toggle-search"
+              variant="ghost"
+              size="sm"
+              style={styles.iconButton}
+              accessibilityState={{ expanded: searchVisible }}
+              accessibilityLabel={t(
+                searchVisible
+                  ? 'evesense.archive.closeSearch'
+                  : 'evesense.archive.searchLabel',
+              )}
+              leftIcon={
+                searchVisible ? (
+                  <X size={18} color={accent} />
+                ) : (
+                  <Search size={18} color={theme.textSecondary} />
+                )
+              }
+              onPress={() =>
+                searchVisible ? closeSearch() : setSearchVisible(true)
+              }
+            />
+          )}
         </View>
-        {entries.length > 0 && !headerSearch && (
-          <AppButton
-            testID="archive-toggle-search"
-            variant={searchVisible ? 'tonal' : 'ghost'}
-            size="sm"
-            style={styles.iconButton}
-            borderRadius={BorderRadius.pill}
-            accessibilityState={{ expanded: searchVisible }}
-            accessibilityLabel={t(
-              searchVisible
-                ? 'evesense.archive.closeSearch'
-                : 'evesense.archive.searchLabel',
-            )}
-            leftIcon={
-              searchVisible ? (
-                <X size={18} color={accent} />
-              ) : (
-                <Search size={18} color={theme.textSecondary} />
-              )
-            }
-            onPress={() =>
-              searchVisible ? closeSearch() : setSearchVisible(true)
-            }
-          />
-        )}
-      </View>
-      <AppText style={styles.secondary}>
-        {t('evesense.archive.galleryIntro')}
-      </AppText>
+      )}
       {searchVisible && (
         <View
           ref={searchField}
@@ -291,10 +273,10 @@ export function EvidenceArchivePanel({
             {t('evesense.archive.emptyHint')}
           </AppText>
           {onOpenTemplates && (
-            <AppButton
+            <TextLinkButton
               testID="archive-browse-templates"
               title={t('evesense.archive.browseTemplates')}
-              variant="tonal"
+              trailingIcon={ArrowRight}
               onPress={onOpenTemplates}
             />
           )}
@@ -313,86 +295,104 @@ export function EvidenceArchivePanel({
       {entries.length > 0 && !results.length && (
         <View style={styles.empty}>
           <AppText>{t('evesense.archive.noResults')}</AppText>
-          <AppButton
+          <TextLinkButton
             testID="archive-reset-search"
             title={t('evesense.archive.resetSearch')}
-            variant="outline"
             onPress={closeSearch}
           />
         </View>
       )}
-      {results.slice(0, limit).map(entry => {
+      {results.length > 0 && (
+      <AppCard surface="theme" shadow="none" gap="sm">
+      {results.slice(0, limit).map((entry, index) => {
         const expanded = opened?.entry.id === entry.id;
+        const actions = expanded || shownActions === entry.id;
+        const Chevron = actions ? ChevronUp : ChevronDown;
         return (
           <View
             key={entry.id}
-            style={styles.row}
+            style={index > 0 ? styles.row : styles.firstRow}
             testID={`archive-row-${entry.id}`}
           >
-            <AppText variant="subtitle" style={styles.entryTitle}>
-              {entry.title}
-            </AppText>
-            <AppText style={styles.secondary}>
-              {new Date(entry.createdAt).toLocaleString(locale)} ·{' '}
-              {formatArchiveBytes(entry.bytes, locale)} ·{' '}
-              {t('evesense.archive.fileCount', { count: entry.fileCount })}
-            </AppText>
-            <AppBadge
-              label={t(`evesense.archive.states.${archiveStateKey(entry)}`)}
-              variant={archiveTone(entry)}
-              style={styles.statusBadge}
-            />
-            <View style={styles.actions}>
-              <AppButton
+            <View style={styles.summaryRow}>
+              <TouchableOpacity
                 testID={`open-archive-${entry.id}`}
-                title={t(
-                  expanded ? 'evesense.archive.close' : 'evesense.archive.open',
-                )}
-                variant="tonal"
+                style={styles.summary}
+                accessibilityRole="button"
+                accessibilityLabel={`${t('evesense.archive.open')}: ${entry.title}`}
+                accessibilityState={{ expanded, disabled: busy }}
                 disabled={busy}
-                style={styles.button}
-                accessibilityState={{ expanded }}
-                rightIcon={
-                  expanded ? (
-                    <ChevronUp size={16} color={accent} />
-                  ) : (
-                    <ChevronDown size={16} color={accent} />
-                  )
-                }
                 onPress={() => open(entry.id)}
-              />
-              <AppButton
-                testID={`remove-archive-${entry.id}`}
-                title={t('evesense.archive.remove')}
-                variant="outline"
-                borderColor={theme.borderStrong}
-                textStyle={styles.removeText}
-                leftIcon={<Trash2 size={15} color={theme.errorText} />}
-                disabled={busy}
-                style={styles.button}
+              >
+                <AppText variant="subtitle" style={styles.entryTitle} numberOfLines={1}>
+                  {entry.title}
+                </AppText>
+                <AppText style={styles.secondary}>
+                  {new Date(entry.createdAt).toLocaleString(locale)} ·{' '}
+                  {formatArchiveBytes(entry.bytes, locale)} ·{' '}
+                  {t('evesense.archive.fileCount', { count: entry.fileCount })}
+                </AppText>
+                <AppText style={[styles.secondary, archiveTone(entry) === 'error' && styles.error]}>
+                  {t(`evesense.archive.states.${archiveStateKey(entry)}`)}
+                </AppText>
+              </TouchableOpacity>
+              <TouchableOpacity
+                testID={`archive-actions-${entry.id}`}
+                style={styles.chevron}
+                accessibilityRole="button"
+                accessibilityLabel={`${t('evesense.archive.actions')}: ${entry.title}`}
+                accessibilityState={{ expanded: actions }}
                 onPress={() => {
-                  setRemoving(entry.id);
-                  setError(undefined);
+                  setShownActions(actions ? undefined : entry.id);
+                  if (expanded) setOpened(undefined);
+                  setRemoving(undefined);
                 }}
-              />
+              >
+                <Chevron size={18} color={theme.textSecondary} />
+              </TouchableOpacity>
             </View>
+            {actions && (
+              <View style={styles.actions}>
+                {expanded && (
+                  <TextLinkButton
+                    testID={`close-archive-${entry.id}`}
+                    title={t('evesense.archive.close')}
+                    disabled={busy}
+                    onPress={() => open(entry.id)}
+                  />
+                )}
+                <AppButton
+                  testID={`remove-archive-${entry.id}`}
+                  title={t('evesense.archive.remove')}
+                  variant="ghost"
+                  size="sm"
+                  textStyle={styles.removeText}
+                  disabled={busy}
+                  onPress={() => {
+                    setRemoving(entry.id);
+                    setError(undefined);
+                  }}
+                />
+              </View>
+            )}
             {removing === entry.id && (
               <View style={styles.confirmation}>
                 <AppText accessibilityRole="alert">
                   {t('evesense.archive.removeQuestion')}
                 </AppText>
                 <View style={styles.actions}>
-                  <AppButton
+                  <TextLinkButton
                     testID={`cancel-remove-archive-${entry.id}`}
                     title={t('common.cancel')}
-                    variant="outline"
                     disabled={busy}
                     onPress={() => setRemoving(undefined)}
                   />
                   <AppButton
                     testID={`confirm-remove-archive-${entry.id}`}
                     title={t('evesense.archive.confirmRemove')}
-                    variant="danger"
+                    variant="ghost"
+                    size="sm"
+                    textStyle={styles.removeText}
                     disabled={busy}
                     onPress={() => remove(entry.id)}
                   />
@@ -433,31 +433,25 @@ export function EvidenceArchivePanel({
           </View>
         );
       })}
+      </AppCard>
+      )}
       {results.length > limit && (
-        <AppButton
+        <TextLinkButton
           testID="archive-show-more"
           title={t('evesense.archive.showMore')}
-          variant="outline"
           onPress={() => setLimit(value => value + ARCHIVE_PAGE_SIZE)}
         />
       )}
       {limit > ARCHIVE_PREVIEW_SIZE && (
-        <AppButton
+        <TextLinkButton
           testID="archive-show-less"
           title={t('evesense.archive.showLess')}
-          variant="ghost"
           onPress={() => setLimit(ARCHIVE_PREVIEW_SIZE)}
         />
       )}
-      <AppButton
+      <TextLinkButton
         testID="archive-about"
         title={t('evesense.archive.aboutStorage')}
-        variant="ghost"
-        size="sm"
-        style={styles.infoButton}
-        textStyle={styles.secondary}
-        leftIcon={<Info size={15} color={theme.textSecondary} />}
-        accessibilityState={{ expanded: showInfo }}
         onPress={() => setShowInfo(value => !value)}
       />
       {showInfo && (
@@ -473,6 +467,6 @@ export function EvidenceArchivePanel({
           </AppText>
         </View>
       )}
-    </AppCard>
+    </View>
   );
 }

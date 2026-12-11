@@ -158,6 +158,12 @@ export const ActivityScreen: React.FC<ActivityScreenProps> = ({
         }}
         fullWidth
         {...segmentedLook}
+        // A plain underline instead of a framed pill bar, on this screen only.
+        trackColor="transparent"
+        borderColor="transparent"
+        activeThumbColor="transparent"
+        activeBorderColor={segmentedLook.activeColor}
+        activeItemStyle={styles.segmentUnderline}
         badgeStyle={styles.segmentBadge}
         activeBadgeStyle={styles.segmentBadgeActive}
         options={[

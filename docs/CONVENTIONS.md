@@ -1110,3 +1110,7 @@ Theo `CHAT_LINK_STYLE_PROMPT.md`, quy tắc mới thay kích thước bo góc c�
 ## Tên tác vụ đã cài trong chat — 11/12/2026
 
 `MultimodalDialogueSheet` so tác vụ đang chọn với danh sách đã cài theo `name`, cùng quy tắc với thẻ xác nhận ảnh. Nếu khớp, tiêu đề và dòng Loại trong bản nháp cùng dùng tên tác vụ (kể cả tên riêng); không dùng profile auto để suy ra rằng tác vụ chưa được chọn. Giữ ưu tiên tên khi archive bật và các fallback Tự động/ghi nhanh hiện có. Đây chỉ là nhãn hiển thị, không đổi profile, nơi gửi hoặc payload.
+
+## Hoạt động: tab Trên máy và Hồ sơ
+
+Hành động phụ là chữ liên kết, không có nút đặc. Hồ sơ: chạm dòng để mở, mũi tên chỉ hiện Đóng/Xóa mà không đọc tệp (hồ sơ hỏng vẫn xóa được). Thanh chuyển tab gạch chân chỉ đổi qua props ở `ActivityScreen`.

@@ -5,6 +5,13 @@ import { screenRhythm } from '@/screens/EveSenseShared/screenRhythm';
 
 export const createStyles = (theme: ThemeColors, isDark = false) =>
   StyleSheet.create({
+    segmentUnderline: {
+      borderRadius: 0,
+      borderWidth: 0,
+      borderBottomWidth: 2,
+      shadowOpacity: 0,
+      elevation: 0,
+    },
     segmentBadge: {
       minWidth: 20,
       alignItems: 'center',

@@ -1211,3 +1211,7 @@ Dynamic-field validation: app lint/tsc clean, 65 suites/551 tests; Gateway 31 te
 ### Installed-task chat titles — 2026-12-11
 - `MultimodalDialogueSheet` matches the selected task against installed tasks by name, as photo confirmation already does. An installed task's name takes precedence over the generic profile label in both the chat header and draft type link, including custom names and photo-confirmation switches.
 - Preserve archive titles and existing Auto/quick-capture fallbacks; profile selection, routing and payload stay unchanged. Regression cases extend `__tests__/photo-amount.test.tsx`, including photo/amount preservation when switching invoice → debt. No Core/native/dependency changes.
+
+## Hoạt động: tab Trên máy và Hồ sơ
+
+Hành động phụ là chữ liên kết, không có nút đặc. Hồ sơ: chạm dòng để mở, mũi tên chỉ hiện Đóng/Xóa mà không đọc tệp (hồ sơ hỏng vẫn xóa được). Thanh chuyển tab gạch chân chỉ đổi qua props ở `ActivityScreen`.

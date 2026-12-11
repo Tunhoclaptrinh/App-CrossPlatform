@@ -83,6 +83,8 @@ test('opens and closes the selected record and keeps full conversation export be
 
 test('removing B requires confirmation and does not close A currently being read', async () => {
   await render(); await press(`open-archive-${entry().id}`);
+  await press(`archive-actions-${entry('22222222').id}`);
+  expect(read).toHaveBeenCalledTimes(1);
   await press(`remove-archive-${entry('22222222').id}`);
   expect(remove).not.toHaveBeenCalled();
   await press(`cancel-remove-archive-${entry('22222222').id}`);
@@ -199,4 +201,15 @@ test('English record details use singular message/file labels and readable binar
   expect(text()).not.toContain('Conversation · 1 messages');
   expect(text()).toContain('Evidence · 1 file');
   expect(text()).toContain('1 KiB');
+});
+
+test('a record that cannot be read can still be removed from its row actions', async () => {
+  read.mockRejectedValue(new Error('checksum mismatch'));
+  await render();
+  await press(`archive-actions-${entry().id}`);
+  expect(read).not.toHaveBeenCalled();
+  await press(`remove-archive-${entry().id}`);
+  await press(`confirm-remove-archive-${entry().id}`);
+  expect(remove).toHaveBeenCalledWith(entry().id);
+  expect(rows().size).toBe(1);
 });

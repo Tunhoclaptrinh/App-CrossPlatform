@@ -1,20 +1,17 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { View } from 'react-native';
+import { TouchableOpacity, ScrollView, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { plannedSend } from '@/services/evesense/captureText';
 import { CloudUpload, Plus, Smartphone } from 'lucide-react-native';
 import {
-  AppBadge,
-  AppButton,
   AppCard,
   AppListGroup,
   AppListItem,
   AppText,
   ConfirmDialog,
-  CupertinoIconTile,
   EmptyState,
 } from '@/components';
-import { Palette } from '@/constants';
+import { Spacing } from '@/constants';
 import { useAppStore, useThemeMode } from '@/hooks';
 import {
   MAX_AUTO_ATTEMPTS,
@@ -222,7 +219,7 @@ export const LocalQueuePanel: React.FC<LocalQueuePanelProps> = ({
 
   return (
     <View style={styles.root}>
-      <AppCard surface="theme" shadow="none" gap="sm" testID="local-queue-bar">
+      <View testID="local-queue-bar">
         <View style={styles.bar}>
           <AppText style={styles.barText}>
             {t('evesense.queue.pendingCount', { count: events.length })}
@@ -249,31 +246,33 @@ export const LocalQueuePanel: React.FC<LocalQueuePanelProps> = ({
           <AppText style={styles.hint}>{t('evesense.queue.noConnectionHint')}</AppText>
         )}
         {messageLine}
-      </AppCard>
+      </View>
 
       {upcoming}
 
       {categories.length > 1 && (
-        <View style={styles.filters}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filters}>
           {[null, ...categories].map(value => (
-            <AppButton
+            <TouchableOpacity
               key={value ?? 'all'}
               testID={`queue-filter-${value ?? 'all'}`}
-              title={
-                value === null
+              style={styles.filter}
+              hitSlop={{ top: Spacing.xs, bottom: Spacing.xs }}
+              accessibilityRole="button"
+              accessibilityState={{ selected: activeCategory === value }}
+              onPress={() => setCategory(value)}
+            >
+              <AppText style={[styles.filterText, activeCategory === value && styles.filterSelected]}>
+                {value === null
                   ? t('evesense.queue.filterAll', { count: events.length })
                   : t('evesense.queue.filterIntent', {
                       label: t(`evesense.router.intents.${value}`),
                       count: events.filter(event => intentOf(event) === value).length,
-                    })
-              }
-              size="sm"
-              variant={activeCategory === value ? 'tonal' : 'outline'}
-              accessibilityState={{ selected: activeCategory === value }}
-              onPress={() => setCategory(value)}
-            />
+                    })}
+              </AppText>
+            </TouchableOpacity>
           ))}
-        </View>
+        </ScrollView>
       )}
 
       {visible.length === 0 ? (
@@ -291,43 +290,39 @@ export const LocalQueuePanel: React.FC<LocalQueuePanelProps> = ({
       ) : (
         <AppListGroup surface="theme">
           {visible.map((event, index) => {
-            const localOnly = Boolean(event.localResult?.localOnly);
             const failed = event.status === 'failed';
             const reminder = reminders.find(entry => entry.id === event.id && entry.at > Date.now());
+            // The default "saved on this device" state is what this whole tab means.
+            const status = busy === event.id ? t('evesense.queue.syncing') : statusOf(event);
+            const attempts =
+              failed && event.lastHttpStatus && event.retryCount
+                ? t('evesense.queue.failedTimes', { count: event.retryCount })
+                : '';
             return (
               <AppListItem
                 key={event.id}
                 testID={`local-event-${event.id}`}
                 title={queuedText(event) || queuedFields(event).vendor || event.taskName}
                 subtitle={[
+                  t(`evesense.router.intents.${intentOf(event)}`),
                   formatMoment(queuedTime(event), i18n.language),
-                  statusOf(event),
+                  status === t('evesense.router.savedLocally') ? '' : status,
+                  attempts,
                   reminder
                     ? t('evesense.queue.reminderAt', { time: formatMoment(reminder.at, i18n.language) })
                     : '',
                 ]
                   .filter(Boolean)
                   .join(' · ')}
-                numberOfLinesTitle={2}
+                subtitleStyle={failed ? styles.failedText : undefined}
+                numberOfLinesTitle={1}
                 showDivider={index < visible.length - 1}
                 disabled={busy !== null}
                 onPress={() => setOpenId(event.id)}
                 leading={
-                  <CupertinoIconTile
-                    icon={Smartphone}
-                    baseColor={
-                      failed ? Palette.rose[500] : localOnly ? Palette.emerald[600] : Palette.amber[600]
-                    }
-                    size="sm"
-                  />
-                }
-                trailing={
-                  <AppBadge
-                    label={busy === event.id ? '…' : t(`evesense.router.intents.${intentOf(event)}`)}
-                    variant="neutral"
-                    size="sm"
-                    shape="pill"
-                  />
+                  <View style={styles.rowIcon}>
+                    <Smartphone size={18} color={failed ? theme.errorText : theme.textSecondary} />
+                  </View>
                 }
               />
             );
