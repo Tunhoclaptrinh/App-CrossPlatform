@@ -58,7 +58,9 @@ test('removes keys, connections, webhooks, resource ids and e-mail from a Make e
 test('handles n8n credentials and rejects other files', () => {
   const n8n = sanitizeBlueprint(
     JSON.stringify({
+      connections: {},
       nodes: [
+        { type: 'n8n-nodes-base.webhook', parameters: { path: 'evesense-task' } },
         {
           credentials: { googleApi: { id: '7', name: 'mine' } },
           parameters: { documentId: { __rl: true, value: '1XyZ', cachedResultName: 'Private book' }, password: 'hunter22' },
@@ -73,7 +75,7 @@ test('handles n8n credentials and rejects other files', () => {
 
 test('stores only the cleaned text, newest first, and deletes', async () => {
   await customTemplates.add(exported, 'Untitled');
-  const second = await customTemplates.add('{"flow": []}', 'Untitled');
+  const second = await customTemplates.add('{"flow": [{"module": "json:ParseJSON"}]}', 'Untitled');
   const list = await customTemplates.list();
   expect(list.map(item => item.name)).toEqual(['Untitled', 'Receipt flow']);
   expect(await AsyncStorage.getItem('@evesense_custom_templates_v1')).not.toContain(geminiKey);
@@ -88,7 +90,7 @@ test('the featured template ships without anything to remove', () => {
 });
 
 test('gives different secrets different fields and fills them without breaking the JSON', () => {
-  const two = sanitizeBlueprint(JSON.stringify({ flow: [{ mapper: { apiKey: 'first-secret', other_api_key: 'second-secret', password: 'first-secret' } }] }));
+  const two = sanitizeBlueprint(JSON.stringify({ flow: [{ module: 'http:ActionSendData', mapper: { apiKey: 'first-secret', other_api_key: 'second-secret', password: 'first-secret' } }] }));
   expect(findPlaceholders(two.text)).toEqual(['DAN_KHOA_VAO_DAY', 'DAN_KHOA_VAO_DAY_2']);
   const filled = fillPlaceholders(two.text, { DAN_KHOA_VAO_DAY: ' a"b ', DAN_KHOA_VAO_DAY_2: '' });
   expect(JSON.parse(filled).flow[0].mapper).toEqual({ apiKey: 'a"b', other_api_key: 'DAN_KHOA_VAO_DAY_2', password: 'a"b' });

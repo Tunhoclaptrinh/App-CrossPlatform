@@ -69,6 +69,7 @@ import { readSharedFiles, type SharedFiles } from '@/services/evesense/nativeMed
 import type { SharedContent } from '@/services/device/shareIn';
 import type { ImageAttachment } from '@/services/evesense/media';
 import type { EveSenseTemplateId, InferredIntent } from '@/types/evesense';
+import { isAiTemplate } from '@/screens/QuickTaskEditor/aiDestination';
 import { useNativeCapture } from './useNativeCapture';
 import { useDialogueDraft } from './useDialogueDraft';
 import { CapturePhotoViewer } from '../CapturePhotoViewer';
@@ -274,6 +275,19 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
   );
 
   const completed = transmissionFeedback.type === 'success';
+  const savedOnDevice = completed && transmissionFeedback.delivery === 'local';
+  const configuredDestination = boundConnection ?? connections.find(item => item.id === selectedTask?.connectionId);
+  const needsAiDestination = Boolean(selectedTask && (
+    isAiTemplate(selectedTask.templateId) || selectedTask.templateId === 'ai_invoice' || selectedTask.templateId === 'shared_savings'
+  ));
+  const savedWithoutDestination = savedOnDevice && needsAiDestination && (
+    !configuredDestination || configuredDestination.provider === 'device' || !configuredDestination.webhookUrl.trim()
+  );
+  // Replace only the delivery summary; retain any reply or journal/archive warning below it.
+  const feedbackMessage = savedWithoutDestination
+    ? [t('evesense.chat.savedWithoutDestination'), ...transmissionFeedback.message.split('\n').slice(1)].join('\n')
+    : transmissionFeedback.message;
+  const completedStatus = savedOnDevice ? 'local' : transmissionFeedback.processingState ?? 'done';
   const busy = isTransmitting || completed;
   const receipt = useMemo(
     () => (inferredIntent === 'expense' && routingMode !== 'cloud_ai' ? parseReceiptText(note) : undefined),
@@ -771,7 +785,7 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
     recording
       ? t('evesense.chat.status.recording')
       : completed
-      ? t(`evesense.chat.status.${transmissionFeedback.processingState ?? 'done'}`)
+      ? t(`evesense.chat.status.${completedStatus}`)
       : count
       ? t('evesense.chat.items', { count })
       : '',
@@ -788,7 +802,7 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
     new Date(iso).toLocaleTimeString(i18n.language.startsWith('vi') ? 'vi-VN' : 'en-US', { hour: '2-digit', minute: '2-digit' });
   const speakReply = () => {
     const voice = useAppStore.getState().voiceSettings;
-    speak(transmissionFeedback.message, voice.aiVoice, voice.speechRate, i18n.language.startsWith('vi') ? 'vi-VN' : 'en-US');
+    speak(feedbackMessage, voice.aiVoice, voice.speechRate, i18n.language.startsWith('vi') ? 'vi-VN' : 'en-US');
   };
   const amount = fields.amount !== undefined ? (fields.amount ? Number.isFinite(Number(fields.amount)) ? formatVnd(Number(fields.amount)) : fields.amount : undefined) : receipt?.totalAmount ? receipt.formattedAmount : undefined;
   const vendor = fields.vendor !== undefined ? fields.vendor || undefined : receipt?.vendor;
@@ -1192,7 +1206,7 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
                 styles={styles}
                 title={t(
                   completed
-                    ? 'evesense.chat.sentTitle'
+                    ? savedOnDevice ? 'evesense.chat.status.local' : 'evesense.chat.sentTitle'
                     : asks.length
                     ? 'evesense.chat.thread.waitingAnswer'
                     : 'evesense.chat.draftTitle',
@@ -1267,21 +1281,21 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
               <View style={[styles.centerPill, !waitingSend && !notWritten && styles.statusDone]} testID="delivery-status">
                 {waitingSend || notWritten ? <Clock size={14} color={styles.icon} /> : <CircleCheck size={14} color={styles.success} />}
                 <AppText style={waitingSend || notWritten ? styles.muted : styles.statusDoneText} numberOfLines={1}>
-                  {`${notWritten ? t('evesense.confirm.notWritten') : t(`evesense.chat.status.${transmissionFeedback.processingState ?? 'done'}`)} · ${destinationLabel} · ${timeOfDay(sentAt)}`}
+                  {`${notWritten ? t('evesense.confirm.notWritten') : t(`evesense.chat.status.${completedStatus}`)} · ${destinationLabel} · ${timeOfDay(sentAt)}`}
                 </AppText>
               </View>
             ) : null}
             {isTransmitting && !local && <TypingBubble styles={styles} destination={destinationLabel} />}
             {transmissionFeedback.type !== 'idle' && !question && (
               <View accessibilityLiveRegion="polite" style={[styles.reply, transmissionFeedback.type === 'error' && styles.replyError]}>
-                <AppText selectable style={styles.replyText}>{transmissionFeedback.message}</AppText>
+                <AppText selectable style={styles.replyText}>{feedbackMessage}</AppText>
                 {completed && (
                   <View style={styles.replyLinks}>
                     <TouchableOpacity testID="reply-speak" accessibilityRole="button" style={styles.textAction} onPress={speakReply}>
                       <Volume2 size={15} color={styles.accent} />
                       <AppText style={styles.link}>{t('evesense.chat.listen')}</AppText>
                     </TouchableOpacity>
-                    <TouchableOpacity testID="reply-copy" accessibilityRole="button" style={styles.textAction} onPress={() => copy(transmissionFeedback.message)}>
+                    <TouchableOpacity testID="reply-copy" accessibilityRole="button" style={styles.textAction} onPress={() => copy(feedbackMessage)}>
                       <Copy size={15} color={styles.accent} />
                       <AppText style={styles.link}>{t('evesense.chat.copy')}</AppText>
                     </TouchableOpacity>

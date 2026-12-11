@@ -68,6 +68,31 @@ const isExpression = (value: string) => value.includes('{{') || value.startsWith
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 
+/** Node types that start an n8n workflow (webhook, form, schedule, manual, legacy Start...). */
+const N8N_TRIGGER = /(?:trigger|\.webhook|\.start)$/i;
+
+/** Error codes a structurally wrong file throws; each has a message in `evesense.workflowTemplates`. */
+export const TEMPLATE_SHAPE_ERRORS = [
+  'templateEmpty',
+  'makeMissingModule',
+  'n8nMissingConnections',
+  'n8nMissingTrigger',
+] as const;
+
+/** Minimum shape Make or n8n needs to import the file; a wrong one throws a clear error code. */
+function checkShape(provider: TemplateProvider, parsed: Record<string, unknown>) {
+  const list = (provider === 'make' ? parsed.flow : parsed.nodes) as unknown[];
+  if (list.length === 0) throw new Error('templateEmpty');
+  if (provider === 'make') {
+    if (!list.every(item => isRecord(item) && typeof item.module === 'string' && item.module))
+      throw new Error('makeMissingModule');
+    return;
+  }
+  if (!isRecord(parsed.connections)) throw new Error('n8nMissingConnections');
+  const isTrigger = (node: unknown) => isRecord(node) && typeof node.type === 'string' && N8N_TRIGGER.test(node.type);
+  if (!list.some(isTrigger)) throw new Error('n8nMissingTrigger');
+}
+
 export function sanitizeBlueprint(raw: string): CleanTemplate {
   if (raw.length > MAX_TEMPLATE_CHARS) throw new Error('templateTooLarge');
   let parsed: unknown;
@@ -83,6 +108,7 @@ export function sanitizeBlueprint(raw: string): CleanTemplate {
     ? 'n8n'
     : undefined;
   if (!provider) throw new Error('invalidTemplate');
+  checkShape(provider, parsed);
 
   let removed = 0;
   const replaced = (before: string, after: string) => {

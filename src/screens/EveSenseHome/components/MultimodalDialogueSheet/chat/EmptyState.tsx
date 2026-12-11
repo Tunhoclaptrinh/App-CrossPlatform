@@ -20,6 +20,8 @@ const TILES = [
   { id: 'scan' as const, icon: ScanText },
   { id: 'report' as const, icon: AlertTriangle },
 ];
+/** Intents that have a readable task name; 'auto' (unclassified) does not. */
+const INTENT_NAMED = new Set<string>(['expense', 'inventory', 'calendar', 'incident']);
 const EXAMPLES = ['expense', 'inventory', 'calendar', 'incident'] as const;
 
 export const EmptyState: React.FC<{
@@ -46,8 +48,9 @@ export const EmptyState: React.FC<{
   const locale = i18n.language.startsWith('vi') ? 'vi-VN' : 'en-US';
   const again = (entry: SavedCapture) => {
     const text = captureTitle(entry, untitled);
-    const short = text.length > 28 ? `${text.slice(0, 27)}…` : text;
-    return entry.fields.amount ? `${short} · ${formatVnd(Number(entry.fields.amount))}` : short;
+    const short = text.length > 24 ? `${text.slice(0, 23)}…` : text;
+    const task = INTENT_NAMED.has(entry.intent) ? `${t(`evesense.router.intents.${entry.intent}`)} · ` : '';
+    return `${task}${short}${entry.fields.amount ? ` · ${formatVnd(Number(entry.fields.amount))}` : ''}`;
   };
   /** The same capture as before, except where it was made. */
   const repeat = (entry: SavedCapture) => onResume({ ...entry, fields: { ...entry.fields, location: undefined } });

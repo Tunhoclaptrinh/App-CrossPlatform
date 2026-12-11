@@ -911,7 +911,10 @@
       "showDetails": "Chi tiết",
       "hideDetails": "Thu gọn",
       "detailsFor": "Chi tiết lượt gửi: {{name}}",
-      "eventId": "Mã sự kiện · nhấn giữ để sao chép",
+      "eventId": "Mã sự kiện",
+      "copyEventId": "Sao chép mã",
+      "eventIdCopied": "Đã sao chép mã.",
+      "eventIdCopyFailed": "Chưa sao chép được.",
       "showMore": "Xem thêm {{count}} lượt",
       "aboutHistory": "Về lịch sử hoạt động",
       "shortStates": {
@@ -1318,6 +1321,10 @@
       "saved": "Đã lưu mẫu, gỡ {{count}} thông tin riêng.",
       "invalidTemplate": "Không đọc được. Cần file JSON của Make hoặc n8n.",
       "templateTooLarge": "File quá lớn (tối đa khoảng 200 KB).",
+      "templateEmpty": "File không có bước nào: danh sách \"flow\" của Make hoặc \"nodes\" của n8n đang rỗng.",
+      "makeMissingModule": "Không phải file Make hợp lệ: mỗi bước trong \"flow\" cần có \"module\".",
+      "n8nMissingConnections": "Không phải file n8n hợp lệ: thiếu phần \"connections\" nối các node.",
+      "n8nMissingTrigger": "Không phải file n8n hợp lệ: cần một node trigger hoặc Webhook để bắt đầu.",
       "templateLimit": "Đã đủ 20 mẫu. Hãy xóa bớt.",
       "delete": "Xóa",
       "deleteTitle": "Xóa mẫu này?",
@@ -1471,7 +1478,6 @@
     },
     "libraryFeatured": "Gợi ý cho bạn",
     "details": {
-      "statVersion": "Phiên bản",
       "statInputs": "Đầu vào",
       "statMode": "Xử lý",
       "modeAuto": "Tự động",
@@ -1485,7 +1491,12 @@
       "previewHint": "Nút này sẽ xuất hiện trong mục Tác vụ của tôi ở tab Ghi nhận.",
       "whenRun": "Khi chạy",
       "configuration": "Cấu hình",
-      "aiNeedsConnection": "Mẫu này cần AI trên máy chủ của bạn. Chọn webhook của bạn (Make hoặc n8n) hoặc Gateway; nếu để trống, nội dung chỉ lưu trên máy."
+      "aiNeedsConnection": "Chưa có nơi gửi cho mẫu AI này. Chọn đích hoặc nhập webhook; nếu để trống, dữ liệu chỉ lưu trên máy.",
+      "noDestinationTitle": "Chưa có nơi gửi",
+      "saveWithoutDestination": "Tác vụ này chưa có nơi gửi. Dữ liệu chỉ lưu trên máy. Vẫn lưu?",
+      "saveAnyway": "Vẫn lưu",
+      "addDestination": "Thêm nơi gửi",
+      "pickProvider": "Webhook này của dịch vụ nào?"
     },
     "queue": {
       "pendingCount": "{{count}} mục chưa gửi lên cloud",
@@ -1597,6 +1608,7 @@
       "today": "Hôm nay {{time}}",
       "draftTitle": "Bản nháp",
       "sentTitle": "ĐÃ XÁC NHẬN",
+      "savedWithoutDestination": "Đã lưu trên máy, chưa gửi đi vì tác vụ chưa có nơi gửi.",
       "add": "Thêm",
       "photoCount": "{{count}} ảnh",
       "audioCount": "{{count}} ghi âm",

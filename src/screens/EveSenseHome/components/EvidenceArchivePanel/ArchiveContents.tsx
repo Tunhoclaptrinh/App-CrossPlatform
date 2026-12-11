@@ -4,7 +4,8 @@ import { FileText, ImageIcon } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components';
 import { TextLinkButton } from '@/screens/EveSenseShared';
-import { useThemeMode } from '@/hooks';
+import { useThemeMode, useToast } from '@/hooks';
+import { copyText } from '@/services/device/captureTools';
 import type { evidenceArchive } from '@/services/evesense/evidenceArchiveStorage';
 import { formatArchiveBytes } from './presentation';
 import { createStyles } from './styles';
@@ -66,6 +67,9 @@ function ArchiveFile({ file }: { file: SavedArchive['files'][number] }) {
   );
 }
 
+/** Long event ids are noise; show the first 8 characters, the full id stays copyable. */
+export const shortEventId = (id: string) => (id.length > 8 ? `${id.slice(0, 8)}…` : id);
+
 export function ArchiveContents({
   data,
   busy,
@@ -79,6 +83,7 @@ export function ArchiveContents({
 }) {
   const { t, i18n } = useTranslation();
   const { theme } = useThemeMode();
+  const toast = useToast();
   const styles = useMemo(() => createStyles(theme), [theme]);
   const [messageLimit, setMessageLimit] = useState(10);
   const locale = i18n.resolvedLanguage?.startsWith('vi') ? 'vi-VN' : 'en-US';
@@ -96,9 +101,20 @@ export function ArchiveContents({
     : 'unknown';
   return (
     <View style={styles.body} testID={`archive-contents-${data.entry.id}`}>
-      <AppText selectable style={styles.secondary}>
-        {t('evesense.archive.eventId')}: {data.entry.eventId}
+      <AppText style={styles.secondary} testID="archive-event-id">
+        {t('evesense.archive.eventId')}: {shortEventId(data.entry.eventId ?? '')}
       </AppText>
+      <TextLinkButton
+        title={t('evesense.archive.copyEventId')}
+        testID="archive-copy-event-id"
+        onPress={async () => {
+          const ok = await copyText(data.entry.eventId ?? '').catch(() => false);
+          toast.show(
+            ok ? 'success' : 'error',
+            t(ok ? 'evesense.archive.eventIdCopied' : 'evesense.archive.eventIdCopyFailed'),
+          );
+        }}
+      />
       {data.entry.status === 'cloud_pending' && (
         <AppText style={styles.secondary}>
           {t('evesense.archive.pending')}

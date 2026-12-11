@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, View } from 'react-native';
+import { ActivityIndicator, ScrollView, View } from 'react-native';
 import { usePreventRemove } from '@react-navigation/native';
 import type { NavigationAction } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
@@ -49,7 +49,10 @@ import {
   webhookHost,
 } from '@/screens/EveSenseSettings/components/ConnectionOverview/ProviderMark';
 import { classifyEndpoint } from '@/services/security/endpoint';
+import { templateProviders } from '@/screens/TemplateDetails/TemplateDetailsScreen';
 import { defaultAiConnection, isAiTemplate } from './aiDestination';
+import { webhookProviderFor } from './destinationByTemplate';
+import type { WebhookProvider } from './destinationByTemplate';
 import { createStyles } from './styles';
 import { ArchiveSettings } from './ArchiveSettings';
 import { SwitchRow } from './SwitchRow';
@@ -72,17 +75,25 @@ export const QuickTaskEditorScreen: React.FC<QuickTaskEditorScreenProps> = ({
   const [original, setOriginal] = useState<QuickTaskSettings | null>(null);
   const [saving, setSaving] = useState(false);
   const submitting = useRef(false);
+  const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const [completed, setCompleted] = useState(false);
   const [nameError, setNameError] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [webhook, setWebhook] = useState('');
   const [webhookError, setWebhookError] = useState(false);
-  const [dialog, setDialog] = useState<'discard' | 'delete' | null>(null);
+  const [askProvider, setAskProvider] = useState(false);
+  const [dialog, setDialog] = useState<'discard' | 'delete' | 'saveLocal' | null>(null);
   const [leaveAction, setLeaveAction] = useState<NavigationAction | null>(null);
   const missingTask =
     !!taskId && (!existing || existing.templateId !== templateId);
   const dirty = !!draft && (JSON.stringify(draft) !== JSON.stringify(original) || Boolean(webhook.trim()));
   const boundConn = connections.find(c => c.id === draft?.connectionId);
+  const needsAiDestination = Boolean(template && (
+    isAiTemplate(template.id) || template.id === 'ai_invoice' || template.id === 'shared_savings'
+  ));
+  const missingAiDestination = needsAiDestination && !webhook.trim() && (
+    !boundConn || boundConn.provider === 'device' || !boundConn.webhookUrl.trim()
+  );
   const providerName = (provider: keyof typeof PROVIDERS) =>
     (PROVIDERS[provider] ?? PROVIDERS.custom).name;
 
@@ -117,7 +128,7 @@ export const QuickTaskEditorScreen: React.FC<QuickTaskEditorScreenProps> = ({
     if (completed) navigation.popTo('MainTabs', { screen: 'EveSenseHome' });
   }, [completed, navigation]);
 
-  const save = async () => {
+  const save = async (chosen?: WebhookProvider, allowLocal = false) => {
     if (!draft || submitting.current) return;
     const parsed = quickTaskSettingsSchema.safeParse(draft);
     if (!parsed.success) {
@@ -131,12 +142,25 @@ export const QuickTaskEditorScreen: React.FC<QuickTaskEditorScreenProps> = ({
       setWebhookError(true);
       return;
     }
+    if (missingAiDestination && !allowLocal) {
+      setDialog('saveLocal');
+      return;
+    }
+    setDialog(null);
+    const provider = url
+      ? chosen ?? webhookProviderFor(templateProviders(templateId), url)
+      : undefined;
+    if (url && !provider) {
+      setAskProvider(true);
+      return;
+    }
+    setAskProvider(false);
     submitting.current = true;
     setSaving(true);
     try {
       // A pasted webhook becomes this task's own connection, so installing takes one step.
       const connectionId = url
-        ? await useAppStore.getState().saveConnection({ name: parsed.data.name, provider: 'make', webhookUrl: url })
+        ? await useAppStore.getState().saveConnection({ name: parsed.data.name, provider: provider ?? 'make', webhookUrl: url })
         : parsed.data.connectionId;
       await useAppStore
         .getState()
@@ -177,6 +201,7 @@ export const QuickTaskEditorScreen: React.FC<QuickTaskEditorScreenProps> = ({
   );
   return (
     <AppScreenLayout
+      scrollRef={scrollRef}
       surface="theme"
       contentContainerStyle={styles.content}
       header={{
@@ -213,7 +238,7 @@ export const QuickTaskEditorScreen: React.FC<QuickTaskEditorScreenProps> = ({
               testID="save-quick-task"
               borderRadius={BorderRadius.pill}
               loading={saving}
-              onPress={save}
+              onPress={() => save()}
             />
           </>
         )
@@ -273,7 +298,7 @@ export const QuickTaskEditorScreen: React.FC<QuickTaskEditorScreenProps> = ({
               setDraft({ ...draft, connectionId: value || undefined })
             }
           />
-          {template.handler === 'gateway' && !boundConn && (
+          {template.handler === 'gateway' && (!boundConn || boundConn.provider === 'device' || !boundConn.webhookUrl.trim()) && (
             <AppInput
               label={t('evesense.confirm.webhook')}
               accessibilityLabel={t('evesense.confirm.webhook')}
@@ -287,10 +312,28 @@ export const QuickTaskEditorScreen: React.FC<QuickTaskEditorScreenProps> = ({
               onChangeText={value => {
                 setWebhook(value);
                 setWebhookError(false);
+                setAskProvider(false);
               }}
             />
           )}
-          {isAiTemplate(template.id) && !boundConn && !webhook.trim() && (
+          {askProvider && (
+            <View style={styles.providerAsk} testID="webhook-provider-ask">
+              <AppText style={styles.providerAskText}>
+                {t('evesense.editor.pickProvider')}
+              </AppText>
+              <TextLinkButton
+                title="Make"
+                testID="webhook-provider-make"
+                onPress={() => save('make')}
+              />
+              <TextLinkButton
+                title="n8n"
+                testID="webhook-provider-n8n"
+                onPress={() => save('n8n')}
+              />
+            </View>
+          )}
+          {missingAiDestination && (
             <View style={styles.aiNotice} testID="ai-needs-connection">
               <AppText accessibilityRole="alert" style={styles.aiNoticeText}>
                 {t('evesense.editor.aiNeedsConnection')}
@@ -442,24 +485,32 @@ export const QuickTaskEditorScreen: React.FC<QuickTaskEditorScreenProps> = ({
       <ConfirmDialog
         visible={dialog !== null}
         title={t(
-          dialog === 'delete'
+          dialog === 'saveLocal'
+            ? 'evesense.editor.noDestinationTitle'
+            : dialog === 'delete'
             ? 'evesense.deleteTitle'
             : 'evesense.discardTitle',
         )}
         message={t(
-          dialog === 'delete'
+          dialog === 'saveLocal'
+            ? 'evesense.editor.saveWithoutDestination'
+            : dialog === 'delete'
             ? 'evesense.deleteMessage'
             : 'evesense.discardMessage',
         )}
         confirmText={t(
-          dialog === 'delete' ? 'evesense.deleteTask' : 'evesense.discard',
+          dialog === 'saveLocal' ? 'evesense.editor.saveAnyway' : dialog === 'delete' ? 'evesense.deleteTask' : 'evesense.discard',
         )}
-        cancelText={t('evesense.keepEditing')}
-        destructive
+        cancelText={t(dialog === 'saveLocal' ? 'evesense.editor.addDestination' : 'evesense.keepEditing')}
+        destructive={dialog !== 'saveLocal'}
         loading={saving}
-        onCancel={() => setDialog(null)}
+        onCancel={() => {
+          if (dialog === 'saveLocal') scrollRef.current?.scrollTo({ y: 0, animated: true });
+          setDialog(null);
+        }}
         onConfirm={() => {
-          if (dialog === 'delete') return remove();
+          if (dialog === 'saveLocal') return save(undefined, true);
+          else if (dialog === 'delete') return remove();
           else if (leaveAction) {
             setDialog(null);
             navigation.dispatch(leaveAction);

@@ -912,7 +912,10 @@
       "showDetails": "Details",
       "hideDetails": "Hide details",
       "detailsFor": "Dispatch details: {{name}}",
-      "eventId": "Event ID · touch and hold to copy",
+      "eventId": "Event ID",
+      "copyEventId": "Copy ID",
+      "eventIdCopied": "ID copied.",
+      "eventIdCopyFailed": "Could not copy.",
       "showMore": "Show {{count}} more",
       "aboutHistory": "About activity history",
       "shortStates": {
@@ -1325,6 +1328,10 @@
       "saved": "Template saved, {{count}} private values removed.",
       "invalidTemplate": "Could not read it. A Make or n8n JSON file is needed.",
       "templateTooLarge": "The file is too large (about 200 KB at most).",
+      "templateEmpty": "The file has no steps: the Make \"flow\" or n8n \"nodes\" list is empty.",
+      "makeMissingModule": "Not a valid Make file: every step in \"flow\" needs a \"module\".",
+      "n8nMissingConnections": "Not a valid n8n file: \"connections\" between nodes is missing.",
+      "n8nMissingTrigger": "Not a valid n8n file: it needs a trigger or Webhook node to start.",
       "templateLimit": "20 templates already. Delete some first.",
       "delete": "Delete",
       "deleteTitle": "Delete this template?",
@@ -1478,7 +1485,6 @@
     },
     "libraryFeatured": "Suggested for you",
     "details": {
-      "statVersion": "Version",
       "statInputs": "Inputs",
       "statMode": "Runs",
       "modeAuto": "Auto",
@@ -1492,7 +1498,12 @@
       "previewHint": "This button appears under My quick tasks on the Capture tab.",
       "whenRun": "When it runs",
       "configuration": "Configuration",
-      "aiNeedsConnection": "This template needs AI on your own server. Choose your webhook (Make or n8n) or Gateway; with none, content stays only on this device."
+      "aiNeedsConnection": "This AI template has no destination. Choose one or enter a webhook; otherwise, data is only saved on this device.",
+      "noDestinationTitle": "No destination",
+      "saveWithoutDestination": "This task has no destination. Data will only be saved on this device. Save anyway?",
+      "saveAnyway": "Save anyway",
+      "addDestination": "Add a destination",
+      "pickProvider": "Which service is this webhook from?"
     },
     "queue": {
       "pendingCount": "{{count}} items not sent to the cloud",
@@ -1604,6 +1615,7 @@
       "today": "Today {{time}}",
       "draftTitle": "Draft",
       "sentTitle": "CONFIRMED",
+      "savedWithoutDestination": "Saved on this device, not sent because this task has no destination.",
       "add": "Add",
       "photoCount": "{{count}} photo",
       "audioCount": "{{count}} recording",

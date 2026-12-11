@@ -3,6 +3,7 @@ import { Image, Linking, Share, TextInput } from 'react-native';
 import TestRenderer, { act } from 'react-test-renderer';
 import { useAppStore } from '@/hooks/useAppStore';
 import i18n from '@/i18n';
+import * as captureTools from '@/services/device/captureTools';
 import type { EvidenceArchiveEntry } from '@/types/evesense';
 import { evidenceArchive } from '@/services/evesense/evidenceArchiveStorage';
 import { EvidenceArchivePanel } from '@/screens/EveSenseHome/components/EvidenceArchivePanel/EvidenceArchivePanel';
@@ -212,4 +213,16 @@ test('a record that cannot be read can still be removed from its row actions', a
   await press(`confirm-remove-archive-${entry().id}`);
   expect(remove).toHaveBeenCalledWith(entry().id);
   expect(rows().size).toBe(1);
+});
+
+test('record details show a short event id and copy the full one', async () => {
+  const item = {...entry(), eventId: 'event-1234567890-abcdef'};
+  useAppStore.setState({evidenceArchiveEntries: [item]});
+  read.mockResolvedValue(saved(item, 1));
+  const copy = jest.spyOn(captureTools, 'copyText').mockResolvedValue(true);
+  await render(); await press(`open-archive-${item.id}`);
+  expect(text()).toContain('event-12…');
+  expect(text()).not.toContain('abcdef');
+  await press('archive-copy-event-id');
+  expect(copy).toHaveBeenCalledWith('event-1234567890-abcdef');
 });

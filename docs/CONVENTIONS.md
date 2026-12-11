@@ -1019,6 +1019,8 @@ Expanded blocks on Advanced (11/12/2026): no second heading under a disclosure r
 
 Task editor (11/12/2026): AI templates preselect an n8n or Gateway connection and warn when none is chosen (`QuickTaskEditor/aiDestination.ts`); webhook addresses show the host only. The app is named "EveSense" on both platforms.
 
+Default destination by template (12/12/2026): a webhook pasted in the task editor becomes an n8n or Make connection by the template's `templateProviders` (one kind: that kind; both or unknown: a `make.com` host means Make, otherwise the editor asks "Make / n8n"); see `QuickTaskEditor/destinationByTemplate.ts`. On Home, a selected task with no own destination only binds to a connection of a kind its template ships for, never the first Make connection.
+
 Task editor preview (11/12/2026): a quiet card with the task button and one hint under a section heading; the destination appears only in its own field.
 
 Launcher icon (11/12/2026): the moon-rabbit mascot head on a rose gradient, as an Android adaptive icon (`drawable/ic_launcher_{foreground,background,monochrome}.xml`), WebP fallbacks for Android 7, and the iOS AppIcon set.
@@ -1062,6 +1064,8 @@ Launcher icon (11/12/2026): the moon-rabbit mascot head on a rose gradient, as a
 ## Workflow templates: featured and imported (11/12/2026)
 - The Template library shows "Mẫu quy trình": the import button and the user's imports; the bundled `ai-invoice-drive` scenario is only on its own `ai_invoice` template. It is also first on the expense template screen (`FEATURED_WORKFLOW_ID`).
 - Imports (file picker or paste) go through `sanitizeBlueprint` before anything is stored: connections, webhooks, resource ids, e-mail addresses are removed; keys and secrets become `DAN_*` placeholders. Imported templates live in AsyncStorage (`@evesense_custom_templates_v1`, 20 at most), not in `useAppStore` or backups.
+- Before cleaning, `sanitizeBlueprint` checks the minimum shape (`TEMPLATE_SHAPE_ERRORS`): an empty `flow`/`nodes` list gives `templateEmpty`; a Make step without `module` gives `makeMissingModule`; n8n needs a `connections` object (`n8nMissingConnections`) and a trigger node (type ending in `Trigger`, `.webhook` or `.start`; `respondToWebhook` does not count, `n8nMissingTrigger`). `WorkflowTemplates` shows `evesense.workflowTemplates.<code>`. Every bundled blueprint passes (`__tests__/blueprint-shape.test.ts`).
+- `__tests__/gateway-workflow-integration.test.tsx` runs app -> fake Gateway -> fake workflow for `business_card` (n8n, photo), `meeting_minutes` (n8n, text) and `ai_invoice` (Make): destination by template kind, `data` holds every `templateFields.json` key, returned `fieldSchema` appears as `draft-field-workflow-<key>`, and 4xx/5xx keep the capture queued. `fetch` is faked; no real n8n/Make runs.
 - A template with placeholders offers "Điền khóa": typed values go only into the copied text or saved file and are never stored.
 - The cleaner works by key names and known key formats; a secret under an unusual name can pass, so check a file before sharing it.
 - `ai-invoice-drive` is the Gemini scenario that ran in Make on 11/12/2026 with one synthetic receipt, with account values stripped; the stripped file itself has not been re-imported.
@@ -1129,3 +1133,11 @@ Hành động phụ là chữ liên kết, không có nút đặc. Hồ sơ: ch�
 - Tab Lần gửi đưa xóa/làm mới vào `AppHeader.rightActions`; xóa vẫn hỏi xác nhận. `DispatchHistoryPanel.hideHeader` chỉ ẩn phần đầu lặp khi dùng tại Activity, giữ mặc định cho panel độc lập. Tổng kết tuần là chú thích dưới danh sách; banner ở Hồ sơ/Trên máy giữ nguyên. Bộ lọc Lần gửi và thư viện là chữ cuộn ngang, mục chọn có gạch chân, không nền/viên thuốc.
 - Thẻ thư viện bỏ nhãn Tự động hóa mặc định, giữ nhãn Trên thiết bị, icon màu, hai cột, Nhập mẫu và banner gợi ý. Không đổi dữ liệu mẫu.
 - Test mới: `home-pinned-tasks`, `photo-confirm-card`, `activity-sent-layout`, `library-filters`. Lệnh nặng qua `flock /tmp/evesense-heavy.lock`, RAM khả dụng tối thiểu 1500 MB, Jest một worker; máy ảo/Metro và kiểm giao diện do người dùng thực hiện.
+
+## Mẫu AI chưa có đích — 12/12/2026
+
+QuickTaskEditor hiện chú thích lỗi nhỏ cạnh phần Đích/Webhook cho các mẫu AI thực dụng, `ai_invoice` và `shared_savings` khi thiếu kết nối từ xa hoặc URL trống. Kết nối đã xóa, đích Trên thiết bị và kết nối URL trống cũng được coi là chưa có nơi gửi. Lưu vẫn bấm được nhưng phải xác nhận Vẫn lưu / Thêm nơi gửi; lựa chọn thứ hai giữ bản nháp và cuộn về ô cấu hình. Đích/webhook hợp lệ lưu thẳng, giữ kiểm tra tên, HTTPS và nhà cung cấp.
+
+Không suy luận kết quả từ chuỗi thông báo. Home truyền `result.delivery` vào feedback (hai dòng được người dùng duyệt); chat chỉ dùng kết quả thành công `delivery: local` để hiện biên nhận lưu trên máy. Nếu không có đích từ xa, dòng tổng kết nói rõ “Đã lưu trên máy, chưa gửi đi vì tác vụ chưa có nơi gửi”; giữ các dòng phản hồi/cảnh báo phụ và đồng bộ nút sao chép/đọc. Kết quả gửi từ xa/chờ gửi/lỗi giữ nguyên. Chủ động lưu trên máy khi đã cấu hình đích không bị báo là thiếu đích. Không đổi dispatcher, định dạng lưu trữ hay Core. Test mới: `ai-missing-destination-editor.test.tsx`, `ai-missing-destination-chat.test.tsx`.
+
+Dọn sót vòng 5 (mục E): chi tiết hồ sơ chỉ hiện 8 ký tự đầu của mã sự kiện kèm liên kết "Sao chép mã" (sao chép đủ mã); chip "Làm lại như lần trước" ở chat trống mở đầu bằng tên tác vụ (bỏ khi chưa phân loại); xóa khóa thừa `evesense.details.statVersion`. Dòng "Đã gửi" trong chat chưa tự đổi sang "Đã hoàn tất" khi Hoạt động hoàn tất sau đó. Test: `evidence-archive-panel`, `chat-empty-state-again`.
