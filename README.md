@@ -734,3 +734,10 @@ Mở tác vụ đã cài như Ghi nợ, cho vay hoặc đổi tác vụ trên th
 ## Hoạt động: tab Trên máy và Hồ sơ
 
 Hành động phụ là chữ liên kết, không có nút đặc. Hồ sơ: chạm dòng để mở, mũi tên chỉ hiện Đóng/Xóa mà không đọc tệp (hồ sơ hỏng vẫn xóa được). Thanh chuyển tab gạch chân chỉ đổi qua props ở `ActivityScreen`.
+
+## Hoàn thiện trước đóng băng code
+
+- Banner và nhãn nơi nhận ở trang chủ theo cấu hình kết nối chung, không theo tác vụ vừa đóng; nơi gửi trong chat không đổi.
+- Bản nháp của mẫu có form riêng chỉ hiện Nơi bán/Danh mục khi form có trường đó hoặc đã có giá trị; lời hỏi chia tiền chỉ cho mẫu chi tiêu. Nhãn trong `templateFields.json` viết hoa chữ đầu.
+- Chữ người dùng đọc nói "webhook của bạn (Make hoặc n8n)", không dùng "local", "Edge Local".
+- Tab Lần gửi dùng bộ lọc chữ, liên kết và `HistoryIconButton`.

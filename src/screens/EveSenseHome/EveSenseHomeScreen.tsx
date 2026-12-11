@@ -691,7 +691,15 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
   const unsent = localEvents.filter(
     event => event.status === 'failed' || (event.status === 'pending' && !!event.nextAttemptAt && !plannedSend(event)),
   ).length;
-  const needsConnection = !boundConnection && routingMode !== 'edge_local';
+  // Home describes the global setup, independently of the last capture's destination.
+  const homeConnection = connections.find(connection => connection.provider === 'make') ??
+    connections.find(connection => connection.provider !== 'device');
+  const needsConnection = !homeConnection && routingMode !== 'edge_local';
+  const homeDestinationLabel = needsConnection
+    ? t('evesense.home.noCloud')
+    : routingMode === 'edge_local'
+      ? t('evesense.router.localDestination')
+      : homeConnection?.name ?? t('evesense.router.connectionRequired');
   const bannerNotice = needsConnection
     ? {
         id: 'connect',
@@ -881,9 +889,7 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
               ? t('evesense.router.edgeHint')
               : currentProfile.subPrompt
           }
-          destinationLabel={
-            needsConnection ? t('evesense.home.noCloud') : destinationLabel
-          }
+          destinationLabel={homeDestinationLabel}
           destinationWarning={needsConnection}
           destinationAccessibilityLabel={
             needsConnection ? t('evesense.router.connect') : t('evesense.router.settings')

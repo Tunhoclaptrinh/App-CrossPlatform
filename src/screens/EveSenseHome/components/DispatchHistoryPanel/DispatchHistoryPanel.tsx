@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ScrollView, useWindowDimensions, View } from 'react-native';
+import { ScrollView, TouchableOpacity, useWindowDimensions, View } from 'react-native';
 import { useIsFocused } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
 import {
@@ -13,19 +13,19 @@ import {
   ChevronUp,
 } from 'lucide-react-native';
 import {
-  AppButton,
   AppInput,
   AppScrollView,
   AppText,
   ConfirmDialog,
 } from '@/components';
-import { BorderRadius, Colors } from '@/constants';
+import { BorderRadius, Colors, HitSlop } from '@/constants';
 import { useThemeMode } from '@/hooks';
-import { readableAccentColor } from '@/utils';
+import { haptics, readableAccentColor } from '@/utils';
 import { dispatchHistory } from '@/services/evesense/dispatchHistory';
 import type { DispatchHistoryEntry } from '@/services/evesense/dispatchHistory';
 import { createStyles } from './styles';
 import { DispatchHistoryRow } from './DispatchHistoryRow';
+import { HistoryIconButton } from './HistoryIconButton';
 import { groupHistoryByDay, newestHistoryFirst } from './historyDates';
 import {
   HISTORY_FILTERS,
@@ -35,7 +35,7 @@ import {
   matchesHistoryQuery,
 } from './historyFilters';
 import type { DispatchHistoryPanelProps, HistoryFilter } from './types';
-import { mix } from '@/screens/EveSenseShared';
+import { TextLinkButton } from '@/screens/EveSenseShared';
 
 export function DispatchHistoryPanel({
   refreshKey,
@@ -156,7 +156,7 @@ export function DispatchHistoryPanel({
         </View>
         <View style={styles.headerActions}>
           {entries.length > 0 && !headerSearch && (
-            <AppButton
+            <HistoryIconButton
               testID="history-toggle-search"
               accessibilityLabel={t(
                 searchVisible
@@ -164,17 +164,9 @@ export function DispatchHistoryPanel({
                   : 'evesense.delivery.searchLabel',
               )}
               accessibilityState={{ expanded: searchVisible }}
-              variant={searchVisible ? 'tonal' : 'ghost'}
-              size="sm"
               style={styles.iconButton}
-              borderRadius={BorderRadius.pill}
-              leftIcon={
-                searchVisible ? (
-                  <X size={18} color={accentColor} />
-                ) : (
-                  <Search size={18} color={theme.textSecondary} />
-                )
-              }
+              icon={searchVisible ? X : Search}
+              color={searchVisible ? accentColor : theme.textSecondary}
               onPress={() => {
                 if (searchVisible) {
                   setQuery('');
@@ -185,28 +177,23 @@ export function DispatchHistoryPanel({
             />
           )}
           {entries.length > 0 && (
-            <AppButton
+            <HistoryIconButton
               testID="history-clear"
               accessibilityLabel={t('evesense.delivery.clearHistory')}
-              variant="ghost"
-              size="sm"
               style={styles.iconButton}
-              borderRadius={BorderRadius.pill}
               disabled={loading}
-              leftIcon={<Trash2 size={18} color={theme.textSecondary} />}
+              icon={Trash2}
+              color={theme.textSecondary}
               onPress={() => setConfirmClear(true)}
             />
           )}
-          <AppButton
+          <HistoryIconButton
             testID="history-refresh"
             accessibilityLabel={t('evesense.delivery.retryRead')}
-            variant="ghost"
-            size="sm"
             style={styles.iconButton}
-            borderRadius={BorderRadius.pill}
             disabled={loading}
-            borderColor={theme.borderStrong}
-            leftIcon={<RefreshCw size={18} color={theme.textSecondary} />}
+            icon={RefreshCw}
+            color={theme.textSecondary}
             onPress={() => setRetryKey(value => value + 1)}
           />
         </View>
@@ -218,12 +205,12 @@ export function DispatchHistoryPanel({
       )}
       {error && (
         <View style={styles.errorNotice}>
-          <AppText accessibilityRole="alert">
+          <AppText accessibilityRole="alert" style={styles.errorText}>
             {t('evesense.delivery.readError')}
           </AppText>
-          <AppButton
+          <TextLinkButton
             title={t('evesense.delivery.retryRead')}
-            variant="outline"
+            icon={RefreshCw}
             disabled={loading}
             onPress={() => setRetryKey(value => value + 1)}
           />
@@ -270,13 +257,13 @@ export function DispatchHistoryPanel({
               }}
               rightIcon={
                 query ? (
-                  <AppButton
+                  <HistoryIconButton
                     testID="history-clear-search"
                     accessibilityLabel={t('evesense.delivery.clearSearch')}
-                    variant="ghost"
-                    size="sm"
                     style={styles.iconButton}
-                    leftIcon={<X size={16} color={theme.textSecondary} />}
+                    icon={X}
+                    size={16}
+                    color={theme.textSecondary}
                     onPress={() => {
                       setQuery('');
                       resetSelection();
@@ -296,28 +283,25 @@ export function DispatchHistoryPanel({
             contentContainerStyle={styles.filters}
           >
             {HISTORY_FILTERS.map(value => (
-              <AppButton
+              <TouchableOpacity
                 key={value}
                 testID={`history-filter-${value}`}
-                title={t(`evesense.delivery.filters.${value}`, {
-                  count: entries.filter(entry =>
-                    matchesHistoryFilter(entry, value),
-                  ).length,
-                })}
-                variant={filter === value ? 'tonal' : 'outline'}
-                size="sm"
-                borderRadius={BorderRadius.pill}
-                style={filter === value ? [styles.filter, styles.activeFilter] : styles.filter}
-                borderColor={filter === value ? mix(theme.primary, 0.3, theme.card) : theme.borderStrong}
-                textStyle={
-                  filter === value ? styles.activeFilterText : styles.inactiveFilterText
-                }
+                style={styles.filter}
+                hitSlop={HitSlop.xs}
+                accessibilityRole="button"
                 accessibilityState={{ selected: filter === value }}
                 onPress={() => {
+                  haptics.light();
                   setFilter(value);
                   resetSelection();
                 }}
-              />
+              >
+                <AppText style={[styles.filterText, filter === value && styles.activeFilterText]}>
+                  {t(`evesense.delivery.filters.${value}`, {
+                    count: entries.filter(entry => matchesHistoryFilter(entry, value)).length,
+                  })}
+                </AppText>
+              </TouchableOpacity>
             ))}
           </AppScrollView>
           {/* Only while narrowing: otherwise the tab badge and "show more" say it. */}
@@ -338,10 +322,9 @@ export function DispatchHistoryPanel({
           {results.length === 0 && (
             <View style={styles.empty}>
               <AppText>{t('evesense.delivery.noResults')}</AppText>
-              <AppButton
+              <TextLinkButton
                 testID="history-reset-filters"
                 title={t('evesense.delivery.resetFilters')}
-                variant="outline"
                 onPress={resetFilters}
               />
             </View>
@@ -359,54 +342,50 @@ export function DispatchHistoryPanel({
               >
                 {group.title}
               </AppText>
-              {group.entries.map(entry => (
-                <DispatchHistoryRow
-                  key={entry.eventId}
-                  entry={entry}
-                  expanded={selectedId === entry.eventId}
-                  onToggle={() =>
-                    setSelectedId(current =>
-                      current === entry.eventId ? null : entry.eventId,
-                    )
-                  }
-                />
-              ))}
+              <View style={styles.entries}>
+                {group.entries.map((entry, index) => (
+                  <DispatchHistoryRow
+                    key={entry.eventId}
+                    entry={entry}
+                    expanded={selectedId === entry.eventId}
+                    divided={index < group.entries.length - 1}
+                    onToggle={() =>
+                      setSelectedId(current =>
+                        current === entry.eventId ? null : entry.eventId,
+                      )
+                    }
+                  />
+                ))}
+              </View>
             </View>
           ))}
           {/* One quiet row: open more downwards on the left, about on the right. */}
           <View style={styles.footer}>
             {results.length > limit && (
-              <AppButton
+              <TextLinkButton
                 testID="history-show-more"
                 title={t('evesense.delivery.showMore', {
                   count: Math.min(HISTORY_PAGE_SIZE, results.length - limit),
                 })}
-                variant="ghost"
-                size="sm"
-                textStyle={styles.showMoreText}
-                rightIcon={<ChevronDown size={16} color={accentColor} />}
+                trailingIcon={ChevronDown}
                 onPress={() => setLimit(value => value + HISTORY_PAGE_SIZE)}
               />
             )}
             {limit > HISTORY_PREVIEW_SIZE && (
-              <AppButton
+              <TextLinkButton
                 testID="history-collapse"
                 title={t('evesense.delivery.collapse')}
-                variant="ghost"
-                size="sm"
-                textStyle={styles.inactiveFilterText}
-                rightIcon={<ChevronUp size={16} color={theme.textSecondary} />}
+                trailingIcon={ChevronUp}
                 onPress={resetSelection}
               />
             )}
             <View style={styles.footerSpacer} />
-            <AppButton
+            <HistoryIconButton
               testID="history-info"
               accessibilityLabel={t('evesense.delivery.aboutHistory')}
-              variant="ghost"
-              size="sm"
               style={styles.iconButton}
-              leftIcon={<Info size={18} color={theme.textSecondary} />}
+              icon={Info}
+              color={theme.textSecondary}
               accessibilityState={{ expanded: showInfo }}
               onPress={() => setShowInfo(value => !value)}
             />

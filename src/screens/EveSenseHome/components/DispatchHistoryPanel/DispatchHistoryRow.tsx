@@ -2,20 +2,23 @@ import React, { useMemo } from 'react';
 import { TouchableOpacity, View } from 'react-native';
 import { ChevronDown, ChevronUp } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
-import { AppBadge, AppButton, AppText } from '@/components';
+import { AppBadge, AppText } from '@/components';
 import { useThemeMode } from '@/hooks';
 import { readableAccentColor } from '@/utils';
 import type { DispatchHistoryEntry } from '@/services/evesense/dispatchHistory';
 import { historyPresentation } from './presentation';
 import { createStyles } from './styles';
+import { HistoryIconButton } from './HistoryIconButton';
 
 export function DispatchHistoryRow({
   entry,
   expanded,
+  divided = false,
   onToggle,
 }: {
   entry: DispatchHistoryEntry;
   expanded: boolean;
+  divided?: boolean;
   onToggle(): void;
 }) {
   const { t, i18n } = useTranslation();
@@ -33,7 +36,7 @@ export function DispatchHistoryRow({
   const label = t('evesense.delivery.detailsFor', { name });
 
   return (
-    <View style={styles.entry}>
+    <View style={[styles.entry, divided && styles.entryDivider]}>
       <View style={styles.entryMain}>
         <View style={[styles.statusIcon, styles[tone]]}>
           <Icon
@@ -70,7 +73,7 @@ export function DispatchHistoryRow({
             >
               {name}
             </AppText>
-            <AppText variant="caption" color={theme.textSecondary}>
+            <AppText variant="caption" color={tone === 'error' ? theme.errorText : theme.textSecondary}>
               {destination} ·{' '}
               {date.toLocaleTimeString(locale, {
                 hour: '2-digit',
@@ -85,10 +88,8 @@ export function DispatchHistoryRow({
           size="sm"
           style={styles.statusBadge}
         />
-        <AppButton
+        <HistoryIconButton
           testID={`history-details-${entry.eventId}`}
-          variant="ghost"
-          size="sm"
           style={styles.detailButton}
           accessibilityLabel={label}
           accessibilityHint={t(
@@ -97,13 +98,8 @@ export function DispatchHistoryRow({
               : 'evesense.delivery.showDetails',
           )}
           accessibilityState={{ expanded }}
-          leftIcon={
-            expanded ? (
-              <ChevronUp size={18} color={accent} />
-            ) : (
-              <ChevronDown size={18} color={accent} />
-            )
-          }
+          icon={expanded ? ChevronUp : ChevronDown}
+          color={accent}
           onPress={onToggle}
         />
       </View>
@@ -115,7 +111,7 @@ export function DispatchHistoryRow({
           <AppText style={styles.detailTitle}>
             {t('evesense.delivery.activityDetails')}
           </AppText>
-          <AppText>
+          <AppText style={tone === 'error' ? styles.errorText : undefined}>
             {t(`evesense.delivery.explanations.${entry.processingState}`)}
           </AppText>
           <AppText variant="caption" color={theme.textSecondary}>

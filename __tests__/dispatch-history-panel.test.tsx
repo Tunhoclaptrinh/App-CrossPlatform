@@ -1,5 +1,5 @@
 import React from 'react';
-import { Text, TextInput } from 'react-native';
+import { StyleSheet, Text, TextInput } from 'react-native';
 import TestRenderer, { act } from 'react-test-renderer';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AppBadge } from '@/components';
@@ -9,6 +9,10 @@ import { dispatchHistory } from '@/services/evesense/dispatchHistory';
 import type { DispatchHistoryEntry } from '@/services/evesense/dispatchHistory';
 import { DispatchHistoryPanel } from '@/screens/EveSenseHome/components/DispatchHistoryPanel';
 import { groupHistoryByDay, newestHistoryFirst } from '@/screens/EveSenseHome/components/DispatchHistoryPanel/historyDates';
+import { createStyles } from '@/screens/EveSenseHome/components/DispatchHistoryPanel/styles';
+import { TextLinkButton } from '@/screens/EveSenseShared';
+import { Colors } from '@/constants';
+import { contrastRatio } from '@/utils/colorContrast';
 
 jest.mock('@react-navigation/native', () => ({
   ...jest.requireActual('@react-navigation/native'), useIsFocused: () => true,
@@ -219,4 +223,76 @@ test('sorts without mutating storage order and groups by local calendar day acro
   expect(groups[2].title).toContain('2024');
   expect(JSON.stringify(dated)).toBe(original);
   expect(groupHistoryByDay([], 'vi-VN', {today: 'Hôm nay', yesterday: 'Hôm qua'}, now)).toEqual([]);
+});
+
+test('text filters stay 32 high with expanded touch targets and emphasize only the selected choice', async () => {
+  await render();
+  const filter = (id: string) => view.root.findAll(node => node.props.testID === `history-filter-${id}` && node.props.accessibilityRole === 'button')[0];
+  for (const id of ['all', 'attention', 'pending', 'completed', 'local']) {
+    const target = filter(id);
+    const style = StyleSheet.flatten(target.props.style);
+    expect(style.height).toBe(32);
+    expect(style.height + target.props.hitSlop.top + target.props.hitSlop.bottom).toBeGreaterThanOrEqual(44);
+    expect(style.borderWidth ?? 0).toBe(0);
+    expect(style.backgroundColor ?? 'transparent').toBe('transparent');
+    expect(target.props.accessibilityState.selected).toBe(id === 'all');
+  }
+  await press('history-filter-pending');
+  const label = filter('pending').findAll(node => node.props.children === i18n.t('evesense.delivery.filters.pending', { count: 2 }) && node.props.style)[0];
+  expect(StyleSheet.flatten(label.props.style).fontWeight).toBe('700');
+  expect(filter('pending').props.accessibilityState.selected).toBe(true);
+  expect(filter('all').props.accessibilityState.selected).toBe(false);
+});
+
+test('paging and reset actions are text links and icon disclosures keep their accessibility state', async () => {
+  await render();
+  const link = (id: string) => view.root.findAllByType(TextLinkButton).find(node => node.props.testID === id);
+  expect(link('history-show-more')).toBeDefined();
+  await press('history-show-more');
+  expect(link('history-collapse')).toBeDefined();
+  expect(receipts()).toHaveLength(entries.length);
+  await press('history-toggle-search');
+  const searchToggle = view.root.findAll(node => node.props.testID === 'history-toggle-search' && node.props.accessibilityRole === 'button')[0];
+  expect(searchToggle.props.accessibilityState.expanded).toBe(true);
+  expect(StyleSheet.flatten(searchToggle.props.style).minHeight).toBeGreaterThanOrEqual(44);
+  await search('no matching receipt');
+  expect(link('history-reset-filters')).toBeDefined();
+  await press('history-reset-filters');
+  expect(receipts()).toHaveLength(3);
+});
+
+test('clearing still requires confirmation and cancellation preserves every stored event', async () => {
+  const clear = jest.spyOn(dispatchHistory, 'clear');
+  const fetch = jest.spyOn(globalThis, 'fetch');
+  const before = await AsyncStorage.getItem('@evesense_dispatch_history_v1');
+  await render();
+  const dialog = () => view.root.findAll(node => node.props.title === i18n.t('evesense.delivery.clearHistoryTitle') && typeof node.props.onConfirm === 'function')[0];
+  await press('history-clear');
+  expect(dialog().props.visible).toBe(true);
+  await act(async () => dialog().props.onCancel());
+  expect(clear).not.toHaveBeenCalled();
+  expect(await AsyncStorage.getItem('@evesense_dispatch_history_v1')).toBe(before);
+  await press('history-clear');
+  await act(async () => dialog().props.onConfirm());
+  expect(clear).toHaveBeenCalledTimes(1);
+  expect(receipts()).toHaveLength(0);
+  expect(text()).toContain(i18n.t('evesense.delivery.empty'));
+  expect(fetch).not.toHaveBeenCalled();
+});
+
+test.each(['light', 'dark'] as const)('read errors and failed receipts stay distinguishable in %s mode', async mode => {
+  useAppStore.setState({ themeMode: mode });
+  jest.spyOn(dispatchHistory, 'read').mockRejectedValueOnce(new Error('disk unavailable'));
+  await render();
+  const alert = view.root.findAll(node => node.props.accessibilityRole === 'alert' && node.props.children === i18n.t('evesense.delivery.readError'))[0];
+  expect(StyleSheet.flatten(alert.props.style).color).toBe(Colors[mode].errorText);
+  const styles = createStyles(Colors[mode], mode === 'dark');
+  expect(contrastRatio(Colors[mode].errorText, styles.errorNotice.backgroundColor)).toBeGreaterThanOrEqual(4.5);
+  const retry = view.root.findAllByType(TextLinkButton).find(node => node.props.title === i18n.t('evesense.delivery.retryRead'))!;
+  await act(async () => retry.props.onPress());
+  await press('history-filter-attention');
+  expect(view.root.findAllByType(Badge).some(node => node.props.variant === 'error')).toBe(true);
+  await press('history-details-receipt-3');
+  const explanation = view.root.findAll(node => node.props.children === i18n.t('evesense.delivery.explanations.remote_error'))[0];
+  expect(StyleSheet.flatten(explanation.props.style).color).toBe(Colors[mode].errorText);
 });

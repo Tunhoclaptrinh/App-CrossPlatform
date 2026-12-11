@@ -782,7 +782,12 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
   };
   const amount = fields.amount !== undefined ? (fields.amount ? Number.isFinite(Number(fields.amount)) ? formatVnd(Number(fields.amount)) : fields.amount : undefined) : receipt?.totalAmount ? receipt.formattedAmount : undefined;
   const vendor = fields.vendor !== undefined ? fields.vendor || undefined : receipt?.vendor;
-  const isExpense = inferredIntent === 'expense' || Boolean(fields.amount) || Boolean(fields.workflow?.some(field => standardFieldKey(field.key) === 'amount'));
+  const showAmount = inferredIntent === 'expense' || Boolean(fields.amount) || Boolean(fields.workflow?.some(field => standardFieldKey(field.key) === 'amount'));
+  const hasTemplateForm = Boolean(selectedTask && templateForm(selectedTask.templateId, i18n.language).length);
+  const showDefaultExpenseFields = showAmount && !hasTemplateForm;
+  const isExpense = selectedTask
+    ? ['expense', 'ai_invoice', 'expense_evidence', 'split_bill'].includes(selectedTask.templateId)
+    : inferredIntent === 'expense';
   const audioCount = media.files.filter(file => file.mimeType.startsWith('audio/')).length;
   const attachments = [
     attachment ? t('evesense.chat.photoCount', { count: 1 }) : '',
@@ -810,10 +815,10 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
   const editField = (field: EditableField) => (busy ? undefined : () => openPanel({ field }));
   const rows: DraftRow[] = [
     { id: 'type', label: t('evesense.chat.fields.type'), value: installedTaskName ?? activeProfileLabel, onPress: busy ? undefined : onSelectIntent ? () => openPanel({ field: 'type' }) : () => openPanel('attach') },
-    ...(isExpense ? [{ id: 'amount', label: t('evesense.chat.fields.amount'), value: amount ?? t('evesense.chat.add'), onPress: editField('amount') }] : []),
-    ...(isExpense || fields.vendor !== undefined || fields.workflow?.some(field => standardFieldKey(field.key) === 'vendor')
+    ...(showAmount ? [{ id: 'amount', label: t('evesense.chat.fields.amount'), value: amount ?? t('evesense.chat.add'), onPress: editField('amount') }] : []),
+    ...(showDefaultExpenseFields || fields.vendor !== undefined || fields.workflow?.some(field => standardFieldKey(field.key) === 'vendor')
       ? [{ id: 'vendor', label: t('evesense.chat.fields.vendor'), value: vendor || t('evesense.chat.add'), onPress: editField('vendor') }] : []),
-    ...(isExpense || fields.category !== undefined || fields.workflow?.some(field => field.key === 'category')
+    ...(showDefaultExpenseFields || fields.category !== undefined || fields.workflow?.some(field => field.key === 'category')
       ? [{ id: 'category', label: t('evesense.chat.fields.category'), value: fields.category || t('evesense.chat.add'), onPress: editField('category') }] : []),
     ...(fields.location || fields.workflow?.some(field => field.key === 'location')
       ? [{ id: 'location', label: t('evesense.chat.fields.location'), value: fields.location || t('evesense.chat.add'), onPress: busy ? undefined : fields.workflow?.some(field => field.key === 'location') ? () => openPanel({ workflowKey: 'location' }) : () => setFields(current => ({ ...current, location: undefined })) }]
