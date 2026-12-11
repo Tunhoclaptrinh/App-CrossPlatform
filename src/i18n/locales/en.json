@@ -1258,7 +1258,6 @@
       "loadFailed": "Could not read a valid Gateway catalog. The previous catalog has been retained.",
       "empty": "No workflows match these filters.",
       "setup": "Setup steps",
-      "copyBlueprint": "Share blueprint path",
       "copyGuide": "Share guide path",
       "shareFailed": "Could not open the share sheet. Please try again.",
       "inputs": "Supported inputs: {{value}}",
@@ -1288,7 +1287,14 @@
       },
       "all": "All",
       "showAll": "Show {{count}} more",
-      "showLess": "Show less"
+      "showLess": "Show less",
+      "copyJson": "Copy JSON",
+      "saveFile": "Save file",
+      "forTemplate": "Ready-made workflows",
+      "copiedN8n": "Copied. Open n8n and paste it onto the canvas.",
+      "copiedMake": "Copied. Make needs a file: tap Save file, then Import Blueprint.",
+      "saved": "Saved {{file}} to Downloads",
+      "saveFailed": "The file could not be saved. Use Copy JSON instead."
     },
     "home": {
       "subtitle": "Save what matters, fast",

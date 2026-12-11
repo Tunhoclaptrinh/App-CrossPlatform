@@ -1252,7 +1252,6 @@
       "loadFailed": "Chưa đọc được danh mục hợp lệ từ Gateway. Danh mục trước đó được giữ nguyên.",
       "empty": "Chưa có workflow phù hợp bộ lọc này.",
       "setup": "Cách thiết lập",
-      "copyBlueprint": "Chia sẻ đường dẫn blueprint",
       "copyGuide": "Chia sẻ đường dẫn hướng dẫn",
       "shareFailed": "Chưa mở được trình chia sẻ. Bạn có thể thử lại.",
       "inputs": "Đầu vào hỗ trợ: {{value}}",
@@ -1282,7 +1281,14 @@
       },
       "all": "Tất cả",
       "showAll": "Xem thêm {{count}} workflow",
-      "showLess": "Thu gọn"
+      "showLess": "Thu gọn",
+      "copyJson": "Sao chép JSON",
+      "saveFile": "Lưu file",
+      "forTemplate": "Quy trình có sẵn",
+      "copiedN8n": "Đã sao chép. Mở n8n và dán thẳng vào khung vẽ.",
+      "copiedMake": "Đã sao chép nội dung. Make cần file: bấm Lưu file rồi chọn Import Blueprint.",
+      "saved": "Đã lưu {{file}} vào Tải xuống",
+      "saveFailed": "Chưa lưu được file. Hãy dùng Sao chép JSON."
     },
     "home": {
       "subtitle": "Lưu nhanh mọi điều quan trọng",

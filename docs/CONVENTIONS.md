@@ -1047,3 +1047,8 @@ Launcher icon (11/12/2026): the moon-rabbit mascot head on a rose gradient, as a
 - `history` (6 turns, 1000 characters each, always masked) goes only to the connection that already received those turns; it is also inside the first `geminiParts` text. Local routing and send-to-many to other destinations carry none.
 - Ask-back: a reply `status: "REVIEW_REQUIRED"` with `aiReply` and `suggestions` (up to 4, 60 characters) appears as a question with tappable answers; one tap sends the same capture again with the answer added. The generated n8n workflows do this when the model returns `question` and `options`. This is separate from the §7.4 confirmation (`HitlSheet`), which needs a `callback_url`.
 - While waiting, a bubble names the destination and says so if it takes long. Replies are not streamed.
+
+### Taking a workflow to n8n or Make (11/12/2026)
+- Template details and the workflow catalogue have "Sao chép JSON" and "Lưu file" (`services/evesense/workflows/blueprints.ts`, `EveSenseShared/BlueprintActions.tsx`). The app carries every workflow file, so no Gateway is needed. n8n accepts the JSON pasted onto the canvas; Make needs the file ("Import Blueprint").
+- After changing any workflow file run `pnpm run workflows:sync` from the workspace root (`scripts/gen_templates.py` now does): it refreshes the Gateway copies, `catalog.snapshot.json` and `blueprints.snapshot.json`. `workflows:check` reports drift.
+- Server tests run against `dist`: build first (`npm run build && npm test`).

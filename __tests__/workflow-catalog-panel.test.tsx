@@ -7,6 +7,7 @@ import {
   bundledWorkflowCatalog,
   fetchWorkflowCatalog,
 } from '@/services/evesense/workflows/catalog';
+import { blueprintFile } from '@/services/evesense/workflows/blueprints';
 import { WorkflowCatalogPanel } from '@/screens/TemplateLibrary/components/WorkflowCatalogPanel/WorkflowCatalogPanel';
 
 jest.mock('@/services/evesense/workflows/catalog', () => ({
@@ -67,16 +68,16 @@ test('supports searching and provider filters including empty states', async () 
   await act(async () => device!.props.onPress());
   expect(text()).not.toContain('Hóa đơn kèm minh chứng');
 });
-test('blueprint/guide handoff opens the system share sheet instead of claiming an OS clipboard write', async () => {
+test('copy hands over the whole workflow file; the guide stays a path', async () => {
   const share = jest
     .spyOn(Share, 'share')
     .mockResolvedValue({ action: Share.dismissedAction, activityType: undefined });
   await render();
   await press('copy-workflow-expense-evidence');
-  expect(share).toHaveBeenCalledWith({
-    message:
-      'server/deploy/make/workflows/06_expense_evidence_drive_sheets.json',
-  });
+  // No clipboard module here, so the content goes to the share sheet.
+  const content = (share.mock.calls[0][0] as { message: string }).message;
+  expect(content).toBe(blueprintFile('expense-evidence').text);
+  expect(Array.isArray(JSON.parse(content).flow)).toBe(true);
   await press('workflow-details-local-journal');
   await press('copy-workflow-guide-local-journal');
   expect(share.mock.calls[1][0].message).toContain('app/docs/eveSense/');
