@@ -50,6 +50,8 @@ export interface CaptureHeroProps {
   tips?: BannerItem[];
   /** Warn that nothing receives captures in the cloud yet. */
   destinationWarning?: boolean;
+  /** Rows that continue the capture panel, under its three buttons. */
+  footer?: React.ReactNode;
 }
 
 /**
@@ -75,6 +77,7 @@ export const CaptureHero: React.FC<CaptureHeroProps> = ({
   onDestinationPress,
   destinationAccessibilityLabel,
   destinationWarning = false,
+  footer,
   notice,
   tips = [],
 }) => {
@@ -207,6 +210,8 @@ export const CaptureHero: React.FC<CaptureHeroProps> = ({
         <AppText style={styles.hint}>{t('evesense.router.captureHint')}</AppText>
       </Pressable>
 
+      {/* One panel for everything under the scenery, so Home reads as two blocks. */}
+      <View style={styles.panel}>
       <View style={styles.dock}>
         <View style={styles.sideSlot} {...(recordDisabled ? undefined : micDrag.panHandlers)}>
           {(isRecording || dragging) && (
@@ -229,7 +234,7 @@ export const CaptureHero: React.FC<CaptureHeroProps> = ({
             recordDisabled && styles.disabled,
           ]}
         >
-          <Mic size={20} color={isRecording ? styles.onColor.color : styles.accentColor.color} />
+          <Mic size={18} color={isRecording ? styles.onColor.color : styles.accentColor.color} />
           <AppText style={[styles.actionLabel, isRecording && styles.onColor]}>
             {t('evesense.nativeMedia.record')}
           </AppText>
@@ -246,7 +251,7 @@ export const CaptureHero: React.FC<CaptureHeroProps> = ({
             style={[styles.shutter, disabled && styles.disabled]}
           >
             <View style={styles.shutterCore}>
-              <Camera size={26} color={styles.onShutter.color} strokeWidth={2.2} />
+              <Camera size={22} color={styles.onShutter.color} strokeWidth={2.2} />
             </View>
           </PressableScale>
         </View>
@@ -259,11 +264,13 @@ export const CaptureHero: React.FC<CaptureHeroProps> = ({
           onPress={onWrite}
           style={[styles.sideAction, disabled && styles.disabled]}
         >
-          <MessageSquare size={20} color={styles.accentColor.color} />
+          <MessageSquare size={18} color={styles.accentColor.color} />
           <AppText style={styles.actionLabel} numberOfLines={1}>
             {t('evesense.router.writeMessage')}
           </AppText>
         </PressableScale>
+      </View>
+      {footer}
       </View>
     </View>
   );

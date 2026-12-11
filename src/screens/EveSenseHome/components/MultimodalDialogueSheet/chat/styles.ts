@@ -3,7 +3,7 @@ import { BorderRadius, Colors, Palette, Spacing, Typography } from '@/constants'
 import type { ThemeColors } from '@/constants/colors';
 import type { RadiusPresetConfig } from '@/constants/theme';
 import { withAlpha } from '@/screens/EveSenseShared';
-import { readableAccentColor } from '@/utils/colorContrast';
+import { readableAccentColor, readableOnColor } from '@/utils/colorContrast';
 
 const ROUND = 40;
 
@@ -17,6 +17,7 @@ export const createChatStyles = (
   const solid = isDark ? Palette.slate[900] : Palette.white;
   const page = isDark ? '#0B1018' : '#F8F6F8';
   const accent = readableAccentColor(theme);
+  const onPrimary = readableOnColor(theme.primary);
   const soft = withAlpha(theme.primary, isDark ? 0.24 : 0.12);
   const line = withAlpha(theme.primary, isDark ? 0.3 : 0.16);
   const card = Math.min(radius.card * 1.8, 28);
@@ -60,19 +61,23 @@ export const createChatStyles = (
 
       // Empty state
       hero: { gap: Spacing.sm },
-      tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
+      tiles: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: Spacing.sm },
+      // Three to a row, icon above label: six shortcuts in two short rows.
       tile: {
-        width: '48.5%',
-        flexDirection: 'row',
+        width: '32%',
         alignItems: 'center',
-        gap: Spacing.sm,
-        padding: Spacing.sm,
-        borderRadius: pill,
+        gap: Spacing.xxs,
+        paddingVertical: Spacing.sm,
+        paddingHorizontal: Spacing.xxs,
+        borderRadius: BorderRadius.xl,
         backgroundColor: solid,
         borderWidth: StyleSheet.hairlineWidth,
         borderColor: line,
       },
-      tileText: { flex: 1 },
+      tileText: { flex: 1, minWidth: 0 },
+      tileCopy: { alignSelf: 'stretch', alignItems: 'center' },
+      rail: { flexGrow: 0 },
+      railRow: { flexDirection: 'row', gap: Spacing.xs },
       strong: { ...Typography.body2, fontWeight: '700', color: theme.text },
       muted: { ...Typography.caption, color: theme.textSecondary },
       centerText: { ...Typography.caption, color: theme.textSecondary, textAlign: 'center' },
@@ -95,6 +100,7 @@ export const createChatStyles = (
       chipRow: { flexDirection: 'row', gap: Spacing.xs, paddingHorizontal: Spacing.md, paddingVertical: Spacing.xxs },
       wrapRow: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.xs },
       chip: {
+        maxWidth: '100%',
         flexDirection: 'row',
         alignItems: 'center',
         gap: Spacing.xs,
@@ -106,8 +112,8 @@ export const createChatStyles = (
         borderColor: line,
       },
       chipOn: { backgroundColor: theme.primary, borderColor: theme.primary },
-      chipText: { ...Typography.caption, fontWeight: '700', color: theme.text },
-      chipTextOn: { color: Palette.white },
+      chipText: { ...Typography.caption, fontWeight: '700', color: theme.text, flexShrink: 1 },
+      chipTextOn: { color: onPrimary },
 
       // Thread
       mine: {
@@ -120,15 +126,33 @@ export const createChatStyles = (
         backgroundColor: theme.primary,
       },
       mineSelected: { opacity: 0.75 },
-      mineText: { ...Typography.body2, color: Palette.white },
+      mineText: { ...Typography.body2, color: onPrimary },
+      centerPill: {
+        alignSelf: 'center',
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: Spacing.xs,
+        maxWidth: '100%',
+        paddingHorizontal: Spacing.md,
+        paddingVertical: Spacing.xxs,
+        borderRadius: pill,
+        backgroundColor: solid,
+      },
+      statusDone: { backgroundColor: theme.successLight },
+      statusDoneText: { ...Typography.caption, fontWeight: '700', color: theme.successText, flexShrink: 1 },
+      replyLinks: { flexDirection: 'row', gap: Spacing.base, marginTop: Spacing.xs },
+      linkRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', columnGap: Spacing.lg, paddingHorizontal: Spacing.md },
+      textAction: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xxs, minHeight: 36, paddingHorizontal: Spacing.xxs },
       messageRow: { gap: Spacing.xxs },
       messageFooter: { flexDirection: 'row', alignSelf: 'flex-end', alignItems: 'center', gap: Spacing.xs },
-      menu: { alignSelf: 'flex-end', width: 260, borderRadius: card, backgroundColor: solid, paddingVertical: Spacing.xs, ...shadow },
-      menuItem: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: Spacing.base, minHeight: 42 },
+      menuOverlay: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, justifyContent: 'center', padding: Spacing.md },
+      menuStack: { maxHeight: '100%', alignItems: 'flex-end', gap: Spacing.sm },
+      menu: { flexShrink: 1, width: 270, borderRadius: card, backgroundColor: solid, paddingVertical: Spacing.xs, ...shadow },
+      menuItem: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.sm, paddingHorizontal: Spacing.base, minHeight: 44 },
       menuText: { ...Typography.body2, fontWeight: '600', color: theme.text },
       dangerText: { color: theme.errorText },
       buttonRow: { flexDirection: 'row', justifyContent: 'flex-end', gap: Spacing.sm, padding: Spacing.sm },
-      photoCard: { alignSelf: 'flex-end', width: '72%', padding: Spacing.xs, gap: Spacing.xs, borderRadius: card, backgroundColor: solid, ...shadow },
+      photoCard: { alignSelf: 'flex-end', width: '72%', padding: Spacing.xxs, gap: Spacing.xs, borderRadius: card, borderBottomRightRadius: Spacing.xs, borderWidth: 2, borderColor: theme.primary, backgroundColor: solid, ...shadow },
       photo: { width: '100%', height: 150, borderRadius: card - Spacing.xs },
       fileRow: {
         alignSelf: 'flex-end',
@@ -142,14 +166,36 @@ export const createChatStyles = (
         ...shadow,
       },
       fileName: { flexShrink: 1, paddingVertical: Spacing.xs },
+      audioBubble: {
+        alignSelf: 'flex-end',
+        maxWidth: '90%',
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: Spacing.sm,
+        paddingLeft: Spacing.xs,
+        borderRadius: pill,
+        borderBottomRightRadius: Spacing.xs,
+        backgroundColor: theme.primary,
+      },
+      playButton: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: onPrimary },
+      audioTime: { ...Typography.caption, fontWeight: '700', color: onPrimary },
+      audioRemove: { width: ROUND, height: ROUND, alignItems: 'center', justifyContent: 'center' },
       draftCard: { padding: Spacing.md, borderRadius: card, borderWidth: 1.5, borderColor: theme.primary, backgroundColor: solid },
       draftTitle: { ...Typography.caption, fontWeight: '800', color: accent, letterSpacing: 0.4 },
       between: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: Spacing.sm },
       fieldRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: Spacing.sm, minHeight: 34 },
-      fieldValue: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xxs, flexShrink: 1 },
+      fieldValue: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: Spacing.xxs, flex: 1 },
+      fieldValueText: { ...Typography.body2, fontWeight: '700', color: theme.text, flexShrink: 1, textAlign: 'right' },
+      sendRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, marginVertical: Spacing.xs },
+      splitButton: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: Spacing.xxs },
+      destinationName: { ...Typography.caption, fontWeight: '700', color: theme.text, flexShrink: 1 },
+      dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: theme.successText },
+      dotLocal: { backgroundColor: theme.textSecondary },
       reply: { alignSelf: 'flex-start', maxWidth: '88%', padding: Spacing.md, borderRadius: pill, borderBottomLeftRadius: Spacing.xs, backgroundColor: solid, ...shadow },
       replyText: { ...Typography.body2, color: theme.text },
       replyError: { borderWidth: 1, borderColor: theme.errorText },
+      turn: { gap: Spacing.sm },
+      typing: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
       notice: { ...Typography.caption, color: theme.textSecondary, textAlign: 'center' },
       error: { ...Typography.caption, color: theme.errorText, textAlign: 'center' },
 
@@ -160,7 +206,7 @@ export const createChatStyles = (
         flexDirection: 'row',
         alignItems: 'center',
         gap: Spacing.xs,
-        maxWidth: '42%',
+        maxWidth: '36%',
         minHeight: ROUND + 4,
         paddingHorizontal: Spacing.md,
         borderRadius: pill,
@@ -182,12 +228,20 @@ export const createChatStyles = (
         ...shadow,
       },
       input: { flex: 1, maxHeight: 110, minHeight: ROUND, paddingHorizontal: Spacing.xs, ...Typography.body2, color: theme.text },
-      recordBar: { backgroundColor: isDark ? '#2A1620' : '#FDEBF0', borderColor: theme.primary, alignItems: 'center' },
+      recordBar: { backgroundColor: soft, borderColor: theme.primary, borderWidth: 1.5, alignItems: 'center' },
       recordDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: theme.errorText, marginLeft: Spacing.sm },
-      recordText: { ...Typography.body2, fontWeight: '700', color: theme.text },
+      recordText: { ...Typography.body2, fontWeight: '700', color: theme.text, minWidth: 36 },
+      lockHint: { alignSelf: 'flex-end', alignItems: 'center', gap: Spacing.xxs, marginRight: Spacing.lg, paddingVertical: Spacing.sm, width: ROUND + Spacing.sm, borderRadius: pill, backgroundColor: solid, ...shadow },
 
-      wave: { flexDirection: 'row', alignItems: 'center', gap: 3, height: 28 },
+      // Slash commands
+      slashMenu: { maxHeight: 236, marginHorizontal: Spacing.md, padding: Spacing.xs, borderRadius: card, backgroundColor: solid, borderWidth: StyleSheet.hairlineWidth, borderColor: line, ...shadow },
+      slashRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, minHeight: 44, paddingHorizontal: Spacing.xs, borderRadius: pill },
+      slashRowFirst: { backgroundColor: soft },
+      slashTitle: { ...Typography.caption, color: theme.textSecondary, flex: 1, textAlign: 'right' },
+
+      wave: { flexDirection: 'row', alignItems: 'center', gap: 3, height: 28, flexShrink: 1, overflow: 'hidden' },
       waveBar: { width: 3, borderRadius: 2, backgroundColor: theme.primary },
+      waveBarOn: { backgroundColor: onPrimary },
       recordWave: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, minHeight: ROUND },
 
       // Panels
@@ -195,13 +249,23 @@ export const createChatStyles = (
       veil: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: 'rgba(15, 23, 42, 0.45)' },
       panel: { maxHeight: '86%', borderTopLeftRadius: card, borderTopRightRadius: card, backgroundColor: page, paddingBottom: Math.max(insets.bottom, Spacing.md) },
       panelFull: { flex: 1, backgroundColor: page, paddingTop: insets.top, paddingBottom: Math.max(insets.bottom, Spacing.md) },
-      panelHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: Spacing.base },
+      handle: { alignSelf: 'center', width: 40, height: 5, borderRadius: 3, marginTop: Spacing.sm, backgroundColor: line },
+      panelHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.sm, paddingHorizontal: Spacing.base, paddingVertical: Spacing.sm },
+      panelFixed: { flex: 1, paddingHorizontal: Spacing.base, gap: Spacing.sm },
       panelTitle: { ...Typography.h3, fontWeight: '800', color: theme.text },
       panelContent: { paddingHorizontal: Spacing.base, paddingBottom: Spacing.base, gap: Spacing.sm },
       group: { borderRadius: card, backgroundColor: solid, overflow: 'hidden' },
       row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, minHeight: 54, paddingHorizontal: Spacing.md },
       rowDivider: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: line },
-      rowText: { flex: 1 },
+      rowText: { flex: 1, paddingVertical: Spacing.xs },
+      rowIcon: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: soft },
+      radio: { width: 22, height: 22, borderRadius: 11, borderWidth: 1.5, borderColor: line, alignItems: 'center', justifyContent: 'center' },
+      radioOn: { backgroundColor: theme.primary, borderColor: theme.primary },
+      rowMain: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, minHeight: 56, paddingLeft: Spacing.md },
+      rowTag: { ...Typography.caption, fontWeight: '700', color: accent },
+      rowTagDone: { color: theme.successText },
+      searchBar: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, paddingHorizontal: Spacing.base, borderRadius: pill, backgroundColor: solid, borderWidth: StyleSheet.hairlineWidth, borderColor: line },
+      searchInput: { flex: 1, minHeight: 46, color: theme.text, ...Typography.body2 },
       actions: { flexDirection: 'row', flexWrap: 'wrap', rowGap: Spacing.md },
       action: { width: '25%', alignItems: 'center', gap: Spacing.xxs },
       actionIcon: { width: 54, height: 54, borderRadius: BorderRadius.circle, alignItems: 'center', justifyContent: 'center', backgroundColor: soft },
@@ -222,17 +286,19 @@ export const createChatStyles = (
       keyText: { ...Typography.h3, color: theme.text },
 
       // Photo editor
-      photoStage: { height: 380, alignItems: 'center', justifyContent: 'center' },
+      photoStage: { flex: 1, minHeight: 160, alignItems: 'center', justifyContent: 'center' },
       stageOverlay: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 },
       stageImage: { width: '100%', height: '100%' },
       cover: { position: 'absolute', backgroundColor: Palette.black },
       cropBox: { position: 'absolute', borderWidth: 2, borderColor: theme.primary, borderStyle: 'dashed' },
-      toolBar: { flexDirection: 'row', justifyContent: 'space-around', paddingBottom: Spacing.sm },
-      tool: { alignItems: 'center', gap: Spacing.xxs },
+      toolBar: { flexDirection: 'row', paddingBottom: Spacing.xs },
+      tool: { flex: 1, alignItems: 'center', gap: Spacing.xxs },
     }),
     accent,
+    onPrimary,
+    primary: theme.primary,
+    success: theme.successText,
     icon: theme.textSecondary,
-    white: Palette.white,
     danger: theme.errorText,
     placeholder: surface === Colors.dark ? Palette.slate[400] : Palette.slate[500],
     penColor: '#D92D4B',

@@ -130,6 +130,17 @@ export function useNativeCapture(
     fileRef.current = [...fileRef.current, file];
     setFiles(fileRef.current);
   }, []);
+  /** Files from outside the pickers; returns how many did not fit. */
+  const addFiles = useCallback(
+    (incoming: CapturedFile[]) => {
+      const room = Math.max(0, MAX_FILE_COUNT - fileRef.current.length);
+      incoming.slice(0, room).forEach(appendFile);
+      const left = incoming.slice(room);
+      Promise.all(left.map(file => removeOwnedMedia(file.ownedCachePath))).catch(() => undefined);
+      return left.length;
+    },
+    [appendFile],
+  );
   const select = async (source: 'camera' | 'photos' | 'document') => {
     if (pending.current || phase !== 'idle' || listening.current) return;
     if (source === 'document' && fileRef.current.length >= MAX_FILE_COUNT) {
@@ -378,6 +389,7 @@ export function useNativeCapture(
     playingId,
     error,
     select,
+    addFiles,
     toggleRecording,
     releaseRecording,
     toggleDictation,

@@ -18,6 +18,8 @@ export interface CaptureFields {
 export interface SavedCapture {
   id: string;
   status: 'draft' | 'sent';
+  /** How a finished capture left: kept on the phone or still waiting. Absent means sent. */
+  delivery?: 'local' | 'queued';
   intent: InferredIntent;
   note: string;
   fields: CaptureFields;

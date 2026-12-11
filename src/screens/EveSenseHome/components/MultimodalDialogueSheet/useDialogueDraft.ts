@@ -43,6 +43,14 @@ export function useDialogueDraft() {
     return true;
   };
 
+  /** A tapped answer becomes a message of its own. */
+  const append = (text: string) => {
+    const id = `draft-${sequence.current++}`;
+    const message = { id, text, timestamp: new Date().toISOString() };
+    setMessages(previous => [...previous, message]);
+    return message;
+  };
+
   const edit = (id: string) => {
     if (editingId !== null) return;
     const message = messages.find(item => item.id === id);
@@ -84,6 +92,7 @@ export function useDialogueDraft() {
     editingId,
     note,
     submit,
+    append,
     edit,
     cancelEdit,
     remove,

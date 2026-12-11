@@ -40,6 +40,7 @@ export const AppearanceSettingsScreen: React.FC<
   AppearanceSettingsScreenProps
 > = ({ navigation }) => {
   const headerFloating = useAppStore(state => state.headerFloating);
+  const language = useAppStore(state => state.language);
   const { t } = useTranslation();
   const segmentedLook = useSegmentedLook();
   const {
@@ -191,7 +192,11 @@ export const AppearanceSettingsScreen: React.FC<
                   key={accent}
                   testID={`accent-${accent}`}
                   accessibilityRole="button"
-                  accessibilityLabel={AccentPalettes[accent].nameVi}
+                  accessibilityLabel={
+                    AccentPalettes[accent][
+                      language === 'vi' ? 'nameVi' : 'name'
+                    ]
+                  }
                   accessibilityState={{ selected }}
                   onPress={() => setAccentColor(accent)}
                   style={[

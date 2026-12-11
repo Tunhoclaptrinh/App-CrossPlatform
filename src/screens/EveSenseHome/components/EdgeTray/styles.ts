@@ -31,6 +31,7 @@ export const createEdgeStyles = (theme: ThemeColors, isDark: boolean, radius: Ra
         borderRadius: Math.min(radius.control * 2, 48),
         backgroundColor: solid,
       },
+      manage: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
       item: { width: 84, alignItems: 'center', gap: Spacing.xs },
       itemIcon: {
         width: 52,

@@ -52,7 +52,9 @@ function taskFor(item: QueuedOfflineEvent, tasks: QuickTask[]): QuickTask {
 export type ResendOutcome =
   | { status: 'sent'; result: DispatchResult }
   | { status: 'failed'; result: DispatchResult; rescheduled?: boolean }
-  | { status: 'noConnection' };
+  | { status: 'noConnection' }
+  /** Deleted meanwhile, or another send of the same item is still running. */
+  | { status: 'skipped' };
 
 /**
  * Sends one on-device capture to the cloud. Success marks it synced and clears
@@ -68,16 +70,34 @@ export async function resendQueuedEvent(
   connections: AutomationConnection[],
   mode: 'manual' | 'auto' = 'manual',
 ): Promise<ResendOutcome> {
+  const claimed = await offlineQueue.claim(item.id);
+  if (!claimed) return { status: 'skipped' };
+  try {
+    return await sendClaimed(claimed, tasks, connections, mode);
+  } finally {
+    offlineQueue.release(item.id);
+  }
+}
+
+/** Sends the stored copy, so a save made after the list was read is not lost. */
+async function sendClaimed(
+  item: QueuedOfflineEvent,
+  tasks: QuickTask[],
+  connections: AutomationConnection[],
+  mode: 'manual' | 'auto',
+): Promise<ResendOutcome> {
   const task = taskFor(item, tasks);
   // A capture scheduled from the chat remembers the destination picked there.
   const chosen = connections.find(
     entry => entry.id === item.payload.data?.connectionId && entry.provider !== 'device',
   );
   const connection = chosen ?? pickResendConnection(connections, task);
-  if (!connection) return { status: 'noConnection' };
+  if (!connection) {
+    await offlineQueue.update(item.id, { status: item.status });
+    return { status: 'noConnection' };
+  }
   const routingMode =
     item.payload.routingMode === 'edge_local' ? 'hybrid_auto' : item.payload.routingMode;
-  await offlineQueue.update(item.id, { status: 'syncing' });
   const result = await dispatchTrackedTask(
     connection,
     task,
@@ -138,7 +158,7 @@ export async function runDueDeliveries(
     const queue = await offlineQueue.getQueue();
     // An app killed mid-send leaves "syncing" items behind: put them back in line.
     for (const item of queue) {
-      if (item.status === 'syncing' && now - Date.parse(item.queuedAt) > STALE_SYNCING_MS) {
+      if (item.status === 'syncing' && !offlineQueue.isSending(item.id) && now - Date.parse(item.queuedAt) > STALE_SYNCING_MS) {
         await offlineQueue.update(item.id, { status: 'pending', nextAttemptAt: new Date(now).toISOString() });
         item.status = 'pending';
         item.nextAttemptAt = new Date(now).toISOString();

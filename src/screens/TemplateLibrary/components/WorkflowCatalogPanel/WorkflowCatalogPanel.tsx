@@ -21,7 +21,7 @@ import {
 } from '@/components';
 import { Palette } from '@/constants';
 import { useAppStore, useThemeMode, useToast } from '@/hooks';
-import { clipboardHelper } from '@/utils';
+import { copyText } from '@/services/device/captureTools';
 import {
   bundledWorkflowCatalog,
   fetchWorkflowCatalog,
@@ -92,9 +92,9 @@ export function WorkflowCatalogPanel({ query }: { query: string }) {
     }
   };
   const copy = async (path: string) => {
+    // Best effort: the share sheet below still hands the path over without it.
+    await copyText(path).catch(() => false);
     try {
-      await clipboardHelper.copy(path);
-      // Base clipboard helper is in-memory only; the OS share sheet provides a real handoff.
       await Share.share({ message: path });
     } catch {
       toast.show('error', t('evesense.workflowCatalog.shareFailed'));
@@ -219,7 +219,7 @@ export function WorkflowCatalogPanel({ query }: { query: string }) {
                 {`${
                   item.provider === 'device'
                     ? t('evesense.deviceOnly')
-                    : item.provider.charAt(0).toUpperCase() + item.provider.slice(1)
+                    : PROVIDER_LABELS[item.provider] ?? item.provider
                 } · v${item.version}`}
               </AppText>
               <View

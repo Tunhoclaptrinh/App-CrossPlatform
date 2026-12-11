@@ -9,16 +9,21 @@ const DOT = 7;
 
 export const createConnectionStyles = (theme: ThemeColors, isDark: boolean) =>
   StyleSheet.create({
-    list: { gap: Spacing.sm },
+    // One grouped card, like the other settings groups.
+    list: {
+      borderRadius: BorderRadius.xl,
+      borderWidth: 1,
+      borderColor: mix(theme.primary, isDark ? 0.35 : 0.14, theme.card),
+      backgroundColor: theme.card,
+      overflow: 'hidden',
+    },
     card: {
       flexDirection: 'row',
       alignItems: 'center',
       gap: Spacing.md,
       padding: Spacing.md,
-      borderRadius: BorderRadius.xl,
-      borderWidth: 1,
-      borderColor: mix(theme.primary, isDark ? 0.35 : 0.14, theme.card),
-      backgroundColor: theme.card,
+      borderBottomWidth: StyleSheet.hairlineWidth,
+      borderBottomColor: theme.border,
     },
     // A square monogram of the platform, unlike the round tinted icons of the menu rows.
     mark: {
@@ -46,10 +51,6 @@ export const createConnectionStyles = (theme: ThemeColors, isDark: boolean) =>
       justifyContent: 'center',
       gap: Spacing.xs,
       minHeight: ControlSize.md.height,
-      borderRadius: BorderRadius.xl,
-      borderWidth: 1,
-      borderStyle: 'dashed',
-      borderColor: mix(theme.primary, 0.45, theme.card),
     },
     addText: { ...Typography.body2, fontWeight: '700', color: readableAccentColor(theme) },
   });

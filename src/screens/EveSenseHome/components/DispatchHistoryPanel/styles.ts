@@ -15,6 +15,7 @@ export const createStyles = (
   stackHeader = false,
 ) =>
   StyleSheet.create({
+    panel: { gap: Spacing.md },
     header: {
       flexDirection: stackHeader ? 'column' : 'row',
       alignItems: stackHeader ? 'stretch' : 'center',
@@ -58,12 +59,11 @@ export const createStyles = (
     },
     searchContainer: { marginBottom: Spacing.none },
     // Bleeds to the card edges so chips scroll under the rim instead of looking cut.
-    filterRail: { flexGrow: 0, marginHorizontal: -Spacing.base },
+    filterRail: { flexGrow: 0 },
     filters: {
       flexDirection: 'row',
       alignItems: 'center',
       gap: Spacing.xs,
-      paddingHorizontal: Spacing.base,
     },
     filter: { minHeight: ControlSize.sm.height, maxWidth: '100%' },
     inactiveFilterText: { color: theme.textSecondary },
@@ -90,8 +90,8 @@ export const createStyles = (
       borderRadius: BorderRadius.xl,
       borderWidth: 1,
       // Solid colours: translucent fills dropped the bottom edge on Android.
-      borderColor: mix(theme.primary, isDark ? 0.4 : 0.2, theme.card),
-      backgroundColor: mix(theme.primary, isDark ? 0.1 : 0.04, theme.card),
+      borderColor: mix(theme.primary, isDark ? 0.3 : 0.12, theme.card),
+      backgroundColor: theme.card,
     },
     dayGroup: { gap: Spacing.sm },
     showMoreText: { color: readableAccentColor(theme), fontWeight: '700' },

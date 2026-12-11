@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Modal, PanResponder, Pressable, View } from 'react-native';
-import type { LucideIcon } from 'lucide-react-native';
+import { SlidersHorizontal, type LucideIcon } from 'lucide-react-native';
 import { AppText } from '@/components';
 import { useThemeMode } from '@/hooks';
 import { PressableScale } from '@/screens/EveSenseShared';
@@ -17,10 +17,13 @@ export interface EdgeTrayProps {
   items: EdgeTrayItem[];
   handleLabel: string;
   closeLabel: string;
+  manageLabel: string;
+  /** Opens where the tray is set up. */
+  onManage: () => void;
 }
 
 /** Handle on the right edge: tap or drag left to open the quick actions. */
-export const EdgeTray: React.FC<EdgeTrayProps> = ({ items, handleLabel, closeLabel }) => {
+export const EdgeTray: React.FC<EdgeTrayProps> = ({ items, handleLabel, closeLabel, manageLabel, onManage }) => {
   const { theme, isDark, radiusTokens, reduceMotion } = useThemeMode();
   const [open, setOpen] = useState(false);
   const styles = useMemo(() => createEdgeStyles(theme, isDark, radiusTokens), [theme, isDark, radiusTokens]);
@@ -69,6 +72,17 @@ export const EdgeTray: React.FC<EdgeTrayProps> = ({ items, handleLabel, closeLab
                 <AppText style={styles.itemLabel} numberOfLines={2}>{item.label}</AppText>
               </PressableScale>
             ))}
+            <PressableScale
+              testID="edge-manage"
+              accessibilityLabel={manageLabel}
+              onPress={() => {
+                setOpen(false);
+                onManage();
+              }}
+              style={styles.manage}
+            >
+              <SlidersHorizontal size={18} color={theme.textSecondary} />
+            </PressableScale>
           </View>
         </View>
       </Modal>

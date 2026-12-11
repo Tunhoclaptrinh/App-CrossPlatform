@@ -126,8 +126,8 @@ export const ActivityScreen: React.FC<ActivityScreenProps> = ({
         title: t('evesense.activity.title'),
         leftAction: <SoftIcon icon={MessagesSquare} />,
         leftContainerStyle: styles.headerLeft,
-        // Search lives in the header like the template library; only sends can be searched.
-        searchable: segment === 'sent',
+        // Search lives in the header like the template library, on every segment.
+        searchable: true,
         isSearching: searching,
         onSearchToggle: (next: boolean) => {
           setSearching(next);
@@ -135,7 +135,13 @@ export const ActivityScreen: React.FC<ActivityScreenProps> = ({
         },
         searchValue: query,
         onSearchChange: setQuery,
-        searchPlaceholder: t('evesense.delivery.searchPlaceholder'),
+        searchPlaceholder: t(
+          segment === 'sent'
+            ? 'evesense.delivery.searchPlaceholder'
+            : segment === 'archive'
+            ? 'evesense.archive.searchPlaceholder'
+            : 'evesense.queue.searchPlaceholder',
+        ),
       }}
     >
       <SceneBanner
@@ -204,6 +210,8 @@ export const ActivityScreen: React.FC<ActivityScreenProps> = ({
 
       {segment === 'archive' && (
         <EvidenceArchivePanel
+          query={query}
+          onClearQuery={() => setQuery('')}
           onOpenTemplates={() => navigation.navigate('TemplateLibrary')}
           onRevealSearch={revealArchiveSearch}
         />
@@ -217,6 +225,8 @@ export const ActivityScreen: React.FC<ActivityScreenProps> = ({
         ) : (
           <LocalQueuePanel
             events={localEvents}
+            query={query}
+            onClearQuery={() => setQuery('')}
             onChanged={async () => {
               await refreshLocal();
               setRefreshKey(value => value + 1);

@@ -20,7 +20,7 @@ export interface SceneBannerProps {
   testID?: string;
 }
 
-const RABBIT_SIZE = 92;
+const RABBIT_SIZE = 66;
 
 /** Fades the scenery behind the copy so text keeps its contrast; art stays clear on the right. */
 const TextVeil: React.FC<{ color: string }> = ({ color }) => {
@@ -53,7 +53,7 @@ export const SceneBanner: React.FC<SceneBannerProps> = ({ eyebrow, title, subtit
       <View style={styles.copy}>
         {eyebrow ? <AppText style={styles.eyebrow}>{eyebrow}</AppText> : null}
         <AppText style={styles.title} accessibilityRole="header">{title}</AppText>
-        <AppText style={styles.subtitle} numberOfLines={3}>{subtitle}</AppText>
+        <AppText style={styles.subtitle} numberOfLines={2}>{subtitle}</AppText>
         {link ? <AppText style={[styles.link, { color: readableAccentColor(theme) }]}>{link} →</AppText> : null}
       </View>
       {appearance.mascot && <JadeRabbit size={RABBIT_SIZE} orbColor={theme.primary} />}

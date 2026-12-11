@@ -13,6 +13,8 @@ class EveSenseDevicePackage : BaseReactPackage() {
       EveSenseDeviceModule.NAME -> EveSenseDeviceModule(reactContext)
       EveSenseCryptoModule.NAME -> EveSenseCryptoModule(reactContext)
       EveSenseCaptureModule.NAME -> EveSenseCaptureModule(reactContext)
+      EveSenseShareModule.NAME -> EveSenseShareModule(reactContext)
+      EveSenseReminderModule.NAME -> EveSenseReminderModule(reactContext)
       else -> null
     }
 
@@ -21,6 +23,8 @@ class EveSenseDevicePackage : BaseReactPackage() {
       EveSenseDeviceModule.NAME to EveSenseDeviceModule::class.java.name,
       EveSenseCryptoModule.NAME to EveSenseCryptoModule::class.java.name,
       EveSenseCaptureModule.NAME to EveSenseCaptureModule::class.java.name,
+      EveSenseShareModule.NAME to EveSenseShareModule::class.java.name,
+      EveSenseReminderModule.NAME to EveSenseReminderModule::class.java.name,
     ).associate { (name, className) ->
       name to
         ReactModuleInfo(

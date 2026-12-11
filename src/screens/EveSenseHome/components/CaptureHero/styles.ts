@@ -7,8 +7,8 @@ import { mix, readableHue, vividBase, withAlpha } from '@/screens/EveSenseShared
 const ICON_STAGE = 56;
 export const MASCOT_SIZE = 84;
 /** One big shutter flanked by two compact actions; follows the control size. */
-const SHUTTER_BY_SIZE = { sm: 66, md: 74, lg: 82 };
-const DOCK_BY_SIZE = { sm: 52, md: 58, lg: 66 };
+const SHUTTER_BY_SIZE = { sm: 56, md: 62, lg: 70 };
+const DOCK_BY_SIZE = { sm: 50, md: 54, lg: 62 };
 export const createHeroStyles = (
   color: string,
   theme: ThemeColors,
@@ -29,7 +29,7 @@ export const createHeroStyles = (
   // Pill preset gives circles; the Apple presets give soft squircles.
   const shape = (box: number) => Math.min(radius.control * 1.6, box / 2);
   return StyleSheet.create({
-    root: { flex: 1, gap: Spacing.xl },
+    root: { flex: 1, gap: Spacing.md },
     overlayRow: {
       position: 'absolute',
       top: Spacing.md,
@@ -113,15 +113,22 @@ export const createHeroStyles = (
       color: theme.textSecondary,
       textAlign: 'center',
     },
+    panel: {
+      paddingBottom: Spacing.xxs,
+      borderRadius: Math.min(radius.card * 1.8, 32),
+      backgroundColor: quietFill,
+      borderWidth: StyleSheet.hairlineWidth,
+      borderColor: quietBorder,
+    },
+    // Tinted, not solid: set apart from the rows below without shouting.
     dock: {
       flexDirection: 'row',
       alignItems: 'center',
       height: DOCK,
+      margin: Spacing.xs,
       paddingHorizontal: Spacing.xs,
-      borderRadius: shape(DOCK),
-      backgroundColor: quietFill,
-      borderWidth: StyleSheet.hairlineWidth,
-      borderColor: quietBorder,
+      borderRadius: Math.min(radius.card * 1.8, 32) - Spacing.xs,
+      backgroundColor: withAlpha(color, isDark ? 0.22 : 0.09),
     },
     sideSlot: { flex: 1 },
     lockHint: {
@@ -145,7 +152,7 @@ export const createHeroStyles = (
       borderRadius: shape(DOCK - Spacing.md),
     },
     sideActionActive: { backgroundColor: shutterFill },
-    actionLabel: { ...Typography.body2, fontWeight: '600', color: theme.text, flexShrink: 1 },
+    actionLabel: { ...Typography.body2, fontWeight: '700', color: theme.text, flexShrink: 1 },
     shutterSlot: { width: SHUTTER + Spacing.md, height: DOCK, alignItems: 'center', justifyContent: 'center' },
     // Raised above the pill: taller than the dock on purpose.
     shutterTarget: { position: 'absolute', top: (DOCK - SHUTTER) / 2 - Spacing.xs },
@@ -156,8 +163,8 @@ export const createHeroStyles = (
       alignItems: 'center',
       justifyContent: 'center',
       backgroundColor: solidCard,
-      borderWidth: 3,
-      borderColor: withAlpha(color, isDark ? 0.55 : 0.4),
+      borderWidth: 2,
+      borderColor: withAlpha(color, isDark ? 0.4 : 0.22),
     },
     shutterCore: {
       width: SHUTTER_CORE,

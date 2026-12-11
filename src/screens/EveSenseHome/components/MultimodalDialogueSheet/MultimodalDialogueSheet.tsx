@@ -18,11 +18,13 @@ import {
   ArrowUp,
   AudioLines,
   Bell,
-  Bot,
   CalendarPlus,
   Camera,
   Check,
+  CircleCheck,
+  Clock,
   ChevronDown,
+  ChevronUp,
   Copy,
   Ellipsis,
   FileText,
@@ -37,7 +39,6 @@ import {
   Plus,
   SendHorizontal,
   SlidersHorizontal,
-  Sparkles,
   Split,
   Square,
   SquarePen,
@@ -45,10 +46,9 @@ import {
   Volume2,
   X,
 } from 'lucide-react-native';
-import type { LucideIcon } from 'lucide-react-native';
 import { AppText, AppButton } from '@/components';
 import { useThemeMode, useAppStore } from '@/hooks';
-import { BorderRadius, Palette } from '@/constants';
+import { BorderRadius } from '@/constants';
 import { parseReceiptText } from '@/services/ai';
 import { speak } from '@/services/device';
 import {
@@ -60,8 +60,11 @@ import {
   recognizeText,
 } from '@/services/device/captureTools';
 import { captureDrafts, type CaptureFields, type SavedCapture } from '@/services/evesense/captureDrafts';
+import { historyFor, recordTurn, type ChatTurn } from '@/services/evesense/chatTurns';
 import { formatVnd, frequentAmounts, maskSensitive, matchSlashCommands, parseAmountDigits } from '@/services/evesense/captureText';
-import { parseImageDataUri } from '@/services/evesense/media';
+import { jpegRotation, parseImageDataUri } from '@/services/evesense/media';
+import { readSharedFiles, type SharedFiles } from '@/services/evesense/nativeMedia';
+import type { SharedContent } from '@/services/device/shareIn';
 import type { ImageAttachment } from '@/services/evesense/media';
 import type { EveSenseTemplateId, InferredIntent } from '@/types/evesense';
 import { useNativeCapture } from './useNativeCapture';
@@ -71,9 +74,11 @@ import { missingCaptureInput } from '../../captureRequirements';
 import type { CaptureDraft } from '../../types';
 import type { MultimodalDialogueSheetProps } from './types';
 import { createChatStyles } from './chat/styles';
-import { Chip, IconButton, Wave } from './chat/parts';
+import { Chip, IconButton, INTENT_ICONS, Wave } from './chat/parts';
+import { MessageMenu, type MessageAction } from './chat/MessageMenu';
+import { SlashMenu } from './chat/SlashMenu';
 import { MicButton } from './chat/MicButton';
-import { DraftCard, SendMenuButton, type DraftRow } from './chat/DraftCard';
+import { DestinationPill, DraftCard, SendMenuButton, type DraftRow } from './chat/DraftCard';
 import { EmptyState, type TileId } from './chat/EmptyState';
 import { FieldPanel, MAX_CUSTOM_FIELDS, type EditableField } from './chat/FieldPanel';
 import { AttachPanel, type AttachAction } from './chat/AttachPanel';
@@ -81,10 +86,12 @@ import { SendPanel } from './chat/SendPanel';
 import { OptionsPanel } from './chat/OptionsPanel';
 import { HistoryPanel, useSavedCaptures } from './chat/HistoryPanel';
 import { PhotoEditor } from './chat/PhotoEditor';
+import { PastTurns, Suggestions, TypingBubble } from './chat/Thread';
 
 type PanelState = 'attach' | 'send' | 'options' | 'history' | 'editor' | { field: EditableField; index?: number } | null;
 
 const INTENTS: InferredIntent[] = ['auto', 'expense', 'inventory', 'calendar', 'incident'];
+const clockTime = (ms: number) => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, '0')}`;
 const newCaptureKey = () => `capture-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
 
 export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = ({
@@ -115,6 +122,9 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
   onNewCapture,
   onHandsFree,
   onOpenActivity,
+  shared,
+  onSharedConsumed,
+  keepThread = false,
 }) => {
   const { t, i18n } = useTranslation();
   const { theme, isDark, radiusTokens } = useThemeMode();
@@ -149,6 +159,8 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
   const [fields, setFields] = useState<CaptureFields>({});
   const [notice, setNotice] = useState('');
   const [sentAt, setSentAt] = useState('');
+  /** The finger is still on the mic (as opposed to a hands-free recording). */
+  const [holding, setHolding] = useState(false);
   const [reminderHandled, setReminderHandled] = useState(false);
   const [stripMetadata, setStripMetadata] = useState(true);
   const imageVersion = useRef(0);
@@ -158,6 +170,12 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
   const captureKey = useRef(newCaptureKey());
   const recordedKey = useRef('');
   const saved = useSavedCaptures();
+  const [turns, setTurns] = useState<ChatTurn[]>([]);
+  /** Questions the AI asked about the capture being written, after which message. */
+  const [asks, setAsks] = useState<{ after: number; text: string; suggestions: string[] }[]>([]);
+  const wasVisible = useRef(false);
+  const keepThreadRef = useRef(keepThread);
+  keepThreadRef.current = keepThread;
 
   const showImage = (image: ImageAttachment | undefined) => {
     setPhotoVisible(false);
@@ -168,7 +186,7 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
     setImageError(false);
   };
   const appendText = (text: string) =>
-    setInputQuestion([inputQuestion.trim(), text].filter(Boolean).join('\n').slice(0, 4000));
+    setInputQuestion(current => [current.trim(), text].filter(Boolean).join('\n').slice(0, 4000));
   const scanImage = async (image: ImageAttachment) => {
     try {
       const text = (await recognizeText(image.base64)).trim();
@@ -177,6 +195,11 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
     } catch {
       setNotice(t('evesense.chat.photo.failed'));
     }
+  };
+  /** Re-encoding drops the photo's location and camera details, so the rotation is applied first. */
+  const reencode = async (base64: string): Promise<ImageAttachment> => {
+    const result = await editImage(base64, { rotate: jpegRotation(base64) });
+    return { base64: result.base64, mimeType: 'image/jpeg', uri: `data:image/jpeg;base64,${result.base64}` };
   };
   const media = useNativeCapture(
     visible,
@@ -193,9 +216,8 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
         accept(image);
         return;
       }
-      // Re-encoding drops the photo's location and camera details.
-      editImage(image.base64, {})
-        .then(result => accept({ base64: result.base64, mimeType: 'image/jpeg', uri: `data:image/jpeg;base64,${result.base64}` }))
+      reencode(image.base64)
+        .then(accept)
         .catch(() => accept(image));
     },
     text => setInputQuestion([dictationBase.current, text].filter(Boolean).join(' ').slice(0, 4000)),
@@ -207,6 +229,13 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
     () => (inferredIntent === 'expense' && routingMode !== 'cloud_ai' ? parseReceiptText(note) : undefined),
     [inferredIntent, note, routingMode],
   );
+  const local =
+    routingMode === 'edge_local' ||
+    (routingMode === 'hybrid_auto' && (!boundConnection || boundConnection.provider === 'device'));
+  const history = useMemo(
+    () => (local ? [] : historyFor(turns, boundConnection?.id)),
+    [local, turns, boundConnection?.id],
+  );
   const draft: CaptureDraft = useMemo(() => {
     const values = Object.fromEntries(Object.entries(fields).filter(([, value]) => value));
     return {
@@ -215,14 +244,21 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
       files: media.files,
       imageBase64: attachmentReady ? attachment?.base64 : undefined,
       imageMimeType: attachmentReady ? attachment?.mimeType : undefined,
+      ...(history.length ? { history } : null),
       ...(Object.keys(values).length ? { fields: values as CaptureFields } : null),
     };
-  }, [note, dialogue.conversation, attachment, attachmentReady, media.files, fields]);
-  const local =
-    routingMode === 'edge_local' ||
-    (routingMode === 'hybrid_auto' && (!boundConnection || boundConnection.provider === 'device'));
+  }, [note, dialogue.conversation, attachment, attachmentReady, media.files, fields, history]);
+  /** The AI could not finish and says what it needs: a turn of the chat, not an error. */
+  const question =
+    transmissionFeedback.processingState === 'review_required' ? transmissionFeedback.reply : undefined;
   const missing = missingCaptureInput(selectedTask?.templateId, draft);
-  const hasContent = Boolean(note.trim() || attachment || media.files.length);
+  useEffect(() => {
+    if (media.phase === 'idle') setHolding(false);
+  }, [media.phase]);
+  const slash = matchSlashCommands(inputQuestion);
+  /** "/chi" is a command being typed, not something to send. */
+  const typingCommand = slash.length > 0 && editingId === null;
+  const hasContent = Boolean((typingCommand ? notes.length : note.trim()) || attachment || media.files.length);
   const canSend =
     !busy &&
     !closeConfirmation &&
@@ -230,6 +266,7 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
     editingId === null &&
     deleteMessageId === null &&
     hasContent &&
+    !typingCommand &&
     !imageError &&
     (!attachment || attachmentReady) &&
     !attachmentEditor &&
@@ -239,13 +276,16 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
     !(selectedTask?.archive?.enabled && selectedTask.archive.destination === 'drive' && local);
   const canCommitNote = !busy && Boolean(inputQuestion.trim()) && !media.audioBusy && !media.picking;
   const recording = media.phase !== 'idle' && !media.dictating;
-  const slash = matchSlashCommands(inputQuestion);
   const cloudConnections = connections.filter(item => item.provider !== 'device');
 
   useEffect(() => {
     imageVersion.current += 1;
     setAttachmentReady(false);
+    // The conversation lasts as long as the chat stays open.
+    if (visible && !wasVisible.current && !keepThreadRef.current) setTurns([]);
+    wasVisible.current = visible;
     if (visible) {
+      setAsks([]);
       resetDialogue();
       if (initialNote) setInputQuestion(initialNote);
       setMessageMenu(null);
@@ -269,6 +309,75 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
     if (visible) onDraftChange(draft);
   }, [visible, draft, onDraftChange]);
   // Once sent, what was still in the box joins the thread and the box is free again.
+  // Shared from another app: text goes to the composer, files join the draft.
+  const importedShare = useRef<SharedContent | undefined>(undefined);
+  const addShared = async (content: SharedContent) => {
+    // A finished capture stays as sent; the shared content starts the next one.
+    if (completed) startNew();
+    if (editingId !== null && !dialogue.submit()) dialogue.cancelEdit();
+    setCloseConfirmation(false);
+    setPanel(null);
+    setMessageMenu(null);
+    setDeleteMessageId(null);
+    setPhotoVisible(false);
+    const text = content.text?.trim() ?? '';
+    const trimmed = (inputQuestion.trim() ? inputQuestion.length + 1 : 0) + text.length > 4000;
+    if (text) appendText(text);
+    const key = captureKey.current;
+    const incoming = await readSharedFiles(content.files).catch(
+      (): SharedFiles => ({ files: [], rejected: content.files.map(() => 'unreadable') }),
+    );
+    let image: ImageAttachment | undefined;
+    if (incoming.image) {
+      const { base64, mimeType } = incoming.image;
+      const original = parseImageDataUri(`data:${mimeType};base64,${base64}`);
+      // Other formats (WebP, HEIC) and oversized photos only pass after re-encoding.
+      image =
+        hasCaptureTools() && (stripMetadata || !original)
+          ? await reencode(base64).then(result => parseImageDataUri(result.uri)).catch(() => original)
+          : original;
+      if (!image) incoming.rejected.push('unreadable');
+    }
+    // The draft was closed or replaced while the files were being read.
+    if (captureKey.current !== key || !visibleRef.current) {
+      importedShare.current = undefined;
+      return;
+    }
+    if (image) {
+      if (attachmentRef.current) incoming.rejected.push('photoLimit');
+      else showImage(image);
+    }
+    const overflow = media.addFiles(incoming.files);
+    for (let index = 0; index < overflow; index += 1) incoming.rejected.push('tooMany');
+    const problems = [...new Set(incoming.rejected)].map(reason => t(`evesense.chat.shared.reasons.${reason}`));
+    setNotice(
+      [
+        problems.length
+          ? t('evesense.chat.shared.skipped', { count: incoming.rejected.length, reason: problems.join(', ') })
+          : t('evesense.chat.shared.added'),
+        trimmed ? t('evesense.chat.shared.trimmed') : '',
+      ]
+        .filter(Boolean)
+        .join(' '),
+    );
+    // A newer share that arrived meanwhile reports for itself.
+    if (importedShare.current === content) onSharedConsumed?.();
+  };
+  const addSharedRef = useRef(addShared);
+  addSharedRef.current = addShared;
+  const visibleRef = useRef(visible);
+  visibleRef.current = visible;
+  const attachmentRef = useRef(attachment);
+  attachmentRef.current = attachment;
+  useEffect(() => {
+    if (!visible) {
+      importedShare.current = undefined;
+      return;
+    }
+    if (!shared || isTransmitting || importedShare.current === shared) return;
+    importedShare.current = shared;
+    addSharedRef.current(shared).catch(() => undefined);
+  }, [visible, shared, isTransmitting, selectedTask?.id]);
   const submitSent = useRef(dialogue.submit);
   submitSent.current = dialogue.submit;
   useEffect(() => {
@@ -276,14 +385,36 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
     setSentAt(completed ? new Date().toISOString() : '');
     setReminderHandled(false);
   }, [completed]);
+  const recordReply = () => {
+    const state = transmissionFeedback.processingState;
+    if (!completed && !question) return;
+    const turn: ChatTurn = {
+      key: captureKey.current,
+      user: note || t('evesense.chat.thread.attachment'),
+      reply: transmissionFeedback.reply,
+      destination: boundConnection?.id,
+      remote: state === 'accepted' || state === 'completed' || state === 'review_required',
+    };
+    setTurns(list => recordTurn(list, turn));
+    if (!question) return;
+    const after = notes.length + (inputQuestion.trim() && editingId === null ? 1 : 0) - 1;
+    dialogue.submit();
+    scrollToLatest();
+    setAsks(list => [...list, { after, text: question, suggestions: transmissionFeedback.suggestions ?? [] }]);
+  };
+  const recordReplyRef = useRef(recordReply);
+  recordReplyRef.current = recordReply;
+  useEffect(() => recordReplyRef.current(), [transmissionFeedback]);
   // Keep the text of what was sent, for "send again" and the history list.
   useEffect(() => {
     if (!completed || recordedKey.current === captureKey.current || !note.trim()) return;
     recordedKey.current = captureKey.current;
+    const state = transmissionFeedback.processingState;
+    const delivery = state === 'local' || state === 'queued' ? state : undefined;
     captureDrafts
-      .save({ id: captureKey.current, status: 'sent', intent: inferredIntent, note, fields })
+      .save({ id: captureKey.current, status: 'sent', intent: inferredIntent, note, fields, delivery })
       .catch(() => undefined);
-  }, [completed, note, inferredIntent, fields]);
+  }, [completed, note, inferredIntent, fields, transmissionFeedback.processingState]);
 
   const scrollToLatest = () => {
     followLatest.current = true;
@@ -309,6 +440,7 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
     });
   /** After a successful send, writing again starts a fresh capture. */
   const startNew = (text = '') => {
+    setAsks([]);
     resetDialogue();
     setInputQuestion(text);
     media.files.forEach(file => media.remove(file));
@@ -326,6 +458,7 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
   const resume = (entry: SavedCapture) => {
     setPanel(null);
     if (completed) onNewCapture?.();
+    setAsks([]);
     resetDialogue();
     setInputQuestion(entry.note);
     setFields(entry.fields);
@@ -345,7 +478,7 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
     if (isTransmitting) return;
     const hasUnsentContent = Boolean(
       notes.length ||
-        inputQuestion.trim() ||
+        (inputQuestion.trim() && !typingCommand) ||
         attachment ||
         media.files.length ||
         imageInput.trim() ||
@@ -457,6 +590,27 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
     }
   };
 
+  const canAnswer = !isTransmitting && !media.audioBusy && !media.picking && (!attachment || attachmentReady);
+  /** Answering the AI's question: same capture, with the answer added. */
+  const answer = async (text: string) => {
+    if (!canAnswer) return;
+    scrollToLatest();
+    const message = dialogue.append(text);
+    if (missing) return;
+    await onConfirmDispatch({
+      ...draft,
+      note: [note, text].filter(Boolean).join('\n'),
+      conversation: [...(draft.conversation ?? []), { ...message, role: 'user' }],
+    });
+  };
+  /** A suggestion after a finished capture starts the next one, with this one as context. */
+  const followUpWith = async (text: string) => {
+    if (!canAnswer) return;
+    const context = local ? [] : historyFor(turns, boundConnection?.id);
+    startNew(text);
+    scrollToLatest();
+    await onConfirmDispatch({ note: text, ...(context.length ? { history: context } : null) });
+  };
   const confirm = async () => {
     if (completed) close();
     else if (canSend) await onConfirmDispatch(draft);
@@ -468,6 +622,7 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
   const masked = (): CaptureDraft => ({
     ...draft,
     note: maskSensitive(draft.note),
+    // History is already masked.
     conversation: draft.conversation?.map(message => ({ ...message, text: maskSensitive(message.text) })),
   });
 
@@ -475,13 +630,29 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
   const sensitive = maskSensitive(note) !== note;
   const title = archive?.enabled ? selectedTask!.name : inferredIntent === 'auto' ? t('evesense.chat.newTitle') : activeProfileLabel;
   const count = notes.length + (inputQuestion.trim() && editingId === null ? 1 : 0) + (attachment ? 1 : 0) + media.files.length;
+  const showDraft = (hasContent || completed) && !closeConfirmation;
+  // The draft card already names the destination, so the header does not repeat it.
   const subtitle = [
-    destinationLabel,
+    recording
+      ? t('evesense.chat.status.recording')
+      : completed
+      ? t(`evesense.chat.status.${transmissionFeedback.processingState ?? 'done'}`)
+      : count
+      ? t('evesense.chat.items', { count })
+      : '',
+    showDraft || recording ? '' : destinationLabel,
     t(`evesense.router.modes.${routingMode}.short`),
-    count ? t('evesense.chat.items', { count }) : '',
   ]
     .filter(Boolean)
     .join(' · ');
+  const TitleIcon = INTENT_ICONS[inferredIntent] ?? INTENT_ICONS.auto;
+  const waitingSend = completed && transmissionFeedback.processingState === 'queued';
+  const timeOfDay = (iso: string) =>
+    new Date(iso).toLocaleTimeString(i18n.language.startsWith('vi') ? 'vi-VN' : 'en-US', { hour: '2-digit', minute: '2-digit' });
+  const speakReply = () => {
+    const voice = useAppStore.getState().voiceSettings;
+    speak(transmissionFeedback.message, voice.aiVoice, voice.speechRate, i18n.language.startsWith('vi') ? 'vi-VN' : 'en-US');
+  };
   const amount = fields.amount ? formatVnd(Number(fields.amount)) : receipt?.totalAmount ? receipt.formattedAmount : undefined;
   const vendor = fields.vendor || receipt?.vendor;
   const isExpense = inferredIntent === 'expense' || Boolean(fields.amount);
@@ -493,7 +664,22 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
   ]
     .filter(Boolean)
     .join(' · ');
-  const showEmpty = !hasContent && !notes.length && !attachmentEditor && transmissionFeedback.type === 'idle';
+  const pastTurns = turns.filter(turn => turn.key !== captureKey.current);
+  const showEmpty =
+    !hasContent && !notes.length && !pastTurns.length && !attachmentEditor && transmissionFeedback.type === 'idle';
+  const askBubbles = (after: number) =>
+    asks.map((ask, index) =>
+      Math.min(ask.after, notes.length - 1) === after ? (
+        <View key={`ask-${index}`} style={styles.turn} testID="ai-question">
+          <View accessibilityLiveRegion="polite" style={styles.reply}>
+            <AppText selectable style={styles.replyText}>{ask.text}</AppText>
+          </View>
+          {index === asks.length - 1 && !completed && after === notes.length - 1 && (
+            <Suggestions styles={styles} items={ask.suggestions} disabled={!canAnswer} onPick={answer} />
+          )}
+        </View>
+      ) : null,
+    );
   const editField = (field: EditableField) => (busy ? undefined : () => openPanel({ field }));
   const rows: DraftRow[] = [
     { id: 'type', label: t('evesense.chat.fields.type'), value: activeProfileLabel, onPress: busy ? undefined : onSelectIntent ? () => openPanel({ field: 'type' }) : () => openPanel('attach') },
@@ -516,19 +702,43 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
     ...(attachments ? [{ id: 'attachments', label: t('evesense.chat.fields.attachments'), value: attachments }] : []),
   ];
 
-  const menuItem = (testID: string, label: string, Icon: LucideIcon, onPress: () => void, danger = false) => (
-    <TouchableOpacity
-      testID={testID}
-      accessibilityRole="button"
-      accessibilityState={{ disabled: !canChangeMessages }}
-      disabled={!canChangeMessages}
-      onPress={onPress}
-      style={styles.menuItem}
-    >
-      <AppText style={[styles.menuText, danger && styles.dangerText]}>{label}</AppText>
-      <Icon size={17} color={danger ? styles.danger : styles.icon} />
-    </TouchableOpacity>
-  );
+  const closeMenu = () => {
+    setMessageMenu(null);
+    setDeleteMessageId(null);
+  };
+  const menuMessage = notes.find(message => message.id === messageMenu);
+  const messageActions = (message: { id: string; text: string }): MessageAction[] => {
+    const run = (work: () => void) => () => {
+      closeMenu();
+      work();
+    };
+    return [
+      { testID: 'edit-draft-message', label: t('evesense.chatDraft.edit'), icon: Pencil, onPress: run(() => {
+        dialogue.edit(message.id);
+        inputRef.current?.focus();
+      }) },
+      { testID: 'copy-draft-message', label: t('evesense.chat.copy'), icon: Copy, onPress: run(() => { copy(message.text); }) },
+      { testID: 'pin-draft', label: t('evesense.chat.pinDraft'), icon: Pin, onPress: run(() => {
+        captureDrafts
+          .save({ id: captureKey.current, status: 'draft', intent: inferredIntent, note, fields, pinned: true })
+          .then(() => setNotice(t('evesense.chat.draftSaved')))
+          .catch(() => undefined);
+      }) },
+      ...(onSelectTemplate
+        ? [{ testID: 'message-to-calendar', label: t('evesense.chat.toCalendar'), icon: CalendarPlus, onPress: run(() => onSelectTemplate('calendar')) }]
+        : []),
+      ...(hasCaptureTools()
+        ? [{ testID: 'message-remind', label: t('evesense.chat.remindMe'), icon: Bell, onPress: run(() => { remind(message.text); }) }]
+        : []),
+      { testID: 'message-split-off', label: t('evesense.chat.splitOff'), icon: SquarePen, onPress: run(() => {
+        captureDrafts
+          .save({ id: newCaptureKey(), status: 'draft', intent: 'auto', note: message.text, fields: {} })
+          .then(() => dialogue.remove(message.id))
+          .catch(() => undefined);
+      }) },
+      { testID: 'delete-draft-message', label: t('evesense.chatDraft.delete'), icon: Trash2, danger: true, onPress: () => setDeleteMessageId(message.id) },
+    ];
+  };
   const firstTime = notes[0]?.timestamp;
 
   return (
@@ -540,13 +750,10 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
       animationType="fade"
       onRequestClose={handleBack}
       onShow={() => {
-        if (triggerSource === 'push_to_talk') {
-          media.toggleRecording();
-        } else if (triggerSource === 'manual_fab') {
-          media.select('camera');
-        } else if (triggerSource === 'quick_chip') {
-          inputRef.current?.focus();
-        }
+        // Content shared from another app is reviewed first; the keyboard waits for a tap.
+        if (shared || importedShare.current) return;
+        if (triggerSource === 'push_to_talk') media.toggleRecording();
+        else if (triggerSource === 'manual_fab') media.select('camera');
       }}
     >
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
@@ -560,7 +767,7 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
           <View style={styles.header}>
             <IconButton styles={styles} icon={X} testID="cancel-capture" label={t('evesense.router.close')} disabled={isTransmitting} onPress={close} />
             <View style={[styles.iconButton, styles.iconSoft]}>
-              {inferredIntent === 'auto' ? <Sparkles size={18} color={styles.accent} /> : <Bot size={18} color={styles.accent} />}
+              <TitleIcon size={18} color={styles.accent} />
             </View>
             <TouchableOpacity
               testID="chat-title"
@@ -612,9 +819,10 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
             {showEmpty && (
               <EmptyState styles={styles} entries={saved} onTile={runTile} onResume={resume} onReuse={setInputQuestion} />
             )}
+            <PastTurns styles={styles} turns={pastTurns} />
             {firstTime ? (
               <AppText style={styles.centerText}>
-                {t('evesense.chat.today', { time: new Date(firstTime).toLocaleTimeString(i18n.language.startsWith('vi') ? 'vi-VN' : 'en-US', { hour: '2-digit', minute: '2-digit' }) })}
+                {t('evesense.chat.today', { time: timeOfDay(firstTime) })}
               </AppText>
             ) : null}
 
@@ -686,46 +894,55 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
 
             {media.files.map(file => {
               const audio = file.mimeType.startsWith('audio/');
+              const size = `${Math.ceil(file.byteLength / 1024)} KB`;
+              const playing = media.playingId === file.id;
+              const Playing = playing ? Square : Play;
               return (
-                <View key={file.id} style={styles.fileRow}>
+                <View key={file.id} style={audio ? styles.audioBubble : styles.fileRow}>
                   {audio ? (
-                    <IconButton
-                      styles={styles}
-                      icon={media.playingId === file.id ? Square : Play}
-                      testID="play-audio"
-                      tone="soft"
-                      label={t(media.playingId === file.id ? 'evesense.nativeMedia.stopPlayback' : 'evesense.nativeMedia.play')}
-                      disabled={busy || media.audioBusy}
-                      onPress={() => media.play(file)}
-                    />
+                    <>
+                      <TouchableOpacity
+                        testID="play-audio"
+                        accessibilityRole="button"
+                        accessibilityLabel={t(playing ? 'evesense.nativeMedia.stopPlayback' : 'evesense.nativeMedia.play')}
+                        disabled={busy || media.audioBusy}
+                        onPress={() => media.play(file)}
+                        style={styles.playButton}
+                      >
+                        <Playing size={16} color={styles.primary} />
+                      </TouchableOpacity>
+                      <Wave styles={styles} inverse live={playing} />
+                      <AppText style={styles.audioTime} accessibilityLabel={size}>
+                        {file.durationMs !== undefined ? clockTime(file.durationMs) : size}
+                      </AppText>
+                    </>
                   ) : (
-                    <FileText size={20} color={styles.accent} />
+                    <>
+                      <FileText size={20} color={styles.accent} />
+                      <View style={styles.fileName}>
+                        <AppText numberOfLines={1} style={styles.strong}>{file.name}</AppText>
+                        <AppText style={styles.muted}>{size}</AppText>
+                      </View>
+                    </>
                   )}
-                  <View style={styles.fileName}>
-                    {audio ? (
-                      <Wave styles={styles} />
-                    ) : (
-                      <AppText numberOfLines={1} style={styles.strong}>{file.name}</AppText>
-                    )}
-                    <AppText style={styles.muted}>
-                      {Math.ceil(file.byteLength / 1024)} KB
-                      {file.durationMs !== undefined ? ` · ${(file.durationMs / 1000).toFixed(1)} s` : ''}
-                    </AppText>
-                  </View>
-                  <IconButton
-                    styles={styles}
-                    icon={X}
+                  <TouchableOpacity
                     testID="remove-file"
-                    label={t('evesense.nativeMedia.removeFile', { name: file.name })}
+                    accessibilityRole="button"
+                    accessibilityLabel={t('evesense.nativeMedia.removeFile', { name: file.name })}
                     disabled={busy || media.audioBusy}
                     onPress={() => media.remove(file)}
-                  />
+                    style={[styles.audioRemove, (busy || media.audioBusy) && styles.disabled]}
+                  >
+                    <X size={18} color={audio ? styles.onPrimary : styles.icon} />
+                  </TouchableOpacity>
                 </View>
               );
             })}
 
+            {askBubbles(-1)}
             {notes.map((message, index) => (
-              <View key={message.id} style={styles.messageRow}>
+              <React.Fragment key={message.id}>
+              <View style={styles.messageRow}>
                 <TouchableOpacity
                   activeOpacity={1}
                   accessible={false}
@@ -737,7 +954,13 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
                 <View style={styles.messageFooter}>
                   {index === notes.length - 1 && (
                     <AppText style={styles.muted}>
-                      {t(completed ? 'evesense.chatDraft.confirmedContent' : 'evesense.chatDraft.unsent')}
+                      {t(
+                        completed
+                          ? 'evesense.chatDraft.confirmedContent'
+                          : index <= (asks[asks.length - 1]?.after ?? -1)
+                          ? 'evesense.chat.thread.sent'
+                          : 'evesense.chatDraft.unsent',
+                      )}
                     </AppText>
                   )}
                   <IconButton
@@ -750,79 +973,9 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
                     onPress={() => openMessageMenu(message.id)}
                   />
                 </View>
-                {messageMenu === message.id && (
-                  <View style={styles.menu}>
-                    {deleteMessageId === message.id ? (
-                      <>
-                        <AppText accessibilityRole="alert" style={styles.centerText}>
-                          {t('evesense.chatDraft.deleteQuestion')}
-                        </AppText>
-                        <View style={styles.buttonRow}>
-                          <AppButton
-                            testID="cancel-delete-message"
-                            title={t('evesense.chatDraft.keep')}
-                            variant="outline"
-                            size="sm"
-                            onPress={() => {
-                              setDeleteMessageId(null);
-                              setMessageMenu(null);
-                            }}
-                          />
-                          <AppButton
-                            testID="confirm-delete-message"
-                            title={t('evesense.chatDraft.delete')}
-                            variant="danger"
-                            size="sm"
-                            disabled={!canChangeMessages}
-                            onPress={() => {
-                              dialogue.remove(message.id);
-                              setDeleteMessageId(null);
-                              setMessageMenu(null);
-                            }}
-                          />
-                        </View>
-                      </>
-                    ) : (
-                      <>
-                        {menuItem('edit-draft-message', t('evesense.chatDraft.edit'), Pencil, () => {
-                          dialogue.edit(message.id);
-                          setMessageMenu(null);
-                          inputRef.current?.focus();
-                        })}
-                        {menuItem('copy-draft-message', t('evesense.chat.copy'), Copy, () => {
-                          setMessageMenu(null);
-                          copy(message.text);
-                        })}
-                        {menuItem('pin-draft', t('evesense.chat.pinDraft'), Pin, () => {
-                          setMessageMenu(null);
-                          captureDrafts
-                            .save({ id: captureKey.current, status: 'draft', intent: inferredIntent, note, fields, pinned: true })
-                            .then(() => setNotice(t('evesense.chat.draftSaved')))
-                            .catch(() => undefined);
-                        })}
-                        {onSelectTemplate &&
-                          menuItem('message-to-calendar', t('evesense.chat.toCalendar'), CalendarPlus, () => {
-                            setMessageMenu(null);
-                            onSelectTemplate('calendar');
-                          })}
-                        {hasCaptureTools() &&
-                          menuItem('message-remind', t('evesense.chat.remindMe'), Bell, () => {
-                            setMessageMenu(null);
-                            remind(message.text);
-                          })}
-                        {menuItem('message-split-off', t('evesense.chat.splitOff'), SquarePen, () => {
-                          setMessageMenu(null);
-                          captureDrafts
-                            .save({ id: newCaptureKey(), status: 'draft', intent: 'auto', note: message.text, fields: {} })
-                            .then(() => dialogue.remove(message.id))
-                            .catch(() => undefined);
-                        })}
-                        {menuItem('delete-draft-message', t('evesense.chatDraft.delete'), Trash2, () => setDeleteMessageId(message.id), true)}
-                      </>
-                    )}
-                  </View>
-                )}
               </View>
+              {askBubbles(index)}
+              </React.Fragment>
             ))}
 
             {imageError && !attachmentEditor && (
@@ -869,16 +1022,20 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
               </View>
             )}
 
-            {(hasContent || completed) && !closeConfirmation && (
+            {showDraft && (
               <DraftCard
                 styles={styles}
-                title={t(completed ? 'evesense.chat.sentTitle' : 'evesense.chat.draftTitle')}
+                title={t(
+                  completed
+                    ? 'evesense.chat.sentTitle'
+                    : asks.length
+                    ? 'evesense.chat.thread.waitingAnswer'
+                    : 'evesense.chat.draftTitle',
+                )}
                 caption={
-                  completed && sentAt
-                    ? `${destinationLabel} · ${new Date(sentAt).toLocaleTimeString(i18n.language.startsWith('vi') ? 'vi-VN' : 'en-US', { hour: '2-digit', minute: '2-digit' })}`
-                    : receipt?.totalAmount
-                    ? t('evesense.router.localExtraction')
-                    : undefined
+                  completed
+                    ? undefined
+                    : t(receipt?.totalAmount ? 'evesense.router.localExtraction' : 'evesense.chat.tapToEdit')
                 }
                 rows={completed ? rows.filter(row => row.value !== t('evesense.chat.add')) : rows}
               >
@@ -912,33 +1069,38 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
                     }}
                   />
                 )}
-                <View style={styles.buttonRow}>
-                  <View style={styles.flex}>
-                    <AppButton
-                      testID="confirm-capture"
-                      title={t(
-                        completed
-                          ? transmissionFeedback.processingState === 'accepted'
-                            ? 'evesense.delivery.closeReceipt'
-                            : 'evesense.router.done'
-                          : archive?.enabled && local && archive.destination !== 'drive'
-                          ? 'evesense.archive.saveLocalAction'
-                          : local
-                          ? 'evesense.router.saveLocal'
-                          : 'evesense.router.confirm',
-                      )}
-                      variant="primary"
-                      borderRadius={BorderRadius.pill}
-                      leftIcon={completed ? <Check size={16} color={Palette.white} /> : <SendHorizontal size={16} color={Palette.white} />}
-                      loading={isTransmitting}
-                      disabled={!completed && !canSend}
-                      fullWidth
-                      onPress={confirm}
-                    />
-                  </View>
+                <View style={styles.sendRow}>
                   {!completed && (
-                    <SendMenuButton styles={styles} label={t('evesense.chat.send.title')} disabled={!canSend} onPress={() => openPanel('send')} />
+                    <DestinationPill styles={styles} name={destinationLabel} local={local} onPress={() => openPanel('options')} />
                   )}
+                  <View style={styles.splitButton}>
+                    <View style={styles.flex}>
+                      <AppButton
+                        testID="confirm-capture"
+                        title={t(
+                          completed
+                            ? transmissionFeedback.processingState === 'accepted'
+                              ? 'evesense.delivery.closeReceipt'
+                              : 'evesense.router.done'
+                            : archive?.enabled && local && archive.destination !== 'drive'
+                            ? 'evesense.archive.saveLocalAction'
+                            : local
+                            ? 'evesense.router.saveLocal'
+                            : 'evesense.chat.sendNow',
+                        )}
+                        variant="primary"
+                        borderRadius={BorderRadius.pill}
+                        leftIcon={completed ? <Check size={16} color={styles.onPrimary} /> : <SendHorizontal size={16} color={styles.onPrimary} />}
+                        loading={isTransmitting}
+                        disabled={!completed && !canSend}
+                        fullWidth
+                        onPress={confirm}
+                      />
+                    </View>
+                    {!completed && (
+                      <SendMenuButton styles={styles} label={t('evesense.chat.send.title')} disabled={!canSend} onPress={() => openPanel('send')} />
+                    )}
+                  </View>
                 </View>
                 {!completed && (
                   <View style={styles.between}>
@@ -951,10 +1113,39 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
               </DraftCard>
             )}
 
-            {transmissionFeedback.type !== 'idle' && (
+            {completed && sentAt ? (
+              <View style={[styles.centerPill, !waitingSend && styles.statusDone]} testID="delivery-status">
+                {waitingSend ? <Clock size={14} color={styles.icon} /> : <CircleCheck size={14} color={styles.success} />}
+                <AppText style={waitingSend ? styles.muted : styles.statusDoneText} numberOfLines={1}>
+                  {`${t(`evesense.chat.status.${transmissionFeedback.processingState ?? 'done'}`)} · ${destinationLabel} · ${timeOfDay(sentAt)}`}
+                </AppText>
+              </View>
+            ) : null}
+            {isTransmitting && !local && <TypingBubble styles={styles} destination={destinationLabel} />}
+            {transmissionFeedback.type !== 'idle' && !question && (
               <View accessibilityLiveRegion="polite" style={[styles.reply, transmissionFeedback.type === 'error' && styles.replyError]}>
                 <AppText selectable style={styles.replyText}>{transmissionFeedback.message}</AppText>
+                {completed && (
+                  <View style={styles.replyLinks}>
+                    <TouchableOpacity testID="reply-speak" accessibilityRole="button" style={styles.textAction} onPress={speakReply}>
+                      <Volume2 size={15} color={styles.accent} />
+                      <AppText style={styles.link}>{t('evesense.chat.listen')}</AppText>
+                    </TouchableOpacity>
+                    <TouchableOpacity testID="reply-copy" accessibilityRole="button" style={styles.textAction} onPress={() => copy(transmissionFeedback.message)}>
+                      <Copy size={15} color={styles.accent} />
+                      <AppText style={styles.link}>{t('evesense.chat.copy')}</AppText>
+                    </TouchableOpacity>
+                  </View>
+                )}
               </View>
+            )}
+            {completed && (
+              <Suggestions
+                styles={styles}
+                items={transmissionFeedback.suggestions ?? []}
+                disabled={!canAnswer}
+                onPick={followUpWith}
+              />
             )}
             {completed && isExpense && amount && !reminderHandled && hasCaptureTools() && (
               <View style={styles.reply} testID="split-reminder">
@@ -974,18 +1165,6 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
                 </View>
               </View>
             )}
-            {completed && (
-              <View style={styles.wrapRow}>
-                <Chip styles={styles} testID="reply-speak" icon={Volume2} label={t('evesense.chat.listen')}
-                  onPress={() => {
-                    const voice = useAppStore.getState().voiceSettings;
-                    speak(transmissionFeedback.message, voice.aiVoice, voice.speechRate, i18n.language.startsWith('vi') ? 'vi-VN' : 'en-US');
-                  }} />
-                <Chip styles={styles} testID="reply-copy" icon={Copy} label={t('evesense.chat.copy')} onPress={() => copy(transmissionFeedback.message)} />
-                {onOpenActivity && <Chip styles={styles} testID="reply-activity" icon={History} label={t('evesense.chat.openActivity')} onPress={onOpenActivity} />}
-                {onNewCapture && <Chip styles={styles} testID="new-capture" icon={Plus} label={t('evesense.chat.newCapture')} onPress={() => startNew()} />}
-              </View>
-            )}
           </ScrollView>
 
           <View style={styles.dock}>
@@ -993,18 +1172,22 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
             {media.error ? (
               <AppText accessibilityRole="alert" testID="capture-error" style={styles.error}>{media.error}</AppText>
             ) : null}
-            {(media.audioBusy || media.picking) && (
+            {(media.picking || media.dictating || (media.audioBusy && media.phase !== 'recording')) && (
               <AppText accessibilityLiveRegion="polite" testID="capture-status" style={styles.notice}>
                 {media.picking
                   ? t('evesense.nativeMedia.loading')
                   : media.dictating
                   ? t('evesense.nativeMedia.listening')
-                  : media.phase === 'recording'
-                  ? t('evesense.nativeMedia.recording', { seconds: (media.durationMs / 1000).toFixed(1) })
                   : t('evesense.nativeMedia.preparing')}
               </AppText>
             )}
-            {recording && <AppText style={styles.notice}>{t('evesense.chat.holdHint')}</AppText>}
+            {recording && holding && (
+              <View style={styles.lockHint} importantForAccessibility="no-hide-descendants">
+                <LockKeyhole size={17} color={styles.accent} />
+                <ChevronUp size={17} color={styles.accent} />
+              </View>
+            )}
+            {recording && <AppText style={styles.notice}>{t(holding ? 'evesense.chat.holdHint' : 'evesense.chat.lockedHint')}</AppText>}
             {editingId !== null && (
               <View style={styles.sendBar}>
                 <Pencil size={15} color={styles.accent} />
@@ -1019,22 +1202,24 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
                 />
               </View>
             )}
-            {slash.length > 0 && onSelectTemplate && (
-              <View style={styles.sendBar}>
-                <View style={[styles.wrapRow, styles.flex]}>
-                  {slash.map(item => (
-                    <Chip
-                      key={item.command}
-                      testID={`slash-${item.templateId}`}
-                      styles={styles}
-                      label={`${item.command} · ${t(`evesense.templates.${item.templateId}.title`)}`}
-                      onPress={() => applyTemplate(item.templateId)}
-                    />
-                  ))}
-                </View>
+            {typingCommand && onSelectTemplate && <SlashMenu styles={styles} commands={slash} onPick={applyTemplate} />}
+            {completed && (
+              <View style={styles.linkRow}>
+                {onOpenActivity && (
+                  <TouchableOpacity testID="reply-activity" accessibilityRole="button" style={styles.textAction} onPress={onOpenActivity}>
+                    <History size={15} color={styles.accent} />
+                    <AppText style={styles.link}>{t('evesense.chat.openActivity')}</AppText>
+                  </TouchableOpacity>
+                )}
+                {onNewCapture && (
+                  <TouchableOpacity testID="new-capture" accessibilityRole="button" style={styles.textAction} onPress={() => startNew()}>
+                    <Plus size={15} color={styles.accent} />
+                    <AppText style={styles.link}>{t('evesense.chat.newCapture')}</AppText>
+                  </TouchableOpacity>
+                )}
               </View>
             )}
-            {!closeConfirmation && !completed && (
+            {!closeConfirmation && !completed && !typingCommand && !recording && (
               <ScrollView
                 horizontal
                 keyboardShouldPersistTaps="handled"
@@ -1049,6 +1234,7 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
                         key={intent}
                         testID={`chat-intent-${intent}`}
                         styles={styles}
+                        icon={INTENT_ICONS[intent]}
                         label={t(intent === 'auto' ? 'evesense.router.auto' : `evesense.router.intents.${intent}`)}
                         selected={inferredIntent === intent}
                         onPress={() => onSelectIntent(intent)}
@@ -1115,8 +1301,11 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
               {recording ? (
                 <View style={styles.recordWave}>
                   <View style={styles.recordDot} />
-                  <AppText style={styles.recordText}>{`${(media.durationMs / 1000).toFixed(0)} s`}</AppText>
-                  <Wave styles={styles} />
+                  <AppText style={styles.recordText}>{clockTime(media.durationMs)}</AppText>
+                  <Wave styles={styles} live />
+                  {!holding && (
+                    <IconButton styles={styles} icon={Trash2} tone="danger" testID="record-cancel" label={t('evesense.chat.discardRecording')} onPress={() => media.releaseRecording(false)} />
+                  )}
                 </View>
               ) : (
                 <IconButton
@@ -1140,7 +1329,7 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
                 style={[styles.input, recording && styles.hidden]}
                 value={inputQuestion}
                 onChangeText={changeText}
-                placeholder={t(completed ? 'evesense.chat.nextPlaceholder' : 'evesense.router.notePlaceholder')}
+                placeholder={t(completed ? 'evesense.chat.nextPlaceholder' : hasContent ? 'evesense.chat.morePlaceholder' : 'evesense.router.notePlaceholder')}
                 placeholderTextColor={styles.placeholder}
                 editable={!isTransmitting && !media.dictating}
                 multiline
@@ -1180,9 +1369,19 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
                   active={recording || media.dictating}
                   disabled={busy || media.picking || media.phase === 'starting' || media.phase === 'stopping'}
                   onPress={() => (media.phase === 'recording' ? media.toggleRecording() : dictate())}
-                  onLongPress={() => media.toggleRecording()}
-                  onHoldRelease={() => media.releaseRecording(true)}
-                  onHoldCancel={() => media.releaseRecording(false)}
+                  onLongPress={() => {
+                    setHolding(true);
+                    media.toggleRecording();
+                  }}
+                  onLock={() => setHolding(false)}
+                  onHoldRelease={() => {
+                    setHolding(false);
+                    media.releaseRecording(true);
+                  }}
+                  onHoldCancel={() => {
+                    setHolding(false);
+                    media.releaseRecording(false);
+                  }}
                 />
               )}
               {recording && inputQuestion.trim() ? (
@@ -1191,6 +1390,21 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
             </View>
           </View>
 
+          {menuMessage && (
+            <MessageMenu
+              styles={styles}
+              text={menuMessage.text}
+              actions={messageActions(menuMessage)}
+              disabled={!canChangeMessages}
+              confirmingDelete={deleteMessageId === menuMessage.id}
+              onKeep={closeMenu}
+              onDelete={() => {
+                dialogue.remove(menuMessage.id);
+                closeMenu();
+              }}
+              onClose={closeMenu}
+            />
+          )}
           {panel === 'attach' && (
             <AttachPanel
               styles={styles}

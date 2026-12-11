@@ -1,13 +1,17 @@
-import React from 'react';
+import React, { useMemo } from 'react';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import {
-  AppCard,
-  AppDivider,
-  AppSelect,
-  AppSwitch,
-  AppText,
-} from '@/components';
+  FolderArchive,
+  Image as ImageIcon,
+  MessageSquare,
+} from 'lucide-react-native';
+import { AppListGroup, AppSelect } from '@/components';
+import { useThemeMode } from '@/hooks';
+import { SectionLabel } from '@/screens/EveSenseShared';
 import type { EvidenceArchiveSettings } from '@/types/evesense';
+import { createStyles } from './styles';
+import { SwitchRow } from './SwitchRow';
 
 export function ArchiveSettings({
   value,
@@ -19,51 +23,67 @@ export function ArchiveSettings({
   onChange: (value: EvidenceArchiveSettings) => void;
 }) {
   const { t } = useTranslation();
+  const { theme } = useThemeMode();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   const update = (patch: Partial<EvidenceArchiveSettings>) =>
     onChange({ ...value, ...patch });
+  // Where files go and what that needs, said once under the group.
+  const notes = value.enabled
+    ? [
+        t('evesense.archive.localHint'),
+        value.destination !== 'local' ? t('evesense.archive.cloudHint') : '',
+      ]
+        .filter(Boolean)
+        .join('\n')
+    : undefined;
   return (
-    <AppCard surface="theme" variant="glass" shadow="sm" gap="md">
-      <AppText variant="subtitle">
-        {t('evesense.archive.settingsTitle')}
-      </AppText>
-      <AppSwitch
-        testID="archive-enabled"
-        label={t('evesense.archive.enable')}
-        accessibilityLabel={t('evesense.archive.enable')}
-        sublabel={t('evesense.archive.enableHint')}
-        value={value.enabled}
-        disabled={disabled}
-        onValueChange={enabled => update({ enabled })}
-      />
-      {value.enabled && (
-        <>
-          <AppDivider />
-          <AppSelect<EvidenceArchiveSettings['destination']>
-            label={t('evesense.archive.destination')}
-            value={value.destination}
-            disabled={disabled}
-            options={(['local', 'drive', 'both'] as const).map(destination => ({
-              value: destination,
-              label: t(`evesense.archive.destinations.${destination}`),
-            }))}
-            onSelect={destination => update({ destination })}
-          />
-          <AppSwitch
+    <>
+      <SectionLabel>{t('evesense.archive.settingsTitle')}</SectionLabel>
+      <AppListGroup surface="theme" style={styles.group} footer={notes}>
+        <SwitchRow
+          testID="archive-enabled"
+          icon={FolderArchive}
+          title={t('evesense.archive.enable')}
+          subtitle={t('evesense.archive.enableHint')}
+          value={value.enabled}
+          disabled={disabled}
+          onValueChange={enabled => update({ enabled })}
+        />
+        {value.enabled && (
+          <View style={styles.groupField}>
+            <AppSelect<EvidenceArchiveSettings['destination']>
+              label={t('evesense.archive.destination')}
+              value={value.destination}
+              disabled={disabled}
+              options={(['local', 'drive', 'both'] as const).map(
+                destination => ({
+                  value: destination,
+                  label: t(`evesense.archive.destinations.${destination}`),
+                }),
+              )}
+              onSelect={destination => update({ destination })}
+            />
+          </View>
+        )}
+        {value.enabled && (
+          <SwitchRow
             testID="archive-conversation"
-            label={t('evesense.archive.keepConversation')}
-            accessibilityLabel={t('evesense.archive.keepConversation')}
-            sublabel={t('evesense.archive.conversationHint')}
+            icon={MessageSquare}
+            title={t('evesense.archive.keepConversation')}
+            subtitle={t('evesense.archive.conversationHint')}
             value={value.includeConversation}
             disabled={disabled}
             onValueChange={includeConversation =>
               update({ includeConversation })
             }
           />
-          <AppSwitch
+        )}
+        {value.enabled && (
+          <SwitchRow
             testID="archive-images"
-            label={t('evesense.archive.keepImages')}
-            accessibilityLabel={t('evesense.archive.keepImages')}
-            sublabel={t(
+            icon={ImageIcon}
+            title={t('evesense.archive.keepImages')}
+            subtitle={t(
               value.policyId === 'expense-evidence-v1'
                 ? 'evesense.archive.required.photo'
                 : 'evesense.archive.imagesHint',
@@ -72,14 +92,8 @@ export function ArchiveSettings({
             disabled={disabled || value.policyId === 'expense-evidence-v1'}
             onValueChange={includeImages => update({ includeImages })}
           />
-          <AppText variant="caption">{t('evesense.archive.localHint')}</AppText>
-          {value.destination !== 'local' && (
-            <AppText variant="caption">
-              {t('evesense.archive.cloudHint', { policy: value.policyId })}
-            </AppText>
-          )}
-        </>
-      )}
-    </AppCard>
+        )}
+      </AppListGroup>
+    </>
   );
 }

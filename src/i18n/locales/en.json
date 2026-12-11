@@ -173,7 +173,7 @@
       "split_bill": {
         "title": "Split a bill",
         "summary": "Snap a receipt and note who shares it.",
-        "output": "Structured data extracted by AI: total, merchant, people[], per_person, payer.",
+        "output": "Structured data extracted by AI: total, merchant, people, per person, payer.",
         "destination": "Your n8n webhook or Gateway, then wherever the workflow sends it.",
         "requirements": "Needs a photo, a working connection and an AI workflow with a model key.",
         "costs": "Server and AI model fees, if any, are yours.",
@@ -184,7 +184,7 @@
       "debt_note": {
         "title": "Debts and loans",
         "summary": "Who owes whom, how much and when it is due.",
-        "output": "Structured data extracted by AI: counterparty, direction, amount, due_date, reason.",
+        "output": "Structured data extracted by AI: counterparty, direction, amount, due date, reason.",
         "destination": "Your n8n webhook or Gateway, then wherever the workflow sends it.",
         "requirements": "Needs a message, a working connection and an AI workflow with a model key.",
         "costs": "Server and AI model fees, if any, are yours.",
@@ -195,7 +195,7 @@
       "utility_bill": {
         "title": "Utility bill",
         "summary": "Read period, amount and due date.",
-        "output": "Structured data extracted by AI: provider, customer_code, period, amount, due_date.",
+        "output": "Structured data extracted by AI: provider, customer code, period, amount, due date.",
         "destination": "Your n8n webhook or Gateway, then wherever the workflow sends it.",
         "requirements": "Needs a photo, a working connection and an AI workflow with a model key.",
         "costs": "Server and AI model fees, if any, are yours.",
@@ -206,7 +206,7 @@
       "warranty_card": {
         "title": "Warranty card",
         "summary": "Keep purchase date and warranty end.",
-        "output": "Structured data extracted by AI: product, serial, purchase_date, warranty_months, store.",
+        "output": "Structured data extracted by AI: product, serial number, purchase date, warranty months, store.",
         "destination": "Your n8n webhook or Gateway, then wherever the workflow sends it.",
         "requirements": "Needs a photo, a working connection and an AI workflow with a model key.",
         "costs": "Server and AI model fees, if any, are yours.",
@@ -217,7 +217,7 @@
       "stock_count": {
         "title": "Stock count",
         "summary": "Photograph a shelf and record counts.",
-        "output": "Structured data extracted by AI: items[{name,quantity,unit}], location, low_stock[].",
+        "output": "Structured data extracted by AI: items, location, low stock.",
         "destination": "Your n8n webhook or Gateway, then wherever the workflow sends it.",
         "requirements": "Needs a photo and a description, a working connection and an AI workflow with a model key.",
         "costs": "Server and AI model fees, if any, are yours.",
@@ -228,7 +228,7 @@
       "asset_handover": {
         "title": "Asset handover",
         "summary": "Record condition, giver and receiver.",
-        "output": "Structured data extracted by AI: asset, serial, condition, from, to, handover_date.",
+        "output": "Structured data extracted by AI: asset, serial number, condition, from, to, handover date.",
         "destination": "Your n8n webhook or Gateway, then wherever the workflow sends it.",
         "requirements": "Needs a photo and a description, a working connection and an AI workflow with a model key.",
         "costs": "Server and AI model fees, if any, are yours.",
@@ -239,7 +239,7 @@
       "price_check": {
         "title": "Price check",
         "summary": "Save price tags to compare later.",
-        "output": "Structured data extracted by AI: product, price, unit_price, store, promotion.",
+        "output": "Structured data extracted by AI: product, price, unit price, store, promotion.",
         "destination": "Your n8n webhook or Gateway, then wherever the workflow sends it.",
         "requirements": "Needs a photo, a working connection and an AI workflow with a model key.",
         "costs": "Server and AI model fees, if any, are yours.",
@@ -250,7 +250,7 @@
       "medicine_cabinet": {
         "title": "Medicine cabinet",
         "summary": "Record names and expiry dates from the box.",
-        "output": "Structured data extracted by AI: name, strength, quantity, expiry_date, storage.",
+        "output": "Structured data extracted by AI: name, strength, quantity, expiry date, storage.",
         "destination": "Your n8n webhook or Gateway, then wherever the workflow sends it.",
         "requirements": "Needs a photo, a working connection and an AI workflow with a model key.",
         "costs": "Server and AI model fees, if any, are yours.",
@@ -261,7 +261,7 @@
       "meeting_minutes": {
         "title": "Meeting minutes",
         "summary": "Summarise points, decisions and actions.",
-        "output": "Structured data extracted by AI: topic, attendees[], decisions[], actions[{task,owner,due}].",
+        "output": "Structured data extracted by AI: topic, attendees, decisions, action items.",
         "destination": "Your n8n webhook or Gateway, then wherever the workflow sends it.",
         "requirements": "Needs a message, a working connection and an AI workflow with a model key.",
         "costs": "Server and AI model fees, if any, are yours.",
@@ -272,7 +272,7 @@
       "todo_list": {
         "title": "To-do list",
         "summary": "Speak freely and get a task list.",
-        "output": "Structured data extracted by AI: tasks[{title,priority,due}].",
+        "output": "Structured data extracted by AI: tasks.",
         "destination": "Your n8n webhook or Gateway, then wherever the workflow sends it.",
         "requirements": "Needs a message, a working connection and an AI workflow with a model key.",
         "costs": "Server and AI model fees, if any, are yours.",
@@ -283,7 +283,7 @@
       "daily_report": {
         "title": "Daily report",
         "summary": "Done, blockers and next steps.",
-        "output": "Structured data extracted by AI: done[], blockers[], next[].",
+        "output": "Structured data extracted by AI: done, blockers, next steps.",
         "destination": "Your n8n webhook or Gateway, then wherever the workflow sends it.",
         "requirements": "Needs a message, a working connection and an AI workflow with a model key.",
         "costs": "Server and AI model fees, if any, are yours.",
@@ -294,7 +294,7 @@
       "follow_up": {
         "title": "Follow up",
         "summary": "Who to call back and about what.",
-        "output": "Structured data extracted by AI: contact, phone, topic, when, next_action.",
+        "output": "Structured data extracted by AI: contact, phone, topic, when, next action.",
         "destination": "Your n8n webhook or Gateway, then wherever the workflow sends it.",
         "requirements": "Needs a message, a working connection and an AI workflow with a model key.",
         "costs": "Server and AI model fees, if any, are yours.",
@@ -305,7 +305,7 @@
       "maintenance_request": {
         "title": "Maintenance request",
         "summary": "Photo and location to open a ticket.",
-        "output": "Structured data extracted by AI: asset, location, problem, severity, suggested_action.",
+        "output": "Structured data extracted by AI: asset, location, problem, severity, suggested action.",
         "destination": "Your n8n webhook or Gateway, then wherever the workflow sends it.",
         "requirements": "Needs a photo and a description, a working connection and an AI workflow with a model key.",
         "costs": "Server and AI model fees, if any, are yours.",
@@ -316,7 +316,7 @@
       "delivery_proof": {
         "title": "Proof of delivery",
         "summary": "Parcel photo as delivery evidence.",
-        "output": "Structured data extracted by AI: order_code, recipient, condition, delivered_at, note.",
+        "output": "Structured data extracted by AI: order code, recipient, condition, delivery time, note.",
         "destination": "Your n8n webhook or Gateway, then wherever the workflow sends it.",
         "requirements": "Needs a photo, a working connection and an AI workflow with a model key.",
         "costs": "Server and AI model fees, if any, are yours.",
@@ -327,7 +327,7 @@
       "site_checkin": {
         "title": "Site check-in",
         "summary": "On-site photo with place and arrival time.",
-        "output": "Structured data extracted by AI: site, arrived_at, location, people_count, safety_notes.",
+        "output": "Structured data extracted by AI: site, arrival time, location, head count, safety notes.",
         "destination": "Your n8n webhook or Gateway, then wherever the workflow sends it.",
         "requirements": "Needs a photo, a working connection and an AI workflow with a model key.",
         "costs": "Server and AI model fees, if any, are yours.",
@@ -338,7 +338,7 @@
       "customer_visit": {
         "title": "Customer visit",
         "summary": "Needs, feedback and next step.",
-        "output": "Structured data extracted by AI: customer, needs[], objections[], next_step, follow_up_date.",
+        "output": "Structured data extracted by AI: customer, needs, objections, next step, follow-up date.",
         "destination": "Your n8n webhook or Gateway, then wherever the workflow sends it.",
         "requirements": "Needs a message, a working connection and an AI workflow with a model key.",
         "costs": "Server and AI model fees, if any, are yours.",
@@ -360,7 +360,7 @@
       "photo_translate": {
         "title": "Translate a photo",
         "summary": "Translate signs, menus and documents.",
-        "output": "Structured data extracted by AI: source_language, original_text, translation.",
+        "output": "Structured data extracted by AI: source language, original text, translation.",
         "destination": "Your n8n webhook or Gateway, then wherever the workflow sends it.",
         "requirements": "Needs a photo, a working connection and an AI workflow with a model key.",
         "costs": "Server and AI model fees, if any, are yours.",
@@ -371,7 +371,7 @@
       "document_summary": {
         "title": "Summarise a document",
         "summary": "Key points and things to watch.",
-        "output": "Structured data extracted by AI: title, summary, key_points[], deadlines[], risks[].",
+        "output": "Structured data extracted by AI: title, summary, key points, deadlines, risks.",
         "destination": "Your n8n webhook or Gateway, then wherever the workflow sends it.",
         "requirements": "Needs a file, a working connection and an AI workflow with a model key.",
         "costs": "Server and AI model fees, if any, are yours.",
@@ -382,7 +382,7 @@
       "study_note": {
         "title": "Study note",
         "summary": "Boards and pages into short notes.",
-        "output": "Structured data extracted by AI: subject, key_ideas[], definitions[], questions[].",
+        "output": "Structured data extracted by AI: subject, key ideas, definitions, questions.",
         "destination": "Your n8n webhook or Gateway, then wherever the workflow sends it.",
         "requirements": "Needs a photo, a working connection and an AI workflow with a model key.",
         "costs": "Server and AI model fees, if any, are yours.",
@@ -393,7 +393,7 @@
       "idea_note": {
         "title": "Quick idea",
         "summary": "Speak an idea and get a tidy note.",
-        "output": "Structured data extracted by AI: title, summary, tags[], next_experiment.",
+        "output": "Structured data extracted by AI: title, summary, tags, next experiment.",
         "destination": "Your n8n webhook or Gateway, then wherever the workflow sends it.",
         "requirements": "Needs a message, a working connection and an AI workflow with a model key.",
         "costs": "Server and AI model fees, if any, are yours.",
@@ -404,7 +404,7 @@
       "customer_feedback": {
         "title": "Customer feedback",
         "summary": "Classify severity and draft a reply.",
-        "output": "Structured data extracted by AI: customer, issue, sentiment, severity, suggested_reply.",
+        "output": "Structured data extracted by AI: customer, issue, sentiment, severity, suggested reply.",
         "destination": "Your n8n webhook or Gateway, then wherever the workflow sends it.",
         "requirements": "Needs a message, a working connection and an AI workflow with a model key.",
         "costs": "Server and AI model fees, if any, are yours.",
@@ -463,11 +463,15 @@
       "review": "Review and send",
       "stop": "Stop listening",
       "resume": "Listen again",
-      "close": "Leave hands-free"
+      "close": "Leave hands-free",
+      "youSaid": "You said",
+      "lastReply": "Last reply",
+      "listeningTimed": "Listening · {{time}}"
     },
     "edge": {
       "handle": "Open quick actions",
-      "close": "Close quick actions"
+      "close": "Close quick actions",
+      "manage": "Edit tray"
     },
     "widget": {
       "title": "Home screen widget",
@@ -510,8 +514,26 @@
           "title": "Make it yours",
           "text": "Change scenery, colour, corners and the rabbit.",
           "cta": "My look"
+        },
+        "guide": {
+          "title": "New to EveSense?",
+          "text": "See the short introduction again.",
+          "cta": "Show me"
+        },
+        "edge": {
+          "title": "Handle on the right edge",
+          "text": "Tap it or drag left to open quick actions.",
+          "cta": "Customise"
+        },
+        "offline": {
+          "title": "Works offline",
+          "text": "Captures stay on the phone and can be sent later.",
+          "cta": "Open Activity"
         }
-      }
+      },
+      "sentTitle": "Sent to {{destination}}",
+      "sentText": "{{name}} · {{time}}",
+      "sentCta": "See the result"
     },
     "appearance": {
       "title": "My look",
@@ -649,7 +671,19 @@
         "untested": "Not tested"
       },
       "multipart": "Send as multipart (binary WebP photo)",
-      "multipartHint": "Only enable if your workflow reads the metadata and media parts. The bundled Make blueprint, n8n template and Gateway read JSON."
+      "multipartHint": "Only enable if your workflow reads the metadata and media parts. The bundled Make blueprint, n8n template and Gateway read JSON.",
+      "nameRequired": "Give this connection a name.",
+      "urlInvalid": "That webhook address is not valid. It must start with https:// (or http:// on your local network).",
+      "testError": "Could not test the connection. Try again.",
+      "saveError": "The connection was not saved. Try again.",
+      "deleteError": "The connection was not removed. Try again.",
+      "custom": "Other",
+      "signingSecret": "Signing secret",
+      "signingSecretHint": "Every send is signed with this text. Paste the same text into the signature check in Make, n8n or your Gateway.",
+      "e2eeLabel": "End-to-end encryption (AES-256-GCM)",
+      "e2eeHint": "Encrypts the content before it is sent to your Gateway. The Gateway rejects it when the keys differ.",
+      "e2eeKey": "Encryption key",
+      "e2eeKeyPlaceholder": "Paste the key set on your Gateway"
     },
     "router": {
       "auto": "Auto detect",
@@ -881,38 +915,122 @@
       "recordedAt": "Recorded at: {{value}}",
       "clearHistory": "Clear history",
       "clearHistoryTitle": "Clear all delivery history?",
-      "clearHistoryMessage": "The on-device log of deliveries will be permanently deleted. Data already delivered and items waiting in the queue are not affected."
+      "clearHistoryMessage": "The on-device log of deliveries will be permanently deleted. Data already delivered and items waiting in the queue are not affected.",
+      "errors": {
+        "deviceReady": "Saving on this phone is always ready.",
+        "invalidUrl": "The receiving address is not valid (it must start with http:// or https://).",
+        "pingOk": "Connection works (code {{status}}).",
+        "pingHttp": "The destination rejected the test (code {{status}}). Check the address and key.",
+        "timeout": "The destination did not answer within {{seconds}} seconds.",
+        "network": "Could not reach the destination. Check your network and the connection address.",
+        "cryptoUnavailable": "This device has no secure signing/encryption module, so nothing was sent. Your content is kept.",
+        "invalidImage": "This photo cannot be sent: use a JPEG or PNG up to 5 MB.",
+        "invalidFiles": "Attachments are not valid or exceed the limit of 3 files, 2 MB each.",
+        "cloudNeedsConnection": "Cloud mode needs a connection. Add one in Settings.",
+        "localSaveFailed": "Could not save on this phone. Keep your content and try again.",
+        "savedOnDevice": "Saved on this phone",
+        "missingUrl": "This connection has no receiving address yet.",
+        "gatewayKeyMissing": "This Gateway connection has encryption on but no key. Check its settings.",
+        "publicHttp": "Public addresses must use HTTPS; plain HTTP only works on a private network.",
+        "tooLarge": "The package is over 5 MB. Use a smaller photo or remove files; your draft is kept.",
+        "reviewRequired": "More information is needed first. Read the reply and edit your content.",
+        "serverHttp": "{{destination}} returned an error (code {{status}}).",
+        "keptRetrying": "It is kept in the queue and will be sent again automatically.",
+        "keptCheckSettings": "It is kept in the queue; check the connection settings, then send again.",
+        "stillQueued": "The item is still in the queue on this phone.",
+        "queuedForRetry": "Saved to the queue on this phone; it will be sent again when online (see Activity › On phone).",
+        "queueFailed": "Could not save to the queue. Keep your content and try again."
+      }
     },
     "voiceLab": {
-      "title": "Voice & gestures",
-      "description": "Real recording lives in Capture. Read-aloud uses the system voice. Wake word and continuous conversation are not available yet; the voice command test here is a simulation.",
+      "title": "Try it out",
+      "description": "Try the mic and a shake right here. Nothing is saved or sent.",
       "idle": "Simulated waveform",
       "active": "Simulating",
       "notRecording": "No recording",
       "start": "Simulate voice command",
       "stop": "Stop simulation",
-      "shake": "Simulate shake",
+      "shake": "Test a shake",
       "started": "Simulating the interface without using the microphone.",
       "finished": "Simulation finished. Assigned scenario: {{action}}. No speech was recognized or real command run.",
       "cancelled": "Simulation stopped.",
       "shakeMessage": "Simulated shake: the assigned task is {{action}}. Shake the phone while Capture is open to run it.",
-      "voiceSaved": "Voice set to {{voice}}.",
-      "voiceOptions": "VOICE · TAP TO PREVIEW",
-      "wakePreference": "Saves the wake-word preference; microphone listening and wake-up are not active.",
-      "ttsPreference": "Read replies aloud after sending or saving, in the chosen voice.",
-      "conversationPreference": "Saves the continuous-conversation preference; no open microphone or spoken dialogue yet.",
+      "voiceSaved": "Selected: {{voice}}.",
+      "voiceOptions": "Voice · tap to preview",
+      "wakePreference": "The app never listens all the time. Use the widget, shake or hands-free (hold the mic, swipe up).",
+      "ttsPreference": "Reads replies aloud after sending or saving, in the chosen voice.",
+      "conversationPreference": "In hands-free mode: after sending and reading the reply, the mic listens once more. You still confirm every send.",
       "entryDescription": "Shake, double tap, mic key and read-aloud. Wake word is not available yet.",
       "preferenceOn": "Preference on",
       "preferenceOff": "Preference off",
       "mappingTitle": "Assigned task",
       "sensitivityTitle": "Shake sensitivity",
-      "shakePreference": "Shake firmly while Capture is open to run the assigned task. Only listens while the app is open.",
-      "doubleTapPreference": "Double-tap the Tasks viewfinder to open the assigned task. Review before sending.",
-      "holdTitle": "Microphone shortcut in Tasks",
-      "holdPreference": "Press the Tasks microphone to open recording. Stop, listen back and confirm before sending.",
+      "shakePreference": "Only while the Capture screen is open.",
+      "doubleTapPreference": "Opens the assigned task; you always review before sending.",
+      "holdTitle": "Mic key on Capture",
+      "holdPreference": "Opens recording. Stop, listen back, then confirm sending.",
       "sample": "Hi, I am Eve. This is the voice you just picked.",
       "ttsUnavailable": "No speech engine on this device. Install Google Text-to-Speech.",
-      "ttsFallback": "No Vietnamese voice yet; using the device default voice."
+      "ttsFallback": "No voice for this language yet; using the device default voice.",
+      "screenTitle": "Gestures & shortcuts",
+      "screenSubtitle": "Capture quickly without opening menus",
+      "micStart": "Tap to try speaking",
+      "micStop": "Stop listening",
+      "micPreparing": "Preparing the mic…",
+      "micListening": "Listening, say something",
+      "heard": "What the phone heard",
+      "shakeStop": "Stop shake test",
+      "shakeWaiting": "Shake your phone now…",
+      "shakeDetected": "Shake detected. On Capture it would open: {{action}}.",
+      "shakeDetectedOff": "Shake detected. Shake to run is currently off.",
+      "shakeTimeout": "No shake detected. Shake harder or choose high sensitivity.",
+      "shakeUnavailable": "Shake detection is not available on this device.",
+      "shakeGroup": "Shake",
+      "shakeTitle": "Shake to run a task",
+      "sensitivityHint": "Low needs a harder shake.",
+      "sensitivity": {
+        "low": "Low",
+        "medium": "Standard",
+        "high": "High"
+      },
+      "touchGroup": "Double tap & mic key",
+      "doubleTapTitle": "Double-tap the viewfinder",
+      "actions": {
+        "task_field": "Report an incident",
+        "task_expense": "Scan a receipt",
+        "task_inventory": "Remember an item",
+        "voice_assistant": "Open the assistant",
+        "quick_capture": "Quick capture",
+        "none": "Do nothing"
+      },
+      "assigned": "{{gesture}}: {{action}}",
+      "feedbackGroup": "Feedback",
+      "hapticsTitle": "Multi-beat vibration",
+      "hapticsPreference": "After a capture, vibrates a distinct rhythm for each result: done, waiting to send or failed.",
+      "hapticsOff": "Haptic feedback is off in Settings, so the phone will not vibrate.",
+      "voiceNote": "All use the phone's own voice with a different pitch and speed.",
+      "voices": {
+        "female_warm": {
+          "name": "Higher voice",
+          "description": "Slightly higher, normal speed · default"
+        },
+        "male_deep": {
+          "name": "Deeper voice",
+          "description": "Lower and a little slower"
+        },
+        "synth_modern": {
+          "name": "Faster voice",
+          "description": "Much higher and faster"
+        }
+      },
+      "assistantGroup": "Assistant",
+      "wakeTitle": "“Hey Eve” wake word",
+      "unsupported": "Not supported",
+      "ttsTitle": "Read replies aloud",
+      "conversationTitle": "Continuous conversation",
+      "outsideGroup": "Outside the app",
+      "reset": "Restore defaults",
+      "resetDone": "Voice and gesture settings are back to default."
     },
     "nativeMedia": {
       "camera": "Camera",
@@ -1189,6 +1307,13 @@
       "emptyWidgetAction": "Browse templates",
       "modeAuto": "Auto detect",
       "modeManual": "Selected",
+      "recentStatus": {
+        "sent": "Sent",
+        "waiting": "Waiting",
+        "failed": "Failed",
+        "local": "On device",
+        "attention": "Check"
+      },
       "justNow": "Just now",
       "minutesAgo": "{{count}}m",
       "hoursAgo": "{{count}}h",
@@ -1228,7 +1353,33 @@
       "workflowHint": "Bundled with the app or read from a Gateway",
       "extensionsRow": "{{count}} built-in modules",
       "tools": "Tools and modules",
-      "searchPlaceholder": "Search advanced settings"
+      "searchPlaceholder": "Search advanced settings",
+      "module": {
+        "ext-local-receipt-ocr": {
+          "name": "Read expenses from notes",
+          "description": "Finds the amount, date, seller and tax number in the text you type, on this phone."
+        },
+        "ext-shake-sensor": {
+          "name": "Shake for a quick action",
+          "description": "Shake the phone while the app is open to run the action you picked in Gestures."
+        },
+        "ext-e2ee-vault": {
+          "name": "Encryption for the Gateway",
+          "description": "Content sent to your own Gateway can be encrypted with AES-256-GCM. Make, n8n and Zapier receive signed data, not end-to-end encrypted."
+        },
+        "ext-gateway-selfhost": {
+          "name": "Self-hosted Gateway",
+          "description": "Sends to a Gateway server that you run yourself with Docker."
+        },
+        "ext-make-cloud": {
+          "name": "Make.com connection",
+          "description": "Sends data to your own Make.com scenario through a webhook."
+        },
+        "ext-gemini-vision": {
+          "name": "Data for a Gemini AI step",
+          "description": "Prepares photos and files so a Gemini step in your workflow can read them. The app does not call Gemini itself."
+        }
+      }
     },
     "libraryFeatured": "Suggested for you",
     "details": {
@@ -1237,13 +1388,16 @@
       "statMode": "Runs",
       "modeAuto": "Auto",
       "modeDevice": "Device",
-      "what": "What this template does"
+      "what": "What this template does",
+      "required": "Required",
+      "optional": "Optional"
     },
     "editor": {
       "previewEyebrow": "PREVIEW",
       "previewHint": "This button appears under My quick tasks on the Capture tab.",
       "whenRun": "When it runs",
-      "configuration": "Configuration"
+      "configuration": "Configuration",
+      "aiNeedsConnection": "This template needs AI on your own server. Pick an n8n or Gateway destination; with none, content only stays on this phone."
     },
     "queue": {
       "pendingCount": "{{count}} items not sent to the cloud",
@@ -1266,7 +1420,14 @@
       "autoRetry": "Retrying automatically at {{time}} (attempt {{attempt}}/{{max}})",
       "scheduledAt": "Scheduled for {{time}}",
       "waitingWifi": "Waiting for Wi-Fi",
-      "failedHttp": "HTTP {{status}} error · resend manually"
+      "failedHttp": "HTTP {{status}} error · resend manually",
+      "filterAll": "All · {{count}}",
+      "filterIntent": "{{label}} · {{count}}",
+      "noResults": "No saved item matches.",
+      "clearSearch": "Clear search and filter",
+      "reminderAt": "Reminder {{time}}",
+      "searchPlaceholder": "Search text, place, amount…",
+      "reminding": "Upcoming reminders"
     },
     "hitl": {
       "countdown": "Closes in {{seconds}} s; you can answer later in Activity.",
@@ -1385,7 +1546,7 @@
       "pinDraft": "Pin as draft",
       "draftSaved": "Draft pinned",
       "toCalendar": "Make it an appointment",
-      "remindMe": "Remind me",
+      "remindMe": "Remind me about this",
       "remind": "Reminder",
       "splitOff": "Move to its own capture",
       "saveDraft": "Save draft",
@@ -1420,7 +1581,12 @@
         "manyConfirm": "Send to {{count}}",
         "appMustRun": "When due, it is sent while the app is open or the next time you open it.",
         "scheduled": "Queued. Sends from {{time}} while the app is open.",
-        "waitingWifi": "Queued. Sends on Wi-Fi while the app is open."
+        "waitingWifi": "Queued. Sends on Wi-Fi while the app is open.",
+        "laterHint": "For example tonight at {{time}}",
+        "manyHint": "Pick more connections",
+        "localHint": "Send later from Activity",
+        "back": "Back",
+        "deviceMode": "On-device mode: nothing is sent. Change the mode in Options."
       },
       "history": {
         "title": "Drafts and sent",
@@ -1431,7 +1597,11 @@
         "pinned": "Pinned",
         "empty": "Nothing here yet.",
         "untitled": "No text",
-        "localNote": "Kept on this phone only. Drafts do not keep files or recordings."
+        "localNote": "Kept on this phone only. Drafts do not keep files or recordings.",
+        "onDevice": "On phone",
+        "queued": "Queued",
+        "open": "In progress",
+        "finished": "Finished"
       },
       "photo": {
         "title": "Edit photo",
@@ -1443,7 +1613,12 @@
         "use": "Use this photo",
         "failed": "Could not process the photo.",
         "scanned": "Text added to the box.",
-        "noText": "No text found."
+        "noText": "No text found.",
+        "hints": {
+          "crop": "Drag to choose the part to keep",
+          "cover": "Drag to cover",
+          "draw": "Draw on the photo"
+        }
       },
       "addTitle": "Add content",
       "often": "Often: {{value}}",
@@ -1459,16 +1634,59 @@
         "title": "Split {{amount}}"
       },
       "voices": {
-        "female_warm": "Warm female",
-        "male_deep": "Deep male",
-        "synth_modern": "Synth"
+        "female_warm": "Higher voice",
+        "male_deep": "Deeper voice",
+        "synth_modern": "Faster voice"
       },
-      "locating": "Getting your location…"
+      "locating": "Getting your location…",
+      "shared": {
+        "added": "Shared content added to the draft. Review it before sending.",
+        "skipped_one": "{{count}} file was not added: {{reason}}.",
+        "skipped_other": "{{count}} files were not added: {{reason}}.",
+        "trimmed": "The text was too long and has been shortened.",
+        "reasons": {
+          "photoLimit": "one photo per capture",
+          "unsupported": "unsupported format",
+          "tooLarge": "file too large",
+          "tooMany": "at most 3 files",
+          "unreadable": "the file could not be read"
+        }
+      },
+      "unfinishedAt": "Unfinished draft · {{time}}",
+      "selected": "Selected",
+      "deviceOnlyHint": "Nothing is sent",
+      "status": {
+        "recording": "Recording",
+        "done": "Done",
+        "accepted": "Accepted",
+        "completed": "Completed",
+        "review_required": "Needs review",
+        "remote_error": "Receiver reported an error",
+        "unknown": "Sent, result unknown",
+        "local": "Saved on phone",
+        "queued": "Waiting to send"
+      },
+      "sendNow": "Send",
+      "tapToEdit": "tap to edit",
+      "morePlaceholder": "Add more…",
+      "lockedHint": "Tap the square to stop and add it to the draft",
+      "discardRecording": "Discard recording",
+      "thread": {
+        "waiting": "Waiting for {{destination}} to reply…",
+        "slow": "Still working; photos can take a little longer…",
+        "attachment": "Sent an attachment",
+        "sent": "Sent",
+        "waitingAnswer": "Waiting for your answer"
+      }
     },
     "categories": {
       "work": "Work",
       "field": "Field",
-      "docs": "Documents"
+      "docs": "Documents",
+      "all": "All",
+      "expense": "Expenses",
+      "inventory": "Inventory",
+      "calendar": "Appointments"
     },
     "flow": {
       "title": "How it works",
@@ -1502,6 +1720,138 @@
       "save": {
         "title": "You save it",
         "detail": "The event exists only after you tap save."
+      }
+    },
+    "localItem": {
+      "title": "Saved on this phone",
+      "noText": "This item has no text.",
+      "photo": "Saved photo",
+      "play": "Play",
+      "stop": "Stop",
+      "playError": "This recording could not be played.",
+      "copy": "Copy",
+      "copied": "Copied.",
+      "copyError": "Could not copy. Long-press the text to select it.",
+      "share": "Share",
+      "shareError": "Could not open sharing.",
+      "textOnly": "Copy and share include the text only.",
+      "resendTo": "Send to {{destination}}",
+      "fields": {
+        "amount": "Amount",
+        "category": "Category",
+        "vendor": "Vendor",
+        "location": "Location"
+      },
+      "edit": {
+        "start": "Edit",
+        "textLabel": "Text",
+        "category": "Type",
+        "save": "Save",
+        "saved": "Changes saved.",
+        "busy": "This item is being sent; wait until it finishes to edit.",
+        "missing": "This item is no longer on the phone (it may have been sent).",
+        "error": "Could not save. The previous content is unchanged.",
+        "resentAsNew": "This item was already tried once. The edited version is sent as a new item, so the destination may also have the old one."
+      },
+      "reminder": {
+        "add": "Remind me",
+        "set": "Set reminder",
+        "title": "EveSense reminder",
+        "scheduledFor": "Reminder set for {{time}}",
+        "cancel": "Cancel reminder",
+        "cancelled": "Reminder cancelled.",
+        "date": "Date",
+        "time": "Time",
+        "choices": {
+          "suggested": "From the text: {{time}}",
+          "tonight": "Tonight 8 PM",
+          "tomorrow": "Tomorrow 8 AM",
+          "custom": "Pick date and time"
+        },
+        "denied": "Notifications are not allowed. Turn them on for EveSense in your phone settings.",
+        "past": "That time has passed. Choose another one.",
+        "unsupported": "This phone does not support reminders.",
+        "error": "Could not change the reminder. Try again."
+      },
+      "recording": "Voice recording"
+    },
+    "intro": {
+      "step": "Step {{current}} of {{total}}",
+      "skip": "Skip",
+      "next": "Next",
+      "back": "Back",
+      "start": "Start capturing",
+      "reopen": "Show the introduction",
+      "welcome": {
+        "title": "Welcome to EveSense",
+        "text": "Quickly keep what you do not want to forget: a receipt, a thing, an appointment or a passing idea."
+      },
+      "ways": {
+        "title": "Three ways to capture",
+        "text": "You always get to review before saving or sending."
+      },
+      "storage": {
+        "title": "Your data stays on your phone",
+        "text": "Captures are stored on your phone. Content only leaves it after you add a destination and tap send."
+      },
+      "connect": {
+        "title": "Automation is optional",
+        "text": "If you run n8n, Make or your own Gateway, connect it to forward captures. EveSense works without it."
+      },
+      "more": {
+        "title": "Two more handy things",
+        "text": "There when you need them."
+      },
+      "rows": {
+        "photo": "Photo: tap the camera to keep a receipt or an object.",
+        "voice": "Voice: say what to remember; hold the mic and swipe up for hands-free.",
+        "text": "Note: a few short lines are enough.",
+        "share": "In another app, tap Share and pick EveSense to bring in photos, text or files.",
+        "remind": "In Activity, open an item saved on the phone to set a reminder."
+      }
+    },
+    "security": {
+      "title": "Security & data",
+      "subtitle": "Where your data is and how it is protected",
+      "intro": "What the app does today. This page is read-only.",
+      "encryptOn": "Encryption is on for: {{names}}.",
+      "encryptOff": "No connection has encryption on right now.",
+      "items": {
+        "storage": {
+          "title": "Where captures are kept",
+          "body": "History, items waiting to be sent and evidence records stay in the app's private storage on this phone; the app does not add its own encryption to them. Uninstalling removes them. The app turns off Android automatic backup."
+        },
+        "sending": {
+          "title": "When data leaves the phone",
+          "body": "When you send to a destination you connected (items that failed on the network are retried while the app is open), or when you share something yourself. Dictation uses the phone's speech service, which may use the network."
+        },
+        "https": {
+          "title": "Internet addresses must use HTTPS",
+          "body": "When you add or edit a connection or scan a QR code, a public HTTP address is refused. HTTP on a local network is not encrypted in transit, needs your confirmation, and Android may still block it."
+        },
+        "signing": {
+          "title": "Every send is signed",
+          "body": "For every destination, when the connection has a signing secret (the app creates one), each send is signed with HMAC-SHA256. A signature does not hide the content and only helps if the receiver checks it."
+        },
+        "e2ee": {
+          "title": "End-to-end encryption is for Gateway only",
+          "body": "When switched on for a Gateway connection, the captured content being sent (text, photos, files) is encrypted with AES-256-GCM and opens only with the same key. Make, n8n, Zapier and other webhooks do not get this layer."
+        },
+        "secrets": {
+          "title": "Connection tokens and keys",
+          "body": "Tokens, encryption keys and signing secrets are encrypted with a key held in the Android Keystore. Webhook addresses and header names are stored as ordinary data in the app's private storage."
+        },
+        "backup": {
+          "title": "Configuration backup",
+          "body": "Encrypted with a password you choose, at least 8 characters (AES-256-GCM, PBKDF2). It contains webhook addresses and connection keys, but no photos, messages or history."
+        }
+      },
+      "ios": {
+        "storage": "History, items waiting to be sent and evidence records stay in the app's private storage; the app does not add its own encryption to them. Uninstalling removes them from the phone.",
+        "sending": "The iOS version does not have the app's cryptography yet, so it cannot send captures to a connection, sign them or encrypt them end to end.",
+        "https": "When you add or edit a connection, a public HTTP address is refused. HTTP on a local network is not encrypted in transit and needs your confirmation.",
+        "secrets": "The iOS version has no key vault yet: tokens and keys are stored as ordinary data in the app's private storage.",
+        "backup": "The iOS version cannot create an encrypted backup yet."
       }
     }
   },

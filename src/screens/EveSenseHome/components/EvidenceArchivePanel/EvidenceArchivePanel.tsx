@@ -39,9 +39,14 @@ type Operation = { kind: ActionKind; id: string };
 export function EvidenceArchivePanel({
   onOpenTemplates,
   onRevealSearch,
+  query: headerQuery,
+  onClearQuery,
 }: {
   onOpenTemplates?: () => void;
   onRevealSearch?: (target: React.ComponentRef<typeof View>) => void;
+  /** Set when the screen header owns the search box; the card then hides its own. */
+  query?: string;
+  onClearQuery?: () => void;
 }) {
   const { t, i18n } = useTranslation();
   const { theme, fontScale } = useThemeMode();
@@ -61,7 +66,14 @@ export function EvidenceArchivePanel({
   const [removing, setRemoving] = useState<string>();
   const [pending, setPending] = useState<Operation>();
   const [error, setError] = useState<Operation>();
-  const [query, setQuery] = useState('');
+  const [ownQuery, setQuery] = useState('');
+  const headerSearch = headerQuery !== undefined;
+  const query = headerQuery ?? ownQuery;
+  // A new header search starts again from the first page.
+  useEffect(() => {
+    setLimit(ARCHIVE_PREVIEW_SIZE);
+    setRemoving(undefined);
+  }, [headerQuery]);
   const [searchVisible, setSearchVisible] = useState(false);
   const [showInfo, setShowInfo] = useState(false);
   const alive = useRef(false);
@@ -150,6 +162,7 @@ export function EvidenceArchivePanel({
     });
   const closeSearch = () => {
     setQuery('');
+    onClearQuery?.();
     setSearchVisible(false);
     setLimit(ARCHIVE_PREVIEW_SIZE);
     setRemoving(undefined);
@@ -172,7 +185,7 @@ export function EvidenceArchivePanel({
             </AppText>
           </View>
         </View>
-        {entries.length > 0 && (
+        {entries.length > 0 && !headerSearch && (
           <AppButton
             testID="archive-toggle-search"
             variant={searchVisible ? 'tonal' : 'ghost'}

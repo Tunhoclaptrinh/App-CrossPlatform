@@ -13,19 +13,19 @@ export const styles = StyleSheet.create({
 export const createBannerStyles = (theme: ThemeColors, isDark: boolean, radius: RadiusPresetConfig) =>
   StyleSheet.create({
     card: {
-      minHeight: 124,
+      minHeight: 88,
       flexDirection: 'row',
       alignItems: 'center',
       gap: Spacing.md,
       paddingHorizontal: Spacing.lg,
-      paddingVertical: Spacing.base,
+      paddingVertical: Spacing.md,
       overflow: 'hidden',
       borderRadius: Math.min(radius.card * 1.8, 32),
       backgroundColor: isDark ? Palette.slate[900] : Palette.white,
     },
     copy: { flex: 1, gap: Spacing.xxs },
     eyebrow: { ...Typography.caption, fontWeight: '800', color: theme.text },
-    title: { ...Typography.h2, fontWeight: '800', color: theme.text },
+    title: { ...Typography.h3, fontWeight: '800', color: theme.text },
     subtitle: { ...Typography.body2, color: theme.text },
     link: { ...Typography.body2, fontWeight: '700', marginTop: Spacing.xs },
   });

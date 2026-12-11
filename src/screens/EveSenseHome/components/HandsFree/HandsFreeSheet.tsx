@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Modal, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
@@ -13,12 +13,14 @@ import { useHandsFree } from './useHandsFree';
 export interface HandsFreeSheetProps {
   visible: boolean;
   offline: boolean;
+  /** The reply just given, kept in sight while listening for the next turn. */
+  reply?: string;
   onClose: () => void;
   /** Opens the normal review sheet; nothing is sent from here. */
   onReview: (transcript: string) => void;
 }
 
-export const HandsFreeSheet: React.FC<HandsFreeSheetProps> = ({ visible, offline, onClose, onReview }) => {
+export const HandsFreeSheet: React.FC<HandsFreeSheetProps> = ({ visible, offline, reply, onClose, onReview }) => {
   const { t, i18n } = useTranslation();
   const { theme, isDark, reduceMotion, radiusTokens } = useThemeMode();
   const insets = useSafeAreaInsets();
@@ -33,6 +35,18 @@ export const HandsFreeSheet: React.FC<HandsFreeSheetProps> = ({ visible, offline
     },
   });
   const pulse = useRef(new Animated.Value(0)).current;
+  const [seconds, setSeconds] = useState(0);
+
+  useEffect(() => {
+    if (!visible) setSeconds(0);
+  }, [visible]);
+  // Time spent in this conversation; it stands still while the microphone is off.
+  useEffect(() => {
+    if (!visible || voice.paused) return;
+    const timer = setInterval(() => setSeconds(value => value + 1), 1000);
+    return () => clearInterval(timer);
+  }, [visible, voice.paused]);
+  const elapsed = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 
   useEffect(() => {
     if (!visible || !voice.listening || reduceMotion) {
@@ -59,7 +73,7 @@ export const HandsFreeSheet: React.FC<HandsFreeSheetProps> = ({ visible, offline
     : voice.paused
       ? t('evesense.handsFree.paused')
       : voice.listening
-        ? t('evesense.handsFree.listening')
+        ? t('evesense.handsFree.listeningTimed', { time: elapsed })
         : t('evesense.handsFree.preparing');
 
   return (
@@ -84,6 +98,14 @@ export const HandsFreeSheet: React.FC<HandsFreeSheetProps> = ({ visible, offline
         </View>
 
         <ScrollView style={styles.transcriptBox} contentContainerStyle={styles.transcriptContent}>
+          {voice.transcript ? (
+            <AppText style={styles.label}>{t('evesense.handsFree.youSaid')}</AppText>
+          ) : reply ? (
+            <View testID="hands-free-reply" style={styles.replyBox}>
+              <AppText style={styles.label}>{t('evesense.handsFree.lastReply')}</AppText>
+              <AppText style={styles.reply} numberOfLines={4}>{reply}</AppText>
+            </View>
+          ) : null}
           <AppText testID="hands-free-transcript" style={voice.transcript ? styles.transcript : styles.placeholder}>
             {voice.transcript ? `“${voice.transcript}”` : t('evesense.handsFree.hint')}
           </AppText>

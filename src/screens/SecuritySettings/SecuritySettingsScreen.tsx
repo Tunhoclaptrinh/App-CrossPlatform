@@ -34,7 +34,7 @@ import { useAppStore } from '@/hooks/useAppStore';
 import { useToast } from '@/hooks';
 import { haptics } from '@/utils/haptics';
 import { cryptoHelper } from '@/utils/crypto';
-import { clipboardHelper } from '@/utils/clipboard';
+import { copyText } from '@/services/device/captureTools';
 import type { SecuritySettingsScreenProps } from '@/navigation/types';
 import type { CipherAlgorithm, KeyDerivationType, AppIconPreset, CryptoPacket } from '@/screens/Auth/types';
 import { createSecuritySettingsStyles } from './styles';
@@ -201,9 +201,13 @@ export const SecuritySettingsScreen: React.FC<SecuritySettingsScreenProps> = ({ 
     );
   };
 
-  const handleCopy = useCallback((key: string, text: string) => {
+  const handleCopy = useCallback(async (key: string, text: string) => {
     haptics.light();
-    clipboardHelper.copy(text);
+    // Only report success when the phone clipboard really took it.
+    if (!(await copyText(text).catch(() => false))) {
+      toast.show('error', 'Chưa sao chép được trên thiết bị này');
+      return;
+    }
     setCopiedKey(key);
     setTimeout(() => setCopiedKey(null), 2000);
     toast.show('success', 'Đã sao chép vào bộ nhớ tạm');

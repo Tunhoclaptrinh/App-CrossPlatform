@@ -1,5 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { classifyEndpoint } from '@/services/security';
+import { dispatchTaskEvent, testConnectionPing } from '@/services/evesense/dispatcher';
+import { offlineQueue } from '@/services/evesense/offlineQueue';
 import { connectionHealth } from '@/services/evesense/connectionHealth';
 import { dispatchHistory } from '@/services/evesense/dispatchHistory';
 import type { DispatchHistoryEntry } from '@/services/evesense/dispatchHistory';
@@ -26,6 +28,31 @@ test('HTTPS everywhere; plain HTTP only for private hosts (FR-PRV-03)', () => {
   }
   expect(classifyEndpoint('ftp://example.com')).toBe('invalid');
   expect(classifyEndpoint('not a url')).toBe('invalid');
+});
+
+test('the host is read the way the native client sends it', () => {
+  // React Native's URL reports the private address for these; the request goes elsewhere.
+  for (const url of ['http://evil.com#@10.0.0.1', 'http://evil.com?x=@10.0.0.1', 'http://evil.com\\@10.0.0.1', 'http://192.168.1.1@evil.com/', 'http://010.0.0.1/', 'http://0xC0A80101/', 'http://10.0.0.1.evil.com']) {
+    expect(classifyEndpoint(url)).toBe('public-http');
+  }
+  for (const url of ['HTTP://192.168.1.25:4000/x', 'http://[::1]:4000/', 'http://user:pw@10.0.0.5/hook', 'http://my-pc.local:4000']) {
+    expect(classifyEndpoint(url)).toBe('lan-http');
+  }
+  for (const url of ['http:evil.com', 'http://', 'http://a b.com', 'http://%31%30.0.0.1', 'http://10.0.0.1:abc']) {
+    expect(classifyEndpoint(url)).toBe('invalid');
+  }
+});
+
+test('public HTTP is never requested; the content stays on the device', async () => {
+  await AsyncStorage.clear();
+  const request = jest.spyOn(globalThis, 'fetch');
+  const open = { ...make, webhookUrl: 'http://evil.com#@10.0.0.1' };
+  expect((await testConnectionPing(open)).success).toBe(false);
+  const result = await dispatchTaskEvent(open, task, { transcript: 'note' });
+  expect(result).toMatchObject({ success: false, delivery: 'queued' });
+  expect((await offlineQueue.getQueue()).map(item => item.status)).toEqual(['failed']);
+  expect(request).not.toHaveBeenCalled();
+  request.mockRestore();
 });
 
 test('health light: amber when items wait, else the latest test or delivery decides', () => {

@@ -55,19 +55,25 @@ export const AdvancedSettingsScreen: React.FC<AdvancedSettingsScreenProps> = ({
 }) => {
   const { t } = useTranslation();
   const { theme } = useThemeMode();
-  const language = useAppStore(state => state.language);
   const styles = useMemo(() => createStyles(theme), [theme]);
 
   const [searching, setSearching] = useState(false);
   const [query, setQuery] = useState('');
   const connections = useAppStore(state => state.connections);
 
+  // Screen copy rather than registry text: it must match what the app really does.
   const extensionName = (ext: (typeof BUILTIN_EXTENSIONS)[number]) =>
-    language === 'vi' ? ext.nameVi : ext.name;
+    t(`evesense.advanced.module.${ext.id}.name`, {
+      defaultValue: ext.name,
+    });
+  const extensionText = (ext: (typeof BUILTIN_EXTENSIONS)[number]) =>
+    t(`evesense.advanced.module.${ext.id}.description`, {
+      defaultValue: ext.description,
+    });
   const found = (...keys: string[]) =>
     matchesSettings(query, ...keys.map(key => t(`evesense.${key}`)));
   const extensions = BUILTIN_EXTENSIONS.filter(ext =>
-    matchesSettings(query, extensionName(ext), ext.description),
+    matchesSettings(query, extensionName(ext), extensionText(ext)),
   );
   const show = {
     routing: found(
@@ -100,8 +106,8 @@ export const AdvancedSettingsScreen: React.FC<AdvancedSettingsScreenProps> = ({
           <AppListItem
             key={ext.id}
             title={extensionName(ext)}
-            subtitle={ext.description}
-            numberOfLinesSubtitle={2}
+            subtitle={extensionText(ext)}
+            numberOfLinesSubtitle={4}
             showDivider={index < extensions.length - 1}
             leading={
               <CupertinoIconTile

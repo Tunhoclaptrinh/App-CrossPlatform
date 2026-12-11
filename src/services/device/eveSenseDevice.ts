@@ -71,6 +71,20 @@ export function isDeviceModuleAvailable() {
   return native !== undefined;
 }
 
+export async function isShakeAvailable(): Promise<boolean> {
+  try {
+    return (await native?.isShakeAvailable()) ?? false;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Screens currently listening, newest last. The native sensor is shared, so one
+ * screen leaving must not switch it off for another that has just started.
+ */
+const shakeListeners: Array<{ threshold: number }> = [];
+
 /**
  * Listens for shakes while the app is in the foreground (the native side pauses
  * with the app). Returns an unsubscribe function; a no-op when unsupported.
@@ -84,10 +98,17 @@ export function subscribeShake(
   const subscription = emitter.addListener(SHAKE_EVENT, (event: { force?: number }) =>
     onShake(event?.force ?? 0),
   );
-  native.startShake(SHAKE_THRESHOLDS[sensitivity]).catch(() => undefined);
+  const listener = { threshold: SHAKE_THRESHOLDS[sensitivity] };
+  shakeListeners.push(listener);
+  native.startShake(listener.threshold).catch(() => undefined);
   return () => {
+    const index = shakeListeners.indexOf(listener);
+    if (index < 0) return;
+    shakeListeners.splice(index, 1);
     subscription.remove();
-    native.stopShake();
+    const remaining = shakeListeners[shakeListeners.length - 1];
+    if (remaining) native.startShake(remaining.threshold).catch(() => undefined);
+    else native.stopShake();
   };
 }
 

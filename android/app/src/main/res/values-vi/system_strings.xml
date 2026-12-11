@@ -1,0 +1,4 @@
+<resources>
+    <string name="reminder_channel">Nhắc việc</string>
+    <string name="share_rejected">Không thêm được %1$d mục được chia sẻ: quá lớn hoặc không hỗ trợ.</string>
+</resources>

@@ -5,7 +5,6 @@ import { LayoutGrid } from 'lucide-react-native';
 import {
   AppChip,
   AppScreenLayout,
-  AppText,
   EmptyState,
   AppScrollView,
 } from '@/components';
@@ -15,7 +14,12 @@ import { CATEGORY_COLORS, templatePresentation } from './presentation';
 import { TemplateTile } from './components/TemplateTile';
 import { useAppStore, useThemeMode } from '@/hooks';
 import { haptics } from '@/utils/haptics';
-import { SoftIcon, useTabBarIndicatorInsets } from '@/screens/EveSenseShared';
+import {
+  SoftIcon,
+  useSegmentedLook,
+  useTabBarIndicatorInsets,
+} from '@/screens/EveSenseShared';
+import { matchesSettings } from '@/screens/EveSenseSettings/settingsSearch';
 import { SceneBanner } from '@/screens/EveSenseShared/appearance';
 import type { TemplateLibraryScreenProps } from '@/navigation/types';
 import { createStyles } from './styles';
@@ -27,7 +31,8 @@ export const TemplateLibraryScreen: React.FC<TemplateLibraryScreenProps> = ({
   const tabBarIndicatorInsets = useTabBarIndicatorInsets();
   const { t } = useTranslation();
   const { theme, isDark } = useThemeMode();
-  const styles = createStyles(theme, isDark);
+  const look = useSegmentedLook();
+  const styles = createStyles(theme, isDark, look);
   const [searchQuery, setSearchQuery] = useState('');
   const [isSearching, setIsSearching] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
@@ -44,10 +49,10 @@ export const TemplateLibraryScreen: React.FC<TemplateLibraryScreenProps> = ({
 
   const CATEGORY_CHIPS = useMemo(
     () => [
-      { id: 'all', label: t('common.all', 'Tất cả') },
-      { id: 'expense', label: 'Chi tiêu' },
-      { id: 'inventory', label: 'Kiểm kê' },
-      { id: 'calendar', label: 'Lịch hẹn' },
+      { id: 'all', label: t('evesense.categories.all') },
+      { id: 'expense', label: t('evesense.categories.expense') },
+      { id: 'inventory', label: t('evesense.categories.inventory') },
+      { id: 'calendar', label: t('evesense.categories.calendar') },
       { id: 'work', label: t('evesense.categories.work') },
       { id: 'field', label: t('evesense.categories.field') },
       { id: 'docs', label: t('evesense.categories.docs') },
@@ -57,16 +62,13 @@ export const TemplateLibraryScreen: React.FC<TemplateLibraryScreenProps> = ({
   );
 
   const filteredTemplates = useMemo(() => {
-    if (!searchQuery.trim()) return EVE_SENSE_TEMPLATES;
-    const q = searchQuery.toLowerCase().trim();
-    return EVE_SENSE_TEMPLATES.filter(
-      template =>
-        t(`evesense.templates.${template.id}.title`)
-          .toLowerCase()
-          .includes(q) ||
-        t(`evesense.templates.${template.id}.summary`)
-          .toLowerCase()
-          .includes(q),
+    // Accent-insensitive, like the other searches: "hoa don" finds "Hóa đơn".
+    return EVE_SENSE_TEMPLATES.filter(template =>
+      matchesSettings(
+        searchQuery,
+        t(`evesense.templates.${template.id}.title`),
+        t(`evesense.templates.${template.id}.summary`),
+      ),
     );
   }, [searchQuery, t]);
 
@@ -133,9 +135,6 @@ export const TemplateLibraryScreen: React.FC<TemplateLibraryScreenProps> = ({
           onPress={() => navigation.navigate('TemplateDetails', { templateId: featured })}
         />
       )}
-      <AppText style={styles.libraryIntroText} color={theme.textSecondary}>
-        {t('evesense.libraryIntro')}
-      </AppText>
       {displayedTemplates.length === 0 ? (
         <EmptyState
           size="sm"

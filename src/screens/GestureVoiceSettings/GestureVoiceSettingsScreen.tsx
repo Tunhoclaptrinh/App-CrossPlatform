@@ -1,313 +1,227 @@
 import React, {
-  useState,
   useCallback,
   useEffect,
-  useRef,
   useMemo,
+  useRef,
+  useState,
 } from 'react';
-import { View, Animated, TouchableOpacity } from 'react-native';
+import { Alert, TouchableOpacity, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import {
-  Mic,
-  Square,
-  Volume2,
-  Smartphone,
-  Check,
-  RotateCcw,
-  Hand,
   Activity,
-  FlaskConical,
+  Check,
+  Hand,
+  LayoutGrid,
+  MessagesSquare,
+  Mic,
+  RotateCcw,
+  Smartphone,
+  Volume2,
+  AudioLines,
 } from 'lucide-react-native';
+import type { LucideIcon } from 'lucide-react-native';
 import {
-  AppScreenLayout,
-  AppText,
-  AppCard,
   AppBadge,
-  AppButton,
-  AppSwitch,
+  AppCard,
   AppDivider,
+  AppListGroup,
+  AppListItem,
+  AppScreenLayout,
   AppSegmentedControl,
   AppSelect,
+  AppSwitch,
+  AppText,
 } from '@/components';
 import { useAppStore, useThemeMode } from '@/hooks';
 import { haptics } from '@/utils/haptics';
-import { readableOnColor } from '@/utils';
-import { SectionLabel } from '@/screens/EveSenseShared';
-import { speak } from '@/services/device';
-import { Colors, Palette } from '@/constants';
+import {
+  SectionLabel,
+  SoftIcon,
+  TextLinkButton,
+} from '@/screens/EveSenseShared';
+import { useSegmentedLook } from '@/screens/EveSenseShared/segmented';
+import {
+  isDeviceModuleAvailable,
+  pinCaptureWidget,
+  speak,
+  stopSpeaking,
+} from '@/services/device';
 import type {
   AiVoicePersona,
-  GestureTriggerAction,
   GestureSensitivity,
+  GestureTriggerAction,
 } from '@/types/evesense';
-import {
-  createStyles,
-  createVoiceAccentStyles,
-  createWaveMotionStyles,
-} from './styles';
+import { ACTION_OPTIONS, SENSITIVITY_OPTIONS, VOICE_OPTIONS } from './options';
+import { createStyles } from './styles';
+import { TryOutCard } from './TryOutCard';
+import { useMicTest } from './useMicTest';
+import { useShakeTest } from './useShakeTest';
 import type { GestureVoiceSettingsScreenProps } from './types';
-import { useSegmentedLook } from '@/screens/EveSenseShared/segmented';
 
-const ACTION_NODE_OPTIONS: Array<{
-  id: GestureTriggerAction;
-  name: string;
-  badge: string;
-}> = [
-  { id: 'task_field', name: 'Báo sự cố', badge: 'Jira' },
-  { id: 'task_expense', name: 'Quét hóa đơn', badge: 'Sheets' },
-  { id: 'task_inventory', name: 'Ghi nhớ đồ', badge: 'Notion' },
-  { id: 'voice_assistant', name: 'Trợ lý AI', badge: 'Audio' },
-  { id: 'quick_capture', name: 'Chụp nhanh', badge: 'Auto' },
-  { id: 'none', name: 'Tắt gán', badge: 'Off' },
-];
-
-const SENSITIVITY_OPTIONS: Array<{
-  id: GestureSensitivity;
-  label: string;
-}> = [
-  { id: 'low', label: 'Thấp (Mạnh)' },
-  { id: 'medium', label: 'Tiêu chuẩn' },
-  { id: 'high', label: 'Nhạy cao' },
-];
-
-const VOICE_PERSONAS: Array<{
-  id: AiVoicePersona;
-  name: string;
-  desc: string;
-  badge: string;
-}> = [
-  {
-    id: 'female_warm',
-    name: 'Eve Nữ (Apple Neural)',
-    desc: 'Giọng đọc tự nhiên, thanh lịch, ấm áp chuẩn trợ lý cá nhân.',
-    badge: 'Mặc định',
-  },
-  {
-    id: 'male_deep',
-    name: 'Eve Nam (Pro Studio)',
-    desc: 'Giọng đọc nam trầm ấm, dứt khoát, chuyên nghiệp.',
-    badge: 'Studio',
-  },
-  {
-    id: 'synth_modern',
-    name: 'Synth 2026 (Cyber Edge)',
-    desc: 'Giọng tổng hợp hiện đại, độ trễ thấp, sắc bén.',
-    badge: 'Tương lai',
-  },
-];
+/** Short confirmation shown under the group the user just changed. */
+type NoticeArea = 'shake' | 'touch' | 'voice' | 'reset';
 
 export const GestureVoiceSettingsScreen: React.FC<
   GestureVoiceSettingsScreenProps
 > = ({ navigation }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const segmentedLook = useSegmentedLook();
-  const { theme, isDark, reduceMotion } = useThemeMode();
+  const { theme, isDark } = useThemeMode();
   const styles = useMemo(() => createStyles(theme, isDark), [theme, isDark]);
-  const onPrimary = readableOnColor(theme.primary);
+  const language = i18n.language.startsWith('vi') ? 'vi-VN' : 'en-US';
 
   const voiceSettings = useAppStore(state => state.voiceSettings);
   const setVoiceSettings = useAppStore(state => state.setVoiceSettings);
   const resetVoiceSettings = useAppStore(state => state.resetVoiceSettings);
-
   const gestureSettings = useAppStore(state => state.gestureSettings);
   const setGestureSettings = useAppStore(state => state.setGestureSettings);
   const resetGestureSettings = useAppStore(state => state.resetGestureSettings);
+  const hapticsEnabled = useAppStore(state => state.hapticsEnabled);
+  const offline = useAppStore(state => state.routingMode === 'edge_local');
 
-  const [isListeningTest, setIsListeningTest] = useState(false);
-  const [toastMessage, setToastMessage] = useState<string | null>(null);
-  const testTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  useEffect(
-    () => () => {
-      if (testTimer.current !== null) clearTimeout(testTimer.current);
-      if (toastTimer.current !== null) clearTimeout(toastTimer.current);
-    },
-    [],
+  const mic = useMicTest(language, offline);
+  const shake = useShakeTest(gestureSettings.shakeSensitivity);
+
+  const [notice, setNotice] = useState<{ area: NoticeArea; text: string }>();
+  const noticeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
+    undefined,
   );
-
-  // Animated Waveform heights (Native Driver for 60fps performance)
-  const waveAnim1 = useRef(new Animated.Value(0.3)).current;
-  const waveAnim2 = useRef(new Animated.Value(0.6)).current;
-  const waveAnim3 = useRef(new Animated.Value(0.9)).current;
-  const waveAnim4 = useRef(new Animated.Value(0.65)).current;
-  const waveAnim5 = useRef(new Animated.Value(0.4)).current;
-  const waveAnim6 = useRef(new Animated.Value(0.75)).current;
-  const waveAnim7 = useRef(new Animated.Value(0.45)).current;
-
-  const waveMotion = useMemo(
-    () =>
-      createWaveMotionStyles([
-        waveAnim1,
-        waveAnim2,
-        waveAnim3,
-        waveAnim4,
-        waveAnim5,
-        waveAnim6,
-        waveAnim7,
-      ]),
-    [
-      waveAnim1,
-      waveAnim2,
-      waveAnim3,
-      waveAnim4,
-      waveAnim5,
-      waveAnim6,
-      waveAnim7,
-    ],
-  );
-
-  // Waveform loop when listening test is active
+  const mounted = useRef(true);
   useEffect(() => {
-    let animationLoop: Animated.CompositeAnimation | null = null;
-    if (isListeningTest && !reduceMotion) {
-      const createBarAnim = (
-        anim: Animated.Value,
-        min: number,
-        max: number,
-        duration: number,
-      ) =>
-        Animated.loop(
-          Animated.sequence([
-            Animated.timing(anim, {
-              toValue: max,
-              duration,
-              useNativeDriver: true,
-            }),
-            Animated.timing(anim, {
-              toValue: min,
-              duration,
-              useNativeDriver: true,
-            }),
-          ]),
-        );
-
-      animationLoop = Animated.parallel([
-        createBarAnim(waveAnim1, 0.2, 1.0, 420),
-        createBarAnim(waveAnim2, 0.3, 1.15, 360),
-        createBarAnim(waveAnim3, 0.4, 1.25, 310),
-        createBarAnim(waveAnim4, 0.3, 1.05, 450),
-        createBarAnim(waveAnim5, 0.25, 0.95, 390),
-        createBarAnim(waveAnim6, 0.35, 1.1, 330),
-        createBarAnim(waveAnim7, 0.2, 0.9, 400),
-      ]);
-      animationLoop.start();
-    } else {
-      waveAnim1.setValue(0.3);
-      waveAnim2.setValue(0.6);
-      waveAnim3.setValue(0.9);
-      waveAnim4.setValue(0.65);
-      waveAnim5.setValue(0.4);
-      waveAnim6.setValue(0.75);
-      waveAnim7.setValue(0.45);
-    }
-
+    mounted.current = true;
     return () => {
-      animationLoop?.stop();
+      mounted.current = false;
+      clearTimeout(noticeTimer.current);
+      stopSpeaking();
     };
-  }, [
-    isListeningTest,
-    reduceMotion,
-    waveAnim1,
-    waveAnim2,
-    waveAnim3,
-    waveAnim4,
-    waveAnim5,
-    waveAnim6,
-    waveAnim7,
-  ]);
-
-  const showToast = useCallback((msg: string) => {
-    if (toastTimer.current !== null) clearTimeout(toastTimer.current);
-    setToastMessage(msg);
-    toastTimer.current = setTimeout(() => {
-      toastTimer.current = null;
-      setToastMessage(null);
-    }, 3500);
   }, []);
 
-  const handleTestMicToggle = useCallback(() => {
-    haptics.heavy();
-    if (testTimer.current !== null) {
-      clearTimeout(testTimer.current);
-      testTimer.current = null;
-    }
-    if (!isListeningTest) {
-      setIsListeningTest(true);
-      showToast(t('evesense.voiceLab.started'));
-      testTimer.current = setTimeout(() => {
-        testTimer.current = null;
-        setIsListeningTest(false);
-        const action = ACTION_NODE_OPTIONS.find(
-          a => a.id === gestureSettings.holdToTalkAction,
-        );
-        showToast(
-          t('evesense.voiceLab.finished', {
-            action: action?.name ?? 'EveSense',
-          }),
-        );
-      }, 3000);
-    } else {
-      setIsListeningTest(false);
-      showToast(t('evesense.voiceLab.cancelled'));
-    }
-  }, [isListeningTest, gestureSettings.holdToTalkAction, showToast, t]);
+  const showNotice = useCallback((area: NoticeArea, text: string) => {
+    if (!mounted.current) return;
+    clearTimeout(noticeTimer.current);
+    setNotice({ area, text });
+    noticeTimer.current = setTimeout(() => setNotice(undefined), 3500);
+  }, []);
 
-  const handleSimulateShake = useCallback(() => {
-    haptics.heavy();
-    const action = ACTION_NODE_OPTIONS.find(
-      a => a.id === gestureSettings.shakeAction,
-    );
-    showToast(
-      t('evesense.voiceLab.shakeMessage', {
-        action: action?.name ?? 'EveSense',
+  const renderNotice = (area: NoticeArea) =>
+    notice?.area === area ? (
+      <AppText accessibilityLiveRegion="polite" style={styles.notice}>
+        {notice.text}
+      </AppText>
+    ) : null;
+
+  const actionName = (action: GestureTriggerAction) =>
+    t(`evesense.voiceLab.actions.${action}`);
+
+  const handleSelectVoice = (voice: AiVoicePersona) => {
+    haptics.selection();
+    mic.cancel(); // the mic must not hear the preview
+    setVoiceSettings({ aiVoice: voice });
+    showNotice(
+      'voice',
+      t('evesense.voiceLab.voiceSaved', {
+        voice: t(`evesense.voiceLab.voices.${voice}.name`),
       }),
     );
-  }, [gestureSettings.shakeAction, showToast, t]);
+    // Preview the voice so the choice is audible, not just a saved setting.
+    speak(
+      t('evesense.voiceLab.sample'),
+      voice,
+      voiceSettings.speechRate,
+      language,
+    ).then(result => {
+      if (result === 'unavailable')
+        showNotice('voice', t('evesense.voiceLab.ttsUnavailable'));
+      else if (result === 'languageFallback')
+        showNotice('voice', t('evesense.voiceLab.ttsFallback'));
+    });
+  };
 
-  const handleSelectVoice = useCallback(
-    (voiceId: AiVoicePersona) => {
-      haptics.selection();
-      setVoiceSettings({ aiVoice: voiceId });
-      showToast(
-        t('evesense.voiceLab.voiceSaved', {
-          voice: VOICE_PERSONAS.find(p => p.id === voiceId)?.name,
-        }),
-      );
-      // Preview the voice so the choice is audible, not just a saved setting.
-      speak(t('evesense.voiceLab.sample'), voiceId, voiceSettings.speechRate).then(result => {
-        if (result === 'unavailable') showToast(t('evesense.voiceLab.ttsUnavailable'));
-        else if (result === 'languageFallback') showToast(t('evesense.voiceLab.ttsFallback'));
-      });
-    },
-    [setVoiceSettings, showToast, t, voiceSettings.speechRate],
-  );
-
-  const handleResetAll = useCallback(() => {
+  const handleResetAll = () => {
     haptics.medium();
     resetVoiceSettings();
     resetGestureSettings();
-    showToast('Đã khôi phục cài đặt giọng nói & cử chỉ về mặc định');
-  }, [resetVoiceSettings, resetGestureSettings, showToast]);
+    showNotice('reset', t('evesense.voiceLab.resetDone'));
+  };
 
-  // One compact picker per shortcut instead of a rail of six chips.
-  const renderActionSelect = (
+  const handleAddWidget = () => {
+    pinCaptureWidget()
+      .catch(() => false)
+      .then(asked => {
+        if (!asked)
+          Alert.alert(t('evesense.widget.title'), t('evesense.widget.manual'));
+      });
+  };
+
+  const switchRow = (row: {
+    testID: string;
+    icon: LucideIcon;
+    title: string;
+    subtitle: string;
+    value: boolean;
+    onChange?: (value: boolean) => void;
+    badge?: string;
+    note?: string;
+  }) => (
+    <View style={styles.settingRow}>
+      <SoftIcon icon={row.icon} />
+      <View style={styles.settingTextGroup}>
+        <AppText style={[styles.settingTitle, !row.onChange && styles.dimmed]}>
+          {row.title}
+        </AppText>
+        {row.badge ? (
+          <AppBadge
+            label={row.badge}
+            variant="warning"
+            size="sm"
+            shape="pill"
+            style={styles.badgeLine}
+          />
+        ) : null}
+        <AppText style={styles.settingSubtitle}>{row.subtitle}</AppText>
+        {row.note ? (
+          <AppText style={styles.settingSubtitle}>{row.note}</AppText>
+        ) : null}
+      </View>
+      <AppSwitch
+        testID={row.testID}
+        accessibilityLabel={row.title}
+        disabled={!row.onChange}
+        value={row.value}
+        onValueChange={value => {
+          haptics.selection();
+          row.onChange?.(value);
+        }}
+      />
+    </View>
+  );
+
+  /** One compact picker per shortcut instead of a rail of six chips. */
+  const actionSelect = (
+    area: NoticeArea,
+    gesture: string,
     value: GestureTriggerAction,
-    onSelect: (option: (typeof ACTION_NODE_OPTIONS)[number]) => void,
+    onSelect: (action: GestureTriggerAction) => void,
   ) => (
     <AppSelect<GestureTriggerAction>
       size="sm"
       label={t('evesense.voiceLab.mappingTitle')}
       sheetTitle={t('evesense.voiceLab.mappingTitle')}
       value={value}
-      options={ACTION_NODE_OPTIONS.map(option => ({
-        value: option.id,
-        label: option.name,
+      options={ACTION_OPTIONS.map(action => ({
+        value: action,
+        label: actionName(action),
       }))}
-      onSelect={id => {
-        const option = ACTION_NODE_OPTIONS.find(item => item.id === id);
-        if (!option) return;
+      onSelect={action => {
         haptics.selection();
-        onSelect(option);
+        onSelect(action);
+        showNotice(
+          area,
+          t('evesense.voiceLab.assigned', {
+            gesture,
+            action: actionName(action),
+          }),
+        );
       }}
     />
   );
@@ -317,291 +231,226 @@ export const GestureVoiceSettingsScreen: React.FC<
       surface="theme"
       contentContainerStyle={styles.contentContainer}
       header={{
-        title: 'Cử chỉ & phím tắt',
-        subtitle: 'Ghi nhận nhanh không cần mở menu',
+        title: t('evesense.voiceLab.screenTitle'),
+        subtitle: t('evesense.voiceLab.screenSubtitle'),
         showBack: navigation.canGoBack(),
         onBack: navigation.canGoBack() ? () => navigation.goBack() : undefined,
       }}
     >
-      {/* FEEDBACK TOAST */}
-      {toastMessage && (
-        <View style={styles.statusToast}>
-          <Activity size={16} color={theme.successText} />
-          <AppText style={styles.statusToastText}>{toastMessage}</AppText>
-        </View>
-      )}
+      <TryOutCard
+        styles={styles}
+        accentColor={theme.primary}
+        mic={mic}
+        shakeStatus={shake.status}
+        onShakeTest={() => {
+          haptics.selection();
+          shake.toggle();
+        }}
+        shakeActionName={
+          gestureSettings.shakeToTrigger &&
+          gestureSettings.shakeAction !== 'none'
+            ? actionName(gestureSettings.shakeAction)
+            : undefined
+        }
+      />
 
-      {/* 1. TRY IT: simulation only, never records */}
-      <View style={styles.hero}>
-        <View style={styles.heroBadgeRow}>
-          <AppBadge label="Thử nghiệm" variant="warning" size="sm" shape="pill" icon={<FlaskConical size={11} color={theme.warningText} />} />
-          <AppText style={styles.heroMeta}>{t('evesense.voiceLab.notRecording')}</AppText>
-        </View>
-        <AppText style={styles.heroTitle}>{t('evesense.voiceLab.title')}</AppText>
-        <AppText style={styles.heroDescription}>{t('evesense.voiceLab.description')}</AppText>
-        <TouchableOpacity
-          testID="simulate-voice"
-          accessibilityRole="button"
-          accessibilityLabel={t(isListeningTest ? 'evesense.voiceLab.stop' : 'evesense.voiceLab.start')}
-          style={styles.heroMic}
-          onPress={handleTestMicToggle}
-        >
-          {isListeningTest ? <Square size={26} color={onPrimary} /> : <Mic size={30} color={onPrimary} />}
-        </TouchableOpacity>
-        <View style={styles.waveformContainer}>
-          <Animated.View style={[styles.waveBar, waveMotion.bar1]} />
-          <Animated.View style={[styles.waveBar, waveMotion.bar2]} />
-          <Animated.View style={[styles.waveBar, waveMotion.bar3]} />
-          <Animated.View style={[styles.waveBar, waveMotion.bar4]} />
-          <Animated.View style={[styles.waveBar, waveMotion.bar5]} />
-          <Animated.View style={[styles.waveBar, waveMotion.bar6]} />
-          <Animated.View style={[styles.waveBar, waveMotion.bar7]} />
-        </View>
-        <AppText style={styles.heroMeta}>
-          {t(isListeningTest ? 'evesense.voiceLab.active' : 'evesense.voiceLab.idle')}
-        </AppText>
-        <TouchableOpacity testID="simulate-shake" accessibilityRole="button" style={styles.heroPill} onPress={handleSimulateShake}>
-          <Smartphone size={15} color={Colors.dark.text} />
-          <AppText style={styles.heroPillText}>{t('evesense.voiceLab.shake')}</AppText>
-        </TouchableOpacity>
-      </View>
-
-      {/* 2. SHORTCUTS */}
       <View style={styles.section}>
-        <SectionLabel>Lắc máy</SectionLabel>
+        <SectionLabel>{t('evesense.voiceLab.shakeGroup')}</SectionLabel>
         <AppCard surface="theme" shadow="none" gap="md">
-          <View style={styles.settingRow}>
-            <View style={styles.settingRowLeft}>
-              <View style={[styles.settingIconWrap, styles.iconWrapAmber]}>
-                <Smartphone size={18} color={Palette.amber[600]} strokeWidth={2} />
-              </View>
-              <View style={styles.settingTextGroup}>
-                <AppText style={styles.settingTitle}>Lắc máy</AppText>
-                <AppText style={styles.settingSubtitle}>
-                  {t('evesense.voiceLab.shakePreference')}
-                </AppText>
-              </View>
-            </View>
-            <AppSwitch
-              value={gestureSettings.shakeToTrigger}
-              onValueChange={val => {
-                haptics.selection();
-                setGestureSettings({ shakeToTrigger: val });
-              }}
-            />
-          </View>
+          {switchRow({
+            testID: 'switch-shake',
+            icon: Smartphone,
+            title: t('evesense.voiceLab.shakeTitle'),
+            subtitle: t('evesense.voiceLab.shakePreference'),
+            value: gestureSettings.shakeToTrigger,
+            onChange: value => setGestureSettings({ shakeToTrigger: value }),
+          })}
           {gestureSettings.shakeToTrigger && (
-            <View style={styles.actionMappingBox}>
-              {renderActionSelect(gestureSettings.shakeAction, opt => {
-                setGestureSettings({ shakeAction: opt.id });
-                showToast(`Lắc máy → ${opt.name}`);
-              })}
-              <AppText style={styles.actionMappingTitle}>
-                {t('evesense.voiceLab.sensitivityTitle')}
-              </AppText>
-              <AppSegmentedControl<GestureSensitivity>
-                value={gestureSettings.shakeSensitivity}
-                onChange={value => setGestureSettings({ shakeSensitivity: value })}
-                {...segmentedLook}
-                size="sm"
-                fullWidth
-                options={SENSITIVITY_OPTIONS.map(option => ({
-                  value: option.id,
-                  label: option.label,
-                }))}
-              />
+            <View style={styles.nested}>
+              {actionSelect(
+                'shake',
+                t('evesense.voiceLab.shakeGroup'),
+                gestureSettings.shakeAction,
+                shakeAction => setGestureSettings({ shakeAction }),
+              )}
             </View>
           )}
-
-        </AppCard>
-
-        <SectionLabel>Chạm đúp & phím mic</SectionLabel>
-        <AppCard surface="theme" shadow="none" gap="md">
-
-          <View style={styles.settingRow}>
-            <View style={styles.settingRowLeft}>
-              <View style={[styles.settingIconWrap, styles.iconWrapEmerald]}>
-                <Hand size={18} color={theme.successText} strokeWidth={2} />
-              </View>
-              <View style={styles.settingTextGroup}>
-                <AppText style={styles.settingTitle}>Chạm đúp khung ngắm</AppText>
-                <AppText style={styles.settingSubtitle}>
-                  {t('evesense.voiceLab.doubleTapPreference')}
-                </AppText>
-              </View>
-            </View>
-            <AppSwitch
-              value={gestureSettings.doubleTapViewfinder}
-              onValueChange={val => {
-                haptics.selection();
-                setGestureSettings({ doubleTapViewfinder: val });
-              }}
+          {/* Also used by the shake test above, so it stays when the switch is off. */}
+          <View style={styles.nested}>
+            <AppText style={styles.fieldLabel}>
+              {t('evesense.voiceLab.sensitivityTitle')}
+            </AppText>
+            <AppSegmentedControl<GestureSensitivity>
+              value={gestureSettings.shakeSensitivity}
+              onChange={shakeSensitivity =>
+                setGestureSettings({ shakeSensitivity })
+              }
+              {...segmentedLook}
+              size="sm"
+              fullWidth
+              options={SENSITIVITY_OPTIONS.map(value => ({
+                value,
+                label: t(`evesense.voiceLab.sensitivity.${value}`),
+              }))}
             />
+            <AppText style={styles.settingSubtitle}>
+              {t('evesense.voiceLab.sensitivityHint')}
+            </AppText>
           </View>
+        </AppCard>
+        {renderNotice('shake')}
+
+        <SectionLabel>{t('evesense.voiceLab.touchGroup')}</SectionLabel>
+        <AppCard surface="theme" shadow="none" gap="md">
+          {switchRow({
+            testID: 'switch-double-tap',
+            icon: Hand,
+            title: t('evesense.voiceLab.doubleTapTitle'),
+            subtitle: t('evesense.voiceLab.doubleTapPreference'),
+            value: gestureSettings.doubleTapViewfinder,
+            onChange: value =>
+              setGestureSettings({ doubleTapViewfinder: value }),
+          })}
           {gestureSettings.doubleTapViewfinder && (
-            <View style={styles.actionMappingBox}>
-              {renderActionSelect(gestureSettings.doubleTapAction, opt => {
-                setGestureSettings({ doubleTapAction: opt.id });
-                showToast(`Chạm đúp → ${opt.name}`);
-              })}
+            <View style={styles.nested}>
+              {actionSelect(
+                'touch',
+                t('evesense.voiceLab.doubleTapTitle'),
+                gestureSettings.doubleTapAction,
+                doubleTapAction => setGestureSettings({ doubleTapAction }),
+              )}
             </View>
           )}
-
           <AppDivider />
-
-          <View style={styles.settingRow}>
-            <View style={styles.settingRowLeft}>
-              <View style={[styles.settingIconWrap, styles.iconWrapBlue]}>
-                <Mic size={18} color={Palette.primary[600]} strokeWidth={2} />
-              </View>
-              <View style={styles.settingTextGroup}>
-                <AppText style={styles.settingTitle}>
-                  {t('evesense.voiceLab.holdTitle')}
-                </AppText>
-                <AppText style={styles.settingSubtitle}>
-                  {t('evesense.voiceLab.holdPreference')}
-                </AppText>
-              </View>
-            </View>
-            <AppSwitch
-              value={gestureSettings.holdToTalk}
-              onValueChange={val => {
-                haptics.selection();
-                setGestureSettings({ holdToTalk: val });
-              }}
-            />
-          </View>
+          {switchRow({
+            testID: 'switch-mic-key',
+            icon: Mic,
+            title: t('evesense.voiceLab.holdTitle'),
+            subtitle: t('evesense.voiceLab.holdPreference'),
+            value: gestureSettings.holdToTalk,
+            onChange: value => setGestureSettings({ holdToTalk: value }),
+          })}
           {gestureSettings.holdToTalk && (
-            <View style={styles.actionMappingBox}>
-              {renderActionSelect(gestureSettings.holdToTalkAction, opt => {
-                setGestureSettings({ holdToTalkAction: opt.id });
-                showToast(`Phím micro → ${opt.name}`);
-              })}
+            <View style={styles.nested}>
+              {actionSelect(
+                'touch',
+                t('evesense.voiceLab.holdTitle'),
+                gestureSettings.holdToTalkAction,
+                holdToTalkAction => setGestureSettings({ holdToTalkAction }),
+              )}
             </View>
           )}
-
         </AppCard>
+        {renderNotice('touch')}
 
-        <SectionLabel>Phản hồi</SectionLabel>
+        <SectionLabel>{t('evesense.voiceLab.feedbackGroup')}</SectionLabel>
         <AppCard surface="theme" shadow="none" gap="md">
-
-          <View style={styles.settingRow}>
-            <View style={styles.settingRowLeft}>
-              <View style={[styles.settingIconWrap, styles.iconWrapViolet]}>
-                <Activity size={18} color={Palette.violet[500]} strokeWidth={2} />
-              </View>
-              <View style={styles.settingTextGroup}>
-                <AppText style={styles.settingTitle}>Rung đa nhịp</AppText>
-                <AppText style={styles.settingSubtitle}>
-                  Rung theo nhiều nhịp để phân biệt từng loại phản hồi.
-                </AppText>
-              </View>
-            </View>
-            <AppSwitch
-              value={gestureSettings.spatialHaptics}
-              onValueChange={val => {
-                haptics.selection();
-                setGestureSettings({ spatialHaptics: val });
-              }}
-            />
-          </View>
+          {switchRow({
+            testID: 'switch-haptics',
+            icon: Activity,
+            title: t('evesense.voiceLab.hapticsTitle'),
+            subtitle: t('evesense.voiceLab.hapticsPreference'),
+            note: hapticsEnabled
+              ? undefined
+              : t('evesense.voiceLab.hapticsOff'),
+            value: gestureSettings.spatialHaptics,
+            onChange: value => setGestureSettings({ spatialHaptics: value }),
+          })}
         </AppCard>
       </View>
 
-      {/* 3. VOICE */}
       <View style={styles.section}>
         <SectionLabel>{t('evesense.voiceLab.voiceOptions')}</SectionLabel>
         <AppCard surface="theme" shadow="none" gap="sm">
-          {VOICE_PERSONAS.map(p => {
-            const isSelected = voiceSettings.aiVoice === p.id;
+          {VOICE_OPTIONS.map(voice => {
+            const selected = voiceSettings.aiVoice === voice;
+            const name = t(`evesense.voiceLab.voices.${voice}.name`);
             return (
               <TouchableOpacity
-                key={p.id}
+                key={voice}
+                testID={`voice-${voice}`}
                 activeOpacity={0.8}
                 accessibilityRole="radio"
-                accessibilityLabel={p.name}
-                accessibilityState={{ checked: isSelected }}
-                style={[styles.voiceCard, isSelected && styles.voiceCardSelected]}
-                onPress={() => handleSelectVoice(p.id)}
+                accessibilityLabel={name}
+                accessibilityState={{ checked: selected }}
+                style={[styles.voiceRow, selected && styles.voiceRowSelected]}
+                onPress={() => handleSelectVoice(voice)}
               >
-                <View style={styles.voiceInfoLeft}>
-                  <View
-                    style={[
-                      styles.voiceIconCircle,
-                      createVoiceAccentStyles(theme.primary).icon,
-                    ]}
-                  >
-                    <Volume2 size={18} color={theme.primary} strokeWidth={2.2} />
-                  </View>
-                  <View style={styles.voiceTextGroup}>
-                    <AppText style={styles.voiceName}>{p.name}</AppText>
-                    <AppText style={styles.voiceDesc}>{p.desc}</AppText>
-                  </View>
+                <SoftIcon icon={Volume2} />
+                <View style={styles.settingTextGroup}>
+                  <AppText style={styles.settingTitle}>{name}</AppText>
+                  <AppText style={styles.settingSubtitle}>
+                    {t(`evesense.voiceLab.voices.${voice}.description`)}
+                  </AppText>
                 </View>
-                {isSelected && <Check size={18} color={theme.primary} />}
+                {selected && <Check size={18} color={theme.primary} />}
               </TouchableOpacity>
             );
           })}
         </AppCard>
+        <AppText style={styles.hint}>
+          {t('evesense.voiceLab.voiceNote')}
+        </AppText>
+        {renderNotice('voice')}
 
-        <SectionLabel>Trợ lý</SectionLabel>
-        <AppCard surface="theme" shadow="none" gap="sm">
-          <View style={styles.settingRow}>
-            <View style={styles.settingTextGroup}>
-              <AppText style={styles.settingTitle}>Từ khóa “Hey Eve”</AppText>
-              <AppText style={styles.settingSubtitle}>
-                {t('evesense.voiceLab.wakePreference')}
-              </AppText>
-            </View>
-            <AppSwitch
-              value={voiceSettings.wakeWordEnabled}
-              onValueChange={val => {
-                haptics.selection();
-                setVoiceSettings({ wakeWordEnabled: val });
-              }}
-            />
-          </View>
-          <View style={styles.settingRow}>
-            <View style={styles.settingTextGroup}>
-              <AppText style={styles.settingTitle}>Tự đọc phản hồi</AppText>
-              <AppText style={styles.settingSubtitle}>
-                {t('evesense.voiceLab.ttsPreference')}
-              </AppText>
-            </View>
-            <AppSwitch
-              value={voiceSettings.autoReadResponses}
-              onValueChange={val => {
-                haptics.selection();
-                setVoiceSettings({ autoReadResponses: val });
-              }}
-            />
-          </View>
-          <View style={styles.settingRow}>
-            <View style={styles.settingTextGroup}>
-              <AppText style={styles.settingTitle}>Hội thoại liên tục</AppText>
-              <AppText style={styles.settingSubtitle}>
-                {t('evesense.voiceLab.conversationPreference')}
-              </AppText>
-            </View>
-            <AppSwitch
-              value={voiceSettings.continuousConversation}
-              onValueChange={val => {
-                haptics.selection();
-                setVoiceSettings({ continuousConversation: val });
-              }}
-            />
-          </View>
+        <SectionLabel>{t('evesense.voiceLab.assistantGroup')}</SectionLabel>
+        <AppCard surface="theme" shadow="none" gap="md">
+          {switchRow({
+            testID: 'switch-wake-word',
+            icon: AudioLines,
+            title: t('evesense.voiceLab.wakeTitle'),
+            badge: t('evesense.voiceLab.unsupported'),
+            subtitle: t('evesense.voiceLab.wakePreference'),
+            // Always off: the stored preference has nothing to switch on.
+            value: false,
+          })}
+          <AppDivider />
+          {switchRow({
+            testID: 'switch-auto-read',
+            icon: Volume2,
+            title: t('evesense.voiceLab.ttsTitle'),
+            subtitle: t('evesense.voiceLab.ttsPreference'),
+            value: voiceSettings.autoReadResponses,
+            onChange: value => setVoiceSettings({ autoReadResponses: value }),
+          })}
+          <AppDivider />
+          {switchRow({
+            testID: 'switch-conversation',
+            icon: MessagesSquare,
+            title: t('evesense.voiceLab.conversationTitle'),
+            subtitle: t('evesense.voiceLab.conversationPreference'),
+            value: voiceSettings.continuousConversation,
+            onChange: value =>
+              setVoiceSettings({ continuousConversation: value }),
+          })}
         </AppCard>
       </View>
 
-      {/* 4. RESET */}
-      <AppButton
-        title="Khôi phục mặc định"
-        variant="outline"
-        size="md"
-        leftIcon={<RotateCcw size={16} color={theme.textSecondary} />}
-        onPress={handleResetAll}
-      />
+      {isDeviceModuleAvailable() && (
+        <View style={styles.section}>
+          <SectionLabel>{t('evesense.voiceLab.outsideGroup')}</SectionLabel>
+          <AppListGroup surface="theme" style={styles.group}>
+            <AppListItem
+              testID="gesture-add-widget"
+              title={t('evesense.widget.title')}
+              subtitle={t('evesense.widget.subtitle')}
+              showDivider={false}
+              leading={<SoftIcon icon={LayoutGrid} />}
+              onPress={handleAddWidget}
+            />
+          </AppListGroup>
+        </View>
+      )}
+
+      <View style={styles.footer}>
+        <TextLinkButton
+          testID="reset-gestures"
+          icon={RotateCcw}
+          title={t('evesense.voiceLab.reset')}
+          onPress={handleResetAll}
+        />
+        {renderNotice('reset')}
+      </View>
     </AppScreenLayout>
   );
 };

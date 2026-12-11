@@ -3,18 +3,24 @@ import { ActivityIndicator, View } from 'react-native';
 import { usePreventRemove } from '@react-navigation/native';
 import type { NavigationAction } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
-import { Eye, RotateCcw, Trash2 } from 'lucide-react-native';
+import {
+  Eye,
+  FileText,
+  ListChecks,
+  Pin,
+  RotateCcw,
+  Trash2,
+  Vibrate,
+} from 'lucide-react-native';
 import {
   AppBadge,
   AppButton,
   AppInput,
   AppSelect,
-  AppSwitch,
   AppText,
   ConfirmDialog,
   AppScreenLayout,
   AppCard,
-  AppDivider,
   AppListGroup,
   AppListItem,
 } from '@/components';
@@ -32,9 +38,20 @@ import {
   CATEGORY_COLORS,
   templatePresentation,
 } from '@/screens/TemplateLibrary/presentation';
-import { Disclosure, SectionLabel, SoftIcon } from '@/screens/EveSenseShared';
+import {
+  Disclosure,
+  SectionLabel,
+  SoftIcon,
+  TextLinkButton,
+} from '@/screens/EveSenseShared';
+import {
+  PROVIDERS,
+  webhookHost,
+} from '@/screens/EveSenseSettings/components/ConnectionOverview/ProviderMark';
+import { defaultAiConnection, isAiTemplate } from './aiDestination';
 import { createStyles } from './styles';
 import { ArchiveSettings } from './ArchiveSettings';
+import { SwitchRow } from './SwitchRow';
 
 export const QuickTaskEditorScreen: React.FC<QuickTaskEditorScreenProps> = ({
   navigation,
@@ -63,6 +80,8 @@ export const QuickTaskEditorScreen: React.FC<QuickTaskEditorScreenProps> = ({
     !!taskId && (!existing || existing.templateId !== templateId);
   const dirty = !!draft && JSON.stringify(draft) !== JSON.stringify(original);
   const boundConn = connections.find(c => c.id === draft?.connectionId);
+  const providerName = (provider: keyof typeof PROVIDERS) =>
+    (PROVIDERS[provider] ?? PROVIDERS.custom).name;
 
   useEffect(() => {
     if (hydration !== 'ready' || !template || missingTask || draft) return;
@@ -79,11 +98,11 @@ export const QuickTaskEditorScreen: React.FC<QuickTaskEditorScreenProps> = ({
       : {
           name: t(`evesense.templates.${template.id}.title`),
           ...template.defaults,
-          connectionId: undefined,
+          connectionId: defaultAiConnection(template.id, connections),
         };
     setDraft(initial);
     setOriginal(initial);
-  }, [draft, existing, hydration, missingTask, t, template]);
+  }, [connections, draft, existing, hydration, missingTask, t, template]);
 
   usePreventRemove(!completed && (dirty || saving), ({ data }) => {
     if (saving) return;
@@ -202,10 +221,9 @@ export const QuickTaskEditorScreen: React.FC<QuickTaskEditorScreenProps> = ({
       )}
       {hydration === 'ready' && template && !missingTask && draft && (
         <>
+          <SectionLabel>{t('evesense.editor.previewEyebrow')}</SectionLabel>
+          {/* Only the button itself: where it sends is the field below. */}
           <View style={styles.previewRow}>
-            <AppText style={styles.previewEyebrow}>
-              {t('evesense.editor.previewEyebrow')}
-            </AppText>
             <TaskChip
               testID="quick-task-preview"
               title={
@@ -216,21 +234,9 @@ export const QuickTaskEditorScreen: React.FC<QuickTaskEditorScreenProps> = ({
               color={CATEGORY_COLORS[previewCategory] ?? theme.primary}
               accessibilityLabel={t('evesense.editor.previewEyebrow')}
             />
-            <View style={styles.previewInfo}>
-              <AppText style={styles.previewHint}>
-                {t('evesense.editor.previewHint')}
-              </AppText>
-              <AppBadge
-                label={
-                  boundConn
-                    ? `${boundConn.name} (${boundConn.provider.toUpperCase()})`
-                    : t('evesense.deviceOnly', 'Trên thiết bị')
-                }
-                variant={boundConn ? 'info' : 'neutral'}
-                size="sm"
-                shape="pill"
-              />
-            </View>
+            <AppText style={styles.previewHint}>
+              {t('evesense.editor.previewHint')}
+            </AppText>
           </View>
           <AppInput
             label={t('evesense.nameLabel')}
@@ -250,25 +256,21 @@ export const QuickTaskEditorScreen: React.FC<QuickTaskEditorScreenProps> = ({
             }}
           />
           <AppSelect<string>
-            label={t('evesense.connections.destination', 'Đích tự động hóa')}
-            placeholder={t(
-              'evesense.connections.defaultDestination',
-              'Mặc định (Trên thiết bị)',
-            )}
+            label={t('evesense.connections.destination')}
+            placeholder={t('evesense.connections.defaultDestination')}
             value={draft.connectionId || ''}
             options={[
               {
                 value: '',
-                label: t(
-                  'evesense.connections.defaultDestination',
-                  'Mặc định (Trên thiết bị)',
-                ),
-                sublabel: t('evesense.deviceOnly', 'Trên thiết bị'),
+                label: t('evesense.connections.defaultDestination'),
+                sublabel: t('evesense.deviceOnly'),
               },
               ...connections.map(c => ({
                 value: c.id,
-                label: `[${c.provider.toUpperCase()}] ${c.name}`,
-                sublabel: c.webhookUrl,
+                label: c.name,
+                sublabel: `${providerName(c.provider)} · ${webhookHost(
+                  c.webhookUrl,
+                )}`,
               })),
             ]}
             disabled={saving}
@@ -276,27 +278,39 @@ export const QuickTaskEditorScreen: React.FC<QuickTaskEditorScreenProps> = ({
               setDraft({ ...draft, connectionId: value || undefined })
             }
           />
+          {isAiTemplate(template.id) && !boundConn && (
+            <View style={styles.aiNotice} testID="ai-needs-connection">
+              <AppText accessibilityRole="alert" style={styles.aiNoticeText}>
+                {t('evesense.editor.aiNeedsConnection')}
+              </AppText>
+              {connections.length === 0 && (
+                <TextLinkButton
+                  title={t('evesense.settings.addConnection')}
+                  onPress={() => navigation.navigate('AdvancedSettings')}
+                />
+              )}
+            </View>
+          )}
           <SectionLabel>{t('evesense.editor.whenRun')}</SectionLabel>
-          <AppCard surface="theme" variant="glass" shadow="sm" gap="md">
-            <AppSwitch
-              label={t('evesense.pinLabel')}
-              sublabel={t('evesense.pinDescription')}
-              accessibilityLabel={t('evesense.pinLabel')}
+          <AppListGroup surface="theme" style={styles.group}>
+            <SwitchRow
+              icon={Pin}
+              title={t('evesense.pinLabel')}
+              subtitle={t('evesense.pinDescription')}
               value={draft.pinned}
               disabled={saving}
               onValueChange={pinned => setDraft({ ...draft, pinned })}
             />
-            <AppDivider />
-            <AppSwitch
-              label={t('evesense.reviewLabel')}
-              sublabel={t(
+            <SwitchRow
+              icon={ListChecks}
+              title={t('evesense.reviewLabel')}
+              subtitle={t(
                 template.requiresReview
-                  ? template.defaults.archive
-                    ? 'evesense.archive.reviewRequired'
-                    : 'evesense.reviewRequired'
+                  ? template.handler === 'calendarEditor'
+                    ? 'evesense.reviewRequired'
+                    : 'evesense.archive.reviewRequired'
                   : 'evesense.reviewDescription',
               )}
-              accessibilityLabel={t('evesense.reviewLabel')}
               value={draft.reviewBeforeRun}
               disabled={saving || template.requiresReview}
               onValueChange={reviewBeforeRun =>
@@ -304,54 +318,49 @@ export const QuickTaskEditorScreen: React.FC<QuickTaskEditorScreenProps> = ({
               }
             />
             {template.allowsNote && (
-              <>
-                <AppDivider />
-                <AppSwitch
-                  label={t('evesense.noteLabel')}
-                  sublabel={t('evesense.noteDescription')}
-                  accessibilityLabel={t('evesense.noteLabel')}
-                  value={draft.includeNote}
-                  disabled={saving}
-                  onValueChange={includeNote =>
-                    setDraft({ ...draft, includeNote })
-                  }
-                />
-              </>
+              <SwitchRow
+                icon={FileText}
+                title={t('evesense.noteLabel')}
+                subtitle={t('evesense.noteDescription')}
+                value={draft.includeNote}
+                disabled={saving}
+                onValueChange={includeNote =>
+                  setDraft({ ...draft, includeNote })
+                }
+              />
             )}
-            <AppDivider />
-            <AppSwitch
-              label={t('evesense.feedbackLabel')}
-              sublabel={t('evesense.feedbackDescription')}
-              accessibilityLabel={t('evesense.feedbackLabel')}
+            <SwitchRow
+              icon={Vibrate}
+              title={t('evesense.feedbackLabel')}
+              subtitle={t('evesense.feedbackDescription')}
               value={draft.feedbackEnabled}
               disabled={saving}
               onValueChange={feedbackEnabled =>
                 setDraft({ ...draft, feedbackEnabled })
               }
             />
-          </AppCard>
+          </AppListGroup>
           {draft.archive && <ArchiveSettings value={draft.archive} disabled={saving}
             onChange={archive => setDraft({ ...draft, archive })} />}
           <SectionLabel>{t('evesense.editor.configuration')}</SectionLabel>
           <Disclosure testID="toggle-config-preview" icon={Eye} title={t('evesense.previewTitle')}>
           <AppCard surface="theme" variant="glass" shadow="sm" gap="md">
             <View style={styles.spread}>
-              <AppText variant="subtitle">{t('evesense.previewTitle')}</AppText>
+              <AppText variant="h3" style={styles.configName}>
+                {draft.name.trim() ||
+                  t(`evesense.templates.${template.id}.title`)}
+              </AppText>
               <AppBadge
                 label={
                   boundConn
-                    ? boundConn.provider.toUpperCase()
-                    : t('evesense.deviceOnly', 'Thiết bị')
+                    ? providerName(boundConn.provider)
+                    : t('evesense.deviceOnly')
                 }
                 variant={boundConn ? 'info' : 'neutral'}
                 size="sm"
                 shape="pill"
               />
             </View>
-            <AppText variant="h3">
-              {draft.name.trim() ||
-                t(`evesense.templates.${template.id}.title`)}
-            </AppText>
             <AppText color={theme.textSecondary}>
               {t(
                 draft.reviewBeforeRun
@@ -364,12 +373,14 @@ export const QuickTaskEditorScreen: React.FC<QuickTaskEditorScreenProps> = ({
               color={boundConn ? theme.primary : theme.textSecondary}
             >
               {boundConn
-                ? `${t('evesense.connections.destination', 'Đích gửi')}: ${boundConn.name} (${boundConn.webhookUrl})`
+                ? `${t('evesense.connections.destination')}: ${
+                    boundConn.name
+                  } (${webhookHost(boundConn.webhookUrl)})`
                 : t('evesense.deviceProcessNotice')}
             </AppText>
           </AppCard>
           </Disclosure>
-          <AppListGroup surface="theme">
+          <AppListGroup surface="theme" style={styles.group}>
             <AppListItem
               testID="reset-quick-task"
               title={t('evesense.resetDefaults')}

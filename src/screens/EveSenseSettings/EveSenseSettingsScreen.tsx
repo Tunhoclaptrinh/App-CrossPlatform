@@ -1,11 +1,13 @@
 import React, { useMemo, useState } from 'react';
-import { Alert, View } from 'react-native';
+import { Alert, Platform, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import {
+  ArchiveRestore,
   Globe,
   Hand,
   Languages,
   LayoutGrid,
+  Lock,
   Palette as PaletteIcon,
   ShieldCheck,
   SlidersHorizontal,
@@ -36,6 +38,8 @@ import { ConfigurationBackupPanel } from './components/ConfigurationBackupPanel/
 import { createStyles } from './styles';
 import { ConnectionOverview } from './components/ConnectionOverview/ConnectionOverview';
 import { matchesSettings } from './settingsSearch';
+import { SecuritySheet } from './components/SecuritySheet/SecuritySheet';
+import { securityFacts } from './components/SecuritySheet/securityFacts';
 import { SoftIcon, useTabBarIndicatorInsets } from '@/screens/EveSenseShared';
 import { useSegmentedLook } from '@/screens/EveSenseShared/segmented';
 
@@ -62,6 +66,8 @@ export const EveSenseSettingsScreen: React.FC<EveSenseSettingsScreenProps> = ({
 
   const [searching, setSearching] = useState(false);
   const [query, setQuery] = useState('');
+  const [securityOpen, setSecurityOpen] = useState(false);
+  const [backupOpen, setBackupOpen] = useState(false);
 
   // A row shows when it, or its group heading, matches what was typed.
   const found = (group: string, ...keys: string[]) =>
@@ -120,6 +126,15 @@ export const EveSenseSettingsScreen: React.FC<EveSenseSettingsScreenProps> = ({
       'settings.reduceMotionDescription',
     ),
     data: found('groupData'),
+    security: found(
+      'groupData',
+      'security.title',
+      'security.subtitle',
+      ...securityFacts(Platform.OS).flatMap(item => [
+        item.titleKey,
+        item.bodyKey,
+      ]),
+    ),
     version: found('about', 'brand'),
     localData: found('about', 'settings.localDataTitle', 'settings.localData'),
     uiKit: __DEV__ && found('about', 'settings.uiKit', 'settings.groupDev'),
@@ -328,13 +343,35 @@ export const EveSenseSettingsScreen: React.FC<EveSenseSettingsScreenProps> = ({
       )}
 
       {/* Data */}
-      {show.data && (
-        <View style={styles.section}>
-          <AppText style={styles.groupTitle}>
-            {t('evesense.settings.groupData')}
-          </AppText>
-          <ConfigurationBackupPanel />
-        </View>
+      {(show.data || show.security) && (
+        <AppListGroup
+          style={styles.group}
+          title={t('evesense.settings.groupData')}
+          surface="theme"
+        >
+          {show.security && (
+            <AppListItem
+              testID="open-security-sheet"
+              title={t('evesense.security.title')}
+              subtitle={t('evesense.security.subtitle')}
+              numberOfLinesSubtitle={2}
+              showDivider={show.data}
+              onPress={() => setSecurityOpen(true)}
+              leading={<SoftIcon icon={Lock} />}
+            />
+          )}
+          {show.data && (
+            <AppListItem
+              testID="open-backup-sheet"
+              title={t('evesense.backup.title')}
+              subtitle={t('evesense.backup.description')}
+              numberOfLinesSubtitle={2}
+              showDivider={false}
+              onPress={() => setBackupOpen(true)}
+              leading={<SoftIcon icon={ArchiveRestore} />}
+            />
+          )}
+        </AppListGroup>
       )}
 
       {/* About */}
@@ -371,6 +408,14 @@ export const EveSenseSettingsScreen: React.FC<EveSenseSettingsScreenProps> = ({
           )}
         </AppListGroup>
       )}
+      <ConfigurationBackupPanel
+        visible={backupOpen}
+        onClose={() => setBackupOpen(false)}
+      />
+      <SecuritySheet
+        visible={securityOpen}
+        onClose={() => setSecurityOpen(false)}
+      />
     </AppScreenLayout>
   );
 };

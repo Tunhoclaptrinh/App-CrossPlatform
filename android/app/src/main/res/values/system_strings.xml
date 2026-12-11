@@ -1,0 +1,4 @@
+<resources>
+    <string name="reminder_channel">Reminders</string>
+    <string name="share_rejected">%1$d shared item(s) could not be added: too large or not supported.</string>
+</resources>
