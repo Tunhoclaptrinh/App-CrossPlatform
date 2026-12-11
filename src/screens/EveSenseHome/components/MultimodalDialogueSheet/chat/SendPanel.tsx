@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
-import { TouchableOpacity } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, Clock, HardDriveDownload, EyeOff, SendHorizontal, Split, Wifi, Server } from 'lucide-react-native';
 import { AppButton, AppText } from '@/components';
+import { BorderRadius } from '@/constants';
+import { TextLinkButton } from '@/screens/EveSenseShared/TextLinkButton';
 import type { AutomationConnection } from '@/types/evesense';
 import { Panel, Rows, type RowSpec } from './parts';
 import type { ChatStyles } from './styles';
@@ -83,18 +84,17 @@ export const SendPanel: React.FC<{
           ];
 
   return (
-    <Panel styles={styles} textClose title={t('evesense.chat.send.title')} closeLabel={t('evesense.chat.close')} onClose={onClose} testID="send-panel">
+    <Panel centered styles={styles} textClose title={t('evesense.chat.send.title')} closeLabel={t('evesense.chat.close')} onClose={onClose} testID="send-panel">
       {view !== 'main' && (
-        <TouchableOpacity testID="send-back" accessibilityRole="button" style={styles.textAction} onPress={() => setView('main')}>
-          <ArrowLeft size={16} color={styles.accent} />
-          <AppText style={styles.link}>{t('evesense.chat.send.back')}</AppText>
-        </TouchableOpacity>
+        <TextLinkButton testID="send-back" title={t('evesense.chat.send.back')} icon={ArrowLeft} onPress={() => setView('main')} />
       )}
       <Rows styles={styles} rows={rows} />
       {view === 'main' && !canCloud && <AppText style={styles.centerText}>{t('evesense.chat.send.deviceMode')}</AppText>}
       {view === 'many' && (
         <AppButton
           testID="send-many-confirm"
+          borderRadius={BorderRadius.md}
+          style={styles.primaryButton}
           title={t('evesense.chat.send.manyConfirm', { count: chosen.length })}
           disabled={chosen.length === 0}
           onPress={() => onMany?.(chosen)}

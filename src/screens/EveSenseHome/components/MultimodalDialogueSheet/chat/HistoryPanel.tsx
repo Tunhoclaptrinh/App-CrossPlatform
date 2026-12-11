@@ -2,11 +2,12 @@ import React, { useEffect, useState } from 'react';
 import { TextInput, TouchableOpacity, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Pin, PinOff, Search, Trash2 } from 'lucide-react-native';
-import { AppButton, AppSegmentedControl, AppText } from '@/components';
-import { useSegmentedLook } from '@/screens/EveSenseShared/segmented';
+import { AppButton, AppText } from '@/components';
+import { BorderRadius } from '@/constants';
+import { TextLinkButton } from '@/screens/EveSenseShared/TextLinkButton';
 import { captureDrafts, type SavedCapture } from '@/services/evesense/captureDrafts';
 import { formatVnd } from '@/services/evesense/captureText';
-import { Chip, IconButton, INTENT_ICONS, Panel } from './parts';
+import { Chip, IconButton, INTENT_ICONS, Panel, TextTabs } from './parts';
 import type { ChatStyles } from './styles';
 
 type Filter = 'all' | 'draft' | 'sent' | 'pinned';
@@ -41,7 +42,6 @@ export const HistoryPanel: React.FC<{
   onClose: () => void;
 }> = ({ styles, entries, onResume, onOpenActivity, onClose }) => {
   const { t, i18n } = useTranslation();
-  const segmented = useSegmentedLook();
   const locale = i18n.language.startsWith('vi') ? 'vi-VN' : 'en-US';
   const [filter, setFilter] = useState<Filter>('all');
   const [query, setQuery] = useState('');
@@ -89,9 +89,8 @@ export const HistoryPanel: React.FC<{
           style={styles.searchInput}
         />
       </View>
-      <AppSegmentedControl<Filter>
-        {...segmented}
-        fullWidth
+      <TextTabs<Filter>
+        styles={styles}
         value={filter}
         onChange={setFilter}
         options={(['all', 'draft', 'sent', 'pinned'] as const).map(value => ({ value, label: t(`evesense.chat.history.${value === 'sent' ? 'finished' : value}`) }))}
@@ -138,11 +137,12 @@ export const HistoryPanel: React.FC<{
                     </View>
                     {removing === entry.id && (
                       <View style={styles.buttonRow}>
-                        <AppButton testID={`drafts-keep-${entry.id}`} title={t('evesense.chatDraft.keep')} variant="outline" size="sm" onPress={() => setRemoving(undefined)} />
+                        <TextLinkButton testID={`drafts-keep-${entry.id}`} title={t('evesense.chatDraft.keep')} onPress={() => setRemoving(undefined)} />
                         <AppButton
                           testID={`drafts-confirm-delete-${entry.id}`}
                           title={t('evesense.chatDraft.delete')}
                           variant="danger"
+                          borderRadius={BorderRadius.md}
                           size="sm"
                           onPress={() => {
                             setRemoving(undefined);

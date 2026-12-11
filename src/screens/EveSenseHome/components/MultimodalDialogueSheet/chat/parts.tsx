@@ -1,10 +1,11 @@
 import React, { useEffect, useRef } from 'react';
 import { Animated, Pressable, ScrollView, TouchableOpacity, View } from 'react-native';
 import type { LucideIcon } from 'lucide-react-native';
-import { AlertTriangle, CalendarDays, Check, Package, Receipt, Sparkles, X } from 'lucide-react-native';
+import { AlertTriangle, ArrowLeft, CalendarDays, Check, ChevronRight, Package, Receipt, Sparkles, X } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { AppSwitch, AppText } from '@/components';
-import { useThemeMode } from '@/hooks';
+import { useAppStore, useThemeMode } from '@/hooks';
+import { haptics } from '@/utils/haptics';
 import type { InferredIntent } from '@/types/evesense';
 import type { ChatStyles } from './styles';
 
@@ -35,14 +36,12 @@ export const IconButton: React.FC<{
     onPress={onPress}
     style={[
       styles.iconButton,
-      tone === 'soft' && styles.iconSoft,
-      tone === 'solid' && styles.iconSolid,
       disabled && styles.disabled,
     ]}
   >
     <Icon
       size={20}
-      color={tone === 'solid' ? styles.onPrimary : tone === 'soft' ? styles.accent : tone === 'danger' ? styles.danger : styles.icon}
+      color={tone === 'solid' || tone === 'soft' ? styles.accent : tone === 'danger' ? styles.danger : styles.icon}
     />
   </TouchableOpacity>
 );
@@ -55,19 +54,40 @@ export const Chip: React.FC<{
   selected?: boolean;
   testID?: string;
   disabled?: boolean;
-}> = ({ styles, label, onPress, icon: Icon, selected, testID, disabled }) => (
+  role?: 'button' | 'tab';
+}> = ({ styles, label, onPress, icon: Icon, selected, testID, disabled, role = 'button' }) => (
   <TouchableOpacity
     testID={testID}
-    accessibilityRole="button"
+    accessibilityRole={role}
+    accessibilityLabel={label}
     accessibilityState={{ selected: Boolean(selected), disabled: Boolean(disabled) }}
     disabled={disabled}
     onPress={onPress}
     style={[styles.chip, selected && styles.chipOn, disabled && styles.disabled]}
   >
-    {Icon ? <Icon size={14} color={selected ? styles.onPrimary : styles.accent} /> : null}
+    {Icon ? <Icon size={14} color={styles.accent} /> : null}
     <AppText style={[styles.chipText, selected && styles.chipTextOn]} numberOfLines={1}>{label}</AppText>
   </TouchableOpacity>
 );
+
+/** Screen-local tab choices: text emphasis, retaining tab semantics and selection haptics. */
+export function TextTabs<T extends string>({ styles, value, options, onChange }: {
+  styles: ChatStyles;
+  value: T;
+  options: { value: T; label: string }[];
+  onChange: (value: T) => void;
+}) {
+  const hapticsEnabled = useAppStore(state => state.hapticsEnabled);
+  return (
+    <View accessibilityRole="tablist" style={styles.choiceTabs}>
+      {options.map(option => <Chip key={option.value} styles={styles} role="tab" label={option.label} selected={value === option.value} onPress={() => {
+        if (option.value === value) return;
+        if (hapticsEnabled) haptics.light();
+        onChange(option.value);
+      }} />)}
+    </View>
+  );
+}
 
 const WAVE = [8, 16, 11, 22, 14, 26, 18, 10, 20, 12, 24, 9, 15, 7];
 
@@ -99,13 +119,17 @@ export const Wave: React.FC<{ styles: ChatStyles; inverse?: boolean; live?: bool
   );
 };
 
-/** Bottom panel drawn inside the chat (no nested modal). */
+/** Panel drawn inside the chat's existing modal. Full-screen tools keep their layout. */
 export const Panel: React.FC<{
   styles: ChatStyles;
   title: string;
   closeLabel: string;
   onClose: () => void;
   full?: boolean;
+  centered?: boolean;
+  onBack?: () => void;
+  backLabel?: string;
+  backTestID?: string;
   testID?: string;
   subtitle?: string;
   /** A "Xong" text action instead of the cross, for sheets where nothing needs saving. */
@@ -113,21 +137,30 @@ export const Panel: React.FC<{
   /** A fixed layout (the photo editor) so that dragging never scrolls the page. */
   fixed?: boolean;
   children: React.ReactNode;
-}> = ({ styles, title, closeLabel, onClose, full, testID, subtitle, textClose, fixed, children }) => {
+}> = ({ styles, title, closeLabel, onClose, full, centered, onBack, backLabel, backTestID, testID, subtitle, textClose, fixed, children }) => {
   const { t } = useTranslation();
   return (
-    <View style={styles.overlay} testID={testID}>
-      {!full && <Pressable accessibilityLabel={closeLabel} style={styles.veil} onPress={onClose} />}
-      <View style={full ? styles.panelFull : styles.panel}>
-        {!full && <View style={styles.handle} />}
+    <View style={[styles.overlay, centered && !full && styles.modalOverlay]} testID={testID} accessibilityViewIsModal>
+      {!full && <Pressable testID={testID ? `${testID}-backdrop` : undefined} accessibilityRole="button" accessibilityLabel={closeLabel} style={[styles.veil, centered && styles.modalVeil]} onPress={onClose} />}
+      <View style={full ? styles.panelFull : centered ? styles.panelModal : styles.panel}>
+        {!full && !centered && <View style={styles.handle} />}
         <View style={styles.panelHeader}>
+          {onBack && (
+            <TouchableOpacity testID={backTestID} accessibilityRole="button" accessibilityLabel={backLabel ?? t('evesense.chat.send.back')} onPress={onBack} style={styles.panelHeaderButton}>
+              <ArrowLeft size={20} color={styles.icon} />
+            </TouchableOpacity>
+          )}
           <View style={styles.flex}>
             <AppText style={styles.panelTitle} accessibilityRole="header">{title}</AppText>
             {subtitle ? <AppText style={styles.muted}>{subtitle}</AppText> : null}
           </View>
           {textClose ? (
-            <TouchableOpacity accessibilityRole="button" accessibilityLabel={closeLabel} onPress={onClose} style={styles.textAction}>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel={closeLabel} onPress={onClose} style={[styles.textAction, centered && styles.panelHeaderButton]}>
               <AppText style={styles.link}>{t('evesense.chat.done')}</AppText>
+            </TouchableOpacity>
+          ) : centered ? (
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel={closeLabel} onPress={onClose} style={styles.panelHeaderButton}>
+              <X size={20} color={styles.icon} />
             </TouchableOpacity>
           ) : (
             <IconButton styles={styles} icon={X} label={closeLabel} onPress={onClose} />
@@ -136,7 +169,7 @@ export const Panel: React.FC<{
         {fixed ? (
           <View style={styles.panelFixed}>{children}</View>
         ) : (
-          <ScrollView contentContainerStyle={styles.panelContent} keyboardShouldPersistTaps="handled">
+          <ScrollView key={title} style={centered ? styles.modalScroll : undefined} contentContainerStyle={styles.panelContent} keyboardShouldPersistTaps="handled">
             {children}
           </ScrollView>
         )}
@@ -153,8 +186,9 @@ export interface RowSpec {
   testID?: string;
   disabled?: boolean;
   checked?: boolean;
-  /** One choice of several: shows an empty circle until picked. */
+  /** One choice of several: emphasize the selected text, preserving selection semantics. */
   radio?: boolean;
+  chevron?: boolean;
   tone?: 'danger';
   toggle?: { value: boolean; onChange: (value: boolean) => void };
   onPress?: () => void;
@@ -176,19 +210,16 @@ export const Rows: React.FC<{ styles: ChatStyles; rows: RowSpec[] }> = ({ styles
           <row.icon size={17} color={styles.accent} />
         </View>
         <View style={styles.rowText}>
-          <AppText style={styles.strong}>{row.title}</AppText>
+          <AppText style={[row.radio ? styles.choiceLabel : styles.strong, row.checked && styles.choiceLabelOn]}>{row.title}</AppText>
           {row.subtitle ? <AppText style={styles.muted}>{row.subtitle}</AppText> : null}
         </View>
-        {row.radio ? (
-          <View style={[styles.radio, row.checked && styles.radioOn]}>
-            {row.checked ? <Check size={14} color={styles.onPrimary} /> : null}
-          </View>
-        ) : row.checked ? (
+        {row.checked ? (
           <Check size={18} color={styles.accent} />
         ) : null}
         {row.toggle ? (
           <AppSwitch accessibilityLabel={row.title} value={row.toggle.value} onValueChange={row.toggle.onChange} />
         ) : null}
+        {row.chevron ? <ChevronRight size={18} color={styles.icon} /> : null}
       </TouchableOpacity>
     ))}
   </View>

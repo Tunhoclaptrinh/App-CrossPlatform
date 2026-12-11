@@ -26,6 +26,15 @@ export const EVE_SENSE_TEMPLATES: readonly EveSenseTemplate[] = [
     defaults: { pinned: true, reviewBeforeRun: true, includeNote: true, feedbackEnabled: true },
   },
   {
+    id: 'shared_savings',
+    version: 1,
+    handler: 'gateway',
+    requiredInputs: ['photo'],
+    allowsNote: true,
+    requiresReview: false,
+    defaults: { pinned: true, reviewBeforeRun: true, includeNote: true, feedbackEnabled: true },
+  },
+  {
     id: 'expense',
     version: 1,
     handler: 'gateway',

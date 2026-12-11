@@ -1154,9 +1154,49 @@ Launcher icon (11/12/2026): the moon-rabbit mascot head on a rose gradient, as a
 - Catalog entry `receipt-drive-sheets` (`server/deploy/make/workflows/08_hoa_don_drive_sheets.json`, guide `09_HOA_DON_DON_GIAN_GUIDE.md`): webhook → Google Drive upload → Google Sheets row → reply, with no AI or Apps Script. Amount, vendor and category come from `data.fields` as the user entered them. A first import showed empty File Name and Data (wrong Drive mapper keys, since fixed); the fixed file has not been re-imported.
 
 ## Workflow templates: featured and imported (11/12/2026)
-- The Template library shows "Mẫu quy trình": the bundled `ai-invoice-drive` Make scenario first, then the user's imports. It is also first on the expense template screen (`FEATURED_WORKFLOW_ID`).
+- The Template library shows "Mẫu quy trình": the import button and the user's imports; the bundled `ai-invoice-drive` scenario is only on its own `ai_invoice` template. It is also first on the expense template screen (`FEATURED_WORKFLOW_ID`).
 - Imports (file picker or paste) go through `sanitizeBlueprint` before anything is stored: connections, webhooks, resource ids, e-mail addresses are removed; keys and secrets become `DAN_*` placeholders. Imported templates live in AsyncStorage (`@evesense_custom_templates_v1`, 20 at most), not in `useAppStore` or backups.
 - A template with placeholders offers "Điền khóa": typed values go only into the copied text or saved file and are never stored.
 - The cleaner works by key names and known key formats; a secret under an unusual name can pass, so check a file before sharing it.
 - `ai-invoice-drive` is the Gemini scenario that ran in Make on 11/12/2026 with one synthetic receipt, with account values stripped; the stripped file itself has not been re-imported.
 - `ai_invoice` is its own template (first in the library) and the only workflow on its screen; `ai-invoice-drive` no longer appears under the expense template.
+- Template `shared_savings` + `shared-savings` workflow (`10_quy_tiet_kiem_ai.json`, Make modules only, no script): a transfer screenshot fills the next empty ledger row, deduplicated by transaction code. Asks who sent it (suggestions Tuấn/Kim) when unclear. Not yet imported or run in Make.
+
+## Confirm before sending a photo (11/12/2026)
+- A photo in the chat is read with the existing on-device ML Kit OCR (`captureDetection.ts`): transfer or receipt, amount, transaction code. The matching installed task is selected and `ConfirmCard` asks once; "Thêm chi tiết" opens the full draft. OCR values are shown only; the workflow reads the photo again.
+- A reply starting with "CHƯA GHI" is labelled "Chưa ghi", not completed.
+- Chat options (intent chips, remind, split, keep record, extra field) live in the "+" panel; starter tiles are behind "Xem gợi ý".
+- The task editor accepts a pasted HTTPS webhook and creates the task's own Make connection on save.
+
+### Compact draft card in chat (11/12/2026)
+- `MultimodalDialogueSheet/chat/DraftCard.tsx` uses `chat/draftCardStyles.ts` (`theme.card`, `theme.border` hairline/1px neutral border, 24 dp radius, light shadow): header shows `"Bản nháp"` (preserving sent/waiting status titles) and the `"Loại"` value chip (`draft-field-type`) on the right.
+- Only fields with values render as `>= 44` dp rows; empty editable fields render as compact `+ <Field>` chips retaining their `draft-field-*` testIDs.
+- `DestinationPill` (`draft-destination`) is a single tappable lock line (`"Gửi đến {{destination}}"` / `"Chỉ lưu trên máy, không gửi đi"`), placed after auxiliary rows and above the 48 dp `"Gửi"` button (`confirm-capture`) and 48 dp circular `"⋯"` menu button (`send-menu`).
+
+
+### Layered chat attachment modal — 2026-12-11
+- Screen-local `chat/Panel` opts into `centered` for Attach, Send, Options and Field: 20 dp side margins, 28 dp corners, 85% maximum height, scrollable content and 44 dp header controls. History and Photo editor retain full-screen layouts.
+- Attach keeps `main` / `voice` / `templates` / `other` in the chat so Android Back returns a child layer to main before closing. Reopening starts at main. Preserve every action/testID, disabled/capability guard, draft option and slash command; labels are bilingual and tint follows the active theme.
+- Verification and private emulator screenshots: `docs/eveSense/CHAT_ATTACHMENT_MODAL_2026-12-11.md`. Core/Base is unchanged.
+
+
+### Dynamic capture fields — 2026-12-11
+- EveSenseHome parses bounded `fields` / n8n `data` and optional `fieldSchema` / `missing` from accepted, correlated workflow replies. Gateway forwards only declarative, bounded field data. No prose parsing or automatic send.
+- Screen-local forms for 30 templates are generated from `scripts/gen_templates.py`'s table by `scripts/gen_capture_fields.py`; run with `--check` for drift. Do not edit protected constants.
+- `services/evesense/workflowFields.ts` validates typed values and preserves explicit user edits. `CaptureFields.workflow` survives draft save/resume and queues; `data.fields` also exposes native typed keys. Existing amount/vendor/category controls and testIDs remain.
+- Up to 64 workflow fields and 64 custom fields; custom forms open with their own value (new fields are blank). Required/invalid values block explicit form submission. A tapped ask-back suggestion may ask AI to fill still-missing values. Completed receipts remain read-only.
+- Contract, checks and local emulator evidence: `docs/eveSense/DYNAMIC_CAPTURE_FIELDS_2026-12-11.md`. No Core/store/native/dependency changes or live deployment.
+
+Dynamic-field validation: app lint/tsc clean, 65 suites/551 tests; Gateway 31 tests; workspace 19 tests, 33 workflow artifacts in sync. Bundled n8n code validates and applies confirmed values after extraction. Completed correlated receipts use the returned final values; draft ask-back keeps user edits. See the report for runtime/deployment limits.
+
+### Centered discard dialog in chat (11/12/2026)
+- `MultimodalDialogueSheet/chat/DiscardDialog.tsx` (`chat/discardDialogStyles.ts`) replaces the inline dock banner (`discard-draft-notice`) with a centered modal card (`maxWidth: 326`, 28 dp radius, 56 dp circular document icon, `rgba(43,27,42,0.4)` veil, opaque `Colors.light/dark.card`).
+- Vertical 48 dp full-width actions (`save-capture-draft`, `keep-capture-draft`, `discard-capture-draft`): normal savable drafts show Save/Keep/Discard; `media.audioBusy` shows `"Đang ghi âm"` with Keep recording (primary) and Stop & discard; unsavable drafts hide Save, promote Keep editing to primary, and do not promise saving.
+- Backdrop tap and Android Back always keep editing; `isTransmitting` disables all controls, and storage errors stay visible inside the dialog.
+
+
+### Chat actions as links — 2026-12-11
+- `MultimodalDialogueSheet` follows `CHAT_LINK_STYLE_PROMPT.md`, superseding earlier chat radii: cards/modals use 16 dp, primary buttons 12 dp, at most one filled primary per surface. Attach camera/photo/file actions are unfilled 72 dp icon/text targets.
+- Secondary actions reuse `EveSenseShared/TextLinkButton`; warning discard text stays a ghost button for its error color. Touch targets remain >=44 dp. Single choices use plain text, with selected text bold/accent; selected/disabled/accessibility semantics stay intact.
+- Draft type, empty-field actions and send overflow have no chip fill/border. Discard keeps Save as primary when savable, Keep as primary only in recording/unsavable states. ConfirmCard sender/task choices are text, and only its confirm CTA is filled. Local photo-editor/history/field/options/send controls follow the same rule.
+- Changes stay in the dialogue folder plus the three app documents; the owner explicitly authorized the narrow appearance-assertion update in `__tests__/chat-sheet.test.tsx`. Private evidence: workspace `.local/chat-link-style-2026-12-11/`. No Core/store/native/dependency edits or commit/push.

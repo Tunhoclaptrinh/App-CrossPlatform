@@ -91,6 +91,7 @@ import { generateLocalReply } from '@/services/ai/onDevice/localModel';
 import { dispatchWithArchive } from '@/services/evesense/archiveDispatch';
 import type { DispatchTaskPayload } from '@/services/evesense/dispatcher';
 import { parseSuggestions } from '@/services/evesense/chatTurns';
+import { captureFieldsError, captureFieldValues, hasCaptureFieldContent, parseWorkflowFields } from '@/services/evesense/workflowFields';
 import type { ProcessingState } from '@/services/evesense/deliveryStatus';
 import { missingCaptureInput } from './captureRequirements';
 import { EVE_SENSE_TEMPLATES } from '@/constants/evesenseTemplates';
@@ -148,6 +149,7 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
     message: string;
     reply?: string;
     suggestions?: string[];
+    fields?: import('@/services/evesense/workflowFields').WorkflowField[];
     processingState?: ProcessingState;
   }>({ type: 'idle', message: '' });
   const lastTapRef = useRef(0);
@@ -418,7 +420,7 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
               : 'stationary',
           hapticFeedback: hapticsEnabled,
         },
-        data: { profileId: activeProfile, destination: destinationLabel, ...(fields ? { fields } : null), ...extra },
+        data: { profileId: activeProfile, destination: destinationLabel, ...(fields ? { fields: captureFieldValues(fields) } : null), ...extra },
       };
     },
     [chatMode, activeProfile, selectedTask, currentTriggerSource, hapticsEnabled, destinationLabel],
@@ -427,6 +429,11 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
   const handleConfirmTransmission = useCallback(
     async (capture: CaptureDraft, archiveOnly = false, keepOnDevice = false) => {
       if (!selectedTask || sendingRef.current || hydration !== 'ready') return;
+      const invalid = capture.fields && captureFieldsError(capture.fields);
+      if (invalid) {
+        setTransmissionFeedback({ type: 'error', message: t('evesense.chat.workflow.fixField', { field: invalid }) });
+        return;
+      }
       const missing = missingCaptureInput(selectedTask.templateId, capture);
       if (missing) {
         setTransmissionFeedback({ type: 'error', message: t(`evesense.archive.required.${missing}`) });
@@ -435,7 +442,8 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
       if (
         !capture.note.trim() &&
         !capture.imageBase64 &&
-        !capture.files?.length
+        !capture.files?.length &&
+        !hasCaptureFieldContent(capture.fields)
       ) {
         setTransmissionFeedback({
           type: 'error',
@@ -483,6 +491,8 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
           processingState: result.processingState,
           reply,
           suggestions: cloudReply ? parseSuggestions(result.data) : [],
+          fields: ['accepted', 'completed', 'review_required'].includes(result.processingState ?? '') && result.delivery === 'remote'
+            ? parseWorkflowFields(result.data) : [],
         });
         signalOutcome(captureOutcome(result));
         if (result.success && result.delivery === 'remote' && boundConnection) {
@@ -618,6 +628,13 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
         archive: preset?.defaults.archive ? { ...preset.defaults.archive } : current.archive,
       },
     );
+  };
+
+  /** Confirmation picked another task: same capture (same id), that task's workflow and destination. */
+  const pickTask = (task: QuickTask) => {
+    setSelectedTask(current => current && { ...task, id: current.id });
+    setDestinationId(task.connectionId);
+    setActiveProfile(task.templateId === 'ai_invoice' || task.templateId === 'expense' || task.templateId === 'expense_evidence' ? 'expense' : 'auto');
   };
 
   /** "Keep a record" for this capture only; stays on the device. */
@@ -1018,6 +1035,7 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
           setConfirmationVisible(false);
         }}
         keepThread={keepThread}
+        onPickTask={pickTask}
         shared={shareQueue[0] ?? null}
         onSharedConsumed={() => setShareQueue(queue => queue.slice(1))}
         selectedTask={selectedTask}

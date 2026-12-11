@@ -1,0 +1,1134 @@
+{
+  "split_bill": [
+    {
+      "key": "total",
+      "label": {
+        "vi": "tổng tiền",
+        "en": "total"
+      },
+      "type": "number"
+    },
+    {
+      "key": "merchant",
+      "label": {
+        "vi": "nơi mua",
+        "en": "merchant"
+      },
+      "type": "text"
+    },
+    {
+      "key": "people",
+      "label": {
+        "vi": "người cùng chia",
+        "en": "people"
+      },
+      "type": "json"
+    },
+    {
+      "key": "per_person",
+      "label": {
+        "vi": "mỗi người",
+        "en": "per person"
+      },
+      "type": "number"
+    },
+    {
+      "key": "payer",
+      "label": {
+        "vi": "người trả",
+        "en": "payer"
+      },
+      "type": "text"
+    }
+  ],
+  "debt_note": [
+    {
+      "key": "counterparty",
+      "label": {
+        "vi": "người nợ hoặc cho nợ",
+        "en": "counterparty"
+      },
+      "type": "text"
+    },
+    {
+      "key": "direction",
+      "label": {
+        "vi": "chiều nợ",
+        "en": "direction"
+      },
+      "type": "text",
+      "options": [
+        "toi_no",
+        "no_toi"
+      ]
+    },
+    {
+      "key": "amount",
+      "label": {
+        "vi": "số tiền",
+        "en": "amount"
+      },
+      "type": "number"
+    },
+    {
+      "key": "due_date",
+      "label": {
+        "vi": "hạn thanh toán",
+        "en": "due date"
+      },
+      "type": "date"
+    },
+    {
+      "key": "reason",
+      "label": {
+        "vi": "lý do",
+        "en": "reason"
+      },
+      "type": "text"
+    }
+  ],
+  "utility_bill": [
+    {
+      "key": "provider",
+      "label": {
+        "vi": "nhà cung cấp",
+        "en": "provider"
+      },
+      "type": "text"
+    },
+    {
+      "key": "customer_code",
+      "label": {
+        "vi": "mã khách hàng",
+        "en": "customer code"
+      },
+      "type": "text"
+    },
+    {
+      "key": "period",
+      "label": {
+        "vi": "kỳ",
+        "en": "period"
+      },
+      "type": "text"
+    },
+    {
+      "key": "amount",
+      "label": {
+        "vi": "số tiền",
+        "en": "amount"
+      },
+      "type": "number"
+    },
+    {
+      "key": "due_date",
+      "label": {
+        "vi": "hạn thanh toán",
+        "en": "due date"
+      },
+      "type": "date"
+    }
+  ],
+  "warranty_card": [
+    {
+      "key": "product",
+      "label": {
+        "vi": "sản phẩm",
+        "en": "product"
+      },
+      "type": "text"
+    },
+    {
+      "key": "serial",
+      "label": {
+        "vi": "số serial",
+        "en": "serial number"
+      },
+      "type": "text"
+    },
+    {
+      "key": "purchase_date",
+      "label": {
+        "vi": "ngày mua",
+        "en": "purchase date"
+      },
+      "type": "date"
+    },
+    {
+      "key": "warranty_months",
+      "label": {
+        "vi": "số tháng bảo hành",
+        "en": "warranty months"
+      },
+      "type": "number"
+    },
+    {
+      "key": "store",
+      "label": {
+        "vi": "cửa hàng",
+        "en": "store"
+      },
+      "type": "text"
+    }
+  ],
+  "stock_count": [
+    {
+      "key": "items",
+      "label": {
+        "vi": "danh sách món",
+        "en": "items"
+      },
+      "type": "json"
+    },
+    {
+      "key": "location",
+      "label": {
+        "vi": "vị trí",
+        "en": "location"
+      },
+      "type": "text"
+    },
+    {
+      "key": "low_stock",
+      "label": {
+        "vi": "hàng sắp hết",
+        "en": "low stock"
+      },
+      "type": "json"
+    }
+  ],
+  "asset_handover": [
+    {
+      "key": "asset",
+      "label": {
+        "vi": "tài sản",
+        "en": "asset"
+      },
+      "type": "text"
+    },
+    {
+      "key": "serial",
+      "label": {
+        "vi": "số serial",
+        "en": "serial number"
+      },
+      "type": "text"
+    },
+    {
+      "key": "condition",
+      "label": {
+        "vi": "tình trạng",
+        "en": "condition"
+      },
+      "type": "text"
+    },
+    {
+      "key": "from",
+      "label": {
+        "vi": "bên giao",
+        "en": "from"
+      },
+      "type": "text"
+    },
+    {
+      "key": "to",
+      "label": {
+        "vi": "bên nhận",
+        "en": "to"
+      },
+      "type": "text"
+    },
+    {
+      "key": "handover_date",
+      "label": {
+        "vi": "ngày bàn giao",
+        "en": "handover date"
+      },
+      "type": "date"
+    }
+  ],
+  "price_check": [
+    {
+      "key": "product",
+      "label": {
+        "vi": "sản phẩm",
+        "en": "product"
+      },
+      "type": "text"
+    },
+    {
+      "key": "price",
+      "label": {
+        "vi": "giá",
+        "en": "price"
+      },
+      "type": "number"
+    },
+    {
+      "key": "unit_price",
+      "label": {
+        "vi": "đơn giá",
+        "en": "unit price"
+      },
+      "type": "number"
+    },
+    {
+      "key": "store",
+      "label": {
+        "vi": "cửa hàng",
+        "en": "store"
+      },
+      "type": "text"
+    },
+    {
+      "key": "promotion",
+      "label": {
+        "vi": "khuyến mãi",
+        "en": "promotion"
+      },
+      "type": "text"
+    }
+  ],
+  "medicine_cabinet": [
+    {
+      "key": "name",
+      "label": {
+        "vi": "tên",
+        "en": "name"
+      },
+      "type": "text"
+    },
+    {
+      "key": "strength",
+      "label": {
+        "vi": "hàm lượng",
+        "en": "strength"
+      },
+      "type": "text"
+    },
+    {
+      "key": "quantity",
+      "label": {
+        "vi": "số lượng",
+        "en": "quantity"
+      },
+      "type": "number"
+    },
+    {
+      "key": "expiry_date",
+      "label": {
+        "vi": "hạn dùng",
+        "en": "expiry date"
+      },
+      "type": "date"
+    },
+    {
+      "key": "storage",
+      "label": {
+        "vi": "cách bảo quản",
+        "en": "storage"
+      },
+      "type": "text"
+    }
+  ],
+  "meeting_minutes": [
+    {
+      "key": "topic",
+      "label": {
+        "vi": "chủ đề",
+        "en": "topic"
+      },
+      "type": "text"
+    },
+    {
+      "key": "attendees",
+      "label": {
+        "vi": "người dự",
+        "en": "attendees"
+      },
+      "type": "json"
+    },
+    {
+      "key": "decisions",
+      "label": {
+        "vi": "quyết định",
+        "en": "decisions"
+      },
+      "type": "json"
+    },
+    {
+      "key": "actions",
+      "label": {
+        "vi": "việc được giao",
+        "en": "action items"
+      },
+      "type": "json"
+    }
+  ],
+  "todo_list": [
+    {
+      "key": "tasks",
+      "label": {
+        "vi": "danh sách việc",
+        "en": "tasks"
+      },
+      "type": "json"
+    }
+  ],
+  "daily_report": [
+    {
+      "key": "done",
+      "label": {
+        "vi": "việc đã làm",
+        "en": "done"
+      },
+      "type": "json"
+    },
+    {
+      "key": "blockers",
+      "label": {
+        "vi": "vướng mắc",
+        "en": "blockers"
+      },
+      "type": "json"
+    },
+    {
+      "key": "next",
+      "label": {
+        "vi": "kế hoạch tiếp theo",
+        "en": "next steps"
+      },
+      "type": "json"
+    }
+  ],
+  "follow_up": [
+    {
+      "key": "contact",
+      "label": {
+        "vi": "người liên hệ",
+        "en": "contact"
+      },
+      "type": "text"
+    },
+    {
+      "key": "phone",
+      "label": {
+        "vi": "số điện thoại",
+        "en": "phone"
+      },
+      "type": "text"
+    },
+    {
+      "key": "topic",
+      "label": {
+        "vi": "chủ đề",
+        "en": "topic"
+      },
+      "type": "text"
+    },
+    {
+      "key": "when",
+      "label": {
+        "vi": "thời điểm",
+        "en": "when"
+      },
+      "type": "text"
+    },
+    {
+      "key": "next_action",
+      "label": {
+        "vi": "việc cần làm tiếp",
+        "en": "next action"
+      },
+      "type": "text"
+    }
+  ],
+  "maintenance_request": [
+    {
+      "key": "asset",
+      "label": {
+        "vi": "tài sản",
+        "en": "asset"
+      },
+      "type": "text"
+    },
+    {
+      "key": "location",
+      "label": {
+        "vi": "vị trí",
+        "en": "location"
+      },
+      "type": "text"
+    },
+    {
+      "key": "problem",
+      "label": {
+        "vi": "sự cố",
+        "en": "problem"
+      },
+      "type": "text"
+    },
+    {
+      "key": "severity",
+      "label": {
+        "vi": "mức độ",
+        "en": "severity"
+      },
+      "type": "text",
+      "options": [
+        "thap",
+        "vua",
+        "cao"
+      ]
+    },
+    {
+      "key": "suggested_action",
+      "label": {
+        "vi": "hướng xử lý đề xuất",
+        "en": "suggested action"
+      },
+      "type": "text"
+    }
+  ],
+  "delivery_proof": [
+    {
+      "key": "order_code",
+      "label": {
+        "vi": "mã đơn",
+        "en": "order code"
+      },
+      "type": "text"
+    },
+    {
+      "key": "recipient",
+      "label": {
+        "vi": "người nhận",
+        "en": "recipient"
+      },
+      "type": "text"
+    },
+    {
+      "key": "condition",
+      "label": {
+        "vi": "tình trạng",
+        "en": "condition"
+      },
+      "type": "text"
+    },
+    {
+      "key": "delivered_at",
+      "label": {
+        "vi": "giờ giao",
+        "en": "delivery time"
+      },
+      "type": "text"
+    },
+    {
+      "key": "note",
+      "label": {
+        "vi": "ghi chú",
+        "en": "note"
+      },
+      "type": "text"
+    }
+  ],
+  "site_checkin": [
+    {
+      "key": "site",
+      "label": {
+        "vi": "địa điểm",
+        "en": "site"
+      },
+      "type": "text"
+    },
+    {
+      "key": "arrived_at",
+      "label": {
+        "vi": "giờ đến",
+        "en": "arrival time"
+      },
+      "type": "text"
+    },
+    {
+      "key": "location",
+      "label": {
+        "vi": "vị trí",
+        "en": "location"
+      },
+      "type": "text"
+    },
+    {
+      "key": "people_count",
+      "label": {
+        "vi": "số người",
+        "en": "head count"
+      },
+      "type": "number"
+    },
+    {
+      "key": "safety_notes",
+      "label": {
+        "vi": "ghi chú an toàn",
+        "en": "safety notes"
+      },
+      "type": "text"
+    }
+  ],
+  "customer_visit": [
+    {
+      "key": "customer",
+      "label": {
+        "vi": "khách hàng",
+        "en": "customer"
+      },
+      "type": "text"
+    },
+    {
+      "key": "needs",
+      "label": {
+        "vi": "nhu cầu",
+        "en": "needs"
+      },
+      "type": "json"
+    },
+    {
+      "key": "objections",
+      "label": {
+        "vi": "băn khoăn",
+        "en": "objections"
+      },
+      "type": "json"
+    },
+    {
+      "key": "next_step",
+      "label": {
+        "vi": "bước tiếp theo",
+        "en": "next step"
+      },
+      "type": "text"
+    },
+    {
+      "key": "follow_up_date",
+      "label": {
+        "vi": "ngày hẹn lại",
+        "en": "follow-up date"
+      },
+      "type": "date"
+    }
+  ],
+  "business_card": [
+    {
+      "key": "name",
+      "label": {
+        "vi": "tên",
+        "en": "name"
+      },
+      "type": "text"
+    },
+    {
+      "key": "title",
+      "label": {
+        "vi": "tiêu đề",
+        "en": "title"
+      },
+      "type": "text"
+    },
+    {
+      "key": "company",
+      "label": {
+        "vi": "công ty",
+        "en": "company"
+      },
+      "type": "text"
+    },
+    {
+      "key": "phone",
+      "label": {
+        "vi": "số điện thoại",
+        "en": "phone"
+      },
+      "type": "text"
+    },
+    {
+      "key": "email",
+      "label": {
+        "vi": "email",
+        "en": "email"
+      },
+      "type": "text"
+    },
+    {
+      "key": "address",
+      "label": {
+        "vi": "địa chỉ",
+        "en": "address"
+      },
+      "type": "text"
+    }
+  ],
+  "photo_translate": [
+    {
+      "key": "source_language",
+      "label": {
+        "vi": "ngôn ngữ gốc",
+        "en": "source language"
+      },
+      "type": "text"
+    },
+    {
+      "key": "original_text",
+      "label": {
+        "vi": "chữ gốc",
+        "en": "original text"
+      },
+      "type": "text"
+    },
+    {
+      "key": "translation",
+      "label": {
+        "vi": "bản dịch",
+        "en": "translation"
+      },
+      "type": "text"
+    }
+  ],
+  "document_summary": [
+    {
+      "key": "title",
+      "label": {
+        "vi": "tiêu đề",
+        "en": "title"
+      },
+      "type": "text"
+    },
+    {
+      "key": "summary",
+      "label": {
+        "vi": "tóm tắt",
+        "en": "summary"
+      },
+      "type": "text"
+    },
+    {
+      "key": "key_points",
+      "label": {
+        "vi": "điểm chính",
+        "en": "key points"
+      },
+      "type": "json"
+    },
+    {
+      "key": "deadlines",
+      "label": {
+        "vi": "hạn chót",
+        "en": "deadlines"
+      },
+      "type": "json"
+    },
+    {
+      "key": "risks",
+      "label": {
+        "vi": "rủi ro",
+        "en": "risks"
+      },
+      "type": "json"
+    }
+  ],
+  "study_note": [
+    {
+      "key": "subject",
+      "label": {
+        "vi": "môn hoặc chủ đề",
+        "en": "subject"
+      },
+      "type": "text"
+    },
+    {
+      "key": "key_ideas",
+      "label": {
+        "vi": "ý chính",
+        "en": "key ideas"
+      },
+      "type": "json"
+    },
+    {
+      "key": "definitions",
+      "label": {
+        "vi": "định nghĩa",
+        "en": "definitions"
+      },
+      "type": "json"
+    },
+    {
+      "key": "questions",
+      "label": {
+        "vi": "câu hỏi",
+        "en": "questions"
+      },
+      "type": "json"
+    }
+  ],
+  "idea_note": [
+    {
+      "key": "title",
+      "label": {
+        "vi": "tiêu đề",
+        "en": "title"
+      },
+      "type": "text"
+    },
+    {
+      "key": "summary",
+      "label": {
+        "vi": "tóm tắt",
+        "en": "summary"
+      },
+      "type": "text"
+    },
+    {
+      "key": "tags",
+      "label": {
+        "vi": "nhãn",
+        "en": "tags"
+      },
+      "type": "json"
+    },
+    {
+      "key": "next_experiment",
+      "label": {
+        "vi": "bước thử tiếp theo",
+        "en": "next experiment"
+      },
+      "type": "text"
+    }
+  ],
+  "customer_feedback": [
+    {
+      "key": "customer",
+      "label": {
+        "vi": "khách hàng",
+        "en": "customer"
+      },
+      "type": "text"
+    },
+    {
+      "key": "issue",
+      "label": {
+        "vi": "vấn đề",
+        "en": "issue"
+      },
+      "type": "text"
+    },
+    {
+      "key": "sentiment",
+      "label": {
+        "vi": "thái độ",
+        "en": "sentiment"
+      },
+      "type": "text",
+      "options": [
+        "tich_cuc",
+        "trung_tinh",
+        "tieu_cuc"
+      ]
+    },
+    {
+      "key": "severity",
+      "label": {
+        "vi": "mức độ",
+        "en": "severity"
+      },
+      "type": "text",
+      "options": [
+        "thap",
+        "vua",
+        "cao"
+      ]
+    },
+    {
+      "key": "suggested_reply",
+      "label": {
+        "vi": "câu trả lời gợi ý",
+        "en": "suggested reply"
+      },
+      "type": "text"
+    }
+  ],
+  "expense": [
+    {
+      "key": "total",
+      "label": {
+        "vi": "tổng tiền",
+        "en": "total"
+      },
+      "type": "number"
+    },
+    {
+      "key": "merchant",
+      "label": {
+        "vi": "nơi mua",
+        "en": "merchant"
+      },
+      "type": "text"
+    },
+    {
+      "key": "date",
+      "label": {
+        "vi": "ngày",
+        "en": "date"
+      },
+      "type": "date"
+    },
+    {
+      "key": "category",
+      "label": {
+        "vi": "nhóm chi",
+        "en": "category"
+      },
+      "type": "text"
+    },
+    {
+      "key": "items",
+      "label": {
+        "vi": "danh sách món",
+        "en": "items"
+      },
+      "type": "json"
+    }
+  ],
+  "inventory": [
+    {
+      "key": "item",
+      "label": {
+        "vi": "đồ vật",
+        "en": "item"
+      },
+      "type": "text"
+    },
+    {
+      "key": "location",
+      "label": {
+        "vi": "vị trí",
+        "en": "location"
+      },
+      "type": "text"
+    },
+    {
+      "key": "description",
+      "label": {
+        "vi": "mô tả",
+        "en": "description"
+      },
+      "type": "text"
+    }
+  ],
+  "expense_evidence": [
+    {
+      "key": "total",
+      "label": {
+        "vi": "tổng tiền",
+        "en": "total"
+      },
+      "type": "number"
+    },
+    {
+      "key": "merchant",
+      "label": {
+        "vi": "nơi mua",
+        "en": "merchant"
+      },
+      "type": "text"
+    },
+    {
+      "key": "date",
+      "label": {
+        "vi": "ngày",
+        "en": "date"
+      },
+      "type": "date"
+    },
+    {
+      "key": "category",
+      "label": {
+        "vi": "nhóm chi",
+        "en": "category"
+      },
+      "type": "text"
+    },
+    {
+      "key": "items",
+      "label": {
+        "vi": "danh sách món",
+        "en": "items"
+      },
+      "type": "json"
+    }
+  ],
+  "conversation_journal": [
+    {
+      "key": "title",
+      "label": {
+        "vi": "tiêu đề",
+        "en": "title"
+      },
+      "type": "text"
+    },
+    {
+      "key": "summary",
+      "label": {
+        "vi": "tóm tắt",
+        "en": "summary"
+      },
+      "type": "text"
+    },
+    {
+      "key": "tags",
+      "label": {
+        "vi": "nhãn",
+        "en": "tags"
+      },
+      "type": "json"
+    }
+  ],
+  "document_archive": [
+    {
+      "key": "title",
+      "label": {
+        "vi": "tiêu đề",
+        "en": "title"
+      },
+      "type": "text"
+    },
+    {
+      "key": "document_type",
+      "label": {
+        "vi": "loại tài liệu",
+        "en": "document type"
+      },
+      "type": "text"
+    },
+    {
+      "key": "summary",
+      "label": {
+        "vi": "tóm tắt",
+        "en": "summary"
+      },
+      "type": "text"
+    }
+  ],
+  "field_report": [
+    {
+      "key": "incident",
+      "label": {
+        "vi": "sự việc",
+        "en": "incident"
+      },
+      "type": "text"
+    },
+    {
+      "key": "location",
+      "label": {
+        "vi": "vị trí",
+        "en": "location"
+      },
+      "type": "text"
+    },
+    {
+      "key": "severity",
+      "label": {
+        "vi": "mức độ",
+        "en": "severity"
+      },
+      "type": "text",
+      "options": [
+        "thap",
+        "vua",
+        "cao"
+      ]
+    },
+    {
+      "key": "action",
+      "label": {
+        "vi": "hướng xử lý",
+        "en": "action"
+      },
+      "type": "text"
+    }
+  ],
+  "ai_invoice": [
+    {
+      "key": "total",
+      "label": {
+        "vi": "tổng tiền",
+        "en": "total"
+      },
+      "type": "number"
+    },
+    {
+      "key": "merchant",
+      "label": {
+        "vi": "nơi mua",
+        "en": "merchant"
+      },
+      "type": "text"
+    },
+    {
+      "key": "date",
+      "label": {
+        "vi": "ngày",
+        "en": "date"
+      },
+      "type": "date"
+    },
+    {
+      "key": "category",
+      "label": {
+        "vi": "nhóm chi",
+        "en": "category"
+      },
+      "type": "text"
+    },
+    {
+      "key": "items",
+      "label": {
+        "vi": "danh sách món",
+        "en": "items"
+      },
+      "type": "json"
+    }
+  ],
+  "shared_savings": [
+    {
+      "key": "amount",
+      "label": {
+        "vi": "số tiền",
+        "en": "amount"
+      },
+      "type": "number"
+    },
+    {
+      "key": "from",
+      "label": {
+        "vi": "bên giao",
+        "en": "from"
+      },
+      "type": "text"
+    },
+    {
+      "key": "date",
+      "label": {
+        "vi": "ngày",
+        "en": "date"
+      },
+      "type": "date"
+    },
+    {
+      "key": "note",
+      "label": {
+        "vi": "ghi chú",
+        "en": "note"
+      },
+      "type": "text"
+    }
+  ]
+}

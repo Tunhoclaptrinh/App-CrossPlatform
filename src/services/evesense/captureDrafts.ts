@@ -13,6 +13,8 @@ export interface CaptureFields {
   location?: string;
   /** Fields the user named. */
   custom?: { label: string; value: string }[];
+  /** Declarative fields from the selected template or a reviewed workflow reply. */
+  workflow?: import('./workflowFields').WorkflowField[];
 }
 
 export interface SavedCapture {

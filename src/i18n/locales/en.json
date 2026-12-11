@@ -77,6 +77,21 @@
       "conversation": "Conversation message"
     },
     "templates": {
+      "shared_savings": {
+        "title": "Shared savings fund",
+        "summary": "Send a transfer screenshot: AI reads the code and amount into the ledger.",
+        "output": "A row in the savings ledger with the transaction code and photo link.",
+        "destination": "Phone → Make → Drive → Gemini → Google Sheets ledger.",
+        "requirements": "The Make scenario set up; a Google account; a Gemini key.",
+        "costs": "Make and Gemini are billed by your own plan.",
+        "pending": "You can save configuration now. Photo capture and Gateway connections are not available in this version.",
+        "prompt": "Point camera at receipt for OCR scan",
+        "subPrompt": "AI extracts totals & syncs to Google Sheets",
+        "targetSystem": "Make → Drive, Sheets",
+        "fields": "transaction code, amount, date, bank, sender",
+        "check": "amount",
+        "rule": ""
+      },
       "ai_invoice": {
         "title": "Snap a receipt, AI fills the sheet",
         "summary": "Just send a photo: it is saved to Drive and AI adds it to your expense sheet.",
@@ -834,10 +849,15 @@
       "wrongPassword": "Wrong password or the backup was altered. Current data is unchanged."
     },
     "chatDraft": {
-      "discardTitle": "Discard the unsent draft?",
-      "discardDescription": "Closing will discard this draft's text, photo and files. Keep editing to retain your content.",
-      "discardWhileRecording": "Audio capture or dictation is still in progress. Discarding cancels the session and removes this draft.",
+      "discardTitle": "Save this draft?",
+      "discardDescription": "You haven't sent this yet. Save it to continue later.",
+      "discardRecordingTitle": "Recording in progress",
+      "discardWhileRecording": "Closing now will lose the current recording.",
+      "discardUnsavableTitle": "Discard draft?",
+      "discardUnsavableDescription": "This content cannot be saved as a draft. Closing will discard it.",
       "keepEditing": "Keep editing",
+      "keepRecording": "Keep recording",
+      "stopAndDiscard": "Stop and discard",
       "discard": "Discard draft",
       "unsent": "Draft",
       "confirmedContent": "Content for this request",
@@ -1260,6 +1280,20 @@
       },
       "runtimeLinkedWithModel": "llama.rn {{version}} runtime linked (experimental) with a model on this device. The lightweight recogniser keeps working."
     },
+    "confirm": {
+      "ideas": "Show ideas",
+      "hideIdeas": "Hide ideas",
+      "webhook": "Paste this template's webhook (one per template)",
+      "notWritten": "Not written",
+      "save": "Yes, keep on phone",
+      "title": "This looks like",
+      "amount": "Amount",
+      "code": "Transaction code",
+      "destination": "Send to",
+      "send": "Yes, send",
+      "change": "Change task",
+      "details": "Add details"
+    },
     "workflowTemplates": {
       "fill": "Fill in keys",
       "fillHint": "What you type only goes into the copied text or saved file; the app keeps none of it. The filled file contains your keys: delete it after importing into Make/n8n and do not share it.",
@@ -1559,7 +1593,7 @@
         }
       },
       "today": "Today {{time}}",
-      "draftTitle": "DRAFT · NOT SENT",
+      "draftTitle": "Draft",
       "sentTitle": "CONFIRMED",
       "add": "Add",
       "photoCount": "{{count}} photo",
@@ -1619,6 +1653,7 @@
       "keepArchive": "Keep a record",
       "send": {
         "title": "Ways to send",
+        "otherWays": "Other ways to send",
         "now": "Send now",
         "later": "Send later",
         "queueHint": "Sent while the app is open",
@@ -1673,6 +1708,34 @@
         }
       },
       "addTitle": "Add content",
+      "workflow": {
+        "requiredHint": "Complete this field before sending again.",
+        "true": "Yes",
+        "false": "No",
+        "dateHint": "Use YYYY-MM-DD, for example 2026-12-11.",
+        "jsonHint": "For lists and tables, keep brackets, commas and quotation marks intact.",
+        "clear": "Clear value",
+        "fixField": "Check “{{field}}” before sending.",
+        "limit": "Up to {{count}} custom fields.",
+        "errors": {
+          "required": "Enter a value for this field.",
+          "number": "Enter a valid number using a decimal point.",
+          "date": "Enter a valid date in YYYY-MM-DD format.",
+          "json": "The list/table is invalid or too large.",
+          "choice": "Choose a value from the list."
+        }
+      },
+      "attach": {
+        "title": "Add to this capture",
+        "voice": "Voice",
+        "dictate": "Speech to text",
+        "templates": "Use a template",
+        "other": "More",
+        "captureOptions": "Options for this capture",
+        "scan": "Scan text from a photo",
+        "location": "Current location",
+        "addField": "Add a field"
+      },
       "often": "Often: {{value}}",
       "customName": "Field name, e.g. Project",
       "customValue": "Content",
@@ -1719,6 +1782,8 @@
         "queued": "Waiting to send"
       },
       "sendNow": "Send",
+      "sendToDestination": "Send to {{destination}}",
+      "localOnlyDestination": "Save on this phone only, nothing sent",
       "tapToEdit": "tap to edit",
       "morePlaceholder": "Add more…",
       "lockedHint": "Tap the square to stop and add it to the draft",

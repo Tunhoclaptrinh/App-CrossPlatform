@@ -77,6 +77,21 @@
       "conversation": "Lời nhắn hội thoại"
     },
     "templates": {
+      "shared_savings": {
+        "title": "Quỹ tiết kiệm chung",
+        "summary": "Gửi ảnh chuyển khoản: AI đọc mã giao dịch, số tiền và điền vào sổ.",
+        "output": "Một dòng trong sổ tiết kiệm, có mã giao dịch và link ảnh.",
+        "destination": "Điện thoại → Make → Drive → Gemini → sổ Google Sheets.",
+        "requirements": "Kịch bản Make đã cài; tài khoản Google; khóa Gemini.",
+        "costs": "Make và Gemini tính theo gói bạn dùng.",
+        "pending": "Hiện có thể lưu cấu hình. Chụp ảnh và kết nối Gateway chưa khả dụng trong bản này.",
+        "prompt": "Lia camera vào hóa đơn để quét OCR",
+        "subPrompt": "AI tự động bóc tách số tiền & lưu Google Sheets",
+        "targetSystem": "Make → Drive, Sheets",
+        "fields": "mã giao dịch, số tiền, ngày, ngân hàng, người gửi",
+        "check": "số tiền",
+        "rule": ""
+      },
       "ai_invoice": {
         "title": "Chụp hóa đơn, AI ghi bảng",
         "summary": "Chỉ cần gửi ảnh: lưu Drive, AI đọc số tiền và ghi vào bảng chi tiêu.",
@@ -834,10 +849,15 @@
       "wrongPassword": "Sai mật khẩu hoặc bản sao đã bị sửa. Dữ liệu hiện tại chưa thay đổi."
     },
     "chatDraft": {
-      "discardTitle": "Bỏ bản nháp chưa gửi?",
-      "discardDescription": "Chữ, ảnh và tệp trong lượt này sẽ bị bỏ khi đóng. Chọn tiếp tục sửa để giữ nội dung.",
-      "discardWhileRecording": "Phiên thu âm hoặc nhập giọng nói chưa kết thúc. Bỏ bản nháp sẽ hủy phiên và bỏ nội dung lượt này.",
+      "discardTitle": "Lưu bản nháp?",
+      "discardDescription": "Bạn chưa gửi nội dung này. Lưu lại để viết tiếp sau.",
+      "discardRecordingTitle": "Đang ghi âm",
+      "discardWhileRecording": "Đóng bây giờ sẽ mất đoạn đang ghi.",
+      "discardUnsavableTitle": "Bỏ bản nháp?",
+      "discardUnsavableDescription": "Nội dung này không lưu nháp được. Đóng sẽ bỏ toàn bộ.",
       "keepEditing": "Tiếp tục sửa",
+      "keepRecording": "Tiếp tục ghi",
+      "stopAndDiscard": "Dừng và bỏ",
       "discard": "Bỏ bản nháp",
       "unsent": "Bản nháp",
       "confirmedContent": "Nội dung lượt này",
@@ -1254,6 +1274,20 @@
       },
       "runtimeLinkedWithModel": "Bộ chạy llama.rn {{version}} đã liên kết (thử nghiệm) và có model trên máy. Bộ nhận diện gọn nhẹ vẫn hoạt động."
     },
+    "confirm": {
+      "ideas": "Xem gợi ý",
+      "hideIdeas": "Ẩn gợi ý",
+      "webhook": "Dán webhook của mẫu này (mỗi mẫu một webhook)",
+      "notWritten": "Chưa ghi",
+      "save": "Đúng, lưu trên máy",
+      "title": "Mình hiểu đây là",
+      "amount": "Số tiền",
+      "code": "Mã giao dịch",
+      "destination": "Gửi đến",
+      "send": "Đúng, gửi",
+      "change": "Đổi tác vụ",
+      "details": "Thêm chi tiết"
+    },
     "workflowTemplates": {
       "fill": "Điền khóa",
       "fillHint": "Giá trị bạn điền chỉ vào bản sao chép hoặc file xuất ra, app không lưu. Bản đã điền có chứa khóa: nhập vào Make/n8n xong thì xóa file và đừng gửi cho ai.",
@@ -1553,7 +1587,7 @@
         }
       },
       "today": "Hôm nay {{time}}",
-      "draftTitle": "BẢN NHÁP · CHƯA GỬI",
+      "draftTitle": "Bản nháp",
       "sentTitle": "ĐÃ XÁC NHẬN",
       "add": "Thêm",
       "photoCount": "{{count}} ảnh",
@@ -1613,6 +1647,7 @@
       "keepArchive": "Lưu hồ sơ",
       "send": {
         "title": "Cách gửi",
+        "otherWays": "Cách gửi khác",
         "now": "Gửi ngay",
         "later": "Hẹn giờ gửi",
         "queueHint": "Gửi khi ứng dụng đang mở",
@@ -1667,6 +1702,34 @@
         }
       },
       "addTitle": "Thêm nội dung",
+      "workflow": {
+        "requiredHint": "Trường này cần có trước khi gửi lại.",
+        "true": "Có",
+        "false": "Không",
+        "dateHint": "Nhập ngày theo dạng YYYY-MM-DD, ví dụ 2026-12-11.",
+        "jsonHint": "Danh sách hoặc bảng dữ liệu: giữ đúng dấu ngoặc, dấu phẩy và dấu nháy.",
+        "clear": "Xóa giá trị",
+        "fixField": "Kiểm tra trường “{{field}}” trước khi gửi.",
+        "limit": "Tối đa {{count}} trường riêng.",
+        "errors": {
+          "required": "Hãy nhập giá trị cho trường này.",
+          "number": "Nhập số hợp lệ; dùng dấu chấm cho phần thập phân.",
+          "date": "Nhập ngày hợp lệ theo dạng YYYY-MM-DD.",
+          "json": "Danh sách/bảng dữ liệu chưa đúng định dạng hoặc quá dài.",
+          "choice": "Hãy chọn một giá trị trong danh sách."
+        }
+      },
+      "attach": {
+        "title": "Thêm vào lần ghi này",
+        "voice": "Giọng nói",
+        "dictate": "Nói thành chữ",
+        "templates": "Dùng mẫu",
+        "other": "Khác",
+        "captureOptions": "Tùy chọn cho bản này",
+        "scan": "Quét chữ từ ảnh",
+        "location": "Vị trí hiện tại",
+        "addField": "Thêm trường"
+      },
       "often": "Hay dùng: {{value}}",
       "customName": "Tên trường, ví dụ: Dự án",
       "customValue": "Nội dung",
@@ -1713,6 +1776,8 @@
         "queued": "Đang chờ gửi"
       },
       "sendNow": "Gửi",
+      "sendToDestination": "Gửi đến {{destination}}",
+      "localOnlyDestination": "Chỉ lưu trên máy, không gửi đi",
       "tapToEdit": "chạm để sửa",
       "morePlaceholder": "Bổ sung thêm…",
       "lockedHint": "Chạm nút vuông để dừng và thêm vào bản nháp",

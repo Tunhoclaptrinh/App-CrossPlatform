@@ -48,6 +48,7 @@ import {
   PROVIDERS,
   webhookHost,
 } from '@/screens/EveSenseSettings/components/ConnectionOverview/ProviderMark';
+import { classifyEndpoint } from '@/services/security/endpoint';
 import { defaultAiConnection, isAiTemplate } from './aiDestination';
 import { createStyles } from './styles';
 import { ArchiveSettings } from './ArchiveSettings';
@@ -74,11 +75,13 @@ export const QuickTaskEditorScreen: React.FC<QuickTaskEditorScreenProps> = ({
   const [completed, setCompleted] = useState(false);
   const [nameError, setNameError] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [webhook, setWebhook] = useState('');
+  const [webhookError, setWebhookError] = useState(false);
   const [dialog, setDialog] = useState<'discard' | 'delete' | null>(null);
   const [leaveAction, setLeaveAction] = useState<NavigationAction | null>(null);
   const missingTask =
     !!taskId && (!existing || existing.templateId !== templateId);
-  const dirty = !!draft && JSON.stringify(draft) !== JSON.stringify(original);
+  const dirty = !!draft && (JSON.stringify(draft) !== JSON.stringify(original) || Boolean(webhook.trim()));
   const boundConn = connections.find(c => c.id === draft?.connectionId);
   const providerName = (provider: keyof typeof PROVIDERS) =>
     (PROVIDERS[provider] ?? PROVIDERS.custom).name;
@@ -123,12 +126,21 @@ export const QuickTaskEditorScreen: React.FC<QuickTaskEditorScreenProps> = ({
     }
     setNameError(false);
     setError(null);
+    const url = webhook.trim();
+    if (url && classifyEndpoint(url) !== 'https') {
+      setWebhookError(true);
+      return;
+    }
     submitting.current = true;
     setSaving(true);
     try {
+      // A pasted webhook becomes this task's own connection, so installing takes one step.
+      const connectionId = url
+        ? await useAppStore.getState().saveConnection({ name: parsed.data.name, provider: 'make', webhookUrl: url })
+        : parsed.data.connectionId;
       await useAppStore
         .getState()
-        .saveQuickTask({ templateId, taskId, settings: parsed.data });
+        .saveQuickTask({ templateId, taskId, settings: { ...parsed.data, connectionId } });
       setCompleted(true);
     } catch (cause) {
       setError(
@@ -278,7 +290,24 @@ export const QuickTaskEditorScreen: React.FC<QuickTaskEditorScreenProps> = ({
               setDraft({ ...draft, connectionId: value || undefined })
             }
           />
-          {isAiTemplate(template.id) && !boundConn && (
+          {template.handler === 'gateway' && !boundConn && (
+            <AppInput
+              label={t('evesense.confirm.webhook')}
+              accessibilityLabel={t('evesense.confirm.webhook')}
+              testID="quick-task-webhook"
+              placeholder="https://hook.eu1.make.com/…"
+              value={webhook}
+              autoCapitalize="none"
+              autoCorrect={false}
+              disabled={saving}
+              error={webhookError ? t('evesense.connections.urlInvalid') : undefined}
+              onChangeText={value => {
+                setWebhook(value);
+                setWebhookError(false);
+              }}
+            />
+          )}
+          {isAiTemplate(template.id) && !boundConn && !webhook.trim() && (
             <View style={styles.aiNotice} testID="ai-needs-connection">
               <AppText accessibilityRole="alert" style={styles.aiNoticeText}>
                 {t('evesense.editor.aiNeedsConnection')}
