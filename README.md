@@ -730,3 +730,7 @@ Số tiền đọc được từ ảnh hóa đơn xuất hiện trong “Thêm c
 ## Tiêu đề chat theo tác vụ — 11/12/2026
 
 Mở tác vụ đã cài như Ghi nợ, cho vay hoặc đổi tác vụ trên thẻ xác nhận ảnh sẽ hiện đúng tên ở tiêu đề chat và dòng Loại của bản nháp, kể cả tên bạn tự đặt. Chế độ Tự động chưa chọn tác vụ vẫn hiện Ghi chép mới.
+
+## Hoạt động: tab Trên máy và Hồ sơ
+
+Hành động phụ là chữ liên kết, không có nút đặc. Hồ sơ: chạm dòng để mở, mũi tên chỉ hiện Đóng/Xóa mà không đọc tệp (hồ sơ hỏng vẫn xóa được). Thanh chuyển tab gạch chân chỉ đổi qua props ở `ActivityScreen`.

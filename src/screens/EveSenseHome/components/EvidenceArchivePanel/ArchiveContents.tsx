@@ -2,7 +2,8 @@ import React, { useMemo, useState } from 'react';
 import { Image, View } from 'react-native';
 import { FileText, ImageIcon } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
-import { AppButton, AppText } from '@/components';
+import { AppText } from '@/components';
+import { TextLinkButton } from '@/screens/EveSenseShared';
 import { useThemeMode } from '@/hooks';
 import type { evidenceArchive } from '@/services/evesense/evidenceArchiveStorage';
 import { formatArchiveBytes } from './presentation';
@@ -137,28 +138,25 @@ export function ArchiveContents({
         </View>
       ))}
       {data.messages.length > messageLimit && (
-        <AppButton
+        <TextLinkButton
           testID="archive-more-messages"
           title={t('evesense.archive.moreMessages', {
             count: Math.min(10, data.messages.length - messageLimit),
           })}
-          variant="outline"
           onPress={() => setMessageLimit(value => value + 10)}
         />
       )}
       {messageLimit > 10 && (
-        <AppButton
+        <TextLinkButton
           testID="archive-collapse-messages"
           title={t('evesense.archive.lessMessages')}
-          variant="ghost"
           onPress={() => setMessageLimit(10)}
         />
       )}
       {data.messages.length > 0 && (
-        <AppButton
+        <TextLinkButton
           testID="share-archive-conversation"
           title={t('evesense.archive.shareText')}
-          variant="outline"
           disabled={busy}
           onPress={onShare}
         />
@@ -175,11 +173,10 @@ export function ArchiveContents({
         />
       ))}
       {(data.entry.cloudFileIds ?? []).map((id, index) => (
-        <AppButton
+        <TextLinkButton
           key={id}
           testID={`archive-drive-${data.entry.id}-${index}`}
           title={t('evesense.archive.openDrive', { number: index + 1 })}
-          variant="outline"
           disabled={busy}
           onPress={() => onDrive(id)}
         />
