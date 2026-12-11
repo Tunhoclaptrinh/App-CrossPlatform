@@ -725,3 +725,8 @@ Modal thêm nội dung, thẻ bản nháp, hỏi lưu nháp và xác nhận ản
 ## Giữ số tiền từ ảnh khi mở bản nháp — 11/12/2026
 
 Số tiền đọc được từ ảnh hóa đơn xuất hiện trong “Thêm chi tiết”, dữ liệu lưu tại máy và nội dung gửi đã xác nhận. Đổi tác vụ giữ số và ảnh; bỏ/đổi ảnh xóa số tự điền cũ, còn số bạn sửa hoặc chủ động xóa trống được giữ. Ảnh và báo cáo kiểm tra nằm local tại `.local/photo-amount-fix-2026-12-11/` trong workspace.
+
+
+## Tiêu đề chat theo tác vụ — 11/12/2026
+
+Mở tác vụ đã cài như Ghi nợ, cho vay hoặc đổi tác vụ trên thẻ xác nhận ảnh sẽ hiện đúng tên ở tiêu đề chat và dòng Loại của bản nháp, kể cả tên bạn tự đặt. Chế độ Tự động chưa chọn tác vụ vẫn hiện Ghi chép mới.

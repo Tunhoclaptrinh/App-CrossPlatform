@@ -752,7 +752,8 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
   );
   const archive = selectedTask?.archive;
   const sensitive = maskSensitive(note) !== note;
-  const title = archive?.enabled ? selectedTask!.name : inferredIntent === 'auto' ? t('evesense.chat.newTitle') : activeProfileLabel;
+  const installedTaskName = installed.some(task => task.name === selectedTask?.name) ? selectedTask?.name : undefined;
+  const title = archive?.enabled ? selectedTask!.name : installedTaskName ?? (inferredIntent === 'auto' ? t('evesense.chat.newTitle') : activeProfileLabel);
   const count = notes.length + (inputQuestion.trim() && editingId === null ? 1 : 0) + (attachment ? 1 : 0) + media.files.length;
   const showDraft = (hasContent || completed) && !closeConfirmation;
   // The draft card already names the destination, so the header does not repeat it.
@@ -808,7 +809,7 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
     );
   const editField = (field: EditableField) => (busy ? undefined : () => openPanel({ field }));
   const rows: DraftRow[] = [
-    { id: 'type', label: t('evesense.chat.fields.type'), value: activeProfileLabel, onPress: busy ? undefined : onSelectIntent ? () => openPanel({ field: 'type' }) : () => openPanel('attach') },
+    { id: 'type', label: t('evesense.chat.fields.type'), value: installedTaskName ?? activeProfileLabel, onPress: busy ? undefined : onSelectIntent ? () => openPanel({ field: 'type' }) : () => openPanel('attach') },
     ...(isExpense ? [{ id: 'amount', label: t('evesense.chat.fields.amount'), value: amount ?? t('evesense.chat.add'), onPress: editField('amount') }] : []),
     ...(isExpense || fields.vendor !== undefined || fields.workflow?.some(field => standardFieldKey(field.key) === 'vendor')
       ? [{ id: 'vendor', label: t('evesense.chat.fields.vendor'), value: vendor || t('evesense.chat.add'), onPress: editField('vendor') }] : []),

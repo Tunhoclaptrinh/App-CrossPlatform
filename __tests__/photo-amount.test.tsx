@@ -18,6 +18,7 @@ const expense: QuickTask = {
   createdAt: '2026-12-11T00:00:00Z', updatedAt: '2026-12-11T00:00:00Z',
 };
 const evidence: QuickTask = { ...expense, id: 'evidence-qa', templateId: 'expense_evidence', name: 'Hóa đơn có minh chứng' };
+const debt: QuickTask = { ...expense, id: 'debt-qa', templateId: 'debt_note', name: 'Ghi nợ, cho vay' };
 const invoice = 'HÓA ĐƠN QA\nTỔNG CỘNG: 45.000 đ';
 let view: TestRenderer.ReactTestRenderer;
 let props: MultimodalDialogueSheetProps;
@@ -25,6 +26,7 @@ const draftChange = jest.fn<void, [CaptureDraft]>();
 const dispatch = jest.fn<Promise<void>, [CaptureDraft]>();
 const button = (id: string) => view.root.findAll(node => node.props.testID === id && typeof node.props.onPress === 'function')[0];
 const latest = () => draftChange.mock.calls.at(-1)![0];
+const title = () => view.root.findAll(node => node.props.testID === 'detected-intent')[0].props.children;
 const render = () => (
   <SafeAreaProvider initialMetrics={{ frame: { x: 0, y: 0, width: 360, height: 800 }, insets: { top: 24, right: 0, bottom: 0, left: 0 } }}>
     <MultimodalDialogueSheet {...props} />
@@ -77,6 +79,58 @@ beforeEach(async () => {
 afterEach(async () => {
   await act(async () => view?.unmount());
   jest.restoreAllMocks();
+});
+
+describe('installed task titles', () => {
+  test.each([debt.name, 'Sổ cho vay của tôi'])('an installed debt task uses its name (%s) in the header and draft type', async name => {
+    const task = { ...debt, name };
+    useAppStore.setState({ quickTasks: [task] });
+    // Capture ids differ from installed task ids; matching remains by name.
+    await mount({ selectedTask: { ...task, id: 'capture-qa' }, inferredIntent: 'auto', activeProfileLabel: 'Tự động' });
+    expect(title()).toBe(name);
+    const composer = view.root.findAll(node => node.props.testID === 'capture-note' && typeof node.props.onChangeText === 'function')[0];
+    await act(async () => composer.props.onChangeText('QA ghi nợ'));
+    expect(button('draft-field-type').props.title).toBe(name);
+    expect(dispatch).not.toHaveBeenCalled();
+  });
+
+  test('switching from invoice to debt on photo confirmation updates both labels and preserves photo and amount', async () => {
+    useAppStore.setState({ quickTasks: [expense, debt] });
+    const onSelectIntent = jest.fn();
+    await mount({ onSelectIntent });
+    await attach();
+    expect(title()).toBe(expense.name);
+    await press('confirm-change-task');
+    await press(`confirm-task-${debt.id}`);
+    expect(props.onPickTask).toHaveBeenLastCalledWith(debt);
+    await update({ selectedTask: { ...debt, id: expense.id }, inferredIntent: 'auto', activeProfileLabel: 'Tự động' });
+    expect(title()).toBe(debt.name);
+    expect(latest().imageBase64).toBe('photo-a');
+    expect(latest().fields?.amount).toBe('45000');
+    await press('confirm-details');
+    expect(button('draft-field-type').props.title).toBe(debt.name);
+    expect(button('draft-field-amount').props.accessibilityLabel).toContain('45.000 đ');
+    expect(onSelectIntent).not.toHaveBeenCalled();
+    expect(dispatch).not.toHaveBeenCalled();
+  });
+
+  test('Auto without an installed task keeps the new-capture heading', async () => {
+    await mount({ selectedTask: null, inferredIntent: 'auto', activeProfileLabel: 'Tự động' });
+    expect(title()).toBe('Ghi chép mới');
+  });
+
+  test('a quick capture outside installed tasks keeps the profile label', async () => {
+    await mount({ selectedTask: debt, inferredIntent: 'inventory', activeProfileLabel: 'Đồ vật' });
+    expect(title()).toBe('Đồ vật');
+  });
+
+  test('an archive capture outside installed tasks keeps the task heading', async () => {
+    await mount({
+      selectedTask: { ...debt, name: 'Hồ sơ riêng', archive: { enabled: true, destination: 'local', policyId: 'documents-v1', includeConversation: true, includeImages: true } },
+      inferredIntent: 'auto', activeProfileLabel: 'Tự động',
+    });
+    expect(title()).toBe('Hồ sơ riêng');
+  });
 });
 
 test('photo amount reaches details and the template total without being marked edited', async () => {

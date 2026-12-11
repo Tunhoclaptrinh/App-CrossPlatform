@@ -1206,3 +1206,8 @@ Dynamic-field validation: app lint/tsc clean, 65 suites/551 tests; Gateway 31 te
 - `MultimodalDialogueSheet` copies a current unsent photo's OCR amount into `CaptureFields.amount` and matching template `amount`/`total` fields without marking them edited. Details, local records and dispatch use the same data. Completed workflow results remain authoritative.
 - Track automatic ownership locally: replacing/removing a photo clears only its untouched amount. Explicit edits (including blank or the same number) survive late OCR and removal. Generation guards invalidate late results on photo change, close and dispatch.
 - Confirmation task changes rebase compatible form values and keep the photo/capture rather than resetting fields. No Core/store/native/dependency changes. Regression tests: `__tests__/photo-amount.test.tsx`; emulator evidence stays local in workspace `.local/photo-amount-fix-2026-12-11/`.
+
+
+### Installed-task chat titles — 2026-12-11
+- `MultimodalDialogueSheet` matches the selected task against installed tasks by name, as photo confirmation already does. An installed task's name takes precedence over the generic profile label in both the chat header and draft type link, including custom names and photo-confirmation switches.
+- Preserve archive titles and existing Auto/quick-capture fallbacks; profile selection, routing and payload stay unchanged. Regression cases extend `__tests__/photo-amount.test.tsx`, including photo/amount preservation when switching invoice → debt. No Core/native/dependency changes.
