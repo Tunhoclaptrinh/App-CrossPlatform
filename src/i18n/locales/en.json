@@ -77,6 +77,21 @@
       "conversation": "Conversation message"
     },
     "templates": {
+      "ai_invoice": {
+        "title": "Snap a receipt, AI fills the sheet",
+        "summary": "Just send a photo: it is saved to Drive and AI adds it to your expense sheet.",
+        "output": "A row in the expense sheet and the receipt photo on Google Drive.",
+        "destination": "Phone → Make → Google Drive → Gemini → Google Sheets.",
+        "requirements": "The Make scenario imported and switched on; a Google account; a Gemini key.",
+        "costs": "Make and Gemini are billed by your own plan.",
+        "pending": "You can save configuration now. Photo capture and Gateway connections are not available in this version.",
+        "prompt": "Point camera at receipt for OCR scan",
+        "subPrompt": "AI extracts totals & syncs to Google Sheets",
+        "targetSystem": "Make → Google Drive, Sheets",
+        "fields": "total, merchant, date, category, items",
+        "check": "total",
+        "rule": ""
+      },
       "expense": {
         "title": "Receipts / expenses",
         "summary": "Prepare an expense from a receipt photo and the context you provide.",

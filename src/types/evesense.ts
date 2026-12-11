@@ -5,6 +5,7 @@ export const EVE_SENSE_TEMPLATE_IDS = [
   'inventory',
   'calendar',
   'expense_evidence',
+  'ai_invoice',
   'conversation_journal',
   'document_archive',
   'field_report',

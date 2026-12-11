@@ -1159,3 +1159,4 @@ Launcher icon (11/12/2026): the moon-rabbit mascot head on a rose gradient, as a
 - A template with placeholders offers "Điền khóa": typed values go only into the copied text or saved file and are never stored.
 - The cleaner works by key names and known key formats; a secret under an unusual name can pass, so check a file before sharing it.
 - `ai-invoice-drive` is the Gemini scenario that ran in Make on 11/12/2026 with one synthetic receipt, with account values stripped; the stripped file itself has not been re-imported.
+- `ai_invoice` is its own template (first in the library) and the only workflow on its screen; `ai-invoice-drive` no longer appears under the expense template.
