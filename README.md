@@ -675,3 +675,6 @@ Launcher icon (11/12/2026): the moon-rabbit mascot head on a rose gradient, as a
 - Template details and the workflow catalogue have "Sao chép JSON" and "Lưu file" (`services/evesense/workflows/blueprints.ts`, `EveSenseShared/BlueprintActions.tsx`). The app carries every workflow file, so no Gateway is needed. n8n accepts the JSON pasted onto the canvas; Make needs the file ("Import Blueprint").
 - After changing any workflow file run `pnpm run workflows:sync` from the workspace root (`scripts/gen_templates.py` now does): it refreshes the Gateway copies, `catalog.snapshot.json` and `blueprints.snapshot.json`. `workflows:check` reports drift.
 - Server tests run against `dist`: build first (`npm run build && npm test`).
+
+### AI money book on Make (11/12/2026)
+- `scripts/gen_make_money_book.py` builds the Make blueprint `07_so_tai_chinh_ai.json`, its sheet template, guide and catalog entry `ai-money-book` (listed first under the expense template): one Gemini step picks the table (Chi tiêu, Thu nhập, Tiết kiệm, Nợ cho vay), one Sheets step appends the row, and an unsure model asks back. Add a table in `TABLES` and rerun. Not yet imported into a real Make account.

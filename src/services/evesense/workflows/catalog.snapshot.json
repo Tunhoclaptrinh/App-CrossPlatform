@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "revision": "1d7d9c03703de96548ec3a68c9b46e395894649b81a17a7d20dc17de57e37883",
+  "revision": "f279224981585038d3c59119838090d27439b90163f7555c8b8d627d7d64c6e0",
   "workflows": [
     {
       "schemaVersion": 1,
@@ -772,6 +772,77 @@
         {
           "vi": "Thêm node lưu dữ liệu (Sheets, Notion, cơ sở dữ liệu) trước khi dùng thật.",
           "en": "Add a storage node (Sheets, Notion, database) before real use."
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "ai-money-book",
+      "version": "1.0.0",
+      "provider": "make",
+      "readiness": "setup_required",
+      "templateId": "expense",
+      "name": {
+        "vi": "Sổ tài chính AI",
+        "en": "AI money book"
+      },
+      "summary": {
+        "vi": "Chụp hóa đơn hoặc nhắn một câu, AI ghi vào đúng bảng: chi tiêu, thu nhập, tiết kiệm, nợ.",
+        "en": "Snap a receipt or write a line; AI files it under expenses, income, savings or debts."
+      },
+      "category": "expense",
+      "inputs": [
+        "text",
+        "image"
+      ],
+      "requiredInputs": [
+        "text",
+        "image"
+      ],
+      "inputPolicy": "any_supported",
+      "outputs": [
+        "sheets_row",
+        "ai_reply"
+      ],
+      "requirements": [
+        "gemini",
+        "google_sheets"
+      ],
+      "reviewRequired": true,
+      "offlineSupported": false,
+      "model": {
+        "execution": "external_workflow",
+        "capabilities": [
+          "text",
+          "image"
+        ],
+        "configurable": true
+      },
+      "artifact": {
+        "path": "deploy/make/workflows/07_so_tai_chinh_ai.json",
+        "sha256": "7a6101a54f636995f26377c0eb3a20da8ba9bb61dc160b299ab06804e39dd9a4"
+      },
+      "guidePath": "deploy/make/08_SO_TAI_CHINH_GUIDE.md",
+      "setup": [
+        {
+          "vi": "Tạo Google Trang tính có 4 tab: Chi tiêu, Thu nhập, Tiết kiệm, Nợ cho vay (hoặc tải lên file mẫu So_tai_chinh_EveSense.xlsx), rồi chép ID trong địa chỉ.",
+          "en": "Make a Google Sheet with the tabs Chi tiêu, Thu nhập, Tiết kiệm, Nợ cho vay (or upload So_tai_chinh_EveSense.xlsx) and copy its id."
+        },
+        {
+          "vi": "Trong Make: tạo scenario mới → ba chấm → Import Blueprint → chọn file vừa lưu.",
+          "en": "In Make: new scenario → three dots → Import Blueprint → pick the saved file."
+        },
+        {
+          "vi": "Bấm \"Nhận từ EveSense\" → Add để tạo webhook, chép địa chỉ dán vào kết nối Make của app.",
+          "en": "Open \"Nhận từ EveSense\" → Add to create the webhook, then paste its address into the app connection."
+        },
+        {
+          "vi": "Mở \"AI đọc ảnh và chọn bảng\", thay DAN_KHOA_GEMINI_VAO_DAY bằng khóa lấy ở aistudio.google.com.",
+          "en": "Open the AI step and replace DAN_KHOA_GEMINI_VAO_DAY with your key from aistudio.google.com."
+        },
+        {
+          "vi": "Mở \"Ghi vào đúng bảng\": thêm kết nối Google, dán ID bảng tính, rồi bật scenario.",
+          "en": "Open the Sheets step: add the Google connection, paste the spreadsheet id, then switch the scenario on."
         }
       ]
     },
