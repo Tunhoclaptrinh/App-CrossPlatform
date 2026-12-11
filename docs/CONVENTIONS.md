@@ -1100,3 +1100,8 @@ Form mẫu ở `chat/templateFields.json` do `python3 -B scripts/gen_capture_fie
 ## Hành động dạng liên kết trong chat — 11/12/2026
 
 Theo `CHAT_LINK_STYLE_PROMPT.md`, quy tắc mới thay kích thước bo góc của các prompt chat cũ: thẻ/modal 16 dp, nút chính 12 dp, tối đa một nút đặc mỗi bề mặt. Hành động phụ dùng `TextLinkButton` không nền/viền, vùng chạm >=44 dp; chữ cảnh báo bỏ nháp dùng ghost màu lỗi. Lựa chọn giữ `selected`/`disabled` và trợ năng nhưng chỉ nhấn bằng chữ đậm/màu chủ đạo. Ba hành động ảnh trong modal cao 72 dp, chỉ có icon/chữ. Chỉ thay hình thức trong thư mục `MultimodalDialogueSheet/`, giữ các guard ghi âm/lưu nháp/trường động và mọi testID. Ảnh/log kiểm chứng giữ local tại `.local/chat-link-style-2026-12-11/` của workspace.
+
+
+## Số tiền OCR thuộc về bản nháp ảnh — 11/12/2026
+
+`MultimodalDialogueSheet` đưa số tiền OCR vào `fields.amount` và các trường mẫu tương đương `amount`/`total`, không bật `edited`. Theo dõi nguồn tự điền ở phạm vi màn hình: bỏ/đổi ảnh chỉ xóa số của ảnh cũ còn nguyên; số người dùng sửa, xác nhận lại hoặc xóa trống được giữ. Kết quả OCR về muộn sau đổi ảnh/đóng/gửi bị bỏ qua. Đổi tác vụ từ thẻ xác nhận giữ ảnh và các giá trị tương thích trong form mới. Kết quả workflow `completed` vẫn cập nhật giá trị cuối. Không đổi Core/store/native hay định dạng lưu trữ. Test hồi quy: `__tests__/photo-amount.test.tsx`.

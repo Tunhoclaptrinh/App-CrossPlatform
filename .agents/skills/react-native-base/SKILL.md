@@ -1200,3 +1200,9 @@ Dynamic-field validation: app lint/tsc clean, 65 suites/551 tests; Gateway 31 te
 - Secondary actions reuse `EveSenseShared/TextLinkButton`; warning discard text stays a ghost button for its error color. Touch targets remain >=44 dp. Single choices use plain text, with selected text bold/accent; selected/disabled/accessibility semantics stay intact.
 - Draft type, empty-field actions and send overflow have no chip fill/border. Discard keeps Save as primary when savable, Keep as primary only in recording/unsavable states. ConfirmCard sender/task choices are text, and only its confirm CTA is filled. Local photo-editor/history/field/options/send controls follow the same rule.
 - Changes stay in the dialogue folder plus the three app documents; the owner explicitly authorized the narrow appearance-assertion update in `__tests__/chat-sheet.test.tsx`. Private evidence: workspace `.local/chat-link-style-2026-12-11/`. No Core/store/native/dependency edits or commit/push.
+
+
+### OCR amount ownership in photo captures — 2026-12-11
+- `MultimodalDialogueSheet` copies a current unsent photo's OCR amount into `CaptureFields.amount` and matching template `amount`/`total` fields without marking them edited. Details, local records and dispatch use the same data. Completed workflow results remain authoritative.
+- Track automatic ownership locally: replacing/removing a photo clears only its untouched amount. Explicit edits (including blank or the same number) survive late OCR and removal. Generation guards invalidate late results on photo change, close and dispatch.
+- Confirmation task changes rebase compatible form values and keep the photo/capture rather than resetting fields. No Core/store/native/dependency changes. Regression tests: `__tests__/photo-amount.test.tsx`; emulator evidence stays local in workspace `.local/photo-amount-fix-2026-12-11/`.

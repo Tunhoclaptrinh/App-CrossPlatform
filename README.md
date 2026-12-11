@@ -720,3 +720,8 @@ Bản nháp hỗ trợ nhiều trường theo mẫu và dữ liệu workflow/AI 
 ## Chat gọn bằng liên kết chữ — 11/12/2026
 
 Modal thêm nội dung, thẻ bản nháp, hỏi lưu nháp và xác nhận ảnh dùng thẻ bo 16, nút chính bo 12 và các hành động phụ dạng liên kết. Lựa chọn là hàng chữ, mục đang chọn đậm theo màu nhấn; các nút ảnh không còn nền. Giữ đầy đủ chức năng và vùng chạm tối thiểu 44 dp. Ảnh sáng/tối và log kiểm chứng nằm local tại `.local/chat-link-style-2026-12-11/` trong workspace.
+
+
+## Giữ số tiền từ ảnh khi mở bản nháp — 11/12/2026
+
+Số tiền đọc được từ ảnh hóa đơn xuất hiện trong “Thêm chi tiết”, dữ liệu lưu tại máy và nội dung gửi đã xác nhận. Đổi tác vụ giữ số và ảnh; bỏ/đổi ảnh xóa số tự điền cũ, còn số bạn sửa hoặc chủ động xóa trống được giữ. Ảnh và báo cáo kiểm tra nằm local tại `.local/photo-amount-fix-2026-12-11/` trong workspace.
