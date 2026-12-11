@@ -26,6 +26,7 @@ Dự án: EveSense – Nút hành động di động (Mobile Action Node) cho qu
 | 2.1 | 10/12/2026 | BA | Thêm FR-36 – FR-43 theo BR-26 – BR-28 và cập nhật giao diện, ma trận truy vết theo bản dựng ngày 10/12/2026. Cập nhật FR-29 – FR-32, mô hình dữ liệu Gateway và ma trận truy vết theo mã gia cố ngày 10/12/2026. |
 | 3.0 | 11/12/2026 | BA | Đồng bộ với Business Case v3.0 và BRD v3.0: thêm FR-44 – FR-52 theo BR-27, BR-29 – BR-33 (nhận chia sẻ, chọn nơi nhận, trò chuyện nhiều lượt, câu hỏi bổ sung của AI, hội thoại liên tục, xuất và nhập mẫu quy trình, nhắc việc, bộ định tuyến AI); NFR-03 tách thời gian chờ gửi thử 10 giây và gửi ghi nhận 30 giây; thêm nhóm triển khai vào đặc điểm người dùng; cập nhật ma trận truy vết theo bản dựng ngày 11/12/2026. |
 | 3.1 | 11/12/2026 | BA | Theo góp ý của nhóm: giữ 3 gói – Miễn phí (cá nhân, nút hành động, là sản phẩm gốc), Cao cấp (tính năng nâng cao cho cả cá nhân và doanh nghiệp), Doanh nghiệp (B2B: thiết lập quy trình tự động, hướng kinh doanh chính); đổi tên gói Cơ bản thành Miễn phí; bổ sung lại mô tả khái quát sản phẩm theo bản v2.x. Nội dung nghiệp vụ và tính năng giữ nguyên. |
+| 3.1 | 12/12/2026 | BA | FR-12, FR-13 chuyển sang gói Miễn phí. Cập nhật sơ đồ ngữ cảnh, khối chức năng, nhóm thông tin theo tên gói Miễn phí và vai trò Người vận hành / Quản trị viên Gateway (từ gói Cao cấp). |
 
 **Danh sách rà soát và phê duyệt**
 
@@ -113,12 +114,12 @@ EveSense nằm giữa người dùng và quy trình mà họ hoặc doanh nghi�
 | Nhóm | Chức năng chính | Gói |
 | --- | --- | --- |
 | Tác vụ và kết nối | Mẫu tác vụ, tác vụ nhanh, kết nối webhook, kiểm tra kết nối, đèn trạng thái, ghép nối bằng QR | Miễn phí (nhiều kết nối: Cao cấp) |
-| Kích hoạt và thu nhận | Mở tác vụ từ màn hình chính; chụp ảnh, nói, nhập chữ; xem lại trước khi gửi | Miễn phí (lắc máy, phím tắt: Cao cấp) |
+| Kích hoạt và thu nhận | Mở tác vụ từ màn hình chính; chụp ảnh, nói, nhập chữ; xem lại trước khi gửi | Miễn phí (gồm lắc máy, phím tắt, widget) |
 | Gửi và theo dõi | Ghi trước vào hàng đợi, mã sự kiện, tự gửi lại, mục chờ, lịch sử, lưu trên máy | Miễn phí |
 | Phản hồi và hỏi lại | Phân loại phản hồi; hỏi lại; câu hỏi bổ sung của AI; trò chuyện nhiều lượt; đọc phản hồi; AI trên máy | Miễn phí (hỏi lại, đọc, AI: Cao cấp) |
 | Mẫu quy trình | Xuất quy trình mẫu, nhập mẫu Make/n8n có gỡ bí mật; bộ định tuyến AI trong quy trình mẫu | Miễn phí (bộ định tuyến: qua dịch vụ triển khai) |
 | Bảo mật | Ký request, Keystore, chính sách HTTPS, sao lưu mã hóa | Miễn phí (sao lưu mã hóa: Cao cấp) |
-| Doanh nghiệp | Gateway, quản lý thiết bị, phát cấu hình bằng QR | Doanh nghiệp |
+| Gateway và quản trị thiết bị | Gateway mã hóa riêng, quản lý & thu hồi thiết bị, phát cấu hình bằng QR/liên kết | Cao cấp (gói Doanh nghiệp được nhóm cài đặt & dựng quy trình hộ) |
 | Gói | Mở/khóa tính năng theo gói, mã kích hoạt | Tất cả |
 
 ## 2.3 Đặc điểm người dùng
@@ -179,7 +180,7 @@ EveSense nằm giữa người dùng và quy trình mà họ hoặc doanh nghi�
 
 ## 3.2 Yêu cầu chức năng
 
-Mỗi yêu cầu có mã FR, truy vết về BR trong BRD v3.0. Ưu tiên MoSCoW theo gói ghi ở cột "Gói". Đặc tả chi tiết từng chức năng ở FRS; đặc tả use case ở tài liệu ES-AUTO-UC-01 mục 5 (chi tiết) và mục 6 (rút gọn).
+Mỗi yêu cầu có mã FR, truy vết về BR trong BRD v3.1. Ưu tiên MoSCoW theo gói ghi ở cột "Gói". Đặc tả chi tiết từng chức năng ở FRS; đặc tả use case ở tài liệu ES-AUTO-UC-01 mục 5 (chi tiết) và mục 6 (rút gọn).
 
 | Mã | Yêu cầu chức năng | Nguồn (BR) | Gói | Ưu tiên |
 | --- | --- | --- | --- | --- |
@@ -192,12 +193,12 @@ Mỗi yêu cầu có mã FR, truy vết về BR trong BRD v3.0. Ưu tiên MoSCoW
 | FR-06 | Hệ thống nên cho lưu nhiều kết nối và chọn kết nối riêng cho từng tác vụ; tác vụ không chọn dùng kết nối mặc định. | BR-04 | Cao cấp | S |
 | **3.2.2 Kích hoạt và thu nhận** | | | | |
 | FR-07 | Hệ thống phải cho mở một tác vụ từ màn hình chính với tối đa 2 lần chạm. | BR-07 | Miễn phí | M |
-| FR-08 | Hệ thống phải chụp hoặc chọn ảnh, nén về WebP dưới 300 KB và tính mã băm SHA-256 của ảnh đã nén. | BR-05 | Miễn phí | M |
+| FR-08 | Hệ thống phải chụp hoặc chọn ảnh; ở chế độ chụp gửi nhanh mặc định tự nén về WebP dưới 300 KB và tính mã băm SHA-256 (trường hợp cần giữ nguyên chất lượng ảnh gốc làm tài nguyên thì đính kèm dạng tệp gốc theo FR-37). | BR-05 | Miễn phí | M |
 | FR-09 | Hệ thống phải ghi âm và chuyển giọng nói thành chữ bằng dịch vụ của hệ điều hành; người dùng sửa được văn bản trước khi gửi. | BR-05 | Miễn phí | M |
 | FR-10 | Hệ thống phải cho nhập chữ làm nội dung hoặc ghi chú kèm ảnh. | BR-05 | Miễn phí | M |
 | FR-11 | Hệ thống phải hiển thị màn hình xem lại gồm nội dung, đích gửi và các nút sửa, thu nhận lại, hủy, xác nhận gửi; hỏi lại trước khi bỏ bản nháp chưa gửi. | BR-06 | Miễn phí | M |
-| FR-12 | Hệ thống nên mở tác vụ đã gán khi người dùng lắc máy, với 3 mức độ nhạy và khoảng nghỉ chống kích hoạt lặp. | BR-08 | Cao cấp | S |
-| FR-13 | Hệ thống nên cho mở thẳng một tác vụ từ phím tắt. | BR-08 | Cao cấp | S |
+| FR-12 | Hệ thống nên mở tác vụ đã gán khi người dùng lắc máy, với 3 mức độ nhạy và khoảng nghỉ chống kích hoạt lặp. | BR-08 | Miễn phí | S |
+| FR-13 | Hệ thống nên cho mở thẳng một tác vụ từ phím tắt. | BR-08 | Miễn phí | S |
 | **3.2.3 Gửi và theo dõi** | | | | |
 | FR-14 | Hệ thống phải ghi lần gửi vào hàng đợi với trạng thái "đang gửi" trước khi gọi mạng, và chỉ xóa khỏi hàng đợi khi đích trả mã thành công (2xx). | BR-09 | Miễn phí | M |
 | FR-15 | Hệ thống phải sinh một mã sự kiện cho mỗi lần ghi nhận và dùng lại đúng mã đó ở mọi lần gửi lại. | BR-10 | Miễn phí | M |
@@ -215,19 +216,19 @@ Mỗi yêu cầu có mã FR, truy vết về BR trong BRD v3.0. Ưu tiên MoSCoW
 | FR-25 | Hệ thống phải lưu khóa ký, giá trị header xác thực và khóa mã hóa trong Keystore; cấu hình lưu thường chỉ giữ dấu tham chiếu; khóa dạng văn bản thường từ phiên bản cũ được chuyển vào Keystore một lần. | BR-18 | Miễn phí | M |
 | FR-26 | Hệ thống phải phân loại địa chỉ đích: HTTPS được phép; HTTP tới địa chỉ mạng nội bộ cần người dùng xác nhận; HTTP tới địa chỉ công cộng bị chặn; địa chỉ sai định dạng bị từ chối. | BR-19 | Miễn phí | M |
 | FR-27 | Hệ thống nên xuất và nhập cấu hình mã hóa bằng mật khẩu (tối thiểu 8 ký tự; PBKDF2-SHA256 và AES-256-GCM); báo sai mật khẩu mà không làm thay đổi cấu hình hiện có. | BR-20 | Cao cấp | S |
-| **3.2.6 Doanh nghiệp** | | | | |
-| FR-28 | Gateway phải mở phong bì `evesense-aead-v1` (AES-256-GCM; dữ liệu xác thực gồm giao thức, mã sự kiện, thời điểm, nonce) và từ chối định dạng cũ. | BR-21 | Doanh nghiệp | M |
-| FR-29 | Gateway phải kiểm chữ ký khi được cấu hình khóa ký, từ chối request lệch thời gian quá 5 phút hoặc dùng lại nonce; không chuyển tiếp lần nữa mã sự kiện đã chuyển tiếp thành công. | BR-21 | Doanh nghiệp | M |
-| FR-30 | Gateway phải chuyển tiếp dữ liệu đã giải mã chỉ tới quy trình nội bộ cấu hình trên máy chủ (từ chối request có `destinationWebhook`) và trả kết quả về thiết bị; khi chuyển tiếp thất bại phải trả 502 để thiết bị gửi lại. | BR-21 | Doanh nghiệp | M |
-| FR-31 | Gateway phải chạy được bằng Docker Compose; không có khóa hay token quản trị mặc định; thiếu cấu hình bắt buộc thì từ chối khởi động hoặc trả lỗi rõ. | BR-21 | Doanh nghiệp | M |
-| FR-32 | Gateway phải có trang quản trị liệt kê thiết bị; API quản trị cho thu hồi một thiết bị và đều yêu cầu token quản trị. Thiết bị ghép bằng link nhận khóa mã hóa và khóa ký riêng; thiết bị đã ghép, trạng thái thu hồi, nonce và nhật ký được lưu bền. | BR-22 | Doanh nghiệp | M |
-| FR-33 | Gateway nên tạo mã QR ghép nối chứa kết nối và mẫu tác vụ, có hạn dùng, để nhân viên quét. | BR-23 | Doanh nghiệp | S |
+| **3.2.6 Gateway mã hóa riêng và quản trị thiết bị** | | | | |
+| FR-28 | Gateway phải mở phong bì `evesense-aead-v1` (AES-256-GCM; dữ liệu xác thực gồm giao thức, mã sự kiện, thời điểm, nonce) và từ chối định dạng cũ. | BR-21 | Cao cấp | M |
+| FR-29 | Gateway phải kiểm chữ ký khi được cấu hình khóa ký, từ chối request lệch thời gian quá 5 phút hoặc dùng lại nonce; không chuyển tiếp lần nữa mã sự kiện đã chuyển tiếp thành công. | BR-21 | Cao cấp | M |
+| FR-30 | Gateway phải chuyển tiếp dữ liệu đã giải mã chỉ tới quy trình đích nội bộ cấu hình trên máy chủ (từ chối request có `destinationWebhook`) và trả kết quả về thiết bị; khi chuyển tiếp thất bại phải trả 502 để thiết bị gửi lại. | BR-21 | Cao cấp | M |
+| FR-31 | Gateway phải chạy được bằng Docker Compose; không có khóa hay token quản trị mặc định; thiếu cấu hình bắt buộc thì từ chối khởi động hoặc trả lỗi rõ. | BR-21 | Cao cấp | M |
+| FR-32 | Gateway phải có trang quản trị liệt kê thiết bị và chức năng/API quản trị cho phép thu hồi một thiết bị, mọi thao tác đều yêu cầu token quản trị. Thiết bị ghép bằng link nhận khóa mã hóa và khóa ký riêng; danh sách thiết bị, trạng thái thu hồi, nonce và nhật ký được lưu bền. | BR-22 | Cao cấp | M |
+| FR-33 | Gateway nên tạo mã QR/liên kết ghép nối có hạn dùng chứa kết nối và mẫu tác vụ để người dùng quét nhanh. | BR-23 | Cao cấp | S |
 | **3.2.7 Gói** | | | | |
 | FR-34 | Hệ thống phải mở hoặc khóa tính năng theo gói hiện hành; khi gói hết hạn, giữ nguyên cấu hình và lịch sử, tác vụ dùng tính năng bị khóa vẫn mở được bằng chạm. | BR-24 | Tất cả | M |
 | FR-35 | Hệ thống nên cho nhập mã kích hoạt gói và hiển thị gói, ngày hết hạn. | BR-25 | Tất cả | S |
 | **3.2.8 Soạn, cách gửi, hồ sơ** | | | | |
-| FR-36 | Hệ thống nên cho sửa nội dung dưới dạng trường có cấu trúc (loại, số tiền, nơi bán, danh mục, chia khoản, trường tự đặt). | BR-06 | Miễn phí | S |
-| FR-37 | Hệ thống nên cho đính kèm tệp, vị trí, quét chữ từ ảnh và sửa ảnh trước khi gửi. | BR-26 | Miễn phí | S |
+| FR-36 | Hệ thống nên cho phép xem và sửa nội dung dưới dạng các trường có cấu trúc theo mẫu tác vụ đang chọn (ví dụ: mức độ lỗi, tên đối tác, hạng mục, số liệu…) cùng các trường tự đặt. | BR-06 | Miễn phí | S |
+| FR-37 | Hệ thống nên cho đính kèm tệp (bao gồm ảnh giữ nguyên chất lượng gốc làm tài nguyên, tối đa 2 MB/tệp), vị trí, quét chữ từ ảnh và chỉnh sửa/che thông tin trên ảnh trước khi gửi. | BR-26 | Miễn phí | S |
 | FR-38 | Hệ thống nên hỗ trợ ghi âm bằng cử chỉ giữ và chế độ rảnh tay không tự gửi. | BR-26 | Miễn phí | S |
 | FR-39 | Hệ thống nên có gợi ý bắt đầu và lệnh `/` để chọn mẫu. | BR-07 | Miễn phí | C |
 | FR-40 | Hệ thống nên cho chọn cách gửi: ngay, hẹn giờ, khi có Wi-Fi, nhiều nơi, bản đã che. | BR-27 | Miễn phí | S |
@@ -336,18 +337,17 @@ Hiện trạng tính tới bản dựng ngày 11/12/2026: **Có** – đã chạ
 | BR-18 | FR-25 | UC-02 | Có | |
 | BR-19 | FR-26 | UC-02 | Có | |
 | BR-20 | FR-27 | UC-10 | Có | |
-| BR-21 | FR-28, FR-29, FR-30, FR-31 | UC-11 | Có | Chuyển tiếp thất bại trả 502 để thiết bị gửi lại (mã ngày 10/12/2026, chưa commit) |
-| BR-22 | FR-32 | UC-12 | Có | Khóa riêng theo thiết bị và lưu bền (mã ngày 10/12/2026, chưa commit); thu hồi gọi qua API, trang quản trị chưa có nút |
+| BR-21 | FR-28, FR-29, FR-30, FR-31 | UC-11 | Có | Chuyển tiếp thất bại trả 502 để thiết bị giữ hàng đợi và tự gửi lại |
+| BR-22 | FR-32 | UC-12 | Có | Khóa riêng theo từng thiết bị và lưu bền; thu hồi thiết bị đã hoạt động qua API quản trị (nút bấm trên giao diện web bổ sung ở Sprint 3) |
 | BR-23 | FR-33 | UC-12 | Một phần | Gateway tạo link mời `?d=` dùng một lần, ứng dụng đổi mã lấy token và khóa; trang quản trị hiển thị link, chưa vẽ mã QR; chưa phát mẫu tác vụ |
 | BR-24 | FR-34 | UC-13 | Chưa | |
 | BR-25 | FR-35 | UC-13 | Chưa | |
 | BR-26 | FR-37, FR-38, FR-41 | UC-04 | Có | Có kiểm thử tự động; chưa chạy UAT |
-| BR-27 | FR-40 | UC-04, UC-14 | Có | Hẹn giờ và Wi-Fi chỉ chạy khi ứng dụng mở; chưa chạy UAT |
+| BR-27 | FR-40, FR-45 | UC-04, UC-14 | Có | Chọn nơi nhận cho từng lần gửi; hẹn giờ và chờ Wi-Fi kích hoạt khi ứng dụng hoạt động (chưa chạy UAT) |
 | BR-28 | FR-42 | UC-04 | Có | Chưa giới hạn theo gói |
-| BR-27 | FR-45 | UC-04 | Có | Tùy chọn → Nơi nhận |
 | BR-29 | FR-44 | UC-04 | Có | Chỉ Android |
 | BR-30 | FR-46, FR-47, FR-48 | UC-04 | Có | Chưa chạy UAT |
-| BR-31 | FR-49, FR-50 | UC-01 | Có | Nhập mẫu và Điền khóa theo PR #8 |
+| BR-31 | FR-49, FR-50 | UC-01 | Có | Đã hỗ trợ xuất/nhập mẫu quy trình JSON và tự động gỡ khóa bí mật, email trước khi lưu |
 | BR-32 | FR-51 | UC-07 | Có | Thông báo cục bộ, chỉ Android |
 | BR-33 | FR-52 | UC-04 | Một phần | Thư viện mẫu có quy trình bộ định tuyến dùng Gemini; danh sách việc, nhánh chào hỏi và ngoài lề cấu hình riêng cho từng doanh nghiệp khi triển khai, chưa thử với doanh nghiệp thật |
 | BR-34 | – | – | Chưa | Dịch vụ con người, đo giờ công khi thí điểm |

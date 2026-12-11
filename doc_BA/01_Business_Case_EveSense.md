@@ -29,6 +29,7 @@ Dự án: EveSense – Nút hành động di động (Mobile Action Node) cho qu
 | 2.3 | 11/12/2026 | BA | Viết lại phần mô hình kinh doanh: thêm Business Model Canvas (6.3) và khách hàng mục tiêu ưu tiên (6.4); gói Doanh nghiệp đổi sang phí nền theo doanh nghiệp cộng phí theo thiết bị vượt mức, kèm phí triển khai; đối chiếu giá với AppSheet và SafetyCulture; tính lại kịch bản và thời gian hòa vốn (6.6). Đánh số lại: giả định thành 6.7, tiêu chí quyết định thành 6.8. |
 | 3.0 | 11/12/2026 | BA | Chuẩn hóa theo mẫu Business Case của giảng viên (10 mục; mục 6 gồm giả định tài chính, chi phí, lợi ích định lượng, dòng tiền – NPV – hoàn vốn, phân tích độ nhạy). Chốt định vị: EveSense là ứng dụng ghi nhận ở hiện trường, nhóm triển khai và duy trì hộ cho doanh nghiệp nhỏ không có người kỹ thuật. Thêm ví dụ khách hàng, bộ định tuyến AI chọn quy trình, so sánh với tự dựng bot và trợ lý AI kết nối MCP. Lược bỏ chi tiết kỹ thuật (đã có ở SRS, FRS); chuyển Business Model Canvas và câu hỏi phỏng vấn xuống phụ lục. |
 | 3.1 | 11/12/2026 | BA | Theo góp ý của nhóm: giữ 3 gói – Miễn phí (cá nhân, nút hành động, là sản phẩm gốc), Cao cấp (tính năng nâng cao cho cả cá nhân và doanh nghiệp), Doanh nghiệp (B2B: thiết lập quy trình tự động, hướng kinh doanh chính); đổi tên gói Cơ bản thành Miễn phí; bổ sung lại mô tả khái quát sản phẩm theo bản v2.x; nêu lý do giữ gói Miễn phí, ranh giới gói Cao cấp – Doanh nghiệp, giá giả định gói Cao cấp (chưa tính vào dòng tiền), rủi ro R11 – R12, câu phỏng vấn 9; sửa khuyến nghị mục 10 theo định vị mới; thêm hướng mở rộng sau thí điểm cho cá nhân (gói mẫu, mẫu nói ý tưởng ra video, credit AI, kênh video ngắn), rủi ro R13 – R16, câu phỏng vấn 10, giai đoạn 6 của lộ trình. Nội dung nghiệp vụ, tính năng và số liệu tài chính giữ nguyên. |
+| 3.1 | 12/12/2026 | BA | Chuyển kích hoạt bằng lắc máy, phím tắt (UC-05) sang gói Miễn phí: sửa mô tả gói Miễn phí, Cao cấp, Bảng 5.1 và câu khảo sát 9. |
 
 **Danh sách rà soát và phê duyệt**
 
@@ -56,8 +57,8 @@ Bài toán tương tự nhưng lớn hơn nằm ở **doanh nghiệp nhỏ có n
 
 Sản phẩm có 3 gói [ĐX]; gói cao hơn có đủ năng lực của gói thấp hơn:
 
-- **Miễn phí (cá nhân) – sản phẩm gốc:** nút hành động cơ bản – mẫu tác vụ, chụp/nói/nhập, gửi tới một kết nối tự cấu hình, hàng đợi khi mất mạng, lịch sử, nhắc việc. Nhóm gần như không tốn chi phí nuôi gói này: dữ liệu đi thẳng từ điện thoại tới quy trình do người dùng tự kết nối, nhóm không chạy máy chủ cho gói Miễn phí. Gói này giúp người dùng biết đến và tin EveSense; người đã quen dùng có thể đưa EveSense vào nơi làm việc, trở thành khách của gói Doanh nghiệp [CX].
-- **Cao cấp (cá nhân và doanh nghiệp tự vận hành):** tính năng nâng cao – nhiều kết nối, lắc máy và phím tắt, hỏi lại hai chiều, đọc phản hồi bằng giọng nói, AI chạy trên máy, sao lưu cấu hình mã hóa, hồ sơ minh chứng. Mua theo **từng người dùng**, kích hoạt bằng mã; người dùng tự cài, tự cấu hình. Hợp với người dùng nâng cao và doanh nghiệp có người kỹ thuật muốn tự làm. Giá giả định 49.000 đ/người/tháng [ĐX]; là doanh thu phụ, chưa tính vào dòng tiền [CX].
+- **Miễn phí (cá nhân) – sản phẩm gốc:** nút hành động cơ bản – mẫu tác vụ, mở nhanh bằng chạm, widget, lắc máy hoặc phím tắt, chụp/nói/nhập, gửi tới một kết nối tự cấu hình, hàng đợi khi mất mạng, lịch sử, nhắc việc. Nhóm gần như không tốn chi phí nuôi gói này: dữ liệu đi thẳng từ điện thoại tới quy trình do người dùng tự kết nối, nhóm không chạy máy chủ cho gói Miễn phí. Gói này giúp người dùng biết đến và tin EveSense; người đã quen dùng có thể đưa EveSense vào nơi làm việc, trở thành khách của gói Doanh nghiệp [CX].
+- **Cao cấp (cá nhân và doanh nghiệp tự vận hành):** tính năng nâng cao – nhiều kết nối, hỏi lại hai chiều, đọc phản hồi bằng giọng nói, AI chạy trên máy, sao lưu cấu hình mã hóa, hồ sơ minh chứng. Mua theo **từng người dùng**, kích hoạt bằng mã; người dùng tự cài, tự cấu hình. Hợp với người dùng nâng cao và doanh nghiệp có người kỹ thuật muốn tự làm. Giá giả định 49.000 đ/người/tháng [ĐX]; là doanh thu phụ, chưa tính vào dòng tiền [CX].
 - **Doanh nghiệp (B2B) – hướng kinh doanh chính:** tính theo **từng công ty**. Mọi máy nhân viên có đủ tính năng Cao cấp, cộng thêm phần chỉ gói này có: quản trị viên quản lý thiết bị (Gateway, phát mã QR, thu hồi máy nhân viên nghỉ việc) và nhóm **thiết lập quy trình tự động cho doanh nghiệp** – khảo sát việc nhân viên hay báo, dựng quy trình và bộ định tuyến AI, duy trì hằng tháng. Thu phí triển khai 4 triệu đồng và phí duy trì 700.000 đ/tháng cho tối đa 10 máy [ĐX].
 
 **Vì sao gói Doanh nghiệp là hướng kinh doanh chính:** người dùng cá nhân cần sản phẩm nhưng ít sẵn lòng trả phí. Doanh nghiệp nhỏ có thiệt hại đo được bằng tiền (giờ công nhập lại, sai số tiền, mất ảnh bảo hành) và không tự làm được kỹ thuật, nên sẵn lòng trả cho người làm hộ [CX]. Vì vậy dòng tiền ở mục 6 chỉ tính gói Doanh nghiệp.
@@ -92,7 +93,7 @@ Mức độ tốn thời gian và sai sót ở trên **chưa được đo** tron
 | # | Vấn đề | Nguyên nhân gốc | Tác động kinh doanh |
 | --- | --- | --- | --- |
 | P1 | Phải nhập lại thông tin từ chat vào bảng tính | Không có công cụ ghi nhận nối thẳng vào nơi lưu dữ liệu | Tốn giờ công, chậm có số liệu |
-| P2 | Sai hoặc sót số tiền, thiếu ảnh làm bằng chứng | Thông tin viết tự do, lẫn trong tin nhắn | Thất thoát, khó xử lý khiếu nại bảo hành |
+| P2 | Sai lệch hoặc bỏ sót thông tin quan trọng (lỗi kỹ thuật, yêu cầu đối tác, số liệu), thiếu ảnh minh chứng | Thông tin viết tự do, trôi lẫn trong tin nhắn chat | Xử lý sự cố chậm, thất thoát hoặc khó đối chiếu bảo hành/nghiệp vụ |
 | P3 | Mất thông tin khi ở nơi sóng yếu | Tin nhắn gửi lỗi không được giữ lại | Quên báo, thiếu dữ liệu |
 | P4 | Việc cần duyệt bị treo | Phải gọi điện hoặc chờ trả lời trong nhóm chat | Thợ chờ, khách chờ |
 | P5 | Dữ liệu công việc nằm trong tài khoản chat cá nhân | Dùng nhóm chat làm kênh báo việc | Lộ thông tin khách hàng khi nhân viên nghỉ |
@@ -118,8 +119,8 @@ Chỉ số theo dõi thêm cho gói Miễn phí và Cao cấp [ĐX] (không dùn
 
 | Mục tiêu | Lợi ích kinh doanh | Loại lợi ích |
 | --- | --- | --- |
-| Không phải nhập lại từ chat | Bớt giờ công kế toán, có số liệu trong ngày | Hữu hình (chi phí) |
-| Dữ liệu đúng mẫu, có ảnh kèm | Bớt sai số tiền, có bằng chứng khi bảo hành | Hữu hình (thất thoát) |
+| Không phải nhập lại từ chat | Bớt giờ công nhập liệu cho bộ phận văn phòng/quản lý, có dữ liệu chuẩn ngay trong ngày | Hữu hình (chi phí) |
+| Dữ liệu đúng mẫu, có ảnh/tệp minh chứng kèm theo | Giảm sai sót thông tin (mã lỗi, nội dung đối tác, số liệu), có bằng chứng đối chiếu | Hữu hình (giảm sai sót & thất thoát) |
 | Không mất dữ liệu khi mất sóng | Không sót việc, không phải báo lại | Hữu hình (thời gian) |
 | Duyệt nhanh ngay trên điện thoại | Thợ không phải chờ, khách được phục vụ nhanh | Vô hình (hài lòng) |
 | Thu hồi máy nhân viên nghỉ việc | Giữ thông tin khách hàng trong công ty | Vô hình (an toàn thông tin) |
@@ -161,13 +162,13 @@ Lý do chọn PA3: khách hàng ưu tiên là doanh nghiệp không có người
 
 | Năng lực | Miễn phí (cá nhân) | Cao cấp (cá nhân và doanh nghiệp) | Doanh nghiệp (B2B) |
 | --- | --- | --- | --- |
-| Ghi nhận, xem lại, gửi tin cậy, lịch sử, nhắc việc | Có | Có | Có |
+| Ghi nhận, mở nhanh (chạm, widget, lắc máy, phím tắt), xem lại, gửi tin cậy, lịch sử, nhắc việc | Có | Có | Có |
 | Số nơi nhận | 1 | Nhiều | Theo cấu hình của quản trị viên |
-| Lắc máy, phím tắt, hỏi lại, đọc phản hồi, AI trên máy | – | Có | Có |
-| Gateway, phát mã QR cho nhân viên, thu hồi thiết bị | – | – | Có |
+| Hỏi lại, đọc phản hồi, AI trên máy | – | Có | Có |
+| Gateway mã hóa riêng, phát mã QR ghép nối, quản lý & thu hồi thiết bị | – | Có (tự cài đặt) | Có (nhóm cài đặt & quản lý hộ) |
 | Bộ định tuyến AI và quy trình | Tự lấy mẫu, tự cấu hình | Tự lấy mẫu, tự cấu hình | Nhóm dựng theo việc của doanh nghiệp |
 | Tính phí | Không thu | Theo từng người dùng (giả định 49.000 đ/tháng) | Theo công ty: 4 triệu triển khai + 700.000 đ/tháng, tối đa 10 máy |
-| Thiết lập quy trình, triển khai và duy trì | – | – | Có (phí triển khai + phí duy trì) |
+| Thiết lập quy trình tự động cho doanh nghiệp & duy trì định kỳ | – | – (hỗ trợ kỹ thuật khi cần) | Có (trọn gói: phí triển khai + phí duy trì) |
 
 Gói cao hơn có đủ năng lực của gói thấp hơn. Ranh giới giữa Cao cấp và Doanh nghiệp: Cao cấp mở tính năng cho **một người** tự dùng, tự cấu hình; Doanh nghiệp dành cho **cả công ty**, có quản trị viên quản lý máy nhân viên và có nhóm dựng, duy trì quy trình hộ. Doanh nghiệp có người kỹ thuật vẫn có thể mua Cao cấp cho từng người và tự vận hành. Doanh thu chính đến từ gói Doanh nghiệp; thuê bao Cao cấp là doanh thu phụ, chưa tính trong mục 6 vì giá và nhu cầu chưa kiểm chứng [CX].
 
@@ -276,7 +277,7 @@ Kết quả phụ thuộc mạnh vào số doanh nghiệp trả phí, là giả 
 | R2 | Nhân viên giữ thói quen báo qua Zalo | Cao | Cao | Ghi nhận 1 chạm, nhận chia sẻ từ Zalo vào EveSense; đo tỷ lệ dùng thật trong thí điểm |
 | R3 | Đối thủ dùng trợ lý AI + MCP hoặc tự dựng bot cung cấp dịch vụ tương tự | Cao | Cao | Tập trung đội hiện trường và vài ngành có mẫu sẵn; kết hợp trợ lý AI ở văn phòng thay vì cạnh tranh |
 | R4 | Khó mở rộng vì mỗi khách tốn công triển khai | Cao | Trung bình | Chuẩn hóa bộ mẫu theo ngành; chỉ thay danh sách việc và quy trình cho mỗi khách |
-| R5 | AI chọn sai việc hoặc hiểu sai số tiền | Trung bình | Cao | Chỉ chọn trong danh sách việc; thiếu thì hỏi lại; việc dính tiền phải xác nhận; lưu nhật ký |
+| R5 | AI chọn sai việc hoặc trích xuất sai thông tin quan trọng (mã lỗi, đối tác, số liệu) | Trung bình | Cao | Chỉ chọn trong danh sách việc đã cấu hình; thiếu trường bắt buộc thì hỏi lại; các tác vụ quan trọng bắt buộc người gửi xem lại/xác nhận; lưu nhật ký |
 | R6 | Trách nhiệm với dữ liệu khách khi nhóm chạy máy chủ hộ | Trung bình | Cao | Hợp đồng xử lý dữ liệu theo Nghị định 13/2023/NĐ-CP; mã hóa, sao lưu, giới hạn quyền truy cập |
 | R7 | Dịch vụ AI đổi giá hoặc điều khoản | Trung bình | Trung bình | Dùng model thay được; luôn có mẫu không cần AI |
 | R8 | Phạm vi lớn so với nhóm 3 người | Cao | Trung bình | Ưu tiên MoSCoW; Android trước; hỏi đáp tài liệu và iOS để sau |
@@ -352,7 +353,7 @@ Các bước tiếp theo sau phê duyệt:
 | 6 | Công ty có ai làm được công cụ tự động hóa không? Đã từng thuê ai làm chưa? | Khách hàng ưu tiên, PA2, PA4 |
 | 7 | (Cho xem bản trình diễn) Nhân viên có dùng thay cho Zalo không? Điều gì khiến họ không dùng? | Rủi ro R2 |
 | 8 | Nếu có người dựng sẵn và lo duy trì, công ty chịu trả khoảng bao nhiêu? | Giá ở mục 6.1, rủi ro R1 |
-| 9 | (Người dùng cá nhân) Bạn hay ghi gì vào bảng tính, Notion, lịch? Bạn có trả 49.000 đ/tháng để có lắc máy, hỏi lại, đọc phản hồi, nhiều kết nối không? | Giá gói Cao cấp ở mục 6.1 |
+| 9 | (Người dùng cá nhân) Bạn hay ghi gì vào bảng tính, Notion, lịch? Bạn có trả 49.000 đ/tháng để có hỏi lại, đọc phản hồi, nhiều kết nối không? | Giá gói Cao cấp ở mục 6.1 |
 | 10 | (Người dùng cá nhân, người làm nội dung) Bạn có nạp tiền để dùng ngay mẫu tạo video hoặc trợ lý AI mà không phải tự lấy khóa AI không? Khoảng bao nhiêu mỗi tháng? | Credit AI và gói mẫu ở mục 5.1 |
 
 Mẫu ghi kết quả cho mỗi người: vai trò; ngành; số nhân viên hiện trường; cách làm hiện tại; thời gian nhập lại; vấn đề gặp phải (P1 – P5); phản ứng với bản trình diễn; mức sẵn lòng trả phí; trích dẫn đáng chú ý.

@@ -14,7 +14,7 @@
         <mxCell id="GE" value="HỆ THỐNG BÊN NGOÀI" style="rounded=1;arcSize=2;whiteSpace=wrap;html=1;dashed=1;dashPattern=6 4;fillColor=#f1f5f9;strokeColor=#94a3b8;verticalAlign=top;fontStyle=1;fontFamily=Arial;fontSize=13;fontColor=#172b42;" vertex="1" parent="1">
           <mxGeometry x="1230" y="90" width="380" height="700" as="geometry" />
         </mxCell>
-        <mxCell id="U1" value="Người dùng cá nhân&#10;(gói Cơ bản)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;strokeColor=#334155;strokeWidth=1.5;fillColor=#ffffff;fontFamily=Arial;fontSize=13;fontColor=#172b42;fillColor=#dbeafe;" vertex="1" parent="1">
+        <mxCell id="U1" value="Người dùng cá nhân&#10;(gói Miễn phí)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;strokeColor=#334155;strokeWidth=1.5;fillColor=#ffffff;fontFamily=Arial;fontSize=13;fontColor=#172b42;fillColor=#dbeafe;" vertex="1" parent="1">
           <mxGeometry x="70" y="164" width="280" height="70" as="geometry" />
         </mxCell>
         <mxCell id="U2" value="Người dùng nâng cao /&#10;người dựng quy trình&#10;(gói Cao cấp)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;strokeColor=#334155;strokeWidth=1.5;fillColor=#ffffff;fontFamily=Arial;fontSize=13;fontColor=#172b42;fillColor=#fef3c7;" vertex="1" parent="1">
@@ -23,13 +23,13 @@
         <mxCell id="U3" value="Nhân viên làm việc ngoài văn phòng&#10;(gói Doanh nghiệp)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;strokeColor=#334155;strokeWidth=1.5;fillColor=#ffffff;fontFamily=Arial;fontSize=13;fontColor=#172b42;fillColor=#dcfce7;" vertex="1" parent="1">
           <mxGeometry x="70" y="396" width="280" height="70" as="geometry" />
         </mxCell>
-        <mxCell id="U4" value="Quản trị viên doanh nghiệp" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;strokeColor=#334155;strokeWidth=1.5;fillColor=#ffffff;fontFamily=Arial;fontSize=13;fontColor=#172b42;fillColor=#dcfce7;" vertex="1" parent="1">
+        <mxCell id="U4" value="Người vận hành / Quản trị viên Gateway&#10;(Cao cấp tự host, IT doanh nghiệp&#10;hoặc nhóm triển khai)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;strokeColor=#334155;strokeWidth=1.5;fillColor=#ffffff;fontFamily=Arial;fontSize=13;fontColor=#172b42;fillColor=#dcfce7;" vertex="1" parent="1">
           <mxGeometry x="70" y="640" width="280" height="80" as="geometry" />
         </mxCell>
         <mxCell id="APP" value="ỨNG DỤNG EVESENSE&#10;Kích hoạt · Thu nhận · Gửi có chữ ký&#10;Hàng đợi · Trạng thái · Hỏi lại" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;strokeColor=#334155;strokeWidth=1.5;fillColor=#ffffff;fontFamily=Arial;fontSize=13;fontColor=#172b42;strokeWidth=3;fontStyle=1;fillColor=#f8fafc;" vertex="1" parent="1">
           <mxGeometry x="560" y="150" width="360" height="330" as="geometry" />
         </mxCell>
-        <mxCell id="GW" value="EVESENSE GATEWAY&#10;(doanh nghiệp tự host)&#10;Giải mã · Kiểm chữ ký · Chống phát lại" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;strokeColor=#334155;strokeWidth=1.5;fillColor=#ffffff;fontFamily=Arial;fontSize=13;fontColor=#172b42;strokeWidth=3;fontStyle=1;fillColor=#f8fafc;" vertex="1" parent="1">
+        <mxCell id="GW" value="EVESENSE GATEWAY&#10;(tự host, từ gói Cao cấp)&#10;Giải mã · Kiểm chữ ký · Chống phát lại" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;strokeColor=#334155;strokeWidth=1.5;fillColor=#ffffff;fontFamily=Arial;fontSize=13;fontColor=#172b42;strokeWidth=3;fontStyle=1;fillColor=#f8fafc;" vertex="1" parent="1">
           <mxGeometry x="560" y="600" width="360" height="160" as="geometry" />
         </mxCell>
         <mxCell id="S4" value="Dịch vụ của hệ điều hành&#10;(nhận dạng giọng nói, đọc văn bản, quét QR)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;strokeColor=#334155;strokeWidth=1.5;fillColor=#ffffff;fontFamily=Arial;fontSize=13;fontColor=#172b42;" vertex="1" parent="1">
@@ -96,7 +96,7 @@
         <mxCell id="E10" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=blockThin;endFill=1;strokeColor=#334155;strokeWidth=1.5;labelBackgroundColor=#ffffff;fontSize=12;fontFamily=Arial;fontColor=#172b42;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="S2" target="S3">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="LEG" value="Xanh dương: gói Cơ bản · Vàng: gói Cao cấp · Xanh lá: gói Doanh nghiệp · Nét đứt: phản hồi" style="text;html=1;align=left;verticalAlign=middle;fontSize=12;fontFamily=Arial;fontColor=#475569;" vertex="1" parent="1">
+        <mxCell id="LEG" value="Xanh dương: gói Miễn phí · Vàng: gói Cao cấp · Xanh lá: Gateway tự host (từ gói Cao cấp) và triển khai gói Doanh nghiệp · Nét đứt: phản hồi" style="text;html=1;align=left;verticalAlign=middle;fontSize=12;fontFamily=Arial;fontColor=#475569;" vertex="1" parent="1">
           <mxGeometry x="40" y="810" width="1200" height="30" as="geometry" />
         </mxCell>
       </root>
@@ -113,7 +113,7 @@
         <mxCell id="P1" value="ỨNG DỤNG DI ĐỘNG" style="rounded=1;arcSize=2;whiteSpace=wrap;html=1;dashed=1;dashPattern=6 4;fillColor=#f1f5f9;strokeColor=#94a3b8;verticalAlign=top;fontStyle=1;fontFamily=Arial;fontSize=13;fontColor=#172b42;" vertex="1" parent="1">
           <mxGeometry x="40" y="90" width="920" height="680" as="geometry" />
         </mxCell>
-        <mxCell id="P2" value="GATEWAY (gói Doanh nghiệp)" style="rounded=1;arcSize=2;whiteSpace=wrap;html=1;dashed=1;dashPattern=6 4;fillColor=#f1f5f9;strokeColor=#94a3b8;verticalAlign=top;fontStyle=1;fontFamily=Arial;fontSize=13;fontColor=#172b42;" vertex="1" parent="1">
+        <mxCell id="P2" value="GATEWAY (tự host, từ gói Cao cấp)" style="rounded=1;arcSize=2;whiteSpace=wrap;html=1;dashed=1;dashPattern=6 4;fillColor=#f1f5f9;strokeColor=#94a3b8;verticalAlign=top;fontStyle=1;fontFamily=Arial;fontSize=13;fontColor=#172b42;" vertex="1" parent="1">
           <mxGeometry x="1000" y="90" width="420" height="680" as="geometry" />
         </mxCell>
         <mxCell id="P3" value="BÊN NGOÀI" style="rounded=1;arcSize=2;whiteSpace=wrap;html=1;dashed=1;dashPattern=6 4;fillColor=#f1f5f9;strokeColor=#94a3b8;verticalAlign=top;fontStyle=1;fontFamily=Arial;fontSize=13;fontColor=#172b42;" vertex="1" parent="1">
@@ -228,7 +228,7 @@
             <mxPoint x="0" y="100" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="LEG" value="Xanh dương: gói Cơ bản · Vàng: gói Cao cấp · Xanh lá: gói Doanh nghiệp · Nét đứt: phản hồi / thu hồi" style="text;html=1;align=left;verticalAlign=middle;fontSize=12;fontFamily=Arial;fontColor=#475569;" vertex="1" parent="1">
+        <mxCell id="LEG" value="Xanh dương: gói Miễn phí · Vàng: gói Cao cấp · Xanh lá: Gateway tự host (từ gói Cao cấp) và triển khai gói Doanh nghiệp · Nét đứt: phản hồi / thu hồi" style="text;html=1;align=left;verticalAlign=middle;fontSize=12;fontFamily=Arial;fontColor=#475569;" vertex="1" parent="1">
           <mxGeometry x="40" y="800" width="1500" height="30" as="geometry" />
         </mxCell>
       </root>
@@ -462,7 +462,7 @@
         <mxCell id="GSD" value="GOI_SU_DUNG" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#fef3c7;strokeColor=#334155;strokeWidth=1.5;fontFamily=Arial;fontSize=13;fontColor=#172b42;" vertex="1" parent="1">
           <mxGeometry x="1480" y="132" width="380" height="96" as="geometry" />
         </mxCell>
-        <mxCell id="GSD_0" value="gói (Cơ bản / Cao cấp / Doanh nghiệp)" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=13;fontColor=#172b42;" vertex="1" parent="GSD">
+        <mxCell id="GSD_0" value="gói (Miễn phí / Cao cấp / Doanh nghiệp)" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=13;fontColor=#172b42;" vertex="1" parent="GSD">
           <mxGeometry x="0" y="30" width="380" height="22" as="geometry" />
         </mxCell>
         <mxCell id="GSD_1" value="ngày kích hoạt, ngày hết hạn" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=13;fontColor=#172b42;" vertex="1" parent="GSD">
@@ -613,7 +613,7 @@
             <mxPoint x="0" y="-14" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="LEG" value="Xanh dương: lưu trong ứng dụng · Vàng: theo gói và kết nối · Xanh lá: phía Gateway (doanh nghiệp tự host)" style="text;html=1;align=left;verticalAlign=middle;fontSize=12;fontFamily=Arial;fontColor=#475569;" vertex="1" parent="1">
+        <mxCell id="LEG" value="Xanh dương: lưu trong ứng dụng · Vàng: theo gói và kết nối · Xanh lá: phía Gateway (tự host, từ gói Cao cấp)" style="text;html=1;align=left;verticalAlign=middle;fontSize=12;fontFamily=Arial;fontColor=#475569;" vertex="1" parent="1">
           <mxGeometry x="40" y="1060" width="1500" height="30" as="geometry" />
         </mxCell>
       </root>

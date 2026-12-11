@@ -55,19 +55,19 @@
             <mxGeometry x="512" y="53" width="185" height="82" as="geometry" />
           </mxCell>
         </object>
-        <object id="PICK" label="Chọn một phương án&#10;hoặc Hủy" bpmnType="userTask">
+        <object id="PICK" label="Chọn một phương án&#10;hoặc Hủy (đóng bảng)" bpmnType="userTask">
           <mxCell vertex="1" parent="U" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#172b42;strokeColor=#334155;strokeWidth=1.5;fillColor=#dbeafe;shape=mxgraph.bpmn.task2;rectStyle=rounded;arcSize=10;container=1;collapsible=0;spacingTop=8;taskMarker=user;">
             <mxGeometry x="752" y="70" width="200" height="82" as="geometry" />
           </mxCell>
         </object>
         <object id="T" label="15 giây" bpmnType="boundaryEvent" attachedToRef="PICK" cancelActivity="true">
-          <mxCell vertex="1" parent="PICK" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=12;fontColor=#172b42;strokeColor=#334155;strokeWidth=1.5;fillColor=#fde68a;shape=mxgraph.bpmn.event;perimeter=ellipsePerimeter;aspect=fixed;outlineConnect=0;verticalLabelPosition=bottom;verticalAlign=top;labelWidth=145;spacingTop=8;outline=boundInt;symbol=timer;labelPosition=right;align=left;spacingLeft=10;">
+          <mxCell vertex="1" parent="PICK" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=12;fontColor=#172b42;strokeColor=#334155;strokeWidth=1.5;fillColor=#fde68a;shape=mxgraph.bpmn.event;perimeter=ellipsePerimeter;aspect=fixed;outlineConnect=0;verticalLabelPosition=bottom;verticalAlign=top;labelWidth=145;spacingTop=-6;outline=boundInt;symbol=timer;labelPosition=left;align=right;spacingRight=-8;">
             <mxGeometry x="139.0" y="65" width="34" height="34" as="geometry" />
           </mxCell>
         </object>
-        <object id="E_WAIT" label="Chờ mở lại" bpmnType="endEvent">
+        <object id="E_WAIT" label="Để lại ở &quot;Chờ xác nhận&quot;" bpmnType="endEvent">
           <mxCell vertex="1" parent="U" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=12;fontColor=#172b42;strokeColor=#334155;strokeWidth=1.5;fillColor=#fecaca;shape=mxgraph.bpmn.event;perimeter=ellipsePerimeter;aspect=fixed;outlineConnect=0;verticalLabelPosition=bottom;verticalAlign=top;labelWidth=145;spacingTop=8;outline=end;symbol=general;">
-            <mxGeometry x="992" y="182" width="38" height="38" as="geometry" />
+            <mxGeometry x="950" y="160" width="38" height="38" as="geometry" />
           </mxCell>
         </object>
         <object id="G2" label="Đã chọn?" bpmnType="exclusiveGateway">
@@ -75,7 +75,7 @@
             <mxGeometry x="1032" y="86" width="54" height="54" as="geometry" />
           </mxCell>
         </object>
-        <object id="E_CANCEL" label="Đã hủy" bpmnType="endEvent">
+        <object id="E_CANCEL" label="Để lại ở &quot;Chờ xác nhận&quot;,&#10;trả lời sau ở Hoạt động" bpmnType="endEvent">
           <mxCell vertex="1" parent="U" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=12;fontColor=#172b42;strokeColor=#334155;strokeWidth=1.5;fillColor=#fecaca;shape=mxgraph.bpmn.event;perimeter=ellipsePerimeter;aspect=fixed;outlineConnect=0;verticalLabelPosition=bottom;verticalAlign=top;labelWidth=145;spacingTop=8;outline=end;symbol=general;">
             <mxGeometry x="1182" y="94" width="38" height="38" as="geometry" />
           </mxCell>
@@ -154,13 +154,13 @@
           <mxCell edge="1" parent="U" source="T" target="E_WAIT" style="html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=12;fontColor=#172b42;strokeColor=#334155;strokeWidth=1.5;fillColor=#ffffff;edgeStyle=none;rounded=0;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0;entryY=0.5;dashed=0;endArrow=blockThin;endFill=1;endSize=8;startArrow=none;">
             <mxGeometry relative="1" as="geometry">
               <Array as="points">
-                <mxPoint x="907" y="201" />
+                <mxPoint x="907" y="179" />
               </Array>
               <mxPoint x="0" y="-14" as="offset" />
             </mxGeometry>
           </mxCell>
         </object>
-        <object id="f8" label="Hủy" bpmnType="sequenceFlow" conditionExpression="cancelled">
+        <object id="f8" label="Hủy / đóng bảng" bpmnType="sequenceFlow" conditionExpression="cancelled">
           <mxCell edge="1" parent="U" source="G2" target="E_CANCEL" style="html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=12;fontColor=#172b42;strokeColor=#334155;strokeWidth=1.5;fillColor=#ffffff;edgeStyle=none;rounded=0;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;dashed=0;endArrow=blockThin;endFill=1;endSize=8;startArrow=none;">
             <mxGeometry relative="1" as="geometry">
               <mxPoint x="0" y="-14" as="offset" />
