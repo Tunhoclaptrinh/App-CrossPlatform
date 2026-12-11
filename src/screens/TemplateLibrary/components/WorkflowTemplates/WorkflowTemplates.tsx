@@ -9,8 +9,6 @@ import { SectionLabel } from '@/screens/EveSenseShared';
 import { BlueprintActions } from '@/screens/EveSenseShared/BlueprintActions';
 import { useSolidSheetStyle } from '@/screens/EveSenseShared/solidSheet';
 import { TextLinkButton } from '@/screens/EveSenseShared/TextLinkButton';
-import { FEATURED_WORKFLOW_ID } from '@/services/evesense/workflows/blueprints';
-import { bundledWorkflowCatalog } from '@/services/evesense/workflows/catalog';
 import {
   customTemplates,
   pickTemplateFile,
@@ -25,25 +23,19 @@ const ERRORS = ['invalidTemplate', 'templateTooLarge', 'templateLimit'];
 const fileName = (name: string) =>
   `${name.replace(/[\\/:*?"<>|]+/g, ' ').trim().slice(0, 60) || 'template'}.json`;
 
-/** Workflow files to take to Make / n8n: the featured one first, then the user's imports. */
+/** Import button and the workflow files the user imported; bundled ones live on their template. */
 export const WorkflowTemplates: React.FC = () => {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { theme, radiusTokens } = useThemeMode();
   const toast = useToast();
   const solid = useSolidSheetStyle();
   const styles = useMemo(() => createStyles(theme, radiusTokens.card), [theme, radiusTokens.card]);
-  const language = i18n.resolvedLanguage?.startsWith('en') ? 'en' : 'vi';
   const [imported, setImported] = useState<CustomTemplate[]>([]);
   const [showAll, setShowAll] = useState(false);
   const [sheet, setSheet] = useState(false);
   const [pasted, setPasted] = useState('');
   const [busy, setBusy] = useState(false);
   const [removing, setRemoving] = useState<CustomTemplate>();
-  const featured = useMemo(
-    () => bundledWorkflowCatalog().workflows.find(item => item.id === FEATURED_WORKFLOW_ID),
-    [],
-  );
-
   useEffect(() => {
     let alive = true;
     const load = () => {
@@ -96,14 +88,6 @@ export const WorkflowTemplates: React.FC = () => {
           onPress={() => setSheet(true)}
         />
       </View>
-
-      {featured && (
-        <View style={styles.card} testID={`featured-workflow-${featured.id}`}>
-          <AppText style={styles.title}>{featured.name[language]}</AppText>
-          <AppText style={styles.meta}>{featured.summary[language]}</AppText>
-          <BlueprintActions id={featured.id} provider={featured.provider} />
-        </View>
-      )}
 
       {visible.map(item => (
         <View key={item.id} style={styles.card} testID={`custom-template-${item.id}`}>

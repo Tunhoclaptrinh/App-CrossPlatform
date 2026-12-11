@@ -1,27 +1,27 @@
 import { StyleSheet } from 'react-native';
-import { BorderRadius, Colors, Palette, Spacing, Typography } from '@/constants';
+import { BorderRadius, Colors, ControlSize, Palette, Shadows, Spacing, Typography } from '@/constants';
 import type { ThemeColors } from '@/constants/colors';
 import type { RadiusPresetConfig } from '@/constants/theme';
-import { withAlpha } from '@/screens/EveSenseShared';
-import { readableAccentColor, readableOnColor } from '@/utils/colorContrast';
+import { readableHue, withAlpha } from '@/screens/EveSenseShared';
+import { readableOnColor } from '@/utils/colorContrast';
 
 const ROUND = 40;
 
 export const createChatStyles = (
   theme: ThemeColors,
   isDark: boolean,
-  radius: RadiusPresetConfig,
+  _radius: RadiusPresetConfig,
   insets: { top: number; bottom: number },
 ) => {
   const surface = isDark ? Colors.dark : Colors.light;
   const solid = isDark ? Palette.slate[900] : Palette.white;
   const page = isDark ? '#0B1018' : '#F8F6F8';
-  const accent = readableAccentColor(theme);
+  const accent = readableHue(theme.primary, solid);
   const onPrimary = readableOnColor(theme.primary);
   const soft = withAlpha(theme.primary, isDark ? 0.24 : 0.12);
   const line = withAlpha(theme.primary, isDark ? 0.3 : 0.16);
-  const card = Math.min(radius.card * 1.8, 28);
-  const pill = Math.min(radius.control * 2, 26);
+  const card = BorderRadius.lg;
+  const pill = BorderRadius.md;
   const shadow = {
     shadowColor: Palette.black,
     shadowOffset: { width: 0, height: 4 },
@@ -42,7 +42,7 @@ export const createChatStyles = (
         margin: Spacing.md,
         marginBottom: Spacing.xs,
         padding: Spacing.xs,
-        borderRadius: Math.min(radius.control * 2.5, 30),
+        borderRadius: card,
         backgroundColor: solid,
         ...shadow,
       },
@@ -50,7 +50,7 @@ export const createChatStyles = (
       titleRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xxs },
       title: { ...Typography.body, fontWeight: '800', color: theme.text, flexShrink: 1 },
       subtitle: { ...Typography.caption, color: theme.textSecondary },
-      iconButton: { width: ROUND, height: ROUND, borderRadius: ROUND / 2, alignItems: 'center', justifyContent: 'center' },
+      iconButton: { width: ControlSize.md.height, height: ControlSize.md.height, borderRadius: BorderRadius.md, alignItems: 'center', justifyContent: 'center' },
       iconSoft: { backgroundColor: soft },
       iconSolid: { backgroundColor: theme.primary },
       disabled: { opacity: 0.4 },
@@ -104,16 +104,16 @@ export const createChatStyles = (
         flexDirection: 'row',
         alignItems: 'center',
         gap: Spacing.xs,
-        minHeight: 34,
-        paddingHorizontal: Spacing.md,
-        borderRadius: pill,
-        backgroundColor: solid,
-        borderWidth: StyleSheet.hairlineWidth,
-        borderColor: line,
+        minHeight: ControlSize.md.height,
+        paddingHorizontal: Spacing.xs,
       },
-      chipOn: { backgroundColor: theme.primary, borderColor: theme.primary },
-      chipText: { ...Typography.caption, fontWeight: '700', color: theme.text, flexShrink: 1 },
-      chipTextOn: { color: onPrimary },
+      chipOn: { opacity: 1 },
+      chipText: { ...Typography.body2, fontWeight: '400', color: theme.text, flexShrink: 1 },
+      chipTextOn: { color: accent, fontWeight: '700' },
+      choiceTabs: { flexDirection: 'row', flexWrap: 'wrap', columnGap: Spacing.md },
+      choiceLabel: { ...Typography.body2, fontWeight: '400', color: theme.text },
+      choiceLabelOn: { color: accent, fontWeight: '700' },
+      primaryButton: { minHeight: Spacing.huge, borderRadius: BorderRadius.md },
 
       // Thread
       mine: {
@@ -142,7 +142,7 @@ export const createChatStyles = (
       statusDoneText: { ...Typography.caption, fontWeight: '700', color: theme.successText, flexShrink: 1 },
       replyLinks: { flexDirection: 'row', gap: Spacing.base, marginTop: Spacing.xs },
       linkRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', columnGap: Spacing.lg, paddingHorizontal: Spacing.md },
-      textAction: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xxs, minHeight: 36, paddingHorizontal: Spacing.xxs },
+      textAction: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xxs, minHeight: ControlSize.md.height, paddingHorizontal: Spacing.xxs },
       messageRow: { gap: Spacing.xxs },
       messageFooter: { flexDirection: 'row', alignSelf: 'flex-end', alignItems: 'center', gap: Spacing.xs },
       menuOverlay: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, justifyContent: 'center', padding: Spacing.md },
@@ -180,7 +180,7 @@ export const createChatStyles = (
       playButton: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: onPrimary },
       audioTime: { ...Typography.caption, fontWeight: '700', color: onPrimary },
       audioRemove: { width: ROUND, height: ROUND, alignItems: 'center', justifyContent: 'center' },
-      draftCard: { padding: Spacing.md, borderRadius: card, borderWidth: 1.5, borderColor: theme.primary, backgroundColor: solid },
+      draftCard: { padding: Spacing.md, borderRadius: card, borderWidth: StyleSheet.hairlineWidth, borderColor: surface.border, backgroundColor: solid },
       draftTitle: { ...Typography.caption, fontWeight: '800', color: accent, letterSpacing: 0.4 },
       between: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: Spacing.sm },
       fieldRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: Spacing.sm, minHeight: 34 },
@@ -191,7 +191,7 @@ export const createChatStyles = (
       destinationName: { ...Typography.caption, fontWeight: '700', color: theme.text, flexShrink: 1 },
       dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: theme.successText },
       dotLocal: { backgroundColor: theme.textSecondary },
-      reply: { alignSelf: 'flex-start', maxWidth: '88%', padding: Spacing.md, borderRadius: pill, borderBottomLeftRadius: Spacing.xs, backgroundColor: solid, ...shadow },
+      reply: { alignSelf: 'flex-start', maxWidth: '88%', padding: Spacing.md, borderRadius: card, borderBottomLeftRadius: Spacing.xs, backgroundColor: solid, ...shadow },
       replyText: { ...Typography.body2, color: theme.text },
       replyError: { borderWidth: 1, borderColor: theme.errorText },
       turn: { gap: Spacing.sm },
@@ -221,7 +221,7 @@ export const createChatStyles = (
         gap: Spacing.xxs,
         marginHorizontal: Spacing.md,
         padding: Spacing.xs,
-        borderRadius: Math.min(radius.control * 2.5, 30),
+        borderRadius: card,
         backgroundColor: solid,
         borderWidth: StyleSheet.hairlineWidth,
         borderColor: line,
@@ -246,6 +246,14 @@ export const createChatStyles = (
 
       // Panels
       overlay: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, justifyContent: 'flex-end' },
+      modalOverlay: { justifyContent: 'center', paddingHorizontal: Spacing.lg },
+      modalVeil: { backgroundColor: 'rgba(43,27,42,0.4)' },
+      panelModal: { maxHeight: '85%', borderRadius: card, backgroundColor: solid, overflow: 'hidden', ...Shadows.xl },
+      modalScroll: { flexShrink: 1 },
+      panelHeaderButton: { minWidth: ControlSize.md.height, minHeight: ControlSize.md.height, alignItems: 'center', justifyContent: 'center' },
+      attachTiles: { flexDirection: 'row', gap: Spacing.sm },
+      attachTile: { flex: 1, minHeight: Spacing.huge + Spacing.xl, alignItems: 'center', justifyContent: 'center', gap: Spacing.sm, padding: Spacing.xs },
+      attachTileText: { ...Typography.body2, fontWeight: '700', color: theme.text, textAlign: 'center' },
       veil: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: 'rgba(15, 23, 42, 0.45)' },
       panel: { maxHeight: '86%', borderTopLeftRadius: card, borderTopRightRadius: card, backgroundColor: page, paddingBottom: Math.max(insets.bottom, Spacing.md) },
       panelFull: { flex: 1, backgroundColor: page, paddingTop: insets.top, paddingBottom: Math.max(insets.bottom, Spacing.md) },

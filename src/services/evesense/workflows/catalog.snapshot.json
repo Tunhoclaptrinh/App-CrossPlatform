@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "revision": "5a2a95fd7501d68c6cb44785f4f8879a5a0f08775408a4c43a0448e659b003a9",
+  "revision": "61c1535d2b2b86d1d5608ced6525c510ab02dcd7d3ca4d9510d974be12d08fc0",
   "workflows": [
     {
       "schemaVersion": 1,
@@ -46,7 +46,7 @@
       },
       "artifact": {
         "path": "deploy/n8n/workflows/evesense_ai_asset_handover.json",
-        "sha256": "7dde30cfb0d392c84c612b9602993eb67885aee72709b08cf1a0453d476c0a6b"
+        "sha256": "f23609d5af4a6ffd3fdb524972077916426f530c1fd0cfc76456aa4ca35ae913"
       },
       "guidePath": "deploy/n8n/AI_TEMPLATES.md",
       "setup": [
@@ -105,7 +105,7 @@
       },
       "artifact": {
         "path": "deploy/n8n/workflows/evesense_ai_business_card.json",
-        "sha256": "5d821756c79dfe83776f15d978d9badcff72bbd533243c96bd8b3101562a5446"
+        "sha256": "0ec53340657afa378833ca3e0a25b1e400c405647f3944ab744be199897f55bd"
       },
       "guidePath": "deploy/n8n/AI_TEMPLATES.md",
       "setup": [
@@ -164,7 +164,7 @@
       },
       "artifact": {
         "path": "deploy/n8n/workflows/evesense_ai_customer_feedback.json",
-        "sha256": "fc7c13f637601bb21925cc8cddc1c1463d54aefc42b2cc598d327dc061468599"
+        "sha256": "b5f3c653a799e1a3333fdf3ff55eb0b8f2033d7388efc053ac62b5221b8c4368"
       },
       "guidePath": "deploy/n8n/AI_TEMPLATES.md",
       "setup": [
@@ -223,7 +223,7 @@
       },
       "artifact": {
         "path": "deploy/n8n/workflows/evesense_ai_customer_visit.json",
-        "sha256": "3d36d5c139111cd5a3ae8a42337f10190d427cad9200c1dd0900408a03a550df"
+        "sha256": "d851ea6bccc8250b0137fb09d4c0c1f6cd69a384fa055ab7cd19d876f2a3f4fe"
       },
       "guidePath": "deploy/n8n/AI_TEMPLATES.md",
       "setup": [
@@ -282,7 +282,7 @@
       },
       "artifact": {
         "path": "deploy/n8n/workflows/evesense_ai_daily_report.json",
-        "sha256": "c9de42aaeccc43802324a219be0985da0f03353c20970a0ebbfaba37bda75c16"
+        "sha256": "82dbb8de70811a690849cd2770e362832ca59c3b63ad3a9b98e5f06f7f3f56c6"
       },
       "guidePath": "deploy/n8n/AI_TEMPLATES.md",
       "setup": [
@@ -341,7 +341,7 @@
       },
       "artifact": {
         "path": "deploy/n8n/workflows/evesense_ai_debt_note.json",
-        "sha256": "8ebb5d77d76588393718bc7f71004857e09a41dd858ba9803b1a1f740bc8dec9"
+        "sha256": "4c3704748650ef3a546686d910db1a59bf61e1b07fb615e47193fac639d3a55e"
       },
       "guidePath": "deploy/n8n/AI_TEMPLATES.md",
       "setup": [
@@ -400,7 +400,7 @@
       },
       "artifact": {
         "path": "deploy/n8n/workflows/evesense_ai_delivery_proof.json",
-        "sha256": "48084f03cb647e589cc1743d7aef51acb38639e562539b41fb0b7ea37085ade2"
+        "sha256": "ecdc12e8c91ad9d9204c45949288d99c689f943be50376d0896e508e9baed5ab"
       },
       "guidePath": "deploy/n8n/AI_TEMPLATES.md",
       "setup": [
@@ -459,7 +459,7 @@
       },
       "artifact": {
         "path": "deploy/n8n/workflows/evesense_ai_document_summary.json",
-        "sha256": "17df06c170afaa07bda8c6f3ce47f0d5e4db0ecafb2fba5afc0b2f1a77342913"
+        "sha256": "e1ba60748f40e93471941411fa9adf870b7b6c659da9e51ee550e239ef231fec"
       },
       "guidePath": "deploy/n8n/AI_TEMPLATES.md",
       "setup": [
@@ -518,7 +518,7 @@
       },
       "artifact": {
         "path": "deploy/n8n/workflows/evesense_ai_follow_up.json",
-        "sha256": "46af4010f41a0ab66e2e62652e0c1becddb35940774c8e5b13237feb39cf6da9"
+        "sha256": "08b50f7c07f0cc4fb4b2eb0dee6bccd010b2718889e78faa45e53e704be36757"
       },
       "guidePath": "deploy/n8n/AI_TEMPLATES.md",
       "setup": [
@@ -577,7 +577,7 @@
       },
       "artifact": {
         "path": "deploy/n8n/workflows/evesense_ai_idea_note.json",
-        "sha256": "9b6a33aa8f5d6b5ccd5ef884e6c78b544d497a8b72b4a61127f698b5b2794506"
+        "sha256": "b115b31d3afa60624f551fbb4527f09597c8679330bda9b48b801e61e8ef3a91"
       },
       "guidePath": "deploy/n8n/AI_TEMPLATES.md",
       "setup": [
@@ -707,7 +707,7 @@
       },
       "artifact": {
         "path": "deploy/n8n/workflows/evesense_ai_maintenance_request.json",
-        "sha256": "88f6e8ecde601308f51126521d017fffc4d4179bc4c67f57c7d366a899fe8a87"
+        "sha256": "f59cee241857519e421370a0512b02e0ee4c5f6c49c79f9aa9096622adf5f259"
       },
       "guidePath": "deploy/n8n/AI_TEMPLATES.md",
       "setup": [
@@ -766,7 +766,7 @@
       },
       "artifact": {
         "path": "deploy/n8n/workflows/evesense_ai_medicine_cabinet.json",
-        "sha256": "ba8ff3ff039fffbbee761bb54c2bc6a122fee50d6f786d14a01ae584d84691be"
+        "sha256": "11e61caedb664b95b167e2e3b04b96a758e3924dc832a864e21792e35a6a3554"
       },
       "guidePath": "deploy/n8n/AI_TEMPLATES.md",
       "setup": [
@@ -825,7 +825,7 @@
       },
       "artifact": {
         "path": "deploy/n8n/workflows/evesense_ai_meeting_minutes.json",
-        "sha256": "d835684d6594f899ea731c1e859ae54a7dc1cfd96f4d1083b990cddd044ed9f2"
+        "sha256": "0350fed5707e9c53062df21eabae141c71e9684e78ec995874e29d7b9f04c06c"
       },
       "guidePath": "deploy/n8n/AI_TEMPLATES.md",
       "setup": [
@@ -955,7 +955,7 @@
       },
       "artifact": {
         "path": "deploy/n8n/workflows/evesense_ai_photo_translate.json",
-        "sha256": "39bb576e95b41077128dcc3ac724b81028dedd0c715062f32349fe7096946d2e"
+        "sha256": "84dccc4e41be1fddd78617ca0748c6c74f8ac461d515d2377078dc304b7164e3"
       },
       "guidePath": "deploy/n8n/AI_TEMPLATES.md",
       "setup": [
@@ -1014,7 +1014,7 @@
       },
       "artifact": {
         "path": "deploy/n8n/workflows/evesense_ai_price_check.json",
-        "sha256": "4b18b84b43ddad1ec951d0837f0b93bf7c56e6761d7ab390a22de8985ac5d479"
+        "sha256": "971919453e68da08f4ad5daddcb428d3ff31948fc366032e02ad8b1c6e35db29"
       },
       "guidePath": "deploy/n8n/AI_TEMPLATES.md",
       "setup": [
@@ -1073,7 +1073,7 @@
       },
       "artifact": {
         "path": "deploy/n8n/workflows/evesense_ai_site_checkin.json",
-        "sha256": "a63f7d97761b420585564a6df526a157cea8c0bec74aa66e7cc21d30adc61e3f"
+        "sha256": "bc311618e6732218f39532d77572a23ed33cd1ad6caaa82334b99ce933823b4a"
       },
       "guidePath": "deploy/n8n/AI_TEMPLATES.md",
       "setup": [
@@ -1132,7 +1132,7 @@
       },
       "artifact": {
         "path": "deploy/n8n/workflows/evesense_ai_split_bill.json",
-        "sha256": "6ffc4f5ec1e170288f52e701e185adae1122da248fa9269bf1a0ffebf6f8a0c3"
+        "sha256": "41c940559a59e9d83564b4837a58ef2bb0d4ca34455f12c23276ea34c1cfa7a8"
       },
       "guidePath": "deploy/n8n/AI_TEMPLATES.md",
       "setup": [
@@ -1194,7 +1194,7 @@
       },
       "artifact": {
         "path": "deploy/n8n/workflows/evesense_ai_stock_count.json",
-        "sha256": "13c8e27b414fac3fedf7f2835c26a3a9acf91323e36390fcb94831f6e164b4fe"
+        "sha256": "45a85da76552765c7c8a890cd01facb8b518f07897692845dfc1ebf0850cdf19"
       },
       "guidePath": "deploy/n8n/AI_TEMPLATES.md",
       "setup": [
@@ -1253,7 +1253,7 @@
       },
       "artifact": {
         "path": "deploy/n8n/workflows/evesense_ai_study_note.json",
-        "sha256": "7ed6ac3189a7af706b920d1270ee6e1df518d6a76d90d946f234f24281eda4f4"
+        "sha256": "9ba4096ceb1b8e4fefbdb7a43840b6a222423f02bb5c815abd435ac2de0e3768"
       },
       "guidePath": "deploy/n8n/AI_TEMPLATES.md",
       "setup": [
@@ -1312,7 +1312,7 @@
       },
       "artifact": {
         "path": "deploy/n8n/workflows/evesense_ai_todo_list.json",
-        "sha256": "5d3ed77da6cd17d47c89d8c718ebfe3dd7f5ec9195f8e2b272cef618d2b34a1c"
+        "sha256": "46359d3089bb4d80c8b3e71e506c8ede91ac5a78f90b834d945416d488abbacd"
       },
       "guidePath": "deploy/n8n/AI_TEMPLATES.md",
       "setup": [
@@ -1371,7 +1371,7 @@
       },
       "artifact": {
         "path": "deploy/n8n/workflows/evesense_ai_utility_bill.json",
-        "sha256": "c2fea86d2506927a0083349a6a6e3cb1f67da329c9383452bcd5cd8cf686310d"
+        "sha256": "7eebbc80ffa2b9fbfa550b5a1948c37f4f2df3c11e4e93f61cc31d5697fedc60"
       },
       "guidePath": "deploy/n8n/AI_TEMPLATES.md",
       "setup": [
@@ -1430,7 +1430,7 @@
       },
       "artifact": {
         "path": "deploy/n8n/workflows/evesense_ai_warranty_card.json",
-        "sha256": "d70d173cbc36d0ea33b40ff73f262012e592e85154c3ae4a8606489d95253ba3"
+        "sha256": "913875751a085369be63f6926147b1eb95a86c29ea8d66fcc4a961ad11c434f5"
       },
       "guidePath": "deploy/n8n/AI_TEMPLATES.md",
       "setup": [
@@ -1816,6 +1816,74 @@
         {
           "vi": "Bật scenario. Trong app, chụp hóa đơn, nhập số tiền, nơi bán, danh mục rồi gửi.",
           "en": "Switch the scenario on. In the app, attach a receipt, enter amount, vendor and category, then send."
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "shared-savings",
+      "version": "1.0.0",
+      "provider": "make",
+      "readiness": "setup_required",
+      "templateId": "shared_savings",
+      "name": {
+        "vi": "Quỹ tiết kiệm chung",
+        "en": "Shared savings fund"
+      },
+      "summary": {
+        "vi": "Gửi ảnh chuyển khoản: AI đọc mã giao dịch, số tiền rồi điền vào sổ tiết kiệm chung.",
+        "en": "Send a transfer screenshot: AI reads the transaction code and amount into the shared savings sheet."
+      },
+      "category": "expense",
+      "inputs": [
+        "image",
+        "text"
+      ],
+      "requiredInputs": [
+        "image"
+      ],
+      "inputPolicy": "all_required",
+      "outputs": [
+        "drive_file",
+        "sheets_row",
+        "ai_reply"
+      ],
+      "requirements": [
+        "gemini",
+        "google_drive",
+        "google_sheets"
+      ],
+      "reviewRequired": true,
+      "offlineSupported": false,
+      "model": {
+        "execution": "external_workflow",
+        "capabilities": [
+          "image",
+          "text"
+        ],
+        "configurable": true
+      },
+      "artifact": {
+        "path": "deploy/make/workflows/10_quy_tiet_kiem_ai.json",
+        "sha256": "fe646b2dcf9dabe925ee38b8ed898cfd81337a6dae401de9cf960d187cf20fc3"
+      },
+      "guidePath": "deploy/make/10_QUY_TIET_KIEM_GUIDE.md",
+      "setup": [
+        {
+          "vi": "Mở sổ tiết kiệm bằng Google Sheets (tiêu đề ở dòng 7).",
+          "en": "Open the ledger as a Google Sheet (header on row 7)."
+        },
+        {
+          "vi": "Import Blueprint vào Make, thêm webhook, chọn kết nối Google và thư mục Drive.",
+          "en": "Import into Make, add the webhook, pick the Google connection and Drive folder."
+        },
+        {
+          "vi": "Chọn file và tab ở các module Sheets, dán khóa Gemini.",
+          "en": "Pick the file and tab in the Sheets steps and paste the Gemini key."
+        },
+        {
+          "vi": "Bật scenario rồi gửi một ảnh chuyển khoản.",
+          "en": "Switch the scenario on and send a transfer screenshot."
         }
       ]
     },

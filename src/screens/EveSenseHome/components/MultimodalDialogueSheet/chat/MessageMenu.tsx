@@ -3,6 +3,8 @@ import { Pressable, ScrollView, TouchableOpacity, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import type { LucideIcon } from 'lucide-react-native';
 import { AppButton, AppText } from '@/components';
+import { BorderRadius } from '@/constants';
+import { TextLinkButton } from '@/screens/EveSenseShared/TextLinkButton';
 import type { ChatStyles } from './styles';
 
 export interface MessageAction {
@@ -39,8 +41,8 @@ export const MessageMenu: React.FC<{
                 {t('evesense.chatDraft.deleteQuestion')}
               </AppText>
               <View style={styles.buttonRow}>
-                <AppButton testID="cancel-delete-message" title={t('evesense.chatDraft.keep')} variant="outline" size="sm" onPress={onKeep} />
-                <AppButton testID="confirm-delete-message" title={t('evesense.chatDraft.delete')} variant="danger" size="sm" disabled={disabled} onPress={onDelete} />
+                <TextLinkButton testID="cancel-delete-message" title={t('evesense.chatDraft.keep')} onPress={onKeep} />
+                <AppButton testID="confirm-delete-message" title={t('evesense.chatDraft.delete')} variant="danger" borderRadius={BorderRadius.md} size="sm" disabled={disabled} onPress={onDelete} />
               </View>
             </>
           ) : (

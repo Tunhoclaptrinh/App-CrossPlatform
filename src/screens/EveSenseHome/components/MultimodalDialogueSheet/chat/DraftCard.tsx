@@ -1,9 +1,12 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { TouchableOpacity, View } from 'react-native';
-import { ChevronDown, ChevronRight } from 'lucide-react-native';
+import { ChevronDown, ChevronRight, Ellipsis, LockKeyhole, Plus } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components';
+import { useThemeMode } from '@/hooks';
 import type { ChatStyles } from './styles';
+import { createDraftCardStyles } from './draftCardStyles';
+import { TextLinkButton } from '@/screens/EveSenseShared/TextLinkButton';
 
 export interface DraftRow {
   id: string;
@@ -12,78 +15,135 @@ export interface DraftRow {
   onPress?: () => void;
 }
 
-/** What is about to be sent: editable values on top, then the send controls. */
+/** What is about to be sent: compact header with type chip, filled fields, and send controls. */
 export const DraftCard: React.FC<{
-  styles: ChatStyles;
+  styles?: ChatStyles;
   title: string;
-  caption?: string;
   rows: DraftRow[];
   children: React.ReactNode;
-}> = ({ styles, title, caption, rows, children }) => (
-  <View style={styles.draftCard} testID="draft-card">
-    <View style={styles.between}>
-      <AppText style={styles.draftTitle}>{title}</AppText>
-      {caption ? <AppText style={styles.muted}>{caption}</AppText> : null}
-    </View>
-    {rows.map(row => (
-      <TouchableOpacity
-        key={row.id}
-        testID={`draft-field-${row.id}`}
-        accessibilityRole="button"
-        accessibilityLabel={`${row.label}: ${row.value}`}
-        disabled={!row.onPress}
-        onPress={row.onPress}
-        style={styles.fieldRow}
-      >
-        <AppText style={styles.muted}>{row.label}</AppText>
-        <View style={styles.fieldValue}>
-          <AppText style={styles.fieldValueText} numberOfLines={2}>{row.value}</AppText>
-          {row.onPress ? <ChevronRight size={14} color={styles.icon} /> : null}
+}> = ({ title, rows, children }) => {
+  const { t } = useTranslation();
+  const { theme, isDark } = useThemeMode();
+  const cardStyles = useMemo(() => createDraftCardStyles(theme, isDark), [theme, isDark]);
+  const addLabel = t('evesense.chat.add');
+  const typeRow = rows.find(row => row.id === 'type');
+  const detailRows = rows.filter(row => row.id !== 'type');
+  const filledRows = detailRows.filter(row => row.value !== addLabel);
+  const emptyRows = detailRows.filter(row => row.value === addLabel);
+
+  return (
+    <View style={cardStyles.card} testID="draft-card">
+      <View style={cardStyles.header}>
+        <AppText style={cardStyles.title}>{title}</AppText>
+        {typeRow ? (
+          <View style={cardStyles.typeChip}>
+            <TextLinkButton
+              testID="draft-field-type"
+              title={typeRow.value}
+              accessibilityLabel={`${typeRow.label}: ${typeRow.value}`}
+              disabled={!typeRow.onPress}
+              onPress={() => typeRow.onPress?.()}
+              trailingIcon={typeRow.onPress ? ChevronDown : undefined}
+            />
+          </View>
+        ) : null}
+      </View>
+
+      {filledRows.length > 0 ? (
+        <View style={cardStyles.rowsList}>
+          {filledRows.map((row, index) => (
+            <TouchableOpacity
+              key={row.id}
+              testID={`draft-field-${row.id}`}
+              accessibilityRole="button"
+              accessibilityLabel={`${row.label}: ${row.value}`}
+              disabled={!row.onPress}
+              onPress={row.onPress}
+              style={[cardStyles.fieldRow, index < filledRows.length - 1 && cardStyles.fieldRowDivider]}
+            >
+              <AppText style={cardStyles.fieldLabel}>{row.label}</AppText>
+              <View style={cardStyles.fieldValue}>
+                <AppText style={cardStyles.fieldValueText} numberOfLines={2}>
+                  {row.value}
+                </AppText>
+                {row.onPress ? <ChevronRight size={15} color={cardStyles.iconColor} /> : null}
+              </View>
+            </TouchableOpacity>
+          ))}
         </View>
-      </TouchableOpacity>
-    ))}
-    {children}
-  </View>
-);
+      ) : null}
+
+      {emptyRows.length > 0 ? (
+        <View style={cardStyles.addChipsRow}>
+          {emptyRows.map(row => (
+            <TextLinkButton
+              key={row.id}
+              testID={`draft-field-${row.id}`}
+              title={row.label}
+              icon={Plus}
+              accessibilityLabel={`${addLabel}: ${row.label}`}
+              disabled={!row.onPress}
+              onPress={() => row.onPress?.()}
+            />
+          ))}
+        </View>
+      ) : null}
+
+      {children}
+    </View>
+  );
+};
 
 export const SendMenuButton: React.FC<{
-  styles: ChatStyles;
+  styles?: ChatStyles;
   label: string;
   disabled: boolean;
   onPress: () => void;
-}> = ({ styles, label, disabled, onPress }) => (
-  <TouchableOpacity
-    testID="send-menu"
-    accessibilityRole="button"
-    accessibilityLabel={label}
-    accessibilityState={{ disabled }}
-    disabled={disabled}
-    onPress={onPress}
-    style={[styles.iconButton, styles.iconSolid, disabled && styles.disabled]}
-  >
-    <ChevronDown size={20} color={styles.onPrimary} />
-  </TouchableOpacity>
-);
+}> = ({ label, disabled, onPress }) => {
+  const { theme, isDark } = useThemeMode();
+  const cardStyles = useMemo(() => createDraftCardStyles(theme, isDark), [theme, isDark]);
+  return (
+    <TouchableOpacity
+      testID="send-menu"
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ disabled }}
+      disabled={disabled}
+      onPress={onPress}
+      style={[cardStyles.menuButton, disabled && cardStyles.disabled]}
+    >
+      <Ellipsis size={20} color={cardStyles.textColor} />
+    </TouchableOpacity>
+  );
+};
 
 /** Where the draft will go; a tap opens the choices. */
 export const DestinationPill: React.FC<{
-  styles: ChatStyles;
+  styles?: ChatStyles;
   name: string;
   local: boolean;
   onPress: () => void;
-}> = ({ styles, name, local, onPress }) => {
+}> = ({ name, local, onPress }) => {
   const { t } = useTranslation();
+  const { theme, isDark } = useThemeMode();
+  const cardStyles = useMemo(() => createDraftCardStyles(theme, isDark), [theme, isDark]);
+  const label = local
+    ? t('evesense.chat.localOnlyDestination')
+    : t('evesense.chat.sendToDestination', { destination: name });
+
   return (
     <TouchableOpacity
       testID="draft-destination"
       accessibilityRole="button"
-      accessibilityLabel={`${t('evesense.chat.destination')}: ${name}`}
+      accessibilityLabel={`${t('evesense.chat.destination')}: ${label}`}
       onPress={onPress}
-      style={styles.destination}
+      style={cardStyles.destinationLine}
     >
-      <View style={[styles.dot, local && styles.dotLocal]} />
-      <AppText style={styles.destinationName} numberOfLines={2}>{name}</AppText>
-      <ChevronDown size={13} color={styles.icon} />
+      <LockKeyhole size={13} color={cardStyles.iconColor} />
+      <AppText style={cardStyles.destinationText} numberOfLines={2}>
+        {label}
+      </AppText>
+      <ChevronDown size={13} color={cardStyles.iconColor} />
     </TouchableOpacity>
   );
 };

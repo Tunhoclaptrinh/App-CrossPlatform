@@ -70,10 +70,10 @@ export const MicButton: React.FC<MicButtonProps> = props => {
       accessibilityState={{ disabled: Boolean(disabled) }}
       accessibilityActions={[{ name: 'activate' }, { name: 'longpress' }]}
       onAccessibilityAction={event => (event.nativeEvent.actionName === 'longpress' ? onLongPress() : onPress())}
-      style={[styles.iconButton, styles.iconSolid, disabled && styles.disabled]}
+      style={[styles.iconButton, disabled && styles.disabled]}
       {...responder.panHandlers}
     >
-      {active ? <Square size={18} color={styles.onPrimary} /> : <Mic size={20} color={styles.onPrimary} />}
+      {active ? <Square size={18} color={styles.accent} /> : <Mic size={20} color={styles.accent} />}
     </View>
   );
 };

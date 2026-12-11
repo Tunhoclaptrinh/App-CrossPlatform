@@ -50,6 +50,8 @@ export interface MultimodalDialogueSheetProps {
   onSharedConsumed?: () => void;
   /** Reopening to continue the same conversation (hands-free follow-up). */
   keepThread?: boolean;
+  /** Switch the capture being written to another installed task. */
+  onPickTask?: (task: QuickTask) => void;
   isTransmitting: boolean;
   transmissionFeedback: {
     type: 'idle' | 'success' | 'error';
@@ -59,6 +61,7 @@ export interface MultimodalDialogueSheetProps {
     reply?: string;
     /** Short answers the user can tap. */
     suggestions?: string[];
+    fields?: import('@/services/evesense/workflowFields').WorkflowField[];
   };
 }
 

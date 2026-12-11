@@ -32,7 +32,6 @@ import {
   ListPlus,
   LockKeyhole,
   Crop,
-  MapPin,
   Pencil,
   Pin,
   Play,
@@ -47,6 +46,7 @@ import {
   X,
 } from 'lucide-react-native';
 import { AppText, AppButton } from '@/components';
+import { TextLinkButton } from '@/screens/EveSenseShared/TextLinkButton';
 import { useThemeMode, useAppStore } from '@/hooks';
 import { BorderRadius } from '@/constants';
 import { parseReceiptText } from '@/services/ai';
@@ -60,6 +60,7 @@ import {
   recognizeText,
 } from '@/services/device/captureTools';
 import { captureDrafts, type CaptureFields, type SavedCapture } from '@/services/evesense/captureDrafts';
+import { captureFieldsError, hasCaptureFieldContent, maskWorkflowField, mergeCaptureFields, standardFieldKey, type WorkflowField } from '@/services/evesense/workflowFields';
 import { historyFor, recordTurn, type ChatTurn } from '@/services/evesense/chatTurns';
 import { formatVnd, frequentAmounts, maskSensitive, matchSlashCommands, parseAmountDigits } from '@/services/evesense/captureText';
 import { jpegRotation, parseImageDataUri } from '@/services/evesense/media';
@@ -75,20 +76,26 @@ import type { CaptureDraft } from '../../types';
 import type { MultimodalDialogueSheetProps } from './types';
 import { createChatStyles } from './chat/styles';
 import { Chip, IconButton, INTENT_ICONS, Wave } from './chat/parts';
+import { ConfirmCard } from './chat/ConfirmCard';
+import { readPhotoText, taskFor, type PhotoReading } from '@/services/evesense/captureDetection';
 import { MessageMenu, type MessageAction } from './chat/MessageMenu';
 import { SlashMenu } from './chat/SlashMenu';
 import { MicButton } from './chat/MicButton';
 import { DestinationPill, DraftCard, SendMenuButton, type DraftRow } from './chat/DraftCard';
+import { draftCardLayout } from './chat/draftCardStyles';
+import { DiscardDialog } from './chat/DiscardDialog';
 import { EmptyState, type TileId } from './chat/EmptyState';
 import { FieldPanel, MAX_CUSTOM_FIELDS, type EditableField } from './chat/FieldPanel';
-import { AttachPanel, type AttachAction } from './chat/AttachPanel';
+import { WorkflowFieldPanel } from './chat/WorkflowFieldPanel';
+import { templateForm } from './chat/workflowForm';
+import { AttachPanel, type AttachAction, type AttachView } from './chat/AttachPanel';
 import { SendPanel } from './chat/SendPanel';
 import { OptionsPanel } from './chat/OptionsPanel';
 import { HistoryPanel, useSavedCaptures } from './chat/HistoryPanel';
 import { PhotoEditor } from './chat/PhotoEditor';
 import { PastTurns, Suggestions, TypingBubble } from './chat/Thread';
 
-type PanelState = 'attach' | 'send' | 'options' | 'history' | 'editor' | { field: EditableField; index?: number } | null;
+type PanelState = 'attach' | 'send' | 'options' | 'history' | 'editor' | { field: EditableField; index?: number } | { workflowKey: string } | null;
 
 const INTENTS: InferredIntent[] = ['auto', 'expense', 'inventory', 'calendar', 'incident'];
 const clockTime = (ms: number) => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, '0')}`;
@@ -125,6 +132,7 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
   shared,
   onSharedConsumed,
   keepThread = false,
+  onPickTask,
 }) => {
   const { t, i18n } = useTranslation();
   const { theme, isDark, radiusTokens } = useThemeMode();
@@ -156,7 +164,16 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
   const [imageError, setImageError] = useState(false);
   const [attachmentReady, setAttachmentReady] = useState(false);
   const [panel, setPanel] = useState<PanelState>(null);
+  const [attachView, setAttachView] = useState<AttachView>('main');
   const [fields, setFields] = useState<CaptureFields>({});
+  const formLanguage = useRef(i18n.language);
+  formLanguage.current = i18n.language;
+  const updateStandardField = (key: 'amount' | 'vendor' | 'category', value: string) => {
+    setFields(current => ({
+      ...current, [key]: value,
+      workflow: current.workflow?.map(field => standardFieldKey(field.key) === key ? { ...field, value, edited: true } : field),
+    }));
+  };
   const [notice, setNotice] = useState('');
   const [sentAt, setSentAt] = useState('');
   /** The finger is still on the mic (as opposed to a hands-free recording). */
@@ -176,6 +193,35 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
   const wasVisible = useRef(false);
   const keepThreadRef = useRef(keepThread);
   keepThreadRef.current = keepThread;
+
+  const installed = useAppStore(state => state.quickTasks);
+  const [reading, setReading] = useState<PhotoReading>();
+  const [pickingTask, setPickingTask] = useState(false);
+  const [showDetails, setShowDetails] = useState(false);
+  const pickTaskRef = useRef(onPickTask);
+  pickTaskRef.current = onPickTask;
+  const installedRef = useRef(installed);
+  installedRef.current = installed;
+  // A new photo is read on the phone, and the matching installed task is selected for confirmation.
+  useEffect(() => {
+    setReading(undefined);
+    setPickingTask(false);
+    setShowDetails(false);
+    if (!attachment?.base64 || !hasCaptureTools()) return;
+    let alive = true;
+    recognizeText(attachment.base64)
+      .catch(() => '')
+      .then(text => {
+        if (!alive) return;
+        const next = readPhotoText(text);
+        setReading(next);
+        const match = taskFor(next.kind, installedRef.current);
+        if (match) pickTaskRef.current?.(match);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [attachment?.base64]);
 
   const showImage = (image: ImageAttachment | undefined) => {
     setPhotoVisible(false);
@@ -258,7 +304,8 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
   const slash = matchSlashCommands(inputQuestion);
   /** "/chi" is a command being typed, not something to send. */
   const typingCommand = slash.length > 0 && editingId === null;
-  const hasContent = Boolean((typingCommand ? notes.length : note.trim()) || attachment || media.files.length);
+  const hasContent = Boolean((typingCommand ? notes.length : note.trim()) || attachment || media.files.length || hasCaptureFieldContent(fields));
+  const invalidField = captureFieldsError(fields);
   const canSend =
     !busy &&
     !closeConfirmation &&
@@ -273,6 +320,7 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
     !media.picking &&
     !media.audioBusy &&
     !missing &&
+    !invalidField &&
     !(selectedTask?.archive?.enabled && selectedTask.archive.destination === 'drive' && local);
   const canCommitNote = !busy && Boolean(inputQuestion.trim()) && !media.audioBusy && !media.picking;
   const recording = media.phase !== 'idle' && !media.dictating;
@@ -297,17 +345,23 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
       setImageInput('');
       setImageError(false);
       setPanel(null);
-      setFields({});
+      setFields({ workflow: templateForm(selectedTask?.templateId, formLanguage.current) });
       setNotice('');
       scanNext.current = false;
       captureKey.current = newCaptureKey();
       followLatest.current = true;
       readingEarlier.current = false;
     }
-  }, [visible, selectedTask?.id, resetDialogue, initialNote, setInputQuestion]);
+  }, [visible, selectedTask?.id, selectedTask?.templateId, resetDialogue, initialNote, setInputQuestion]);
   useEffect(() => {
     if (visible) onDraftChange(draft);
   }, [visible, draft, onDraftChange]);
+  useEffect(() => {
+    if (!visible || !transmissionFeedback.fields?.length) return;
+    const incoming = transmissionFeedback.fields;
+    setFields(current => mergeCaptureFields(current, incoming, transmissionFeedback.processingState === 'completed'));
+    setShowDetails(true);
+  }, [visible, transmissionFeedback.fields, transmissionFeedback.processingState]);
   // Once sent, what was still in the box joins the thread and the box is free again.
   // Shared from another app: text goes to the composer, files join the draft.
   const importedShare = useRef<SharedContent | undefined>(undefined);
@@ -407,14 +461,14 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
   useEffect(() => recordReplyRef.current(), [transmissionFeedback]);
   // Keep the text of what was sent, for "send again" and the history list.
   useEffect(() => {
-    if (!completed || recordedKey.current === captureKey.current || !note.trim()) return;
+    if (!completed || recordedKey.current === captureKey.current || !(note.trim() || hasCaptureFieldContent(fields) || transmissionFeedback.fields?.length)) return;
     recordedKey.current = captureKey.current;
     const state = transmissionFeedback.processingState;
     const delivery = state === 'local' || state === 'queued' ? state : undefined;
     captureDrafts
-      .save({ id: captureKey.current, status: 'sent', intent: inferredIntent, note, fields, delivery })
+      .save({ id: captureKey.current, status: 'sent', intent: inferredIntent, note, fields: mergeCaptureFields(fields, transmissionFeedback.fields ?? [], transmissionFeedback.processingState === 'completed'), delivery })
       .catch(() => undefined);
-  }, [completed, note, inferredIntent, fields, transmissionFeedback.processingState]);
+  }, [completed, note, inferredIntent, fields, transmissionFeedback.processingState, transmissionFeedback.fields]);
 
   const scrollToLatest = () => {
     followLatest.current = true;
@@ -427,6 +481,7 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
   const openPanel = (next: PanelState) => {
     blurInput();
     setNotice('');
+    if (next === 'attach') setAttachView('main');
     setPanel(next);
   };
   const saveDraft = () =>
@@ -445,7 +500,7 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
     setInputQuestion(text);
     media.files.forEach(file => media.remove(file));
     showImage(undefined);
-    setFields({});
+    setFields({ workflow: templateForm(selectedTask?.templateId, i18n.language) });
     setNotice('');
     setImageInput('');
     captureKey.current = newCaptureKey();
@@ -482,6 +537,7 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
         attachment ||
         media.files.length ||
         imageInput.trim() ||
+        hasCaptureFieldContent(fields) ||
         media.audioBusy ||
         media.picking,
     );
@@ -490,6 +546,7 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
       return;
     }
     blurInput();
+    setNotice('');
     setPanel(null);
     setCloseConfirmation(true);
   };
@@ -499,11 +556,15 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
       return;
     }
     if (panel !== null) {
+      if (panel === 'attach' && attachView !== 'main') {
+        setAttachView('main');
+        return;
+      }
       setPanel(null);
       return;
     }
     if (closeConfirmation) {
-      setCloseConfirmation(false);
+      if (!isTransmitting) setCloseConfirmation(false);
       return;
     }
     if (messageMenu !== null) {
@@ -599,6 +660,8 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
     if (missing) return;
     await onConfirmDispatch({
       ...draft,
+      // A tapped answer can ask the AI to fill missing values; it is not a form submission.
+      fields: draft.fields ? { ...draft.fields, workflow: draft.fields.workflow?.map(field => field.value.trim() ? field : { ...field, required: false }) } : undefined,
       note: [note, text].filter(Boolean).join('\n'),
       conversation: [...(draft.conversation ?? []), { ...message, role: 'user' }],
     });
@@ -624,8 +687,19 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
     note: maskSensitive(draft.note),
     // History is already masked.
     conversation: draft.conversation?.map(message => ({ ...message, text: maskSensitive(message.text) })),
+    fields: draft.fields ? {
+      ...draft.fields,
+      vendor: draft.fields.vendor ? maskSensitive(draft.fields.vendor) : undefined,
+      location: draft.fields.location ? maskSensitive(draft.fields.location) : undefined,
+      custom: draft.fields.custom?.map(field => ({ label: maskSensitive(field.label), value: maskSensitive(field.value) })),
+      workflow: draft.fields.workflow?.map(maskWorkflowField),
+    } : undefined,
   });
 
+  /** The short confirmation replaces the long form once a photo has been read. */
+  const confirming = Boolean(
+    onPickTask && attachment && reading && !completed && !showDetails && installed.some(task => task.name === selectedTask?.name),
+  );
   const archive = selectedTask?.archive;
   const sensitive = maskSensitive(note) !== note;
   const title = archive?.enabled ? selectedTask!.name : inferredIntent === 'auto' ? t('evesense.chat.newTitle') : activeProfileLabel;
@@ -647,15 +721,17 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
     .join(' · ');
   const TitleIcon = INTENT_ICONS[inferredIntent] ?? INTENT_ICONS.auto;
   const waitingSend = completed && transmissionFeedback.processingState === 'queued';
+  /** The workflow answered but says it wrote nothing. */
+  const notWritten = completed && Boolean(transmissionFeedback.reply?.trim().startsWith('CHƯA GHI'));
   const timeOfDay = (iso: string) =>
     new Date(iso).toLocaleTimeString(i18n.language.startsWith('vi') ? 'vi-VN' : 'en-US', { hour: '2-digit', minute: '2-digit' });
   const speakReply = () => {
     const voice = useAppStore.getState().voiceSettings;
     speak(transmissionFeedback.message, voice.aiVoice, voice.speechRate, i18n.language.startsWith('vi') ? 'vi-VN' : 'en-US');
   };
-  const amount = fields.amount ? formatVnd(Number(fields.amount)) : receipt?.totalAmount ? receipt.formattedAmount : undefined;
-  const vendor = fields.vendor || receipt?.vendor;
-  const isExpense = inferredIntent === 'expense' || Boolean(fields.amount);
+  const amount = fields.amount !== undefined ? (fields.amount ? Number.isFinite(Number(fields.amount)) ? formatVnd(Number(fields.amount)) : fields.amount : undefined) : receipt?.totalAmount ? receipt.formattedAmount : undefined;
+  const vendor = fields.vendor !== undefined ? fields.vendor || undefined : receipt?.vendor;
+  const isExpense = inferredIntent === 'expense' || Boolean(fields.amount) || Boolean(fields.workflow?.some(field => standardFieldKey(field.key) === 'amount'));
   const audioCount = media.files.filter(file => file.mimeType.startsWith('audio/')).length;
   const attachments = [
     attachment ? t('evesense.chat.photoCount', { count: 1 }) : '',
@@ -683,21 +759,25 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
   const editField = (field: EditableField) => (busy ? undefined : () => openPanel({ field }));
   const rows: DraftRow[] = [
     { id: 'type', label: t('evesense.chat.fields.type'), value: activeProfileLabel, onPress: busy ? undefined : onSelectIntent ? () => openPanel({ field: 'type' }) : () => openPanel('attach') },
-    ...(isExpense
-      ? [
-          { id: 'amount', label: t('evesense.chat.fields.amount'), value: amount ?? t('evesense.chat.add'), onPress: editField('amount') },
-          { id: 'vendor', label: t('evesense.chat.fields.vendor'), value: vendor ?? t('evesense.chat.add'), onPress: editField('vendor') },
-          { id: 'category', label: t('evesense.chat.fields.category'), value: fields.category ?? t('evesense.chat.add'), onPress: editField('category') },
-        ]
-      : []),
-    ...(fields.location
-      ? [{ id: 'location', label: t('evesense.chat.fields.location'), value: fields.location, onPress: busy ? undefined : () => setFields(current => ({ ...current, location: undefined })) }]
+    ...(isExpense ? [{ id: 'amount', label: t('evesense.chat.fields.amount'), value: amount ?? t('evesense.chat.add'), onPress: editField('amount') }] : []),
+    ...(isExpense || fields.vendor !== undefined || fields.workflow?.some(field => standardFieldKey(field.key) === 'vendor')
+      ? [{ id: 'vendor', label: t('evesense.chat.fields.vendor'), value: vendor || t('evesense.chat.add'), onPress: editField('vendor') }] : []),
+    ...(isExpense || fields.category !== undefined || fields.workflow?.some(field => field.key === 'category')
+      ? [{ id: 'category', label: t('evesense.chat.fields.category'), value: fields.category || t('evesense.chat.add'), onPress: editField('category') }] : []),
+    ...(fields.location || fields.workflow?.some(field => field.key === 'location')
+      ? [{ id: 'location', label: t('evesense.chat.fields.location'), value: fields.location || t('evesense.chat.add'), onPress: busy ? undefined : fields.workflow?.some(field => field.key === 'location') ? () => openPanel({ workflowKey: 'location' }) : () => setFields(current => ({ ...current, location: undefined })) }]
       : []),
     ...(fields.custom ?? []).map((item, index) => ({
       id: `custom-${index}`,
       label: item.label,
       value: item.value,
       onPress: busy ? undefined : () => openPanel({ field: 'custom', index }),
+    })),
+    ...(fields.workflow ?? []).filter(field => !standardFieldKey(field.key)).map(field => ({
+      id: `workflow-${field.key}`,
+      label: `${field.label}${field.required ? ' *' : ''}`,
+      value: field.value ? field.kind === 'boolean' ? t(`evesense.chat.workflow.${field.value}`) : field.value : t('evesense.chat.add'),
+      onPress: busy ? undefined : () => openPanel({ workflowKey: field.key }),
     })),
     ...(attachments ? [{ id: 'attachments', label: t('evesense.chat.fields.attachments'), value: attachments }] : []),
   ];
@@ -1004,11 +1084,9 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
                 {imageError && (
                   <AppText accessibilityRole="alert" style={styles.error}>{t('evesense.router.imageError')}</AppText>
                 )}
-                <AppButton
+                <TextLinkButton
                   testID="use-attached-image"
                   title={t('evesense.router.useImage')}
-                  variant="tonal"
-                  size="sm"
                   disabled={busy}
                   onPress={() => {
                     const parsed = parseImageDataUri(imageInput);
@@ -1022,7 +1100,29 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
               </View>
             )}
 
-            {showDraft && (
+            {confirming && selectedTask && reading && (
+              <ConfirmCard
+                task={selectedTask}
+                tasks={installed}
+                reading={reading}
+                destination={destinationLabel}
+                note={inputQuestion}
+                picking={pickingTask}
+                local={local}
+                disabled={!canSend}
+                loading={isTransmitting}
+                onPick={task => {
+                  onPickTask?.(task);
+                  setPickingTask(false);
+                }}
+                onTogglePicking={() => setPickingTask(value => !value)}
+                onSender={setInputQuestion}
+                onDetails={() => setShowDetails(true)}
+                onConfirm={confirm}
+              />
+            )}
+
+            {showDraft && !confirming && (
               <DraftCard
                 styles={styles}
                 title={t(
@@ -1032,11 +1132,6 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
                     ? 'evesense.chat.thread.waitingAnswer'
                     : 'evesense.chat.draftTitle',
                 )}
-                caption={
-                  completed
-                    ? undefined
-                    : t(receipt?.totalAmount ? 'evesense.router.localExtraction' : 'evesense.chat.tapToEdit')
-                }
                 rows={completed ? rows.filter(row => row.value !== t('evesense.chat.add')) : rows}
               >
                 {archive?.enabled && (
@@ -1051,16 +1146,14 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
                 )}
                 {missing && <AppText style={styles.muted}>{t(`evesense.archive.required.${missing}`)}</AppText>}
                 {sensitive && !busy && (
-                  <TouchableOpacity testID="send-masked-hint" accessibilityRole="button" disabled={!canSend} onPress={() => onConfirmDispatch(masked())}>
+                  <TouchableOpacity testID="send-masked-hint" accessibilityRole="button" style={styles.textAction} disabled={!canSend} onPress={() => onConfirmDispatch(masked())}>
                     <AppText style={styles.link}>{t('evesense.chat.sensitiveHint')}</AppText>
                   </TouchableOpacity>
                 )}
                 {archive?.enabled && archive.destination !== 'drive' && !local && onSaveArchive && (
-                  <AppButton
+                  <TextLinkButton
                     testID="save-capture-archive"
                     title={t('evesense.archive.saveOnly')}
-                    variant="tonal"
-                    fullWidth
                     disabled={!canSend}
                     onPress={async () => {
                       if (!canSend) return;
@@ -1069,55 +1162,46 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
                     }}
                   />
                 )}
-                <View style={styles.sendRow}>
-                  {!completed && (
-                    <DestinationPill styles={styles} name={destinationLabel} local={local} onPress={() => openPanel('options')} />
-                  )}
-                  <View style={styles.splitButton}>
-                    <View style={styles.flex}>
-                      <AppButton
-                        testID="confirm-capture"
-                        title={t(
-                          completed
-                            ? transmissionFeedback.processingState === 'accepted'
-                              ? 'evesense.delivery.closeReceipt'
-                              : 'evesense.router.done'
-                            : archive?.enabled && local && archive.destination !== 'drive'
-                            ? 'evesense.archive.saveLocalAction'
-                            : local
-                            ? 'evesense.router.saveLocal'
-                            : 'evesense.chat.sendNow',
-                        )}
-                        variant="primary"
-                        borderRadius={BorderRadius.pill}
-                        leftIcon={completed ? <Check size={16} color={styles.onPrimary} /> : <SendHorizontal size={16} color={styles.onPrimary} />}
-                        loading={isTransmitting}
-                        disabled={!completed && !canSend}
-                        fullWidth
-                        onPress={confirm}
-                      />
-                    </View>
-                    {!completed && (
-                      <SendMenuButton styles={styles} label={t('evesense.chat.send.title')} disabled={!canSend} onPress={() => openPanel('send')} />
-                    )}
-                  </View>
-                </View>
                 {!completed && (
-                  <View style={styles.between}>
-                    <LockKeyhole size={12} color={styles.icon} />
-                    <AppText style={[styles.muted, styles.flex]}>
-                      {t(local ? 'evesense.router.localPrivacy' : 'evesense.router.cloudPrivacy')}
-                    </AppText>
-                  </View>
+                  <DestinationPill styles={styles} name={destinationLabel} local={local} onPress={() => openPanel('options')} />
                 )}
+                <View style={draftCardLayout.actionsRow}>
+                  <View style={draftCardLayout.sendButtonWrap}>
+                    <AppButton
+                      testID="confirm-capture"
+                      title={t(
+                        completed
+                          ? transmissionFeedback.processingState === 'accepted'
+                            ? 'evesense.delivery.closeReceipt'
+                            : 'evesense.router.done'
+                          : archive?.enabled && local && archive.destination !== 'drive'
+                          ? 'evesense.archive.saveLocalAction'
+                          : local
+                          ? 'evesense.router.saveLocal'
+                          : 'evesense.chat.sendNow',
+                      )}
+                      variant="primary"
+                      borderRadius={BorderRadius.md}
+                      leftIcon={completed ? <Check size={16} color={styles.onPrimary} /> : <SendHorizontal size={16} color={styles.onPrimary} />}
+                      loading={isTransmitting}
+                      disabled={!completed && !canSend}
+                      fullWidth
+                      style={draftCardLayout.sendButton}
+                      onPress={confirm}
+                    />
+                  </View>
+                  {!completed && (
+                    <SendMenuButton styles={styles} label={t('evesense.chat.send.otherWays')} disabled={!canSend} onPress={() => openPanel('send')} />
+                  )}
+                </View>
               </DraftCard>
             )}
 
             {completed && sentAt ? (
-              <View style={[styles.centerPill, !waitingSend && styles.statusDone]} testID="delivery-status">
-                {waitingSend ? <Clock size={14} color={styles.icon} /> : <CircleCheck size={14} color={styles.success} />}
-                <AppText style={waitingSend ? styles.muted : styles.statusDoneText} numberOfLines={1}>
-                  {`${t(`evesense.chat.status.${transmissionFeedback.processingState ?? 'done'}`)} · ${destinationLabel} · ${timeOfDay(sentAt)}`}
+              <View style={[styles.centerPill, !waitingSend && !notWritten && styles.statusDone]} testID="delivery-status">
+                {waitingSend || notWritten ? <Clock size={14} color={styles.icon} /> : <CircleCheck size={14} color={styles.success} />}
+                <AppText style={waitingSend || notWritten ? styles.muted : styles.statusDoneText} numberOfLines={1}>
+                  {`${notWritten ? t('evesense.confirm.notWritten') : t(`evesense.chat.status.${transmissionFeedback.processingState ?? 'done'}`)} · ${destinationLabel} · ${timeOfDay(sentAt)}`}
                 </AppText>
               </View>
             ) : null}
@@ -1168,6 +1252,7 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
           </ScrollView>
 
           <View style={styles.dock}>
+            {invalidField && !completed && <AppText testID="workflow-validation" accessibilityRole="alert" style={styles.error}>{t('evesense.chat.workflow.fixField', { field: invalidField })}</AppText>}
             {notice ? <AppText accessibilityLiveRegion="polite" style={styles.notice}>{notice}</AppText> : null}
             {media.error ? (
               <AppText accessibilityRole="alert" testID="capture-error" style={styles.error}>{media.error}</AppText>
@@ -1219,83 +1304,6 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
                 )}
               </View>
             )}
-            {!closeConfirmation && !completed && !typingCommand && !recording && (
-              <ScrollView
-                horizontal
-                keyboardShouldPersistTaps="handled"
-                showsHorizontalScrollIndicator={false}
-                style={styles.chipRail}
-                contentContainerStyle={styles.chipRow}
-              >
-                {!hasContent
-                  ? onSelectIntent &&
-                    INTENTS.map(intent => (
-                      <Chip
-                        key={intent}
-                        testID={`chat-intent-${intent}`}
-                        styles={styles}
-                        icon={INTENT_ICONS[intent]}
-                        label={t(intent === 'auto' ? 'evesense.router.auto' : `evesense.router.intents.${intent}`)}
-                        selected={inferredIntent === intent}
-                        onPress={() => onSelectIntent(intent)}
-                      />
-                    ))
-                  : (
-                    <>
-                      {hasCaptureTools() && <Chip styles={styles} testID="pill-remind" icon={Bell} label={t('evesense.chat.remind')} onPress={() => remind(note || title)} />}
-                      <Chip styles={styles} testID="pill-split" icon={Split} label={t('evesense.chat.fields.split')} onPress={() => openPanel({ field: 'split' })} />
-                      {onToggleArchive && (
-                        <Chip styles={styles} testID="pill-archive" icon={Archive} selected={Boolean(archive?.enabled)} label={t('evesense.chat.keepArchive')} onPress={() => onToggleArchive(!archive?.enabled)} />
-                      )}
-                      {hasCaptureTools() && <Chip styles={styles} testID="pill-location" icon={MapPin} label={t('evesense.chat.location')} onPress={addLocation} />}
-                      <Chip
-                        styles={styles}
-                        testID="pill-field"
-                        icon={ListPlus}
-                        label={t('evesense.chat.addField')}
-                        disabled={(fields.custom?.length ?? 0) >= MAX_CUSTOM_FIELDS}
-                        onPress={() => openPanel({ field: 'custom' })}
-                      />
-                    </>
-                  )}
-              </ScrollView>
-            )}
-
-            {closeConfirmation ? (
-              <View style={styles.sendBar} testID="discard-draft-notice">
-                <View style={[styles.draftCard, styles.flex]}>
-                  <AppText style={styles.strong} accessibilityRole="alert" accessibilityLiveRegion="polite">
-                    {t('evesense.chatDraft.discardTitle')}
-                  </AppText>
-                  <AppText style={styles.muted}>
-                    {t(media.audioBusy ? 'evesense.chatDraft.discardWhileRecording' : 'evesense.chatDraft.discardDescription')}
-                  </AppText>
-                  <View style={styles.buttonRow}>
-                    <AppButton testID="keep-capture-draft" title={t('evesense.chatDraft.keepEditing')} variant="outline" size="sm" disabled={isTransmitting} onPress={() => setCloseConfirmation(false)} />
-                    <AppButton
-                      testID="save-capture-draft"
-                      title={t('evesense.chat.saveDraft')}
-                      variant="tonal"
-                      size="sm"
-                      disabled={isTransmitting || !(note.trim() || attachment)}
-                      onPress={() => {
-                        saveDraft().then(onClose).catch(() => setNotice(t('evesense.storageError')));
-                      }}
-                    />
-                    <AppButton
-                      testID="discard-capture-draft"
-                      title={t('evesense.chatDraft.discard')}
-                      variant="danger"
-                      size="sm"
-                      disabled={isTransmitting}
-                      onPress={() => {
-                        if (!isTransmitting) onClose();
-                      }}
-                    />
-                  </View>
-                </View>
-              </View>
-            ) : null}
 
             <View style={[styles.composer, recording && styles.recordBar]}>
               {recording ? (
@@ -1350,7 +1358,7 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
                   styles={styles}
                   icon={editingId !== null ? Check : ArrowUp}
                   testID="chat-add-note"
-                  tone="solid"
+                  tone="plain"
                   label={t(editingId !== null ? 'evesense.chatDraft.saveEdit' : 'evesense.router.addNote')}
                   disabled={!canCommitNote}
                   onPress={sendQuestion}
@@ -1385,7 +1393,7 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
                 />
               )}
               {recording && inputQuestion.trim() ? (
-                <IconButton styles={styles} icon={AudioLines} testID="record-stop" tone="solid" label={t('evesense.nativeMedia.stopRecording')} onPress={() => media.toggleRecording()} />
+                <IconButton styles={styles} icon={AudioLines} testID="record-stop" tone="plain" label={t('evesense.nativeMedia.stopRecording')} onPress={() => media.toggleRecording()} />
               ) : null}
             </View>
           </View>
@@ -1408,6 +1416,9 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
           {panel === 'attach' && (
             <AttachPanel
               styles={styles}
+              view={attachView}
+              onViewChange={setAttachView}
+              hasContent={hasContent}
               actions={[
                 { id: 'camera', disabled: busy || media.picking || media.audioBusy },
                 { id: 'photos', disabled: busy || media.picking || media.audioBusy },
@@ -1421,7 +1432,46 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
               onAction={runAttach}
               onTemplate={applyTemplate}
               onClose={() => setPanel(null)}
-            />
+            >
+              <View style={styles.wrapRow}>
+                {!hasContent
+                  ? onSelectIntent &&
+                    INTENTS.map(intent => (
+                      <Chip
+                        key={intent}
+                        testID={`chat-intent-${intent}`}
+                        styles={styles}
+                        icon={INTENT_ICONS[intent]}
+                        label={t(intent === 'auto' ? 'evesense.router.auto' : `evesense.router.intents.${intent}`)}
+                        selected={inferredIntent === intent}
+                        onPress={() => {
+                          setPanel(null);
+                          onSelectIntent(intent);
+                        }}
+                      />
+                    ))
+                  : !completed && (
+                    <>
+                      {hasCaptureTools() && (
+                        <Chip styles={styles} testID="pill-remind" icon={Bell} label={t('evesense.chat.remind')} onPress={() => { setPanel(null); remind(note || title); }} />
+                      )}
+                      <Chip styles={styles} testID="pill-split" icon={Split} label={t('evesense.chat.fields.split')} onPress={() => openPanel({ field: 'split' })} />
+                      {onToggleArchive && (
+                        <Chip styles={styles} testID="pill-archive" icon={Archive} selected={Boolean(archive?.enabled)} label={t('evesense.chat.keepArchive')} onPress={() => { setPanel(null); onToggleArchive(!archive?.enabled); }} />
+                      )}
+                      <Chip
+                        styles={styles}
+                        testID="pill-field"
+                        icon={ListPlus}
+                        label={t('evesense.chat.attach.addField')}
+                        disabled={(fields.custom?.length ?? 0) >= MAX_CUSTOM_FIELDS}
+                        onPress={() => openPanel({ field: 'custom' })}
+                      />
+                    </>
+                  )}
+              </View>
+              <AppText style={styles.muted}>{t('evesense.chat.workflow.limit', { count: MAX_CUSTOM_FIELDS })}</AppText>
+            </AttachPanel>
           )}
           {panel === 'send' && (
             <SendPanel
@@ -1476,7 +1526,19 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
               onClose={() => setPanel(null)}
             />
           )}
-          {panel && typeof panel === 'object' && (
+          {panel && typeof panel === 'object' && 'workflowKey' in panel && fields.workflow?.some(field => field.key === panel.workflowKey) && (
+            <WorkflowFieldPanel
+              key={panel.workflowKey}
+              styles={styles}
+              field={{ ...fields.workflow.find(field => field.key === panel.workflowKey)!, ...(panel.workflowKey === 'location' ? { value: fields.location ?? '' } : {}) }}
+              onSave={(next: WorkflowField) => {
+                setFields(current => ({ ...current, ...(next.key === 'location' ? { location: next.value } : {}), workflow: current.workflow?.map(field => field.key === next.key ? next : field) }));
+                setPanel(null);
+              }}
+              onClose={() => setPanel(null)}
+            />
+          )}
+          {panel && typeof panel === 'object' && 'field' in panel && (
             <FieldPanel
               styles={styles}
               field={panel.field}
@@ -1487,11 +1549,13 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
                   ? vendor ?? ''
                   : panel.field === 'category'
                   ? fields.category ?? ''
+                  : panel.field === 'custom'
+                  ? (panel.index !== undefined ? fields.custom?.[panel.index]?.value : '') ?? ''
                   : fields.amount ?? String(parseAmountDigits(amount ?? '') ?? '')
               }
               frequent={frequentAmounts(saved, fields.amount)}
               category={fields.category}
-              onCategory={label => setFields(current => ({ ...current, category: label }))}
+              onCategory={label => updateStandardField('category', label)}
               custom={panel.field === 'custom' && panel.index !== undefined ? fields.custom?.[panel.index] : undefined}
               onCustom={next => {
                 const index = panel.index;
@@ -1513,7 +1577,7 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
                   return;
                 }
                 const key = panel.field as 'amount' | 'vendor' | 'category';
-                setFields(current => ({ ...current, [key]: key === 'amount' ? String(parseAmountDigits(value) ?? '') : value }));
+                updateStandardField(key, key === 'amount' ? String(parseAmountDigits(value) ?? '') : value);
                 setPanel(null);
               }}
               onSplit={line => {
@@ -1521,6 +1585,23 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
                 setPanel(null);
               }}
               onClose={() => setPanel(null)}
+            />
+          )}
+          {closeConfirmation && (
+            <DiscardDialog
+              recording={media.audioBusy}
+              canSave={Boolean(note.trim() || attachment || hasCaptureFieldContent(fields))}
+              disabled={isTransmitting}
+              error={notice || undefined}
+              onKeep={() => {
+                if (!isTransmitting) setCloseConfirmation(false);
+              }}
+              onSave={() => {
+                saveDraft().then(onClose).catch(() => setNotice(t('evesense.storageError')));
+              }}
+              onDiscard={() => {
+                if (!isTransmitting) onClose();
+              }}
             />
           )}
         </View>

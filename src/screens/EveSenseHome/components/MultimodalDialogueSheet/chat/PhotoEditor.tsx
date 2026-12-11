@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import Svg, { Polyline } from 'react-native-svg';
 import { Crop, EyeOff, PenLine, RotateCw, ScanText, Undo2 } from 'lucide-react-native';
 import { AppButton, AppText } from '@/components';
+import { BorderRadius } from '@/constants';
 import { editImage, recognizeText, type ImageBox, type ImageEdits } from '@/services/device/captureTools';
 import type { ImageAttachment } from '@/services/evesense/media';
 import { Panel } from './parts';
@@ -162,10 +163,10 @@ export const PhotoEditor: React.FC<{
         </TouchableOpacity>
         {tools.map(({ id, icon: Icon }) => (
           <TouchableOpacity key={id} testID={`photo-tool-${id}`} accessibilityRole="button" accessibilityState={{ selected: tool === id }} style={styles.tool} onPress={() => setTool(id)}>
-            <View style={[styles.iconButton, tool === id && styles.iconSoft]}>
+            <View style={styles.iconButton}>
               <Icon size={22} color={tool === id ? styles.accent : styles.icon} />
             </View>
-            <AppText style={styles.muted}>{t(`evesense.chat.photo.${id}`)}</AppText>
+            <AppText style={[styles.muted, tool === id && styles.choiceLabelOn]}>{t(`evesense.chat.photo.${id}`)}</AppText>
           </TouchableOpacity>
         ))}
         <TouchableOpacity testID="photo-scan" accessibilityRole="button" disabled={busy} style={styles.tool}
@@ -188,6 +189,8 @@ export const PhotoEditor: React.FC<{
       </View>
       <AppButton
         testID="photo-apply"
+        borderRadius={BorderRadius.md}
+        style={styles.primaryButton}
         title={t('evesense.chat.photo.use')}
         loading={busy}
         onPress={() => run(async () => onApply(pending ? await render(marks()) : working))}

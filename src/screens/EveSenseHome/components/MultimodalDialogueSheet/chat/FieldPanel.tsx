@@ -2,13 +2,16 @@ import React, { useState } from 'react';
 import { TextInput, TouchableOpacity, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { AppButton, AppText } from '@/components';
+import { BorderRadius } from '@/constants';
+import { TextLinkButton } from '@/screens/EveSenseShared/TextLinkButton';
 import { formatVnd, parseAmountDigits, splitAmount } from '@/services/evesense/captureText';
 import type { InferredIntent } from '@/types/evesense';
 import { Chip, Panel } from './parts';
 import type { ChatStyles } from './styles';
+import { MAX_CAPTURE_FIELDS } from '@/services/evesense/workflowFields';
 
 export type EditableField = 'type' | 'amount' | 'vendor' | 'category' | 'split' | 'custom';
-export const MAX_CUSTOM_FIELDS = 6;
+export const MAX_CUSTOM_FIELDS = MAX_CAPTURE_FIELDS;
 
 const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '000', '0', '⌫'];
 const CATEGORIES = ['food', 'travel', 'project', 'other'] as const;
@@ -44,7 +47,7 @@ export const FieldPanel: React.FC<{
     });
 
   return (
-    <Panel styles={styles} title={t(`evesense.chat.fields.${field}`)} closeLabel={t('evesense.chat.close')} onClose={onClose}>
+    <Panel centered styles={styles} title={t(`evesense.chat.fields.${field}`)} closeLabel={t('evesense.chat.close')} onClose={onClose}>
       {(field === 'amount' || field === 'split') && (
         <>
           <AppText testID="field-amount" style={styles.amount}>{amount ? formatVnd(amount) : '0 đ'}</AppText>
@@ -133,11 +136,13 @@ export const FieldPanel: React.FC<{
           />
           <AppButton
             testID="custom-save"
+            borderRadius={BorderRadius.md}
+            style={styles.primaryButton}
             title={t('evesense.chat.done')}
             disabled={!name.trim() || !draft.trim()}
             onPress={() => onCustom?.({ label: name.trim(), value: draft.trim() })}
           />
-          {custom ? <AppButton testID="custom-remove" title={t('evesense.chat.removeField')} variant="outline" onPress={() => onCustom?.(null)} /> : null}
+          {custom ? <TextLinkButton testID="custom-remove" title={t('evesense.chat.removeField')} onPress={() => onCustom?.(null)} /> : null}
         </>
       )}
       {field === 'split' ? (
@@ -157,7 +162,7 @@ export const FieldPanel: React.FC<{
           ))}
         </View>
       ) : field === 'type' || field === 'custom' ? null : (
-        <AppButton testID="field-save" title={t('evesense.chat.done')} onPress={() => onSave(draft.trim())} />
+        <AppButton testID="field-save" title={t('evesense.chat.done')} borderRadius={BorderRadius.md} style={styles.primaryButton} onPress={() => onSave(draft.trim())} />
       )}
     </Panel>
   );

@@ -1060,9 +1060,43 @@ Launcher icon (11/12/2026): the moon-rabbit mascot head on a rose gradient, as a
 - Catalog entry `receipt-drive-sheets` (`server/deploy/make/workflows/08_hoa_don_drive_sheets.json`, guide `09_HOA_DON_DON_GIAN_GUIDE.md`): webhook → Google Drive upload → Google Sheets row → reply, with no AI or Apps Script. Amount, vendor and category come from `data.fields` as the user entered them. A first import showed empty File Name and Data (wrong Drive mapper keys, since fixed); the fixed file has not been re-imported.
 
 ## Workflow templates: featured and imported (11/12/2026)
-- The Template library shows "Mẫu quy trình": the bundled `ai-invoice-drive` Make scenario first, then the user's imports. It is also first on the expense template screen (`FEATURED_WORKFLOW_ID`).
+- The Template library shows "Mẫu quy trình": the import button and the user's imports; the bundled `ai-invoice-drive` scenario is only on its own `ai_invoice` template. It is also first on the expense template screen (`FEATURED_WORKFLOW_ID`).
 - Imports (file picker or paste) go through `sanitizeBlueprint` before anything is stored: connections, webhooks, resource ids, e-mail addresses are removed; keys and secrets become `DAN_*` placeholders. Imported templates live in AsyncStorage (`@evesense_custom_templates_v1`, 20 at most), not in `useAppStore` or backups.
 - A template with placeholders offers "Điền khóa": typed values go only into the copied text or saved file and are never stored.
 - The cleaner works by key names and known key formats; a secret under an unusual name can pass, so check a file before sharing it.
 - `ai-invoice-drive` is the Gemini scenario that ran in Make on 11/12/2026 with one synthetic receipt, with account values stripped; the stripped file itself has not been re-imported.
 - `ai_invoice` is its own template (first in the library) and the only workflow on its screen; `ai-invoice-drive` no longer appears under the expense template.
+- Template `shared_savings` + `shared-savings` workflow (`10_quy_tiet_kiem_ai.json`, Make modules only, no script): a transfer screenshot fills the next empty ledger row, deduplicated by transaction code. Asks who sent it (suggestions Tuấn/Kim) when unclear. Not yet imported or run in Make.
+
+## Confirm before sending a photo (11/12/2026)
+- A photo in the chat is read with the existing on-device ML Kit OCR (`captureDetection.ts`): transfer or receipt, amount, transaction code. The matching installed task is selected and `ConfirmCard` asks once; "Thêm chi tiết" opens the full draft. OCR values are shown only; the workflow reads the photo again.
+- A reply starting with "CHƯA GHI" is labelled "Chưa ghi", not completed.
+- Chat options (intent chips, remind, split, keep record, extra field) live in the "+" panel; starter tiles are behind "Xem gợi ý".
+- The task editor accepts a pasted HTTPS webhook and creates the task's own Make connection on save.
+
+### Compact draft card in chat (11/12/2026)
+- `MultimodalDialogueSheet/chat/DraftCard.tsx` uses `chat/draftCardStyles.ts` (`theme.card`, `theme.border` 1px neutral border, 24 dp radius, light shadow): header shows `"Bản nháp"` (preserving sent/waiting status titles) and the `"Loại"` value chip (`draft-field-type`) on the right.
+- Only fields with values render as `>= 44` dp rows; empty editable fields render as compact `+ <Field>` chips retaining their `draft-field-*` testIDs.
+- `DestinationPill` (`draft-destination`) is a single tappable lock line (`"Gửi đến {{destination}}"` / `"Chỉ lưu trên máy, không gửi đi"`), placed after auxiliary rows and above the 48 dp `"Gửi"` button (`confirm-capture`) and 48 dp circular `"⋯"` menu button (`send-menu`).
+
+
+## Modal thêm nội dung trong chat — 11/12/2026
+
+`MultimodalDialogueSheet/chat/Panel` có tùy chọn `centered` cho Attach, Send, Options và Field; giữ History/Photo editor toàn màn hình. Modal cách mép 20 dp, bo 28 dp, cao tối đa 85%, nội dung cuộn và nút header 44 dp. Màu ô hành động lấy từ theme; style nằm trong `chat/styles.ts`. State lớp Attach nằm tại màn hình chat: Back Android về lớp chính trước khi đóng, mở lại luôn ở lớp chính. Giữ mọi testID, hành động và điều kiện disabled/capability; nhãn mới có cả vi/en. Xem [kết quả kiểm chứng](eveSense/CHAT_ATTACHMENT_MODAL_2026-12-11.md).
+
+
+## Trường động trong bản nháp — 11/12/2026
+
+Form của EveSenseHome lấy các trường từ cấu hình mẫu hoặc phản hồi workflow (`fields`/`data`, `fieldSchema`, `missing`). Dữ liệu có kiểu được kiểm tra ở `services/evesense/workflowFields.ts`; giá trị người dùng đã sửa không bị phản hồi AI sau ghi đè. Chỉ dựng điều khiển khai báo, không thực thi mã hay suy diễn form từ `aiReply`. Giữ các điều kiện ảnh/tệp bắt buộc, xác nhận gửi và biên nhận chỉ đọc. `CaptureFields.workflow` là metadata cục bộ; payload `data.fields` chứa thêm các khóa giá trị đúng kiểu cho workflow, đồng thời giữ trường cũ/custom.
+
+Form mẫu ở `chat/templateFields.json` do `python3 -B scripts/gen_capture_fields.py` sinh từ bảng workflow; dùng `--check` để kiểm tra. Giới hạn 64 trường workflow, 64 trường riêng, 4000 ký tự/giá trị và cấu trúc sâu tối đa 5 lớp. Chi tiết: [hợp đồng và kiểm chứng](eveSense/DYNAMIC_CAPTURE_FIELDS_2026-12-11.md).
+
+## Hộp thoại đóng bản nháp trong chat — 11/12/2026
+
+- `MultimodalDialogueSheet/chat/DiscardDialog.tsx` và `chat/discardDialogStyles.ts` thay khối cảnh báo trên thanh nhập bằng modal giữa màn hình (`discard-draft-notice`), nền mờ `rgba(43,27,42,0.4)`, thẻ tối đa 326 dp, bo 28 dp, nền đặc `Colors.light/dark.card`, biểu tượng tài liệu tròn 56 dp và các nút dọc rộng hết thẻ cao 48 dp.
+- Hỗ trợ 3 trạng thái: nháp lưu được (Lưu nháp / Tiếp tục sửa / Bỏ bản nháp), đang ghi âm (`media.audioBusy`: Tiếp tục ghi / Dừng và bỏ) và nháp không lưu được (ẩn Lưu nháp, Tiếp tục sửa làm nút chính, mô tả không hứa lưu). Chạm nền mờ hoặc Back Android đều quay lại sửa; giữ `disabled` khi `isTransmitting` và hiện lỗi lưu ngay trong hộp thoại.
+
+
+## Hành động dạng liên kết trong chat — 11/12/2026
+
+Theo `CHAT_LINK_STYLE_PROMPT.md`, quy tắc mới thay kích thước bo góc của các prompt chat cũ: thẻ/modal 16 dp, nút chính 12 dp, tối đa một nút đặc mỗi bề mặt. Hành động phụ dùng `TextLinkButton` không nền/viền, vùng chạm >=44 dp; chữ cảnh báo bỏ nháp dùng ghost màu lỗi. Lựa chọn giữ `selected`/`disabled` và trợ năng nhưng chỉ nhấn bằng chữ đậm/màu chủ đạo. Ba hành động ảnh trong modal cao 72 dp, chỉ có icon/chữ. Chỉ thay hình thức trong thư mục `MultimodalDialogueSheet/`, giữ các guard ghi âm/lưu nháp/trường động và mọi testID. Ảnh/log kiểm chứng giữ local tại `.local/chat-link-style-2026-12-11/` của workspace.

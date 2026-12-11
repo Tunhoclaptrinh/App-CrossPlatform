@@ -2,11 +2,10 @@ import React from 'react';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Archive, EyeOff, Server, Smartphone, Volume2 } from 'lucide-react-native';
-import { AppSegmentedControl, AppText } from '@/components';
+import { AppText } from '@/components';
 import { useAppStore } from '@/hooks';
-import { useSegmentedLook } from '@/screens/EveSenseShared/segmented';
 import type { AiVoicePersona, AutomationConnection, RoutingMode } from '@/types/evesense';
-import { Chip, Panel, Rows, type RowSpec } from './parts';
+import { Chip, Panel, Rows, TextTabs, type RowSpec } from './parts';
 import type { ChatStyles } from './styles';
 
 const MODES: RoutingMode[] = ['edge_local', 'hybrid_auto', 'cloud_ai'];
@@ -26,7 +25,6 @@ export const OptionsPanel: React.FC<{
   const { t } = useTranslation();
   const routingMode = useAppStore(state => state.routingMode);
   const voice = useAppStore(state => state.voiceSettings);
-  const segmented = useSegmentedLook();
 
   const destinations: RowSpec[] = onSelectDestination
     ? [
@@ -69,7 +67,7 @@ export const OptionsPanel: React.FC<{
   ];
 
   return (
-    <Panel styles={styles} textClose title={t('evesense.chat.options')} closeLabel={t('evesense.chat.close')} onClose={onClose} testID="options-panel">
+    <Panel centered styles={styles} textClose title={t('evesense.chat.options')} closeLabel={t('evesense.chat.close')} onClose={onClose} testID="options-panel">
       {destinations.length > 0 && (
         <>
           <AppText style={styles.sectionLabel}>{t('evesense.chat.destination')}</AppText>
@@ -77,9 +75,8 @@ export const OptionsPanel: React.FC<{
         </>
       )}
       <AppText style={styles.sectionLabel}>{t('evesense.chat.processing')}</AppText>
-      <AppSegmentedControl<RoutingMode>
-        {...segmented}
-        fullWidth
+      <TextTabs<RoutingMode>
+        styles={styles}
         value={routingMode}
         onChange={mode => useAppStore.getState().setRoutingMode(mode).catch(() => undefined)}
         options={MODES.map(value => ({ value, label: t(`evesense.router.modes.${value}.short`) }))}

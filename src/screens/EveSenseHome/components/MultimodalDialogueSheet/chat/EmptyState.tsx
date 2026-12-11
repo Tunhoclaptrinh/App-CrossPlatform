@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { ScrollView, TouchableOpacity, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { AlertTriangle, CalendarDays, Camera, CornerDownRight, History, Mic, Package, ScanText } from 'lucide-react-native';
@@ -30,6 +30,7 @@ export const EmptyState: React.FC<{
   onReuse: (text: string) => void;
 }> = ({ styles, entries, onTile, onResume, onReuse }) => {
   const { t, i18n } = useTranslation();
+  const [ideas, setIdeas] = useState(false);
   const unfinished = entries.find(entry => entry.status === 'draft');
   // Newest first: the same capture sent twice is one choice.
   const seen = new Set<string>();
@@ -68,6 +69,21 @@ export const EmptyState: React.FC<{
           <AppText style={styles.link}>{t('evesense.chat.resume')}</AppText>
         </TouchableOpacity>
       )}
+      {recent.length > 0 && (
+        <>
+          <AppText style={styles.sectionLabel}>{t('evesense.chat.again')}</AppText>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" style={styles.rail} contentContainerStyle={styles.railRow}>
+            {recent.map(entry => (
+              <Chip key={entry.id} testID={`again-${entry.id}`} styles={styles} icon={INTENT_ICONS[entry.intent] ?? History} label={again(entry)} onPress={() => repeat(entry)} />
+            ))}
+          </ScrollView>
+        </>
+      )}
+      <TouchableOpacity testID="chat-ideas" accessibilityRole="button" accessibilityState={{ expanded: ideas }} style={styles.textAction} onPress={() => setIdeas(value => !value)}>
+        <AppText style={styles.link}>{t(ideas ? 'evesense.confirm.hideIdeas' : 'evesense.confirm.ideas')}</AppText>
+      </TouchableOpacity>
+      {ideas && (
+        <>
       <View style={styles.tiles}>
         {TILES.map(({ id, icon: Icon }) => (
           <TouchableOpacity key={id} testID={`tile-${id}`} accessibilityRole="button" style={styles.tile} onPress={() => onTile(id)}>
@@ -81,22 +97,14 @@ export const EmptyState: React.FC<{
           </TouchableOpacity>
         ))}
       </View>
-      {recent.length > 0 && (
-        <>
-          <AppText style={styles.sectionLabel}>{t('evesense.chat.again')}</AppText>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" style={styles.rail} contentContainerStyle={styles.railRow}>
-            {recent.map(entry => (
-              <Chip key={entry.id} testID={`again-${entry.id}`} styles={styles} icon={INTENT_ICONS[entry.intent] ?? History} label={again(entry)} onPress={() => repeat(entry)} />
-            ))}
-          </ScrollView>
-        </>
-      )}
       <AppText style={styles.sectionLabel}>{t('evesense.chat.examples')}</AppText>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" style={styles.rail} contentContainerStyle={styles.railRow}>
         {EXAMPLES.map(intent => (
           <Chip key={intent} styles={styles} icon={CornerDownRight} label={t(`evesense.router.intents.${intent}`)} onPress={() => onReuse(t(`evesense.router.examples.${intent}`))} />
         ))}
       </ScrollView>
+        </>
+      )}
     </View>
   );
 };

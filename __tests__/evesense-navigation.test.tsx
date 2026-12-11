@@ -59,7 +59,7 @@ async function openLocalDraft() {
 const PHOTO_FIXTURE = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/fFoAAAAASUVORK5CYII=';
 async function attachDraftPhoto() {
   await press('attach-image');
-  await press('advanced-attachment');
+  await press('attach-other'); await press('advanced-attachment');
   const input = view.root.findAll(node => node.props.testID === 'attachment-data-uri' && typeof node.props.onChangeText === 'function')[0];
   await act(async () => input.props.onChangeText(`data:image/png;base64,${PHOTO_FIXTURE}`));
   await press('use-attached-image');
@@ -106,7 +106,7 @@ afterEach(async () => {
 test('installs a template twice through navigation and edits only the selected instance', async () => {
   await openExpenseEditor();
   await act(async () =>
-    view.root.findByType(TextInput).props.onChangeText('Chi tiêu công ty'),
+    view.root.findAllByType(TextInput)[0].props.onChangeText('Chi tiêu công ty'),
   );
   await press('save-quick-task');
   expect(navigation.getCurrentRoute()?.name).toBe('EveSenseHome');
@@ -117,7 +117,7 @@ test('installs a template twice through navigation and edits only the selected i
   expect(useAppStore.getState().quickTasks).toHaveLength(2);
   await press(`edit-task-${first.id}`);
   await act(async () =>
-    view.root.findByType(TextInput).props.onChangeText('Chi tiêu dự án'),
+    view.root.findAllByType(TextInput)[0].props.onChangeText('Chi tiêu dự án'),
   );
   await press('save-quick-task');
   expect(useAppStore.getState().quickTasks.map(task => task.name)).toEqual([
@@ -133,13 +133,13 @@ test('installs a template twice through navigation and edits only the selected i
 test('invalid names and failed writes keep the editor open with a recovery path', async () => {
   await openExpenseEditor();
   await act(async () =>
-    view.root.findByType(TextInput).props.onChangeText('   '),
+    view.root.findAllByType(TextInput)[0].props.onChangeText('   '),
   );
   await press('save-quick-task');
   expect(useAppStore.getState().quickTasks).toHaveLength(0);
   expect(JSON.stringify(view.toJSON())).toContain('không chỉ có khoảng trắng');
   await act(async () =>
-    view.root.findByType(TextInput).props.onChangeText('Khoản chi'),
+    view.root.findAllByType(TextInput)[0].props.onChangeText('Khoản chi'),
   );
   jest
     .mocked(AsyncStorage.setItem)
@@ -156,7 +156,7 @@ test('invalid names and failed writes keep the editor open with a recovery path'
 test('back navigation asks before discarding edits and does not create a task', async () => {
   await openExpenseEditor();
   await act(async () =>
-    view.root.findByType(TextInput).props.onChangeText('Chưa lưu'),
+    view.root.findAllByType(TextInput)[0].props.onChangeText('Chưa lưu'),
   );
   await act(async () => navigation.goBack());
   expect(navigation.getCurrentRoute()?.name).toBe('QuickTaskEditor');
@@ -382,7 +382,7 @@ test('wide chat composer retains submitted text, unsent text and a real image un
   expect(await offlineQueue.getQueue()).toHaveLength(0);
   await act(async () => note().props.onChangeText('Thanh toán bằng thẻ'));
   await press('attach-image');
-  await press('advanced-attachment');
+  await press('attach-other'); await press('advanced-attachment');
   const base64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/fFoAAAAASUVORK5CYII=';
   const image = view.root.findAll(node => node.props.testID === 'attachment-data-uri' && typeof node.props.onChangeText === 'function')[0];
   await act(async () => image.props.onChangeText(`data:image/png;base64,${base64}`));
@@ -494,7 +494,7 @@ test('recording keeps the photo viewer closed and sending disabled until the rec
   await attachDraftPhoto();
   const photoButton = () => view.root.findAll(node => node.props.testID === 'open-photo-viewer' && typeof node.props.onPress === 'function')[0];
   expect(photoButton().props.disabled).toBe(false);
-  await press('attach-image'); await press('attach-record');
+  await press('attach-image'); await press('attach-voice'); await press('attach-record');
   expect(port.start).toHaveBeenCalledTimes(1);
   expect(photoButton().props.disabled).toBe(true);
   expect(view.root.findAll(node => node.props.testID === 'photo-viewer')).toHaveLength(0);
@@ -588,7 +588,7 @@ test('a file-only draft requires discard consent and keeps the owned attachment 
 
 test('an unfinished advanced attachment is protected even before bytes are accepted', async () => {
   await openLocalDraft();
-  await press('attach-image'); await press('advanced-attachment');
+  await press('attach-image'); await press('attach-other'); await press('advanced-attachment');
   const input = view.root.findAll(node => node.props.testID === 'attachment-data-uri' && typeof node.props.onChangeText === 'function')[0];
   await act(async () => input.props.onChangeText('data:image/png;base64,chua-nhap-xong'));
   await press('cancel-capture'); await press('keep-capture-draft');
@@ -823,7 +823,7 @@ test('native image decode failure blocks confirmation and preserves the composed
   const note = () => view.root.findAll(node => node.props.testID === 'capture-note' && typeof node.props.onChangeText === 'function')[0];
   await act(async () => note().props.onChangeText('Keep this note even if the image is broken'));
   await press('attach-image');
-  await press('advanced-attachment');
+  await press('attach-other'); await press('advanced-attachment');
   const image = view.root.findAll(node => node.props.testID === 'attachment-data-uri' && typeof node.props.onChangeText === 'function')[0];
   await act(async () => image.props.onChangeText('data:image/png;base64,iVBORw0KGgoAAAAA'));
   await press('use-attached-image');
@@ -855,4 +855,38 @@ test('shortcut settings open from Settings with a real try-out, not a simulation
   expect(rendered).toContain('Chưa hỗ trợ');
   expect(view.root.findAll(node => node.props.testID === 'try-mic').length).toBeGreaterThan(0);
   expect(view.root.findAll(node => node.props.testID === 'try-shake').length).toBeGreaterThan(0);
+});
+
+test('a workflow review becomes an editable form and sends typed corrections on the next explicit confirmation', async () => {
+  const connectionId = await saveConnection({ name: 'Form workflow', provider: 'make', webhookUrl: 'https://example.invalid/form-review' });
+  const preset = EVE_SENSE_TEMPLATES.find(item => item.id === 'conversation_journal')!;
+  const taskId = await saveTask({ templateId: preset.id, settings: { ...preset.defaults, name: 'Form review', connectionId } });
+  const payloads: Record<string, unknown>[] = [];
+  const network = jest.spyOn(globalThis, 'fetch').mockImplementation(async (_url, init) => {
+    const body = JSON.parse(String(init?.body));
+    if (body.event === 'evesense.ping') return { ok: true, status: 200, json: async () => ({ status: 'SUCCESS' }) } as Response;
+    payloads.push(body);
+    return { ok: true, status: 200, json: async () => payloads.length === 1
+      ? { eventId: body.eventId, status: 'REVIEW_REQUIRED', aiReply: 'Bổ sung số lượng.',
+          fields: { customer: 'An', quantity: null, paid: false },
+          fieldSchema: [{ key: 'quantity', label: 'Số lượng', type: 'number', required: true }] }
+      : { eventId: body.eventId, status: 'SUCCESS', aiReply: 'Đã nhận chỉnh sửa.', fields: body.data.fields },
+    } as Response;
+  });
+  await press(`run-task-${taskId}`);
+  await typeDraft('Phiếu giao hàng thử nghiệm');
+  await press('confirm-capture');
+  expect(payloads).toHaveLength(1);
+  const confirm = () => view.root.findAll(node => node.props.testID === 'confirm-capture' && typeof node.props.onPress === 'function')[0];
+  expect(confirm().props.disabled).toBe(true);
+  await press('draft-field-workflow-quantity');
+  const value = view.root.findAll(node => node.props.testID === 'workflow-field-value' && typeof node.props.onChangeText === 'function')[0];
+  await act(async () => value.props.onChangeText('4'));
+  await press('workflow-field-save');
+  expect(payloads).toHaveLength(1);
+  expect(confirm().props.disabled).toBe(false);
+  await press('confirm-capture');
+  expect(payloads).toHaveLength(2);
+  expect(payloads[1]).toMatchObject({ eventId: payloads[0].eventId, data: { fields: { quantity: 4, paid: false, customer: 'An' } } });
+  expect(network.mock.calls.every(([url]) => String(url).startsWith('https://example.invalid/'))).toBe(true);
 });
