@@ -88,6 +88,7 @@ import { EmptyState, type TileId } from './chat/EmptyState';
 import { FieldPanel, MAX_CUSTOM_FIELDS, type EditableField } from './chat/FieldPanel';
 import { WorkflowFieldPanel } from './chat/WorkflowFieldPanel';
 import { templateForm } from './chat/workflowForm';
+import { changePhotoForm, clearPhotoAmount } from './chat/photoFields';
 import { AttachPanel, type AttachAction, type AttachView } from './chat/AttachPanel';
 import { SendPanel } from './chat/SendPanel';
 import { OptionsPanel } from './chat/OptionsPanel';
@@ -113,7 +114,7 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
   routingMode,
   inferredIntent,
   onDraftChange,
-  onConfirmDispatch,
+  onConfirmDispatch: dispatchCapture,
   onSaveArchive,
   isTransmitting,
   transmissionFeedback,
@@ -166,9 +167,23 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
   const [panel, setPanel] = useState<PanelState>(null);
   const [attachView, setAttachView] = useState<AttachView>('main');
   const [fields, setFields] = useState<CaptureFields>({});
+  const photoAmount = useRef<string | undefined>(undefined);
+  const amountEdited = useRef(false);
+  const textAmount = useRef<number | undefined>(undefined);
+  const photoReadVersion = useRef(0);
+  const confirmationTemplate = useRef<EveSenseTemplateId | undefined>(undefined);
+  const onConfirmDispatch = (value: CaptureDraft) => {
+    // Invalidate immediately, before the parent renders its transmitting state.
+    photoReadVersion.current += 1;
+    return dispatchCapture(value);
+  };
   const formLanguage = useRef(i18n.language);
   formLanguage.current = i18n.language;
   const updateStandardField = (key: 'amount' | 'vendor' | 'category', value: string) => {
+    if (key === 'amount') {
+      amountEdited.current = true;
+      photoAmount.current = undefined;
+    }
     setFields(current => ({
       ...current, [key]: value,
       workflow: current.workflow?.map(field => standardFieldKey(field.key) === key ? { ...field, value, edited: true } : field),
@@ -199,32 +214,20 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
   const [pickingTask, setPickingTask] = useState(false);
   const [showDetails, setShowDetails] = useState(false);
   const pickTaskRef = useRef(onPickTask);
-  pickTaskRef.current = onPickTask;
+  const pickPhotoTask: NonNullable<typeof onPickTask> = task => {
+    confirmationTemplate.current = task.templateId === selectedTask?.templateId ? undefined : task.templateId;
+    onPickTask?.(task);
+  };
+  pickTaskRef.current = onPickTask ? pickPhotoTask : undefined;
   const installedRef = useRef(installed);
   installedRef.current = installed;
-  // A new photo is read on the phone, and the matching installed task is selected for confirmation.
-  useEffect(() => {
-    setReading(undefined);
-    setPickingTask(false);
-    setShowDetails(false);
-    if (!attachment?.base64 || !hasCaptureTools()) return;
-    let alive = true;
-    recognizeText(attachment.base64)
-      .catch(() => '')
-      .then(text => {
-        if (!alive) return;
-        const next = readPhotoText(text);
-        setReading(next);
-        const match = taskFor(next.kind, installedRef.current);
-        if (match) pickTaskRef.current?.(match);
-      });
-    return () => {
-      alive = false;
-    };
-  }, [attachment?.base64]);
-
   const showImage = (image: ImageAttachment | undefined) => {
     setPhotoVisible(false);
+    photoReadVersion.current += 1;
+    const previousAmount = photoAmount.current;
+    photoAmount.current = undefined;
+    setFields(current => clearPhotoAmount(current, previousAmount));
+    setReading(undefined);
     imageVersion.current += 1;
     setAttachmentReady(false);
     setAttachment(image);
@@ -275,6 +278,7 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
     () => (inferredIntent === 'expense' && routingMode !== 'cloud_ai' ? parseReceiptText(note) : undefined),
     [inferredIntent, note, routingMode],
   );
+  textAmount.current = receipt?.totalAmount;
   const local =
     routingMode === 'edge_local' ||
     (routingMode === 'hybrid_auto' && (!boundConnection || boundConnection.provider === 'device'));
@@ -327,6 +331,15 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
   const cloudConnections = connections.filter(item => item.provider !== 'device');
 
   useEffect(() => {
+    const keepPhoto = visible && wasVisible.current && confirmationTemplate.current !== undefined && confirmationTemplate.current === selectedTask?.templateId;
+    confirmationTemplate.current = undefined;
+    if (keepPhoto) {
+      setFields(current => changePhotoForm(current, templateForm(selectedTask?.templateId, formLanguage.current)));
+      return;
+    }
+    photoReadVersion.current += 1;
+    photoAmount.current = undefined;
+    amountEdited.current = false;
     imageVersion.current += 1;
     setAttachmentReady(false);
     // The conversation lasts as long as the chat stays open.
@@ -353,12 +366,44 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
       readingEarlier.current = false;
     }
   }, [visible, selectedTask?.id, selectedTask?.templateId, resetDialogue, initialNote, setInputQuestion]);
+  // Reading belongs to this photo and unsent capture, never to a later image or receipt.
+  useEffect(() => {
+    setPickingTask(false);
+    if (!visible || isTransmitting || completed || !attachment?.base64 || !hasCaptureTools()) return;
+    setShowDetails(false);
+    const version = photoReadVersion.current;
+    const imageId = previewVersion;
+    let alive = true;
+    recognizeText(attachment.base64)
+      .catch(() => '')
+      .then(text => {
+        if (!alive || photoReadVersion.current !== version || imageVersion.current !== imageId) return;
+        const next = readPhotoText(text);
+        setReading(next);
+        if (next.amount !== undefined) {
+          const value = String(next.amount);
+          setFields(current => {
+            if (!alive || photoReadVersion.current !== version || amountEdited.current || textAmount.current !== undefined || current.amount !== undefined ||
+                current.workflow?.some(field => standardFieldKey(field.key) === 'amount' && (field.edited || field.value.trim()))) return current;
+            photoAmount.current = value;
+            return {
+              ...current, amount: value,
+              workflow: current.workflow?.map(field => standardFieldKey(field.key) === 'amount' ? { ...field, value } : field),
+            };
+          });
+        }
+        const match = taskFor(next.kind, installedRef.current);
+        if (match) pickTaskRef.current?.(match);
+      });
+    return () => { alive = false; };
+  }, [attachment?.base64, previewVersion, visible, isTransmitting, completed]);
   useEffect(() => {
     if (visible) onDraftChange(draft);
   }, [visible, draft, onDraftChange]);
   useEffect(() => {
     if (!visible || !transmissionFeedback.fields?.length) return;
     const incoming = transmissionFeedback.fields;
+    if (incoming.some(field => standardFieldKey(field.key) === 'amount')) photoAmount.current = undefined;
     setFields(current => mergeCaptureFields(current, incoming, transmissionFeedback.processingState === 'completed'));
     setShowDetails(true);
   }, [visible, transmissionFeedback.fields, transmissionFeedback.processingState]);
@@ -500,6 +545,7 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
     setInputQuestion(text);
     media.files.forEach(file => media.remove(file));
     showImage(undefined);
+    amountEdited.current = false;
     setFields({ workflow: templateForm(selectedTask?.templateId, i18n.language) });
     setNotice('');
     setImageInput('');
@@ -516,8 +562,9 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
     setAsks([]);
     resetDialogue();
     setInputQuestion(entry.note);
-    setFields(entry.fields);
     showImage(entry.image ? { ...entry.image, uri: `data:${entry.image.mimeType};base64,${entry.image.base64}` } : undefined);
+    setFields(entry.fields);
+    amountEdited.current = entry.fields.amount !== undefined || Boolean(entry.fields.workflow?.some(field => standardFieldKey(field.key) === 'amount' && field.edited));
     captureKey.current = entry.status === 'draft' ? entry.id : newCaptureKey();
     if (entry.intent !== 'auto') onSelectIntent?.(entry.intent);
   };
@@ -680,7 +727,10 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
   };
   const afterPanel = (run: (value: CaptureDraft) => unknown, value: CaptureDraft = draft) => {
     setPanel(null);
-    if (canSend) run(value);
+    if (canSend) {
+      photoReadVersion.current += 1;
+      run(value);
+    }
   };
   const masked = (): CaptureDraft => ({
     ...draft,
@@ -1112,7 +1162,7 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
                 disabled={!canSend}
                 loading={isTransmitting}
                 onPick={task => {
-                  onPickTask?.(task);
+                  pickPhotoTask(task);
                   setPickingTask(false);
                 }}
                 onTogglePicking={() => setPickingTask(value => !value)}
@@ -1158,6 +1208,7 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
                     onPress={async () => {
                       if (!canSend) return;
                       blurInput();
+                      photoReadVersion.current += 1;
                       await onSaveArchive(draft);
                     }}
                   />
