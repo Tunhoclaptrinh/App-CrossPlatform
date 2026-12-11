@@ -15,7 +15,7 @@ Mô tả bài toán nghiệp vụ của dự án EveSense
 
 # 1. Bối cảnh và vấn đề nghiệp vụ
 
-EveSense xuất phát là một **nút hành động miễn phí cho cá nhân**: chạm, chụp ảnh, nói hoặc gõ một câu, ứng dụng gửi thông tin vào đúng nơi người dùng đang lưu (Google Sheets, Notion, Make, n8n…), giữ lại khi mất mạng và báo kết quả. Sản phẩm có 3 gói: Miễn phí (cá nhân), Cao cấp (tính năng nâng cao cho cả cá nhân và doanh nghiệp) và Doanh nghiệp (B2B: nhóm thiết lập quy trình tự động cho doanh nghiệp). Gói Doanh nghiệp là hướng kinh doanh chính, nên bài toán dưới đây tập trung vào doanh nghiệp.
+EveSense xuất phát là một **nút hành động miễn phí cho cá nhân**: chạm, chụp ảnh, nói hoặc gõ một câu, ứng dụng gửi thông tin vào đúng nơi người dùng đang lưu (Google Sheets, Notion, Make, n8n…), giữ lại khi mất mạng và báo kết quả. Sản phẩm có 3 gói: Miễn phí (cá nhân), Cao cấp (tính năng nâng cao cho cả cá nhân và doanh nghiệp) và Doanh nghiệp (B2B: nhóm thiết lập quy trình tự động cho doanh nghiệp). Gói Doanh nghiệp là hướng kinh doanh chính, vì doanh nghiệp có thiệt hại đo được bằng tiền và sẵn lòng trả cho người làm hộ, còn người dùng cá nhân ít trả phí. Vì vậy bài toán dưới đây tập trung vào doanh nghiệp.
 
 Nhiều doanh nghiệp nhỏ có nhân viên làm việc ngoài văn phòng (thợ sửa chữa, kho, giao hàng, công trình). Thông tin từ hiện trường như việc đã làm, tiền đã thu, chi phí hay sự cố hiện được báo qua nhóm Zalo, rồi kế toán hoặc quản lý nhập lại vào bảng tính. Cách làm này tốn giờ công, dễ sai số tiền, sót ảnh, mất tin khi ở nơi sóng yếu, việc cần duyệt bị treo, và thông tin khách hàng nằm trong tài khoản chat cá nhân của nhân viên. Doanh nghiệp không có người kỹ thuật nên không tự làm được công cụ riêng.
 
@@ -30,6 +30,7 @@ Mức độ tốn thời gian và sai sót chưa được đo; nhóm sẽ phỏn
 | ≥ 95% lần gửi hiển thị trạng thái cuối | Nhân viên biết việc đã được ghi, quản lý duyệt nhanh |
 | Nhân viên bắt đầu dùng một việc mới trong ≤ 2 phút bằng mã QR | Doanh nghiệp thêm quy trình mới mà không cần người kỹ thuật |
 | 100% lần gửi được xác thực; thu hồi được máy của nhân viên nghỉ việc | Giữ an toàn thông tin khách hàng |
+| Người dùng cá nhân tạo một tác vụ từ mẫu trong ≤ 3 phút | Cá nhân dùng được ngay mà không cần biết kỹ thuật; là nguồn giới thiệu khách cho gói Doanh nghiệp |
 
 # 3. Phạm vi và yêu cầu nghiệp vụ cấp cao
 
@@ -43,4 +44,4 @@ Mức độ tốn thời gian và sai sót chưa được đo; nhóm sẽ phỏn
 
 # 4. Các bên liên quan
 
-Chủ doanh nghiệp, quản lý và kế toán, nhân viên làm việc ngoài văn phòng, quản trị viên (của doanh nghiệp hoặc nhóm triển khai), nhóm dự án (BA/quản lý dự án, phát triển di động, phát triển Gateway/tích hợp), nền tảng tự động hóa và dịch vụ AI bên thứ ba, giảng viên hướng dẫn.
+Chủ doanh nghiệp, quản lý và kế toán, người dùng cá nhân (gói Miễn phí, Cao cấp), nhân viên làm việc ngoài văn phòng, quản trị viên (của doanh nghiệp hoặc nhóm triển khai), nhóm dự án (BA/quản lý dự án, phát triển di động, phát triển Gateway/tích hợp), nền tảng tự động hóa và dịch vụ AI bên thứ ba, giảng viên hướng dẫn.

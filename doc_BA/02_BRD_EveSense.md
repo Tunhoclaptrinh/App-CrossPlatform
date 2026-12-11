@@ -50,9 +50,11 @@ Cùng cơ chế đó giải quyết được bài toán của **doanh nghiệp n
 
 Sản phẩm có 3 gói [ĐX]; gói cao hơn có đủ năng lực của gói thấp hơn:
 
-- **Miễn phí (cá nhân):** nút hành động cơ bản – mẫu tác vụ, chụp/nói/nhập, gửi tới một kết nối tự cấu hình, hàng đợi khi mất mạng, lịch sử, nhắc việc. Đây là sản phẩm gốc và là kênh để người dùng biết đến EveSense.
-- **Cao cấp (cá nhân và doanh nghiệp):** tính năng nâng cao – nhiều kết nối, lắc máy và phím tắt, hỏi lại hai chiều, đọc phản hồi bằng giọng nói, AI chạy trên máy, sao lưu cấu hình mã hóa, hồ sơ minh chứng. Thu theo thuê bao; doanh thu phụ [CX].
-- **Doanh nghiệp (B2B) – hướng kinh doanh chính:** nhóm **thiết lập quy trình tự động cho doanh nghiệp** – khảo sát việc nhân viên hay báo, dựng quy trình và bộ định tuyến AI, cài Gateway, phát mã QR cho nhân viên, thu hồi thiết bị, duy trì hằng tháng. Thu phí triển khai và phí duy trì.
+- **Miễn phí (cá nhân) – sản phẩm gốc:** nút hành động cơ bản – mẫu tác vụ, chụp/nói/nhập, gửi tới một kết nối tự cấu hình, hàng đợi khi mất mạng, lịch sử, nhắc việc. Nhóm gần như không tốn chi phí nuôi gói này: dữ liệu đi thẳng từ điện thoại tới quy trình do người dùng tự kết nối, nhóm không chạy máy chủ cho gói Miễn phí. Gói này giúp người dùng biết đến và tin EveSense; người đã quen dùng có thể đưa EveSense vào nơi làm việc, trở thành khách của gói Doanh nghiệp [CX].
+- **Cao cấp (cá nhân và doanh nghiệp tự vận hành):** tính năng nâng cao – nhiều kết nối, lắc máy và phím tắt, hỏi lại hai chiều, đọc phản hồi bằng giọng nói, AI chạy trên máy, sao lưu cấu hình mã hóa, hồ sơ minh chứng. Mua theo **từng người dùng**, kích hoạt bằng mã; người dùng tự cài, tự cấu hình. Hợp với người dùng nâng cao và doanh nghiệp có người kỹ thuật muốn tự làm. Giá giả định 49.000 đ/người/tháng [ĐX]; là doanh thu phụ, chưa tính vào dòng tiền [CX].
+- **Doanh nghiệp (B2B) – hướng kinh doanh chính:** tính theo **từng công ty**. Mọi máy nhân viên có đủ tính năng Cao cấp, cộng thêm phần chỉ gói này có: quản trị viên quản lý thiết bị (Gateway, phát mã QR, thu hồi máy nhân viên nghỉ việc) và nhóm **thiết lập quy trình tự động cho doanh nghiệp** – khảo sát việc nhân viên hay báo, dựng quy trình và bộ định tuyến AI, duy trì hằng tháng. Thu phí triển khai 4 triệu đồng và phí duy trì 700.000 đ/tháng cho tối đa 10 máy [ĐX].
+
+**Vì sao gói Doanh nghiệp là hướng kinh doanh chính:** người dùng cá nhân cần sản phẩm nhưng ít sẵn lòng trả phí. Doanh nghiệp nhỏ có thiệt hại đo được bằng tiền (giờ công nhập lại, sai số tiền, mất ảnh bảo hành) và không tự làm được kỹ thuật, nên sẵn lòng trả cho người làm hộ [CX]. Chi tiết ở Business Case mục 1 và 5.1.
 
 Dữ liệu nghiệp vụ chính nằm ở bảng tính hoặc hệ thống của người dùng, không nằm trong EveSense [XN]. Tài liệu này xác định yêu cầu nghiệp vụ làm căn cứ cho SRS, FRS, thiết kế và nghiệm thu. Tài liệu tham chiếu: Business Case ES-AUTO-BC-01 v3.1.
 

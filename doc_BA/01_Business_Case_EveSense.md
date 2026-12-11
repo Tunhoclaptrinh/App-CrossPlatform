@@ -28,7 +28,7 @@ Dự án: EveSense – Nút hành động di động (Mobile Action Node) cho qu
 | 2.2 | 11/12/2026 | BA | Thêm mục 2.3 về bằng chứng hiện có và kế hoạch phỏng vấn sơ bộ (Phụ lục A). Bổ sung phạm vi theo bản dựng ngày 11/12/2026: trò chuyện AI nhiều lượt, nhận nội dung chia sẻ, nhắc việc trên máy, luồng mẫu cho cả n8n và Make. Thêm so sánh các cách thu tiền (mục 6.3), tiêu chí tiếp tục – điều chỉnh – dừng sau thí điểm (mục 6.6), giả định và rủi ro R11, R12. |
 | 2.3 | 11/12/2026 | BA | Viết lại phần mô hình kinh doanh: thêm Business Model Canvas (6.3) và khách hàng mục tiêu ưu tiên (6.4); gói Doanh nghiệp đổi sang phí nền theo doanh nghiệp cộng phí theo thiết bị vượt mức, kèm phí triển khai; đối chiếu giá với AppSheet và SafetyCulture; tính lại kịch bản và thời gian hòa vốn (6.6). Đánh số lại: giả định thành 6.7, tiêu chí quyết định thành 6.8. |
 | 3.0 | 11/12/2026 | BA | Chuẩn hóa theo mẫu Business Case của giảng viên (10 mục; mục 6 gồm giả định tài chính, chi phí, lợi ích định lượng, dòng tiền – NPV – hoàn vốn, phân tích độ nhạy). Chốt định vị: EveSense là ứng dụng ghi nhận ở hiện trường, nhóm triển khai và duy trì hộ cho doanh nghiệp nhỏ không có người kỹ thuật. Thêm ví dụ khách hàng, bộ định tuyến AI chọn quy trình, so sánh với tự dựng bot và trợ lý AI kết nối MCP. Lược bỏ chi tiết kỹ thuật (đã có ở SRS, FRS); chuyển Business Model Canvas và câu hỏi phỏng vấn xuống phụ lục. |
-| 3.1 | 11/12/2026 | BA | Theo góp ý của nhóm: giữ 3 gói – Miễn phí (cá nhân, nút hành động, là sản phẩm gốc), Cao cấp (tính năng nâng cao cho cả cá nhân và doanh nghiệp), Doanh nghiệp (B2B: thiết lập quy trình tự động, hướng kinh doanh chính); đổi tên gói Cơ bản thành Miễn phí; bổ sung lại mô tả khái quát sản phẩm theo bản v2.x. Nội dung nghiệp vụ và tính năng giữ nguyên. |
+| 3.1 | 11/12/2026 | BA | Theo góp ý của nhóm: giữ 3 gói – Miễn phí (cá nhân, nút hành động, là sản phẩm gốc), Cao cấp (tính năng nâng cao cho cả cá nhân và doanh nghiệp), Doanh nghiệp (B2B: thiết lập quy trình tự động, hướng kinh doanh chính); đổi tên gói Cơ bản thành Miễn phí; bổ sung lại mô tả khái quát sản phẩm theo bản v2.x; nêu lý do giữ gói Miễn phí, ranh giới gói Cao cấp – Doanh nghiệp, giá giả định gói Cao cấp (chưa tính vào dòng tiền), rủi ro R11 – R12, câu phỏng vấn 9; sửa khuyến nghị mục 10 theo định vị mới. Nội dung nghiệp vụ, tính năng và số liệu tài chính giữ nguyên. |
 
 **Danh sách rà soát và phê duyệt**
 
@@ -50,25 +50,25 @@ Dự án: EveSense – Nút hành động di động (Mobile Action Node) cho qu
 
 # 1. Tóm tắt điều hành
 
-Nhiều doanh nghiệp nhỏ có nhân viên làm việc ngoài văn phòng: thợ sửa chữa, nhân viên kho, giao hàng, công trình. Thông tin từ hiện trường (việc đã làm, tiền đã thu, chi phí, sự cố) hiện được báo qua nhóm Zalo rồi có người nhập lại vào bảng tính. Cách làm này chậm, dễ sót, dễ sai số tiền và khó kiểm soát khi nhân viên nghỉ việc.
-
 **EveSense là một nút hành động trên điện thoại (Mobile Action Node) [XN].** Sản phẩm xuất phát là ứng dụng miễn phí cho cá nhân: người dùng chọn một mẫu tác vụ, kích hoạt bằng thao tác quen thuộc (chạm, lắc máy, phím tắt), chụp ảnh, nói hoặc nhập nội dung. EveSense gửi nội dung đó tới quy trình đã kết nối (Google Sheets, Notion, Make, n8n…), giữ lại khi mất mạng, theo dõi trạng thái, hiển thị phản hồi và hỏi lại khi quy trình cần người dùng quyết định. EveSense không thay thế hệ thống xử lý; mỗi kịch bản (ghi chi tiêu, ghi nhớ đồ, báo sự cố, thêm lịch…) chỉ là một mẫu tác vụ [XN].
 
-Cùng cơ chế đó giải quyết được bài toán của **doanh nghiệp nhỏ có nhân viên làm việc ngoài văn phòng**: nhân viên chạm một nút, chụp ảnh hoặc nói một câu, thông tin vào đúng bảng tính hoặc quy trình của công ty. Một bộ định tuyến AI đọc nội dung và chọn đúng việc cần ghi; câu chào hỏi hay ngoài công việc chỉ được trả lời ngắn, không ghi; thiếu thông tin thì hỏi lại, đủ mới ghi.
+Bài toán tương tự nhưng lớn hơn nằm ở **doanh nghiệp nhỏ có nhân viên làm việc ngoài văn phòng**: thợ sửa chữa, nhân viên kho, giao hàng, công trình. Thông tin từ hiện trường (việc đã làm, tiền đã thu, chi phí, sự cố) hiện được báo qua nhóm Zalo rồi có người nhập lại vào bảng tính. Cách làm này chậm, dễ sót, dễ sai số tiền và khó kiểm soát khi nhân viên nghỉ việc. Cùng cơ chế nút hành động giải quyết được bài toán này: nhân viên chạm một nút, chụp ảnh hoặc nói một câu, thông tin vào đúng bảng tính hoặc quy trình của công ty. Một bộ định tuyến AI đọc nội dung và chọn đúng việc cần ghi; câu chào hỏi hay ngoài công việc chỉ được trả lời ngắn, không ghi; thiếu thông tin thì hỏi lại, đủ mới ghi.
 
 Sản phẩm có 3 gói [ĐX]; gói cao hơn có đủ năng lực của gói thấp hơn:
 
-- **Miễn phí (cá nhân):** nút hành động cơ bản – mẫu tác vụ, chụp/nói/nhập, gửi tới một kết nối tự cấu hình, hàng đợi khi mất mạng, lịch sử, nhắc việc. Đây là sản phẩm gốc và là kênh để người dùng biết đến EveSense.
-- **Cao cấp (cá nhân và doanh nghiệp):** tính năng nâng cao – nhiều kết nối, lắc máy và phím tắt, hỏi lại hai chiều, đọc phản hồi bằng giọng nói, AI chạy trên máy, sao lưu cấu hình mã hóa, hồ sơ minh chứng. Thu theo thuê bao; doanh thu phụ [CX].
-- **Doanh nghiệp (B2B) – hướng kinh doanh chính:** nhóm **thiết lập quy trình tự động cho doanh nghiệp** – khảo sát việc nhân viên hay báo, dựng quy trình và bộ định tuyến AI, cài Gateway, phát mã QR cho nhân viên, thu hồi thiết bị, duy trì hằng tháng. Thu phí triển khai và phí duy trì.
+- **Miễn phí (cá nhân) – sản phẩm gốc:** nút hành động cơ bản – mẫu tác vụ, chụp/nói/nhập, gửi tới một kết nối tự cấu hình, hàng đợi khi mất mạng, lịch sử, nhắc việc. Nhóm gần như không tốn chi phí nuôi gói này: dữ liệu đi thẳng từ điện thoại tới quy trình do người dùng tự kết nối, nhóm không chạy máy chủ cho gói Miễn phí. Gói này giúp người dùng biết đến và tin EveSense; người đã quen dùng có thể đưa EveSense vào nơi làm việc, trở thành khách của gói Doanh nghiệp [CX].
+- **Cao cấp (cá nhân và doanh nghiệp tự vận hành):** tính năng nâng cao – nhiều kết nối, lắc máy và phím tắt, hỏi lại hai chiều, đọc phản hồi bằng giọng nói, AI chạy trên máy, sao lưu cấu hình mã hóa, hồ sơ minh chứng. Mua theo **từng người dùng**, kích hoạt bằng mã; người dùng tự cài, tự cấu hình. Hợp với người dùng nâng cao và doanh nghiệp có người kỹ thuật muốn tự làm. Giá giả định 49.000 đ/người/tháng [ĐX]; là doanh thu phụ, chưa tính vào dòng tiền [CX].
+- **Doanh nghiệp (B2B) – hướng kinh doanh chính:** tính theo **từng công ty**. Mọi máy nhân viên có đủ tính năng Cao cấp, cộng thêm phần chỉ gói này có: quản trị viên quản lý thiết bị (Gateway, phát mã QR, thu hồi máy nhân viên nghỉ việc) và nhóm **thiết lập quy trình tự động cho doanh nghiệp** – khảo sát việc nhân viên hay báo, dựng quy trình và bộ định tuyến AI, duy trì hằng tháng. Thu phí triển khai 4 triệu đồng và phí duy trì 700.000 đ/tháng cho tối đa 10 máy [ĐX].
 
-Khách hàng ưu tiên của gói Doanh nghiệp là **doanh nghiệp nhỏ không có người làm kỹ thuật [ĐX]**. Với họ, nhóm **triển khai và duy trì hộ**: dựng quy trình, cài ứng dụng cho nhân viên, theo dõi và sửa khi có thay đổi. Doanh nghiệp có người kỹ thuật vẫn tự vận hành được.
+**Vì sao gói Doanh nghiệp là hướng kinh doanh chính:** người dùng cá nhân cần sản phẩm nhưng ít sẵn lòng trả phí. Doanh nghiệp nhỏ có thiệt hại đo được bằng tiền (giờ công nhập lại, sai số tiền, mất ảnh bảo hành) và không tự làm được kỹ thuật, nên sẵn lòng trả cho người làm hộ [CX]. Vì vậy dòng tiền ở mục 6 chỉ tính gói Doanh nghiệp.
+
+Khách hàng ưu tiên của gói Doanh nghiệp là **doanh nghiệp nhỏ không có người làm kỹ thuật [ĐX]**. Với họ, nhóm **triển khai và duy trì hộ**: dựng quy trình, cài ứng dụng cho nhân viên, theo dõi và sửa khi có thay đổi.
 
 | Hạng mục | Nội dung tóm tắt |
 | --- | --- |
 | Vấn đề | Thông tin hiện trường đến qua chat, phải nhập lại, dễ sót và sai; không dùng được khi mất sóng; dữ liệu công việc nằm trong tài khoản chat cá nhân. |
 | Giải pháp đề xuất | PA3 – EveSense: nút hành động (gói Miễn phí, Cao cấp) và gói Doanh nghiệp kèm dịch vụ thiết lập quy trình, duy trì (mục 4). |
-| Mô hình kinh doanh | 3 gói Miễn phí / Cao cấp / Doanh nghiệp [ĐX]. Doanh thu chính từ gói Doanh nghiệp (B2B); thuê bao Cao cấp là doanh thu phụ, chưa tính vào dòng tiền. |
+| Mô hình kinh doanh | 3 gói [ĐX]: Miễn phí (cá nhân, không thu tiền); Cao cấp (theo từng người, giả định 49.000 đ/tháng, doanh thu phụ, chưa tính vào dòng tiền); Doanh nghiệp (theo công ty: 4 triệu triển khai + 700.000 đ/tháng, doanh thu chính). |
 | Khách hàng ưu tiên | Gói Doanh nghiệp: doanh nghiệp nhỏ 5 – 30 người làm việc ngoài văn phòng, không có người kỹ thuật. Người dùng cá nhân dùng gói Miễn phí và Cao cấp. |
 | Tổng đầu tư ban đầu | ≈ 37 triệu đồng, chủ yếu là công sức nhóm, đã gồm 10% dự phòng (mục 6.2). |
 | Chi phí vận hành | ≈ 11 – 48 triệu đồng/năm tùy số khách hàng, gồm máy chủ và công hỗ trợ (mục 6.4). |
@@ -111,6 +111,8 @@ Hiện trạng đo ở tuần đầu thí điểm; mục tiêu đo ở cuối th
 | BO-04 | Thêm việc mới nhanh | Thời gian để nhân viên bắt đầu dùng một việc mới (quét mã QR hoặc tạo từ mẫu) | ≤ 2 phút; ≤ 3 phút | Cuối thí điểm |
 | BO-05 | Gửi dữ liệu an toàn | Tỷ lệ lần gửi được xác thực; số khóa bí mật để lộ trong mã nguồn | 100%; 0 | Từ bản MVP |
 | BO-06 | Kiểm chứng nhu cầu trả phí [CX] | Số doanh nghiệp thí điểm muốn dùng tiếp và chịu trả phí | ≥ 1 | Cuối thí điểm |
+
+Chỉ số theo dõi thêm cho gói Miễn phí và Cao cấp [ĐX] (không dùng để quyết định ở mục 10): số người dùng Miễn phí hoạt động mỗi tháng; tỷ lệ chuyển từ Miễn phí sang Cao cấp; số doanh nghiệp tiềm năng biết đến EveSense qua người dùng Miễn phí.
 
 ## 3.2 Lợi ích kinh doanh
 
@@ -164,9 +166,10 @@ Lý do chọn PA3: khách hàng ưu tiên là doanh nghiệp không có người
 | Lắc máy, phím tắt, hỏi lại, đọc phản hồi, AI trên máy | – | Có | Có |
 | Gateway, phát mã QR cho nhân viên, thu hồi thiết bị | – | – | Có |
 | Bộ định tuyến AI và quy trình | Tự lấy mẫu, tự cấu hình | Tự lấy mẫu, tự cấu hình | Nhóm dựng theo việc của doanh nghiệp |
+| Tính phí | Không thu | Theo từng người dùng (giả định 49.000 đ/tháng) | Theo công ty: 4 triệu triển khai + 700.000 đ/tháng, tối đa 10 máy |
 | Thiết lập quy trình, triển khai và duy trì | – | – | Có (phí triển khai + phí duy trì) |
 
-Gói cao hơn có đủ năng lực của gói thấp hơn. Doanh thu chính đến từ gói Doanh nghiệp; thuê bao Cao cấp là doanh thu phụ, chưa tính trong mục 6 vì giá và nhu cầu chưa kiểm chứng [CX].
+Gói cao hơn có đủ năng lực của gói thấp hơn. Ranh giới giữa Cao cấp và Doanh nghiệp: Cao cấp mở tính năng cho **một người** tự dùng, tự cấu hình; Doanh nghiệp dành cho **cả công ty**, có quản trị viên quản lý máy nhân viên và có nhóm dựng, duy trì quy trình hộ. Doanh nghiệp có người kỹ thuật vẫn có thể mua Cao cấp cho từng người và tự vận hành. Doanh thu chính đến từ gói Doanh nghiệp; thuê bao Cao cấp là doanh thu phụ, chưa tính trong mục 6 vì giá và nhu cầu chưa kiểm chứng [CX].
 
 ## 5.2 Ngoài phạm vi (Out-of-scope)
 
@@ -185,6 +188,7 @@ Gói cao hơn có đủ năng lực của gói thấp hơn. Doanh thu chính đ�
 | Công sức xây dựng | 600 – 720 giờ, quy đổi 50.000 đ/giờ, lấy giữa là 33 triệu đồng | Ước tính của nhóm 3 người trong 16 tuần |
 | Phí triển khai Trọn gói | 4.000.000 đ/doanh nghiệp (tối đa 3 việc, cài cho nhân viên) | Giả định BA – kiểm chứng bằng phỏng vấn |
 | Phí duy trì Trọn gói | 700.000 đ/tháng, tối đa 10 máy | Giả định BA – kiểm chứng bằng phỏng vấn |
+| Thuê bao Cao cấp | 49.000 đ/người/tháng; không tính vào dòng tiền | Giả định BA – kiểm chứng bằng câu 9 Phụ lục A |
 | Công triển khai | 8 giờ/doanh nghiệp | Giả định |
 | Công hỗ trợ | 2 giờ/doanh nghiệp/tháng | Giả định |
 | Máy chủ quy trình | 250.000 đ/tháng cho mỗi 10 doanh nghiệp | Giả định (máy chủ ảo nhỏ) |
@@ -205,6 +209,8 @@ Gói cao hơn có đủ năng lực của gói thấp hơn. Doanh thu chính đ�
 | Tài khoản nhà phát triển Apple | Hằng năm từ năm 2 | 2,5 | 99 USD, khi làm bản iOS |
 | Máy chủ quy trình cho khách | Hằng năm | 3,0 / 10 doanh nghiệp | Tăng theo số khách |
 | Công triển khai và hỗ trợ | Theo khách | 0,4/lần triển khai; 1,2/doanh nghiệp/năm | Bù bằng phí triển khai và duy trì |
+
+Gói Miễn phí và Cao cấp không làm tăng chi phí máy chủ của nhóm: dữ liệu đi thẳng từ điện thoại tới quy trình của người dùng; hỗ trợ chỉ qua mẫu và hướng dẫn tự phục vụ.
 
 ## 6.3 Lợi ích định lượng
 
@@ -227,7 +233,7 @@ Doanh nghiệp hoàn vốn phí triển khai 4 triệu đồng sau khoảng 10 t
 | Phí triển khai | Số doanh nghiệp mới × 4 | 20,0 | 40,0 | 60,0 |
 | **Tổng (triệu đ)** |  | **41,0** | **124,0** | **249,0** |
 
-Thuê bao Cao cấp (cá nhân và doanh nghiệp tự vận hành) chưa được tính, coi như phần có thêm nếu có.
+Thuê bao Cao cấp chưa được tính, coi như phần có thêm nếu có. Ví dụ: nếu có 50 người dùng Cao cấp, doanh thu thêm khoảng 50 × 49.000 đ × 12 ≈ 29,4 triệu đ/năm [CX].
 
 ## 6.4 Dòng tiền và chỉ số đầu tư
 
@@ -269,6 +275,8 @@ Kết quả phụ thuộc mạnh vào số doanh nghiệp trả phí, là giả 
 | R8 | Phạm vi lớn so với nhóm 3 người | Cao | Trung bình | Ưu tiên MoSCoW; Android trước; hỏi đáp tài liệu và iOS để sau |
 | R9 | Hệ điều hành hạn chế chạy nền làm gửi lại chậm | Cao | Thấp | Gửi lại khi mở ứng dụng; hiển thị rõ mục đang chờ |
 | R10 | Lộ khóa bí mật hoặc địa chỉ nhận dữ liệu | Thấp | Cao | Khóa lưu trong kho bảo mật của điện thoại; mẫu nhập vào tự gỡ khóa; mọi lần gửi được xác thực |
+| R11 | Gói Miễn phí tốn công hỗ trợ mà không tạo doanh thu | Trung bình | Thấp | Chỉ hỗ trợ qua mẫu và hướng dẫn tự phục vụ; nhóm không chạy máy chủ cho gói Miễn phí; ưu tiên công sức cho gói Doanh nghiệp |
+| R12 | Doanh nghiệp mua Cao cấp cho từng người thay vì gói Doanh nghiệp | Trung bình | Trung bình | Quản lý thiết bị, phát mã QR, thu hồi máy và dịch vụ dựng, duy trì quy trình chỉ có ở gói Doanh nghiệp; nếu nhiều doanh nghiệp chọn tự vận hành thì coi đó là doanh thu Cao cấp và điều chỉnh giá sau thí điểm |
 
 # 8. Lộ trình triển khai dự kiến
 
@@ -291,6 +299,7 @@ Giả định: nhân viên dùng điện thoại Android 10 trở lên có camer
 | Nhân viên chịu đổi từ báo qua Zalo sang EveSense | [CX] | Tỷ lệ việc báo qua EveSense so với qua chat ở tuần 3 – 4 thí điểm |
 | Bộ định tuyến AI chọn đúng việc với câu nói thật của nhân viên | [CX] | Thử với ít nhất 20 câu thật mỗi doanh nghiệp; tỷ lệ chọn đúng ≥ 90% |
 | Công triển khai ≤ 8 giờ, hỗ trợ ≤ 2 giờ/tháng mỗi doanh nghiệp | [CX] | Ghi giờ thực tế khi thí điểm |
+| Người dùng cá nhân chịu trả 49.000 đ/tháng cho gói Cao cấp | [CX] | Câu 9 ở Phụ lục A; tỷ lệ chuyển từ Miễn phí sang Cao cấp sau khi phát hành |
 
 Ràng buộc: nhóm 3 người, khoảng 16 tuần; tuân thủ Nghị định 13/2023/NĐ-CP về bảo vệ dữ liệu cá nhân; tiền model AI do doanh nghiệp trả.
 
@@ -300,7 +309,7 @@ Phụ thuộc: nền tảng tự động hóa n8n hoặc Make; Google Sheets ho�
 
 Nhóm đề nghị Chủ sản phẩm phê duyệt:
 
-1. Định vị EveSense là **ứng dụng ghi nhận ở hiện trường**, khách hàng ưu tiên là doanh nghiệp nhỏ không có người kỹ thuật, nhóm triển khai và duy trì hộ.
+1. Định vị EveSense là **nút hành động di động** có 3 gói (Miễn phí, Cao cấp, Doanh nghiệp); hướng kinh doanh chính là **gói Doanh nghiệp (B2B)** cho doanh nghiệp nhỏ không có người kỹ thuật, nhóm thiết lập quy trình và duy trì hộ; gói Miễn phí và Cao cấp phát hành song song cho người dùng cá nhân.
 2. Hoàn thiện MVP theo PA3 với nguồn lực ở mục 6 và thí điểm với 1 – 2 doanh nghiệp.
 3. Quyết định sau thí điểm theo tiêu chí đặt trước:
 
@@ -318,7 +327,7 @@ Các bước tiếp theo sau phê duyệt:
 
 # Phụ lục A. Bộ câu hỏi phỏng vấn sơ bộ
 
-Đối tượng: 5 – 10 người, gồm chủ hoặc quản lý doanh nghiệp nhỏ có nhân viên làm việc ngoài văn phòng (sửa chữa, kho, giao hàng, công trình) và nhân viên hiện trường. Khoảng 15 phút mỗi người. Không ghi thông tin cá nhân ngoài vai trò công việc.
+Đối tượng: 5 – 10 người, gồm chủ hoặc quản lý doanh nghiệp nhỏ có nhân viên làm việc ngoài văn phòng (sửa chữa, kho, giao hàng, công trình) và nhân viên hiện trường. Khoảng 15 phút mỗi người. Không ghi thông tin cá nhân ngoài vai trò công việc. Câu 9 hỏi thêm 3 – 5 người dùng cá nhân đang dùng bảng tính, Notion hoặc công cụ tự động hóa.
 
 | # | Câu hỏi | Kiểm chứng điều gì |
 | --- | --- | --- |
@@ -330,6 +339,7 @@ Các bước tiếp theo sau phê duyệt:
 | 6 | Công ty có ai làm được công cụ tự động hóa không? Đã từng thuê ai làm chưa? | Khách hàng ưu tiên, PA2, PA4 |
 | 7 | (Cho xem bản trình diễn) Nhân viên có dùng thay cho Zalo không? Điều gì khiến họ không dùng? | Rủi ro R2 |
 | 8 | Nếu có người dựng sẵn và lo duy trì, công ty chịu trả khoảng bao nhiêu? | Giá ở mục 6.1, rủi ro R1 |
+| 9 | (Người dùng cá nhân) Bạn hay ghi gì vào bảng tính, Notion, lịch? Bạn có trả 49.000 đ/tháng để có lắc máy, hỏi lại, đọc phản hồi, nhiều kết nối không? | Giá gói Cao cấp ở mục 6.1 |
 
 Mẫu ghi kết quả cho mỗi người: vai trò; ngành; số nhân viên hiện trường; cách làm hiện tại; thời gian nhập lại; vấn đề gặp phải (P1 – P5); phản ứng với bản trình diễn; mức sẵn lòng trả phí; trích dẫn đáng chú ý.
 
@@ -338,11 +348,11 @@ Mẫu ghi kết quả cho mỗi người: vai trò; ngành; số nhân viên hi�
 | Thành phần | Nội dung |
 | --- | --- |
 | Phân khúc khách hàng | Chính (gói Doanh nghiệp, B2B): doanh nghiệp nhỏ 5 – 30 người làm việc ngoài văn phòng, không có người kỹ thuật. Phụ: người dùng cá nhân (gói Miễn phí, Cao cấp); doanh nghiệp có người kỹ thuật tự vận hành (gói Cao cấp). |
-| Giá trị đề xuất | Ghi nhận nhanh như nhắn tin, dữ liệu gọn như biểu mẫu, đi thẳng vào bảng tính; không mất khi mất sóng; có người lo triển khai và duy trì. |
-| Kênh | Gặp trực tiếp, demo 15 phút, thí điểm miễn phí 2 tuần; giới thiệu từ khách cũ; cộng đồng chủ doanh nghiệp nhỏ. |
+| Giá trị đề xuất | Cá nhân: một nút đưa thông tin vào đúng nơi mình đang dùng, miễn phí. Doanh nghiệp: ghi nhận nhanh như nhắn tin, dữ liệu gọn như biểu mẫu, đi thẳng vào bảng tính; không mất khi mất sóng; có người lo triển khai và duy trì. |
+| Kênh | Doanh nghiệp: gặp trực tiếp, demo 15 phút, thí điểm miễn phí 2 tuần; giới thiệu từ khách cũ; cộng đồng chủ doanh nghiệp nhỏ; người dùng Miễn phí giới thiệu vào nơi làm việc. Cá nhân: cửa hàng ứng dụng, cộng đồng người dùng Make, n8n. |
 | Quan hệ khách hàng | Hỗ trợ riêng cho từng doanh nghiệp; cá nhân tự phục vụ bằng mẫu và hướng dẫn. |
-| Dòng doanh thu | Chính: phí triển khai một lần và phí duy trì hằng tháng của gói Doanh nghiệp. Phụ: thuê bao Cao cấp. Gói Miễn phí không thu tiền, không có quảng cáo. |
+| Dòng doanh thu | Chính: phí triển khai một lần (4 triệu đ) và phí duy trì hằng tháng (700.000 đ) của gói Doanh nghiệp. Phụ: thuê bao Cao cấp (giả định 49.000 đ/người/tháng). Gói Miễn phí không thu tiền, không có quảng cáo. |
 | Nguồn lực chính | Ứng dụng, Gateway, bộ định tuyến AI, thư viện mẫu theo ngành; 3 thành viên. |
 | Hoạt động chính | Phát triển ứng dụng; dựng mẫu theo ngành; triển khai, hỗ trợ khách. |
 | Đối tác chính | n8n, Make; Google Sheets; nhà cung cấp model AI; người dựng quy trình tự do làm đối tác triển khai. |
-| Cơ cấu chi phí | Công sức nhóm; máy chủ quy trình; công triển khai và hỗ trợ theo từng khách. |
+| Cơ cấu chi phí | Công sức nhóm; máy chủ quy trình cho khách Doanh nghiệp; công triển khai và hỗ trợ theo từng khách. Gói Miễn phí, Cao cấp gần như không tốn chi phí máy chủ. |
