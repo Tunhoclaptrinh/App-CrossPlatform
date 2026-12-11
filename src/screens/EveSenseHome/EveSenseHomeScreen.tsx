@@ -98,6 +98,8 @@ import type { ProcessingState } from '@/services/evesense/deliveryStatus';
 import { missingCaptureInput } from './captureRequirements';
 import { EVE_SENSE_TEMPLATES } from '@/constants/evesenseTemplates';
 import type { SensingProfile, CaptureDraft } from './types';
+import { templateProviders } from '@/screens/TemplateDetails/TemplateDetailsScreen';
+import { connectionForTemplate } from '@/screens/QuickTaskEditor/destinationByTemplate';
 
 
 export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
@@ -150,6 +152,7 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
     suggestions?: string[];
     fields?: import('@/services/evesense/workflowFields').WorkflowField[];
     processingState?: ProcessingState;
+    delivery?: 'local' | 'remote' | 'queued';
   }>({ type: 'idle', message: '' });
   const lastTapRef = useRef(0);
   const contentScrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
@@ -230,6 +233,10 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
     if (destinationId) return connections.find(connection => connection.id === destinationId);
     if (selectedTask && tasks.some(task => task.id === selectedTask.id)) {
       return connections.find(connection => connection.id === selectedTask.connectionId);
+    }
+    if (selectedTask && !selectedTask.connectionId) {
+      // No own destination: only a kind the template ships for, never the first connection.
+      return connectionForTemplate(templateProviders(selectedTask.templateId), connections);
     }
     return (
       connections.find(connection => connection.provider === 'make') ??
@@ -495,6 +502,7 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
               : ''
           }`,
           processingState: result.processingState,
+          delivery: result.delivery,
           reply,
           suggestions: cloudReply ? parseSuggestions(result.data) : [],
           fields: ['accepted', 'completed', 'review_required'].includes(result.processingState ?? '') && result.delivery === 'remote'

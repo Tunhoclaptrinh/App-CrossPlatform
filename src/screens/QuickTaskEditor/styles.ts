@@ -10,12 +10,15 @@ export const createStyles = (theme: ThemeColors) => ({
   ...StyleSheet.create({
     aiNotice: {
       alignItems: 'flex-start',
-      padding: Spacing.md,
       gap: Spacing.xs,
-      borderRadius: BorderRadius.lg,
-      borderWidth: 1,
-      borderColor: theme.error,
     },
+    providerAsk: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      flexWrap: 'wrap',
+      gap: Spacing.md,
+    },
+    providerAskText: { ...Typography.caption, color: theme.textSecondary },
     aiNoticeText: { ...Typography.caption, color: theme.errorText },
     content: { ...screenRhythm, gap: Spacing.base },
     // The screen gap already spaces the groups.

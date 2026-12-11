@@ -57,6 +57,7 @@ export interface MultimodalDialogueSheetProps {
     type: 'idle' | 'success' | 'error';
     message: string;
     processingState?: ProcessingState;
+    delivery?: 'local' | 'remote' | 'queued';
     /** The AI's own words, without the delivery message. */
     reply?: string;
     /** Short answers the user can tap. */

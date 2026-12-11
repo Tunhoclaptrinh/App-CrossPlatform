@@ -14,11 +14,14 @@ import {
   pickTemplateFile,
   type CustomTemplate,
 } from '@/services/evesense/workflows/customTemplates';
-import { MAX_TEMPLATE_CHARS } from '@/services/evesense/workflows/sanitizeBlueprint';
+import {
+  MAX_TEMPLATE_CHARS,
+  TEMPLATE_SHAPE_ERRORS,
+} from '@/services/evesense/workflows/sanitizeBlueprint';
 import { createStyles } from './styles';
 
 const PREVIEW = 2;
-const ERRORS = ['invalidTemplate', 'templateTooLarge', 'templateLimit'];
+const ERRORS: string[] = ['invalidTemplate', 'templateTooLarge', 'templateLimit', ...TEMPLATE_SHAPE_ERRORS];
 
 const fileName = (name: string) =>
   `${name.replace(/[\\/:*?"<>|]+/g, ' ').trim().slice(0, 60) || 'template'}.json`;
