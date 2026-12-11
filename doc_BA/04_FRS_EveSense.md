@@ -4,12 +4,12 @@ Dự án: EveSense – Nút hành động di động (Mobile Action Node) cho qu
 
 **FRS**
 
-Đặc tả Yêu cầu Chức năng (Functional Requirements Specification) — EveSense (Gói Cơ bản, Cao cấp, Doanh nghiệp)
+Đặc tả Yêu cầu Chức năng (Functional Requirements Specification) — EveSense (Gói Miễn phí, Cao cấp, Doanh nghiệp)
 
 | Mã tài liệu | ES-AUTO-FRS-01 |
 | --- | --- |
-| Phiên bản | 2.1 |
-| Ngày phát hành | 10/12/2026 |
+| Phiên bản | 3.1 |
+| Ngày phát hành | 11/12/2026 |
 | Trạng thái | Dự thảo – chờ nhóm rà soát |
 | Người soạn thảo | BA – Nhóm dự án EveSense (3 thành viên) |
 
@@ -24,6 +24,8 @@ Dự án: EveSense – Nút hành động di động (Mobile Action Node) cho qu
 | 1.1 | 20/11/2026 | BA | Tách 2 gói Cá nhân và Doanh nghiệp |
 | 2.0 | 01/12/2026 | BA | Viết lại theo SRS v2.0 (FR-01 đến FR-35). Bỏ quét nắn viền, OCR, sổ chi tiêu, kho thông tin, hashtag, thuê bao qua cửa hàng ứng dụng, mã PIN và sinh trắc học. Thêm đặc tả kết nối, ghép nối QR, hàng đợi tự gửi lại, hỏi lại, Gateway và gói. Câu thông báo lấy theo chuỗi giao diện tiếng Việt của bản dựng. |
 | 2.1 | 10/12/2026 | BA | Thêm mục 3.11 (FR-36 – FR-43) cho màn trò chuyện ghi nhận, cách gửi, lưu hồ sơ và widget theo bản dựng ngày 10/12/2026. Thêm 3 sơ đồ BPMN mức chức năng (mục 3.3, 3.5, 3.7). Chi tiết từng màn hình chuyển sang tài liệu 06_FDD. Cập nhật mục 3.9 theo mã gia cố Gateway ngày 10/12/2026. |
+| 3.0 | 11/12/2026 | BA | Đồng bộ với SRS v3.0: thêm mục 3.12 đặc tả FR-44 – FR-52 (nhận chia sẻ, chọn nơi nhận, trò chuyện nhiều lượt, câu hỏi bổ sung của AI, hội thoại liên tục, xuất và nhập mẫu quy trình, nhắc việc, bộ định tuyến AI); thời gian chờ một lần gửi ghi nhận 30 giây, gửi thử 10 giây; thêm quyền nhập mẫu và vai trò nhóm triển khai vào ma trận phân quyền. |
+| 3.1 | 11/12/2026 | BA | Theo góp ý của nhóm: giữ 3 gói – Miễn phí (cá nhân, nút hành động, là sản phẩm gốc), Cao cấp (tính năng nâng cao cho cả cá nhân và doanh nghiệp), Doanh nghiệp (B2B: thiết lập quy trình tự động, hướng kinh doanh chính); đổi tên gói Cơ bản thành Miễn phí; bổ sung lại mô tả khái quát sản phẩm theo bản v2.x. Nội dung nghiệp vụ và tính năng giữ nguyên. |
 
 **Danh sách rà soát và phê duyệt**
 
@@ -41,31 +43,32 @@ Dự án: EveSense – Nút hành động di động (Mobile Action Node) cho qu
 
 ## 1.1 Mục đích
 
-FRS đặc tả hành vi chi tiết của các chức năng trong SRS ES-AUTO-SRS-01 v2.0: đầu vào, các bước xử lý, đầu ra, quy tắc, màn hình, câu thông báo và tiêu chí chấp nhận. Người đọc: người phát triển ứng dụng di động và Gateway, người kiểm thử, người nghiệm thu.
+FRS đặc tả hành vi chi tiết của các chức năng trong SRS ES-AUTO-SRS-01 v3.0: đầu vào, các bước xử lý, đầu ra, quy tắc, màn hình, câu thông báo và tiêu chí chấp nhận. Người đọc: người phát triển ứng dụng di động và Gateway, người kiểm thử, người nghiệm thu.
 
 ## 1.2 Quy ước
 
-- Mỗi đặc tả có mã FR truy vết về BR (BRD v2.0), UC và US (ES-AUTO-UC-01 v2.0).
+- Mỗi đặc tả có mã FR truy vết về BR (BRD v3.0), UC và US (ES-AUTO-UC-01 v3.0).
 - Quy tắc nghiệp vụ BRL-xx định nghĩa ở BRD mục 8; yêu cầu phi chức năng NFR-xx ở SRS mục 3.4–3.6.
 - Tiêu chí chấp nhận viết theo dạng Cho trước – Khi – Thì.
 - Tham số trong câu thông báo đặt trong `{}`.
-- Cột "Gói" ghi gói thấp nhất có chức năng.
+- Cột "Gói" ghi gói thấp nhất có chức năng: Miễn phí (nút hành động cho cá nhân), Cao cấp (tính năng nâng cao cho cá nhân và doanh nghiệp), Doanh nghiệp (B2B, thiết lập quy trình tự động). Gói cao hơn có đủ chức năng của gói thấp hơn.
 
 ## 1.3 Danh sách chức năng được đặc tả
 
 | Mục | Mã FR | Chức năng | Gói |
 | --- | --- | --- | --- |
-| 3.1 | FR-01, FR-02 | Mẫu tác vụ và tác vụ nhanh | Cơ bản |
-| 3.2 | FR-03, FR-04, FR-26 | Kết nối, kiểm tra kết nối, chính sách địa chỉ | Cơ bản |
-| 3.3 | FR-05 | Ghép nối bằng mã QR | Cơ bản |
-| 3.4 | FR-07 – FR-11 | Ghi nhận và xem lại | Cơ bản |
-| 3.5 | FR-14 – FR-16, FR-24 | Gửi có chữ ký, hàng đợi và tự gửi lại | Cơ bản |
-| 3.6 | FR-17, FR-18 | Mục chờ và lịch sử hoạt động | Cơ bản |
-| 3.7 | FR-20, FR-21 | Phản hồi và hỏi lại | Cơ bản / Cao cấp |
+| 3.1 | FR-01, FR-02 | Mẫu tác vụ và tác vụ nhanh | Miễn phí |
+| 3.2 | FR-03, FR-04, FR-26 | Kết nối, kiểm tra kết nối, chính sách địa chỉ | Miễn phí |
+| 3.3 | FR-05 | Ghép nối bằng mã QR | Miễn phí |
+| 3.4 | FR-07 – FR-11 | Ghi nhận và xem lại | Miễn phí |
+| 3.5 | FR-14 – FR-16, FR-24 | Gửi có chữ ký, hàng đợi và tự gửi lại | Miễn phí |
+| 3.6 | FR-17, FR-18 | Mục chờ và lịch sử hoạt động | Miễn phí |
+| 3.7 | FR-20, FR-21 | Phản hồi và hỏi lại | Miễn phí / Cao cấp |
 | 3.8 | FR-12, FR-13 | Kích hoạt bằng lắc máy và phím tắt | Cao cấp |
 | 3.9 | FR-28 – FR-32 | Gateway và quản lý thiết bị | Doanh nghiệp |
 | 3.10 | FR-34, FR-35 | Gói và mã kích hoạt | Tất cả |
-| 3.11 | FR-36 – FR-43 | Trò chuyện ghi nhận, cách gửi, lưu hồ sơ, widget | Cơ bản / Cao cấp |
+| 3.11 | FR-36 – FR-43 | Trò chuyện ghi nhận, cách gửi, lưu hồ sơ, widget | Miễn phí / Cao cấp |
+| 3.12 | FR-44 – FR-52 | Nhận chia sẻ, nơi nhận, trò chuyện với AI, mẫu quy trình, nhắc việc, bộ định tuyến AI | Miễn phí / Doanh nghiệp |
 | 4 | FR-06, FR-19, FR-22, FR-23, FR-25, FR-27, FR-33 | Các chức năng khác (rút gọn) | Theo bảng |
 
 # 2. Quy tắc chung
@@ -80,7 +83,7 @@ Sơ đồ trạng thái ở SRS mục 3.3. Bảng chuyển trạng thái:
 | Bản nháp | Lưu trên máy | Người dùng | Chọn lưu không gửi (chế độ lưu trên thiết bị) |
 | Bản nháp | Đã hủy | Người dùng | Bỏ bản nháp sau khi xác nhận |
 | Đang gửi | Đã tiếp nhận | Đích | Trả mã 2xx |
-| Đang gửi | Chờ gửi lại | Ứng dụng | Lỗi mạng, hết thời gian chờ 10 giây, 408, 429, 5xx, còn lượt thử |
+| Đang gửi | Chờ gửi lại | Ứng dụng | Lỗi mạng, hết thời gian chờ (30 giây với lần gửi ghi nhận), 408, 429, 5xx, còn lượt thử |
 | Đang gửi | Lỗi cần xử lý | Ứng dụng | 4xx khác 408/429, hoặc đã hết 5 lượt tự thử |
 | Chờ gửi lại | Đang gửi | Ứng dụng / Người dùng | Đến giờ tự gửi khi ứng dụng đang mở, hoặc người dùng bấm gửi lại |
 | Lỗi cần xử lý | Đang gửi / Đã xóa | Người dùng | Bấm gửi lại / xóa sau khi xác nhận |
@@ -90,8 +93,8 @@ Sơ đồ trạng thái ở SRS mục 3.3. Bảng chuyển trạng thái:
 
 ## 2.2 Ma trận phân quyền
 
-| Chức năng | Người dùng cá nhân (Cơ bản) | Người dùng Cao cấp | Nhân viên (Doanh nghiệp) | Quản trị viên doanh nghiệp |
-| :--- | :---: | :---: | :---: | :---: |
+| Chức năng | Người dùng Miễn phí | Người dùng Cao cấp | Nhân viên (Doanh nghiệp) | Quản trị viên doanh nghiệp |
+| --- | --- | --- | --- | --- |
 | Tạo và sửa tác vụ nhanh | Có | Có | Theo cấu hình được phát | Có (khi tạo cấu hình phát) |
 | Thêm kết nối | 1 kết nối | Nhiều | Qua mã QR | Có |
 | Ghi nhận, xem lại, gửi | Có | Có | Có | Có |
@@ -100,6 +103,9 @@ Sơ đồ trạng thái ở SRS mục 3.3. Bảng chuyển trạng thái:
 | Hỏi lại, đọc phản hồi, AI trên máy | Không | Có | Có | Có |
 | Sao lưu cấu hình mã hóa | Không | Có | Có | Có |
 | Trang quản trị Gateway, thu hồi thiết bị | Không | Không | Không | Có |
+| Nhập mẫu quy trình, Điền khóa | Có | Có | Không (nhận mẫu qua mã QR) | Có |
+
+Với doanh nghiệp không có người kỹ thuật, nhóm triển khai giữ quyền của cột "Quản trị viên doanh nghiệp" theo thỏa thuận dịch vụ (BRD BR-34).
 
 # 3. Đặc tả chi tiết chức năng
 
@@ -131,7 +137,7 @@ Sơ đồ trạng thái ở SRS mục 3.3. Bảng chuyển trạng thái:
 
 ### Quy tắc nghiệp vụ
 - Mẫu chỉ là điểm bắt đầu; xử lý nghiệp vụ do quy trình đích quyết định (BRD mục 6.4).
-- Gói Cơ bản chỉ chọn được kết nối duy nhất đang có (BRL-09, FR-34).
+- Gói Miễn phí chỉ chọn được kết nối duy nhất đang có (BRL-09, FR-34).
 
 ### Đặc tả màn hình & trường dữ liệu
 
@@ -226,7 +232,7 @@ Sơ đồ trạng thái ở SRS mục 3.3. Bảng chuyển trạng thái:
 
 ![Sơ đồ BPMN – Ghép nối Gateway bằng QR](images/FRS_BPMN_Ghep_noi_QR_Co_mau.png)
 
-*Sơ đồ BPMN – Ghép nối Gateway bằng QR*
+*Hình 1 – Sơ đồ BPMN – Ghép nối Gateway bằng QR*
 
 ### Luồng chính
 1. Hệ thống mở trình quét QR; người dùng quét mã.
@@ -324,13 +330,13 @@ Sơ đồ trạng thái ở SRS mục 3.3. Bảng chuyển trạng thái:
 
 ![Sơ đồ BPMN – Ghi nhận và gửi một bản ghi](images/FRS_BPMN_Gui_ban_ghi_Co_mau.png)
 
-*Sơ đồ BPMN – Ghi nhận và gửi một bản ghi*
+*Hình 2 – Sơ đồ BPMN – Ghi nhận và gửi một bản ghi*
 
 ### Luồng chính
 1. Hệ thống gán mã sự kiện (nếu chưa có) và ghi mục vào hàng đợi với trạng thái "đang gửi".
 2. Hệ thống tạo nội dung gửi: JSON gồm `event_id`, `event_type: capture`, tác vụ, ghi chú, metadata ảnh; với Gateway thì bọc trong phong bì AES-256-GCM.
 3. Hệ thống tính chữ ký trên `timestamp + "." + nội dung` và gắn ba header `X-EveSense-*` (FR-24).
-4. Hệ thống gửi POST, chờ tối đa 10 giây.
+4. Hệ thống gửi POST, chờ phản hồi tối đa 30 giây (gửi thử kết nối: 10 giây) theo NFR-03.
 5. Đích trả 2xx: hệ thống xóa mục khỏi hàng đợi, ghi lịch sử, xử lý phản hồi (mục 3.7).
 
 ### Luồng thay thế
@@ -407,7 +413,7 @@ Sơ đồ trạng thái ở SRS mục 3.3. Bảng chuyển trạng thái:
 
 ![Sơ đồ BPMN – Hỏi lại người dùng](images/FRS_BPMN_Hoi_lai_Co_mau.png)
 
-*Sơ đồ BPMN – Hỏi lại người dùng*
+*Hình 3 – Sơ đồ BPMN – Hỏi lại người dùng*
 
 ### Luồng chính (hỏi lại)
 1. Đích trả JSON có `action: "confirm"`, `title`, `summary` (≤ 3 dòng), `options` (2–5 lựa chọn), `callback_url`, `timeout_seconds`.
@@ -511,7 +517,7 @@ Sơ đồ trạng thái ở SRS mục 3.3. Bảng chuyển trạng thái:
 
 ## 3.10 FR-34, FR-35: Gói và mã kích hoạt
 
-| Mô tả & mục đích | Mở tính năng theo gói Cơ bản, Cao cấp, Doanh nghiệp; kích hoạt gói bằng mã. |
+| Mô tả & mục đích | Mở tính năng theo gói Miễn phí, Cao cấp, Doanh nghiệp; kích hoạt gói bằng mã. |
 | --- | --- |
 | Tác nhân | Mọi người dùng |
 | Truy vết | BR-24, BR-25; UC-13; US-27, US-28 |
@@ -525,7 +531,7 @@ Sơ đồ trạng thái ở SRS mục 3.3. Bảng chuyển trạng thái:
 3. Hệ thống mở các tính năng của gói theo SRS mục 2.2.
 
 ### Luồng thay thế
-- A1 – Gói hết hạn: khóa tính năng của gói, giữ nguyên cấu hình và lịch sử; tác vụ dùng lắc máy vẫn mở được bằng chạm; kết nối vượt giới hạn gói Cơ bản vẫn hiển thị nhưng chỉ kết nối mặc định được dùng để gửi.
+- A1 – Gói hết hạn: khóa tính năng của gói, giữ nguyên cấu hình và lịch sử; tác vụ dùng lắc máy vẫn mở được bằng chạm; kết nối vượt giới hạn gói Miễn phí vẫn hiển thị nhưng chỉ kết nối mặc định được dùng để gửi.
 
 ### Luồng ngoại lệ
 - E1 – Mã sai hoặc đã dùng: báo lỗi, không đổi gói hiện tại.
@@ -570,14 +576,68 @@ Sơ đồ trạng thái ở SRS mục 3.3. Bảng chuyển trạng thái:
 
 ---
 
+## 3.12 FR-44 – FR-52: Nhận chia sẻ, trò chuyện với AI, mẫu quy trình và bộ định tuyến
+
+| Mô tả & mục đích | Cho nhân viên đưa nội dung vào nhanh từ nhiều nguồn, trò chuyện với quy trình AI để bổ sung thông tin còn thiếu, và cho nhóm triển khai phát quy trình mẫu an toàn. |
+| --- | --- |
+| Tác nhân | Người dùng; nhóm triển khai / quản trị viên (FR-50, FR-52); quy trình mẫu (FR-52) |
+| Truy vết | BR-27, BR-29 – BR-33; UC-01, UC-04, UC-07; US-37 – US-44 |
+| Điều kiện tiên quyết | Có ít nhất một kết nối (trừ FR-44, FR-50, FR-51). |
+| Hậu điều kiện | Nội dung vào bản nháp hoặc được gửi tới đúng nơi nhận; mẫu nhập vào không chứa bí mật. |
+
+| Mã FR | Chức năng | Hành vi và ràng buộc |
+| --- | --- | --- |
+| FR-44 | Nhận nội dung chia sẻ | Android: người dùng chọn Chia sẻ → EveSense; ứng dụng mở màn trò chuyện với bản nháp chứa chữ và tệp, hiện "Đã đưa nội dung chia sẻ vào bản nháp. Xem lại rồi hãy gửi." Không tự gửi. Chữ tối đa 4.000 ký tự (phần thừa bị cắt); tối đa 1 ảnh và 3 tệp, mỗi tệp ≤ 2 MB; phần bị bỏ qua được báo kèm lý do. |
+| FR-45 | Chọn nơi nhận | Tùy chọn → Nơi nhận: chọn một kết nối hoặc "Chỉ lưu trên máy" cho lần gửi này; mặc định là kết nối của tác vụ; lựa chọn không sửa cấu hình tác vụ. |
+| FR-46 | Trò chuyện nhiều lượt | Lần gửi kèm mảng lịch sử tối đa 6 lượt gần nhất đã gửi tới cùng kết nối; mỗi lượt cắt còn 1.000 ký tự; dãy 9 – 19 chữ số được che, giữ 3 số cuối. Không gửi lịch sử khi chỉ lưu trên máy hoặc khi gửi tới kết nối khác. |
+| FR-47 | Câu hỏi bổ sung của AI | Phản hồi có `status: REVIEW_REQUIRED`: hiển thị `aiReply` thành tin nhắn của AI kèm tối đa 4 gợi ý, mỗi gợi ý ≤ 60 ký tự (phần thừa bị bỏ). Chạm gợi ý hoặc gõ câu trả lời thì gửi lại tới cùng kết nối như một lượt mới (FR-46 áp dụng). Khác với hỏi lại có `callback_url` (FR-21). |
+| FR-48 | Hội thoại liên tục | Tùy chọn trong chế độ rảnh tay. Sau lần gửi thành công: đọc phản hồi (FR-22), rồi mở micro nghe thêm một lượt; mỗi lượt vẫn cần xác nhận gửi; im lặng 30 giây thì tắt micro. |
+| FR-49 | Xuất quy trình mẫu | Ở chi tiết mẫu có quy trình kèm theo, mục "Quy trình có sẵn": Sao chép JSON (dán vào n8n) hoặc Lưu file .json vào Tải xuống (nhập vào Make bằng Import Blueprint). |
+| FR-50 | Nhập mẫu | "Nhập mẫu": chọn file hoặc dán JSON của Make hoặc n8n; tối đa khoảng 200 KB mỗi mẫu và 20 mẫu. Trước khi lưu, ứng dụng gỡ khóa, bí mật, địa chỉ webhook, tài khoản, mã thư mục / bảng tính và email, thay bằng chỗ trống có tên. "Điền khóa" điền giá trị người dùng nhập vào bản sao chép hoặc file xuất ra; ứng dụng không lưu giá trị đó. |
+| FR-51 | Nhắc việc | Ở mục trên máy, "Nhắc tôi" gợi ý thời điểm từ cụm chữ trong nội dung (ví dụ "tối mai 7h" → 19:00 ngày mai), người dùng đổi được. Nhắc bằng thông báo cục bộ (Android); danh sách "Đang nhắc" hiện các lời nhắc sắp tới; không gửi lên máy chủ. |
+| FR-52 | Bộ định tuyến AI (quy trình mẫu) | Chạy trong quy trình mẫu trên n8n hoặc Make, không chạy trong ứng dụng. Nhận nội dung (chữ, ảnh, lịch sử FR-46); gọi model AI có function calling với danh sách chức năng = danh sách việc của doanh nghiệp, mỗi chức năng có tham số bắt buộc. Kết quả: (a) chọn được chức năng, đủ tham số → chạy nhánh, trả trạng thái hoàn tất kèm `aiReply`; (b) chọn được chức năng, thiếu tham số → không ghi, trả `REVIEW_REQUIRED` với câu hỏi và gợi ý; (c) chào hỏi hoặc ngoài phạm vi → không ghi, trả `aiReply` ngắn kèm gợi ý việc có thể làm. Danh sách việc do nhóm triển khai cấu hình cho từng doanh nghiệp. |
+
+### Luồng chính (bộ định tuyến, FR-52)
+1. Nhân viên gửi "xong nhà chị Lan, thay tụ" kèm ảnh.
+2. Quy trình mẫu kiểm tra chữ ký (FR-24), rồi gọi model AI với danh sách chức năng của doanh nghiệp.
+3. Model chọn chức năng "báo xong ca"; thiếu tham số bắt buộc "số tiền thu".
+4. Quy trình trả `REVIEW_REQUIRED` với câu hỏi "Đã thu bao nhiêu tiền?" và gợi ý "1.200.000 đ", "Chưa thu".
+5. Ứng dụng hiển thị câu hỏi và gợi ý (FR-47); nhân viên chạm "1.200.000 đ".
+6. Ứng dụng gửi lại tới cùng kết nối kèm lịch sử (FR-46); model đủ tham số, quy trình ghi một dòng vào sổ ca và trả "Đã ghi ca nhà chị Lan, thu 1.200.000 đ."
+
+### Luồng thay thế
+- A1 – Nội dung là lời chào hoặc ngoài công việc ("chào em", "hôm nay trời nóng quá"): quy trình không ghi gì, trả câu trả lời ngắn kèm gợi ý việc có thể làm.
+- A2 – Nội dung khớp nhiều việc: model chọn một; nếu không chắc thì trả `REVIEW_REQUIRED` hỏi nhân viên chọn việc.
+
+### Luồng ngoại lệ
+- E1 – File nhập mẫu vượt khoảng 200 KB, không phải JSON của Make / n8n, hoặc đã đủ 20 mẫu: báo lỗi, không lưu.
+- E2 – Nội dung chia sẻ không hợp lệ: cắt chữ, bỏ tệp thừa hoặc quá lớn, báo lý do.
+- E3 – Model AI lỗi hoặc quá 30 giây: lần gửi chuyển sang chờ gửi lại theo mục 3.5; quy trình không ghi dữ liệu dở dang.
+- E4 – Thiếu quyền thông báo khi đặt nhắc: yêu cầu quyền, không lưu lời nhắc nếu bị từ chối.
+
+### Quy tắc nghiệp vụ
+- BRL-12: bộ định tuyến chỉ ghi khi khớp một việc đã cấu hình và đủ tham số bắt buộc; chào hỏi, ngoài lề không bao giờ ghi.
+- BRL-13: mẫu nhập vào không giữ bí mật; chi phí model AI do doanh nghiệp trả bằng khóa của mình.
+- BRL-11: kết quả AI chỉ là gợi ý; nhân viên vẫn xem lại trước khi gửi.
+
+### Tiêu chí chấp nhận
+- Cho trước chữ 5.000 ký tự và 5 tệp chia sẻ từ ứng dụng khác, Khi chọn EveSense, Thì bản nháp có 4.000 ký tự, 1 ảnh, tối đa 3 tệp, có thông báo phần bị bỏ, và chưa gửi gì.
+- Cho trước 3 lượt đã gửi tới kết nối A có số tài khoản 12 chữ số, Khi gửi lượt thứ 4 tới A, Thì lần gửi kèm 3 lượt với số tài khoản chỉ còn 3 số cuối; Khi gửi tới kết nối B, Thì không kèm lịch sử.
+- Cho trước phản hồi `REVIEW_REQUIRED` có 6 gợi ý, Khi hiển thị, Thì chỉ có 4 gợi ý, mỗi gợi ý ≤ 60 ký tự.
+- Cho trước file n8n 150 KB chứa khóa API và email, Khi Nhập mẫu, Thì mẫu mới có trong thư viện và dữ liệu lưu không còn khóa, email.
+- Cho trước bộ định tuyến đã cấu hình 3 việc, Khi gửi "chào em", Thì nhận câu trả lời ngắn và sổ ca không có dòng mới.
+- Cho trước việc "báo xong ca" bắt buộc số tiền, Khi gửi nội dung không có số tiền, Thì nhận câu hỏi bổ sung và sổ ca chỉ có dòng mới sau khi đã trả lời.
+
+---
+
 # 4. Các chức năng khác (đặc tả rút gọn)
 
 | Mã FR | Chức năng | Hành vi | Gói |
 | --- | --- | --- | --- |
 | FR-06 | Nhiều kết nối | Lưu nhiều kết nối; mỗi tác vụ chọn một kết nối; tác vụ không chọn dùng kết nối mặc định. | Cao cấp |
-| FR-19 | Lưu trên máy | Chế độ lưu trên thiết bị: lần ghi nhận được lưu ở mục Trên máy, không gọi mạng; người dùng gửi lên đích sau. | Cơ bản |
+| FR-19 | Lưu trên máy | Chế độ lưu trên thiết bị: lần ghi nhận được lưu ở mục Trên máy, không gọi mạng; người dùng gửi lên đích sau. | Miễn phí |
 | FR-22 | Đọc phản hồi | Đọc phản hồi bằng dịch vụ đọc văn bản của hệ điều hành, theo ngôn ngữ của phản hồi; báo nếu máy thiếu giọng đọc ngôn ngữ đó. | Cao cấp |
 | FR-23 | AI trên máy | Kiểm tra RAM và bộ nhớ; tải mô hình khi người dùng đồng ý và kiểm SHA-256; sinh phản hồi một câu; xóa mô hình được. | Cao cấp |
-| FR-25 | Khóa trong Keystore | Bí mật kết nối lưu trong Keystore; cấu hình chỉ giữ dấu tham chiếu; lần đầu mở bản mới chuyển bí mật dạng văn bản thường vào Keystore và sinh khóa ký cho kết nối chưa có. | Cơ bản |
+| FR-25 | Khóa trong Keystore | Bí mật kết nối lưu trong Keystore; cấu hình chỉ giữ dấu tham chiếu; lần đầu mở bản mới chuyển bí mật dạng văn bản thường vào Keystore và sinh khóa ký cho kết nối chưa có. | Miễn phí |
 | FR-27 | Sao lưu mã hóa | Xuất file cấu hình mã hóa bằng mật khẩu ≥ 8 ký tự (PBKDF2-SHA256, AES-256-GCM); nhập sai mật khẩu báo "Sai mật khẩu hoặc bản sao đã bị sửa. Dữ liệu hiện tại chưa thay đổi." | Cao cấp |
 | FR-33 | Phát cấu hình bằng QR | Gateway tạo link `evesense://pair?d=` chứa `provider: gateway`, `webhook_url`, `claim_url`, `invite_code` dùng một lần và `exp`, không chứa khóa. Ứng dụng gửi mã mời tới `claim_url` để nhận mã thiết bị, token, khóa mã hóa và khóa ký, rồi lưu kết nối Gateway. Còn thiếu: vẽ mã QR trên trang quản trị và phát kèm mẫu tác vụ. | Doanh nghiệp |
