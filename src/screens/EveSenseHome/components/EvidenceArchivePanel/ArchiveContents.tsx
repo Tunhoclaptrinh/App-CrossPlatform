@@ -104,17 +104,19 @@ export function ArchiveContents({
       <AppText style={styles.secondary} testID="archive-event-id">
         {t('evesense.archive.eventId')}: {shortEventId(data.entry.eventId ?? '')}
       </AppText>
-      <TextLinkButton
-        title={t('evesense.archive.copyEventId')}
-        testID="archive-copy-event-id"
-        onPress={async () => {
-          const ok = await copyText(data.entry.eventId ?? '').catch(() => false);
-          toast.show(
-            ok ? 'success' : 'error',
-            t(ok ? 'evesense.archive.eventIdCopied' : 'evesense.archive.eventIdCopyFailed'),
-          );
-        }}
-      />
+      <View style={styles.copyIdRow}>
+        <TextLinkButton
+          title={t('evesense.archive.copyEventId')}
+          testID="archive-copy-event-id"
+          onPress={async () => {
+            const ok = await copyText(data.entry.eventId ?? '').catch(() => false);
+            toast.show(
+              ok ? 'success' : 'error',
+              t(ok ? 'evesense.archive.eventIdCopied' : 'evesense.archive.eventIdCopyFailed'),
+            );
+          }}
+        />
+      </View>
       {data.entry.status === 'cloud_pending' && (
         <AppText style={styles.secondary}>
           {t('evesense.archive.pending')}
