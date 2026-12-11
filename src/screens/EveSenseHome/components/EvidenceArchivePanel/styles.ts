@@ -74,6 +74,7 @@ export const createStyles = (theme: ThemeColors) =>
     file: { gap: Spacing.sm, paddingTop: Spacing.sm },
     fileTitle: { flex: 1, ...Typography.subtitle2, color: theme.text },
     secondary: { ...Typography.caption, color: theme.textSecondary },
+    copyIdRow: { alignItems: 'flex-start' },
     image: {
       width: '100%',
       aspectRatio: 1,

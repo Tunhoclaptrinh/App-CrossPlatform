@@ -913,9 +913,6 @@
       "hideDetails": "Hide details",
       "detailsFor": "Dispatch details: {{name}}",
       "eventId": "Event ID",
-      "copyEventId": "Copy ID",
-      "eventIdCopied": "ID copied.",
-      "eventIdCopyFailed": "Could not copy.",
       "showMore": "Show {{count}} more",
       "aboutHistory": "About activity history",
       "shortStates": {
@@ -1226,7 +1223,10 @@
       "filesTitle_one": "Evidence · {{count}} file",
       "filesTitle_other": "Evidence · {{count}} files",
       "moreMessages_one": "Show {{count}} more message",
-      "moreMessages_other": "Show {{count}} more messages"
+      "moreMessages_other": "Show {{count}} more messages",
+      "copyEventId": "Copy ID",
+      "eventIdCopied": "ID copied.",
+      "eventIdCopyFailed": "Could not copy."
     },
     "localAi": {
       "title": "On-device AI",

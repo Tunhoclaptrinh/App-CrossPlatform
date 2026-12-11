@@ -912,9 +912,6 @@
       "hideDetails": "Thu gọn",
       "detailsFor": "Chi tiết lượt gửi: {{name}}",
       "eventId": "Mã sự kiện",
-      "copyEventId": "Sao chép mã",
-      "eventIdCopied": "Đã sao chép mã.",
-      "eventIdCopyFailed": "Chưa sao chép được.",
       "showMore": "Xem thêm {{count}} lượt",
       "aboutHistory": "Về lịch sử hoạt động",
       "shortStates": {
@@ -1219,7 +1216,10 @@
         "remove": "Chưa xóa được bản trên thiết bị. Kiểm tra lại trước khi thử xóa tiếp.",
         "share": "Chưa mở được trình chia sẻ. Hội thoại vẫn được giữ trong kho.",
         "drive": "Chưa mở được Google Drive. Kiểm tra kết nối và quyền truy cập rồi thử lại."
-      }
+      },
+      "copyEventId": "Sao chép mã",
+      "eventIdCopied": "Đã sao chép mã.",
+      "eventIdCopyFailed": "Chưa sao chép được."
     },
     "localAi": {
       "title": "AI trên thiết bị",
