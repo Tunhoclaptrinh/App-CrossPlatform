@@ -3,6 +3,8 @@ export interface DispatchHistoryPanelProps {
   /** Set when the screen header owns the search box; the card then hides its own. */
   query?: string;
   onClearQuery?(): void;
+  /** Activity owns its title and journal actions in the screen header. */
+  hideHeader?: boolean;
 }
 
 export type HistoryFilter = 'all' | 'attention' | 'pending' | 'completed' | 'local';

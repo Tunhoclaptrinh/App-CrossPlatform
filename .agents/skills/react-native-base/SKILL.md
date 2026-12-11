@@ -1222,3 +1222,11 @@ Hành động phụ là chữ liên kết, không có nút đặc. Hồ sơ: ch�
 - Bản nháp của mẫu có form riêng chỉ hiện Nơi bán/Danh mục khi form có trường đó hoặc đã có giá trị; lời hỏi chia tiền chỉ cho mẫu chi tiêu. Nhãn trong `templateFields.json` viết hoa chữ đầu.
 - Chữ người dùng đọc nói "webhook của bạn (Make hoặc n8n)", không dùng "local", "Edge Local".
 - Tab Lần gửi dùng bộ lọc chữ, liên kết và `HistoryIconButton`.
+
+### Home, photo confirmation, Sent and Library — 2026-12-12 (round 3)
+
+- Home keeps circular shortcuts as its primary row. The secondary `ĐÃ GHIM` rail contains pinned tasks only and is absent when empty. A pinned task matching a circular shortcut by template and name occupies that circle, retaining `run-task-<id>` and `edit-task-<id>`; custom instances remain in the rail. Hidden profiles do not suppress their pinned tasks. Long chip names use one line with tail ellipsis; Recent and Add remain accessible.
+- The chat photo frame uses a 1 dp border at 25% primary alpha, the existing light/dark solid surface and `Shadows.sm`. Crop/remove icons are neutral; confirmation retains its filled primary and text links.
+- Activity's Sent segment owns clear/refresh in `AppHeader.rightActions`, with destructive confirmation before clearing the journal. `DispatchHistoryPanel.hideHeader` removes the duplicate title/count/actions only for this screen; the standalone panel retains its header. Sent replaces its banner with a weekly caption below the list. Archive/Device banners are unchanged. History and Library category filters are scrollable, unfilled text with an underline on the selected item.
+- Library grid tiles omit the default gateway/automation badge, retaining the on-device badge, colored icons, two columns, import and featured banner. Template definitions are unchanged.
+- Regression files: `home-pinned-tasks.test.tsx`, `photo-confirm-card.test.tsx`, `activity-sent-layout.test.tsx`, `library-filters.test.tsx`. Heavy checks use `flock /tmp/evesense-heavy.lock`, available RAM >=1500 MB and Jest `--maxWorkers=1`; do not start Metro/emulator for this round.

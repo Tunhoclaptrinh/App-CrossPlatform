@@ -152,7 +152,7 @@ export const createChatStyles = (
       menuText: { ...Typography.body2, fontWeight: '600', color: theme.text },
       dangerText: { color: theme.errorText },
       buttonRow: { flexDirection: 'row', justifyContent: 'flex-end', gap: Spacing.sm, padding: Spacing.sm },
-      photoCard: { alignSelf: 'flex-end', width: '72%', padding: Spacing.xxs, gap: Spacing.xs, borderRadius: card, borderBottomRightRadius: Spacing.xs, borderWidth: 2, borderColor: theme.primary, backgroundColor: solid, ...shadow },
+      photoCard: { alignSelf: 'flex-end', width: '72%', padding: Spacing.xxs, gap: Spacing.xs, borderRadius: card, borderBottomRightRadius: Spacing.xs, borderWidth: 1, borderColor: withAlpha(theme.primary, 0.25), backgroundColor: solid, ...Shadows.sm },
       photo: { width: '100%', height: 150, borderRadius: card - Spacing.xs },
       fileRow: {
         alignSelf: 'flex-end',

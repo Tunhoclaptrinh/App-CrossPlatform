@@ -68,7 +68,8 @@ export const createStyles = (
       alignItems: 'center',
       gap: Spacing.base,
     },
-    filter: { height: Spacing.xxl, justifyContent: 'center' },
+    filter: { height: Spacing.xxl, justifyContent: 'center', borderBottomWidth: 2, borderBottomColor: 'transparent' },
+    activeFilter: { borderBottomColor: theme.primary },
     filterText: { ...Typography.body2, color: theme.textSecondary },
     activeFilterText: { color: theme.text, fontWeight: '700' },
     empty: {

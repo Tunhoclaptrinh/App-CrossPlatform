@@ -1121,3 +1121,11 @@ Hành động phụ là chữ liên kết, không có nút đặc. Hồ sơ: ch�
 - Bản nháp của mẫu có form riêng chỉ hiện Nơi bán/Danh mục khi form có trường đó hoặc đã có giá trị; lời hỏi chia tiền chỉ cho mẫu chi tiêu. Nhãn trong `templateFields.json` viết hoa chữ đầu.
 - Chữ người dùng đọc nói "webhook của bạn (Make hoặc n8n)", không dùng "local", "Edge Local".
 - Tab Lần gửi dùng bộ lọc chữ, liên kết và `HistoryIconButton`.
+
+## Trang chủ, xác nhận ảnh, Lần gửi và thư viện — 12/12/2026, đợt 3
+
+- Trang chủ giữ vòng tròn làm hàng chính; hàng `ĐÃ GHIM` chỉ chứa tác vụ ghim, ẩn khi rỗng. Tác vụ ghim khớp cả mẫu và tên với vòng tròn được đặt tại vòng tròn đó, giữ nút chạy/sửa và testID; tác vụ tên riêng vẫn ở hàng ghim. Khi ẩn hàng vòng tròn, tác vụ ghim vẫn hiện bên dưới. Tên chip một dòng có dấu ba chấm; Gần đây và Thêm vẫn truy cập được.
+- Khung ảnh trong chat dùng viền 1 dp màu nhấn alpha 25%, nền đặc theo sáng/tối và `Shadows.sm`; icon cắt/bỏ ảnh trung tính. Giữ nút xác nhận đặc và hai liên kết Đổi tác vụ/Thêm chi tiết.
+- Tab Lần gửi đưa xóa/làm mới vào `AppHeader.rightActions`; xóa vẫn hỏi xác nhận. `DispatchHistoryPanel.hideHeader` chỉ ẩn phần đầu lặp khi dùng tại Activity, giữ mặc định cho panel độc lập. Tổng kết tuần là chú thích dưới danh sách; banner ở Hồ sơ/Trên máy giữ nguyên. Bộ lọc Lần gửi và thư viện là chữ cuộn ngang, mục chọn có gạch chân, không nền/viên thuốc.
+- Thẻ thư viện bỏ nhãn Tự động hóa mặc định, giữ nhãn Trên thiết bị, icon màu, hai cột, Nhập mẫu và banner gợi ý. Không đổi dữ liệu mẫu.
+- Test mới: `home-pinned-tasks`, `photo-confirm-card`, `activity-sent-layout`, `library-filters`. Lệnh nặng qua `flock /tmp/evesense-heavy.lock`, RAM khả dụng tối thiểu 1500 MB, Jest một worker; máy ảo/Metro và kiểm giao diện do người dùng thực hiện.

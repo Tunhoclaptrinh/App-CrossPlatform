@@ -25,7 +25,9 @@
     "universalAutomation": "Tự động hóa đa kênh",
     "readyNotice": "Cấu hình sẵn sàng thực thi và điều phối sự kiện.",
     "deviceProcessNotice": "Thao tác sẽ được xử lý an toàn trực tiếp trên thiết bị.",
-    "templateOfficialNotice": "Mẫu chuẩn hóa EveSense. Sẵn sàng liên kết với Make.com, n8n, Zapier hoặc thực thi trên thiết bị.",
+    "templateOfficialNotice": "Mẫu chuẩn hóa EveSense. Gửi tới các kết nối bạn đã thêm trong Cài đặt.",
+    "templateOfficialNoticeProviders": "Mẫu chuẩn hóa EveSense. Có sẵn quy trình cho {{providers}}; gửi tới các kết nối bạn đã thêm trong Cài đặt.",
+    "templateOfficialNoticeDevice": "Mẫu chuẩn hóa EveSense. Chạy ngay trên thiết bị, không cần kết nối.",
     "inputsTitle": "Thông tin cần thu nhận",
     "optionalNote": "Ghi chú bổ sung (tùy chọn)",
     "nameLabel": "Tên tác vụ",
@@ -609,6 +611,8 @@
     "settings": {
       "groupConnections": "Kết nối",
       "noConnection": "Chưa có kết nối",
+      "connectionsCount": "{{count}} kết nối",
+      "connectionsNeedCheck": "{{count}} cần kiểm tra",
       "addConnection": "Thêm kết nối",
       "appearance": "Hiển thị",
       "theme": "Giao diện",
@@ -757,17 +761,17 @@
         "hybrid_auto": {
           "short": "Hybrid",
           "title": "Hybrid tự động",
-          "description": "Nhận diện ghi chú tại máy. Ảnh và nội dung chưa rõ gửi lên Cloud; chưa có kết nối thì lưu tại máy."
+          "description": "Đọc chữ ghi chú ngay trên máy; ảnh và nội dung khó mới gửi lên đám mây. Chưa có kết nối thì lưu trên máy."
         },
         "cloud_ai": {
           "short": "Cloud AI",
           "title": "Cloud AI Only",
-          "description": "Cloud phân loại ở chế độ Tự động. Cần webhook đã cấu hình; lỗi mạng được lưu vào hàng đợi."
+          "description": "Gửi mọi thứ lên đám mây để đọc, chính xác hơn nhưng cần kết nối. Mất mạng thì xếp hàng, gửi lại sau."
         },
         "edge_local": {
           "short": "Trên thiết bị",
           "title": "Edge Local Offline",
-          "description": "Nhận diện ghi chú và lưu tại máy. Không gọi webhook, kể cả khi thiết bị có mạng."
+          "description": "Mọi thứ ở lại trên máy bạn, không gửi đi đâu, kể cả khi có mạng. Kết quả có thể kém chính xác hơn."
         }
       },
       "intents": {
@@ -1375,6 +1379,7 @@
     "home": {
       "subtitle": "Lưu nhanh mọi điều quan trọng",
       "newTemplate": "Thêm mẫu",
+      "pinnedTasks": "ĐÃ GHIM",
       "recentTitle": "Gần đây",
       "seeAll": "Xem tất cả",
       "noTasksTitle": "Chưa có tác vụ nhanh",
@@ -1405,6 +1410,7 @@
     "activity": {
       "weekTitle": "{{count}} lượt",
       "weekSubtitle": "đã gửi đi trong 7 ngày qua",
+      "weekSummary": "Tuần này đã gửi {{count}} lượt.",
       "title": "Hoạt động",
       "subtitle": "Mọi thứ bạn đã ghi nhận",
       "sent": "Lần gửi",
@@ -1637,6 +1643,7 @@
       "pin": "Ghim",
       "unpin": "Bỏ ghim",
       "calendarUnavailable": "Máy chưa có ứng dụng lịch.",
+      "reminderSet": "Đã đặt nhắc lúc {{time}}",
       "locationUnavailable": "Chưa lấy được vị trí. Kiểm tra quyền và định vị.",
       "sensitiveHint": "Có dãy số dài (thẻ, tài khoản). Chạm để gửi bản đã che.",
       "options": "Tùy chọn",

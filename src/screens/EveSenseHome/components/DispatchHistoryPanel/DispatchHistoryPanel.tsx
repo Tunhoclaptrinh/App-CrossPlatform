@@ -41,6 +41,7 @@ export function DispatchHistoryPanel({
   refreshKey,
   query: headerQuery,
   onClearQuery,
+  hideHeader = false,
 }: DispatchHistoryPanelProps) {
   const { t, i18n } = useTranslation();
   const { theme, isDark, fontScale } = useThemeMode();
@@ -135,7 +136,7 @@ export function DispatchHistoryPanel({
   return (
     // No outer card: each record is already a tile, so a frame would only nest boxes.
     <View style={styles.panel} testID="dispatch-history">
-      <View style={styles.header}>
+      {!hideHeader && <View style={styles.header}>
         <View style={styles.heading}>
           <View style={styles.headingText}>
             <View style={styles.titleRow}>
@@ -197,7 +198,7 @@ export function DispatchHistoryPanel({
             onPress={() => setRetryKey(value => value + 1)}
           />
         </View>
-      </View>
+      </View>}
       {loading && (
         <AppText accessibilityLiveRegion="polite" variant="caption">
           {t('evesense.delivery.loading')}
@@ -286,7 +287,7 @@ export function DispatchHistoryPanel({
               <TouchableOpacity
                 key={value}
                 testID={`history-filter-${value}`}
-                style={styles.filter}
+                style={[styles.filter, filter === value && styles.activeFilter]}
                 hitSlop={HitSlop.xs}
                 accessibilityRole="button"
                 accessibilityState={{ selected: filter === value }}

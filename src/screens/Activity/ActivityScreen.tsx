@@ -2,13 +2,14 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ScrollView, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
-import { CloudUpload, FolderOpen, MessageCircleQuestion, MessagesSquare, Smartphone } from 'lucide-react-native';
+import { CloudUpload, FolderOpen, MessageCircleQuestion, MessagesSquare, RefreshCw, Smartphone, Trash2 } from 'lucide-react-native';
 import {
   AppListGroup,
   AppListItem,
   AppScreenLayout,
   AppSegmentedControl,
   AppText,
+  ConfirmDialog,
 } from '@/components';
 import { Spacing } from '@/constants';
 import { useAppStore, useThemeMode } from '@/hooks';
@@ -51,6 +52,8 @@ export const ActivityScreen: React.FC<ActivityScreenProps> = ({
   const archiveCount = useAppStore(state => state.evidenceArchiveEntries.length);
   const [sentCount, setSentCount] = useState(0);
   const [weekCount, setWeekCount] = useState(0);
+  const [historyLoading, setHistoryLoading] = useState(true);
+  const [confirmClear, setConfirmClear] = useState(false);
   const [pendingHitl, setPendingHitl] = useState<HitlRecord[]>([]);
   const [openHitl, setOpenHitl] = useState<HitlRecord | null>(null);
   const refreshHitl = useCallback(async () => {
@@ -63,6 +66,7 @@ export const ActivityScreen: React.FC<ActivityScreenProps> = ({
   const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
 
   const refreshLocal = useCallback(async () => {
+    setHistoryLoading(true);
     try {
       setLocalEvents(await offlineQueue.getQueue());
       setLocalError(false);
@@ -81,6 +85,8 @@ export const ActivityScreen: React.FC<ActivityScreenProps> = ({
     } catch {
       setSentCount(0);
       setWeekCount(0);
+    } finally {
+      setHistoryLoading(false);
     }
   }, []);
 
@@ -126,6 +132,25 @@ export const ActivityScreen: React.FC<ActivityScreenProps> = ({
         title: t('evesense.activity.title'),
         leftAction: <SoftIcon icon={MessagesSquare} />,
         leftContainerStyle: styles.headerLeft,
+        rightActions: segment === 'sent' ? [
+          ...(sentCount > 0 ? [{
+            id: 'history-clear',
+            icon: <Trash2 size={20} color={theme.textSecondary} />,
+            accessibilityLabel: t('evesense.delivery.clearHistory'),
+            disabled: historyLoading,
+            onPress: () => setConfirmClear(true),
+          }] : []),
+          {
+            id: 'history-refresh',
+            icon: <RefreshCw size={20} color={theme.textSecondary} />,
+            accessibilityLabel: t('evesense.delivery.retryRead'),
+            disabled: historyLoading,
+            onPress: () => {
+              refreshLocal();
+              setRefreshKey(value => value + 1);
+            },
+          },
+        ] : undefined,
         // Search lives in the header like the template library, on every segment.
         searchable: true,
         isSearching: searching,
@@ -144,11 +169,11 @@ export const ActivityScreen: React.FC<ActivityScreenProps> = ({
         ),
       }}
     >
-      <SceneBanner
+      {segment !== 'sent' && <SceneBanner
         testID="activity-banner"
         title={t('evesense.activity.weekTitle', { count: weekCount })}
         subtitle={t('evesense.activity.weekSubtitle')}
-      />
+      />}
       <AppSegmentedControl<ActivitySegment>
         value={segment}
         onChange={next => {
@@ -209,10 +234,16 @@ export const ActivityScreen: React.FC<ActivityScreenProps> = ({
         </AppListGroup>
       )}
       {segment === 'sent' && <DispatchHistoryPanel
+          hideHeader
           refreshKey={refreshKey}
           query={query}
           onClearQuery={() => setQuery('')}
         />}
+      {segment === 'sent' && (
+        <AppText testID="activity-week-summary" variant="caption" color={theme.textSecondary}>
+          {t('evesense.activity.weekSummary', { count: weekCount })}
+        </AppText>
+      )}
 
       {segment === 'archive' && (
         <EvidenceArchivePanel
@@ -241,6 +272,21 @@ export const ActivityScreen: React.FC<ActivityScreenProps> = ({
           />
         ))}
       <HitlSheet record={openHitl} onClose={() => setOpenHitl(null)} />
+      <ConfirmDialog
+        visible={confirmClear}
+        title={t('evesense.delivery.clearHistoryTitle')}
+        message={t('evesense.delivery.clearHistoryMessage')}
+        confirmText={t('evesense.delivery.clearHistory')}
+        cancelText={t('common.cancel')}
+        destructive
+        onConfirm={async () => {
+          setConfirmClear(false);
+          await dispatchHistory.clear().catch(() => undefined);
+          await refreshLocal();
+          setRefreshKey(value => value + 1);
+        }}
+        onCancel={() => setConfirmClear(false)}
+      />
     </AppScreenLayout>
   );
 };

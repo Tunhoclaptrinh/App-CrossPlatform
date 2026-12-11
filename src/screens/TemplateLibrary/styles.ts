@@ -1,9 +1,8 @@
 import { StyleSheet } from 'react-native';
-import { Palette, Spacing } from '@/constants';
+import { Spacing, Typography } from '@/constants';
 import type { ThemeColors } from '@/constants';
 import { createEveSenseStyles } from '../eveSenseStyles';
 import { screenRhythm } from '@/screens/EveSenseShared/screenRhythm';
-import type { useSegmentedLook } from '@/screens/EveSenseShared/segmented';
 
 const localStyles = StyleSheet.create({
   categoryRail: {
@@ -23,18 +22,15 @@ const localStyles = StyleSheet.create({
 
 export const createStyles = (
   theme: ThemeColors,
-  isDark: boolean,
-  look: ReturnType<typeof useSegmentedLook>,
 ) => ({
   ...createEveSenseStyles(theme),
   ...localStyles,
-  // Soft accent for the selected chip (same as the segmented controls).
+  // Category filters use the same unfilled underline as Activity.
   ...StyleSheet.create({
-    chip: { backgroundColor: isDark ? Palette.slate[900] : Palette.white },
-    chipSelected: {
-      backgroundColor: look.activeThumbColor,
-      borderColor: look.activeBorderColor,
-    },
-    chipLabelSelected: { color: look.activeColor, fontWeight: '700' },
+    categoryChipsScroll: { flexDirection: 'row', alignItems: 'center', gap: Spacing.base },
+    filter: { height: Spacing.xxl, justifyContent: 'center', borderBottomWidth: 2, borderBottomColor: 'transparent' },
+    activeFilter: { borderBottomColor: theme.primary },
+    filterText: { ...Typography.body2, color: theme.textSecondary },
+    activeFilterText: { color: theme.text, fontWeight: '700' },
   }),
 });

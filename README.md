@@ -741,3 +741,12 @@ Hành động phụ là chữ liên kết, không có nút đặc. Hồ sơ: ch�
 - Bản nháp của mẫu có form riêng chỉ hiện Nơi bán/Danh mục khi form có trường đó hoặc đã có giá trị; lời hỏi chia tiền chỉ cho mẫu chi tiêu. Nhãn trong `templateFields.json` viết hoa chữ đầu.
 - Chữ người dùng đọc nói "webhook của bạn (Make hoặc n8n)", không dùng "local", "Edge Local".
 - Tab Lần gửi dùng bộ lọc chữ, liên kết và `HistoryIconButton`.
+
+## Giao diện đợt 3 — 12/12/2026
+
+- Trang chủ giữ hàng vòng tròn chính và chỉ hiện hàng ĐÃ GHIM khi còn tác vụ ghim chưa được thể hiện phía trên; nút chạy/sửa, Thêm và Gần đây vẫn truy cập được. Tên dài có dấu ba chấm.
+- Thẻ ảnh có viền 1 dp nhạt, icon cắt/bỏ ảnh trung tính; nút xác nhận vẫn là điểm nhấn chính.
+- Lần gửi bỏ tiêu đề/số lặp, chuyển xóa/làm mới lên thanh tiêu đề và đưa tổng kết tuần xuống cuối danh sách. Hai tab Hồ sơ/Trên máy giữ banner. Bộ lọc Lần gửi và thư viện dùng chữ có gạch chân ở mục chọn.
+- Thư viện ẩn nhãn Tự động hóa lặp trên thẻ, giữ Trên thiết bị, lưới hai cột, icon màu, Nhập mẫu và gợi ý.
+
+Test hồi quy nằm trong `app/__tests__/{home-pinned-tasks,photo-confirm-card,activity-sent-layout,library-filters}.test.tsx` (đường dẫn từ workspace). Log kiểm tra giữ local tại `.local/round3-agent1-2026-12-12/` của workspace. Không tự khởi động máy ảo/Metro trong đợt này; giao diện thực tế cần người dùng kiểm tra.
