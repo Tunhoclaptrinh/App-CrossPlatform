@@ -61,7 +61,7 @@ import { StoryBubble } from './components/StoryBubble';
 import { TaskChip } from './components/TaskChip';
 import { pinnedTaskSectionStyles } from './components/TaskChip/styles';
 import { HitlSheet } from './components/HitlSheet';
-import { HandsFreeSheet, useFollowUpListening } from './components/HandsFree';
+import { HandsFreeSheet, microphoneOwner, useFollowUpListening, useHandsFreeEntry } from './components/HandsFree';
 import { IntroGuide } from './components/IntroGuide';
 import { captureOutcome, playCaptureHaptic, type CaptureOutcome } from './captureHaptics';
 import { enqueueShare } from './shareQueue';
@@ -124,6 +124,9 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
   const introSeen = useAppStore(state => state.introSeen);
   const setIntroSeen = useAppStore(state => state.setIntroSeen);
   const [handsFree, setHandsFree] = useState(false);
+  const handsFreeOpen = useRef(false);
+  handsFreeOpen.current = handsFree;
+  const enterHandsFree = useHandsFreeEntry();
   const [lastReply, setLastReply] = useState('');
   // Shares from other apps, waiting for the chat sheet to take them in turn.
   const [shareQueue, setShareQueue] = useState<SharedContent[]>([]);
@@ -270,22 +273,27 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
   focusedRef.current = focused;
   /** Listening starts silent, so the microphone never hears the app itself. */
   const openHandsFree = useCallback(() => {
-    stopSpeaking();
-    setHandsFree(true);
-  }, []);
+    if (disabled) return false;
+    return enterHandsFree(() => {
+      stopSpeaking();
+      handsFreeOpen.current = true;
+      setHandsFree(true);
+    }, () => { if (hapticsEnabled) haptics.light(); }, handsFreeOpen.current);
+  }, [disabled, enterHandsFree, hapticsEnabled]);
   /** The next time the chat opens it continues the same conversation. */
   const [keepThread, setKeepThread] = useState(false);
   const followUp = useFollowUpListening(() => {
     if (!focusedRef.current || sendingRef.current) return;
+    if (!openHandsFree()) return;
     setKeepThread(true);
     setConfirmationVisible(false);
-    openHandsFree();
   });
   const startHandsFree = useCallback(() => {
+    if (!openHandsFree()) return false;
     followUp.end();
     setKeepThread(false);
     setLastReply('');
-    openHandsFree();
+    return true;
   }, [followUp, openHandsFree]);
   /** After a capture went through: keep the conversation going if it began by voice. */
   const continueTalking = useCallback(
@@ -340,7 +348,7 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
       action: GestureTriggerAction | InferredIntent,
       source: TriggerSource = 'manual_fab',
     ) => {
-      if (disabled || action === 'none') return;
+      if (disabled || action === 'none' || handsFreeOpen.current || microphoneOwner()) return;
       followUp.end();
       setJustSent(undefined);
       const matchedMode: InferredIntent =
@@ -385,7 +393,7 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
   );
 
   const openSavedTask = (task: QuickTask) => {
-    if (disabled) return;
+    if (disabled || handsFreeOpen.current || microphoneOwner()) return;
     followUp.end();
     setJustSent(undefined);
     captureEventId.current = generateId();
@@ -402,7 +410,7 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
   };
 
   const handleDoubleTapViewfinder = useCallback(() => {
-    if (!gestureSettings.doubleTapViewfinder) return;
+    if (!gestureSettings.doubleTapViewfinder || handsFreeOpen.current || microphoneOwner()) return;
     const now = Date.now();
     if (now - lastTapRef.current < 350) {
       lastTapRef.current = 0;
@@ -665,7 +673,7 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
     // A draft that is already open wins over a new shortcut.
     if (action === 'open' || confirmationVisible || handsFree) return;
     navigation.dispatch(StackActions.popTo('MainTabs', { screen: 'EveSenseHome' }));
-    if (action === 'voice') triggerActionNode(activeProfile, 'push_to_talk');
+    if (action === 'voice') startHandsFree();
     else if (action === 'camera') triggerActionNode(activeProfile, 'manual_fab');
     else if (action === 'write') triggerActionNode(activeProfile, 'quick_chip');
     else triggerActionNode('expense', 'manual_fab');
@@ -680,10 +688,12 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
     focused &&
     introSeen &&
     !confirmationVisible &&
+    !handsFree &&
     !disabled;
   useEffect(() => {
     if (!shakeArmed) return;
     return subscribeShake(gestureSettings.shakeSensitivity, () => {
+      if (handsFreeOpen.current || microphoneOwner()) return;
       if (hapticsEnabled) haptics.heavy();
       triggerRef.current(gestureSettings.shakeAction, 'shake_gesture');
     });
@@ -872,7 +882,7 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
                   profileLayouts.current.set(profile.id, event.nativeEvent.layout);
                   if (profile.id === detection.intent) revealSelectedProfile();
                 }}>
-                  <TaskChip circular testID={`run-task-${task.id}`} editTestID={`edit-task-${task.id}`} title={task.name} icon={profile.icon} color={theme.primary} disabled={disabled} selected={detection.intent === profile.id} locked={activeProfile === profile.id && activeProfile !== 'auto'} accessibilityLabel={t('evesense.home.runTask', { name: task.name })} editLabel={t('evesense.editTask')} onRun={() => openSavedTask(task)} onEdit={() => navigation.navigate('QuickTaskEditor', { templateId: task.templateId, taskId: task.id })} />
+                  <TaskChip circular testID={`run-task-${task.id}`} title={task.name} icon={profile.icon} color={theme.primary} disabled={disabled} selected={detection.intent === profile.id} locked={activeProfile === profile.id && activeProfile !== 'auto'} accessibilityLabel={t('evesense.home.runTask', { name: task.name })} onRun={() => openSavedTask(task)} />
                 </View>
               ) : <StoryBubble
                 key={profile.id}
@@ -1001,7 +1011,6 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
           }
           onLockVoice={() => {
             setIsRecording(false);
-            if (hapticsEnabled) haptics.medium();
             startHandsFree();
           }}
         />
@@ -1038,13 +1047,29 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
         reply={lastReply}
         onClose={() => {
           followUp.end();
+          handsFreeOpen.current = false;
           setHandsFree(false);
         }}
-        onReview={text => {
+        onReview={(text, review) => {
+          handsFreeOpen.current = false;
           setHandsFree(false);
-          triggerActionNode(activeProfile, 'quick_chip');
+          if (review) {
+            const installed = tasks.find(task => task.templateId === review.templateId);
+            if (installed) openSavedTask(installed);
+            else {
+              triggerActionNode(review.intent, 'voice_wake');
+              selectTemplate(review.templateId);
+            }
+            setCurrentTriggerSource('voice_wake');
+          } else triggerActionNode(activeProfile, 'quick_chip');
           setHeardNote(text);
           followUp.begin();
+        }}
+        onOpenActivity={() => {
+          followUp.end();
+          handsFreeOpen.current = false;
+          setHandsFree(false);
+          navigation.navigate('Activity');
         }}
       />
       <PairingSheet payload={pairing.payload} error={pairing.error} onClose={pairing.close} />
@@ -1084,8 +1109,7 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
           setTransmissionFeedback({ type: 'idle', message: '' });
         }}
         onHandsFree={() => {
-          setConfirmationVisible(false);
-          startHandsFree();
+          if (startHandsFree()) setConfirmationVisible(false);
         }}
         onOpenActivity={() => {
           followUp.end();
