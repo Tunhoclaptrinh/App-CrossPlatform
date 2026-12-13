@@ -233,6 +233,10 @@ test('two save taps in the same render do not install a task twice', async () =>
 
 test('deletion requires confirmation, can be canceled, and persists after confirmation', async () => {
   await openExpenseEditor();
+  // A custom name keeps this task in the pinned rail, where editing is available.
+  await act(async () =>
+    view.root.findAllByType(TextInput)[0].props.onChangeText('Chi tiêu cần xóa'),
+  );
   await press('save-quick-task');
   const id = useAppStore.getState().quickTasks[0].id;
   await press(`edit-task-${id}`);

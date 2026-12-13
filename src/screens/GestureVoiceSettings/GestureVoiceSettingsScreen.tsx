@@ -401,9 +401,10 @@ export const GestureVoiceSettingsScreen: React.FC<
             title: t('evesense.voiceLab.wakeTitle'),
             badge: t('evesense.voiceLab.unsupported'),
             subtitle: t('evesense.voiceLab.wakePreference'),
-            // Always off: the stored preference has nothing to switch on.
+            // Keep unavailable until Vietnamese wake recognition is verified on real devices.
             value: false,
           })}
+          <AppText style={styles.hint}>{t('evesense.speaker.wakeScope')}</AppText>
           <AppDivider />
           {switchRow({
             testID: 'switch-auto-read',

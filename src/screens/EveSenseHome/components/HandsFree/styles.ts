@@ -1,10 +1,10 @@
-import { StyleSheet } from 'react-native';
+import { Animated, StyleSheet } from 'react-native';
 import type { EdgeInsets } from 'react-native-safe-area-context';
 import { BorderRadius, Palette, Spacing, Typography } from '@/constants';
 import type { ThemeColors } from '@/constants/colors';
 import type { RadiusPresetConfig } from '@/constants/theme';
 
-const ORB = 140;
+const ORB = Spacing.massive * 2 + Spacing.xxl;
 const STAGE = 240;
 
 export const createHandsFreeStyles = (theme: ThemeColors, radius: RadiusPresetConfig, insets: EdgeInsets, isDark: boolean) =>
@@ -54,4 +54,11 @@ export const createHandsFreeStyles = (theme: ThemeColors, radius: RadiusPresetCo
     transcript: { ...Typography.h3, fontWeight: '700', textAlign: 'center', color: theme.text },
     placeholder: { ...Typography.body2, textAlign: 'center', color: theme.textSecondary },
     footnote: { ...Typography.caption, textAlign: 'center', color: theme.textSecondary },
+    error: { ...Typography.caption, textAlign: 'center', color: theme.errorText },
+    links: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', columnGap: Spacing.base },
   });
+
+export const createPulseStyle = (pulse: Animated.Value) => ({
+  opacity: pulse.interpolate({ inputRange: [0, 1], outputRange: [0.7, 0] }),
+  transform: [{ scale: pulse.interpolate({ inputRange: [0, 1], outputRange: [1, 1.5] }) }],
+});

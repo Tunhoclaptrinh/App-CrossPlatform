@@ -196,7 +196,7 @@ export interface AssistantMessage {
 }
 
 export const DEFAULT_VOICE_SETTINGS: VoiceSettings = {
-  wakeWordEnabled: true,
+  wakeWordEnabled: false,
   wakeWord: 'Hey Eve',
   autoReadResponses: true,
   continuousConversation: true,

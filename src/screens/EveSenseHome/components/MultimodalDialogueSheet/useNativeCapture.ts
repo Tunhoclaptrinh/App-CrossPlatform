@@ -15,6 +15,10 @@ import type { RecordingPhase } from '@/services/evesense/recordingSession';
 import { MAX_FILE_COUNT } from '@/services/evesense/fileAttachments';
 import type { CapturedFile } from '@/services/evesense/fileAttachments';
 import type { ImageAttachment } from '@/services/evesense/media';
+import { acquireMicrophone, type MicrophoneLease } from '../HandsFree/microphoneLease';
+
+/** Android can deliver the final text after recording-stopped; reserve the mic until it settles. */
+const DICTATION_FINAL_MS = 1200;
 
 /** Permission activities briefly background Android. Resume only while this draft still owns the request. */
 async function waitUntilForeground(): Promise<boolean> {
@@ -63,6 +67,8 @@ export function useNativeCapture(
   >(undefined);
   const pending = useRef(false);
   const listening = useRef(false);
+  const microphone = useRef<MicrophoneLease | undefined>(undefined);
+  const dictationFinal = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   /** The finger left the mic while the recorder was still starting. */
   const releaseRequest = useRef<'keep' | 'discard' | undefined>(undefined);
   const onImageRef = useRef(onImage);
@@ -74,7 +80,7 @@ export function useNativeCapture(
       const key = reason instanceof Error ? reason.message : 'captureFailed';
       if (key !== 'captureCancelled')
         setError(
-          t(`evesense.nativeMedia.errors.${key}`, {
+          key === 'captureBusy' ? t('evesense.speaker.micBusy') : t(`evesense.nativeMedia.errors.${key}`, {
             defaultValue: t('evesense.nativeMedia.errors.captureFailed'),
           }),
         );
@@ -84,13 +90,31 @@ export function useNativeCapture(
   const stopAudio = useCallback(async () => {
     audioGeneration.current += 1;
     listening.current = false;
-    recognizer.current?.dispose();
+    const dictation = recognizer.current;
     recognizer.current = undefined;
+    clearTimeout(dictationFinal.current);
+    dictationFinal.current = undefined;
+    const lease = microphone.current;
+    microphone.current = undefined;
     const recording = recorder.current;
     recorder.current = undefined;
     const playback = player.current;
     player.current = undefined;
-    await Promise.all([recording?.dispose(), playback?.dispose()]);
+    try {
+      try { dictation?.dispose(); }
+      finally { await Promise.all([recording?.dispose(), playback?.dispose()]); }
+    }
+    finally { lease?.release(); }
+  }, []);
+  const finishDictation = useCallback((lease: MicrophoneLease) => {
+    if (microphone.current !== lease) { lease.release(); return; }
+    clearTimeout(dictationFinal.current);
+    dictationFinal.current = undefined;
+    const dictation = recognizer.current;
+    recognizer.current = undefined;
+    microphone.current = undefined;
+    try { dictation?.dispose(); }
+    finally { lease.release(); }
   }, []);
   useEffect(() => {
     generation.current += 1;
@@ -181,6 +205,7 @@ export function useNativeCapture(
       audioGeneration.current === audioToken &&
       visible;
     let ownedSession = recorder.current;
+    let lease = microphone.current;
     pending.current = true;
     setError('');
     try {
@@ -193,6 +218,9 @@ export function useNativeCapture(
       } else {
         if (fileRef.current.length >= MAX_FILE_COUNT)
           throw new Error('tooManyFiles');
+        lease = acquireMicrophone('recording');
+        if (!lease) throw new Error('captureBusy');
+        microphone.current = lease;
         setPhase('starting');
         releaseRequest.current = undefined;
         recognizer.current?.dispose();
@@ -208,6 +236,12 @@ export function useNativeCapture(
         )
           throw new Error('captureCancelled');
         audioToken = audioGeneration.current;
+        // A permission activity may have released the old reservation on background.
+        if (!lease.current()) {
+          lease = acquireMicrophone('recording');
+          if (!lease) throw new Error('captureBusy');
+          microphone.current = lease;
+        }
         const port = await createNativeRecordingPort();
         if (!current() || AppState.currentState !== 'active') {
           await port.release();
@@ -239,6 +273,10 @@ export function useNativeCapture(
         report(reason);
       }
     } finally {
+      if (!ownedSession || recorder.current !== ownedSession || ownedSession.phase !== 'recording') {
+        lease?.release();
+        if (microphone.current === lease) microphone.current = undefined;
+      }
       if (generation.current === token) {
         pending.current = false;
         if (!recorder.current) setPhase('idle');
@@ -274,7 +312,12 @@ export function useNativeCapture(
     setError('');
     setDictating(true);
     listening.current = true;
+    let lease: MicrophoneLease | undefined;
+    let started = false;
     try {
+      lease = acquireMicrophone('dictation');
+      if (!lease) throw new Error('captureBusy');
+      microphone.current = lease;
       await player.current?.dispose();
       player.current = undefined;
       setPlayingId(undefined);
@@ -286,23 +329,38 @@ export function useNativeCapture(
       )
         throw new Error('captureCancelled');
       audioToken = audioGeneration.current;
+      if (!lease.current()) {
+        lease = acquireMicrophone('dictation');
+        if (!lease) throw new Error('captureBusy');
+        microphone.current = lease;
+      }
+      const ownedLease = lease;
       listening.current = true;
       setDictating(true);
       recognizer.current?.dispose();
       const instance = await createNativeDictation({
         locale: i18n.language.startsWith('vi') ? 'vi-VN' : 'en-US',
         offline,
-        isCurrent: current,
+        isCurrent: () => current() && ownedLease.current(),
         onReady: () => {
-          if (current()) setDictating(true);
+          if (current() && ownedLease.current()) setDictating(true);
         },
-        onText: text => onTextRef.current(text),
+        onText: text => {
+          if (!current() || !ownedLease.current()) return;
+          onTextRef.current(text);
+          if (!listening.current) finishDictation(ownedLease);
+        },
         onStop: () => {
+          if (!current() || !ownedLease.current()) return;
           listening.current = false;
-          if (current()) setDictating(false);
+          setDictating(false);
+          clearTimeout(dictationFinal.current);
+          dictationFinal.current = setTimeout(() => finishDictation(ownedLease), DICTATION_FINAL_MS);
         },
         onError: reason => {
+          if (!current() || !ownedLease.current()) return;
           listening.current = false;
+          finishDictation(ownedLease);
           if (current()) {
             setDictating(false);
             report(reason);
@@ -318,14 +376,17 @@ export function useNativeCapture(
         return;
       }
       recognizer.current = instance;
+      started = true;
       await instance.start();
     } catch (reason) {
-      listening.current = false;
-      if (generation.current === token && visible) {
+      started = false;
+      if (!lease || microphone.current === lease) listening.current = false;
+      if (current()) {
         setDictating(false);
         report(reason);
       }
     } finally {
+      if (lease && (!started || !current())) finishDictation(lease);
       if (generation.current === token) pending.current = false;
     }
   };

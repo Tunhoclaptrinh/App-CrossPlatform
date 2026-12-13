@@ -64,10 +64,10 @@ test('the secondary rail contains only pinned tasks and excludes default shortcu
   expect(nodes('home-add-task').length).toBeGreaterThan(0);
 });
 
-test('a standard task moved to the main circular row keeps its saved-task run and edit controls', async () => {
+test('a standard task in the main circular row opens its saved task without a redundant edit action', async () => {
   await render([expense]);
   expect(nodes('pinned-tasks')).toHaveLength(0);
-  expect(nodes('edit-task-qa-expense').length).toBeGreaterThan(0);
+  expect(nodes('edit-task-qa-expense')).toHaveLength(0);
   await press('run-task-qa-expense');
   expect(view.root.findByType(MultimodalDialogueSheet).props.selectedTask?.id).toBe(expense.id);
 });

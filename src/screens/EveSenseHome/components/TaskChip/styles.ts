@@ -18,7 +18,6 @@ export const pinnedTaskSectionStyles = StyleSheet.create({
 export const createTaskChipStyles = (color: string, theme: ThemeColors, isDark: boolean, radius: number) =>
   StyleSheet.create({
     circular: { position: 'relative' },
-    circularEdit: { position: 'absolute', top: Spacing.none, right: Spacing.none, width: ControlSize.sm.height, height: ControlSize.sm.height, alignItems: 'center', justifyContent: 'center' },
     chip: {
       flexDirection: 'row',
       alignItems: 'center',

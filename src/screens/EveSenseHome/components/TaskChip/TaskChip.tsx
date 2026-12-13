@@ -29,8 +29,8 @@ export interface TaskChipProps {
 }
 
 /**
- * Compact quick-task pill for the one-screen Home dock: tap to run, pencil to
- * edit. Without handlers it renders as a static preview (no pencil, no dimming).
+ * Tap a circular shortcut to run; only pills expose the separate edit action.
+ * Without handlers it renders as a static preview (no pencil, no dimming).
  */
 export const TaskChip: React.FC<TaskChipProps> = ({
   testID,
@@ -56,9 +56,6 @@ export const TaskChip: React.FC<TaskChipProps> = ({
   if (circular) return (
     <View style={styles.circular}>
       <StoryBubble testID={testID} label={title} icon={Icon} color={color} disabled={disabled || !onRun} accessibilityState={{ selected }} locked={locked} onPress={() => onRun?.()} />
-      {onEdit && <Pressable testID={editTestID} accessibilityRole="button" accessibilityLabel={editLabel} hitSlop={TASK_CHIP_HIT_SLOP} onPress={onEdit} style={styles.circularEdit}>
-        <Pencil size={13} color={styles.editColor.color} />
-      </Pressable>}
     </View>
   );
   return (

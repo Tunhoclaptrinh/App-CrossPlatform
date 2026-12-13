@@ -748,7 +748,7 @@ Hành động phụ là chữ liên kết, không có nút đặc. Hồ sơ: ch�
 
 ## Giao diện đợt 3 — 12/12/2026
 
-- Trang chủ giữ hàng vòng tròn chính và chỉ hiện hàng ĐÃ GHIM khi còn tác vụ ghim chưa được thể hiện phía trên; nút chạy/sửa, Thêm và Gần đây vẫn truy cập được. Tên dài có dấu ba chấm.
+- Trang chủ giữ hàng vòng tròn chính: chạm để mở tác vụ, bỏ bút sửa trên vòng tròn theo yêu cầu ngày 12/12/2026. Chỉ hiện hàng ĐÃ GHIM khi còn tác vụ ghim chưa được thể hiện phía trên; hàng ghim giữ nút chạy/sửa, Thêm và Gần đây vẫn truy cập được. Tên dài có dấu ba chấm.
 - Thẻ ảnh có viền 1 dp nhạt, icon cắt/bỏ ảnh trung tính; nút xác nhận vẫn là điểm nhấn chính.
 - Lần gửi bỏ tiêu đề/số lặp, chuyển xóa/làm mới lên thanh tiêu đề và đưa tổng kết tuần xuống cuối danh sách. Hai tab Hồ sơ/Trên máy giữ banner. Bộ lọc Lần gửi và thư viện dùng chữ có gạch chân ở mục chọn.
 - Thư viện ẩn nhãn Tự động hóa lặp trên thẻ, giữ Trên thiết bị, lưới hai cột, icon màu, Nhập mẫu và gợi ý.
@@ -762,3 +762,9 @@ Mẫu AI chưa có đích/webhook hiện lỗi nhỏ tại phần cấu hình. B
 Test mới: `__tests__/ai-missing-destination-{editor,chat}.test.tsx`. Log kiểm tra nằm local tại `.local/ai-no-destination-2026-12-12/` của workspace. Dispatcher và Core giữ nguyên; chưa kiểm giao diện thực tế trên máy ảo.
 
 Dọn sót vòng 5 (mục E): chi tiết hồ sơ chỉ hiện 8 ký tự đầu của mã sự kiện kèm liên kết "Sao chép mã" (sao chép đủ mã); chip "Làm lại như lần trước" ở chat trống mở đầu bằng tên tác vụ (bỏ khi chưa phân loại); xóa khóa thừa `evesense.details.statVersion`. Dòng "Đã gửi" trong chat chưa tự đổi sang "Đã hoàn tất" khi Hoạt động hoàn tất sau đó. Test: `evidence-archive-panel`, `chat-empty-state-again`.
+
+## Loa trong Rảnh tay — 12/12/2026
+
+Phần giao diện và bộ điều khiển Rảnh tay có vòng tròn đánh thức, bốn trạng thái, đọc lại lệnh trước khi xác nhận, sửa số tiền, giới hạn hai lần hỏi lại và liên kết Xem lệnh mẫu. Giữ các nút Dừng nghe/Nghe tiếp/Thoát/Xem lại, hỗ trợ sáng/tối và Giảm chuyển động. Không nghe nền, không lưu âm thanh; từ khóa mặc định tắt và chưa mở công tắc cho tới khi kiểm tiếng Việt trên máy thật.
+
+Đã nối các lối mở ở Home/widget/chat với khóa mic chung và chống gọi trùng trong 2 giây. Xác nhận chi tiêu, nợ hoặc nhật ký mở đúng tác vụ và giữ đích đã cấu hình; dữ liệu vẫn cần nút gửi ở màn xem lại. Nhắc việc và bỏ bản nháp cũng cần xác nhận; Hoạt động mở tab hiện có với lượt mới nhất ở trên. Mic bận không bị ngắt, chữ cuối sau khi dừng chính tả vẫn được giữ. Test mới: `__tests__/{smart-speaker,smart-speaker-sheet,speaker-home-integration,speaker-microphone-integration}.test.tsx`; log tại `.local/smart-speaker-2026-12-12/` của workspace.
