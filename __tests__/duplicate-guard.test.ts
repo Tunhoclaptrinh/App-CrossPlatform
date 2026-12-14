@@ -1,4 +1,11 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { contentFingerprint } from '@/services/evesense/duplicateGuard';
+import { dispatchHistory, dispatchTrackedTask } from '@/services/evesense/dispatchHistory';
+import type { QuickTask } from '@/types/evesense';
+
+const task: QuickTask = { id: 'task', name: 'Chi phí', templateId: 'expense', templateVersion: 1, pinned: false, reviewBeforeRun: true, includeNote: true, feedbackEnabled: true, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
+
+beforeEach(async () => { await AsyncStorage.clear(); });
 
 describe('contentFingerprint', () => {
   test('is a stable SHA-256 hex string', () => {
@@ -31,4 +38,12 @@ describe('contentFingerprint', () => {
     expect(contentFingerprint('task', { transcript: '   ' })).toBeUndefined();
     expect(contentFingerprint('task', { data: { fields: {} } })).toBeUndefined();
   });
+});
+
+test('the history keeps the fingerprint but never the content', async () => {
+  const result = await dispatchTrackedTask(undefined, task, { eventId: 'local-1', transcript: 'Đổ xăng 200k', routingMode: 'edge_local' });
+  expect(result.historySaved).toBe(true);
+  const [saved] = await dispatchHistory.read();
+  expect(saved.fingerprint).toBe(contentFingerprint('task', { eventId: 'local-1', transcript: 'Đổ xăng 200k', routingMode: 'edge_local' }));
+  expect(JSON.stringify(saved)).not.toContain('xăng');
 });
