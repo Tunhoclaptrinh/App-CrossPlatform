@@ -1,9 +1,15 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { contentFingerprint } from '@/services/evesense/duplicateGuard';
+import { contentFingerprint, DUPLICATE_WINDOW_MS, findRecentDuplicate } from '@/services/evesense/duplicateGuard';
 import { dispatchHistory, dispatchTrackedTask } from '@/services/evesense/dispatchHistory';
+import type { DispatchHistoryEntry } from '@/services/evesense/dispatchHistory';
 import type { QuickTask } from '@/types/evesense';
 
 const task: QuickTask = { id: 'task', name: 'Chi phí', templateId: 'expense', templateVersion: 1, pinned: false, reviewBeforeRun: true, includeNote: true, feedbackEnabled: true, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
+const now = new Date('2026-12-14T08:00:00.000Z');
+const entry = (over: Partial<DispatchHistoryEntry>): DispatchHistoryEntry => ({
+  eventId: 'earlier', taskName: 'Chi phí', destination: 'My Make', timestamp: new Date(now.getTime() - 60_000).toISOString(),
+  processingState: 'completed', ...over,
+});
 
 beforeEach(async () => { await AsyncStorage.clear(); });
 
@@ -37,6 +43,26 @@ describe('contentFingerprint', () => {
   test('has nothing to compare for an empty capture', () => {
     expect(contentFingerprint('task', { transcript: '   ' })).toBeUndefined();
     expect(contentFingerprint('task', { data: { fields: {} } })).toBeUndefined();
+  });
+});
+
+describe('findRecentDuplicate', () => {
+  const fp = contentFingerprint('task', { transcript: 'Đổ xăng 200k' })!;
+
+  test('finds the same content sent a minute ago as another capture', () => {
+    expect(findRecentDuplicate([entry({ fingerprint: fp })], fp, 'new', now)).toMatchObject({ eventId: 'earlier' });
+  });
+
+  test('does not warn for a resend of the same capture', () => {
+    expect(findRecentDuplicate([entry({ fingerprint: fp })], fp, 'earlier', now)).toBeUndefined();
+  });
+
+  test('does not warn outside the window or for other content', () => {
+    const old = new Date(now.getTime() - DUPLICATE_WINDOW_MS - 1).toISOString();
+    expect(findRecentDuplicate([entry({ fingerprint: fp, timestamp: old })], fp, 'new', now)).toBeUndefined();
+    expect(findRecentDuplicate([entry({ fingerprint: 'f'.repeat(64) })], fp, 'new', now)).toBeUndefined();
+    expect(findRecentDuplicate([entry({})], fp, 'new', now)).toBeUndefined();
+    expect(findRecentDuplicate([entry({ fingerprint: fp })], undefined, 'new', now)).toBeUndefined();
   });
 });
 
