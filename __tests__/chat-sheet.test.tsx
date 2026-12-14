@@ -509,3 +509,9 @@ test('discard dialog recording mode shows keep-recording as primary and stop-and
   expect(onDiscard).toHaveBeenCalledTimes(1);
   await act(async () => dialogView!.unmount());
 });
+
+test('the Send button keeps the filled primary style so it stands out', async () => {
+  await mount();
+  await act(async () => composer().props.onChangeText('Đổ xăng 200k'));
+  expect(find('confirm-capture').props.variant).toBe('primary');
+});
