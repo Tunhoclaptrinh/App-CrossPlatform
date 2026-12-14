@@ -816,6 +816,7 @@
         "incident": "Báo sự cố: máy bơm bị hỏng tại khu A"
       },
       "emptyInput": "Hãy thêm ghi chú hoặc ảnh trước khi xác nhận.",
+      "duplicateWarning": "Bạn vừa gửi nội dung giống hệt lúc {{time}}. Nếu đây là lần khác (ví dụ đổ xăng 2 lần), bấm Gửi lần nữa.",
       "close": "Đóng",
       "cancel": "Hủy",
       "done": "Đã hoàn tất",

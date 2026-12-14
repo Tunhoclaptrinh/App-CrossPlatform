@@ -894,3 +894,31 @@ test('a workflow review becomes an editable form and sends typed corrections on 
   expect(payloads[1]).toMatchObject({ eventId: payloads[0].eventId, data: { fields: { quantity: 4, paid: false, customer: 'An' } } });
   expect(network.mock.calls.every(([url]) => String(url).startsWith('https://example.invalid/'))).toBe(true);
 });
+
+test('the same content sent again as a new capture asks once, then a second tap sends it', async () => {
+  const network = jest.spyOn(globalThis, 'fetch');
+  await AsyncStorage.removeItem('@evesense_dispatch_history_v1');
+  await openLocalDraft();
+  await typeDraft('Đổ xăng 200k');
+  await press('confirm-capture');
+  expect(await offlineQueue.getQueue()).toHaveLength(1);
+  // Typing after a finished send starts a new capture with a new event ID.
+  await typeDraft('Đổ xăng 200k');
+  await press('confirm-capture');
+  expect(JSON.stringify(view.toJSON())).toContain('Bạn vừa gửi nội dung giống hệt');
+  expect(await offlineQueue.getQueue()).toHaveLength(1);
+  await press('confirm-capture');
+  expect(await offlineQueue.getQueue()).toHaveLength(2);
+  expect(network).not.toHaveBeenCalled();
+});
+
+test('different content right after a send goes through without a warning', async () => {
+  await AsyncStorage.removeItem('@evesense_dispatch_history_v1');
+  await openLocalDraft();
+  await typeDraft('Đổ xăng 200k');
+  await press('confirm-capture');
+  await typeDraft('Đổ xăng 300k');
+  await press('confirm-capture');
+  expect(JSON.stringify(view.toJSON())).not.toContain('Bạn vừa gửi nội dung giống hệt');
+  expect(await offlineQueue.getQueue()).toHaveLength(2);
+});
