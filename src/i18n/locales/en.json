@@ -817,6 +817,7 @@
         "incident": "Report an incident: broken pump in area A"
       },
       "emptyInput": "Add a note or image before confirming.",
+      "duplicateWarning": "You sent the same content at {{time}}. If this is a separate entry, tap Send again.",
       "close": "Close",
       "cancel": "Cancel",
       "done": "Completed",
