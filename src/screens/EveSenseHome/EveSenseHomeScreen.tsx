@@ -86,6 +86,7 @@ import {
   onHistoryChanged,
 } from '@/services/evesense/dispatchHistory';
 import type { DispatchHistoryEntry } from '@/services/evesense/dispatchHistory';
+import { contentFingerprint, findRecentDuplicate } from '@/services/evesense/duplicateGuard';
 import { latestCapture, RecentRow } from './components/RecentRow';
 import { speak, stopSpeaking, subscribeShake, VOICE_TUNING } from '@/services/device';
 import { useSharedContent, type SharedContent } from '@/services/device/shareIn';
@@ -165,6 +166,8 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
   );
   const profileViewportWidth = useRef(0);
   const sendingRef = useRef(false);
+  /** Content the user already chose to send again despite the duplicate warning. */
+  const duplicateAck = useRef<string | undefined>(undefined);
   const profiles: SensingProfile[] = useMemo(
     () => [
       {
@@ -480,6 +483,19 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
         if (keepOnDevice) payload.routingMode = 'edge_local';
         const saveLocally = archiveOnly || (selectedTask.archive?.enabled &&
           (payload.routingMode === 'edge_local' || !boundConnection || boundConnection.provider === 'device'));
+        if (!saveLocally) {
+          // Same content sent moments ago as another capture: ask once, a second tap sends.
+          const fingerprint = contentFingerprint(selectedTask.id, payload);
+          const earlier = findRecentDuplicate(await dispatchHistory.read().catch(() => []), fingerprint, payload.eventId);
+          if (earlier && duplicateAck.current !== fingerprint) {
+            duplicateAck.current = fingerprint;
+            const at = new Date(earlier.timestamp);
+            const time = `${String(at.getHours()).padStart(2, '0')}:${String(at.getMinutes()).padStart(2, '0')}`;
+            setTransmissionFeedback({ type: 'error', message: t('evesense.router.duplicateWarning', { time }) });
+            return;
+          }
+        }
+        duplicateAck.current = undefined;
         const result = saveLocally
           ? await dispatchWithArchive(undefined, selectedTask, { ...payload, routingMode: 'edge_local' },
               async () => ({ success: true, delivery: 'local', processingState: 'local', message: t('evesense.archive.localSaved') }))
