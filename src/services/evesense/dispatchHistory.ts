@@ -6,6 +6,7 @@ import { generateId } from '@/utils/id';
 import { dispatchTaskEvent } from './dispatcher';
 import type { DispatchOptions, DispatchTaskPayload, DispatchResult } from './dispatcher';
 import { dispatchWithArchive } from './archiveDispatch';
+import { contentFingerprint } from './duplicateGuard';
 
 const KEY = '@evesense_dispatch_history_v1';
 const entrySchema = z.object({
@@ -15,6 +16,8 @@ const entrySchema = z.object({
   timestamp: z.string().datetime(),
   processingState: z.enum(['accepted', 'completed', 'review_required', 'remote_error', 'unknown', 'local', 'queued']),
   httpStatus: z.number().int().min(100).max(599).optional(),
+  /** Hash of the sent content, for the duplicate warning; never the content itself. */
+  fingerprint: z.string().regex(/^[0-9a-f]{64}$/).optional(),
 });
 export type DispatchHistoryEntry = z.infer<typeof entrySchema>;
 export const HISTORY_CHANGED_EVENT = 'evesense.history.changed';
@@ -73,6 +76,7 @@ export async function dispatchTrackedTask(
         result.delivery === 'local' ? 'local' : result.delivery === 'queued' ? 'queued' : 'unknown'
       ),
       httpStatus: result.status,
+      fingerprint: contentFingerprint(task.id, routed),
     });
     return { ...result, historySaved: true };
   } catch {
