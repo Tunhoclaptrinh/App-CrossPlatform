@@ -74,6 +74,7 @@ import { ComposerStatus } from './chat/ComposerStatus';
 import { Composer } from './chat/Composer';
 import { PhotoCard } from './chat/PhotoCard';
 import { MediaFileRow } from './chat/MediaFileRow';
+import { MessageBubble } from './chat/MessageBubble';
 import { ConfirmCard } from './chat/ConfirmCard';
 import { readPhotoText, taskFor, type PhotoReading } from '@/services/evesense/captureDetection';
 import { MessageMenu, type MessageAction } from './chat/MessageMenu';
@@ -1011,6 +1012,28 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
             ))}
 
             {askBubbles(-1)}
+            {notes.map((message, index) => (
+              <React.Fragment key={message.id}>
+                <MessageBubble
+                  styles={styles}
+                  id={message.id}
+                  text={message.text}
+                  selected={messageMenu === message.id}
+                  state={
+                    index !== notes.length - 1
+                      ? undefined
+                      : completed
+                      ? 'confirmed'
+                      : index <= (asks[asks.length - 1]?.after ?? -1)
+                      ? 'sent'
+                      : 'unsent'
+                  }
+                  menuDisabled={!canChangeMessages}
+                  onOpenMenu={openMessageMenu}
+                />
+                {askBubbles(index)}
+              </React.Fragment>
+            ))}
 
             {imageError && !attachmentEditor && (
               <AppText accessibilityRole="alert" style={styles.error}>{t('evesense.router.imageError')}</AppText>
