@@ -73,6 +73,7 @@ import { ChatHeader } from './chat/ChatHeader';
 import { ComposerStatus } from './chat/ComposerStatus';
 import { Composer } from './chat/Composer';
 import { PhotoCard } from './chat/PhotoCard';
+import { MediaFileRow } from './chat/MediaFileRow';
 import { ConfirmCard } from './chat/ConfirmCard';
 import { readPhotoText, taskFor, type PhotoReading } from '@/services/evesense/captureDetection';
 import { MessageMenu, type MessageAction } from './chat/MessageMenu';
@@ -995,6 +996,19 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
                 }}
               />
             )}
+
+            {media.files.map(file => (
+              <MediaFileRow
+                key={file.id}
+                styles={styles}
+                file={file}
+                playing={media.playingId === file.id}
+                disabled={busy || media.audioBusy}
+                formatDuration={clockTime}
+                onPlay={media.play}
+                onRemove={media.remove}
+              />
+            ))}
 
             {askBubbles(-1)}
 
