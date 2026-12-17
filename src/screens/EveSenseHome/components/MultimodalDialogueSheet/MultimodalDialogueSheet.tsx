@@ -7,7 +7,6 @@ import {
   Modal,
   KeyboardAvoidingView,
   Platform,
-  Image,
   Keyboard,
   Share,
 } from 'react-native';
@@ -21,20 +20,14 @@ import {
   CircleCheck,
   Clock,
   Copy,
-  Ellipsis,
-  FileText,
   ListPlus,
-  Crop,
   Pencil,
   Pin,
-  Play,
   SendHorizontal,
   Split,
-  Square,
   SquarePen,
   Trash2,
   Volume2,
-  X,
 } from 'lucide-react-native';
 import { AppText, AppButton } from '@/components';
 import { TextLinkButton } from '@/screens/EveSenseShared/TextLinkButton';
@@ -68,7 +61,7 @@ import { missingCaptureInput } from '../../captureRequirements';
 import type { CaptureDraft } from '../../types';
 import type { MultimodalDialogueSheetProps } from './types';
 import { createChatStyles } from './chat/styles';
-import { Chip, IconButton, INTENT_ICONS, Wave } from './chat/parts';
+import { Chip, INTENT_ICONS } from './chat/parts';
 import { ChatHeader } from './chat/ChatHeader';
 import { ComposerStatus } from './chat/ComposerStatus';
 import { Composer } from './chat/Composer';
