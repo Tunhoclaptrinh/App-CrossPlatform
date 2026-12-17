@@ -15,29 +15,20 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import {
   Archive,
-  ArrowUp,
-  AudioLines,
   Bell,
   CalendarPlus,
-  Camera,
   Check,
   CircleCheck,
   Clock,
-  ChevronDown,
-  ChevronUp,
   Copy,
   Ellipsis,
   FileText,
-  History,
   ListPlus,
-  LockKeyhole,
   Crop,
   Pencil,
   Pin,
   Play,
-  Plus,
   SendHorizontal,
-  SlidersHorizontal,
   Split,
   Square,
   SquarePen,
@@ -85,7 +76,6 @@ import { ConfirmCard } from './chat/ConfirmCard';
 import { readPhotoText, taskFor, type PhotoReading } from '@/services/evesense/captureDetection';
 import { MessageMenu, type MessageAction } from './chat/MessageMenu';
 import { SlashMenu } from './chat/SlashMenu';
-import { MicButton } from './chat/MicButton';
 import { DestinationPill, DraftCard, SendMenuButton, type DraftRow } from './chat/DraftCard';
 import { draftCardLayout } from './chat/draftCardStyles';
 import { DiscardDialog } from './chat/DiscardDialog';
