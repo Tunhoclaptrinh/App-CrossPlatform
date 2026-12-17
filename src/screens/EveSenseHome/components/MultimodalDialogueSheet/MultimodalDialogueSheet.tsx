@@ -80,6 +80,7 @@ import { createChatStyles } from './chat/styles';
 import { Chip, IconButton, INTENT_ICONS, Wave } from './chat/parts';
 import { ChatHeader } from './chat/ChatHeader';
 import { ComposerStatus } from './chat/ComposerStatus';
+import { Composer } from './chat/Composer';
 import { ConfirmCard } from './chat/ConfirmCard';
 import { readPhotoText, taskFor, type PhotoReading } from '@/services/evesense/captureDetection';
 import { MessageMenu, type MessageAction } from './chat/MessageMenu';
@@ -1341,6 +1342,54 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
               slashMenu={typingCommand && onSelectTemplate ? <SlashMenu styles={styles} commands={slash} onPick={applyTemplate} /> : null}
               onOpenActivity={onOpenActivity}
               onNewCapture={onNewCapture ? () => startNew() : undefined}
+            />
+
+            <Composer
+              styles={styles}
+              inputRef={inputRef}
+              value={inputQuestion}
+              onChangeText={changeText}
+              placeholder={t(completed ? 'evesense.chat.nextPlaceholder' : hasContent ? 'evesense.chat.morePlaceholder' : 'evesense.router.notePlaceholder')}
+              editable={!isTransmitting && !media.dictating}
+              recording={recording}
+              holding={holding}
+              recordingClock={clockTime(media.durationMs)}
+              editing={editingId !== null}
+              toolsDisabled={busy || media.picking || media.audioBusy}
+              micDisabled={busy || media.picking || media.phase === 'starting' || media.phase === 'stopping'}
+              micActive={recording || media.dictating}
+              micLabel={t(
+                recording
+                  ? 'evesense.nativeMedia.stopRecording'
+                  : media.dictating
+                  ? 'evesense.nativeMedia.stopDictation'
+                  : 'evesense.chat.micLabel',
+              )}
+              canSend={canCommitNote}
+              audioBusy={media.audioBusy}
+              onAttach={() => {
+                scrollToLatest();
+                setImageError(false);
+                openPanel('attach');
+              }}
+              onCamera={() => media.select('camera')}
+              onSend={sendQuestion}
+              onDiscardRecording={() => media.releaseRecording(false)}
+              onStopRecording={() => media.toggleRecording()}
+              onMicPress={() => (media.phase === 'recording' ? media.toggleRecording() : dictate())}
+              onMicLongPress={() => {
+                setHolding(true);
+                media.toggleRecording();
+              }}
+              onMicLock={() => setHolding(false)}
+              onMicHoldRelease={() => {
+                setHolding(false);
+                media.releaseRecording(true);
+              }}
+              onMicHoldCancel={() => {
+                setHolding(false);
+                media.releaseRecording(false);
+              }}
             />
           </View>
 
