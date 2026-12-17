@@ -72,6 +72,7 @@ import { Chip, IconButton, INTENT_ICONS, Wave } from './chat/parts';
 import { ChatHeader } from './chat/ChatHeader';
 import { ComposerStatus } from './chat/ComposerStatus';
 import { Composer } from './chat/Composer';
+import { PhotoCard } from './chat/PhotoCard';
 import { ConfirmCard } from './chat/ConfirmCard';
 import { readPhotoText, taskFor, type PhotoReading } from '@/services/evesense/captureDetection';
 import { MessageMenu, type MessageAction } from './chat/MessageMenu';
@@ -964,6 +965,36 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
             ) : null}
 
 
+
+            {attachment && (
+              <PhotoCard
+                styles={styles}
+                attachment={attachment}
+                previewKey={previewVersion}
+                ready={attachmentReady}
+                error={imageError}
+                viewDisabled={!attachmentReady || imageError || isTransmitting || media.audioBusy || media.picking}
+                editDisabled={busy || !attachmentReady || imageError || media.audioBusy || media.picking || !hasCaptureTools()}
+                removeDisabled={busy}
+                onOpen={() => {
+                  blurInput();
+                  setPhotoVisible(true);
+                }}
+                onLoad={key => {
+                  if (key === imageVersion.current) setAttachmentReady(true);
+                }}
+                onError={key => {
+                  if (key !== imageVersion.current) return;
+                  setAttachmentReady(false);
+                  setImageError(true);
+                }}
+                onEdit={() => openPanel('editor')}
+                onRemove={() => {
+                  showImage(undefined);
+                  setImageInput('');
+                }}
+              />
+            )}
 
             {askBubbles(-1)}
 
