@@ -79,6 +79,7 @@ import type { MultimodalDialogueSheetProps } from './types';
 import { createChatStyles } from './chat/styles';
 import { Chip, IconButton, INTENT_ICONS, Wave } from './chat/parts';
 import { ChatHeader } from './chat/ChatHeader';
+import { ComposerStatus } from './chat/ComposerStatus';
 import { ConfirmCard } from './chat/ConfirmCard';
 import { readPhotoText, taskFor, type PhotoReading } from '@/services/evesense/captureDetection';
 import { MessageMenu, type MessageAction } from './chat/MessageMenu';
@@ -1315,6 +1316,33 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
               </View>
             )}
           </ScrollView>
+
+          <View style={styles.dock}>
+            <ComposerStatus
+              styles={styles}
+              invalidField={invalidField || undefined}
+              completed={completed}
+              notice={notice}
+              mediaError={media.error || undefined}
+              mediaStatus={
+                media.picking
+                  ? t('evesense.nativeMedia.loading')
+                  : media.dictating
+                  ? t('evesense.nativeMedia.listening')
+                  : media.audioBusy && media.phase !== 'recording'
+                  ? t('evesense.nativeMedia.preparing')
+                  : undefined
+              }
+              recording={recording}
+              holding={holding}
+              editing={editingId !== null}
+              editLocked={media.audioBusy || media.picking}
+              onCancelEdit={dialogue.cancelEdit}
+              slashMenu={typingCommand && onSelectTemplate ? <SlashMenu styles={styles} commands={slash} onPick={applyTemplate} /> : null}
+              onOpenActivity={onOpenActivity}
+              onNewCapture={onNewCapture ? () => startNew() : undefined}
+            />
+          </View>
 
 
           {menuMessage && (
