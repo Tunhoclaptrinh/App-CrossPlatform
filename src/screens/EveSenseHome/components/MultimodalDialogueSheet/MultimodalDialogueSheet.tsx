@@ -78,6 +78,7 @@ import type { CaptureDraft } from '../../types';
 import type { MultimodalDialogueSheetProps } from './types';
 import { createChatStyles } from './chat/styles';
 import { Chip, IconButton, INTENT_ICONS, Wave } from './chat/parts';
+import { ChatHeader } from './chat/ChatHeader';
 import { ConfirmCard } from './chat/ConfirmCard';
 import { readPhotoText, taskFor, type PhotoReading } from '@/services/evesense/captureDetection';
 import { MessageMenu, type MessageAction } from './chat/MessageMenu';
@@ -924,6 +925,20 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
           accessibilityElementsHidden={photoVisible}
           pointerEvents={photoVisible ? 'none' : 'auto'}
         >
+          <ChatHeader
+            styles={styles}
+            icon={TitleIcon}
+            title={title}
+            subtitle={subtitle}
+            closeDisabled={isTransmitting}
+            titleDisabled={busy || !onSelectTemplate}
+            optionsOpen={panel === 'options'}
+            onClose={close}
+            onTitlePress={() => openPanel('attach')}
+            onHistory={() => openPanel('history')}
+            onToggleOptions={() => (panel === 'options' ? setPanel(null) : openPanel('options'))}
+          />
+
 
           <ScrollView
             ref={chatRef}
