@@ -69,6 +69,7 @@ import { PhotoCard } from './chat/PhotoCard';
 import { MediaFileRow } from './chat/MediaFileRow';
 import { MessageBubble } from './chat/MessageBubble';
 import { AttachmentEditor } from './chat/AttachmentEditor';
+import { DeliveryStatus, ReplyBubble } from './chat/DeliveryStatus';
 import { ConfirmCard } from './chat/ConfirmCard';
 import { readPhotoText, taskFor, type PhotoReading } from '@/services/evesense/captureDetection';
 import { MessageMenu, type MessageAction } from './chat/MessageMenu';
@@ -1145,7 +1146,26 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
               </DraftCard>
             )}
 
+            {completed && sentAt ? (
+              <DeliveryStatus
+                styles={styles}
+                pending={waitingSend || notWritten}
+                status={notWritten ? t('evesense.confirm.notWritten') : t(`evesense.chat.status.${completedStatus}`)}
+                destination={destinationLabel}
+                time={timeOfDay(sentAt)}
+              />
+            ) : null}
             {isTransmitting && !local && <TypingBubble styles={styles} destination={destinationLabel} />}
+            {transmissionFeedback.type !== 'idle' && !question && (
+              <ReplyBubble
+                styles={styles}
+                message={feedbackMessage}
+                error={transmissionFeedback.type === 'error'}
+                actions={completed}
+                onSpeak={speakReply}
+                onCopy={() => copy(feedbackMessage)}
+              />
+            )}
             {completed && (
               <Suggestions
                 styles={styles}
