@@ -68,6 +68,7 @@ import { Composer } from './chat/Composer';
 import { PhotoCard } from './chat/PhotoCard';
 import { MediaFileRow } from './chat/MediaFileRow';
 import { MessageBubble } from './chat/MessageBubble';
+import { AttachmentEditor } from './chat/AttachmentEditor';
 import { ConfirmCard } from './chat/ConfirmCard';
 import { readPhotoText, taskFor, type PhotoReading } from '@/services/evesense/captureDetection';
 import { MessageMenu, type MessageAction } from './chat/MessageMenu';
@@ -1031,6 +1032,21 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
             {imageError && !attachmentEditor && (
               <AppText accessibilityRole="alert" style={styles.error}>{t('evesense.router.imageError')}</AppText>
             )}
+            {attachmentEditor && (
+              <AttachmentEditor
+                styles={styles}
+                value={imageInput}
+                error={imageError}
+                disabled={busy}
+                onChange={value => {
+                  setImageInput(value);
+                  setImageError(false);
+                }}
+                onUse={showImage}
+                onInvalid={() => setImageError(true)}
+              />
+            )}
+
             {confirming && selectedTask && reading && (
               <ConfirmCard
                 task={selectedTask}
