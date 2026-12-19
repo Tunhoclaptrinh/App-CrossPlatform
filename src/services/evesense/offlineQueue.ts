@@ -243,12 +243,7 @@ export const offlineQueue = {
         : undefined;
       queue.unshift(payloadFile ? { ...item, payload: {}, payloadFile } : item);
       try {
-        const index = JSON.stringify(queue);
-        if (utf8ByteLength(index) > MAX_QUEUE_INDEX_BYTES)
-          throw new Error(
-            'Hàng đợi đã đạt giới hạn dung lượng. Không ghi đè dữ liệu cũ.',
-          );
-        await AsyncStorage.setItem(OFFLINE_QUEUE_STORAGE_KEY, index);
+        await writeIndex(queue);
         if (existing?.payloadFile)
           await offlinePayloadArchive.remove(existing.payloadFile).catch(() => undefined);
         notifyOutboxChanged();

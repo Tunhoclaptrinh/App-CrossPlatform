@@ -1217,35 +1217,38 @@ const AppHeaderComponent: React.FC<AppHeaderProps> = React.memo(({
               </React.Fragment>
             ))}
           </View>
-        ) : rightActions?.length ? (
-          rightActions.map(renderAction)
-        ) : showMore ? (
-          isStandardVariant ? (
-            <TouchableOpacity
-              activeOpacity={0.7}
-              onPress={handleMore}
-              hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
-              style={styles.standardMoreBtn}
-              accessibilityLabel={defaultMoreLabel}
-            >
-              <MoreHorizontal size={22} color={effectiveTintColor} strokeWidth={2.2} />
-            </TouchableOpacity>
-          ) : (
-            <TouchableOpacity
-              activeOpacity={0.7}
-              onPress={handleMore}
-              hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
-              style={[
-                styles.actionCircleBtn,
-                isDark ? styles.actionCircleBtnDark : styles.actionCircleBtnLight,
-                { borderRadius: actionBtnRadius },
-              ]}
-              accessibilityLabel={defaultMoreLabel}
-            >
-              <MoreHorizontal size={20} color={themeColors.text} strokeWidth={2.2} />
-            </TouchableOpacity>
-          )
-        ) : null}
+        ) : (
+          <>
+            {[...(searchable ? [searchActionItem] : []), ...(rightActions || [])].map(renderAction)}
+            {showMore && (
+              isStandardVariant ? (
+                <TouchableOpacity
+                  activeOpacity={0.7}
+                  onPress={handleMore}
+                  hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+                  style={styles.standardMoreBtn}
+                  accessibilityLabel={defaultMoreLabel}
+                >
+                  <MoreHorizontal size={22} color={effectiveTintColor} strokeWidth={2.2} />
+                </TouchableOpacity>
+              ) : (
+                <TouchableOpacity
+                  activeOpacity={0.7}
+                  onPress={handleMore}
+                  hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+                  style={[
+                    styles.actionCircleBtn,
+                    isDark ? styles.actionCircleBtnDark : styles.actionCircleBtnLight,
+                    { borderRadius: actionBtnRadius },
+                  ]}
+                  accessibilityLabel={defaultMoreLabel}
+                >
+                  <MoreHorizontal size={20} color={themeColors.text} strokeWidth={2.2} />
+                </TouchableOpacity>
+              )
+            )}
+          </>
+        )}
       </View>
 
       {/* Pop-up ActionSheet when tapping ... More button (if moreActions provided) */}
