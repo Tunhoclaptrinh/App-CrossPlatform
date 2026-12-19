@@ -17,8 +17,6 @@ import {
   Bell,
   CalendarPlus,
   Check,
-  CircleCheck,
-  Clock,
   Copy,
   ListPlus,
   Pencil,
@@ -27,7 +25,6 @@ import {
   Split,
   SquarePen,
   Trash2,
-  Volume2,
 } from 'lucide-react-native';
 import { AppText, AppButton } from '@/components';
 import { TextLinkButton } from '@/screens/EveSenseShared/TextLinkButton';
