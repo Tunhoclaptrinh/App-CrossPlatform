@@ -70,6 +70,7 @@ import { MediaFileRow } from './chat/MediaFileRow';
 import { MessageBubble } from './chat/MessageBubble';
 import { AttachmentEditor } from './chat/AttachmentEditor';
 import { DeliveryStatus, ReplyBubble } from './chat/DeliveryStatus';
+import { SplitReminder } from './chat/SplitReminder';
 import { ConfirmCard } from './chat/ConfirmCard';
 import { readPhotoText, taskFor, type PhotoReading } from '@/services/evesense/captureDetection';
 import { MessageMenu, type MessageAction } from './chat/MessageMenu';
@@ -1172,6 +1173,17 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
                 items={transmissionFeedback.suggestions ?? []}
                 disabled={!canAnswer}
                 onPick={followUpWith}
+              />
+            )}
+            {completed && isExpense && amount && !reminderHandled && hasCaptureTools() && (
+              <SplitReminder
+                styles={styles}
+                amount={amount}
+                onRemind={reminderTitle => {
+                  setReminderHandled(true);
+                  remindTonight(reminderTitle);
+                }}
+                onDismiss={() => setReminderHandled(true)}
               />
             )}
           </ScrollView>
