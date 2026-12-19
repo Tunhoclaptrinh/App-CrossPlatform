@@ -1031,45 +1031,6 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
             {imageError && !attachmentEditor && (
               <AppText accessibilityRole="alert" style={styles.error}>{t('evesense.router.imageError')}</AppText>
             )}
-            {attachmentEditor && (
-              <View style={styles.draftCard}>
-                <AppText style={styles.strong}>{t('evesense.router.attachTitle')}</AppText>
-                <AppText style={styles.muted}>{t('evesense.router.attachDescription')}</AppText>
-                <TextInput
-                  testID="attachment-data-uri"
-                  accessibilityLabel={t('evesense.router.attachTitle')}
-                  value={imageInput}
-                  onChangeText={value => {
-                    setImageInput(value);
-                    setImageError(false);
-                  }}
-                  placeholder="data:image/jpeg;base64,…"
-                  placeholderTextColor={styles.placeholder}
-                  autoCapitalize="none"
-                  autoCorrect={false}
-                  multiline
-                  style={[styles.textField, styles.multiline]}
-                  editable={!busy}
-                />
-                {imageError && (
-                  <AppText accessibilityRole="alert" style={styles.error}>{t('evesense.router.imageError')}</AppText>
-                )}
-                <TextLinkButton
-                  testID="use-attached-image"
-                  title={t('evesense.router.useImage')}
-                  disabled={busy}
-                  onPress={() => {
-                    const parsed = parseImageDataUri(imageInput);
-                    if (!parsed) {
-                      setImageError(true);
-                      return;
-                    }
-                    showImage(parsed);
-                  }}
-                />
-              </View>
-            )}
-
             {confirming && selectedTask && reading && (
               <ConfirmCard
                 task={selectedTask}
@@ -1168,32 +1129,7 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
               </DraftCard>
             )}
 
-            {completed && sentAt ? (
-              <View style={[styles.centerPill, !waitingSend && !notWritten && styles.statusDone]} testID="delivery-status">
-                {waitingSend || notWritten ? <Clock size={14} color={styles.icon} /> : <CircleCheck size={14} color={styles.success} />}
-                <AppText style={waitingSend || notWritten ? styles.muted : styles.statusDoneText} numberOfLines={1}>
-                  {`${notWritten ? t('evesense.confirm.notWritten') : t(`evesense.chat.status.${completedStatus}`)} · ${destinationLabel} · ${timeOfDay(sentAt)}`}
-                </AppText>
-              </View>
-            ) : null}
             {isTransmitting && !local && <TypingBubble styles={styles} destination={destinationLabel} />}
-            {transmissionFeedback.type !== 'idle' && !question && (
-              <View accessibilityLiveRegion="polite" style={[styles.reply, transmissionFeedback.type === 'error' && styles.replyError]}>
-                <AppText selectable style={styles.replyText}>{feedbackMessage}</AppText>
-                {completed && (
-                  <View style={styles.replyLinks}>
-                    <TouchableOpacity testID="reply-speak" accessibilityRole="button" style={styles.textAction} onPress={speakReply}>
-                      <Volume2 size={15} color={styles.accent} />
-                      <AppText style={styles.link}>{t('evesense.chat.listen')}</AppText>
-                    </TouchableOpacity>
-                    <TouchableOpacity testID="reply-copy" accessibilityRole="button" style={styles.textAction} onPress={() => copy(feedbackMessage)}>
-                      <Copy size={15} color={styles.accent} />
-                      <AppText style={styles.link}>{t('evesense.chat.copy')}</AppText>
-                    </TouchableOpacity>
-                  </View>
-                )}
-              </View>
-            )}
             {completed && (
               <Suggestions
                 styles={styles}
@@ -1201,24 +1137,6 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
                 disabled={!canAnswer}
                 onPick={followUpWith}
               />
-            )}
-            {completed && isExpense && amount && !reminderHandled && hasCaptureTools() && (
-              <View style={styles.reply} testID="split-reminder">
-                <AppText style={styles.replyText}>{t('evesense.chat.splitReminder.question')}</AppText>
-                <View style={styles.wrapRow}>
-                  <Chip
-                    styles={styles}
-                    testID="split-reminder-yes"
-                    icon={Bell}
-                    label={t('evesense.chat.splitReminder.yes')}
-                    onPress={() => {
-                      setReminderHandled(true);
-                      remindTonight(t('evesense.chat.splitReminder.title', { amount }));
-                    }}
-                  />
-                  <Chip styles={styles} testID="split-reminder-no" label={t('evesense.chat.splitReminder.no')} onPress={() => setReminderHandled(true)} />
-                </View>
-              </View>
             )}
           </ScrollView>
 
