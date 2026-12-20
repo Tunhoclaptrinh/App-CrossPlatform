@@ -60,7 +60,11 @@ export function ReminderSection({ itemId, text }: { itemId: string; text: string
 
   const schedule = async () => {
     const date = choice === 'custom' ? custom : choices.find(entry => entry.id === choice)?.date;
-    if (!date) return;
+    // "Tonight" disappears once 20:00 passes while the panel is open.
+    if (!date) {
+      setMessage(t('evesense.localItem.reminder.past'));
+      return;
+    }
     const reminder: Reminder = {
       id: itemId,
       title: t('evesense.localItem.reminder.title'),

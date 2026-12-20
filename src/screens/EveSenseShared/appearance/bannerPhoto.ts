@@ -7,7 +7,8 @@ export async function removeBannerPhoto(uri?: string) {
   if (!uri) return;
   const { FileSystem, Dirs }: typeof import('react-native-file-access') = require('react-native-file-access');
   const path = uri.replace(/^file:\/\//, '');
-  if (!path.startsWith(`${Dirs.DocumentDir}/`) || !NAME.test(path)) return;
+  // ".." or "." segments could point outside the documents folder.
+  if (!path.startsWith(`${Dirs.DocumentDir}/`) || !NAME.test(path) || /(^|\/)\.{1,2}(\/|$)/.test(path)) return;
   if (await FileSystem.exists(path)) await FileSystem.unlink(path);
 }
 

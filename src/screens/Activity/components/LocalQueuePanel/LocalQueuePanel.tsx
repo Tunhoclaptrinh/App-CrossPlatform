@@ -31,6 +31,7 @@ import { LocalItemDetail } from '../LocalItemDetail';
 import { UpcomingReminders } from './UpcomingReminders';
 import { formatMoment } from '../LocalItemDetail/format';
 import { createStyles } from './styles';
+import { localeTag } from '@/utils/localeTag';
 
 export interface LocalQueuePanelProps {
   events: QueuedOfflineEvent[];
@@ -146,7 +147,7 @@ export const LocalQueuePanel: React.FC<LocalQueuePanelProps> = ({
   const intentOf = (event: QueuedOfflineEvent): InferredIntent =>
     event.payload.inferredIntent ?? 'auto';
   const timeLabel = (value: string) =>
-    new Date(value).toLocaleTimeString(i18n.language.startsWith('vi') ? 'vi-VN' : 'en-US', {
+    new Date(value).toLocaleTimeString(localeTag(i18n.language), {
       hour: '2-digit',
       minute: '2-digit',
     });

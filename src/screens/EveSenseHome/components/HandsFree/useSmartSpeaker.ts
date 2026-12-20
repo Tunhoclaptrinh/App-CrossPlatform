@@ -10,6 +10,7 @@ import { estimateSpeechMs } from './useFollowUpListening';
 import { acquireMicrophone, type MicrophoneLease } from './microphoneLease';
 import { normalizeVoice, parseVoiceCommand, useHandsFree } from './useHandsFree';
 import { speakerRequest, withoutWakePrefix, type SpeakerRequest, type SpeakerReview } from './speakerCommands';
+import { localeTag } from '@/utils/localeTag';
 
 export type SpeakerPhase = 'waiting' | 'listening' | 'understanding' | 'speaking';
 export const FOLLOW_UP_MS = 8000;
@@ -53,7 +54,7 @@ export function useSmartSpeaker({ active, offline, reply, onClose, onReview, onO
     active: active && foreground && !muted && Boolean(lease?.current()) && (
       phase === 'listening' || (phase === 'waiting' && settings.wakeWordEnabled)
     ),
-    locale: i18n.language.startsWith('vi') ? 'vi-VN' : 'en-US', offline, ownership: lease,
+    locale: localeTag(i18n.language), offline, ownership: lease,
     onCommand: () => undefined,
     onUtterance: value => latest.current.receive(value),
     onSilence: () => latest.current.idle(),
@@ -106,7 +107,7 @@ export function useSmartSpeaker({ active, offline, reply, onClose, onReview, onO
     setMessage(value);
     stopSpeaking();
     try {
-      const result = await speak(value, settings.aiVoice, settings.speechRate, i18n.language.startsWith('vi') ? 'vi-VN' : 'en-US');
+      const result = await speak(value, settings.aiVoice, settings.speechRate, localeTag(i18n.language));
       if (!current(token)) return;
       if (result === 'unavailable') throw new Error('speechUnavailable');
       // The native promise means queued, not finished. Never open the mic over TTS.

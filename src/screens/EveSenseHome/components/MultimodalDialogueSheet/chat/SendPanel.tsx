@@ -7,6 +7,7 @@ import { TextLinkButton } from '@/screens/EveSenseShared/TextLinkButton';
 import type { AutomationConnection } from '@/types/evesense';
 import { Panel, Rows, type RowSpec } from './parts';
 import type { ChatStyles } from './styles';
+import { localeTag } from '@/utils/localeTag';
 
 export interface ScheduleChoice {
   at?: string;
@@ -39,7 +40,7 @@ export const SendPanel: React.FC<{
   onClose: () => void;
 }> = ({ styles, destination, connections, canSend, canCloud, onNow, onLocal, onMasked, onSchedule, onMany, onClose }) => {
   const { t, i18n } = useTranslation();
-  const locale = i18n.language.startsWith('vi') ? 'vi-VN' : 'en-US';
+  const locale = localeTag(i18n.language);
   const [view, setView] = useState<'main' | 'time' | 'many'>('main');
   const [chosen, setChosen] = useState<string[]>([]);
   const times = sendTimes();

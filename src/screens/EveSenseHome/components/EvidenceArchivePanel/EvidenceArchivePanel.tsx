@@ -33,6 +33,7 @@ import {
   formatArchiveBytes,
 } from './presentation';
 import { createStyles } from './styles';
+import { localeTag } from '@/utils/localeTag';
 
 type ActionKind = 'read' | 'remove' | 'share' | 'drive';
 type Operation = { kind: ActionKind; id: string };
@@ -89,7 +90,7 @@ export function EvidenceArchivePanel({
     };
   }, []);
   const busy = pending !== undefined;
-  const locale = i18n.resolvedLanguage?.startsWith('vi') ? 'vi-VN' : 'en-US';
+  const locale = localeTag(i18n.resolvedLanguage);
   const results = useMemo(
     () =>
       [...entries]

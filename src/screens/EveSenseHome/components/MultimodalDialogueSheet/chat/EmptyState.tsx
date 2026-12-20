@@ -9,6 +9,7 @@ import { formatVnd } from '@/services/evesense/captureText';
 import { Chip, INTENT_ICONS } from './parts';
 import { captureTitle } from './HistoryPanel';
 import type { ChatStyles } from './styles';
+import { localeTag } from '@/utils/localeTag';
 
 export type TileId = 'receipt' | 'voice' | 'stash' | 'schedule' | 'scan' | 'report';
 
@@ -45,7 +46,7 @@ export const EmptyState: React.FC<{
     })
     .slice(0, 3);
   const untitled = t('evesense.chat.history.untitled');
-  const locale = i18n.language.startsWith('vi') ? 'vi-VN' : 'en-US';
+  const locale = localeTag(i18n.language);
   const again = (entry: SavedCapture) => {
     const text = captureTitle(entry, untitled);
     const short = text.length > 24 ? `${text.slice(0, 23)}…` : text;

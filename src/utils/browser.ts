@@ -1,4 +1,5 @@
 import { Linking, Alert } from 'react-native';
+import i18n from '@/i18n';
 
 /**
  * In-App & External Browser Navigation Utilities
@@ -11,7 +12,8 @@ export const browserHelper = {
   async openUrl(url: string): Promise<boolean> {
     if (!url) return false;
     let target = url.trim();
-    if (!target.startsWith('http://') && !target.startsWith('https://')) {
+    // Only a bare address gets https://; mailto:, tel: and HTTPS:// keep their scheme.
+    if (!/^[a-z][a-z0-9+.-]*:/i.test(target)) {
       target = `https://${target}`;
     }
 
@@ -21,12 +23,12 @@ export const browserHelper = {
         await Linking.openURL(target);
         return true;
       } else {
-        Alert.alert('Không thể mở liên kết', `Thiết bị không hỗ trợ mở đường dẫn: ${target}`);
+        Alert.alert(i18n.t('common.link.unsupportedTitle'), i18n.t('common.link.unsupportedText', { url: target, interpolation: { escapeValue: false } }));
         return false;
       }
     } catch (error) {
       console.error('[browserHelper] Error opening URL:', target, error);
-      Alert.alert('Lỗi đường dẫn', 'Không thể mở liên kết này trên trình duyệt.');
+      Alert.alert(i18n.t('common.link.errorTitle'), i18n.t('common.link.errorText'));
       return false;
     }
   },

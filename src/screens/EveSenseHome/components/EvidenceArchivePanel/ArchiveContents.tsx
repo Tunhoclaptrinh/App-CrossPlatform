@@ -9,6 +9,7 @@ import { copyText } from '@/services/device/captureTools';
 import type { evidenceArchive } from '@/services/evesense/evidenceArchiveStorage';
 import { formatArchiveBytes } from './presentation';
 import { createStyles } from './styles';
+import { localeTag } from '@/utils/localeTag';
 
 export type SavedArchive = Awaited<ReturnType<typeof evidenceArchive.read>>;
 function ArchiveFile({ file }: { file: SavedArchive['files'][number] }) {
@@ -86,7 +87,7 @@ export function ArchiveContents({
   const toast = useToast();
   const styles = useMemo(() => createStyles(theme), [theme]);
   const [messageLimit, setMessageLimit] = useState(10);
-  const locale = i18n.resolvedLanguage?.startsWith('vi') ? 'vi-VN' : 'en-US';
+  const locale = localeTag(i18n.resolvedLanguage);
   const state = data.receipt?.processingState ?? 'unknown';
   const knownState = [
     'accepted',

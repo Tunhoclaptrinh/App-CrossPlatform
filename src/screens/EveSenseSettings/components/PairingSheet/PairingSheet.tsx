@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { AppBottomSheet, AppButton, AppText } from '@/components';
@@ -36,9 +36,13 @@ export function PairingSheet({ payload, error, onClose }: PairingSheetProps) {
     message: string;
   } | null>(null);
 
+  /** Set once this invite is saved; a retry only tests it again. */
+  const savedId = useRef<string | undefined>(undefined);
+
   useEffect(() => {
     setBusy(false);
     setResult(null);
+    savedId.current = undefined;
   }, [payload, error]);
 
   const visible = payload !== null || Boolean(error);
@@ -48,6 +52,12 @@ export function PairingSheet({ payload, error, onClose }: PairingSheetProps) {
     if (!payload) return;
     setBusy(true);
     try {
+      if (savedId.current) {
+        // Already saved (and a Gateway invite already claimed): never save a second copy.
+        const ping = await testConnection(savedId.current);
+        setResult({ success: ping.success, message: ping.message });
+        return;
+      }
       const id = generateId('conn');
       // A Gateway invite is traded first for this device's token and the Gateway keys.
       const claim = payload.invite
@@ -75,6 +85,7 @@ export function PairingSheet({ payload, error, onClose }: PairingSheetProps) {
           deviceId: claim.deviceId,
         }),
       });
+      savedId.current = id;
       const ping = await testConnection(id);
       setResult({ success: ping.success, message: ping.message });
     } catch (failure) {

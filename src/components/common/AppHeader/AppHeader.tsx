@@ -14,7 +14,6 @@ import { useTranslation } from 'react-i18next';
 import { AppText } from '../AppText';
 import { AppActionSheet } from '../AppActionSheet';
 import { AppSearchBar } from '../AppSearchBar';
-import { AppScrollView } from '../AppScrollView';
 import { useThemeMode } from '@/hooks/useThemeMode';
 import { BorderRadius, ControlSize, Spacing } from '@/constants/theme';
 import { Colors } from '@/constants/colors';
@@ -295,8 +294,8 @@ const AppHeaderComponent: React.FC<AppHeaderProps> = React.memo(({
     if (onSearchClear) onSearchClear();
   }, [onSearchToggle, onSearchChange, onSearchClear]);
 
-  const handleCloseExpansion = useCallback(() => {
-    haptics.light();
+  /** Closes search and expansion; callers add their own tap feedback. */
+  const finishCloseExpansion = useCallback(() => {
     if (isSearchActive) {
       handleCloseSearch();
     }
@@ -306,6 +305,11 @@ const AppHeaderComponent: React.FC<AppHeaderProps> = React.memo(({
       setInternalExpanded(false);
     }
   }, [isSearchActive, handleCloseSearch, onExpandChange]);
+
+  const handleCloseExpansion = useCallback(() => {
+    haptics.light();
+    finishCloseExpansion();
+  }, [finishCloseExpansion]);
 
   const expansionHelpers: AppHeaderExpansionHelpers = useMemo(
     () => ({
@@ -461,102 +465,24 @@ const AppHeaderComponent: React.FC<AppHeaderProps> = React.memo(({
     return renderSearchInputField(isPillContainer);
   };
 
-  const renderExpandedBottomSlot = () => {
-    if (!isModeActive) return null;
-    if (expansionPosition === 'inner') return null;
+  const renderExpandedBottomSlot = () => (
+    <HeaderDropdownSuggestions
+      visible={isModeActive && expansionPosition !== 'inner'}
+      top={48 + insets.top + (expandedBottomOffset ?? 14)}
+      isDark={isDark}
+      suggestions={suggestions}
+      searchValue={searchValue || ''}
+      renderExpandedBottom={renderExpandedBottom}
+      expandedBottomContent={expandedBottomContent}
+      searchSuggestions={searchSuggestions}
+      expansionHelpers={expansionHelpers}
+      textColor={themeColors.text}
+      subtextColor={themeColors.textSecondary}
+      style={expandedBottomStyle}
+      containerStyle={suggestionsContainerStyle}
+    />
+  );
 
-    const filteredSuggestions = suggestions
-      ? suggestions.filter(
-        (s) =>
-          !searchValue ||
-          s.label.toLowerCase().includes(searchValue.toLowerCase()) ||
-          (s.sublabel && s.sublabel.toLowerCase().includes(searchValue.toLowerCase()))
-      )
-      : [];
-
-    const hasBottomCustom = Boolean(
-      expandedBottomContent ||
-      renderExpandedBottom ||
-      searchSuggestions ||
-      (suggestions && filteredSuggestions.length > 0)
-    );
-
-    if (!hasBottomCustom) return null;
-
-    const headerBarHeight = 48 + insets.top;
-    const resolvedGap = expandedBottomOffset ?? 14;
-    const dynamicPositionStyle = {
-      top: headerBarHeight + resolvedGap,
-    };
-
-    return (
-      <View
-        style={[
-          styles.suggestionsDropdown,
-          isDark ? styles.suggestionsDropdownDark : styles.suggestionsDropdownLight,
-          dynamicPositionStyle,
-          expandedBottomStyle,
-          suggestionsContainerStyle,
-        ]}
-      >
-        <AppScrollView
-          style={styles.suggestionsScrollView}
-          nestedScrollEnabled
-          keyboardShouldPersistTaps="handled"
-          indicatorThickness={2.5}
-        >
-          {renderExpandedBottom
-            ? renderExpandedBottom(expansionHelpers)
-            : expandedBottomContent
-              ? expandedBottomContent
-              : typeof searchSuggestions === 'function'
-                ? searchSuggestions(searchValue || '')
-                : searchSuggestions
-                  ? searchSuggestions
-                  : (
-                    <View style={styles.suggestionsList}>
-                      {filteredSuggestions.map((item, idx) => (
-                        <TouchableOpacity
-                          key={item.id || idx}
-                          activeOpacity={0.7}
-                          onPress={() => {
-                            haptics.light();
-                            item.onPress();
-                          }}
-                          style={[
-                            styles.suggestionItem,
-                            idx > 0 && (isDark ? styles.suggestionBorderDark : styles.suggestionBorderLight),
-                          ]}
-                        >
-                          {item.icon && <View style={styles.suggestionIcon}>{item.icon}</View>}
-                          <View style={styles.suggestionTextContainer}>
-                            <AppText
-                              style={[styles.suggestionLabel, { color: themeColors.text }]}
-                              numberOfLines={1}
-                            >
-                              {item.label}
-                            </AppText>
-                            {item.sublabel && (
-                              <AppText
-                                style={[styles.suggestionSublabel, { color: themeColors.textSecondary }]}
-                                numberOfLines={1}
-                              >
-                                {item.sublabel}
-                              </AppText>
-                            )}
-                          </View>
-                        </TouchableOpacity>
-                      ))}
-                    </View>
-                  )}
-        </AppScrollView>
-      </View>
-    );
-  };
-
-  // -------------------------------------------------------------
-  // FULL CUSTOM HEADER REPLACEMENT (Thay thế 100% Header ở đúng vị trí Header)
-  // -------------------------------------------------------------
   if (isCustomHeaderActive && (customHeader || renderCustomHeader)) {
     const customContent = renderCustomHeader
       ? renderCustomHeader(customHelpers)
@@ -630,15 +556,9 @@ const AppHeaderComponent: React.FC<AppHeaderProps> = React.memo(({
     const isPillSearch =
       searchContainerMode === 'pill' ||
       (searchContainerMode !== 'bar' && isIslandVariant);
+    const cancelLabel = searchCancelText || t('common.cancel', 'Hủy');
 
     if (isPillSearch) {
-      const islandIconColor = tintColor || (isDark ? '#FFFFFF' : themeColors.text);
-      const islandBtnStyle = {
-        borderRadius: islandBtnRadius,
-        backgroundColor: isDark ? 'rgba(255, 255, 255, 0.16)' : 'rgba(0, 0, 0, 0.05)',
-        borderColor: isDark ? 'rgba(255, 255, 255, 0.22)' : 'rgba(0, 0, 0, 0.08)',
-      };
-
       return (
         <View
           style={[
@@ -649,59 +569,27 @@ const AppHeaderComponent: React.FC<AppHeaderProps> = React.memo(({
             containerStyle,
           ]}
         >
-          <View
-            style={[
-              styles.dynamicIslandPill,
-              isDark ? styles.dynamicIslandPillDark : styles.dynamicIslandPillLight,
-              { borderRadius: islandRadius },
-              pillShadow,
-              islandStyle,
-              searchPillStyle,
-            ]}
+          <HeaderSearchRow
+            isPillMode
+            onClose={finishCloseExpansion}
+            showBackButton={showSearchBackButton}
+            showCancelButton={showSearchCancel}
+            cancelText={cancelLabel}
+            isDark={isDark}
+            islandRadius={islandRadius}
+            islandBtnRadius={islandBtnRadius}
+            tintColor={effectiveTintColor}
+            iconColor={tintColor || (isDark ? '#FFFFFF' : themeColors.text)}
+            // Same glass as the title pill; without it the shell paints grey.
+            backdrop={<LiquidGlassBackdrop rimRadius={islandRadius} />}
+            pillStyle={[pillShadow, islandStyle, searchPillStyle]}
+            containerStyle={searchContainerStyle}
+            backButtonStyle={[backButtonStyle, searchBackButtonStyle]}
+            cancelStyle={searchCancelStyle}
+            cancelTextStyle={searchCancelTextStyle}
           >
-            {/* Same glass as the title pill; without it the shell paints grey. */}
-            <LiquidGlassBackdrop rimRadius={islandRadius} />
-            {showSearchBackButton && (
-              <TouchableOpacity
-                activeOpacity={0.7}
-                onPress={handleCloseExpansion}
-                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                style={[
-                  styles.islandBackBtn,
-                  islandBtnStyle,
-                  backButtonStyle,
-                  searchBackButtonStyle,
-                ]}
-                accessibilityLabel="Đóng"
-              >
-                <ChevronLeft size={18} color={islandIconColor} strokeWidth={2.4} />
-              </TouchableOpacity>
-            )}
-
-            <View style={[styles.islandSearchFlex, searchContainerStyle]}>
-              {renderInnerActiveContent(true)}
-            </View>
-
-            {showSearchCancel && (
-              <TouchableOpacity
-                activeOpacity={0.7}
-                onPress={handleCloseExpansion}
-                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                style={[styles.islandCancelBtn, searchCancelStyle]}
-                accessibilityLabel={searchCancelText || t('common.cancel', 'Hủy')}
-              >
-                <AppText
-                  style={[
-                    styles.islandCancelText,
-                    { color: effectiveTintColor },
-                    searchCancelTextStyle,
-                  ]}
-                >
-                  {searchCancelText || t('common.cancel', 'Hủy')}
-                </AppText>
-              </TouchableOpacity>
-            )}
-          </View>
+            {renderInnerActiveContent(true)}
+          </HeaderSearchRow>
           {renderExpandedBottomSlot()}
           {bottomContent && (
             <View style={styles.bottomContentContainer}>{bottomContent}</View>
@@ -711,7 +599,6 @@ const AppHeaderComponent: React.FC<AppHeaderProps> = React.memo(({
       );
     }
 
-    // Standard Navbar or Capsule Bar Search mode:
     return (
       <View
         style={[
@@ -733,62 +620,23 @@ const AppHeaderComponent: React.FC<AppHeaderProps> = React.memo(({
           />
         )}
 
-        <View style={[styles.searchHeaderRow, searchContainerStyle]}>
-          {showSearchBackButton && (
-            <TouchableOpacity
-              activeOpacity={0.7}
-              onPress={handleCloseExpansion}
-              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-              style={[
-                styles.searchBackBtn,
-                isCapsuleVariant && [
-                  styles.actionCircleBtn,
-                  isDark ? styles.actionCircleBtnDark : styles.actionCircleBtnLight,
-                  { borderRadius: actionBtnRadius },
-                ],
-                searchBackButtonStyle,
-              ]}
-              accessibilityLabel="Đóng"
-            >
-              <ChevronLeft
-                size={20}
-                color={effectiveTintColor}
-                strokeWidth={2.4}
-              />
-            </TouchableOpacity>
-          )}
-
-          <View style={styles.searchBarFlex}>
-            {renderInnerActiveContent(false)}
-          </View>
-
-          {showSearchCancel && (
-            <TouchableOpacity
-              activeOpacity={0.7}
-              onPress={handleCloseExpansion}
-              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-              style={[
-                styles.searchCancelBtn,
-                isCapsuleVariant && [
-                  styles.capsuleCancelBtn,
-                  isDark ? styles.capsuleCancelBtnDark : styles.capsuleCancelBtnLight,
-                ],
-                searchCancelStyle,
-              ]}
-              accessibilityLabel={searchCancelText || t('common.cancel', 'Hủy')}
-            >
-              <AppText
-                style={[
-                  styles.searchCancelText,
-                  { color: effectiveTintColor },
-                  searchCancelTextStyle,
-                ]}
-              >
-                {searchCancelText || t('common.cancel', 'Hủy')}
-              </AppText>
-            </TouchableOpacity>
-          )}
-        </View>
+        <HeaderSearchRow
+          isPillMode={false}
+          onClose={finishCloseExpansion}
+          showBackButton={showSearchBackButton}
+          showCancelButton={showSearchCancel}
+          cancelText={cancelLabel}
+          isDark={isDark}
+          actionBtnRadius={actionBtnRadius}
+          isCapsuleVariant={isCapsuleVariant}
+          tintColor={effectiveTintColor}
+          containerStyle={searchContainerStyle}
+          backButtonStyle={searchBackButtonStyle}
+          cancelStyle={searchCancelStyle}
+          cancelTextStyle={searchCancelTextStyle}
+        >
+          {renderInnerActiveContent(false)}
+        </HeaderSearchRow>
         {renderExpandedBottomSlot()}
         {bottomContent && (
           <View style={styles.bottomContentContainer}>{bottomContent}</View>
@@ -798,9 +646,6 @@ const AppHeaderComponent: React.FC<AppHeaderProps> = React.memo(({
     );
   }
 
-  // -------------------------------------------------------------
-  // VARIANT 2: FLOATING PILL (Unified Dynamic Island Navbar)
-  // -------------------------------------------------------------
   if (isIslandVariant) {
     const islandTextColor = isDark ? '#FFFFFF' : themeColors.text;
     const islandSubtextColor = isDark ? 'rgba(255, 255, 255, 0.70)' : themeColors.textSecondary;

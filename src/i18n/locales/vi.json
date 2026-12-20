@@ -2038,7 +2038,22 @@
     "theme": "Giao diện",
     "dark": "Tối",
     "light": "Sáng",
-    "moreOptions": "Tùy chọn khác"
+    "moreOptions": "Tùy chọn khác",
+    "removeItem": "Xóa {{label}}",
+    "crashTitle": "Đã Có Sự Cố Xảy Ra",
+    "crashMessage": "Ứng dụng gặp sự cố không mong muốn trong quá trình kết xuất giao diện.",
+    "gestureCard": {
+      "subtitle": "Nhận diện cử chỉ vuốt 4 hướng và chạm đúp cực nhạy",
+      "swipeLeft": "👈 Vuốt Trái",
+      "doubleTap": "⚡ Chạm Đúp",
+      "swipeRight": "Vuốt Phải 👉"
+    },
+    "link": {
+      "unsupportedTitle": "Không thể mở liên kết",
+      "unsupportedText": "Thiết bị không hỗ trợ mở đường dẫn: {{url}}",
+      "errorTitle": "Lỗi đường dẫn",
+      "errorText": "Không thể mở liên kết này trên trình duyệt."
+    }
   },
   "validation": {
     "required": "Trường này không được để trống",

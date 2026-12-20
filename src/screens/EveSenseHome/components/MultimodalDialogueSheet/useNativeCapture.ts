@@ -16,6 +16,7 @@ import { MAX_FILE_COUNT } from '@/services/evesense/fileAttachments';
 import type { CapturedFile } from '@/services/evesense/fileAttachments';
 import type { ImageAttachment } from '@/services/evesense/media';
 import { acquireMicrophone, type MicrophoneLease } from '../HandsFree/microphoneLease';
+import { localeTag } from '@/utils/localeTag';
 
 /** Android can deliver the final text after recording-stopped; reserve the mic until it settles. */
 const DICTATION_FINAL_MS = 1200;
@@ -339,7 +340,7 @@ export function useNativeCapture(
       setDictating(true);
       recognizer.current?.dispose();
       const instance = await createNativeDictation({
-        locale: i18n.language.startsWith('vi') ? 'vi-VN' : 'en-US',
+        locale: localeTag(i18n.language),
         offline,
         isCurrent: () => current() && ownedLease.current(),
         onReady: () => {
@@ -373,6 +374,11 @@ export function useNativeCapture(
         AppState.currentState !== 'active'
       ) {
         instance.dispose();
+        // Went to the background before any AppState event: stop quietly so the next tap works.
+        if (current() && listening.current) {
+          listening.current = false;
+          setDictating(false);
+        }
         return;
       }
       recognizer.current = instance;

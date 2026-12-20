@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, TouchableWithoutFeedback } from 'react-native';
 import { Hand } from 'lucide-react-native';
+import { useTranslation } from 'react-i18next';
 import { AppCard } from '@/components/common/AppCard';
 import { AppText } from '@/components/common/AppText';
 import { useThemeMode } from '@/hooks/useThemeMode';
@@ -20,6 +21,7 @@ export const GestureCard: React.FC<GestureCardProps> = React.memo(({
   onDoubleTap,
 }) => {
   const { theme: themeColors, radiusTokens, isDark, globalContrast } = useThemeMode();
+  const { t } = useTranslation();
   const resolvedContrast = contrast ?? globalContrast;
   const { themeStyle } = useAppStore();
   const isGlass = themeStyle !== 'default';
@@ -50,7 +52,7 @@ export const GestureCard: React.FC<GestureCardProps> = React.memo(({
         <View style={styles.titleTextCol}>
           <AppText style={[styles.title, { color: themeColors.text }]}>{title}</AppText>
           <AppText style={[styles.subtitle, { color: themeColors.textSecondary }]}>
-            Nhận diện cử chỉ vuốt 4 hướng và chạm đúp cực nhạy
+            {t('common.gestureCard.subtitle')}
           </AppText>
         </View>
       </View>
@@ -87,7 +89,7 @@ export const GestureCard: React.FC<GestureCardProps> = React.memo(({
               ]}
             >
               <AppText style={[styles.hintText, { color: themeColors.textSecondary }]}>
-                👈 Vuốt Trái
+                {t('common.gestureCard.swipeLeft')}
               </AppText>
             </View>
 
@@ -104,7 +106,7 @@ export const GestureCard: React.FC<GestureCardProps> = React.memo(({
               ]}
             >
               <AppText style={[styles.hintText, { color: themeColors.textSecondary }]}>
-                ⚡ Chạm Đúp
+                {t('common.gestureCard.doubleTap')}
               </AppText>
             </View>
 
@@ -121,7 +123,7 @@ export const GestureCard: React.FC<GestureCardProps> = React.memo(({
               ]}
             >
               <AppText style={[styles.hintText, { color: themeColors.textSecondary }]}>
-                Vuốt Phải 👉
+                {t('common.gestureCard.swipeRight')}
               </AppText>
             </View>
           </View>

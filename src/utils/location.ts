@@ -32,7 +32,8 @@ export const location = {
       );
       if (response.ok) {
         const data = await response.json();
-        if (data && data.status === 'success') {
+        // A success without coordinates falls through to the default location.
+        if (data && data.status === 'success' && Number.isFinite(Number(data.lat)) && Number.isFinite(Number(data.lon)) && data.lat !== null && data.lon !== null) {
           return {
             latitude: Number(data.lat),
             longitude: Number(data.lon),

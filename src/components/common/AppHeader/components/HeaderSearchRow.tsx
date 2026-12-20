@@ -24,6 +24,10 @@ export interface HeaderSearchRowProps {
   backButtonStyle?: StyleProp<ViewStyle>;
   cancelStyle?: StyleProp<ViewStyle>;
   cancelTextStyle?: StyleProp<TextStyle>;
+  /** Pill mode: chevron color when it should differ from the tint. */
+  iconColor?: string;
+  /** Pill mode: drawn first inside the pill, e.g. its glass backdrop. */
+  backdrop?: React.ReactNode;
 }
 
 export const HeaderSearchRow: React.FC<HeaderSearchRowProps> = React.memo(({
@@ -44,6 +48,8 @@ export const HeaderSearchRow: React.FC<HeaderSearchRowProps> = React.memo(({
   backButtonStyle,
   cancelStyle,
   cancelTextStyle,
+  iconColor,
+  backdrop,
 }) => {
   const handleClose = () => {
     haptics.light();
@@ -51,7 +57,7 @@ export const HeaderSearchRow: React.FC<HeaderSearchRowProps> = React.memo(({
   };
 
   if (isPillMode) {
-    const islandIconColor = tintColor || (isDark ? '#FFFFFF' : '#0F172A');
+    const islandIconColor = iconColor || tintColor || (isDark ? '#FFFFFF' : '#0F172A');
     const islandBtnStyle = {
       borderRadius: islandBtnRadius,
       backgroundColor: isDark ? 'rgba(255, 255, 255, 0.16)' : 'rgba(0, 0, 0, 0.05)',
@@ -67,6 +73,7 @@ export const HeaderSearchRow: React.FC<HeaderSearchRowProps> = React.memo(({
           pillStyle,
         ]}
       >
+        {backdrop}
         {showBackButton && (
           <TouchableOpacity
             activeOpacity={0.7}

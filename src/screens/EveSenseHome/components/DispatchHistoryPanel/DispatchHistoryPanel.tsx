@@ -36,6 +36,7 @@ import {
 } from './historyFilters';
 import type { DispatchHistoryPanelProps, HistoryFilter } from './types';
 import { TextLinkButton } from '@/screens/EveSenseShared';
+import { localeTag } from '@/utils/localeTag';
 
 export function DispatchHistoryPanel({
   refreshKey,
@@ -127,7 +128,7 @@ export function DispatchHistoryPanel({
     filtersRef.current?.scrollTo({ x: 0, animated: false });
     resetSelection();
   };
-  const locale = i18n.resolvedLanguage?.startsWith('vi') ? 'vi-VN' : 'en-US';
+  const locale = localeTag(i18n.resolvedLanguage);
   const groups = groupHistoryByDay(results.slice(0, limit), locale, {
     today: t('evesense.delivery.today'),
     yesterday: t('evesense.delivery.yesterday'),

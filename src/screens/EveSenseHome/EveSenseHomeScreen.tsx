@@ -10,28 +10,15 @@ import {
   ScrollView,
   LayoutAnimation,
 } from 'react-native';
-import { StackActions, useFocusEffect, useIsFocused } from '@react-navigation/native';
+import { StackActions, useIsFocused } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
-import { plannedSend } from '@/services/evesense/captureText';
 import {
-  CalendarDays,
-  CircleCheck,
-  Package,
   Palette as PaletteIcon,
   Plus,
-  Receipt,
   Camera,
-  CloudOff,
-  Hand,
-  HelpCircle,
-  LayoutGrid,
-  Lock,
   MessageSquare,
   Mic,
-  Vibrate,
-  PanelRightOpen,
   Sparkles,
-  Zap,
 } from 'lucide-react-native';
 import {
   AppButton,
@@ -42,9 +29,8 @@ import {
 } from '@/components';
 import { Spacing } from '@/constants';
 import { useAppStore, useThemeMode } from '@/hooks';
-import { offlineQueue, onOutboxChanged, resolveIntent } from '@/services/evesense';
+import { offlineQueue, resolveIntent } from '@/services/evesense';
 import type { HitlRecord } from '@/services/evesense';
-import type { QueuedOfflineEvent } from '@/services/evesense';
 import type {
   QuickTask,
   GestureTriggerAction,
@@ -67,6 +53,17 @@ import { captureOutcome, playCaptureHaptic, type CaptureOutcome } from './captur
 import { enqueueShare } from './shareQueue';
 import { EdgeTray } from './components/EdgeTray';
 import { useWidgetActions } from './useWidgetActions';
+import { useCaptureHistory } from './useCaptureHistory';
+import { useHomeBanner } from './useHomeBanner';
+import { pinnedTasksOutsideProfiles, tasksBehindProfiles, useSensingProfiles } from './useSensingProfiles';
+import {
+  captureRoutingMode,
+  countUnsent,
+  isExpenseTemplate,
+  profileForTemplate,
+  resolveCaptureConnection,
+  staysOnDevice,
+} from './captureDestination';
 import { isDeviceModuleAvailable, pinCaptureWidget } from '@/services/device/eveSenseDevice';
 import { PairingSheet } from '@/screens/EveSenseSettings/components/PairingSheet';
 import {
@@ -83,9 +80,7 @@ import { templatePresentation } from '@/screens/TemplateLibrary/presentation';
 import {
   dispatchHistory,
   dispatchTrackedTask,
-  onHistoryChanged,
 } from '@/services/evesense/dispatchHistory';
-import type { DispatchHistoryEntry } from '@/services/evesense/dispatchHistory';
 import { contentFingerprint, findRecentDuplicate } from '@/services/evesense/duplicateGuard';
 import { latestCapture, RecentRow } from './components/RecentRow';
 import { speak, stopSpeaking, subscribeShake, VOICE_TUNING } from '@/services/device';
@@ -98,9 +93,8 @@ import { captureFieldsError, captureFieldValues, hasCaptureFieldContent, parseWo
 import type { ProcessingState } from '@/services/evesense/deliveryStatus';
 import { missingCaptureInput } from './captureRequirements';
 import { EVE_SENSE_TEMPLATES } from '@/constants/evesenseTemplates';
-import type { SensingProfile, CaptureDraft } from './types';
-import { templateProviders } from '@/screens/TemplateDetails/TemplateDetailsScreen';
-import { connectionForTemplate } from '@/screens/QuickTaskEditor/destinationByTemplate';
+import type { CaptureDraft } from './types';
+import { localeTag } from '@/utils/localeTag';
 
 
 export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
@@ -146,9 +140,7 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
   const captureEventId = useRef<string | undefined>(undefined);
   // Destination picked inside the chat, for this capture only ("device" = keep it here).
   const [destinationId, setDestinationId] = useState<string>();
-  const [localEvents, setLocalEvents] = useState<QueuedOfflineEvent[]>([]);
-  const [historyError, setHistoryError] = useState(false);
-  const [sentEntries, setSentEntries] = useState<DispatchHistoryEntry[]>([]);
+  const { localEvents, sentEntries, historyError, refreshHistory } = useCaptureHistory();
   const [transmissionFeedback, setTransmissionFeedback] = useState<{
     type: 'idle' | 'success' | 'error';
     message: string;
@@ -168,58 +160,12 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
   const sendingRef = useRef(false);
   /** Content the user already chose to send again despite the duplicate warning. */
   const duplicateAck = useRef<string | undefined>(undefined);
-  const profiles: SensingProfile[] = useMemo(
-    () => [
-      {
-        id: 'auto',
-        label: t('evesense.router.auto'),
-        icon: Sparkles,
-        color: theme.primary,
-        prompt: t('evesense.router.autoPrompt'),
-        subPrompt: t('evesense.router.autoDescription'),
-      },
-      {
-        id: 'expense',
-        label: t('evesense.templates.expense.title'),
-        icon: Receipt,
-        color: theme.primary,
-        prompt: t('evesense.router.expensePrompt'),
-        subPrompt: t('evesense.router.expenseDescription'),
-      },
-      {
-        id: 'inventory',
-        label: t('evesense.templates.inventory.title'),
-        icon: Package,
-        color: theme.primary,
-        prompt: t('evesense.router.inventoryPrompt'),
-        subPrompt: t('evesense.router.inventoryDescription'),
-      },
-      {
-        id: 'calendar',
-        label: t('evesense.templates.calendar.title'),
-        icon: CalendarDays,
-        color: theme.primary,
-        prompt: t('evesense.router.calendarPrompt'),
-        subPrompt: t('evesense.router.calendarDescription'),
-      },
-      {
-        id: 'incident',
-        label: t('evesense.router.incident'),
-        icon: Zap,
-        color: theme.primary,
-        prompt: t('evesense.router.incidentPrompt'),
-        subPrompt: t('evesense.router.incidentDescription'),
-      },
-    ],
-    [t, theme.primary],
+  const profiles = useSensingProfiles(theme.primary);
+  const profileTasks = useMemo(() => tasksBehindProfiles(profiles, tasks), [tasks, profiles]);
+  const pinnedTasks = useMemo(
+    () => pinnedTasksOutsideProfiles(tasks, profileTasks, appearance.showProfiles),
+    [tasks, profileTasks, appearance.showProfiles],
   );
-  const profileTasks = useMemo(() => new Map(profiles.flatMap(profile => {
-    const task = tasks.find(item => item.pinned && item.templateId === (profile.id === 'incident' ? 'field_report' : profile.id) && item.name === profile.label);
-    return task ? [[profile.id, task] as const] : [];
-  })), [tasks, profiles]);
-  const pinnedTasks = useMemo(() => tasks.filter(task => task.pinned && !(
-    appearance.showProfiles && [...profileTasks.values()].some(item => item.id === task.id)
-  )), [tasks, profileTasks, appearance.showProfiles]);
   const detection = useMemo(
     () => resolveIntent(routingMode, activeProfile, draft.note),
     [routingMode, activeProfile, draft.note],
@@ -230,32 +176,16 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
     () => createStyles(theme, tabBarIndicatorInsets.bottom + Spacing.sm, radiusTokens.smControl),
     [theme, tabBarIndicatorInsets.bottom, radiusTokens.smControl],
   );
-  const chatMode =
-    destinationId === 'device' ? 'edge_local'
-    : destinationId && routingMode === 'edge_local' ? 'hybrid_auto'
-    : routingMode;
-  const boundConnection = useMemo(() => {
-    if (chatMode === 'edge_local') return undefined;
-    if (destinationId) return connections.find(connection => connection.id === destinationId);
-    if (selectedTask && tasks.some(task => task.id === selectedTask.id)) {
-      return connections.find(connection => connection.id === selectedTask.connectionId);
-    }
-    if (selectedTask && !selectedTask.connectionId) {
-      // No own destination: only a kind the template ships for, never the first connection.
-      return connectionForTemplate(templateProviders(selectedTask.templateId), connections);
-    }
-    return (
-      connections.find(connection => connection.provider === 'make') ??
-      connections.find(connection => connection.provider !== 'device')
-    );
-  }, [connections, chatMode, destinationId, selectedTask, tasks]);
+  const chatMode = captureRoutingMode(routingMode, destinationId);
+  const boundConnection = useMemo(
+    () => resolveCaptureConnection({ mode: chatMode, destinationId, selectedTask, tasks, connections }),
+    [connections, chatMode, destinationId, selectedTask, tasks],
+  );
   // A new processing mode (picked anywhere) drops the per-capture destination.
   useEffect(() => setDestinationId(undefined), [routingMode]);
-  const destinationLabel =
-    chatMode === 'edge_local' ||
-    (chatMode === 'hybrid_auto' && (!boundConnection || boundConnection.provider === 'device'))
-      ? t('evesense.router.localDestination')
-      : boundConnection?.name ?? t('evesense.router.connectionRequired');
+  const destinationLabel = staysOnDevice(chatMode, boundConnection)
+    ? t('evesense.router.localDestination')
+    : boundConnection?.name ?? t('evesense.router.connectionRequired');
   const disabled = hydration !== 'ready' || isTransmitting;
   const revealSelectedProfile = useCallback(() => {
     const selected = profileLayouts.current.get(detection.intent);
@@ -314,23 +244,6 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
     [gestureSettings.spatialHaptics, hapticsEnabled],
   );
 
-  const refreshHistory = useCallback(async () => {
-    try {
-      setLocalEvents(await offlineQueue.getQueue());
-      setHistoryError(false);
-    } catch {
-      setHistoryError(true);
-    }
-    // The row is a shortcut; an unreadable journal is reported on Activity.
-    setSentEntries(await dispatchHistory.read().catch(() => []));
-  }, []);
-  useFocusEffect(
-    useCallback(() => {
-      refreshHistory();
-    }, [refreshHistory]),
-  );
-  useEffect(() => onOutboxChanged(() => refreshHistory()), [refreshHistory]);
-  useEffect(() => onHistoryChanged(() => refreshHistory()), [refreshHistory]);
   const handleDraftChange = useCallback(
     (next: CaptureDraft) => {
       const nextIntent = resolveIntent(
@@ -595,7 +508,7 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
         nextAttemptAt: choice.at ?? new Date().toISOString(),
       });
       const message = choice.at
-        ? t('evesense.chat.send.scheduled', { time: new Date(choice.at).toLocaleString(i18n.language.startsWith('vi') ? 'vi-VN' : 'en-US', { dateStyle: 'short', timeStyle: 'short' }) })
+        ? t('evesense.chat.send.scheduled', { time: new Date(choice.at).toLocaleString(localeTag(i18n.language), { dateStyle: 'short', timeStyle: 'short' }) })
         : t('evesense.chat.send.waitingWifi');
       setTransmissionFeedback({ type: 'success', processingState: 'queued', message });
       signalOutcome('queued');
@@ -651,13 +564,7 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
   /** Switches what this capture is, keeping its content (same task id, same draft). */
   const selectTemplate = (templateId: EveSenseTemplateId) => {
     const preset = EVE_SENSE_TEMPLATES.find(item => item.id === templateId);
-    setActiveProfile(
-      templateId === 'ai_invoice' || templateId === 'expense' || templateId === 'expense_evidence' ? 'expense'
-        : templateId === 'inventory' ? 'inventory'
-        : templateId === 'calendar' ? 'calendar'
-        : templateId === 'field_report' ? 'incident'
-        : 'auto',
-    );
+    setActiveProfile(profileForTemplate(templateId));
     setSelectedTask(current =>
       current && {
         ...current,
@@ -672,7 +579,7 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
   const pickTask = (task: QuickTask) => {
     setSelectedTask(current => current && { ...task, id: current.id });
     setDestinationId(task.connectionId);
-    setActiveProfile(task.templateId === 'ai_invoice' || task.templateId === 'expense' || task.templateId === 'expense_evidence' ? 'expense' : 'auto');
+    setActiveProfile(isExpenseTemplate(task.templateId) ? 'expense' : 'auto');
   };
 
   /** "Keep a record" for this capture only; stays on the device. */
@@ -728,81 +635,25 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
   }, hydration === 'ready' && introSeen);
 
   // Queued deliveries and failures need the user; on-device saves do not.
-  const unsent = localEvents.filter(
-    event => event.status === 'failed' || (event.status === 'pending' && !!event.nextAttemptAt && !plannedSend(event)),
-  ).length;
-  // Home describes the global setup, independently of the last capture's destination.
-  const homeConnection = connections.find(connection => connection.provider === 'make') ??
-    connections.find(connection => connection.provider !== 'device');
-  const needsConnection = !homeConnection && routingMode !== 'edge_local';
-  const homeDestinationLabel = needsConnection
-    ? t('evesense.home.noCloud')
-    : routingMode === 'edge_local'
-      ? t('evesense.router.localDestination')
-      : homeConnection?.name ?? t('evesense.router.connectionRequired');
-  const bannerNotice = needsConnection
-    ? {
-        id: 'connect',
-        icon: CloudOff,
-        title: t('evesense.banner.connectTitle'),
-        text: t('evesense.banner.connectText'),
-        cta: t('evesense.router.connect'),
-        onPress: () => navigation.navigate('AdvancedSettings'),
-      }
-    : unsent > 0
-      ? {
-          id: 'unsent',
-          icon: CloudOff,
-          title: t('evesense.banner.unsentTitle', { count: unsent }),
-          text: t('evesense.banner.unsentText'),
-          cta: t('evesense.banner.unsentCta'),
-          onPress: () => navigation.navigate('Activity'),
-        }
-      : justSent
-        ? {
-            id: 'sent',
-            icon: CircleCheck,
-            title: t('evesense.banner.sentTitle', { destination: justSent.destination }),
-            text: t('evesense.banner.sentText', {
-              name: justSent.name,
-              time: justSent.at.toLocaleTimeString(i18n.language.startsWith('vi') ? 'vi-VN' : 'en-US', { hour: '2-digit', minute: '2-digit' }),
-            }),
-            cta: t('evesense.banner.sentCta'),
-            onPress: () => {
-              setJustSent(undefined);
-              navigation.navigate('Activity');
-            },
-          }
-        : undefined;
-  // Only features that exist today are advertised.
-  const openGestures = () => navigation.navigate('GestureVoiceSettings');
-  const tip = (
-    id: 'shake' | 'doubleTap' | 'hold' | 'lock' | 'widget' | 'edge' | 'offline' | 'look' | 'guide',
-    icon: typeof Mic,
-    onPress: () => void,
-  ) => ({
-    id,
-    icon,
-    onPress,
-    title: t(`evesense.banner.tips.${id}.title`),
-    text: t(`evesense.banner.tips.${id}.text`),
-    cta: t(`evesense.banner.tips.${id}.cta`),
+  const unsent = countUnsent(localEvents);
+  const banner = useHomeBanner({
+    connections,
+    routingMode,
+    unsent,
+    justSent,
+    widget: isDeviceModuleAvailable(),
+    edgeHandle: appearance.edgeHandle,
+    actions: {
+      openConnections: () => navigation.navigate('AdvancedSettings'),
+      openActivity: () => navigation.navigate('Activity'),
+      openGestures: () => navigation.navigate('GestureVoiceSettings'),
+      openAppearance: () => navigation.navigate('AppearanceSettings'),
+      startHandsFree: () => { if (!disabled) startHandsFree(); },
+      pinWidget: () => { pinCaptureWidget().catch(() => undefined); },
+      reopenGuide: () => setIntroSeen(false),
+      clearJustSent: () => setJustSent(undefined),
+    },
   });
-  const bannerTips = [
-    tip('shake', Vibrate, openGestures),
-    tip('doubleTap', Camera, openGestures),
-    tip('hold', Hand, openGestures),
-    tip('lock', Lock, () => !disabled && startHandsFree()),
-    ...(isDeviceModuleAvailable()
-      ? [tip('widget', LayoutGrid, () => { pinCaptureWidget().catch(() => undefined); })]
-      : []),
-    ...(appearance.edgeHandle
-      ? [tip('edge', PanelRightOpen, () => navigation.navigate('AppearanceSettings'))]
-      : []),
-    tip('offline', CloudOff, () => navigation.navigate('Activity')),
-    tip('look', PaletteIcon, () => navigation.navigate('AppearanceSettings')),
-    tip('guide', HelpCircle, () => setIntroSeen(false)),
-  ];
   // The introduction only appears on an otherwise empty screen: never over a
   // sheet, a confirmation, a pairing request or an incoming share.
   const guideVisible =
@@ -937,14 +788,14 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
               ? t('evesense.router.edgeHint')
               : currentProfile.subPrompt
           }
-          destinationLabel={homeDestinationLabel}
-          destinationWarning={needsConnection}
+          destinationLabel={banner.destinationLabel}
+          destinationWarning={banner.needsConnection}
           destinationAccessibilityLabel={
-            needsConnection ? t('evesense.router.connect') : t('evesense.router.settings')
+            banner.needsConnection ? t('evesense.router.connect') : t('evesense.router.settings')
           }
           onDestinationPress={() => navigation.navigate('AdvancedSettings')}
-          notice={bannerNotice}
-          tips={appearance.tips ? bannerTips : []}
+          notice={banner.notice}
+          tips={appearance.tips ? banner.tips : []}
           statusText={
             activeProfile === 'auto' && detection.intent !== 'auto'
               ? t('evesense.router.detected', { intent: currentProfile.label })

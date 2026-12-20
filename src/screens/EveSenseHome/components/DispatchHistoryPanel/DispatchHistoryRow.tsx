@@ -9,6 +9,7 @@ import type { DispatchHistoryEntry } from '@/services/evesense/dispatchHistory';
 import { historyPresentation } from './presentation';
 import { createStyles } from './styles';
 import { HistoryIconButton } from './HistoryIconButton';
+import { localeTag } from '@/utils/localeTag';
 
 export function DispatchHistoryRow({
   entry,
@@ -26,7 +27,7 @@ export function DispatchHistoryRow({
   const styles = useMemo(() => createStyles(theme, isDark), [theme, isDark]);
   const accent = readableAccentColor(theme);
   const { Icon, tone } = historyPresentation[entry.processingState];
-  const locale = i18n.resolvedLanguage?.startsWith('vi') ? 'vi-VN' : 'en-US';
+  const locale = localeTag(i18n.resolvedLanguage);
   const date = new Date(entry.timestamp);
   const destination =
     entry.destination === 'device'

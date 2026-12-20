@@ -306,6 +306,19 @@ describe('AppHeader', () => {
       expect(searchBar().props.borderWidth).toBe(1);
     });
 
+    it('keeps the glass backdrop and plain icon color in the search pill', () => {
+      render({ variant: 'floating-pill', isSearching: true });
+      expect(view.root.findAll(node => node.props.rimRadius !== undefined, { deep: false }).length).toBeGreaterThan(0);
+      const chevron = view.root.findAll(node => node.props.strokeWidth === 2.4 && node.props.size === 18, { deep: false })[0];
+      expect(chevron.props.color).not.toBe('#007AFF');
+    });
+
+    it('gives one tap of feedback per close, plus one for leaving search', () => {
+      render({ isSearching: true, onSearchToggle: jest.fn() });
+      press(t('common.cancel'));
+      expect(haptics.light).toHaveBeenCalledTimes(2);
+    });
+
     it('can force the bar look in a floating pill', () => {
       render({ variant: 'floating-pill', isSearching: true, searchContainerMode: 'bar' });
       expect(has(styles.searchHeaderRow)).toBe(true);

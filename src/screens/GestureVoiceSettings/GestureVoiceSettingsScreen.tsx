@@ -57,6 +57,7 @@ import { TryOutCard } from './TryOutCard';
 import { useMicTest } from './useMicTest';
 import { useShakeTest } from './useShakeTest';
 import type { GestureVoiceSettingsScreenProps } from './types';
+import { localeTag } from '@/utils/localeTag';
 
 /** Short confirmation shown under the group the user just changed. */
 type NoticeArea = 'shake' | 'touch' | 'voice' | 'reset';
@@ -68,7 +69,7 @@ export const GestureVoiceSettingsScreen: React.FC<
   const segmentedLook = useSegmentedLook();
   const { theme, isDark } = useThemeMode();
   const styles = useMemo(() => createStyles(theme, isDark), [theme, isDark]);
-  const language = i18n.language.startsWith('vi') ? 'vi-VN' : 'en-US';
+  const language = localeTag(i18n.language);
 
   const voiceSettings = useAppStore(state => state.voiceSettings);
   const setVoiceSettings = useAppStore(state => state.setVoiceSettings);

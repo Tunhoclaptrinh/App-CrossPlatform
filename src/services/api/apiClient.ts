@@ -8,7 +8,10 @@ async function request<T = any>(
   endpoint: string,
   options: RequestOptions = {}
 ): Promise<ApiResponse<T>> {
-  const { timeout = AppConfig.API.TIMEOUT_MS, headers = {}, params, ...rest } = options;
+  const { timeout = AppConfig.API.TIMEOUT_MS, headers = {}, params, signal, ...rest } = options;
+  if (signal?.aborted) {
+    return { data: null, error: 'Request cancelled', status: 0, ok: false };
+  }
 
   let url = endpoint.startsWith('http') ? endpoint : `${AppConfig.API.BASE_URL}${endpoint}`;
 
@@ -16,7 +19,7 @@ async function request<T = any>(
     const query = new URLSearchParams(
       Object.entries(params).map(([k, v]) => [k, String(v)])
     ).toString();
-    url += (url.includes('?') ? '&' : '?') + query;
+    if (query) url += (url.includes('?') ? '&' : '?') + query;
   }
 
   const token = await appStorage.getItem<string>(STORAGE_KEYS.AUTH_TOKEN);
@@ -36,6 +39,9 @@ async function request<T = any>(
 
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), timeout);
+  // The caller can still cancel its own request; the timeout applies either way.
+  const cancel = () => controller.abort();
+  signal?.addEventListener?.('abort', cancel);
 
   try {
     const response = await fetch(url, {
@@ -68,12 +74,15 @@ async function request<T = any>(
   } catch (err: any) {
     clearTimeout(timeoutId);
     const isAbort = err.name === 'AbortError';
+    const cancelled = isAbort && Boolean(signal?.aborted);
     return {
       data: null,
-      error: isAbort ? 'Request timeout' : err.message || 'Network error',
-      status: isAbort ? 408 : 0,
+      error: cancelled ? 'Request cancelled' : isAbort ? 'Request timeout' : err.message || 'Network error',
+      status: isAbort && !cancelled ? 408 : 0,
       ok: false,
     };
+  } finally {
+    signal?.removeEventListener?.('abort', cancel);
   }
 }
 
@@ -86,7 +95,7 @@ export const apiClient = {
     return request<T>(endpoint, {
       ...options,
       method: 'POST',
-      body: body ? JSON.stringify(body) : undefined,
+      body: body === undefined ? undefined : JSON.stringify(body),
     });
   },
 
@@ -94,7 +103,7 @@ export const apiClient = {
     return request<T>(endpoint, {
       ...options,
       method: 'PUT',
-      body: body ? JSON.stringify(body) : undefined,
+      body: body === undefined ? undefined : JSON.stringify(body),
     });
   },
 
@@ -102,7 +111,7 @@ export const apiClient = {
     return request<T>(endpoint, {
       ...options,
       method: 'PATCH',
-      body: body ? JSON.stringify(body) : undefined,
+      body: body === undefined ? undefined : JSON.stringify(body),
     });
   },
 

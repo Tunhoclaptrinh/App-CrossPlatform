@@ -1,6 +1,7 @@
 import React, { useRef } from 'react';
 import { TouchableOpacity, View, Animated } from 'react-native';
 import { X } from 'lucide-react-native';
+import { useTranslation } from 'react-i18next';
 import { AppText } from '../AppText';
 import { useThemeMode } from '@/hooks/useThemeMode';
 import { haptics } from '@/utils/haptics';
@@ -24,6 +25,7 @@ const AppChipComponent: React.FC<AppChipProps> = ({
   accessibilityLabel,
 }) => {
   const { theme, isDark, globalContrast, globalShadow, reduceMotion } = useThemeMode();
+  const { t } = useTranslation();
   const resolvedContrast = contrast ?? globalContrast;
   const resolvedShadow = shadow ?? globalShadow;
 
@@ -100,7 +102,7 @@ const AppChipComponent: React.FC<AppChipProps> = ({
           onPress={handleRemove}
           hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
           style={styles.removeBtn}
-          accessibilityLabel={`Xóa ${label}`}
+          accessibilityLabel={t('common.removeItem', { label })}
         >
           <X
             size={size === 'sm' ? 12 : 14}

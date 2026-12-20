@@ -209,7 +209,7 @@ export const ThemeStudioModal: React.FC<ThemeStudioModalProps> = React.memo(({
           style={StyleSheet.absoluteFill}
           onPress={onClose}
           accessibilityRole="button"
-          accessibilityLabel="Đóng"
+          accessibilityLabel={t('common.close')}
         >
           <View
             style={[

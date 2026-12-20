@@ -26,8 +26,9 @@ export const FillValuesSheet: React.FC<FillValuesSheetProps> = ({ names, source,
   const ready = names.some(name => values[name]?.trim());
   const label = (name: string) => {
     const index = /_(\d+)$/.exec(name)?.[1];
-    const key = `evesense.workflowTemplates.fields.${index ? name.slice(0, -index.length - 1) : name}`;
-    const known = i18n.exists(key) ? t(key) : name;
+    const base = index ? name.slice(0, -index.length - 1) : name;
+    const key = `evesense.workflowTemplates.fields.${base}`;
+    const known = i18n.exists(key) ? t(key) : base;
     return index ? `${known} ${index}` : known;
   };
   const run = async (action: (filled: BlueprintSource) => Promise<void>) => {

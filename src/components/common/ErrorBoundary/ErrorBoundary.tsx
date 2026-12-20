@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import React, { Component } from 'react';
 import { View } from 'react-native';
 import { AlertTriangle, RotateCcw } from 'lucide-react-native';
@@ -54,6 +55,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
 
 const ErrorBoundaryFallback: React.FC<ErrorBoundaryFallbackProps> = ({ error, onReset }) => {
   const { theme: themeColors, isDark } = useThemeMode();
+  const { t } = useTranslation();
 
   return (
     <View style={[styles.container, isDark ? styles.containerDark : styles.containerLight]}>
@@ -68,7 +70,7 @@ const ErrorBoundaryFallback: React.FC<ErrorBoundaryFallbackProps> = ({ error, on
             { color: themeColors.text },
           ]}
         >
-          Đã Có Sự Cố Xảy Ra
+          {t('common.crashTitle')}
         </AppText>
 
         <AppText
@@ -77,11 +79,11 @@ const ErrorBoundaryFallback: React.FC<ErrorBoundaryFallbackProps> = ({ error, on
             { color: themeColors.textSecondary },
           ]}
         >
-          {error?.message || 'Ứng dụng gặp sự cố không mong muốn trong quá trình kết xuất giao diện.'}
+          {error?.message || t('common.crashMessage')}
         </AppText>
 
         <AppButton
-          title="Thử Lại"
+          title={t('common.retry')}
           variant="primary"
           size="md"
           leftIcon={<RotateCcw size={16} color="#FFFFFF" strokeWidth={2.2} />}

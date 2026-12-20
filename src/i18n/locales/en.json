@@ -2045,7 +2045,22 @@
     "theme": "Theme",
     "dark": "Dark",
     "light": "Light",
-    "moreOptions": "More options"
+    "moreOptions": "More options",
+    "removeItem": "Remove {{label}}",
+    "crashTitle": "Something went wrong",
+    "crashMessage": "The app hit an unexpected problem while drawing this screen.",
+    "gestureCard": {
+      "subtitle": "Recognises swipes in four directions and a quick double tap",
+      "swipeLeft": "👈 Swipe left",
+      "doubleTap": "⚡ Double tap",
+      "swipeRight": "Swipe right 👉"
+    },
+    "link": {
+      "unsupportedTitle": "Cannot open link",
+      "unsupportedText": "This phone cannot open: {{url}}",
+      "errorTitle": "Link error",
+      "errorText": "This link could not be opened in the browser."
+    }
   },
   "validation": {
     "required": "This field is required",

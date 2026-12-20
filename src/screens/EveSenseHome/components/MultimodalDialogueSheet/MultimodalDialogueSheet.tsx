@@ -8,7 +8,6 @@ import {
   KeyboardAvoidingView,
   Platform,
   Keyboard,
-  Share,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
@@ -33,16 +32,12 @@ import { BorderRadius } from '@/constants';
 import { parseReceiptText } from '@/services/ai';
 import { speak } from '@/services/device';
 import {
-  copyText,
-  currentLocationText,
   editImage,
   hasCaptureTools,
-  openCalendarEvent,
   recognizeText,
 } from '@/services/device/captureTools';
 import { captureDrafts, type CaptureFields, type SavedCapture } from '@/services/evesense/captureDrafts';
-import { captureFieldsError, hasCaptureFieldContent, maskWorkflowField, mergeCaptureFields, standardFieldKey, type WorkflowField } from '@/services/evesense/workflowFields';
-import { scheduleQuickReminder } from '@/services/evesense/quickReminder';
+import { captureFieldsError, hasCaptureFieldContent, mergeCaptureFields, standardFieldKey, type WorkflowField } from '@/services/evesense/workflowFields';
 import { historyFor, recordTurn, type ChatTurn } from '@/services/evesense/chatTurns';
 import { formatVnd, frequentAmounts, maskSensitive, matchSlashCommands, parseAmountDigits } from '@/services/evesense/captureText';
 import { jpegRotation, parseImageDataUri } from '@/services/evesense/media';
@@ -50,8 +45,23 @@ import { readSharedFiles, type SharedFiles } from '@/services/evesense/nativeMed
 import type { SharedContent } from '@/services/device/shareIn';
 import type { ImageAttachment } from '@/services/evesense/media';
 import type { EveSenseTemplateId, InferredIntent } from '@/types/evesense';
-import { isAiTemplate } from '@/screens/QuickTaskEditor/aiDestination';
 import { useNativeCapture } from './useNativeCapture';
+import { useQuickActions } from './useQuickActions';
+import {
+  appendDictation,
+  appendLine,
+  buildCaptureDraft,
+  canSendCapture,
+  clockTime,
+  deliverySummary,
+  maskDraft,
+  newCaptureKey,
+  sharedNotice,
+  sharedTextTrimmed,
+  TILE_TEMPLATES,
+  withAnswer,
+} from './sendState';
+import { staysOnDevice } from '../../captureDestination';
 import { useDialogueDraft } from './useDialogueDraft';
 import { CapturePhotoViewer } from '../CapturePhotoViewer';
 import { missingCaptureInput } from '../../captureRequirements';
@@ -86,12 +96,11 @@ import { OptionsPanel } from './chat/OptionsPanel';
 import { HistoryPanel, useSavedCaptures } from './chat/HistoryPanel';
 import { PhotoEditor } from './chat/PhotoEditor';
 import { PastTurns, Suggestions, TypingBubble } from './chat/Thread';
+import { localeTag } from '@/utils/localeTag';
 
 type PanelState = 'attach' | 'send' | 'options' | 'history' | 'editor' | { field: EditableField; index?: number } | { workflowKey: string } | null;
 
 const INTENTS: InferredIntent[] = ['auto', 'expense', 'inventory', 'calendar', 'incident'];
-const clockTime = (ms: number) => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, '0')}`;
-const newCaptureKey = () => `capture-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
 
 export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = ({
   visible,
@@ -226,7 +235,7 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
     setImageError(false);
   };
   const appendText = (text: string) =>
-    setInputQuestion(current => [current.trim(), text].filter(Boolean).join('\n').slice(0, 4000));
+    setInputQuestion(current => appendLine(current, text));
   const scanImage = async (image: ImageAttachment) => {
     try {
       const text = (await recognizeText(image.base64)).trim();
@@ -260,48 +269,41 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
         .then(accept)
         .catch(() => accept(image));
     },
-    text => setInputQuestion([dictationBase.current, text].filter(Boolean).join(' ').slice(0, 4000)),
+    text => setInputQuestion(appendDictation(dictationBase.current, text)),
   );
 
-  const completed = transmissionFeedback.type === 'success';
-  const savedOnDevice = completed && transmissionFeedback.delivery === 'local';
-  const configuredDestination = boundConnection ?? connections.find(item => item.id === selectedTask?.connectionId);
-  const needsAiDestination = Boolean(selectedTask && (
-    isAiTemplate(selectedTask.templateId) || selectedTask.templateId === 'ai_invoice' || selectedTask.templateId === 'shared_savings'
-  ));
-  const savedWithoutDestination = savedOnDevice && needsAiDestination && (
-    !configuredDestination || configuredDestination.provider === 'device' || !configuredDestination.webhookUrl.trim()
-  );
-  // Replace only the delivery summary; retain any reply or journal/archive warning below it.
-  const feedbackMessage = savedWithoutDestination
-    ? [t('evesense.chat.savedWithoutDestination'), ...transmissionFeedback.message.split('\n').slice(1)].join('\n')
-    : transmissionFeedback.message;
-  const completedStatus = savedOnDevice ? 'local' : transmissionFeedback.processingState ?? 'done';
+  const {
+    completed,
+    savedOnDevice,
+    message: feedbackMessage,
+    status: completedStatus,
+  } = deliverySummary({
+    feedback: transmissionFeedback,
+    selectedTask,
+    boundConnection,
+    connections,
+    savedWithoutDestinationText: t('evesense.chat.savedWithoutDestination'),
+  });
   const busy = isTransmitting || completed;
   const receipt = useMemo(
     () => (inferredIntent === 'expense' && routingMode !== 'cloud_ai' ? parseReceiptText(note) : undefined),
     [inferredIntent, note, routingMode],
   );
   textAmount.current = receipt?.totalAmount;
-  const local =
-    routingMode === 'edge_local' ||
-    (routingMode === 'hybrid_auto' && (!boundConnection || boundConnection.provider === 'device'));
+  const local = staysOnDevice(routingMode, boundConnection);
   const history = useMemo(
     () => (local ? [] : historyFor(turns, boundConnection?.id)),
     [local, turns, boundConnection?.id],
   );
-  const draft: CaptureDraft = useMemo(() => {
-    const values = Object.fromEntries(Object.entries(fields).filter(([, value]) => value));
-    return {
-      note,
-      conversation: dialogue.conversation,
-      files: media.files,
-      imageBase64: attachmentReady ? attachment?.base64 : undefined,
-      imageMimeType: attachmentReady ? attachment?.mimeType : undefined,
-      ...(history.length ? { history } : null),
-      ...(Object.keys(values).length ? { fields: values as CaptureFields } : null),
-    };
-  }, [note, dialogue.conversation, attachment, attachmentReady, media.files, fields, history]);
+  const draft: CaptureDraft = useMemo(() => buildCaptureDraft({
+    note,
+    conversation: dialogue.conversation,
+    files: media.files,
+    attachment,
+    attachmentReady,
+    history,
+    fields,
+  }), [note, dialogue.conversation, attachment, attachmentReady, media.files, fields, history]);
   /** The AI could not finish and says what it needs: a turn of the chat, not an error. */
   const question =
     transmissionFeedback.processingState === 'review_required' ? transmissionFeedback.reply : undefined;
@@ -314,22 +316,23 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
   const typingCommand = slash.length > 0 && editingId === null;
   const hasContent = Boolean((typingCommand ? notes.length : note.trim()) || attachment || media.files.length || hasCaptureFieldContent(fields));
   const invalidField = captureFieldsError(fields);
-  const canSend =
-    !busy &&
-    !closeConfirmation &&
-    !photoVisible &&
-    editingId === null &&
-    deleteMessageId === null &&
-    hasContent &&
-    !typingCommand &&
-    !imageError &&
-    (!attachment || attachmentReady) &&
-    !attachmentEditor &&
-    !media.picking &&
-    !media.audioBusy &&
-    !missing &&
-    !invalidField &&
-    !(selectedTask?.archive?.enabled && selectedTask.archive.destination === 'drive' && local);
+  const canSend = canSendCapture({
+    busy,
+    closeConfirmation,
+    photoVisible,
+    editing: editingId !== null,
+    deleting: deleteMessageId !== null,
+    hasContent,
+    typingCommand,
+    imageError,
+    attachmentPending: Boolean(attachment) && !attachmentReady,
+    attachmentEditor,
+    picking: media.picking,
+    audioBusy: media.audioBusy,
+    missingInput: Boolean(missing),
+    invalidField: Boolean(invalidField),
+    driveArchiveOffline: Boolean(selectedTask?.archive?.enabled && selectedTask.archive.destination === 'drive' && local),
+  });
   const canCommitNote = !busy && Boolean(inputQuestion.trim()) && !media.audioBusy && !media.picking;
   const recording = media.phase !== 'idle' && !media.dictating;
   const cloudConnections = connections.filter(item => item.provider !== 'device');
@@ -424,7 +427,7 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
     setDeleteMessageId(null);
     setPhotoVisible(false);
     const text = content.text?.trim() ?? '';
-    const trimmed = (inputQuestion.trim() ? inputQuestion.length + 1 : 0) + text.length > 4000;
+    const trimmed = sharedTextTrimmed(inputQuestion, text);
     if (text) appendText(text);
     const key = captureKey.current;
     const incoming = await readSharedFiles(content.files).catch(
@@ -452,17 +455,7 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
     }
     const overflow = media.addFiles(incoming.files);
     for (let index = 0; index < overflow; index += 1) incoming.rejected.push('tooMany');
-    const problems = [...new Set(incoming.rejected)].map(reason => t(`evesense.chat.shared.reasons.${reason}`));
-    setNotice(
-      [
-        problems.length
-          ? t('evesense.chat.shared.skipped', { count: incoming.rejected.length, reason: problems.join(', ') })
-          : t('evesense.chat.shared.added'),
-        trimmed ? t('evesense.chat.shared.trimmed') : '',
-      ]
-        .filter(Boolean)
-        .join(' '),
-    );
+    setNotice(sharedNotice(incoming.rejected, trimmed, t));
     // A newer share that arrived meanwhile reports for itself.
     if (importedShare.current === content) onSharedConsumed?.();
   };
@@ -647,36 +640,10 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
     if (matchSlashCommands(inputQuestion).length) setInputQuestion('');
     onSelectTemplate?.(templateId);
   };
-  const addLocation = async () => {
-    // A first fix can take many seconds, so say that something is happening.
-    setNotice(t('evesense.chat.locating'));
-    try {
-      const location = await currentLocationText();
-      if (location) {
-        setFields(current => ({ ...current, location }));
-        setNotice('');
-      } else setNotice(t('evesense.chat.locationUnavailable'));
-    } catch {
-      setNotice(t('evesense.chat.locationUnavailable'));
-    }
-  };
-  const remind = async (text: string) => {
-    const opened = await openCalendarEvent(text.split('\n')[0].slice(0, 80), text).catch(() => false);
-    if (!opened) setNotice(t('evesense.chat.calendarUnavailable'));
-  };
-  // One tap: a reminder in the app at 20:00 (or 08:00 tomorrow). The calendar app is the fallback.
-  const remindTonight = async (text: string) => {
-    const { result, label } = await scheduleQuickReminder(
-      t('evesense.localItem.reminder.title'),
-      text,
-    );
-    if (result === 'scheduled') setNotice(t('evesense.chat.reminderSet', { time: label }));
-    else await remind(text);
-  };
-  const copy = async (text: string) => {
-    if (await copyText(text).catch(() => false)) setNotice(t('evesense.chat.copied'));
-    else Share.share({ message: text }).catch(() => undefined);
-  };
+  const { addLocation, remind, remindTonight, copy } = useQuickActions({
+    setNotice,
+    onLocation: location => setFields(current => ({ ...current, location })),
+  });
   const runTile = (id: TileId) => {
     if (id === 'receipt') {
       onSelectIntent?.('expense');
@@ -686,9 +653,7 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
       scanNext.current = true;
       media.select('camera');
     } else {
-      if (id === 'stash') onSelectTemplate?.('inventory');
-      else if (id === 'schedule') onSelectTemplate?.('calendar');
-      else onSelectTemplate?.('field_report');
+      onSelectTemplate?.(TILE_TEMPLATES[id]);
       inputRef.current?.focus();
     }
   };
@@ -718,13 +683,8 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
     scrollToLatest();
     const message = dialogue.append(text);
     if (missing) return;
-    await onConfirmDispatch({
-      ...draft,
-      // A tapped answer can ask the AI to fill missing values; it is not a form submission.
-      fields: draft.fields ? { ...draft.fields, workflow: draft.fields.workflow?.map(field => field.value.trim() ? field : { ...field, required: false }) } : undefined,
-      note: [note, text].filter(Boolean).join('\n'),
-      conversation: [...(draft.conversation ?? []), { ...message, role: 'user' }],
-    });
+    // A tapped answer can ask the AI to fill missing values; it is not a form submission.
+    await onConfirmDispatch(withAnswer(draft, note, text, message));
   };
   /** A suggestion after a finished capture starts the next one, with this one as context. */
   const followUpWith = async (text: string) => {
@@ -745,19 +705,7 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
       run(value);
     }
   };
-  const masked = (): CaptureDraft => ({
-    ...draft,
-    note: maskSensitive(draft.note),
-    // History is already masked.
-    conversation: draft.conversation?.map(message => ({ ...message, text: maskSensitive(message.text) })),
-    fields: draft.fields ? {
-      ...draft.fields,
-      vendor: draft.fields.vendor ? maskSensitive(draft.fields.vendor) : undefined,
-      location: draft.fields.location ? maskSensitive(draft.fields.location) : undefined,
-      custom: draft.fields.custom?.map(field => ({ label: maskSensitive(field.label), value: maskSensitive(field.value) })),
-      workflow: draft.fields.workflow?.map(maskWorkflowField),
-    } : undefined,
-  });
+  const masked = () => maskDraft(draft);
 
   /** The short confirmation replaces the long form once a photo has been read. */
   const confirming = Boolean(
@@ -788,10 +736,10 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
   /** The workflow answered but says it wrote nothing. */
   const notWritten = completed && Boolean(transmissionFeedback.reply?.trim().startsWith('CHƯA GHI'));
   const timeOfDay = (iso: string) =>
-    new Date(iso).toLocaleTimeString(i18n.language.startsWith('vi') ? 'vi-VN' : 'en-US', { hour: '2-digit', minute: '2-digit' });
+    new Date(iso).toLocaleTimeString(localeTag(i18n.language), { hour: '2-digit', minute: '2-digit' });
   const speakReply = () => {
     const voice = useAppStore.getState().voiceSettings;
-    speak(feedbackMessage, voice.aiVoice, voice.speechRate, i18n.language.startsWith('vi') ? 'vi-VN' : 'en-US');
+    speak(feedbackMessage, voice.aiVoice, voice.speechRate, localeTag(i18n.language));
   };
   const amount = fields.amount !== undefined ? (fields.amount ? Number.isFinite(Number(fields.amount)) ? formatVnd(Number(fields.amount)) : fields.amount : undefined) : receipt?.totalAmount ? receipt.formattedAmount : undefined;
   const vendor = fields.vendor !== undefined ? fields.vendor || undefined : receipt?.vendor;

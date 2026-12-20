@@ -9,6 +9,7 @@ import { captureDrafts, type SavedCapture } from '@/services/evesense/captureDra
 import { formatVnd } from '@/services/evesense/captureText';
 import { Chip, IconButton, INTENT_ICONS, Panel, TextTabs } from './parts';
 import type { ChatStyles } from './styles';
+import { localeTag } from '@/utils/localeTag';
 
 type Filter = 'all' | 'draft' | 'sent' | 'pinned';
 
@@ -42,7 +43,7 @@ export const HistoryPanel: React.FC<{
   onClose: () => void;
 }> = ({ styles, entries, onResume, onOpenActivity, onClose }) => {
   const { t, i18n } = useTranslation();
-  const locale = i18n.language.startsWith('vi') ? 'vi-VN' : 'en-US';
+  const locale = localeTag(i18n.language);
   const [filter, setFilter] = useState<Filter>('all');
   const [query, setQuery] = useState('');
   const [removing, setRemoving] = useState<string>();
