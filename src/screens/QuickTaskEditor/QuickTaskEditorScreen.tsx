@@ -10,7 +10,7 @@ import {
   Pin,
   RotateCcw,
   Trash2,
-  Vibrate,
+  MessageSquareText,
 } from 'lucide-react-native';
 import {
   AppBadge,
@@ -401,9 +401,10 @@ export const QuickTaskEditorScreen: React.FC<QuickTaskEditorScreenProps> = ({
               />
             )}
             <SwitchRow
-              icon={Vibrate}
-              title={t('evesense.feedbackLabel')}
-              subtitle={t('evesense.feedbackDescription')}
+              testID="task-feedback-switch"
+              icon={MessageSquareText}
+              title={t('evesense.feedback.taskLabel')}
+              subtitle={t('evesense.feedback.taskHint')}
               value={draft.feedbackEnabled}
               disabled={saving}
               onValueChange={feedbackEnabled =>

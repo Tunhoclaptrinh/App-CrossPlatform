@@ -48,6 +48,7 @@ function taskFor(item: QueuedOfflineEvent, tasks: QuickTask[]): QuickTask {
     pinned: false,
     reviewBeforeRun: true,
     includeNote: true,
+    // Same default as a new task; a resend never reads anything aloud.
     feedbackEnabled: true,
     createdAt: item.queuedAt,
     updatedAt: item.queuedAt,
@@ -113,7 +114,12 @@ async function sendClaimed(
     { ...item.payload, eventId: item.payload.eventId ?? item.id, routingMode },
     { queueOnFailure: false },
   );
-  if (result.success && result.delivery !== 'local' && result.delivery !== 'queued') {
+  // Delivered: a workflow that asks for a review already has the capture, so
+  // sending it again would only duplicate it (the journal keeps its state and reply).
+  const delivered =
+    (result.success && result.delivery !== 'local' && result.delivery !== 'queued') ||
+    (result.delivery === 'remote' && result.processingState === 'review_required');
+  if (delivered) {
     await offlineQueue.markSynced(item.id);
     await offlineQueue.clearSynced();
     return { status: 'sent', result };

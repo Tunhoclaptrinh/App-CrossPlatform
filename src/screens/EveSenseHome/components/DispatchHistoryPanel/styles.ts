@@ -156,4 +156,11 @@ export const createStyles = (
       borderTopColor: theme.border,
     },
     detailTitle: { ...Typography.subtitle2, color: theme.text },
+    replyBox: {
+      gap: Spacing.xs,
+      padding: Spacing.sm,
+      borderRadius: BorderRadius.md,
+      backgroundColor: mix(theme.primary, isDark ? 0.12 : 0.05, theme.card),
+    },
+    followUps: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.xs },
   });

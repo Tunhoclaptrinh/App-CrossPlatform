@@ -7,8 +7,31 @@ import { dispatchTaskEvent } from './dispatcher';
 import type { DispatchOptions, DispatchTaskPayload, DispatchResult } from './dispatcher';
 import { dispatchWithArchive } from './archiveDispatch';
 import { contentFingerprint } from './duplicateGuard';
+import { parseSuggestions } from './chatTurns';
 
 const KEY = '@evesense_dispatch_history_v1';
+/** Longest reply kept in the journal; longer ones are cut. */
+export const REPLY_MAX_LENGTH = 2000;
+const ANSWERED = ['accepted', 'completed', 'review_required'];
+
+/**
+ * The reply a workflow wrote (`aiReply`) and its short answers, when it
+ * answered the capture; nothing for failures or on-device saves.
+ */
+export function workflowReplyOf(result: Pick<DispatchResult, 'processingState' | 'data'>): {
+  reply?: string;
+  followUps?: string[];
+} {
+  if (!ANSWERED.includes(result.processingState ?? '')) return {};
+  const data = result.data as { aiReply?: unknown } | null | undefined;
+  const text = typeof data?.aiReply === 'string' ? data.aiReply.trim() : '';
+  if (!text) return {};
+  const followUps = parseSuggestions(result.data);
+  return {
+    reply: text.slice(0, REPLY_MAX_LENGTH),
+    ...(followUps.length > 0 ? { followUps } : null),
+  };
+}
 const entrySchema = z.object({
   eventId: z.string().min(1).max(150),
   taskName: z.string().max(200),
@@ -18,6 +41,10 @@ const entrySchema = z.object({
   httpStatus: z.number().int().min(100).max(599).optional(),
   /** Hash of the sent content, for the duplicate warning; never the content itself. */
   fingerprint: z.string().regex(/^[0-9a-f]{64}$/).optional(),
+  /** The workflow's own words in its answer, kept so Activity can show them later. */
+  reply: z.string().max(REPLY_MAX_LENGTH).optional(),
+  /** Short answers the workflow offered with its reply. */
+  followUps: z.array(z.string().max(60)).max(4).optional(),
 });
 export type DispatchHistoryEntry = z.infer<typeof entrySchema>;
 export const HISTORY_CHANGED_EVENT = 'evesense.history.changed';
@@ -77,6 +104,7 @@ export async function dispatchTrackedTask(
       ),
       httpStatus: result.status,
       fingerprint: contentFingerprint(task.id, routed),
+      ...workflowReplyOf(result),
     });
     return { ...result, historySaved: true };
   } catch {
