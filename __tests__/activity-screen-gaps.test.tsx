@@ -182,12 +182,25 @@ describe('counts on the segment badges', () => {
     expect(badge('device')).toBe(3);
     await choose('device');
     expect(root().findByType(LocalQueuePanel).props.events).toEqual(events);
+    expect(byTestId('activity-banner')[0].props.title).toBe(i18n.t('evesense.activity.deviceStatTitle', { count: 3 }));
+    expect(byTestId('activity-banner')[0].props.subtitle).toBe(i18n.t('evesense.activity.deviceStatSubtitle'));
+  });
+
+  it('says nothing is waiting on an empty device tab instead of a send count', async () => {
+    readHistory.mockResolvedValue([entry('a', 'Team', Date.now())]);
+    await render();
+    await choose('device');
+    expect(byTestId('activity-banner')[0].props.title).toBe(i18n.t('evesense.activity.deviceStatTitle', { count: 0 }));
+    expect(byTestId('activity-banner')[0].props.subtitle).toBe(i18n.t('evesense.activity.deviceStatSubtitleEmpty'));
+    expect(JSON.stringify(byTestId('activity-banner')[0].props)).not.toContain(i18n.t('evesense.activity.weekSubtitle'));
   });
 
   it('shows the archive badge from the store', async () => {
     useAppStore.setState({ evidenceArchiveEntries: [{ id: 'x' }, { id: 'y' }] as never });
     await render();
     expect(badge('archive')).toBe(2);
+    await choose('archive');
+    expect(byTestId('activity-banner')[0].props.title).toBe(i18n.t('evesense.activity.archiveStatTitle', { count: 2 }));
   });
 
   it('hides empty badges', async () => {
@@ -262,7 +275,9 @@ describe('archive segment', () => {
     await choose('archive');
     expect(root().findAllByType(EvidenceArchivePanel)).toHaveLength(1);
     expect(root().findAllByType(DispatchHistoryPanel)).toHaveLength(0);
-    expect(byTestId('activity-banner')[0].props.title).toBe(i18n.t('evesense.activity.weekTitle', { count: 1 }));
+    // The archive banner counts records, not sends (one send in history, zero records).
+    expect(byTestId('activity-banner')[0].props.title).toBe(i18n.t('evesense.activity.archiveStatTitle', { count: 0 }));
+    expect(byTestId('activity-banner')[0].props.subtitle).toBe(i18n.t('evesense.activity.archiveStatSubtitle'));
     expect(byTestId('activity-week-summary')).toHaveLength(0);
     expect(actions()).toBeUndefined();
   });

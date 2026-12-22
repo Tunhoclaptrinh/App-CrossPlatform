@@ -5,6 +5,25 @@ description: Standard architectural patterns, unified state management, code con
 
 # React Native Universal Base App Skill
 
+### UI polish & QA round — 2026-12-22
+
+- Connection card: failed state shows the full message (max 3 lines) plus a fix hint and stacks
+  the status above the "Test" action; healthy state stays one line with the action beside it.
+- Destructive action next to a primary one: `variant="outline"` with `theme.errorText` border, text
+  and icon (16 px, stroke 2.4). Never two solid red buttons side by side.
+- Long read-only explanations (Security sheet): one-line `summaryKey` per fact (separate Android /
+  iOS keys), tap to expand. Update summary and body together.
+- Per-tab banners count what the tab lists (records / queued items); the 7-day send count is for the
+  Sent tab only. Routing mode copy must match `dispatcher.ts` (a test blocks the old Hybrid claim).
+- `edge_local`: a task switch must not bind that task's connection — use `destinationForPickedTask`.
+  On-device model: one deadline covers load + generation.
+- Chat draft: template switch keeps content; late photo/scan results are checked against the capture
+  key before attaching; saving a draft warns that files and recordings are not kept.
+- Core changes pending team approval: `AppButton` label `numberOfLines={1}` (Android wrapped "Gửi thử"
+  to "Gửi"); `AppBottomSheet` scroll area `flexShrink: 1` (large text could not reach the last buttons).
+- Check every UI round in light/dark, vi/en, 360 dp and system font ×1.3; store before/after shots in
+  `docs/eveSense/ho-so-du-an/bao-cao/<round>/`.
+
 ### Connection security & SRS criteria — 2026-11-29
 
 - **Real crypto** (replaces the XOR "AESP256" helper, which is no longer used for

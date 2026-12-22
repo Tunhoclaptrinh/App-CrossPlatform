@@ -89,7 +89,7 @@ import { EmptyState, type TileId } from './chat/EmptyState';
 import { FieldPanel, MAX_CUSTOM_FIELDS, type EditableField } from './chat/FieldPanel';
 import { WorkflowFieldPanel } from './chat/WorkflowFieldPanel';
 import { templateForm } from './chat/workflowForm';
-import { changePhotoForm, clearPhotoAmount } from './chat/photoFields';
+import { changePhotoForm, clearPhotoAmount, switchTemplateForm } from './chat/photoFields';
 import { AttachPanel, type AttachAction, type AttachView } from './chat/AttachPanel';
 import { SendPanel } from './chat/SendPanel';
 import { OptionsPanel } from './chat/OptionsPanel';
@@ -201,6 +201,8 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
   const scanNext = useRef(false);
   const captureKey = useRef(newCaptureKey());
   const recordedKey = useRef('');
+  /** The capture whose files-not-kept warning was already shown before hands-free. */
+  const filesWarned = useRef('');
   const saved = useSavedCaptures();
   const [turns, setTurns] = useState<ChatTurn[]>([]);
   /** Questions the AI asked about the capture being written, after which message. */
@@ -236,13 +238,17 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
   };
   const appendText = (text: string) =>
     setInputQuestion(current => appendLine(current, text));
+  /** Late photo work only lands in the capture it started for, while the chat is open. */
+  const stillCurrent = (key: string) => captureKey.current === key && visibleRef.current;
   const scanImage = async (image: ImageAttachment) => {
+    const key = captureKey.current;
     try {
       const text = (await recognizeText(image.base64)).trim();
+      if (!stillCurrent(key)) return;
       if (text) appendText(text);
       setNotice(t(text ? 'evesense.chat.photo.scanned' : 'evesense.chat.photo.noText'));
     } catch {
-      setNotice(t('evesense.chat.photo.failed'));
+      if (stillCurrent(key)) setNotice(t('evesense.chat.photo.failed'));
     }
   };
   /** Re-encoding drops the photo's location and camera details, so the rotation is applied first. */
@@ -257,7 +263,9 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
     image => {
       const wantsScan = scanNext.current;
       scanNext.current = false;
+      const key = captureKey.current;
       const accept = (next: ImageAttachment) => {
+        if (!stillCurrent(key)) return;
         showImage(next);
         if (wantsScan) scanImage(next);
       };
@@ -337,11 +345,20 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
   const recording = media.phase !== 'idle' && !media.dictating;
   const cloudConnections = connections.filter(item => item.provider !== 'device');
 
+  const previousDraft = useRef<{ visible: boolean; taskId?: string; templateId?: EveSenseTemplateId; initialNote?: string }>({ visible: false });
   useEffect(() => {
+    const previous = previousDraft.current;
+    previousDraft.current = { visible, taskId: selectedTask?.id, templateId: selectedTask?.templateId, initialNote };
     const keepPhoto = visible && wasVisible.current && confirmationTemplate.current !== undefined && confirmationTemplate.current === selectedTask?.templateId;
     confirmationTemplate.current = undefined;
     if (keepPhoto) {
       setFields(current => changePhotoForm(current, templateForm(selectedTask?.templateId, formLanguage.current)));
+      return;
+    }
+    // Only the template changed in the open chat: the same capture goes on, with the new form.
+    if (visible && previous.visible && wasVisible.current && previous.taskId === selectedTask?.id &&
+        previous.initialNote === initialNote && previous.templateId !== selectedTask?.templateId) {
+      setFields(current => switchTemplateForm(current, templateForm(selectedTask?.templateId, formLanguage.current), MAX_CUSTOM_FIELDS));
       return;
     }
     photoReadVersion.current += 1;
@@ -526,6 +543,8 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
     if (next === 'attach') setAttachView('main');
     setPanel(next);
   };
+  /** What a draft can keep: text, fields and the photo. Files and recordings are not stored. */
+  const canSaveDraft = Boolean(note.trim() || attachment || hasCaptureFieldContent(fields));
   const saveDraft = () =>
     captureDrafts.save({
       id: captureKey.current,
@@ -671,8 +690,24 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
         media.select('camera');
       }
     } else if (id === 'handsFree') {
-      if (hasContent) saveDraft().catch(() => undefined);
-      onHandsFree?.();
+      if (!hasContent) {
+        onHandsFree?.();
+        return;
+      }
+      // Files and recordings are not kept in a draft: say so once before leaving them.
+      if (media.files.length && filesWarned.current !== captureKey.current) {
+        filesWarned.current = captureKey.current;
+        setNotice(t('evesense.chatDraft.filesNotSaved'));
+        return;
+      }
+      if (!canSaveDraft) {
+        onHandsFree?.();
+        return;
+      }
+      // Leave only once the draft is safe; otherwise stay with the content and say why.
+      saveDraft()
+        .then(() => onHandsFree?.())
+        .catch(() => setNotice(t('evesense.storageError')));
     }
   };
 
@@ -867,7 +902,7 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
             title={title}
             subtitle={subtitle}
             closeDisabled={isTransmitting}
-            titleDisabled={busy || !onSelectTemplate}
+            titleDisabled={busy || !onSelectTemplate || media.dictating}
             optionsOpen={panel === 'options'}
             onClose={close}
             onTitlePress={() => openPanel('attach')}
@@ -1236,7 +1271,7 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
                 { id: 'document', disabled: busy || media.picking || media.audioBusy },
                 { id: 'record', disabled: busy || media.picking || media.audioBusy },
                 { id: 'dictate', disabled: busy || media.picking || media.audioBusy },
-                ...(onHandsFree ? [{ id: 'handsFree' as const, disabled: busy }] : []),
+                ...(onHandsFree ? [{ id: 'handsFree' as const, disabled: busy || media.audioBusy }] : []),
                 ...(hasCaptureTools() ? [{ id: 'scan' as const, disabled: busy }, { id: 'location' as const, disabled: busy }] : []),
                 { id: 'advanced', disabled: busy || media.picking || media.audioBusy },
               ]}
@@ -1401,7 +1436,8 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
           {closeConfirmation && (
             <DiscardDialog
               recording={media.audioBusy}
-              canSave={Boolean(note.trim() || attachment || hasCaptureFieldContent(fields))}
+              canSave={canSaveDraft}
+              filesNotKept={media.files.length > 0}
               disabled={isTransmitting}
               error={notice || undefined}
               onKeep={() => {

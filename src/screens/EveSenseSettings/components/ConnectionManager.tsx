@@ -445,28 +445,49 @@ export const ConnectionManager: React.FC<{ query?: string }> = ({ query = '' }: 
                   </TouchableOpacity>
                 </View>
 
-                <View style={styles.connBottomRow}>
+                {/* A failed connection stacks its message above the action so neither gets squeezed. */}
+                <View style={[styles.connBottomRow, health.health === 'error' && styles.connBottomRowStacked]}>
                   <View style={styles.statusIndicator} testID={`connection-health-${conn.id}`}>
                     <View style={[styles.healthDot, healthStyles[health.health]]} />
-                    <AppText variant="caption" color={theme.textSecondary} numberOfLines={1} style={styles.healthText}>
-                      {health.health === 'queued'
-                        ? t('evesense.connections.health.queued', { count: health.waiting })
-                        : health.health === 'untested'
-                        ? t('evesense.connections.statusUntested')
-                        : conn.lastTestMessage && health.health === (isSuccess ? 'ok' : 'error')
-                        ? conn.lastTestMessage
-                        : t(`evesense.connections.health.${health.health}`)}
-                    </AppText>
+                    <View style={styles.healthTextGroup}>
+                      {/* Errors get room for the whole message: a cut-off reason is no help. */}
+                      <AppText
+                        variant="caption"
+                        color={theme.textSecondary}
+                        numberOfLines={health.health === 'error' ? 3 : 1}
+                        style={styles.healthText}
+                      >
+                        {health.health === 'queued'
+                          ? t('evesense.connections.health.queued', { count: health.waiting })
+                          : health.health === 'untested'
+                          ? t('evesense.connections.statusUntested')
+                          : conn.lastTestMessage && health.health === (isSuccess ? 'ok' : 'error')
+                          ? conn.lastTestMessage
+                          : t(`evesense.connections.health.${health.health}`)}
+                      </AppText>
+                      {health.health === 'error' && (
+                        <AppText
+                          variant="caption"
+                          color={theme.textSecondary}
+                          style={styles.healthHint}
+                          testID={`connection-hint-${conn.id}`}
+                        >
+                          {t('evesense.connections.health.errorHint')}
+                        </AppText>
+                      )}
+                    </View>
                   </View>
 
-                  <TextLinkButton
-                    testID={`test-connection-${conn.id}`}
-                    title={isConnTesting ? t('evesense.connections.testing') : t('evesense.connections.testPing')}
-                    icon={Send}
-                    loading={isConnTesting}
-                    disabled={isConnTesting}
-                    onPress={() => handleTestCard(conn)}
-                  />
+                  <View style={[styles.testAction, health.health === 'error' && styles.testActionStacked]}>
+                    <TextLinkButton
+                      testID={`test-connection-${conn.id}`}
+                      title={isConnTesting ? t('evesense.connections.testing') : t('evesense.connections.testPing')}
+                      icon={Send}
+                      loading={isConnTesting}
+                      disabled={isConnTesting}
+                      onPress={() => handleTestCard(conn)}
+                    />
+                  </View>
                 </View>
               </AppCard>
             );
@@ -634,7 +655,7 @@ export const ConnectionManager: React.FC<{ query?: string }> = ({ query = '' }: 
               variant="tonal"
               borderRadius={BorderRadius.pill}
               disabled={isTesting === 'modal' || saving}
-              leftIcon={<ExternalLink size={14} color={theme.primary} />}
+              leftIcon={<ExternalLink size={16} color={theme.primary} strokeWidth={2.4} />}
               onPress={handleTestInModal}
               fullWidth
             />
@@ -643,10 +664,13 @@ export const ConnectionManager: React.FC<{ query?: string }> = ({ query = '' }: 
               {editingId ? (
                 <View style={styles.modalBtnCol}>
                   <AppButton
+                    testID="connection-delete"
                     title={t('common.delete')}
-                    variant="danger"
+                    variant="outline"
                     borderRadius={BorderRadius.pill}
-                    leftIcon={<Trash2 size={14} color={theme.errorText} />}
+                    style={styles.deleteBtn}
+                    textStyle={styles.deleteBtnText}
+                    leftIcon={<Trash2 size={16} color={theme.errorText} strokeWidth={2.4} />}
                     onPress={() => setDeleteConfirmId(editingId)}
                     fullWidth
                   />
@@ -666,6 +690,7 @@ export const ConnectionManager: React.FC<{ query?: string }> = ({ query = '' }: 
               )}
               <View style={styles.modalBtnCol}>
                 <AppButton
+                  testID="connection-save"
                   title={t('common.save')}
                   variant="primary"
                   borderRadius={BorderRadius.pill}

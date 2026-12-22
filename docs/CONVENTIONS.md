@@ -1,5 +1,27 @@
 # Quy Chuẩn Lập Trình & Bảo Trì (Code Conventions & Maintenance Rules)
 
+## Hoàn thiện UI & QA — 22/12/2026
+
+- Thẻ kết nối lỗi: hiện đủ lỗi (tối đa 3 dòng) kèm câu hướng dẫn; trạng thái và nút
+  "Gửi thử" xếp dọc khi lỗi để không bên nào bị ép.
+- Form kết nối: ô Header và API Key xếp dọc. Nút phá hủy đứng cạnh nút chính dùng
+  `variant="outline"` + viền/chữ/icon màu `theme.errorText`, không dùng nền đỏ đặc
+  giống nút Lưu.
+- Bảng giải thích dài (Bảo mật & dữ liệu): mỗi mục một câu tóm tắt, chạm để mở.
+  Mỗi mục có `summaryKey` riêng cho Android/iOS; đổi nội dung thì đổi cả tóm tắt.
+- Banner thống kê trên mỗi tab đếm đúng thứ tab đó liệt kê; không dùng số "đã gửi 7
+  ngày" ngoài tab Lần gửi.
+- Mô tả chế độ xử lý phải khớp `dispatcher.ts`; có test chặn câu cũ "ảnh và nội dung
+  khó mới gửi".
+- Chế độ Trên thiết bị: đổi tác vụ không được gắn kết nối của tác vụ đó
+  (`destinationForPickedTask`). AI trên máy: một hạn chung cho nạp model và sinh.
+- Bản nháp: đổi mẫu giữ nội dung; kết quả ảnh/quét về muộn kiểm cùng mã bản ghi trước
+  khi gắn; lưu nháp báo rõ tệp/ghi âm không được giữ.
+- Core (chờ duyệt): nhãn `AppButton` một dòng; vùng cuộn `AppBottomSheet` co theo
+  chiều cao bảng để chữ lớn vẫn cuộn tới nút cuối.
+- Mỗi đợt UI kiểm: sáng/tối, Việt/Anh, màn 360 dp, chữ hệ thống ×1,3. Ảnh trước/sau ở
+  `docs/eveSense/ho-so-du-an/bao-cao/<đợt>/`.
+
 ## Bảo mật kết nối & tiêu chí SRS — 29/11/2026
 
 - Mật mã thật qua module Kotlin `EveSenseCrypto` (AES-256-GCM, HMAC-SHA256, PBKDF2,

@@ -1,5 +1,12 @@
 # EveSense — Multi-Repo Decoupled Workspace
 
+## Hoàn thiện UI & QA — 22/12/2026
+
+- Kết nối lỗi hiện đủ lý do và cách sửa; nút Xóa tách hẳn khỏi nút Lưu; ô Header/API Key không còn bị cắt.
+- Bảo mật & dữ liệu gọn thành tóm tắt, chạm để xem đủ. Hoạt động đếm hồ sơ / mục chờ gửi đúng từng tab. Mô tả Hybrid và Cloud AI nói đúng điều app làm.
+- Sửa mất nội dung khi đổi mẫu, ảnh về muộn gắn nhầm nháp, rảnh tay đóng chat khi lưu lỗi, chế độ Trên thiết bị bị gửi ra webhook, AI trên máy treo khi nạp model, bảng không cuộn tới nút Lưu khi chữ lớn.
+- Báo cáo và ảnh trước/sau: `docs/eveSense/ho-so-du-an/bao-cao/ui-qa-polish-2026-12-22/`; ma trận hành vi ↔ test: `docs/eveSense/QA_BEHAVIOUR_MATRIX.md`.
+
 ## Màn chat đa năng — 10/12/2026
 
 - Một luồng duy nhất: ảnh, ghi âm, lời nhắn và thẻ **bản nháp** (loại, số tiền, nơi bán, danh mục, vị trí); chỉ gửi khi bạn xác nhận.

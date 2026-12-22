@@ -13,7 +13,14 @@ const metrics = {
 };
 let view: TestRenderer.ReactTestRenderer;
 afterEach(async () => {
-  if (view) await act(async () => view.unmount());
+  if (view) {
+    await act(async () => {
+      view.unmount();
+    });
+  }
+  await act(async () => {
+    await i18n.changeLanguage('vi');
+  });
 });
 
 test('every module listed under Advanced has its own copy in both languages', () => {
@@ -30,7 +37,9 @@ test('every module listed under Advanced has its own copy in both languages', ()
 });
 
 test('template detail labels required and optional inputs in the app language', async () => {
-  await i18n.changeLanguage('en');
+  await act(async () => {
+    await i18n.changeLanguage('en');
+  });
   await act(async () => {
     view = TestRenderer.create(
       <SafeAreaProvider initialMetrics={metrics}>
@@ -45,5 +54,4 @@ test('template detail labels required and optional inputs in the app language', 
   expect(text).toContain('Required');
   expect(text).toContain('Optional');
   expect(text).not.toContain('Bắt buộc');
-  await i18n.changeLanguage('vi');
 });

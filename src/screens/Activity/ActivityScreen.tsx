@@ -169,10 +169,20 @@ export const ActivityScreen: React.FC<ActivityScreenProps> = ({
         ),
       }}
     >
-      {segment !== 'sent' && <SceneBanner
+      {/* Each tab counts what it lists; "sent in 7 days" belongs to the Sent tab only. */}
+      {segment === 'archive' && <SceneBanner
         testID="activity-banner"
-        title={t('evesense.activity.weekTitle', { count: weekCount })}
-        subtitle={t('evesense.activity.weekSubtitle')}
+        title={t('evesense.activity.archiveStatTitle', { count: archiveCount })}
+        subtitle={t('evesense.activity.archiveStatSubtitle')}
+      />}
+      {segment === 'device' && <SceneBanner
+        testID="activity-banner"
+        title={t('evesense.activity.deviceStatTitle', { count: localEvents.length })}
+        subtitle={t(
+          localEvents.length
+            ? 'evesense.activity.deviceStatSubtitle'
+            : 'evesense.activity.deviceStatSubtitleEmpty',
+        )}
       />}
       <AppSegmentedControl<ActivitySegment>
         value={segment}

@@ -27,6 +27,18 @@ export function captureRoutingMode(
 }
 
 /**
+ * The one-off destination to set when a task is switched to automatically
+ * (e.g. a photo read as a receipt). "On device" keeps the capture on the phone:
+ * only a destination the user picks in the chat may let it go out.
+ */
+export function destinationForPickedTask(
+  routingMode: RoutingMode,
+  task: Pick<QuickTask, 'connectionId'>,
+): string | undefined {
+  return routingMode === 'edge_local' ? undefined : task.connectionId;
+}
+
+/**
  * Where a capture goes, in this order: nowhere when it stays on the phone,
  * the destination picked in the chat, the saved task's connection, a
  * connection the task's template ships for, then the first Make scenario

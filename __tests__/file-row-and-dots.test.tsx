@@ -36,7 +36,9 @@ beforeEach(() => {
   mockOnEnded = undefined;
 });
 afterEach(() => {
-  act(() => mounted.splice(0).forEach(tree => tree.unmount()));
+  act(() => {
+    mounted.splice(0).forEach(tree => tree.unmount());
+  });
   jest.restoreAllMocks();
 });
 
@@ -111,7 +113,9 @@ describe('FileRow', () => {
     await act(async () => {
       await playButton(tree).props.onPress();
     });
-    act(() => playButton(tree).props.onPress());
+    act(() => {
+      playButton(tree).props.onPress();
+    });
     await flush();
     expect(mockPlayer.dispose).toHaveBeenCalled();
     expect(mockFileSystem.unlink).toHaveBeenCalledWith('/cache/evesense-play-f-1.m4a');
@@ -123,7 +127,9 @@ describe('FileRow', () => {
     await act(async () => {
       await playButton(tree).props.onPress();
     });
-    act(() => mockOnEnded?.());
+    act(() => {
+      mockOnEnded?.();
+    });
     expect(playButton(tree).props.title).toBe(i18n.t('evesense.localItem.play'));
   });
 
@@ -156,7 +162,9 @@ describe('FileRow', () => {
     await act(async () => {
       await playButton(tree).props.onPress();
     });
-    act(() => tree.unmount());
+    act(() => {
+      tree.unmount();
+    });
     mounted.splice(mounted.indexOf(tree), 1);
     await flush();
     expect(mockPlayer.dispose).toHaveBeenCalled();
@@ -169,7 +177,11 @@ describe('PaginationDots', () => {
     jest.spyOn(haptics, 'light').mockImplementation(() => undefined);
     useAppStore.setState({ globalContrast: 'normal', themeMode: 'light' });
   });
-  afterEach(() => useAppStore.setState({ themeMode: 'dark' }));
+  afterEach(() => {
+    act(() => {
+      useAppStore.setState({ themeMode: 'dark' });
+    });
+  });
 
   const dots = (tree: TestRenderer.ReactTestRenderer) =>
     tree.root
@@ -215,7 +227,9 @@ describe('PaginationDots', () => {
     const onDotPress = jest.fn();
     const tree = mount(<PaginationDots count={3} activeIndex={0} onDotPress={onDotPress} />);
     const third = tree.root.findAll(node => node.props.accessibilityLabel === 'Trang 3' && node.props.onPress)[0];
-    act(() => third.props.onPress());
+    act(() => {
+      third.props.onPress();
+    });
     expect(onDotPress).toHaveBeenCalledWith(2);
     expect(haptics.light).toHaveBeenCalled();
   });
@@ -224,7 +238,9 @@ describe('PaginationDots', () => {
     const onDotPress = jest.fn();
     const tree = mount(<PaginationDots count={3} activeIndex={0} onDotPress={onDotPress} />);
     const first = tree.root.findAll(node => node.props.accessibilityLabel === 'Trang 1' && node.props.onPress)[0];
-    act(() => first.props.onPress());
+    act(() => {
+      first.props.onPress();
+    });
     expect(onDotPress).not.toHaveBeenCalled();
     expect(haptics.light).not.toHaveBeenCalled();
   });

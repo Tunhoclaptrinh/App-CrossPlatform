@@ -70,6 +70,7 @@ import { pinnedTasksOutsideProfiles, tasksBehindProfiles, useSensingProfiles } f
 import {
   captureRoutingMode,
   countUnsent,
+  destinationForPickedTask,
   isExpenseTemplate,
   profileForTemplate,
   resolveCaptureConnection,
@@ -539,7 +540,9 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
   /** Confirmation picked another task: same capture (same id), that task's workflow and destination. */
   const pickTask = (task: QuickTask) => {
     setSelectedTask(current => current && { ...task, id: current.id });
-    setDestinationId(task.connectionId);
+    // In "On device" mode a task switch (also the automatic one after a receipt scan)
+    // must not pull the capture out to that task's webhook.
+    setDestinationId(destinationForPickedTask(routingMode, task));
     setActiveProfile(isExpenseTemplate(task.templateId) ? 'expense' : 'auto');
   };
 

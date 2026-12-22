@@ -417,6 +417,55 @@ describe('ConnectionManager', () => {
     });
   });
 
+  describe('card and form layout (UI polish round)', () => {
+    const { StyleSheet, Text } = require('react-native');
+    const flat = (node: TestRenderer.ReactTestInstance) => StyleSheet.flatten(node.props.style) ?? {};
+    const healthTexts = (id: string) =>
+      all(props => props.testID === `connection-health-${id}`)[0].findAllByType(Text);
+
+    it('a failed connection shows its whole message, a fix hint, and the test action on its own line', async () => {
+      const message = 'Nơi nhận từ chối yêu cầu thử (mã 410). Hãy kiểm tra địa chỉ và khóa.';
+      await render([conn('a', { lastTestStatus: 'failed', lastTestMessage: message, lastTestedAt: NOW })]);
+      const [status] = healthTexts('a');
+      expect(status.props.children).toBe(message);
+      expect(status.props.numberOfLines).toBe(3);
+      expect(text()).toContain(t('evesense.connections.health.errorHint'));
+      // Stacked: status above, action right-aligned below, so neither is squeezed.
+      const row = all(props => props.testID === 'connection-health-a')[0].parent!;
+      expect(flat(row).flexDirection).toBe('column');
+      const action = byId('test-connection-a');
+      expect(action).toBeDefined();
+    });
+
+    it('a healthy connection keeps a single status line, no hint, action beside it', async () => {
+      await render([conn('b', { lastTestStatus: 'success', lastTestMessage: 'Kết nối thành công (mã 200).', lastTestedAt: NOW })]);
+      const [status] = healthTexts('b');
+      expect(status.props.numberOfLines).toBe(1);
+      expect(all(props => props.testID === 'connection-hint-b')).toHaveLength(0);
+      const row = all(props => props.testID === 'connection-health-b')[0].parent!;
+      expect(flat(row).flexDirection).toBe('row');
+    });
+
+    it('stacks the header and API key fields so neither placeholder is cut on a phone', async () => {
+      await render([conn('a')]);
+      await press(byId('edit-connection-a'));
+      const key = input(t('evesense.connections.authHeaderKey'));
+      const row = key.parent!.parent!;
+      expect(flat(row).flexDirection).not.toBe('row');
+    });
+
+    it('draws Delete as an outlined error button, unlike the filled Save', async () => {
+      await render([conn('a')]);
+      await press(byId('edit-connection-a'));
+      const del = byId('connection-delete');
+      const save = byId('connection-save');
+      expect(del.props.variant).toBe('outline');
+      expect(save.props.variant).toBe('primary');
+      expect(flat(del).borderColor).toBeDefined();
+      expect(flat(del).backgroundColor).toBe('transparent');
+    });
+  });
+
   describe('pairing by QR', () => {
     it('opens pairing with the scanned link', async () => {
       mockScan.mockResolvedValue('evesense://pair?bad');

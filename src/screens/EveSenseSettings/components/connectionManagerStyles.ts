@@ -129,25 +129,34 @@ export const createStyles = (theme: ThemeColors) =>
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
+      gap: Spacing.sm,
     },
     statusIndicator: {
       flexDirection: 'row',
-      alignItems: 'center',
+      alignItems: 'flex-start',
       gap: Spacing.xs,
       flex: 1,
+      minWidth: 0,
     },
-    healthDot: { width: 8, height: 8, borderRadius: BorderRadius.circle },
+    // Lines the dot up with the first line of text, which may now wrap.
+    healthDot: { width: 8, height: 8, borderRadius: BorderRadius.circle, marginTop: 6 },
+    healthTextGroup: { flex: 1, minWidth: 0, gap: 2 },
     healthText: { flexShrink: 1 },
+    healthHint: { flexShrink: 1, opacity: 0.85 },
+    // The test action keeps its full label; the status text wraps instead.
+    testAction: { flexShrink: 0 },
+    connBottomRowStacked: { flexDirection: 'column', alignItems: 'stretch', gap: Spacing.xs },
+    testActionStacked: { alignSelf: 'flex-end' },
     modalContent: {
       gap: Spacing.sm,
       paddingBottom: Spacing.xxl,
     },
+    // Stacked: side by side, both placeholders were cut off on phone widths.
     authRow: {
-      flexDirection: 'row',
       gap: Spacing.sm,
     },
     authInputCol: {
-      flex: 1,
+      width: '100%',
     },
     errorBox: {
       flexDirection: 'row',
@@ -183,6 +192,15 @@ export const createStyles = (theme: ThemeColors) =>
     },
     saveBtn: {
       flex: 1,
+    },
+    // Delete is outlined in the error colour so it never looks like the filled Save next to it.
+    deleteBtn: {
+      backgroundColor: 'transparent',
+      borderColor: theme.errorText,
+      borderWidth: 1.5,
+    },
+    deleteBtnText: {
+      color: theme.errorText,
     },
   });
 

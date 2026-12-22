@@ -51,18 +51,45 @@ export async function findInstalledModel(
 
 let context: LlamaContext | undefined;
 let contextPath: string | undefined;
+/** The load in progress, shared so two replies never load the same file twice. */
+let loading: { path: string; promise: Promise<LlamaContext> } | undefined;
+/** Bumped on every release; a load from an older generation is freed when it lands. */
+let generation = 0;
 
-async function ensureContext(path: string): Promise<LlamaContext> {
-  if (context && contextPath === path) return context;
-  await releaseLocalModel();
-  const { initLlama } = require('llama.rn') as typeof import('llama.rn');
-  context = await initLlama({ model: path, n_ctx: 1024, n_threads: 4, use_mlock: false });
-  contextPath = path;
-  return context;
+function ensureContext(path: string): Promise<LlamaContext> {
+  if (context && contextPath === path) return Promise.resolve(context);
+  if (loading?.path === path) return loading.promise;
+  const previous = releaseLocalModel();
+  const ticket = generation;
+  const promise = previous
+    .then(() => {
+      const { initLlama } = require('llama.rn') as typeof import('llama.rn');
+      return initLlama({ model: path, n_ctx: 1024, n_threads: 4, use_mlock: false });
+    })
+    .then(async loaded => {
+      if (ticket !== generation) {
+        // Released (or replaced) while loading: free it instead of keeping it.
+        await loaded.release().catch(() => undefined);
+        throw new Error('model released while loading');
+      }
+      context = loaded;
+      contextPath = path;
+      return loaded;
+    });
+  const entry = { path, promise };
+  loading = entry;
+  promise
+    .catch(() => undefined)
+    .then(() => {
+      if (loading === entry) loading = undefined;
+    });
+  return promise;
 }
 
-/** Frees model memory (e.g. after removing the model). */
+/** Frees model memory (e.g. after removing the model); a load still running is freed when it lands. */
 export async function releaseLocalModel() {
+  generation += 1;
+  loading = undefined;
   const current = context;
   context = undefined;
   contextPath = undefined;
@@ -137,9 +164,16 @@ export async function generateLocalReply(
   const language = noteLanguage(text, i18n.language === 'en' ? 'en' : 'vi');
   if (!installed.model.languages.includes(language)) return undefined;
   const prompt = PROMPTS[language];
+  // One limit for loading the model and writing the reply: a load that hangs
+  // must not keep the caller (and its Send button) waiting.
   let timer: ReturnType<typeof setTimeout> | undefined;
+  const deadline = new Promise<undefined>(resolve => {
+    timer = setTimeout(() => resolve(undefined), timeoutMs);
+  });
   try {
-    const llama = await ensureContext(installed.path);
+    // A load that lands after the limit stays cached for the next reply.
+    const llama = await Promise.race([ensureContext(installed.path), deadline]);
+    if (!llama) return undefined;
     const completion = llama.completion({
       messages: [
         { role: 'system', content: prompt.system },
@@ -151,11 +185,9 @@ export async function generateLocalReply(
       n_predict: 64,
       temperature: 0.2,
     });
-    const timeout = new Promise<undefined>(resolve => {
-      timer = setTimeout(() => {
-        llama.stopCompletion().catch(() => undefined);
-        resolve(undefined);
-      }, timeoutMs);
+    const timeout = deadline.then(() => {
+      llama.stopCompletion().catch(() => undefined);
+      return undefined;
     });
     const result = await Promise.race([completion, timeout]);
     const reply = result ? firstSentence(result.text) : undefined;
@@ -165,6 +197,6 @@ export async function generateLocalReply(
   } catch {
     return undefined;
   } finally {
-    if (timer) clearTimeout(timer);
+    clearTimeout(timer);
   }
 }

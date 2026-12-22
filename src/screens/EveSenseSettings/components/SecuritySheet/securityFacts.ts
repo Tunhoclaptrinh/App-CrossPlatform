@@ -15,6 +15,8 @@ export interface SecurityFact {
   titleKey: string;
   /** Relative to `evesense.`, like the title. */
   bodyKey: string;
+  /** One line shown while the item is folded. */
+  summaryKey: string;
 }
 
 const fact = (
@@ -27,6 +29,8 @@ const fact = (
   titleKey: `security.items.${id}.title`,
   bodyKey:
     section === 'ios' ? `security.ios.${id}` : `security.items.${id}.body`,
+  summaryKey:
+    section === 'ios' ? `security.iosSummary.${id}` : `security.summary.${id}`,
 });
 
 /**

@@ -732,7 +732,8 @@
         "ok": "Working",
         "queued": "{{count}} items waiting",
         "error": "Last attempt failed",
-        "untested": "Not tested"
+        "untested": "Not tested",
+        "errorHint": "Tap the pencil to fix the address or key, then test again."
       },
       "multipart": "Send as multipart (binary WebP photo)",
       "multipartHint": "Only enable if your workflow reads the metadata and media parts. The bundled Make blueprint, n8n template and Gateway read JSON.",
@@ -791,12 +792,12 @@
         "hybrid_auto": {
           "short": "Hybrid",
           "title": "Automatic hybrid",
-          "description": "Reads note text on your phone; only photos and hard cases go to the cloud. With no connection, everything stays on the phone."
+          "description": "Guesses the task type and amount on your phone, then sends the note and photo to your connection for a full read. With no connection, it only saves on the phone."
         },
         "cloud_ai": {
           "short": "Cloud AI",
           "title": "Cloud AI Only",
-          "description": "Sends everything to the cloud to read: more accurate, but needs a connection. If you are offline it waits and sends later."
+          "description": "Sends everything to the cloud to read, for better accuracy. A connection is required: without one nothing is sent; if you are offline it waits and sends later."
         },
         "edge_local": {
           "short": "On device",
@@ -890,6 +891,7 @@
       "discardWhileRecording": "Closing now will lose the current recording.",
       "discardUnsavableTitle": "Discard draft?",
       "discardUnsavableDescription": "This content cannot be saved as a draft. Closing will discard it.",
+      "filesNotSaved": "Files and recordings are not kept in the draft; only text, fields and the photo are saved.",
       "keepEditing": "Keep editing",
       "keepRecording": "Keep recording",
       "stopAndDiscard": "Stop and discard",
@@ -1455,6 +1457,11 @@
       "weekTitle": "{{count}} sent",
       "weekSubtitle": "left this phone in the last 7 days",
       "weekSummary": "Sent {{count}} times this week.",
+      "archiveStatTitle": "{{count}} records",
+      "archiveStatSubtitle": "saved on this phone",
+      "deviceStatTitle": "{{count}} items",
+      "deviceStatSubtitle": "waiting to send when online",
+      "deviceStatSubtitleEmpty": "nothing waiting to send",
       "title": "Activity",
       "subtitle": "Everything you captured",
       "sent": "Sent",
@@ -2021,7 +2028,25 @@
         "https": "When you add or edit a connection, a public HTTP address is refused. HTTP on a local network is not encrypted in transit and needs your confirmation.",
         "secrets": "The iOS version has no key vault yet: tokens and keys are stored as ordinary data in the app's private storage.",
         "backup": "The iOS version cannot create an encrypted backup yet."
-      }
+      },
+      "summary": {
+        "storage": "Only on this phone; uninstalling removes it.",
+        "sending": "Leaves the phone only when you send or share.",
+        "https": "Public addresses must use HTTPS.",
+        "signing": "HMAC-signed so the receiver can verify it.",
+        "e2ee": "Only Gateway connections are end-to-end encrypted.",
+        "secrets": "Tokens and keys are locked with Android Keystore.",
+        "backup": "Password-encrypted; no photos or history inside."
+      },
+      "iosSummary": {
+        "storage": "Only on this phone; uninstalling removes it.",
+        "sending": "The iOS version cannot send to connections yet.",
+        "https": "Public addresses must use HTTPS.",
+        "secrets": "The iOS version has no key vault yet.",
+        "backup": "The iOS version cannot create a backup yet."
+      },
+      "expand": "Show details",
+      "collapse": "Show less"
     }
   },
   "common": {
