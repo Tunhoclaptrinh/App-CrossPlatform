@@ -1,0 +1,44 @@
+import fixture from './fixtures/router-cases.json';
+import { buildRouterRequest, ROUTER_PROMPT_VERSION, type RouterTaskSpec } from '@/services/ai/cloudRouter';
+
+type Case = {
+  id: string;
+  text: string;
+  photo_text?: string;
+  has_photo?: boolean;
+  expect: { action: string | string[]; kind: string | null };
+};
+const ACTIONS = ['route', 'ask', 'chat', 'none'];
+
+test('the eval cases are well-formed and cover every action', () => {
+  expect(fixture.promptVersion).toBe(ROUTER_PROMPT_VERSION);
+  const kinds = new Set(fixture.tasks.map(task => task.kind));
+  const ids = new Set<string>();
+  const cases = fixture.cases as Case[];
+  expect(cases.length).toBeGreaterThanOrEqual(20);
+  for (const item of cases) {
+    expect(typeof item.id).toBe('string');
+    expect(ids.has(item.id)).toBe(false);
+    ids.add(item.id);
+    expect(typeof item.text).toBe('string');
+    expect(item.text.trim() || item.photo_text?.trim() || item.expect.action !== 'route').toBeTruthy();
+    for (const action of [item.expect.action].flat()) expect(ACTIONS).toContain(action);
+    if (item.expect.kind !== null) expect(kinds.has(item.expect.kind)).toBe(true);
+  }
+  const covered = new Set(cases.flatMap(item => [item.expect.action].flat()));
+  expect([...covered].sort()).toEqual([...ACTIONS].sort());
+  for (const task of fixture.tasks) {
+    expect(task.fields.every(field => typeof field.key === 'string' && typeof field.label === 'string' && typeof field.required === 'boolean')).toBe(true);
+  }
+});
+
+test('every case builds a valid request with the app builder', () => {
+  const tasks: RouterTaskSpec[] = fixture.tasks.map(task => ({
+    ...task,
+    fields: task.fields.map(field => ({ ...field, kind: 'text' as const })),
+  }));
+  for (const item of fixture.cases as Case[]) {
+    const { body } = buildRouterRequest({ tasks, text: item.text, photoText: item.photo_text, hasPhoto: item.has_photo, appLanguage: 'vi' });
+    expect(JSON.parse(body.messages[1].content).capture.text).toBeDefined();
+  }
+});

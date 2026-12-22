@@ -1,0 +1,118 @@
+#!/usr/bin/env node
+/**
+ * Prompt check for the cloud intake router (GPT-4o mini).
+ *
+ *   OPENAI_API_KEY=sk-... node scripts/eval-router.mjs
+ *
+ * Sends every case in __tests__/fixtures/router-cases.json with the same
+ * system prompt, model and strict schema as the app, then prints a pass/fail
+ * table. Without OPENAI_API_KEY it only says so and exits 0. Each run costs a
+ * few cents at most on the user's own OpenAI account.
+ *
+ * The prompt and schema are imported from src/services/ai/cloudRouter/prompt.ts
+ * (Node 22.18+ / 23.6+ reads TypeScript without a build step). The request body
+ * below mirrors buildRouterRequest in request.ts; keep the two in step.
+ */
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const apiKey = process.env.OPENAI_API_KEY?.trim();
+if (!apiKey) {
+  console.log('OPENAI_API_KEY is not set: nothing sent. Set it to run the router prompt check.');
+  process.exit(0);
+}
+
+let prompt;
+try {
+  prompt = await import(join(root, 'src/services/ai/cloudRouter/prompt.ts'));
+} catch (error) {
+  console.error('Could not load prompt.ts. Use Node 22.18+ or 23.6+ (TypeScript type stripping).', error.message);
+  process.exit(1);
+}
+const { ROUTER_MODEL, ROUTER_PROMPT_VERSION, ROUTER_SYSTEM_PROMPT, routerResponseSchema } = prompt;
+const fixture = JSON.parse(readFileSync(join(root, '__tests__/fixtures/router-cases.json'), 'utf8'));
+if (fixture.promptVersion !== ROUTER_PROMPT_VERSION) {
+  console.warn(`Note: the cases were written for prompt ${fixture.promptVersion}, the app uses ${ROUTER_PROMPT_VERSION}.`);
+}
+
+const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const pad = value => String(value).padStart(2, '0');
+const now = new Date();
+const today = { date: `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`, weekday: WEEKDAYS[now.getDay()] };
+// Same masking as maskSensitive in captureText.ts.
+const mask = text => text.replace(/(?<![\d.,])(?:\d[ -]?){8,18}\d(?![\d.,])/g, run => `••••${run.replace(/\D/g, '').slice(-3)}`);
+
+function body(item) {
+  const user = {
+    today,
+    app_language: item.app_language ?? 'vi',
+    tasks: fixture.tasks,
+    selected_task_id: item.selected_task_id ?? null,
+    capture: {
+      text: mask(item.text ?? ''),
+      photo_text: mask(item.photo_text ?? ''),
+      has_photo: Boolean(item.has_photo),
+      has_audio: Boolean(item.has_audio),
+    },
+    conversation: item.conversation ?? [],
+  };
+  return {
+    model: ROUTER_MODEL,
+    temperature: 0,
+    max_tokens: 400,
+    response_format: { type: 'json_schema', json_schema: routerResponseSchema(fixture.tasks.map(task => task.id)) },
+    messages: [
+      { role: 'system', content: ROUTER_SYSTEM_PROMPT },
+      { role: 'user', content: JSON.stringify(user) },
+    ],
+  };
+}
+
+async function ask(item) {
+  const response = await fetch('https://api.openai.com/v1/chat/completions', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
+    body: JSON.stringify(body(item)),
+    signal: AbortSignal.timeout(20_000),
+  });
+  if (!response.ok) return { error: `HTTP ${response.status}` };
+  const json = await response.json();
+  const answer = JSON.parse(json.choices?.[0]?.message?.content ?? 'null');
+  return { answer, tokens: json.usage };
+}
+
+const rows = [];
+let input = 0;
+let output = 0;
+for (const item of fixture.cases) {
+  const actions = [item.expect.action].flat();
+  try {
+    const { answer, error, tokens } = await ask(item);
+    if (error) {
+      rows.push({ id: item.id, pass: false, got: error });
+      continue;
+    }
+    input += tokens?.prompt_tokens ?? 0;
+    output += tokens?.completion_tokens ?? 0;
+    const kind = fixture.tasks.find(task => task.id === answer.task_id)?.kind ?? null;
+    const pass = actions.includes(answer.action) && (item.expect.kind === null || kind === item.expect.kind);
+    const said = answer.question ?? answer.reply ?? '';
+    rows.push({ id: item.id, pass, got: `${answer.action}/${kind ?? '-'} ${answer.confidence}`, said: said.slice(0, 60) });
+  } catch (error) {
+    rows.push({ id: item.id, pass: false, got: error.message });
+  }
+}
+
+const width = Math.max(...rows.map(row => row.id.length));
+console.log(`Router prompt ${ROUTER_PROMPT_VERSION} · ${ROUTER_MODEL} · ${today.date}\n`);
+for (const row of rows) {
+  const expected = fixture.cases.find(item => item.id === row.id).expect;
+  console.log(`${row.pass ? 'PASS' : 'FAIL'}  ${row.id.padEnd(width)}  want ${[expected.action].flat().join('|')}/${expected.kind ?? '*'}  got ${row.got}${row.said ? `  "${row.said}"` : ''}`);
+}
+const passed = rows.filter(row => row.pass).length;
+// gpt-4o-mini: about $0.15 per 1M input tokens and $0.60 per 1M output tokens.
+const cost = (input * 0.15 + output * 0.6) / 1_000_000;
+console.log(`\n${passed}/${rows.length} passed · ${input} input + ${output} output tokens ≈ $${cost.toFixed(4)}`);
+process.exit(passed === rows.length ? 0 : 1);

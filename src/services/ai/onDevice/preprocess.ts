@@ -86,13 +86,13 @@ export interface PreprocessContext {
   complete?: typeof completeWithLocalModel;
 }
 
-const MONEY_KEYS = ['total', 'amount', 'price'];
+export const MONEY_KEYS = ['total', 'amount', 'price'];
 const VENDOR_KEYS = ['merchant', 'store', 'vendor'];
 const DATE_KEYS = ['date', 'purchase_date'];
-const MONEY_TEMPLATES = new Set([
+export const MONEY_TEMPLATES = new Set([
   'expense', 'ai_invoice', 'expense_evidence', 'split_bill', 'utility_bill', 'debt_note', 'shared_savings', 'price_check',
 ]);
-const INTENT_TEMPLATES: Record<Exclude<InferredIntent, 'auto'>, string[]> = {
+export const INTENT_TEMPLATES: Record<Exclude<InferredIntent, 'auto'>, string[]> = {
   expense: ['expense', 'ai_invoice', 'expense_evidence', 'split_bill', 'utility_bill', 'shared_savings'],
   inventory: ['inventory', 'stock_count', 'medicine_cabinet', 'warranty_card'],
   calendar: ['calendar', 'follow_up', 'meeting_minutes', 'todo_list'],
