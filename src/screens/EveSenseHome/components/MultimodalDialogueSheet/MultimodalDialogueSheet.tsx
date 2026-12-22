@@ -30,6 +30,14 @@ import { TextLinkButton } from '@/screens/EveSenseShared/TextLinkButton';
 import { useThemeMode, useAppStore } from '@/hooks';
 import { BorderRadius } from '@/constants';
 import { parseReceiptText } from '@/services/ai';
+import {
+  prefillFields,
+  preprocessCapture,
+  preprocessWithRules,
+  type PreprocessInput,
+  type PreprocessResult,
+  type PreprocessSuggestion,
+} from '@/services/ai/onDevice/preprocess';
 import { speak } from '@/services/device';
 import {
   editImage,
@@ -96,11 +104,21 @@ import { OptionsPanel } from './chat/OptionsPanel';
 import { HistoryPanel, useSavedCaptures } from './chat/HistoryPanel';
 import { PhotoEditor } from './chat/PhotoEditor';
 import { PastTurns, Suggestions, TypingBubble } from './chat/Thread';
+import { AnalyzingStatus, LocalQuestion } from './chat/LocalQuestion';
 import { localeTag } from '@/utils/localeTag';
 
 type PanelState = 'attach' | 'send' | 'options' | 'history' | 'editor' | { field: EditableField; index?: number } | { workflowKey: string } | null;
 
 const INTENTS: InferredIntent[] = ['auto', 'expense', 'inventory', 'calendar', 'incident'];
+/** Wait for typing or the photo reading to settle before reading the capture again. */
+const PREPROCESS_DELAY_MS = 700;
+
+/** A question the phone asks before sending, and what the user picked. */
+interface LocalAsk {
+  text: string;
+  suggestions: PreprocessSuggestion[];
+  answer?: string;
+}
 
 export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = ({
   visible,
@@ -207,6 +225,24 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
   const [turns, setTurns] = useState<ChatTurn[]>([]);
   /** Questions the AI asked about the capture being written, after which message. */
   const [asks, setAsks] = useState<{ after: number; text: string; suggestions: string[] }[]>([]);
+  /** On-device pre-routing: photo text, the running model, its question and what it filled. */
+  const [ocrText, setOcrText] = useState('');
+  const [analyzing, setAnalyzing] = useState(false);
+  const [localAsk, setLocalAsk] = useState<LocalAsk>();
+  const preprocessRun = useRef<AbortController | undefined>(undefined);
+  const lastPreprocess = useRef<{ key: string; result: PreprocessResult } | undefined>(undefined);
+  const prefilled = useRef<Record<string, string>>({});
+  const askedLocally = useRef(new Set<string>());
+  const resetPreprocess = React.useCallback(() => {
+    preprocessRun.current?.abort();
+    preprocessRun.current = undefined;
+    lastPreprocess.current = undefined;
+    prefilled.current = {};
+    askedLocally.current = new Set();
+    setAnalyzing(false);
+    setLocalAsk(undefined);
+    setOcrText('');
+  }, []);
   const wasVisible = useRef(false);
   const keepThreadRef = useRef(keepThread);
   keepThreadRef.current = keepThread;
@@ -230,6 +266,7 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
     photoAmount.current = undefined;
     setFields(current => clearPhotoAmount(current, previousAmount));
     setReading(undefined);
+    setOcrText('');
     imageVersion.current += 1;
     setAttachmentReady(false);
     setAttachment(image);
@@ -345,6 +382,127 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
   const recording = media.phase !== 'idle' && !media.dictating;
   const cloudConnections = connections.filter(item => item.provider !== 'device');
 
+  // On-device pre-routing. Cloud AI keeps its rule: no local reading at all.
+  const taskLocked = installed.some(task => task.name === selectedTask?.name);
+  const preprocessInput = (): PreprocessInput => ({
+    text: note,
+    ocrText,
+    selectedIntent: inferredIntent,
+    templateId: selectedTask?.templateId,
+    taskLocked,
+    form: (fields.workflow ?? []).map(field => {
+      const standard = standardFieldKey(field.key);
+      return standard && fields[standard] !== undefined
+        ? { ...field, value: fields[standard]!, edited: field.edited || (standard === 'amount' && amountEdited.current) }
+        : field;
+    }),
+    amount: fields.amount,
+    tasks: (onPickTask ? installed : []).map(task => ({ id: task.id, name: task.name, templateId: task.templateId })),
+    recentAmounts: frequentAmounts(saved, fields.amount),
+  });
+  const preprocessInputRef = useRef(preprocessInput);
+  preprocessInputRef.current = preprocessInput;
+  const preprocessKey = JSON.stringify([note, ocrText, inferredIntent, selectedTask?.templateId, taskLocked]);
+  const canPreprocess = visible && !busy && routingMode !== 'cloud_ai' && Boolean(note.trim() || ocrText.trim());
+  const applyPrefill = React.useCallback((suggested: PreprocessResult['fields']) => {
+    const form = preprocessInputRef.current().form;
+    const incoming = prefillFields(form, suggested, prefilled.current)
+      .filter(item => !(standardFieldKey(item.key) === 'amount' && amountEdited.current));
+    if (!incoming.length) return;
+    for (const item of incoming) prefilled.current[item.key] = item.value;
+    setFields(current => mergeCaptureFields(current, incoming.filter(item => {
+      const field = current.workflow?.find(entry => entry.key === item.key);
+      return field && !field.edited;
+    }), false));
+  }, []);
+  useEffect(() => {
+    if (!canPreprocess) return;
+    const controller = new AbortController();
+    const timer = setTimeout(() => {
+      preprocessRun.current?.abort();
+      preprocessRun.current = controller;
+      preprocessCapture(preprocessInputRef.current(), {
+        signal: controller.signal,
+        onModelStart: () => {
+          if (!controller.signal.aborted) setAnalyzing(true);
+        },
+      })
+        .then(result => {
+          if (controller.signal.aborted) return;
+          lastPreprocess.current = { key: preprocessKey, result };
+          applyPrefill(result.fields);
+        })
+        .catch(() => undefined)
+        .finally(() => {
+          if (preprocessRun.current !== controller) return;
+          preprocessRun.current = undefined;
+          setAnalyzing(false);
+        });
+    }, PREPROCESS_DELAY_MS);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+      if (preprocessRun.current === controller) {
+        preprocessRun.current = undefined;
+        setAnalyzing(false);
+      }
+    };
+  }, [canPreprocess, preprocessKey, applyPrefill]);
+  const cancelPreprocess = () => {
+    preprocessRun.current?.abort();
+    preprocessRun.current = undefined;
+    setAnalyzing(false);
+  };
+  /**
+   * Before a send that stays on the phone, ask once for what is missing (or
+   * which kind the note is) instead of sending an incomplete capture.
+   */
+  const askBeforeSending = () => {
+    if (!local || routingMode === 'cloud_ai') return false;
+    const rules = preprocessWithRules(preprocessInputRef.current());
+    const last = lastPreprocess.current;
+    const result = last?.key === preprocessKey && last.result.question?.key === rules.question?.key && rules.question?.key === 'kind'
+      ? { ...rules, suggestions: last.result.suggestions }
+      : rules;
+    const asked = result.question;
+    // A photo not read yet (or unreadable here) may hold the amount: do not hold it back.
+    if (!asked || (asked.field && attachment && !ocrText.trim())) return false;
+    const id = asked.field ? `field:${asked.field}` : asked.key;
+    if (askedLocally.current.has(id)) return false;
+    askedLocally.current.add(id);
+    const label = fields.workflow?.find(field => field.key === asked.field)?.label ?? t('evesense.chat.fields.amount');
+    setLocalAsk({ text: t(`evesense.preprocess.ask.${asked.key}`, { field: label.toLocaleLowerCase() }), suggestions: result.suggestions ?? [] });
+    scrollToLatest();
+    return true;
+  };
+  const suggestionLabel = (item: PreprocessSuggestion) =>
+    item.kind === 'skip'
+      ? t('evesense.preprocess.skip')
+      : item.kind === 'intent'
+      ? t(`evesense.router.intents.${item.intent}`)
+      : item.label;
+  /** A tapped answer fills the form or picks the kind; it never sends. */
+  const answerLocally = (index: number) => {
+    const item = localAsk?.suggestions[index];
+    if (!item || busy) return;
+    setLocalAsk(current => current && { ...current, answer: suggestionLabel(item) });
+    if (item.kind === 'field') {
+      const standard = standardFieldKey(item.key);
+      if (standard === 'amount' || standard === 'vendor' || standard === 'category') updateStandardField(standard, item.value);
+      else setFields(current => ({ ...current, workflow: current.workflow?.map(field => field.key === item.key ? { ...field, value: item.value, edited: true } : field) }));
+      setNotice(t('evesense.preprocess.filled', { field: fields.workflow?.find(field => field.key === item.key)?.label ?? t('evesense.chat.fields.amount') }));
+    } else if (item.kind === 'task') {
+      const task = installed.find(entry => entry.id === item.taskId);
+      if (task) onPickTask?.(task);
+      if (task) setNotice(t('evesense.preprocess.picked', { task: task.name }));
+    } else if (item.kind === 'intent') {
+      onSelectIntent?.(item.intent);
+      setNotice(t('evesense.preprocess.picked', { task: t(`evesense.router.intents.${item.intent}`) }));
+    } else {
+      setNotice(t('evesense.preprocess.skipped'));
+    }
+  };
+
   const previousDraft = useRef<{ visible: boolean; taskId?: string; templateId?: EveSenseTemplateId; initialNote?: string }>({ visible: false });
   useEffect(() => {
     const previous = previousDraft.current;
@@ -371,6 +529,7 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
     wasVisible.current = visible;
     if (visible) {
       setAsks([]);
+      resetPreprocess();
       resetDialogue();
       if (initialNote) setInputQuestion(initialNote);
       setMessageMenu(null);
@@ -389,7 +548,7 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
       followLatest.current = true;
       readingEarlier.current = false;
     }
-  }, [visible, selectedTask?.id, selectedTask?.templateId, resetDialogue, initialNote, setInputQuestion]);
+  }, [visible, selectedTask?.id, selectedTask?.templateId, resetDialogue, resetPreprocess, initialNote, setInputQuestion]);
   // Reading belongs to this photo and unsent capture, never to a later image or receipt.
   useEffect(() => {
     setPickingTask(false);
@@ -404,6 +563,7 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
         if (!alive || photoReadVersion.current !== version || imageVersion.current !== imageId) return;
         const next = readPhotoText(text);
         setReading(next);
+        setOcrText(text);
         if (next.amount !== undefined) {
           const value = String(next.amount);
           setFields(current => {
@@ -557,6 +717,7 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
   /** After a successful send, writing again starts a fresh capture. */
   const startNew = (text = '') => {
     setAsks([]);
+    resetPreprocess();
     resetDialogue();
     setInputQuestion(text);
     media.files.forEach(file => media.remove(file));
@@ -576,6 +737,7 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
     setPanel(null);
     if (completed) onNewCapture?.();
     setAsks([]);
+    resetPreprocess();
     resetDialogue();
     setInputQuestion(entry.note);
     showImage(entry.image ? { ...entry.image, uri: `data:${entry.image.mimeType};base64,${entry.image.base64}` } : undefined);
@@ -731,7 +893,10 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
   };
   const confirm = async () => {
     if (completed) close();
-    else if (canSend) await onConfirmDispatch(draft);
+    else if (canSend) {
+      if (askBeforeSending()) return;
+      await onConfirmDispatch(draft);
+    }
   };
   const afterPanel = (run: (value: CaptureDraft) => unknown, value: CaptureDraft = draft) => {
     setPanel(null);
@@ -1010,6 +1175,16 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
                 {askBubbles(index)}
               </React.Fragment>
             ))}
+            {localAsk && !completed && (
+              <LocalQuestion
+                styles={styles}
+                text={localAsk.text}
+                options={localAsk.suggestions.map(suggestionLabel)}
+                answer={localAsk.answer}
+                disabled={busy}
+                onPick={answerLocally}
+              />
+            )}
 
             {imageError && !attachmentEditor && (
               <AppText accessibilityRole="alert" style={styles.error}>{t('evesense.router.imageError')}</AppText>
@@ -1169,6 +1344,7 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
           </ScrollView>
 
           <View style={styles.dock}>
+            {analyzing && !busy && <AnalyzingStatus styles={styles} onCancel={cancelPreprocess} />}
             <ComposerStatus
               styles={styles}
               invalidField={invalidField || undefined}

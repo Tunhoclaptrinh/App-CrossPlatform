@@ -5,6 +5,13 @@ description: Standard architectural patterns, unified state management, code con
 
 # React Native Universal Base App Skill
 
+### On-device preprocessing, replies, devices — 2026-12-22
+
+- On-device AI = rules first, small model as fallback, grounded output only, one deadline + cancel,
+  never auto-send or change destination, never overwrite user-edited fields.
+- Store language-neutral codes, translate at render (connection test result).
+- Keep device state (`revokedAt`, test results) out of configuration backups.
+
 ### UI polish & QA round — 2026-12-22
 
 - Connection card: failed state shows the full message (max 3 lines) plus a fix hint and stacks

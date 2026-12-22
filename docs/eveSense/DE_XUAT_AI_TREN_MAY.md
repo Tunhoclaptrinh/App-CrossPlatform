@@ -220,3 +220,26 @@ Cần một hàm trạng thái chung (ví dụ `localModelStatus()` trong `src/s
 1. **Giới hạn thời gian không bao bước nạp mô hình.** `src/services/ai/onDevice/localModel.ts:142` gọi `ensureContext` (→ `initLlama`) trước khi hẹn giờ ở `:154-159`, nên nạp mô hình chậm hoặc treo làm `generateLocalReply` chờ mãi; vì `EveSenseHomeScreen.tsx:400-403` chờ hàm này trước `finally` ở `:441-443`, nút Gửi bị kẹt ở trạng thái đang gửi. Tái hiện: test "BUG: loading the model is not covered by the reply time limit".
 2. **(Đọc code, chưa chạy trên máy) OCR có thể kéo một lần gửi ra khỏi chế độ Trên thiết bị.** Khi OCR nhận ra hoá đơn/chuyển khoản, `MultimodalDialogueSheet.tsx:402-403` gọi `onPickTask` → `EveSenseHomeScreen.tsx:540-543` đặt `destinationId = task.connectionId`; `captureRoutingMode` (`captureDestination.ts:25`) khi đó đổi `edge_local` thành `hybrid_auto`, nên lần bấm Gửi tiếp theo đi lên webhook. Tái hiện: kịch bản T11.
 3. **Mô tả Hybrid sai** (mục 2): code gửi tất cả khi có kết nối, không chỉ ảnh và "nội dung khó".
+
+---
+
+## 7. Đã làm (22/12/2026)
+
+**Yêu cầu bổ sung:** tiền xử lý (pre-routing) ngay trên máy trước khi gửi. Đây là bước *trước* router; bộ định tuyến FR-52 vẫn chạy trên cloud như cũ. Bước trên máy chỉ gợi ý giá trị và hỏi lại, không tự gửi, không đổi đích gửi, không ghi đè ô người dùng đã sửa.
+
+**Dịch vụ** `src/services/ai/onDevice/preprocess.ts` — `preprocessCapture(input, ctx)` trả về `{ intent, taskId?, confidence, fields, missing, question?, suggestions?, source: 'rules' | 'model', timedOut?, cancelled? }`.
+
+- Quy tắc trước: từ khoá loại ghi chú (`detectLocalIntent`, thêm `detectIntentCandidates` trong `localParser.ts`), `parseReceiptText`, chữ đọc từ ảnh (`readPhotoText`), và bộ đọc số tiền/ngày mới (`extractFields.ts`: không coi năm, số điện thoại, "3 cái hộp" là tiền).
+- Mô hình chỉ chạy khi cần: loại ghi chú không rõ (từ khoá của hai loại trở lên) hoặc ô tiền của mẫu còn trống, **và** đã cài Qwen3 0.6B (SmolLM2 135M không dùng cho việc này). Lời nhắc yêu cầu JSON, có `response_format` json_schema; tác vụ chỉ được chọn trong các tác vụ người dùng đã cài; mọi giá trị phải tìm thấy trong ghi chú/ảnh (`isGroundedValue`), nếu không thì bỏ. Một giới hạn 15 s cho cả nạp mô hình lẫn sinh chữ (`completeWithLocalModel` trong `localModel.ts`), có huỷ bằng `AbortSignal`; hết giờ, huỷ hay lỗi thì dùng kết quả quy tắc.
+- Câu hỏi lại tạo trên máy theo mẫu vi/en (`evesense.preprocess.ask.*`): "thiếu số tiền" (gợi ý = các số tiền có trong chữ, nếu không có thì số tiền hay dùng), "số nào là tổng" khi có nhiều số, "ghi chú này thuộc loại nào" (gợi ý = tên tác vụ của người dùng, lựa chọn của mô hình đứng đầu nhưng không tự áp dụng). Luôn có "Bỏ qua".
+
+**Màn chat** (`MultimodalDialogueSheet.tsx`, `chat/LocalQuestion.tsx`):
+
+- Sau khi gõ hoặc đọc ảnh xong (chờ 0,7 s), chạy tiền xử lý và điền sẵn các ô còn trống bằng `mergeCaptureFields(..., false)`; ô người dùng đã sửa giữ nguyên; ô do bước này điền được cập nhật khi chữ đổi.
+- Khi mô hình đang chạy hiện "Đang phân tích trên máy…" kèm nút Dừng; chưa cài mô hình thì không hiện gì (quy tắc vẫn chạy).
+- Bấm Gửi ở chế độ Trên thiết bị (hoặc Hybrid chưa có kết nối) mà còn thiếu: hiện câu hỏi trong luồng chat thay vì gửi. Chọn một gợi ý chỉ điền ô / chọn tác vụ, không gửi; mỗi câu hỏi chỉ hỏi một lần, lần Gửi sau đi bình thường. Ảnh chưa đọc xong thì không chặn vì thiếu tiền.
+- Hybrid có kết nối: không chặn, chỉ điền sẵn. Cloud AI: không đọc gì trên máy (giữ quy tắc cũ).
+
+**Kiểm thử:** `__tests__/preprocess-service.test.ts` (giá trị bịa bị loại, hết giờ quay về quy tắc, huỷ, hỏi loại bằng tên tác vụ, hỏi tiền bằng các số trong chữ, không ghi đè ô đã sửa, không gọi mạng, chưa cài mô hình thì chỉ quy tắc) và `__tests__/preprocess-sheet.test.tsx` (hỏi thay vì gửi, trả lời điền ô, bỏ qua, Hybrid có kết nối không chặn, điền sẵn, trạng thái phân tích và nút Dừng, Cloud AI không đọc).
+
+**Chưa kiểm trên máy thật:** chất lượng JSON của Qwen3 0.6B với `response_format` và thời gian chạy thực tế.

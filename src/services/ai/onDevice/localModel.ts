@@ -200,3 +200,63 @@ export async function generateLocalReply(
     clearTimeout(timer);
   }
 }
+
+export interface LocalCompletionMessage {
+  role: 'system' | 'user' | 'assistant';
+  content: string;
+}
+
+export interface LocalCompletion {
+  text?: string;
+  timedOut?: boolean;
+  cancelled?: boolean;
+}
+
+/**
+ * One completion with one limit for loading and writing, and a cancel. Never
+ * throws; on timeout or cancel the generation is stopped and no text returned.
+ */
+export async function completeWithLocalModel(
+  path: string,
+  messages: LocalCompletionMessage[],
+  {
+    timeoutMs,
+    signal,
+    nPredict = 160,
+    responseFormat,
+  }: { timeoutMs: number; signal?: AbortSignal; nPredict?: number; responseFormat?: object },
+): Promise<LocalCompletion> {
+  if (signal?.aborted) return { cancelled: true };
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let onAbort: (() => void) | undefined;
+  const stop = new Promise<'timeout' | 'cancel'>(resolve => {
+    timer = setTimeout(() => resolve('timeout'), timeoutMs);
+    onAbort = () => resolve('cancel');
+    signal?.addEventListener('abort', onAbort);
+  });
+  const ended = (reason: 'timeout' | 'cancel'): LocalCompletion =>
+    reason === 'timeout' ? { timedOut: true } : { cancelled: true };
+  try {
+    const loaded = await Promise.race([ensureContext(path), stop]);
+    if (typeof loaded === 'string') return ended(loaded);
+    const completion = loaded.completion({
+      messages,
+      enable_thinking: false,
+      n_predict: nPredict,
+      temperature: 0,
+      ...(responseFormat ? { response_format: responseFormat } : null),
+    } as Parameters<LlamaContext['completion']>[0]);
+    completion.catch(() => undefined);
+    const result = await Promise.race([completion, stop]);
+    if (typeof result === 'string') {
+      loaded.stopCompletion().catch(() => undefined);
+      return ended(result);
+    }
+    return { text: result.text };
+  } catch {
+    return {};
+  } finally {
+    clearTimeout(timer);
+    if (onAbort) signal?.removeEventListener('abort', onAbort);
+  }
+}

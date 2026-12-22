@@ -1,5 +1,12 @@
 # EveSense — Multi-Repo Decoupled Workspace
 
+## Tiền xử lý trên máy, phản hồi, thiết bị — 22/12/2026
+
+- **Tiền xử lý trên máy:** luật chạy trước; Qwen3-0.6B (nếu đã cài) chỉ chạy khi chưa rõ loại việc hoặc thiếu số tiền, tối đa 15 giây, hủy được, mọi giá trị phải có trong chữ gốc. Ở chế độ Trên thiết bị (hoặc Hybrid chưa có kết nối) thiếu số tiền thì app hỏi lại kèm gợi ý; không bao giờ tự gửi hay tự đổi nơi gửi.
+- **Phản hồi:** câu trả lời của workflow được lưu vào lịch sử (kể cả lần gửi lại tự động) và hiện ở chi tiết Hoạt động; công tắc "nhận phản hồi" của tác vụ có tác dụng thật; đọc to đúng ngôn ngữ; nút Gửi không chờ model viết câu xác nhận.
+- **Thiết bị:** đặt tên máy khi ghép Gateway, thẻ kết nối hiện tên/mã/ngày ghép; Gateway trả 401/403 thì báo bị thu hồi và mời quét QR ghép lại (gửi lại không còn đi vào kết nối đó). Danh sách/thu hồi thiết bị khác nằm ở server Gateway.
+- **Giao diện:** bỏ cắt chữ ở thẻ nháp, tiêu đề chat, lỗi gửi gần đây; tab Trên máy có nút thử lại; màu cứng đổi sang token; kết quả "Gửi thử" theo ngôn ngữ app.
+
 ## Hoàn thiện UI & QA — 22/12/2026
 
 - Kết nối lỗi hiện đủ lý do và cách sửa; nút Xóa tách hẳn khỏi nút Lưu; ô Header/API Key không còn bị cắt.

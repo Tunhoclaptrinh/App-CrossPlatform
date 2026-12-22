@@ -66,3 +66,15 @@ Bảng hành vi ↔ test: `docs/eveSense/QA_BEHAVIOUR_MATRIX.md`.
 - Hộp thoại quyền camera/mic thật; L2 trên máy chậm với ảnh 12 MP.
 - R1 với ML Kit quét hóa đơn thật (đã kiểm bằng test Home, chưa chụp thật).
 - Video thao tác: máy ảo không ghi âm thanh/haptic nên chưa quay.
+
+## 6. Đợt 2: tiền xử lý trên máy, phản hồi, thiết bị, giao diện
+
+| Ảnh | Nội dung |
+| --- | --- |
+| `10-feat-connections.jpg` | Thẻ kết nối trên nhánh mới: lỗi 410 hiện đủ, kết quả "Gửi thử" dịch lúc hiển thị |
+| `12-preprocess-question.jpg` | Trên thiết bị, ghi chú chi tiêu không có số tiền: app hỏi lại thay vì lưu luôn |
+| `13-preprocess-skipped.jpg` | Chọn "Bỏ qua": câu trả lời hiện như tin của mình, nút Lưu dùng được tiếp |
+
+Kiểm: 176 bộ / 3.703 test pass (trước khi thêm test follow-up thiết bị), không có `act(...)` hay console.error; ESLint 0/0; tsc sạch.
+
+**Chưa kiểm trên máy:** Qwen3-0.6B thật trả JSON thế nào và mất bao lâu; mục "Phản hồi" ở Hoạt động (dữ liệu cũ trên máy ảo chưa có phản hồi); tên máy lấy từ `Platform.constants` trên máy thật; Gateway thật trả 401/403.

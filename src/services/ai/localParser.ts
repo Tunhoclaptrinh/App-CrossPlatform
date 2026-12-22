@@ -6,27 +6,39 @@
 
 import type { IntentDetection, InferredIntent } from '@/types/evesense';
 
-/** Intent confidence is a heuristic score, not a calibrated probability. */
-export function detectLocalIntent(text: string): IntentDetection {
-  const normalized = text.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-    .replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().trim();
-  if (/\b(khong|dung|chua|not|never)\b/.test(normalized)) {
-    return { intent: 'auto', confidence: 0, matchedKeywords: [] };
-  }
-  const rules: Array<{ intent: Exclude<InferredIntent, 'auto'>; pattern: RegExp }> = [
-    { intent: 'expense', pattern: /\b(hoa don|chi tieu|bien lai|thanh toan|chi phi|receipt|invoice|expense)\b/g },
-    { intent: 'inventory', pattern: /\b(ghi nho do|do dac|do vat|cat o|cat trong|cat vao|de o|chia khoa|luu vi tri|inventory|remember where|stored in)\b/g },
-    { intent: 'calendar', pattern: /\b(lich hen|cuoc hen|dat lich|them lich|nhac toi|cuoc hop|hen gap|appointment|schedule|meeting|remind me)\b/g },
-    { intent: 'incident', pattern: /\b(su co|hong hoc|bi hong|tai nan|ro ri|chay no|bao hong|incident|broken|accident|leak)\b/g },
-  ];
-  const matches = rules.map(rule => ({
+const INTENT_RULES: Array<{ intent: Exclude<InferredIntent, 'auto'>; pattern: RegExp }> = [
+  { intent: 'expense', pattern: /\b(hoa don|chi tieu|bien lai|thanh toan|chi phi|receipt|invoice|expense)\b/g },
+  { intent: 'inventory', pattern: /\b(ghi nho do|do dac|do vat|cat o|cat trong|cat vao|de o|chia khoa|luu vi tri|inventory|remember where|stored in)\b/g },
+  { intent: 'calendar', pattern: /\b(lich hen|cuoc hen|dat lich|them lich|nhac toi|cuoc hop|hen gap|appointment|schedule|meeting|remind me)\b/g },
+  { intent: 'incident', pattern: /\b(su co|hong hoc|bi hong|tai nan|ro ri|chay no|bao hong|incident|broken|accident|leak)\b/g },
+];
+
+const plainText = (text: string) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+  .replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().trim();
+
+/** Kinds whose keywords appear in the text; a negated note matches nothing. */
+function intentMatches(text: string) {
+  const normalized = plainText(text);
+  if (/\b(khong|dung|chua|not|never)\b/.test(normalized)) return undefined;
+  return INTENT_RULES.map(rule => ({
     intent: rule.intent,
     keywords: normalized.match(rule.pattern) ?? [],
   })).filter(match => match.keywords.length > 0);
+}
+
+/** Intent confidence is a heuristic score, not a calibrated probability. */
+export function detectLocalIntent(text: string): IntentDetection {
+  const matches = intentMatches(text);
+  if (!matches) return { intent: 'auto', confidence: 0, matchedKeywords: [] };
   if (matches.length !== 1) {
     return { intent: 'auto', confidence: 0, matchedKeywords: matches.flatMap(match => match.keywords) };
   }
   return { intent: matches[0].intent, confidence: 0.94, matchedKeywords: matches[0].keywords };
+}
+
+/** Every kind the text could be; two or more means the keywords disagree. */
+export function detectIntentCandidates(text: string): Exclude<InferredIntent, 'auto'>[] {
+  return (intentMatches(text) ?? []).map(match => match.intent);
 }
 
 export interface ParsedReceiptEntity {

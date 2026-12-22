@@ -1,5 +1,16 @@
 # Quy Chuẩn Lập Trình & Bảo Trì (Code Conventions & Maintenance Rules)
 
+## Tiền xử lý, phản hồi, thiết bị — 22/12/2026
+
+- AI trên máy: luật trước, model sau; model chỉ được chọn trong tác vụ đã cài và
+  chỉ giữ giá trị có trong chữ gốc (`preprocess.ts`). Mọi bước tiền xử lý dùng
+  `mergeCaptureFields(..., false)`, có hạn giờ chung và AbortSignal; không tự gửi.
+- Kết quả "Gửi thử" lưu mã (`lastTestCode`, `lastTestHttpStatus`), dịch lúc hiển
+  thị bằng `connectionTestText`; không lưu câu đã dịch vào store.
+- Trạng thái thiết bị (`revokedAt`, kết quả thử) không vào bản sao lưu.
+- Phản hồi workflow lưu trong `dispatchHistory` (tối đa 2000 ký tự) qua
+  `dispatchTrackedTask`; `feedbackEnabled=false` chỉ tắt hiển thị/đọc, vẫn lưu.
+
 ## Hoàn thiện UI & QA — 22/12/2026
 
 - Thẻ kết nối lỗi: hiện đủ lỗi (tối đa 3 dòng) kèm câu hướng dẫn; trạng thái và nút
