@@ -13,6 +13,7 @@ export const createRecentRowStyles = (theme: ThemeColors) =>
       gap: Spacing.xs,
       minHeight: ControlSize.md.height,
       paddingHorizontal: Spacing.base,
+      paddingVertical: Spacing.xxs,
     },
     dot: { width: DOT, height: DOT, borderRadius: DOT / 2 },
     sent: { backgroundColor: theme.successText },
@@ -22,7 +23,7 @@ export const createRecentRowStyles = (theme: ThemeColors) =>
     local: { backgroundColor: theme.textSecondary },
     title: { ...Typography.caption, fontWeight: '700', color: theme.text, flexShrink: 1 },
     detail: { ...Typography.caption, color: theme.textSecondary },
-    error: { ...Typography.caption, color: theme.errorText, flexShrink: 1 },
+    error: { ...Typography.caption, color: theme.errorText, flexShrink: 1, flex: 1 },
     all: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xxs, marginLeft: 'auto' },
     allText: { ...Typography.caption, fontWeight: '700', color: readableAccentColor(theme) },
   });

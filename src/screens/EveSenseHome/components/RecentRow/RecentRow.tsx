@@ -8,6 +8,9 @@ import { PressableScale } from '@/screens/EveSenseShared';
 import type { RecentItem } from './recentItems';
 import { createRecentRowStyles } from './styles';
 
+/** Enough room for a full failure reason without pushing the panel around. */
+export const ERROR_LINES = 3;
+
 export interface RecentRowProps {
   latest?: RecentItem;
   /** Shown instead of the capture when the phone cannot be read. */
@@ -41,7 +44,7 @@ export const RecentRow: React.FC<RecentRowProps> = ({ latest, error, onOpen }) =
       style={styles.row}
     >
       {error ? (
-        <AppText accessibilityRole="alert" style={styles.error} numberOfLines={1}>{error}</AppText>
+        <AppText accessibilityRole="alert" style={styles.error} numberOfLines={ERROR_LINES}>{error}</AppText>
       ) : latest ? (
         <>
           <View style={[styles.dot, styles[latest.status]]} />

@@ -1,8 +1,11 @@
 import { StyleSheet } from 'react-native';
 import { BorderRadius, Palette, Spacing, Typography } from '@/constants';
+import { withAlpha } from '@/screens/EveSenseShared/color';
 
-const GLASS = 'rgba(255, 255, 255, 0.2)';
-const GLASS_BORDER = 'rgba(255, 255, 255, 0.32)';
+const GLASS = withAlpha(Palette.white, 0.2);
+const GLASS_BORDER = withAlpha(Palette.white, 0.32);
+/** Near-white text on the vivid widget surface. */
+const ON_VIVID_SOFT = withAlpha(Palette.white, 0.92);
 
 export const WIDGET_HIT_SLOP = {
   top: Spacing.sm,
@@ -47,7 +50,7 @@ export const createWidgetStyles = (color: string) =>
       borderRadius: BorderRadius.circle,
       alignItems: 'center',
       justifyContent: 'center',
-      backgroundColor: 'rgba(0, 0, 0, 0.16)',
+      backgroundColor: withAlpha(Palette.black, 0.16),
     },
     onColor: { color: Palette.white },
     textBlock: { gap: 2, marginTop: Spacing.md, paddingRight: Spacing.xl },
@@ -59,7 +62,7 @@ export const createWidgetStyles = (color: string) =>
     },
     subtitle: {
       ...Typography.caption,
-      color: 'rgba(255, 255, 255, 0.92)',
+      color: ON_VIVID_SOFT,
     },
     runBadge: {
       position: 'absolute',
@@ -93,7 +96,7 @@ export const createWidgetStyles = (color: string) =>
     },
     emptyHint: {
       ...Typography.body2,
-      color: 'rgba(255, 255, 255, 0.92)',
+      color: ON_VIVID_SOFT,
     },
     emptyAction: {
       flexDirection: 'row',

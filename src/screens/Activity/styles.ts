@@ -1,6 +1,7 @@
 import { StyleSheet } from 'react-native';
 import { BorderRadius, Palette, Spacing } from '@/constants';
 import type { ThemeColors } from '@/constants/colors';
+import { mix } from '@/screens/EveSenseShared/color';
 import { screenRhythm } from '@/screens/EveSenseShared/screenRhythm';
 
 export const createStyles = (theme: ThemeColors, isDark = false) =>
@@ -27,6 +28,16 @@ export const createStyles = (theme: ThemeColors, isDark = false) =>
       paddingBottom: Spacing.massive * 2 + Spacing.base,
       gap: Spacing.base,
     },
-    error: { color: theme.error },
+    // Same notice as the Sent tab's read error, so every tab fails the same way.
+    errorNotice: {
+      gap: Spacing.sm,
+      padding: Spacing.md,
+      borderRadius: BorderRadius.md,
+      borderLeftWidth: Spacing.xs,
+      borderLeftColor: theme.errorText,
+      backgroundColor: mix(theme.error, isDark ? 0.14 : 0.06, theme.card),
+    },
+    errorHeading: { flexDirection: 'row', alignItems: 'flex-start', gap: Spacing.sm },
+    error: { color: theme.errorText, flex: 1 },
     headerLeft: { minWidth: 0, marginRight: Spacing.sm },
   });

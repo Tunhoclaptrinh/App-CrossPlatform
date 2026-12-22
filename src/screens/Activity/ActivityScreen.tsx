@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ScrollView, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
-import { CloudUpload, FolderOpen, MessageCircleQuestion, MessagesSquare, RefreshCw, Smartphone, Trash2 } from 'lucide-react-native';
+import { CloudUpload, FolderOpen, MessageCircleQuestion, MessagesSquare, RefreshCw, Smartphone, Trash2, TriangleAlert } from 'lucide-react-native';
 import {
   AppListGroup,
   AppListItem,
@@ -13,7 +13,7 @@ import {
 } from '@/components';
 import { Spacing } from '@/constants';
 import { useAppStore, useThemeMode } from '@/hooks';
-import { SoftIcon, useTabBarIndicatorInsets, useSegmentedLook } from '@/screens/EveSenseShared';
+import { SoftIcon, TextLinkButton, useTabBarIndicatorInsets, useSegmentedLook } from '@/screens/EveSenseShared';
 import { SceneBanner } from '@/screens/EveSenseShared/appearance';
 import { hitlStore, offlineQueue, onHitlChanged, onOutboxChanged } from '@/services/evesense';
 import type { HitlRecord } from '@/services/evesense';
@@ -266,9 +266,24 @@ export const ActivityScreen: React.FC<ActivityScreenProps> = ({
 
       {segment === 'device' &&
         (localError ? (
-          <AppText accessibilityRole="alert" style={styles.error}>
-            {t('evesense.storageError')}
-          </AppText>
+          <View testID="device-read-error" style={styles.errorNotice}>
+            <View style={styles.errorHeading}>
+              <TriangleAlert size={18} color={theme.errorText} />
+              <AppText accessibilityRole="alert" style={styles.error}>
+                {t('evesense.storageError')}
+              </AppText>
+            </View>
+            <TextLinkButton
+              testID="device-read-retry"
+              title={t('common.retry')}
+              icon={RefreshCw}
+              disabled={historyLoading}
+              onPress={() => {
+                refreshLocal();
+                setRefreshKey(value => value + 1);
+              }}
+            />
+          </View>
         ) : (
           <LocalQueuePanel
             events={localEvents}

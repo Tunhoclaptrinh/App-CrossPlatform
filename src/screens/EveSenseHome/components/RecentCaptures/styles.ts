@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { BorderRadius, Palette, Spacing, Typography } from '@/constants';
+import { BorderRadius, Colors, Palette, Spacing, Typography } from '@/constants';
 import type { ThemeColors } from '@/constants/colors';
 import { mix, readableHue, withAlpha } from '@/screens/EveSenseShared';
 
@@ -11,7 +11,8 @@ export const createRecentStyles = (
   isDark: boolean,
   color: string = theme.primary,
 ) => {
-  const base = isDark ? '#181B26' : Palette.white;
+  // Opaque card colour: the glass theme makes `theme.card` translucent.
+  const base = isDark ? Colors.dark.card : Palette.white;
   const tileBg = mix(color, isDark ? 0.2 : 0.12, base);
   return StyleSheet.create({
     grid: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
@@ -71,7 +72,7 @@ export const createRecentStyles = (
       paddingHorizontal: Spacing.sm,
       paddingVertical: 2,
       borderRadius: BorderRadius.pill,
-      backgroundColor: 'rgba(0, 0, 0, 0.45)',
+      backgroundColor: withAlpha(Palette.black, 0.45),
     },
     dot: { width: 6, height: 6, borderRadius: BorderRadius.circle },
     dotSaved: { backgroundColor: Palette.emerald[500] },

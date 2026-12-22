@@ -63,7 +63,7 @@ export const DraftCard: React.FC<{
             >
               <AppText style={cardStyles.fieldLabel}>{row.label}</AppText>
               <View style={cardStyles.fieldValue}>
-                <AppText style={cardStyles.fieldValueText} numberOfLines={2}>
+                <AppText style={cardStyles.fieldValueText}>
                   {row.value}
                 </AppText>
                 {row.onPress ? <ChevronRight size={15} color={cardStyles.iconColor} /> : null}
@@ -140,7 +140,7 @@ export const DestinationPill: React.FC<{
       style={cardStyles.destinationLine}
     >
       <LockKeyhole size={13} color={cardStyles.iconColor} />
-      <AppText style={cardStyles.destinationText} numberOfLines={2}>
+      <AppText style={cardStyles.destinationText}>
         {label}
       </AppText>
       <ChevronDown size={13} color={cardStyles.iconColor} />

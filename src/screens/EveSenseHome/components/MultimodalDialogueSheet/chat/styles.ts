@@ -15,7 +15,9 @@ export const createChatStyles = (
 ) => {
   const surface = isDark ? Colors.dark : Colors.light;
   const solid = isDark ? Palette.slate[900] : Palette.white;
-  const page = isDark ? '#0B1018' : '#F8F6F8';
+  const page = surface.background;
+  // Dimmed backdrop behind panels and dialogs (slate ink, not pure black).
+  const veil = withAlpha(Palette.slate[900], 0.45);
   const accent = readableHue(theme.primary, solid);
   const onPrimary = readableOnColor(theme.primary);
   const soft = withAlpha(theme.primary, isDark ? 0.24 : 0.12);
@@ -247,14 +249,14 @@ export const createChatStyles = (
       // Panels
       overlay: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, justifyContent: 'flex-end' },
       modalOverlay: { justifyContent: 'center', paddingHorizontal: Spacing.lg },
-      modalVeil: { backgroundColor: 'rgba(43,27,42,0.4)' },
+      modalVeil: { backgroundColor: withAlpha(Palette.slate[900], 0.4) },
       panelModal: { maxHeight: '85%', borderRadius: card, backgroundColor: solid, overflow: 'hidden', ...Shadows.xl },
       modalScroll: { flexShrink: 1 },
       panelHeaderButton: { minWidth: ControlSize.md.height, minHeight: ControlSize.md.height, alignItems: 'center', justifyContent: 'center' },
       attachTiles: { flexDirection: 'row', gap: Spacing.sm },
       attachTile: { flex: 1, minHeight: Spacing.huge + Spacing.xl, alignItems: 'center', justifyContent: 'center', gap: Spacing.sm, padding: Spacing.xs },
       attachTileText: { ...Typography.body2, fontWeight: '700', color: theme.text, textAlign: 'center' },
-      veil: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: 'rgba(15, 23, 42, 0.45)' },
+      veil: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: veil },
       panel: { maxHeight: '86%', borderTopLeftRadius: card, borderTopRightRadius: card, backgroundColor: page, paddingBottom: Math.max(insets.bottom, Spacing.md) },
       panelFull: { flex: 1, backgroundColor: page, paddingTop: insets.top, paddingBottom: Math.max(insets.bottom, Spacing.md) },
       handle: { alignSelf: 'center', width: 40, height: 5, borderRadius: 3, marginTop: Spacing.sm, backgroundColor: line },
@@ -309,7 +311,7 @@ export const createChatStyles = (
     icon: theme.textSecondary,
     danger: theme.errorText,
     placeholder: surface === Colors.dark ? Palette.slate[400] : Palette.slate[500],
-    penColor: '#D92D4B',
+    penColor: Palette.rose[600],
   };
 };
 

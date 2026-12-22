@@ -52,12 +52,12 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
         onPress={onTitlePress}
       >
         <View style={styles.titleRow}>
-          <AppText testID="detected-intent" accessibilityLiveRegion="polite" style={styles.title} numberOfLines={1}>
+          <AppText testID="detected-intent" accessibilityLiveRegion="polite" style={styles.title} numberOfLines={2}>
             {title}
           </AppText>
           <ChevronDown size={14} color={styles.icon} />
         </View>
-        <AppText style={styles.subtitle} numberOfLines={1}>{subtitle}</AppText>
+        <AppText style={styles.subtitle} numberOfLines={2}>{subtitle}</AppText>
       </TouchableOpacity>
       <IconButton styles={styles} icon={History} testID="chat-history" label={t('evesense.chat.history.title')} onPress={onHistory} />
       <IconButton
