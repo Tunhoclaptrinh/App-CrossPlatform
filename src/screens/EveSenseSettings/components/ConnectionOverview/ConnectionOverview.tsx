@@ -33,9 +33,11 @@ export const ConnectionOverview: React.FC<ConnectionOverviewProps> = ({
       {connections.map(connection => {
         const provider = PROVIDERS[connection.provider] ?? PROVIDERS.custom;
         const host = webhookHost(connection.webhookUrl);
-        const state = connection.lastTestStatus ?? 'untested';
+        const state = connection.revokedAt ? 'revoked' : connection.lastTestStatus ?? 'untested';
         const detail = [provider.name, host].filter(Boolean).join(' · ');
-        const status = t(`evesense.settings.connectionState.${state}`);
+        const status = connection.revokedAt
+          ? t('evesense.device.revokedShort')
+          : t(`evesense.settings.connectionState.${state}`);
         return (
           <PressableScale
             key={connection.id}

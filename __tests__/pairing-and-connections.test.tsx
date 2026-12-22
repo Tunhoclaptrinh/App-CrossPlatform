@@ -158,6 +158,7 @@ describe('PairingSheet', () => {
       provider: 'make',
       webhookUrl: PAYLOAD.webhookUrl,
       signingSecret: PAYLOAD.secret,
+      pairedAt: expect.any(String),
     });
     expect(mockTestConnection).toHaveBeenCalledWith('conn-1');
   });
@@ -234,6 +235,8 @@ describe('PairingSheet', () => {
       encryptionEnabled: true,
       encryptionKey: 'enc',
       deviceId: 'dev-1',
+      deviceName: expect.any(String),
+      pairedAt: expect.any(String),
     });
   });
 

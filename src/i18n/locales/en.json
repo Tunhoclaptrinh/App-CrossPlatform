@@ -1,5 +1,23 @@
 {
   "evesense": {
+    "preprocess": {
+      "analyzing": "Analysing on this phone…",
+      "cancel": "Stop",
+      "skip": "Skip",
+      "skipped": "Skipped. Press Send again to send it as it is.",
+      "filled": "{{field}} filled in. Press Send when you are ready.",
+      "picked": "{{task}} selected. Press Send when you are ready.",
+      "ask": {
+        "amount": "I couldn't find the {{field}} in the note. How much was it?",
+        "amountWhich": "The note has a few amounts. Which one is the {{field}}?",
+        "kind": "What kind of note is this?"
+      }
+    },
+    "feedback": {
+      "taskLabel": "Read and show replies",
+      "taskHint": "On: the workflow's reply is shown, read aloud and the voice conversation continues. Off: only the delivery status is shown; the reply is still kept in Activity.",
+      "replyTitle": "Reply"
+    },
     "brand": "EveSense",
     "hubTitle": "My quick tasks",
     "hubHeadline": "Start with what you want to do",
@@ -1586,6 +1604,21 @@
         "sending": "Sending choice",
         "failed": "Choice not sent"
       }
+    },
+    "device": {
+      "thisDevice": "This device",
+      "nameLabel": "This device's name",
+      "nameHint": "The Gateway admin sees this name in the device list. You can change it before connecting.",
+      "unnamed": "No name (paired with an older version)",
+      "idLabel": "Device ID:",
+      "idA11y": "Device ID {{id}}. Long-press to copy.",
+      "pairedOn": "Paired on {{date}}",
+      "revoked": "The Gateway refused this device (revoked, or its keys no longer match).",
+      "revokedShort": "Refused by the Gateway",
+      "revokedHint": "Items for this destination are not resent automatically. Ask the admin for a new invite, then scan the QR to pair again.",
+      "repair": "Scan QR to pair again",
+      "repairNote": "This pairing replaces the refused connection's old keys; tasks bound to it stay as they are.",
+      "unpairNote": "Removing it here does not take this phone off the Gateway: the Gateway still lists it until an admin revokes it."
     },
     "pairing": {
       "title": "Pair a connection",

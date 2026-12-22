@@ -148,7 +148,7 @@ export const EveSenseSettingsScreen: React.FC<EveSenseSettingsScreenProps> = ({
     ),
   );
   const needCheck = shownConnections.filter(
-    connection => connection.lastTestStatus === 'failed',
+    connection => connection.lastTestStatus === 'failed' || !!connection.revokedAt,
   ).length;
   const showConnections = shownConnections.length > 0 || show.addConnection;
   const nothingFound = !showConnections && !Object.values(show).some(Boolean);

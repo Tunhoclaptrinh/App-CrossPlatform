@@ -1,5 +1,23 @@
 {
   "evesense": {
+    "preprocess": {
+      "analyzing": "Đang phân tích trên máy…",
+      "cancel": "Dừng",
+      "skip": "Bỏ qua",
+      "skipped": "Đã bỏ qua. Bấm Gửi lần nữa để gửi như hiện tại.",
+      "filled": "Đã điền {{field}}. Bấm Gửi khi bạn sẵn sàng.",
+      "picked": "Đã chọn {{task}}. Bấm Gửi khi bạn sẵn sàng.",
+      "ask": {
+        "amount": "Mình chưa thấy {{field}} trong ghi chú. Khoản này bao nhiêu?",
+        "amountWhich": "Ghi chú có vài số tiền. Đâu là {{field}}?",
+        "kind": "Ghi chú này thuộc loại nào?"
+      }
+    },
+    "feedback": {
+      "taskLabel": "Đọc và hiện câu trả lời",
+      "taskHint": "Bật: câu trả lời của quy trình được hiện, đọc to và cuộc trò chuyện bằng giọng nói tiếp tục. Tắt: chỉ hiện trạng thái gửi; câu trả lời vẫn được lưu trong Hoạt động.",
+      "replyTitle": "Phản hồi"
+    },
     "brand": "EveSense",
     "hubTitle": "Tác vụ của tôi",
     "hubHeadline": "Bắt đầu từ việc bạn muốn làm",
@@ -1579,6 +1597,21 @@
         "sending": "Đang gửi lựa chọn",
         "failed": "Lỗi gửi lựa chọn"
       }
+    },
+    "device": {
+      "thisDevice": "Thiết bị này",
+      "nameLabel": "Tên thiết bị này",
+      "nameHint": "Quản trị viên Gateway thấy tên này trong danh sách thiết bị. Bạn có thể sửa trước khi kết nối.",
+      "unnamed": "Chưa có tên (ghép nối từ bản cũ)",
+      "idLabel": "Mã thiết bị:",
+      "idA11y": "Mã thiết bị {{id}}. Nhấn giữ để sao chép.",
+      "pairedOn": "Ghép nối ngày {{date}}",
+      "revoked": "Gateway đã từ chối thiết bị này (đã bị thu hồi hoặc khóa không còn khớp).",
+      "revokedShort": "Gateway từ chối thiết bị",
+      "revokedHint": "Mục gửi tới đây không tự gửi lại. Hãy xin quản trị viên mã mời mới rồi quét QR để ghép lại.",
+      "repair": "Quét QR để ghép lại",
+      "repairNote": "Lần ghép này thay khóa cũ của kết nối bị từ chối; các tác vụ đang gán vẫn giữ nguyên.",
+      "unpairNote": "Xóa ở đây không gỡ điện thoại khỏi Gateway: Gateway vẫn liệt kê thiết bị này cho tới khi quản trị viên thu hồi nó."
     },
     "pairing": {
       "title": "Ghép nối kết nối",

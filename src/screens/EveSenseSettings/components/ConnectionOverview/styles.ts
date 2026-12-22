@@ -44,6 +44,7 @@ export const createConnectionStyles = (theme: ThemeColors, isDark: boolean) =>
     dot: { width: DOT, height: DOT, borderRadius: DOT / 2 },
     success: { backgroundColor: theme.successText },
     failed: { backgroundColor: theme.errorText },
+    revoked: { backgroundColor: theme.error },
     untested: { backgroundColor: theme.textSecondary },
     add: {
       flexDirection: 'row',

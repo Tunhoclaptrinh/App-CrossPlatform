@@ -1,3 +1,4 @@
+import { Platform } from 'react-native';
 import type { AutomationProvider } from '@/types/evesense';
 import { classifyEndpoint } from '@/services/security';
 
@@ -145,9 +146,47 @@ const optionalText = (value: unknown) =>
  * Trades a one-time Gateway invite for this device's id, token and the
  * Gateway keys. Throws GatewayClaimError with the Gateway's message on refusal.
  */
+export const DEVICE_NAME_MAX = 64;
+export const FALLBACK_DEVICE_NAME = 'EveSense Mobile';
+
+/** Trims, drops control characters and caps the length; blank → the fallback name. */
+export function cleanDeviceName(value: string | undefined): string {
+  // eslint-disable-next-line no-control-regex
+  const text = (value ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim();
+  return text.slice(0, DEVICE_NAME_MAX).trim() || FALLBACK_DEVICE_NAME;
+}
+
+/**
+ * A readable name the Gateway admin can recognise, e.g. "Google Pixel 8 · Android 16"
+ * or "iPhone · iOS 18.2". Built from the platform constants only (no extra permission).
+ */
+export function defaultDeviceName(): string {
+  const constants = (Platform.constants ?? {}) as Record<string, unknown>;
+  const text = (value: unknown) => (typeof value === 'string' ? value.trim() : '');
+  if (Platform.OS === 'android') {
+    const brand = text(constants.Brand) || text(constants.Manufacturer);
+    const model = text(constants.Model);
+    const capital = brand ? brand.charAt(0).toUpperCase() + brand.slice(1) : '';
+    const label = !model
+      ? capital
+      : capital && !model.toLowerCase().startsWith(brand.toLowerCase())
+      ? `${capital} ${model}`
+      : model;
+    const release = text(constants.Release) || String(Platform.Version ?? '');
+    return cleanDeviceName([label || 'Android', release ? `Android ${release}` : ''].filter(Boolean).join(' · '));
+  }
+  if (Platform.OS === 'ios') {
+    const idiom = text(constants.interfaceIdiom);
+    const label = idiom === 'pad' ? 'iPad' : 'iPhone';
+    const version = text(constants.osVersion) || String(Platform.Version ?? '');
+    return cleanDeviceName(version ? `${label} · iOS ${version}` : label);
+  }
+  return FALLBACK_DEVICE_NAME;
+}
+
 export async function claimGatewayInvite(
   invite: NonNullable<PairingPayload['invite']>,
-  deviceName = 'EveSense Mobile',
+  deviceName: string = FALLBACK_DEVICE_NAME,
 ): Promise<GatewayClaim> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 10_000);
@@ -155,7 +194,7 @@ export async function claimGatewayInvite(
     const response = await fetch(invite.claimUrl, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ inviteCode: invite.code, deviceName }),
+      body: JSON.stringify({ inviteCode: invite.code, deviceName: cleanDeviceName(deviceName) }),
       signal: controller.signal,
     });
     const data = (await response.json().catch(() => ({}))) as Record<string, unknown>;

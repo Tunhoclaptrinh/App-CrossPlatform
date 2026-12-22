@@ -9,6 +9,7 @@ const color = z.string().max(100).refine(value =>
 const radius = z.number().finite().min(0).max(9999).optional();
 const connection = automationConnectionSchema.omit({
   lastTestedAt: true, lastTestStatus: true, lastTestMessage: true,
+  lastTestCode: true, lastTestHttpStatus: true, revokedAt: true,
 }).superRefine((value, context) => {
   if (value.provider !== 'device') {
     try {

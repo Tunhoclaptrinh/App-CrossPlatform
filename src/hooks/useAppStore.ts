@@ -31,6 +31,7 @@ import {
   quickTaskSchema,
 } from '@/utils/evesense';
 import { testConnectionPing } from '@/services/evesense';
+import { isGatewayRefusal, onGatewayRevoked } from '@/services/evesense/deviceRevocation';
 import { parseConfigurationBackup, pickConfiguration } from '@/services/evesense/configurationBackup';
 import type { AccentColor } from '@/constants/colors';
 import { DEFAULT_HOME_APPEARANCE, parseHomeAppearance, type HomeAppearance } from '@/types/appearance';
@@ -88,6 +89,8 @@ export interface AppStoreState {
   saveConnection: (input: SaveConnectionInput) => Promise<string>;
   removeConnection: (id: string) => Promise<void>;
   testConnection: (id: string) => Promise<{ success: boolean; message: string }>;
+  /** A paired Gateway device was refused (401/403): keep the connection, flag it. */
+  markConnectionRevoked: (id: string) => Promise<void>;
 
   // Theme & Appearance
   themeMode: ThemeMode;
@@ -322,10 +325,16 @@ const initializeAppStore: StateCreator<
           signingSecret: input.signingSecret?.trim() || (existingIndex >= 0 ? getStore().connections[existingIndex].signingSecret : undefined),
           payloadFormat: input.payloadFormat ?? (existingIndex >= 0 ? getStore().connections[existingIndex].payloadFormat : undefined),
           deviceId: input.deviceId?.trim() || (existingIndex >= 0 ? getStore().connections[existingIndex].deviceId : undefined),
+          deviceName: input.deviceName?.trim() || (existingIndex >= 0 ? getStore().connections[existingIndex].deviceName : undefined),
+          pairedAt: input.pairedAt || (existingIndex >= 0 ? getStore().connections[existingIndex].pairedAt : undefined),
+          // A fresh pairing replaces the refused device credentials.
+          revokedAt: input.pairedAt || existingIndex < 0 ? undefined : getStore().connections[existingIndex].revokedAt,
           createdAt: existingIndex >= 0 ? getStore().connections[existingIndex].createdAt : now,
           updatedAt: now,
           lastTestedAt: existingIndex >= 0 ? getStore().connections[existingIndex].lastTestedAt : undefined,
           lastTestStatus: existingIndex >= 0 ? getStore().connections[existingIndex].lastTestStatus : undefined,
+          lastTestCode: existingIndex >= 0 ? getStore().connections[existingIndex].lastTestCode : undefined,
+          lastTestHttpStatus: existingIndex >= 0 ? getStore().connections[existingIndex].lastTestHttpStatus : undefined,
           lastTestMessage: existingIndex >= 0 ? getStore().connections[existingIndex].lastTestMessage : undefined,
         };
         const nextConnections = existingIndex >= 0
@@ -355,18 +364,32 @@ const initializeAppStore: StateCreator<
         }
         const result = await testConnectionPing(connection);
         const now = new Date().toISOString();
+        const refused = isGatewayRefusal(connection, result.status);
         const nextConnections = getStore().connections.map(c =>
           c.id === id
             ? {
                 ...c,
                 lastTestedAt: now,
                 lastTestStatus: result.success ? ('success' as const) : ('failed' as const),
-                lastTestMessage: result.message,
+                // Stored as a code so the text follows the current language.
+                lastTestCode: result.code,
+                lastTestHttpStatus: result.status,
+                // Only a result without a code keeps the sentence (shown as is).
+                lastTestMessage: result.code ? undefined : result.message,
+                revokedAt: refused ? c.revokedAt ?? now : result.success ? undefined : c.revokedAt,
               }
             : c,
         );
         await api.setState({ connections: nextConnections });
         return result;
+      },
+      markConnectionRevoked: async id => {
+        const current = getStore().connections;
+        if (!current.some(c => c.id === id && !c.revokedAt)) return;
+        const now = new Date().toISOString();
+        await api.setState({
+          connections: current.map(c => (c.id === id ? { ...c, revokedAt: now } : c)),
+        });
       },
       themeMode: 'dark',
       setThemeMode: (mode: ThemeMode) => set({ themeMode: mode }),
@@ -610,3 +633,8 @@ const initializeAppStore: StateCreator<
 };
 
 export const useAppStore = create<AppStoreState>()(initializeAppStore);
+
+// A send refused by the Gateway (401/403) flags the paired device in Settings.
+onGatewayRevoked(id => {
+  useAppStore.getState().markConnectionRevoked(id).catch(() => undefined);
+});

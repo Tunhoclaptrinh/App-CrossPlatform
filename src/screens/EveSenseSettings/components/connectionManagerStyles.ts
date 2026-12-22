@@ -144,7 +144,8 @@ export const createStyles = (theme: ThemeColors) =>
     healthText: { flexShrink: 1 },
     healthHint: { flexShrink: 1, opacity: 0.85 },
     // The test action keeps its full label; the status text wraps instead.
-    testAction: { flexShrink: 0 },
+    testAction: { flexShrink: 0, flexDirection: 'row', alignItems: 'center', gap: Spacing.md },
+    revokedText: { color: theme.errorText, fontWeight: '600' },
     connBottomRowStacked: { flexDirection: 'column', alignItems: 'stretch', gap: Spacing.xs },
     testActionStacked: { alignSelf: 'flex-end' },
     modalContent: {
@@ -210,4 +211,5 @@ export const healthStyles = StyleSheet.create({
   queued: { backgroundColor: Palette.amber[500] },
   error: { backgroundColor: Palette.rose[500] },
   untested: { backgroundColor: Palette.slate[400] },
+  revoked: { backgroundColor: Palette.rose[700] },
 });

@@ -456,11 +456,13 @@ describe('dispatcher', () => {
     test('non-HTTP addresses and unparsable HTTP addresses are invalid', async () => {
       await expect(testConnectionPing({ provider: 'make', webhookUrl: 'ftp://x.test' })).resolves.toEqual({
         success: false,
+        code: 'invalidUrl',
         message: err('invalidUrl'),
       });
       await expect(testConnectionPing({ provider: 'make', webhookUrl: '   ' })).resolves.toMatchObject({ success: false });
       await expect(testConnectionPing({ provider: 'make', webhookUrl: 'https://' })).resolves.toEqual({
         success: false,
+        code: 'invalidUrl',
         message: err('invalidUrl'),
       });
       expect(fetchMock).not.toHaveBeenCalled();
@@ -471,9 +473,9 @@ describe('dispatcher', () => {
       abort.name = 'AbortError';
       fetchMock.mockRejectedValueOnce(abort).mockRejectedValueOnce(new CryptoUnavailableError()).mockRejectedValueOnce('boom');
       const input = { provider: 'make' as const, webhookUrl: make.webhookUrl };
-      await expect(testConnectionPing(input)).resolves.toEqual({ success: false, message: err('timeout', { seconds: 10 }) });
-      await expect(testConnectionPing(input)).resolves.toEqual({ success: false, message: err('cryptoUnavailable') });
-      await expect(testConnectionPing(input)).resolves.toEqual({ success: false, message: err('network') });
+      await expect(testConnectionPing(input)).resolves.toEqual({ success: false, code: 'timeout', message: err('timeout', { seconds: 10 }) });
+      await expect(testConnectionPing(input)).resolves.toEqual({ success: false, code: 'cryptoUnavailable', message: err('cryptoUnavailable') });
+      await expect(testConnectionPing(input)).resolves.toEqual({ success: false, code: 'network', message: err('network') });
     });
   });
 

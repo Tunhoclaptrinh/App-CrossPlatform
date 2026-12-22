@@ -3,7 +3,7 @@ import {
   getEveSenseTemplate,
   QUICK_TASK_NAME_MAX_LENGTH,
 } from '@/constants/evesenseTemplates';
-import { AUTOMATION_PROVIDERS, EVE_SENSE_TEMPLATE_IDS } from '@/types/evesense';
+import { AUTOMATION_PROVIDERS, CONNECTION_TEST_CODES, EVE_SENSE_TEMPLATE_IDS } from '@/types/evesense';
 import type { AutomationConnection, EvidenceArchiveEntry, QuickTask, QuickTaskErrorCode } from '@/types/evesense';
 
 export class QuickTaskError extends Error {
@@ -69,10 +69,16 @@ export const automationConnectionSchema = z.object({
   signingSecret: z.string().optional(),
   payloadFormat: z.enum(['json', 'multipart']).optional(),
   deviceId: z.string().optional(),
+  deviceName: z.string().max(100).optional(),
+  pairedAt: z.string().optional(),
+  revokedAt: z.string().optional(),
   createdAt: z.string(),
   updatedAt: z.string(),
   lastTestedAt: z.string().optional(),
   lastTestStatus: z.enum(['success', 'failed']).optional(),
+  // An unknown code from a newer version is dropped, never the whole connection.
+  lastTestCode: z.enum(CONNECTION_TEST_CODES).optional().catch(undefined),
+  lastTestHttpStatus: z.number().int().optional().catch(undefined),
   lastTestMessage: z.string().optional(),
 });
 

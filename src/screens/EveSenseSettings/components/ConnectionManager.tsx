@@ -36,6 +36,7 @@ import type {
 } from '@/types/evesense';
 import {
   connectionHealth,
+  connectionTestText,
   offlineQueue,
   onOutboxChanged,
   testConnectionPing,
@@ -54,6 +55,7 @@ import { generateId } from '@/utils/id';
 import { useSegmentedLook } from '@/screens/EveSenseShared/segmented';
 
 import { PROVIDERS, ProviderMark, webhookHost } from './ConnectionOverview/ProviderMark';
+import { DeviceInfo } from './ConnectionOverview/DeviceInfo';
 import { matchesSettings } from '../settingsSearch';
 import { createStyles, healthStyles } from './connectionManagerStyles';
 import { useSolidSheetStyle } from '@/screens/EveSenseShared/solidSheet';
@@ -84,8 +86,11 @@ export const ConnectionManager: React.FC<{ query?: string }> = ({ query = '' }: 
   const [lanConfirmVisible, setLanConfirmVisible] = useState(false);
   const pairing = usePairingState();
   const [scanMessage, setScanMessage] = useState<string | null>(null);
-  const scanPairing = async () => {
+  /** A refused Gateway connection being paired again from its card. */
+  const [replaceId, setReplaceId] = useState<string | null>(null);
+  const scanPairing = async (repairId: string | null = null) => {
     setScanMessage(null);
+    setReplaceId(repairId);
     try {
       const raw = await scanQrCode();
       if (raw === 'unavailable') setScanMessage(t('evesense.pairing.scanUnavailable'));
@@ -340,6 +345,11 @@ export const ConnectionManager: React.FC<{ query?: string }> = ({ query = '' }: 
     }
   };
 
+  const editingConnection = editingId ? connections.find(c => c.id === editingId) : undefined;
+  const deletingConnection = deleteConfirmId ? connections.find(c => c.id === deleteConfirmId) : undefined;
+  // No device API on this side: removing here does not take the phone off the Gateway list.
+  const deletingPaired = deletingConnection?.provider === 'gateway' && Boolean(deletingConnection.deviceId);
+
   const handleDeleteConfirmed = async () => {
     if (!deleteConfirmId) return;
     try {
@@ -366,7 +376,7 @@ export const ConnectionManager: React.FC<{ query?: string }> = ({ query = '' }: 
           testID="scan-pairing-qr"
           title={t('evesense.pairing.scan')}
           icon={ScanQrCode}
-          onPress={scanPairing}
+          onPress={() => scanPairing()}
         />
       </View>
       {scanMessage && (
@@ -411,6 +421,9 @@ export const ConnectionManager: React.FC<{ query?: string }> = ({ query = '' }: 
             const isConnTesting = isTesting === conn.id;
             const isSuccess = conn.lastTestStatus === 'success';
             const health = connectionHealth(conn, { connections, tasks, queue, history });
+            const testText = connectionTestText(conn, t);
+            const revoked = health.health === 'revoked';
+            const stacked = health.health === 'error' || revoked;
 
             return (
               <AppCard key={conn.id} surface="theme" variant="glass" shadow="sm" gap="sm" style={styles.connCard}>
@@ -445,8 +458,10 @@ export const ConnectionManager: React.FC<{ query?: string }> = ({ query = '' }: 
                   </TouchableOpacity>
                 </View>
 
+                <DeviceInfo connection={conn} testID={`connection-device-${conn.id}`} />
+
                 {/* A failed connection stacks its message above the action so neither gets squeezed. */}
-                <View style={[styles.connBottomRow, health.health === 'error' && styles.connBottomRowStacked]}>
+                <View style={[styles.connBottomRow, stacked && styles.connBottomRowStacked]}>
                   <View style={styles.statusIndicator} testID={`connection-health-${conn.id}`}>
                     <View style={[styles.healthDot, healthStyles[health.health]]} />
                     <View style={styles.healthTextGroup}>
@@ -454,17 +469,30 @@ export const ConnectionManager: React.FC<{ query?: string }> = ({ query = '' }: 
                       <AppText
                         variant="caption"
                         color={theme.textSecondary}
-                        numberOfLines={health.health === 'error' ? 3 : 1}
-                        style={styles.healthText}
+                        numberOfLines={stacked ? 3 : 1}
+                        style={[styles.healthText, revoked && styles.revokedText]}
+                        testID={`connection-status-${conn.id}`}
                       >
-                        {health.health === 'queued'
+                        {revoked
+                          ? t('evesense.device.revoked')
+                          : health.health === 'queued'
                           ? t('evesense.connections.health.queued', { count: health.waiting })
                           : health.health === 'untested'
                           ? t('evesense.connections.statusUntested')
-                          : conn.lastTestMessage && health.health === (isSuccess ? 'ok' : 'error')
-                          ? conn.lastTestMessage
+                          : testText && health.health === (isSuccess ? 'ok' : 'error')
+                          ? testText
                           : t(`evesense.connections.health.${health.health}`)}
                       </AppText>
+                      {revoked && (
+                        <AppText
+                          variant="caption"
+                          color={theme.textSecondary}
+                          style={styles.healthHint}
+                          testID={`connection-hint-${conn.id}`}
+                        >
+                          {t('evesense.device.revokedHint')}
+                        </AppText>
+                      )}
                       {health.health === 'error' && (
                         <AppText
                           variant="caption"
@@ -478,7 +506,15 @@ export const ConnectionManager: React.FC<{ query?: string }> = ({ query = '' }: 
                     </View>
                   </View>
 
-                  <View style={[styles.testAction, health.health === 'error' && styles.testActionStacked]}>
+                  <View style={[styles.testAction, stacked && styles.testActionStacked]}>
+                    {revoked && (
+                      <TextLinkButton
+                        testID={`repair-connection-${conn.id}`}
+                        title={t('evesense.device.repair')}
+                        icon={ScanQrCode}
+                        onPress={() => scanPairing(conn.id)}
+                      />
+                    )}
                     <TextLinkButton
                       testID={`test-connection-${conn.id}`}
                       title={isConnTesting ? t('evesense.connections.testing') : t('evesense.connections.testPing')}
@@ -591,6 +627,10 @@ export const ConnectionManager: React.FC<{ query?: string }> = ({ query = '' }: 
               value={multipart}
               onValueChange={setMultipart}
             />
+          )}
+
+          {editingConnection && provider === 'gateway' && (
+            <DeviceInfo connection={editingConnection} testID="connection-form-device" />
           )}
 
           {provider === 'gateway' && (
@@ -708,8 +748,10 @@ export const ConnectionManager: React.FC<{ query?: string }> = ({ query = '' }: 
       <PairingSheet
         payload={pairing.payload}
         error={pairing.error}
+        replaceConnectionId={replaceId}
         onClose={() => {
           pairing.close();
+          setReplaceId(null);
           reloadSignals();
         }}
       />
@@ -728,7 +770,11 @@ export const ConnectionManager: React.FC<{ query?: string }> = ({ query = '' }: 
       <ConfirmDialog
         visible={Boolean(deleteConfirmId)}
         title={t('evesense.connections.deleteConfirm')}
-        message={t('evesense.connections.deleteMessage')}
+        message={
+          deletingPaired
+            ? `${t('evesense.connections.deleteMessage')} ${t('evesense.device.unpairNote')}`
+            : t('evesense.connections.deleteMessage')
+        }
         confirmText={t('common.delete')}
         cancelText={t('common.cancel')}
         destructive

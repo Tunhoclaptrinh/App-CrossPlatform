@@ -18,10 +18,15 @@ export function pickResendConnection(
   const bound = task?.connectionId
     ? connections.find(item => item.id === task.connectionId)
     : undefined;
-  if (bound && bound.provider !== 'device') return bound;
+  if (bound && bound.provider !== 'device') {
+    // A refused (revoked) device must be paired again first; never reroute its
+    // capture to some other connection behind the user's back.
+    return bound.revokedAt ? undefined : bound;
+  }
+  const usable = connections.filter(item => !item.revokedAt);
   return (
-    connections.find(item => item.provider === 'make') ??
-    connections.find(item => item.provider !== 'device')
+    usable.find(item => item.provider === 'make') ??
+    usable.find(item => item.provider !== 'device')
   );
 }
 
@@ -91,7 +96,11 @@ async function sendClaimed(
   const chosen = connections.find(
     entry => entry.id === item.payload.data?.connectionId && entry.provider !== 'device',
   );
-  const connection = chosen ?? pickResendConnection(connections, task);
+  const connection = chosen
+    ? chosen.revokedAt
+      ? undefined
+      : chosen
+    : pickResendConnection(connections, task);
   if (!connection) {
     await offlineQueue.update(item.id, { status: item.status });
     return { status: 'noConnection' };

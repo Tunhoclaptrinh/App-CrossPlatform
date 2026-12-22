@@ -1,5 +1,6 @@
 import type {
   AutomationConnection,
+  ConnectionTestCode,
   QuickTask,
   TriggerSource,
   RoutingMode,
@@ -24,6 +25,7 @@ import type { ImageMimeType } from './media';
 import { Platform } from 'react-native';
 import i18n from '@/i18n';
 import { classifyCloudResponse } from './deliveryStatus';
+import { isGatewayRefusal, reportGatewayRevoked } from './deviceRevocation';
 import type { ProcessingState } from './deliveryStatus';
 import { serializeFileAttachments, fileGeminiParts } from './fileAttachments';
 import type { AttachmentBytes } from './fileAttachments';
@@ -123,29 +125,28 @@ export async function testConnectionPing(
     AutomationConnection,
     'provider' | 'webhookUrl' | 'authHeaderKey' | 'authHeaderValue' | 'signingSecret' | 'deviceId'
   > & { id?: string },
-): Promise<{ success: boolean; status?: number; message: string }> {
+): Promise<{ success: boolean; status?: number; message: string; code: ConnectionTestCode }> {
   // Saved connections keep secrets in the Keystore vault; unsaved form values are used as is.
   const connection = input.id
     ? await resolveConnection({ ...input, id: input.id, name: '', createdAt: '', updatedAt: '' })
     : input;
   if (connection.provider === 'device') {
-    return { success: true, message: errorText('deviceReady') };
+    return { success: true, code: 'deviceReady', message: errorText('deviceReady') };
   }
 
   const url = connection.webhookUrl.trim();
   if (!url || (!url.startsWith('http://') && !url.startsWith('https://'))) {
     return {
       success: false,
+      code: 'invalidUrl',
       message: errorText('invalidUrl'),
     };
   }
   // SRS FR-PRV-03: the OS lets cleartext through for LAN gateways; public HTTP stops here.
   const kind = classifyEndpoint(url);
   if (kind === 'invalid' || kind === 'public-http') {
-    return {
-      success: false,
-      message: errorText(kind === 'invalid' ? 'invalidUrl' : 'publicHttp'),
-    };
+    const code = kind === 'invalid' ? 'invalidUrl' : 'publicHttp';
+    return { success: false, code, message: errorText(code) };
   }
 
   const controller = new AbortController();
@@ -194,6 +195,7 @@ export async function testConnectionPing(
       return {
         success: true,
         status: response.status,
+        code: 'pingOk',
         message: errorText('pingOk', { status: response.status }),
       };
     }
@@ -201,6 +203,7 @@ export async function testConnectionPing(
     return {
       success: false,
       status: response.status,
+      code: 'pingHttp',
       message: errorText('pingHttp', { status: response.status }),
     };
   } catch (err: unknown) {
@@ -208,14 +211,15 @@ export async function testConnectionPing(
     if (err instanceof Error && err.name === 'AbortError') {
       return {
         success: false,
+        code: 'timeout',
         message: errorText('timeout', { seconds: REQUEST_TIMEOUT_MS / 1000 }),
       };
     }
     if (err instanceof CryptoUnavailableError) {
-      return { success: false, message: errorText('cryptoUnavailable') };
+      return { success: false, code: 'cryptoUnavailable', message: errorText('cryptoUnavailable') };
     }
     // The raw platform text ("Network request failed") means nothing to people.
-    return { success: false, message: errorText('network') };
+    return { success: false, code: 'network', message: errorText('network') };
   }
 }
 
@@ -626,6 +630,8 @@ export async function dispatchTaskEvent(
     const retryAfter = Number(response.headers?.get?.('Retry-After'));
     const retryAfterSeconds = Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter : undefined;
     const retryable = isRetryableStatus(response.status);
+    // 401/403 is never retried (not retryable); flag the paired device as refused.
+    if (connection.id && isGatewayRefusal(connection, response.status)) reportGatewayRevoked(connection.id);
     if (outboxed) {
       await offlineQueue
         .update(eventId, retryable

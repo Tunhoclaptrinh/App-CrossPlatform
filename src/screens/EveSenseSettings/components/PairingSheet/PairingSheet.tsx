@@ -1,10 +1,16 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { AppBottomSheet, AppButton, AppText } from '@/components';
+import { AppBottomSheet, AppButton, AppInput, AppText } from '@/components';
 import { BorderRadius } from '@/constants';
 import { useAppStore, useThemeMode } from '@/hooks';
-import { claimGatewayInvite, GatewayClaimError } from '@/services/evesense';
+import {
+  claimGatewayInvite,
+  cleanDeviceName,
+  defaultDeviceName,
+  DEVICE_NAME_MAX,
+  GatewayClaimError,
+} from '@/services/evesense';
 import type { PairingPayload } from '@/services/evesense';
 import { saveConnectionSecrets } from '@/services/security';
 import type { ConnectionSecrets } from '@/services/security';
@@ -16,6 +22,8 @@ export interface PairingSheetProps {
   payload: PairingPayload | null;
   /** Error code from `parsePairingLink`, shown instead of the details. */
   error?: string | null;
+  /** Re-pairing a refused Gateway device: the new keys replace this connection (task bindings kept). */
+  replaceConnectionId?: string | null;
   onClose: () => void;
 }
 
@@ -23,7 +31,7 @@ export interface PairingSheetProps {
  * QR pairing confirmation (SRS FR-PAI-02): shows the name, destination domain
  * and the data that will be sent, waits for "Kết nối", then sends a signed ping.
  */
-export function PairingSheet({ payload, error, onClose }: PairingSheetProps) {
+export function PairingSheet({ payload, error, replaceConnectionId, onClose }: PairingSheetProps) {
   const { t } = useTranslation();
   const solid = useSolidSheetStyle();
   const { theme } = useThemeMode();
@@ -38,11 +46,14 @@ export function PairingSheet({ payload, error, onClose }: PairingSheetProps) {
 
   /** Set once this invite is saved; a retry only tests it again. */
   const savedId = useRef<string | undefined>(undefined);
+  /** The name the Gateway admin sees for this phone; editable until the invite is claimed. */
+  const [deviceName, setDeviceName] = useState('');
 
   useEffect(() => {
     setBusy(false);
     setResult(null);
     savedId.current = undefined;
+    setDeviceName(payload?.invite ? defaultDeviceName() : '');
   }, [payload, error]);
 
   const visible = payload !== null || Boolean(error);
@@ -58,10 +69,12 @@ export function PairingSheet({ payload, error, onClose }: PairingSheetProps) {
         setResult({ success: ping.success, message: ping.message });
         return;
       }
-      const id = generateId('conn');
+      // Only another Gateway invite may take over the refused connection.
+      const id = (payload.invite && replaceConnectionId) || generateId('conn');
+      const name = payload.invite ? cleanDeviceName(deviceName) : undefined;
       // A Gateway invite is traded first for this device's token and the Gateway keys.
       const claim = payload.invite
-        ? await claimGatewayInvite(payload.invite)
+        ? await claimGatewayInvite(payload.invite, name)
         : undefined;
       const secrets: ConnectionSecrets = claim
         ? {
@@ -83,7 +96,9 @@ export function PairingSheet({ payload, error, onClose }: PairingSheetProps) {
           encryptionEnabled: Boolean(claim.encryptionKey),
           encryptionKey: stored.encryptionKey,
           deviceId: claim.deviceId,
+          deviceName: name,
         }),
+        pairedAt: new Date().toISOString(),
       });
       savedId.current = id;
       const ping = await testConnection(id);
@@ -140,8 +155,27 @@ export function PairingSheet({ payload, error, onClose }: PairingSheetProps) {
               </AppText>
             </View>
             {payload.invite && (
-              <AppText style={styles.label}>
-                {t('evesense.pairing.inviteNote')}
+              <>
+                <AppInput
+                  testID="pairing-device-name"
+                  label={t('evesense.device.nameLabel')}
+                  value={deviceName}
+                  onChangeText={setDeviceName}
+                  maxLength={DEVICE_NAME_MAX}
+                  editable={!busy && !savedId.current}
+                  autoCorrect={false}
+                />
+                <AppText style={styles.label}>
+                  {t('evesense.device.nameHint')}
+                </AppText>
+                <AppText style={styles.label}>
+                  {t('evesense.pairing.inviteNote')}
+                </AppText>
+              </>
+            )}
+            {payload.invite && replaceConnectionId && (
+              <AppText style={styles.label} testID="pairing-replaces">
+                {t('evesense.device.repairNote')}
               </AppText>
             )}
             {payload.lanHttp && (
