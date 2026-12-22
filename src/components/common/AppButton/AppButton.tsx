@@ -234,6 +234,7 @@ const AppButtonComponent: React.FC<AppButtonProps> = ({
             ) : null}
             {title ? (
               <AppText
+                numberOfLines={1}
                 variant="subtitle"
                 color={textColor}
                 style={[styles.textBase, getTextSizeStyle(size, styles), textStyle]}

@@ -104,6 +104,8 @@ export const AppBottomSheet: React.FC<AppBottomSheetProps> = React.memo(({
           )}
 
           <AppScrollView
+            // Shrinks to the sheet's max height so tall content (large text) scrolls instead of being cut off.
+            style={styles.scroll}
             indicatorVisible={true}
             indicatorThickness={3.5}
             indicatorInsets={{ top: 8, bottom: 8, right: 3 }}

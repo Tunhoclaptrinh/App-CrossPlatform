@@ -113,6 +113,9 @@ export const createBottomSheetStyles = (
         : theme.textSecondary,
       marginTop: 2,
     },
+    scroll: {
+      flexShrink: 1,
+    },
     content: {
       paddingHorizontal: contentPaddingH,
       paddingVertical: contentPaddingV,
