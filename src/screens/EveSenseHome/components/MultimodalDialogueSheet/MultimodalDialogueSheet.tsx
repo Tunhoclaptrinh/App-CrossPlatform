@@ -39,6 +39,7 @@ import {
   type PreprocessSuggestion,
 } from '@/services/ai/onDevice/preprocess';
 import { speak } from '@/services/device';
+import type { RouterDecision, RouterFailureReason, RouterOption } from '@/services/ai/cloudRouter';
 import {
   editImage,
   hasCaptureTools,
@@ -104,7 +105,9 @@ import { OptionsPanel } from './chat/OptionsPanel';
 import { HistoryPanel, useSavedCaptures } from './chat/HistoryPanel';
 import { PhotoEditor } from './chat/PhotoEditor';
 import { PastTurns, Suggestions, TypingBubble } from './chat/Thread';
-import { AnalyzingStatus, LocalQuestion } from './chat/LocalQuestion';
+import { AnalyzingStatus, LocalQuestion, RouterPickedLine } from './chat/LocalQuestion';
+import { routerTaskSpecs } from './cloudRouterTasks';
+import { SKIPPED_ANSWER, useCloudRouter } from './useCloudRouter';
 import { localeTag } from '@/utils/localeTag';
 
 type PanelState = 'attach' | 'send' | 'options' | 'history' | 'editor' | { field: EditableField; index?: number } | { workflowKey: string } | null;
@@ -112,6 +115,17 @@ type PanelState = 'attach' | 'send' | 'options' | 'history' | 'editor' | { field
 const INTENTS: InferredIntent[] = ['auto', 'expense', 'inventory', 'calendar', 'incident'];
 /** Wait for typing or the photo reading to settle before reading the capture again. */
 const PREPROCESS_DELAY_MS = 700;
+
+/** The cloud router picks a task by itself only when at least this sure. */
+const ROUTER_AUTO_PICK = 0.8;
+
+/** A question from the cloud router ('change' is the task list behind "Change"). */
+interface RouterAsk {
+  kind: 'question' | 'change';
+  text: string;
+  options: RouterOption[];
+  answer?: string;
+}
 
 /** A question the phone asks before sending, and what the user picked. */
 interface LocalAsk {
@@ -233,6 +247,12 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
   const lastPreprocess = useRef<{ key: string; result: PreprocessResult } | undefined>(undefined);
   const prefilled = useRef<Record<string, string>>({});
   const askedLocally = useRef(new Set<string>());
+  /** Cloud router: its question, its greeting reply, values waiting for the picked task's form, and the task it picked. */
+  const [routerAsk, setRouterAsk] = useState<RouterAsk>();
+  const [routerChat, setRouterChat] = useState<{ text: string; options: RouterOption[]; forText: string }>();
+  const [pendingFill, setPendingFill] = useState<{ templateId: string; fields: RouterDecision['fields'] }>();
+  const routerPicked = useRef<string | undefined>(undefined);
+  const resetRouter = useRef<() => void>(() => undefined);
   const resetPreprocess = React.useCallback(() => {
     preprocessRun.current?.abort();
     preprocessRun.current = undefined;
@@ -242,6 +262,11 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
     setAnalyzing(false);
     setLocalAsk(undefined);
     setOcrText('');
+    resetRouter.current();
+    setRouterAsk(undefined);
+    setRouterChat(undefined);
+    setPendingFill(undefined);
+    routerPicked.current = undefined;
   }, []);
   const wasVisible = useRef(false);
   const keepThreadRef = useRef(keepThread);
@@ -360,6 +385,12 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
   /** "/chi" is a command being typed, not something to send. */
   const typingCommand = slash.length > 0 && editingId === null;
   const hasContent = Boolean((typingCommand ? notes.length : note.trim()) || attachment || media.files.length || hasCaptureFieldContent(fields));
+  /** What the user committed to the chat (not what is still being typed): the only text the cloud router reads. */
+  const committedText = notes.map(message => message.text).join('\n').trim();
+  /** Only a greeting or thanks so far: answered in the chat, nothing to send. */
+  const greetingOnly = Boolean(
+    routerChat && routerChat.forText === committedText && !inputQuestion.trim() && !attachment && !media.files.length && !hasCaptureFieldContent(fields),
+  );
   const invalidField = captureFieldsError(fields);
   const canSend = canSendCapture({
     busy,
@@ -367,7 +398,7 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
     photoVisible,
     editing: editingId !== null,
     deleting: deleteMessageId !== null,
-    hasContent,
+    hasContent: hasContent && !greetingOnly,
     typingCommand,
     imageError,
     attachmentPending: Boolean(attachment) && !attachmentReady,
@@ -402,8 +433,138 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
   });
   const preprocessInputRef = useRef(preprocessInput);
   preprocessInputRef.current = preprocessInput;
+
+  // Cloud router (GPT-4o mini): Cloud AI and Hybrid only, never "On device", only with the user's key.
+  const appMode = useAppStore(state => state.routingMode);
+  const cloudRouterEnabled = useAppStore(state => state.cloudRouterEnabled);
+  const routerAllowed = visible && cloudRouterEnabled && appMode !== 'edge_local' &&
+    (routingMode === 'cloud_ai' || routingMode === 'hybrid_auto');
+  const canPickTask = Boolean(onPickTask);
+  const routerTasks = useMemo(
+    () => (canPickTask ? routerTaskSpecs(installed, i18n.language, t) : []),
+    [canPickTask, installed, i18n.language, t],
+  );
+  const lockedTask = taskLocked ? installed.find(task => task.name === selectedTask?.name) : undefined;
+  const hasAudio = media.files.some(file => file.mimeType.startsWith('audio/'));
+  const routerInput = useMemo(
+    () => (!busy && (committedText || ocrText.trim())
+      ? {
+        tasks: routerTasks,
+        selectedTaskId: lockedTask?.id ?? null,
+        text: committedText,
+        photoText: ocrText,
+        hasPhoto: Boolean(attachment),
+        hasAudio,
+        appLanguage: i18n.language.startsWith('en') ? 'en' as const : 'vi' as const,
+      }
+      : undefined),
+    [busy, committedText, ocrText, routerTasks, lockedTask?.id, attachment, hasAudio, i18n.language],
+  );
+  const routerFieldLabel = (taskId: string | null, key: string) =>
+    routerTasks.find(task => task.id === taskId)?.fields.find(field => field.key === key)?.label ?? key;
+  const taskOptions = (first?: string): RouterOption[] =>
+    [...installed.filter(task => task.id === first), ...installed.filter(task => task.id !== first)]
+      .map(task => ({ kind: 'task' as const, taskId: task.id, label: task.name }));
+  /** Applies a router decision: picks, asks or replies. It never sends. */
+  const applyRouterDecision = (decision: RouterDecision) => {
+    const target = decision.taskId ? installed.find(task => task.id === decision.taskId) : undefined;
+    const keepAnswered = (ask: RouterAsk | undefined) => (ask?.answer ? ask : undefined);
+    if (decision.action !== 'chat') setRouterChat(undefined);
+    if (decision.action === 'none') {
+      setRouterAsk(keepAnswered);
+      return;
+    }
+    if (decision.action === 'chat') {
+      setRouterAsk(keepAnswered);
+      const reply = decision.reply ?? '';
+      setRouterChat({ text: reply, options: decision.options, forText: committedText });
+      scrollToLatest();
+      const voice = useAppStore.getState().voiceSettings;
+      if (voice.autoReadResponses) speak(reply, voice.aiVoice, voice.speechRate, localeTag(decision.language)).catch(() => undefined);
+      return;
+    }
+    // A task the user chose (or opened) is never replaced.
+    let picked = false;
+    if (target && !taskLocked && onPickTask && decision.confidence >= ROUTER_AUTO_PICK) {
+      routerPicked.current = target.name;
+      onPickTask(target);
+      picked = true;
+    }
+    const sameTask = Boolean(target && (picked || lockedTask?.id === target.id));
+    if (target && sameTask && decision.fields.length) setPendingFill({ templateId: target.templateId, fields: decision.fields });
+    if (decision.action === 'ask' && decision.askField && sameTask) {
+      setRouterAsk({
+        kind: 'question',
+        text: decision.question ?? t('evesense.cloudRouter.askField', { field: routerFieldLabel(decision.taskId, decision.askField).toLocaleLowerCase() }),
+        options: decision.options,
+      });
+    } else if (decision.action === 'ask' && !decision.askField) {
+      setRouterAsk({ kind: 'question', text: decision.question ?? t('evesense.cloudRouter.askTask'), options: decision.options });
+    } else if (target && !sameTask && !taskLocked) {
+      // Likely but not sure enough to pick alone: the user confirms with one tap.
+      setRouterAsk({ kind: 'question', text: t('evesense.cloudRouter.confirmTask', { task: target.name }), options: taskOptions(target.id).slice(0, 4) });
+    } else {
+      setRouterAsk(keepAnswered);
+    }
+    scrollToLatest();
+  };
+  const onRouterFailure = (reason: RouterFailureReason) => {
+    if (reason === 'invalid_key') setNotice(t('evesense.cloudRouter.invalidKey'));
+  };
+  const router = useCloudRouter({ allowed: routerAllowed, input: routerInput, onDecision: applyRouterDecision, onFailure: onRouterFailure });
+  resetRouter.current = router.reset;
+  const routerSaysPicked =
+    Boolean(routerPicked.current) && taskLocked && selectedTask?.name === routerPicked.current && !completed;
+  /** A tapped answer fills a field or picks a task, then the router reads again. It never sends. */
+  const answerRouter = (index: number) => {
+    const ask = routerAsk;
+    if (!ask || ask.answer || busy) return;
+    const option = ask.options[index];
+    setRouterAsk({ ...ask, answer: option?.label ?? t('evesense.preprocess.skip') });
+    if (!option) {
+      if (ask.kind === 'question') router.addTurn(ask.text, SKIPPED_ANSWER);
+      return;
+    }
+    if (option.kind === 'task') {
+      const task = installed.find(entry => entry.id === option.taskId);
+      if (task) {
+        routerPicked.current = undefined;
+        onPickTask?.(task);
+        setNotice(t('evesense.preprocess.picked', { task: task.name }));
+      }
+    } else {
+      const standard = standardFieldKey(option.key);
+      const inForm = fields.workflow?.some(field => field.key === option.key);
+      if (standard === 'amount' || standard === 'vendor' || standard === 'category') updateStandardField(standard, option.value);
+      else if (inForm) {
+        setFields(current => ({
+          ...current,
+          ...(standard === 'location' ? { location: option.value } : {}),
+          workflow: current.workflow?.map(field => field.key === option.key ? { ...field, value: option.value, edited: true } : field),
+        }));
+      } else dialogue.append(option.value);
+      setNotice(t('evesense.preprocess.filled', { field: fields.workflow?.find(field => field.key === option.key)?.label ?? option.label }));
+    }
+    if (ask.kind === 'question') router.addTurn(ask.text, option.kind === 'task' ? option.label : option.value);
+  };
+  /** A task chip under a greeting reply starts a capture for that task. */
+  const startRouterTask = (index: number) => {
+    const option = routerChat?.options[index];
+    const task = option?.kind === 'task' ? installed.find(entry => entry.id === option.taskId) : undefined;
+    if (!task || busy) return;
+    if (greetingOnly) {
+      resetDialogue();
+      router.reset();
+    }
+    setRouterChat(undefined);
+    routerPicked.current = undefined;
+    onPickTask?.(task);
+    inputRef.current?.focus();
+  };
   const preprocessKey = JSON.stringify([note, ocrText, inferredIntent, selectedTask?.templateId, taskLocked]);
-  const canPreprocess = visible && !busy && routingMode !== 'cloud_ai' && Boolean(note.trim() || ocrText.trim());
+  // With the cloud router on, the on-device reading only takes over when the router failed.
+  const canPreprocess = visible && !busy && routingMode !== 'cloud_ai' && Boolean(note.trim() || ocrText.trim()) &&
+    (!router.active || router.failed);
   const applyPrefill = React.useCallback((suggested: PreprocessResult['fields']) => {
     const form = preprocessInputRef.current().form;
     const incoming = prefillFields(form, suggested, prefilled.current)
@@ -415,6 +576,19 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
       return field && !field.edited;
     }), false));
   }, []);
+  // Router values wait until the picked task's form is in place; edited fields are never overwritten.
+  useEffect(() => {
+    if (!pendingFill || selectedTask?.templateId !== pendingFill.templateId) return;
+    const expected = templateForm(pendingFill.templateId, i18n.language);
+    if (expected.some(field => !fields.workflow?.some(item => item.key === field.key))) return;
+    const form = preprocessInputRef.current().form;
+    const incoming = pendingFill.fields.flatMap(item => {
+      const field = form.find(entry => entry.key === item.key);
+      return field ? [{ ...field, value: item.value }] : [];
+    });
+    setPendingFill(undefined);
+    applyPrefill(incoming);
+  }, [pendingFill, selectedTask?.templateId, fields.workflow, applyPrefill, i18n.language]);
   useEffect(() => {
     if (!canPreprocess) return;
     const controller = new AbortController();
@@ -458,7 +632,7 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
    * which kind the note is) instead of sending an incomplete capture.
    */
   const askBeforeSending = () => {
-    if (!local || routingMode === 'cloud_ai') return false;
+    if (!local || routingMode === 'cloud_ai' || routerAsk) return false;
     const rules = preprocessWithRules(preprocessInputRef.current());
     const last = lastPreprocess.current;
     const result = last?.key === preprocessKey && last.result.question?.key === rules.question?.key && rules.question?.key === 'kind'
@@ -916,7 +1090,7 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
   const installedTaskName = installed.some(task => task.name === selectedTask?.name) ? selectedTask?.name : undefined;
   const title = archive?.enabled ? selectedTask!.name : installedTaskName ?? (inferredIntent === 'auto' ? t('evesense.chat.newTitle') : activeProfileLabel);
   const count = notes.length + (inputQuestion.trim() && editingId === null ? 1 : 0) + (attachment ? 1 : 0) + media.files.length;
-  const showDraft = (hasContent || completed) && !closeConfirmation;
+  const showDraft = ((hasContent && !greetingOnly) || completed) && !closeConfirmation;
   // The draft card already names the destination, so the header does not repeat it.
   const subtitle = [
     recording
@@ -1185,6 +1359,40 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
                 onPick={answerLocally}
               />
             )}
+            {routerChat && !completed && (
+              <LocalQuestion
+                styles={styles}
+                testID="cloud-router-reply"
+                optionTestID="cloud-router-start"
+                text={routerChat.text}
+                options={routerChat.options.map(option => option.label)}
+                disabled={busy}
+                onPick={startRouterTask}
+              />
+            )}
+            {routerSaysPicked && (
+              <RouterPickedLine
+                styles={styles}
+                text={t('evesense.cloudRouter.picked', { task: selectedTask?.name ?? '', destination: destinationLabel })}
+                disabled={busy}
+                onChange={() => {
+                  setRouterAsk({ kind: 'change', text: t('evesense.cloudRouter.changeTask'), options: taskOptions(lockedTask?.id) });
+                  scrollToLatest();
+                }}
+              />
+            )}
+            {routerAsk && !completed && (
+              <LocalQuestion
+                styles={styles}
+                testID="cloud-router-question"
+                optionTestID="cloud-router-option"
+                text={routerAsk.text}
+                options={[...routerAsk.options.map(option => option.label), t('evesense.preprocess.skip')]}
+                answer={routerAsk.answer}
+                disabled={busy}
+                onPick={answerRouter}
+              />
+            )}
 
             {imageError && !attachmentEditor && (
               <AppText accessibilityRole="alert" style={styles.error}>{t('evesense.router.imageError')}</AppText>
@@ -1345,6 +1553,15 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
 
           <View style={styles.dock}>
             {analyzing && !busy && <AnalyzingStatus styles={styles} onCancel={cancelPreprocess} />}
+            {router.running && !busy && (
+              <AnalyzingStatus
+                styles={styles}
+                label={t('evesense.cloudRouter.running')}
+                testID="cloud-router-running"
+                cancelTestID="cloud-router-stop"
+                onCancel={router.stop}
+              />
+            )}
             <ComposerStatus
               styles={styles}
               invalidField={invalidField || undefined}

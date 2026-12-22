@@ -75,6 +75,9 @@ export interface AppStoreState {
   restoreConfiguration: (backup: string) => Promise<void>;
   routingMode: RoutingMode;
   setRoutingMode: (mode: RoutingMode) => Promise<void>;
+  /** The GPT-4o mini intake router is on (its key lives in the vault, not here). */
+  cloudRouterEnabled: boolean;
+  setCloudRouterEnabled: (enabled: boolean) => void;
   storeHydrationStatus: 'loading' | 'ready' | 'error';
   quickTasks: QuickTask[];
   evidenceArchiveEntries: EvidenceArchiveEntry[];
@@ -254,6 +257,8 @@ const initializeAppStore: StateCreator<
         await changeLanguage(getStore().language);
       },
       routingMode: 'hybrid_auto',
+      cloudRouterEnabled: false,
+      setCloudRouterEnabled: (enabled: boolean) => set({ cloudRouterEnabled: enabled }),
       setRoutingMode: mode => mutateStore(() => {
         if (!ROUTING_MODES.includes(mode)) throw new QuickTaskError('invalidSettings');
         return { nextState: { routingMode: mode }, result: undefined };
@@ -569,6 +574,7 @@ const initializeAppStore: StateCreator<
               : stored.themeStyle ?? currentState.themeStyle,
           surfaceRevision: 1,
           routingMode: stored.routingMode ?? 'hybrid_auto',
+          cloudRouterEnabled: stored.cloudRouterEnabled === true,
           quickTasks: parseStoredQuickTasks(stored.quickTasks),
           evidenceArchiveEntries: parseStoredEvidenceArchiveEntries(stored.evidenceArchiveEntries),
           connections: parseStoredConnections(stored.connections),
@@ -582,6 +588,7 @@ const initializeAppStore: StateCreator<
       },
       partialize: (state) => ({
         routingMode: state.routingMode,
+        cloudRouterEnabled: state.cloudRouterEnabled,
         quickTasks: state.quickTasks,
         evidenceArchiveEntries: state.evidenceArchiveEntries,
         connections: state.connections,

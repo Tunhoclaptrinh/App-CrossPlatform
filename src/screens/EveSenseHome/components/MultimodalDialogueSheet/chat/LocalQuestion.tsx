@@ -14,8 +14,10 @@ export const LocalQuestion: React.FC<{
   answer?: string;
   disabled?: boolean;
   onPick: (index: number) => void;
-}> = ({ styles, text, options, answer, disabled, onPick }) => (
-  <View style={styles.turn} testID="local-question">
+  testID?: string;
+  optionTestID?: string;
+}> = ({ styles, text, options, answer, disabled, onPick, testID = 'local-question', optionTestID = 'local-suggestion' }) => (
+  <View style={styles.turn} testID={testID}>
     <View accessibilityLiveRegion="polite" style={styles.reply}>
       <AppText selectable style={styles.replyText}>{text}</AppText>
     </View>
@@ -29,7 +31,7 @@ export const LocalQuestion: React.FC<{
           <Chip
             key={`${option}-${index}`}
             styles={styles}
-            testID={`local-suggestion-${index}`}
+            testID={`${optionTestID}-${index}`}
             label={option}
             disabled={disabled}
             onPress={() => onPick(index)}
@@ -40,22 +42,45 @@ export const LocalQuestion: React.FC<{
   </View>
 );
 
-/** Shown only while the on-device model is reading the capture. */
-export const AnalyzingStatus: React.FC<{ styles: ChatStyles; onCancel: () => void }> = ({ styles, onCancel }) => {
+/** Shown only while the on-device model (or the cloud router) is reading the capture. */
+export const AnalyzingStatus: React.FC<{ styles: ChatStyles; onCancel: () => void; label?: string; testID?: string; cancelTestID?: string }> = ({
+  styles, onCancel, label, testID = 'preprocess-analyzing', cancelTestID = 'preprocess-cancel',
+}) => {
   const { t } = useTranslation();
   return (
-    <View style={styles.linkRow} testID="preprocess-analyzing" accessibilityLiveRegion="polite">
+    <View style={styles.linkRow} testID={testID} accessibilityLiveRegion="polite">
       <View style={styles.typing}>
         <ActivityIndicator size="small" color={styles.accent} />
-        <AppText style={styles.notice}>{t('evesense.preprocess.analyzing')}</AppText>
+        <AppText style={styles.notice}>{label ?? t('evesense.preprocess.analyzing')}</AppText>
       </View>
       <TouchableOpacity
-        testID="preprocess-cancel"
+        testID={cancelTestID}
         accessibilityRole="button"
         style={styles.textAction}
         onPress={onCancel}
       >
         <AppText style={styles.link}>{t('evesense.preprocess.cancel')}</AppText>
+      </TouchableOpacity>
+    </View>
+  );
+};
+
+/** The task the cloud router picked, where it goes, and a way to change it. */
+export const RouterPickedLine: React.FC<{ styles: ChatStyles; text: string; disabled?: boolean; onChange: () => void }> = ({
+  styles, text, disabled, onChange,
+}) => {
+  const { t } = useTranslation();
+  return (
+    <View style={styles.linkRow} testID="cloud-router-picked" accessibilityLiveRegion="polite">
+      <AppText style={[styles.notice, styles.flex]}>{text}</AppText>
+      <TouchableOpacity
+        testID="cloud-router-change"
+        accessibilityRole="button"
+        style={styles.textAction}
+        disabled={disabled}
+        onPress={onChange}
+      >
+        <AppText style={styles.link}>{t('evesense.cloudRouter.change')}</AppText>
       </TouchableOpacity>
     </View>
   );

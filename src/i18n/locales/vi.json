@@ -1,5 +1,43 @@
 {
   "evesense": {
+    "cloudRouter": {
+      "title": "Bộ chọn luồng AI (GPT-4o mini)",
+      "hint": "Chọn tác vụ, hỏi lại khi thiếu, chào hỏi",
+      "enable": "Dùng bộ chọn luồng",
+      "enableHint": "Đọc ghi chú rồi chọn tác vụ phù hợp, nên ghi chú đi đúng kết nối n8n hoặc Make của tác vụ đó. Bạn luôn xem lại và tự bấm Gửi.",
+      "whatSent": "Gửi tới OpenAI: chỉ chữ bạn viết và chữ đọc được từ ảnh (số nhạy cảm đã được che), cùng tên tác vụ và tên trường. Không bao giờ gửi ảnh hay ghi âm.",
+      "whenUsed": "Chỉ chạy ở chế độ Cloud AI và Hybrid, không bao giờ ở chế độ Trên thiết bị.",
+      "billing": "Mỗi lần chọn dùng key của bạn và tính phí vào tài khoản OpenAI của bạn.",
+      "keyLabel": "API key OpenAI",
+      "keyPlaceholder": "sk-…",
+      "keySaved": "Đã lưu key {{hint}}",
+      "keyStored": "Key chỉ nằm trong kho bảo mật của máy, không có trong bản sao lưu.",
+      "noKey": "Chưa có key nên bộ chọn luồng chưa chạy.",
+      "saveKey": "Lưu key",
+      "checkKey": "Kiểm tra key",
+      "clearKey": "Xóa key",
+      "checking": "Đang kiểm tra…",
+      "check": {
+        "ok": "Key dùng được.",
+        "invalid_key": "Key không hợp lệ.",
+        "network": "Không có mạng hoặc OpenAI không phản hồi.",
+        "rate_limited": "OpenAI đang giới hạn lượt gọi, thử lại sau.",
+        "error": "Chưa kiểm tra được key, thử lại sau."
+      },
+      "running": "Đang chọn luồng…",
+      "invalidKey": "Key OpenAI không hợp lệ — kiểm tra trong Cài đặt",
+      "picked": "Đã chọn: {{task}} · {{destination}}",
+      "change": "Đổi",
+      "askTask": "Ghi chú này lưu vào tác vụ nào?",
+      "askField": "Bạn cho mình biết {{field}} nhé?",
+      "confirmTask": "Lưu ghi chú này vào {{task}}?",
+      "changeTask": "Chọn tác vụ cho ghi chú này",
+      "fields": {
+        "title": "Tiêu đề",
+        "date": "Ngày",
+        "time": "Giờ"
+      }
+    },
     "preprocess": {
       "analyzing": "Đang phân tích trên máy…",
       "cancel": "Dừng",

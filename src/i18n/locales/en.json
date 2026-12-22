@@ -1,5 +1,43 @@
 {
   "evesense": {
+    "cloudRouter": {
+      "title": "AI flow picker (GPT-4o mini)",
+      "hint": "Picks the task, asks when something is missing, replies to greetings",
+      "enable": "Use the flow picker",
+      "enableHint": "Reads the note and picks the matching task, so it goes to that task's n8n or Make connection. You always review it and press Send yourself.",
+      "whatSent": "Sent to OpenAI: only the text you wrote and the text read from a photo (sensitive numbers masked), plus task and field names. Never the photo or audio.",
+      "whenUsed": "Runs only in Cloud AI and Hybrid, never in On device.",
+      "billing": "Each pick uses your key and is billed to your OpenAI account.",
+      "keyLabel": "OpenAI API key",
+      "keyPlaceholder": "sk-…",
+      "keySaved": "Key saved {{hint}}",
+      "keyStored": "The key stays in the phone's secure storage and is not in backups.",
+      "noKey": "No key yet, so the flow picker does not run.",
+      "saveKey": "Save key",
+      "checkKey": "Check key",
+      "clearKey": "Remove key",
+      "checking": "Checking…",
+      "check": {
+        "ok": "The key works.",
+        "invalid_key": "The key is not valid.",
+        "network": "No network, or OpenAI did not answer.",
+        "rate_limited": "OpenAI is limiting requests, try again later.",
+        "error": "Could not check the key, try again later."
+      },
+      "running": "Picking the flow…",
+      "invalidKey": "OpenAI key is not valid — check it in Settings",
+      "picked": "Picked: {{task}} · {{destination}}",
+      "change": "Change",
+      "askTask": "Which task is this note for?",
+      "askField": "Could you tell me the {{field}}?",
+      "confirmTask": "Save this note to {{task}}?",
+      "changeTask": "Pick a task for this note",
+      "fields": {
+        "title": "Title",
+        "date": "Date",
+        "time": "Time"
+      }
+    },
     "preprocess": {
       "analyzing": "Analysing on this phone…",
       "cancel": "Stop",

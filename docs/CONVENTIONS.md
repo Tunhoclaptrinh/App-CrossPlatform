@@ -1,5 +1,15 @@
 # Quy Chuẩn Lập Trình & Bảo Trì (Code Conventions & Maintenance Rules)
 
+## Bộ chọn luồng GPT-4o mini — 22/12/2026
+
+- Chỉ Cloud AI và Hybrid, không bao giờ "Trên thiết bị"; chỉ đọc nội dung đã chốt
+  (dòng đã thêm, chữ ảnh, câu trả lời), không đọc chữ đang gõ. Chi tiết:
+  `docs/eveSense/BO_CHON_LUONG_GPT4O_MINI.md`.
+- Prompt chỉ sửa ở `cloudRouter/prompt.ts`, đổi chữ thì tăng `ROUTER_PROMPT_VERSION`.
+  Mọi câu trả lời qua `validate.ts`; chọn tác vụ đi qua `onPickTask` như người dùng tự
+  chọn; điền trường bằng `mergeCaptureFields(..., false)`; không gọi hàm gửi.
+- Key OpenAI chỉ trong vault (`routerKey.ts`), store chỉ giữ `cloudRouterEnabled`.
+
 ## Tiền xử lý, phản hồi, thiết bị — 22/12/2026
 
 - AI trên máy: luật trước, model sau; model chỉ được chọn trong tác vụ đã cài và

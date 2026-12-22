@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import {
+  Bot,
   Cpu,
   Receipt,
   Server,
@@ -31,6 +32,7 @@ import {
   ConnectionManager,
 } from '@/screens/EveSenseSettings/components/ConnectionManager';
 import { OnDeviceAiPanel } from '@/screens/EveSenseSettings/components/OnDeviceAiPanel/OnDeviceAiPanel';
+import { CloudRouterPanel } from '@/screens/EveSenseSettings/components/CloudRouterPanel/CloudRouterPanel';
 import { WorkflowCatalogPanel } from '@/screens/TemplateLibrary/components/WorkflowCatalogPanel/WorkflowCatalogPanel';
 import { Disclosure, SectionLabel } from '@/screens/EveSenseShared';
 import { createStyles } from './styles';
@@ -86,6 +88,7 @@ export const AdvancedSettingsScreen: React.FC<AdvancedSettingsScreenProps> = ({
       found('connections.title') ||
       connections.some(conn => matchesConnection(query, conn)),
     ai: found('localAi.title', 'advanced.aiRow', 'advanced.aiHint'),
+    cloudRouter: found('cloudRouter.title', 'cloudRouter.hint', 'cloudRouter.keyLabel'),
     workflows: found(
       'workflowCatalog.title',
       'advanced.workflowRow',
@@ -93,7 +96,7 @@ export const AdvancedSettingsScreen: React.FC<AdvancedSettingsScreenProps> = ({
     ),
   };
   const showExtensions = extensions.length > 0;
-  const showTools = show.ai || show.workflows || showExtensions;
+  const showTools = show.ai || show.cloudRouter || show.workflows || showExtensions;
 
   const extensionList = (
     <AppListGroup surface="theme" style={styles.group}>
@@ -181,6 +184,16 @@ export const AdvancedSettingsScreen: React.FC<AdvancedSettingsScreenProps> = ({
               subtitle={t('evesense.advanced.aiHint')}
             >
               <OnDeviceAiPanel />
+            </Disclosure>
+          )}
+          {show.cloudRouter && (
+            <Disclosure
+              testID="toggle-cloud-router"
+              icon={Bot}
+              title={t('evesense.cloudRouter.title')}
+              subtitle={t('evesense.cloudRouter.hint')}
+            >
+              <CloudRouterPanel />
             </Disclosure>
           )}
           {show.workflows && (
