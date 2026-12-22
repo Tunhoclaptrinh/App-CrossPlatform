@@ -106,13 +106,13 @@ export function OnDeviceAiPanel() {
                 })}
                 style={styles.stats}
               >
-                {[
+                {([
                   ['statTotal', snapshot.totalMemoryBytes],
                   ['statAvailable', snapshot.availableMemoryBytes],
                   ['statDisk', snapshot.freeDiskBytes],
-                ].map(([key, bytes]) => (
+                ] as const).map(([key, bytes]) => (
                   <View key={key} style={styles.stat}>
-                    <AppText style={styles.statValue}>{format(Number(bytes))}</AppText>
+                    <AppText style={styles.statValue}>{format(bytes)}</AppText>
                     <AppText style={styles.statLabel} numberOfLines={1}>
                       {t(`evesense.localAi.${key}`)}
                     </AppText>
