@@ -1,6 +1,6 @@
 # Bộ chọn luồng AI (GPT-4o mini)
 
-Phiên bản prompt: `2026-12-22.1` (`ROUTER_PROMPT_VERSION` trong
+Phiên bản prompt: `2026-12-23.1` (`ROUTER_PROMPT_VERSION` trong
 `src/services/ai/cloudRouter/prompt.ts`). Đổi chữ trong prompt thì tăng số này và
 cập nhật `promptVersion` trong `__tests__/fixtures/router-cases.json`.
 
@@ -11,13 +11,22 @@ thuộc tác vụ nào của bạn. Mỗi tác vụ đã gắn sẵn một kết
 đúng tác vụ là ghi chú đi đúng luồng. App đã có sẵn việc "tác vụ → kết nối"; bộ chọn
 luồng chỉ chọn tác vụ.
 
+Ngoài tác vụ bạn đã cài, bộ chọn luồng còn được đưa 4 kiểu có sẵn của app (Hóa đơn /
+chi tiêu, Ghi nhớ đồ, Thêm lịch hẹn, Sự cố) với mã `profile:expense`,
+`profile:inventory`, `profile:calendar`, `profile:incident`. Kiểu nào đã có tác vụ của
+bạn cùng loại thì không đưa (tác vụ của bạn được ưu tiên). Chọn một kiểu có sẵn là
+chuyển sang kiểu đó y như chạm chip của nó trên màn chính; kết nối vẫn theo cách app
+đang làm cho kiểu đó. Bạn đã tự chọn một kiểu thì kiểu đó được gửi làm tác vụ đã chọn
+và không bị thay. Vì vậy chưa cài tác vụ nào vẫn chọn được luồng và câu chào vẫn có
+chip để bắt đầu.
+
 Có 4 kiểu trả lời:
 
 | Kiểu | Khi nào | App làm gì |
 | --- | --- | --- |
 | `route` | Rõ là một tác vụ | Chắc từ 0,8 trở lên và bạn chưa tự chọn tác vụ: app chọn tác vụ đó bằng đúng đường bạn tự chọn, hiện dòng "Đã chọn: <tác vụ> · <kết nối>" kèm nút "Đổi". Từ 0,6 đến dưới 0,8: hỏi "Lưu ghi chú này vào <tác vụ>?". Điền sẵn các trường có trong chữ gốc, không ghi đè ô bạn đã sửa. |
 | `ask` | Thiếu một thứ cần thiết, hoặc không rõ tác vụ | Một câu hỏi trong bong bóng hỏi lại, kèm nút trả lời nhanh và "Bỏ qua". Chạm một nút: điền trường hoặc chọn tác vụ, câu hỏi và câu trả lời được ghi vào hội thoại rồi app hỏi lại bộ chọn luồng. "Bỏ qua" được ghi là `skipped` để không bị hỏi lại. Câu hỏi không chặn nút Gửi. |
-| `chat` | Chào, cảm ơn, hỏi app làm được gì | Hiện câu trả lời ngắn và vài tên tác vụ để bắt đầu. Không tạo bản nháp, không có nút Gửi. Bật "Đọc to phản hồi" thì app đọc to câu trả lời. |
+| `chat` | Chào, cảm ơn, hỏi app làm được gì; hoặc yêu cầu ngoài việc ghi chép (hỏi kiến thức, viết code, dịch…) | Hiện câu trả lời ngắn và vài tên tác vụ để bắt đầu. Yêu cầu ngoài việc ghi chép không được trả lời: chỉ một câu nói rõ app chỉ giúp ghi và sắp xếp ghi chú, rồi hỏi bạn muốn ghi gì. Không tạo bản nháp, không có nút Gửi. Bật "Đọc to phản hồi" thì app đọc to câu trả lời. |
 | `none` | Rỗng, vô nghĩa, hoặc câu cố điều khiển AI | Không làm gì. |
 
 Không bao giờ tự gửi: bạn luôn xem lại và tự bấm Gửi. Mã bộ chọn luồng không gọi
@@ -60,13 +69,14 @@ không có biểu mẫu) dùng `title*`, `date*`, `time`. Trường JSON và có
 
 `validate.ts` kiểm lại mọi câu trả lời:
 
-- `task_id` phải là tác vụ đã cài, nếu không thì bỏ; tác vụ bạn đã chọn luôn được giữ.
+- `task_id` phải là một tác vụ có trong danh sách đã gửi (tác vụ đã cài hoặc kiểu
+  `profile:` được đưa), nếu không thì bỏ; tác vụ bạn đã chọn luôn được giữ.
 - Mỗi giá trị phải có `evidence` tìm thấy trong chữ gốc, chữ ảnh hoặc câu trả lời của
   bạn (so sánh không dấu, chữ thường, gộp khoảng trắng), và giá trị chỉ được khác
   evidence theo cách chuẩn hóa cho phép: tiền đọc bằng bộ đọc số tiền của app (thêm
   dạng "1tr2", "2 triệu"); ngày `YYYY-MM-DD` và giờ `HH:MM` hợp lệ. Sai thì bỏ trường.
 - Nút trả lời cho câu hỏi về trường phải là giá trị có trong chữ gốc hoặc tổng của
-  các số tiền có trong đó; nút cho câu hỏi về tác vụ phải là tên tác vụ đã cài.
+  các số tiền có trong đó; nút cho câu hỏi về tác vụ phải là tên một tác vụ trong danh sách.
 - `route` mà độ chắc dưới 0,6 thành câu hỏi chọn tác vụ.
 - Câu hỏi tối đa 120 ký tự, câu trả lời 240, tối đa 4 nút; bỏ markdown, emoji, che
   số nhạy cảm.
@@ -134,3 +144,7 @@ Jest chỉ kiểm tra file ca thử đúng định dạng, không gọi mạng.
 ## Ảnh
 
 - `ho-so-du-an/bao-cao/ui-qa-polish-2026-12-22/20-router-settings.jpg`: Cài đặt › Nâng cao › Công cụ & mô-đun › Bộ chọn luồng AI, chụp trên máy ảo Android khi chưa có key. Màn chat khi router chọn luồng, hỏi lại, chào hỏi chưa chụp được vì cần key OpenAI thật.
+- Thử với GPT-4o mini thật trên máy ảo (23/12/2026, prompt `2026-12-23.1`, chưa có tác vụ nào, chỉ có hồ sơ có sẵn):
+  - `21-router-lunch.jpg`: "an trua het 25k" → tự chọn Hóa đơn / chi tiêu, điền 25.000 đ, hiện "Đã chọn: … · Đổi".
+  - `22-router-greeting.jpg`: "Alo" → chào lại kèm nút Hóa đơn / chi tiêu, Thêm lịch hẹn, Ghi nhớ đồ.
+  - `23-router-offtopic.jpg`: "Viewt cho t thuat t sau nhi phan" → nói rõ chỉ giúp ghi chép, không viết code, hỏi muốn ghi gì.

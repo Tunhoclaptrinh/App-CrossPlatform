@@ -106,7 +106,8 @@ import { HistoryPanel, useSavedCaptures } from './chat/HistoryPanel';
 import { PhotoEditor } from './chat/PhotoEditor';
 import { PastTurns, Suggestions, TypingBubble } from './chat/Thread';
 import { AnalyzingStatus, LocalQuestion, RouterPickedLine } from './chat/LocalQuestion';
-import { routerTaskSpecs } from './cloudRouterTasks';
+import { profileLabel, profileOfTaskId, profileTaskId, routerTaskList, type RouterProfile } from './cloudRouterTasks';
+import { profileTemplateId } from '../../useSensingProfiles';
 import { SKIPPED_ANSWER, useCloudRouter } from './useCloudRouter';
 import { localeTag } from '@/utils/localeTag';
 
@@ -145,6 +146,7 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
   triggerSource = 'manual_fab',
   routingMode,
   inferredIntent,
+  chosenIntent,
   onDraftChange,
   onConfirmDispatch: dispatchCapture,
   onSaveArchive,
@@ -252,6 +254,8 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
   const [routerChat, setRouterChat] = useState<{ text: string; options: RouterOption[]; forText: string }>();
   const [pendingFill, setPendingFill] = useState<{ templateId: string; fields: RouterDecision['fields'] }>();
   const routerPicked = useRef<string | undefined>(undefined);
+  /** A built-in profile the router switched to by itself. */
+  const routerPickedProfile = useRef<RouterProfile | undefined>(undefined);
   const resetRouter = useRef<() => void>(() => undefined);
   const resetPreprocess = React.useCallback(() => {
     preprocessRun.current?.abort();
@@ -267,6 +271,7 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
     setRouterChat(undefined);
     setPendingFill(undefined);
     routerPicked.current = undefined;
+    routerPickedProfile.current = undefined;
   }, []);
   const wasVisible = useRef(false);
   const keepThreadRef = useRef(keepThread);
@@ -440,17 +445,23 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
   const routerAllowed = visible && cloudRouterEnabled && appMode !== 'edge_local' &&
     (routingMode === 'cloud_ai' || routingMode === 'hybrid_auto');
   const canPickTask = Boolean(onPickTask);
+  const canPickProfile = Boolean(onSelectIntent);
+  // The user's tasks, then the built-in profiles no task of theirs covers.
   const routerTasks = useMemo(
-    () => (canPickTask ? routerTaskSpecs(installed, i18n.language, t) : []),
-    [canPickTask, installed, i18n.language, t],
+    () => routerTaskList(canPickTask ? installed : [], i18n.language, t, canPickProfile),
+    [canPickTask, canPickProfile, installed, i18n.language, t],
   );
   const lockedTask = taskLocked ? installed.find(task => task.name === selectedTask?.name) : undefined;
+  // A task the user opened wins; otherwise a profile the user chose is kept.
+  // Only a profile the user tapped binds the router; a keyword guess (Hybrid) does not.
+  const userIntent = chosenIntent ?? inferredIntent;
+  const selectedRouterTask = lockedTask?.id ?? (canPickProfile && userIntent !== 'auto' ? profileTaskId(userIntent) : null);
   const hasAudio = media.files.some(file => file.mimeType.startsWith('audio/'));
   const routerInput = useMemo(
     () => (!busy && (committedText || ocrText.trim())
       ? {
         tasks: routerTasks,
-        selectedTaskId: lockedTask?.id ?? null,
+        selectedTaskId: selectedRouterTask,
         text: committedText,
         photoText: ocrText,
         hasPhoto: Boolean(attachment),
@@ -458,16 +469,33 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
         appLanguage: i18n.language.startsWith('en') ? 'en' as const : 'vi' as const,
       }
       : undefined),
-    [busy, committedText, ocrText, routerTasks, lockedTask?.id, attachment, hasAudio, i18n.language],
+    [busy, committedText, ocrText, routerTasks, selectedRouterTask, attachment, hasAudio, i18n.language],
   );
   const routerFieldLabel = (taskId: string | null, key: string) =>
     routerTasks.find(task => task.id === taskId)?.fields.find(field => field.key === key)?.label ?? key;
-  const taskOptions = (first?: string): RouterOption[] =>
-    [...installed.filter(task => task.id === first), ...installed.filter(task => task.id !== first)]
-      .map(task => ({ kind: 'task' as const, taskId: task.id, label: task.name }));
+  /** The user's tasks and the profiles offered to the router, the given one first. */
+  const taskOptions = (first?: string): RouterOption[] => {
+    const choices = [
+      ...installed.map(task => ({ kind: 'task' as const, taskId: task.id, label: task.name })),
+      ...routerTasks.filter(task => profileOfTaskId(task.id)).map(task => ({ kind: 'task' as const, taskId: task.id, label: task.name })),
+    ];
+    return [...choices.filter(option => option.taskId === first), ...choices.filter(option => option.taskId !== first)];
+  };
+  /** Switches to a built-in profile, exactly as tapping its chip does. */
+  const pickProfile = (intent: RouterProfile, byRouter: boolean) => {
+    routerPicked.current = undefined;
+    routerPickedProfile.current = byRouter ? intent : undefined;
+    onSelectIntent?.(intent);
+  };
   /** Applies a router decision: picks, asks or replies. It never sends. */
   const applyRouterDecision = (decision: RouterDecision) => {
-    const target = decision.taskId ? installed.find(task => task.id === decision.taskId) : undefined;
+    const profile = profileOfTaskId(decision.taskId);
+    const target = decision.taskId && !profile ? installed.find(task => task.id === decision.taskId) : undefined;
+    const choice = target
+      ? { name: target.name, templateId: target.templateId as string }
+      : profile
+      ? { name: profileLabel(profile, t), templateId: profileTemplateId(profile) as string }
+      : undefined;
     const keepAnswered = (ask: RouterAsk | undefined) => (ask?.answer ? ask : undefined);
     if (decision.action !== 'chat') setRouterChat(undefined);
     if (decision.action === 'none') {
@@ -487,11 +515,17 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
     let picked = false;
     if (target && !taskLocked && onPickTask && decision.confidence >= ROUTER_AUTO_PICK) {
       routerPicked.current = target.name;
+      routerPickedProfile.current = undefined;
       onPickTask(target);
       picked = true;
+    } else if (profile && !taskLocked && userIntent === 'auto' && onSelectIntent && decision.confidence >= ROUTER_AUTO_PICK) {
+      pickProfile(profile, true);
+      picked = true;
     }
-    const sameTask = Boolean(target && (picked || lockedTask?.id === target.id));
-    if (target && sameTask && decision.fields.length) setPendingFill({ templateId: target.templateId, fields: decision.fields });
+    const sameTask = target
+      ? picked || lockedTask?.id === target.id
+      : Boolean(profile && (picked || (!taskLocked && inferredIntent === profile)));
+    if (choice && sameTask && decision.fields.length) setPendingFill({ templateId: choice.templateId, fields: decision.fields });
     if (decision.action === 'ask' && decision.askField && sameTask) {
       setRouterAsk({
         kind: 'question',
@@ -500,9 +534,9 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
       });
     } else if (decision.action === 'ask' && !decision.askField) {
       setRouterAsk({ kind: 'question', text: decision.question ?? t('evesense.cloudRouter.askTask'), options: decision.options });
-    } else if (target && !sameTask && !taskLocked) {
+    } else if (choice && !sameTask && !taskLocked) {
       // Likely but not sure enough to pick alone: the user confirms with one tap.
-      setRouterAsk({ kind: 'question', text: t('evesense.cloudRouter.confirmTask', { task: target.name }), options: taskOptions(target.id).slice(0, 4) });
+      setRouterAsk({ kind: 'question', text: t('evesense.cloudRouter.confirmTask', { task: choice.name }), options: taskOptions(decision.taskId ?? undefined).slice(0, 4) });
     } else {
       setRouterAsk(keepAnswered);
     }
@@ -513,8 +547,13 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
   };
   const router = useCloudRouter({ allowed: routerAllowed, input: routerInput, onDecision: applyRouterDecision, onFailure: onRouterFailure });
   resetRouter.current = router.reset;
+  const routerSaysPickedProfile =
+    Boolean(routerPickedProfile.current) && !taskLocked && inferredIntent === routerPickedProfile.current && !completed;
   const routerSaysPicked =
-    Boolean(routerPicked.current) && taskLocked && selectedTask?.name === routerPicked.current && !completed;
+    (Boolean(routerPicked.current) && taskLocked && selectedTask?.name === routerPicked.current && !completed) || routerSaysPickedProfile;
+  const routerPickedName = routerSaysPickedProfile && routerPickedProfile.current
+    ? profileLabel(routerPickedProfile.current, t)
+    : selectedTask?.name ?? '';
   /** A tapped answer fills a field or picks a task, then the router reads again. It never sends. */
   const answerRouter = (index: number) => {
     const ask = routerAsk;
@@ -525,10 +564,15 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
       if (ask.kind === 'question') router.addTurn(ask.text, SKIPPED_ANSWER);
       return;
     }
-    if (option.kind === 'task') {
+    const optionProfile = option.kind === 'task' ? profileOfTaskId(option.taskId) : undefined;
+    if (optionProfile) {
+      pickProfile(optionProfile, false);
+      setNotice(t('evesense.preprocess.picked', { task: option.label }));
+    } else if (option.kind === 'task') {
       const task = installed.find(entry => entry.id === option.taskId);
       if (task) {
         routerPicked.current = undefined;
+        routerPickedProfile.current = undefined;
         onPickTask?.(task);
         setNotice(t('evesense.preprocess.picked', { task: task.name }));
       }
@@ -550,15 +594,18 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
   /** A task chip under a greeting reply starts a capture for that task. */
   const startRouterTask = (index: number) => {
     const option = routerChat?.options[index];
-    const task = option?.kind === 'task' ? installed.find(entry => entry.id === option.taskId) : undefined;
-    if (!task || busy) return;
+    const profile = option?.kind === 'task' ? profileOfTaskId(option.taskId) : undefined;
+    const task = option?.kind === 'task' && !profile ? installed.find(entry => entry.id === option.taskId) : undefined;
+    if ((!task && !profile) || busy) return;
     if (greetingOnly) {
       resetDialogue();
       router.reset();
     }
     setRouterChat(undefined);
     routerPicked.current = undefined;
-    onPickTask?.(task);
+    routerPickedProfile.current = undefined;
+    if (profile) onSelectIntent?.(profile);
+    else if (task) onPickTask?.(task);
     inputRef.current?.focus();
   };
   const preprocessKey = JSON.stringify([note, ocrText, inferredIntent, selectedTask?.templateId, taskLocked]);
@@ -1373,10 +1420,14 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
             {routerSaysPicked && (
               <RouterPickedLine
                 styles={styles}
-                text={t('evesense.cloudRouter.picked', { task: selectedTask?.name ?? '', destination: destinationLabel })}
+                text={t('evesense.cloudRouter.picked', { task: routerPickedName, destination: destinationLabel })}
                 disabled={busy}
                 onChange={() => {
-                  setRouterAsk({ kind: 'change', text: t('evesense.cloudRouter.changeTask'), options: taskOptions(lockedTask?.id) });
+                  setRouterAsk({
+                    kind: 'change',
+                    text: t('evesense.cloudRouter.changeTask'),
+                    options: taskOptions(routerSaysPickedProfile && routerPickedProfile.current ? profileTaskId(routerPickedProfile.current) : lockedTask?.id),
+                  });
                   scrollToLatest();
                 }}
               />

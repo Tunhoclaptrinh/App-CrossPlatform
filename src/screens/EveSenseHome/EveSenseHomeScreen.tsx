@@ -959,6 +959,7 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
         triggerSource={currentTriggerSource}
         routingMode={chatMode}
         inferredIntent={detection.intent}
+        chosenIntent={activeProfile}
         connections={connections}
         selectedConnectionId={destinationId}
         onSelectDestination={setDestinationId}
