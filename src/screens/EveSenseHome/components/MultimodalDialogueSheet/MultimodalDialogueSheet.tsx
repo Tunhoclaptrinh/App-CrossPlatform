@@ -1494,7 +1494,7 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
                           : 'evesense.chat.sendNow',
                       )}
                       variant="primary"
-                      borderRadius={BorderRadius.md}
+                      borderRadius={BorderRadius.pill}
                       leftIcon={completed ? <Check size={16} color={styles.onPrimary} /> : <SendHorizontal size={16} color={styles.onPrimary} />}
                       loading={isTransmitting}
                       disabled={!completed && !canSend}

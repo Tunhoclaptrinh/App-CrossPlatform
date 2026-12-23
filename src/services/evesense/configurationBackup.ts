@@ -99,7 +99,7 @@ export function pickConfiguration(state: unknown): ConfigurationSnapshot {
 export function createConfigurationBackup(state: unknown): string {
   const text = JSON.stringify({
     format: 'evesense.configuration', version: 1,
-    exportedAt: new Date().toISOString(), configuration: pickConfiguration(state),
+    exportedAt: new Date().toISOString(), configuration: withoutDeviceCredentials(pickConfiguration(state)),
   }, null, 2);
   if (text.length > MAX_BACKUP_LENGTH) throw new Error('backupTooLarge');
   return text;
@@ -108,5 +108,17 @@ export function createConfigurationBackup(state: unknown): string {
 export function parseConfigurationBackup(text: string): ConfigurationBackup {
   if (text.length > MAX_BACKUP_LENGTH) throw new Error('backupTooLarge');
   const parsed = backupSchema.parse(JSON.parse(text));
-  return { ...parsed, configuration: pickConfiguration(parsed.configuration) };
+  return { ...parsed, configuration: withoutDeviceCredentials(pickConfiguration(parsed.configuration)) };
+}
+
+function withoutDeviceCredentials(configuration: ConfigurationSnapshot): ConfigurationSnapshot {
+  return {
+    ...configuration,
+    connections: configuration.connections.map(item =>
+      item.provider === 'gateway' && item.deviceId
+        ? { ...item, deviceId: undefined, deviceName: undefined, pairedAt: undefined,
+            authHeaderKey: undefined, authHeaderValue: undefined, signingSecret: undefined,
+            encryptionEnabled: false, encryptionKey: undefined }
+        : item),
+  };
 }

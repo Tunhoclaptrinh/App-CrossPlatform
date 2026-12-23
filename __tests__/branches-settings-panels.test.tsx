@@ -1,5 +1,5 @@
 import React from 'react';
-import { AppState, Share } from 'react-native';
+import { AppState, Dimensions, Share } from 'react-native';
 import TestRenderer, { act } from 'react-test-renderer';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import i18n from '@/i18n';
@@ -527,6 +527,25 @@ describe('AdvancedSettingsScreen branches', () => {
     expect(has('toggle-extensions')).toBe(false);
     expect(has('toggle-workflows')).toBe(false);
     expect(all(props => props.title === 'Shake for a quick action' && 'subtitle' in props)).not.toHaveLength(0);
+  });
+
+  test('large text moves a module badge under the complete description', async () => {
+    const originalDimensions = Dimensions.get.bind(Dimensions);
+    const dimensions = jest.spyOn(Dimensions, 'get').mockImplementation(key =>
+      key === 'window' ? { ...originalDimensions(key), width: 400, fontScale: 1.3 } : originalDimensions(key),
+    );
+    try {
+      await mount();
+      await search('Shake for a quick action');
+
+      const [row] = all(props => props.title === 'Shake for a quick action' && 'subtitle' in props);
+      expect(row.props.trailing).toBeUndefined();
+      expect(row.props.numberOfLinesTitle).toBe(0);
+      expect(strings()).toContain(t('evesense.advanced.module.ext-shake-sensor.description'));
+      expect(strings()).toContain(t('evesense.advanced.runtimeLocal'));
+    } finally {
+      dimensions.mockRestore();
+    }
   });
 });
 

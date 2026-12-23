@@ -35,13 +35,11 @@ export const createStyles = (theme: ThemeColors) =>
     },
     optionText: { ...Typography.body2, fontWeight: '700', color: theme.textSecondary },
     optionTextSelected: { color: readableAccentColor(theme) },
-    descriptions: { gap: Spacing.xs },
     description: {
       ...Typography.body2,
       color: theme.textSecondary,
       paddingHorizontal: Spacing.xs,
     },
-    descriptionName: { fontWeight: '700', paddingHorizontal: Spacing.none },
-    descriptionSelected: { color: theme.text },
+    descriptionName: { ...Typography.body2, fontWeight: '700', color: theme.text },
     error: { ...Typography.caption, color: theme.errorText },
   });

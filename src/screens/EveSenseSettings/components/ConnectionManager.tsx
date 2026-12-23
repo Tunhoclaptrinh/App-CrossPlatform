@@ -56,6 +56,7 @@ import { useSegmentedLook } from '@/screens/EveSenseShared/segmented';
 
 import { PROVIDERS, ProviderMark, webhookHost } from './ConnectionOverview/ProviderMark';
 import { DeviceInfo } from './ConnectionOverview/DeviceInfo';
+import { GatewayDeviceAdmin } from './ConnectionOverview/GatewayDeviceAdmin';
 import { matchesSettings } from '../settingsSearch';
 import { createStyles, healthStyles } from './connectionManagerStyles';
 import { useSolidSheetStyle } from '@/screens/EveSenseShared/solidSheet';
@@ -88,6 +89,12 @@ export const ConnectionManager: React.FC<{ query?: string }> = ({ query = '' }: 
   const [scanMessage, setScanMessage] = useState<string | null>(null);
   /** A refused Gateway connection being paired again from its card. */
   const [replaceId, setReplaceId] = useState<string | null>(null);
+  const [pasteTarget, setPasteTarget] = useState<string | null>(null);
+  const [pasteLink, setPasteLink] = useState('');
+  const openPaste = (target = '') => {
+    setPasteLink('');
+    setPasteTarget(target);
+  };
   const scanPairing = async (repairId: string | null = null) => {
     setScanMessage(null);
     setReplaceId(repairId);
@@ -379,6 +386,7 @@ export const ConnectionManager: React.FC<{ query?: string }> = ({ query = '' }: 
           onPress={() => scanPairing()}
         />
       </View>
+      <TextLinkButton title={t('evesense.pairing.pasteLink')} onPress={() => openPaste()} />
       {scanMessage && (
         <AppText variant="caption" color={theme.textSecondary} accessibilityLiveRegion="polite">
           {scanMessage}
@@ -459,6 +467,10 @@ export const ConnectionManager: React.FC<{ query?: string }> = ({ query = '' }: 
                 </View>
 
                 <DeviceInfo connection={conn} testID={`connection-device-${conn.id}`} />
+                <GatewayDeviceAdmin connection={conn} />
+                {conn.provider === 'gateway' && (!conn.deviceId || revoked) && (
+                  <TextLinkButton title={t('evesense.pairing.pasteLink')} onPress={() => openPaste(conn.id)} />
+                )}
 
                 {/* A failed connection stacks its message above the action so neither gets squeezed. */}
                 <View style={[styles.connBottomRow, stacked && styles.connBottomRowStacked]}>
@@ -745,6 +757,19 @@ export const ConnectionManager: React.FC<{ query?: string }> = ({ query = '' }: 
       </AppBottomSheet>
 
       {/* Delete Confirmation Dialog */}
+      {pasteTarget !== null && <AppBottomSheet visible style={solid} title={t('evesense.pairing.pasteLink')}
+        onClose={() => { setPasteTarget(null); setPasteLink(''); }}>
+        <View style={styles.modalContent}>
+          <AppInput accessibilityLabel={t('evesense.pairing.pasteLink')} placeholder="evesense://pair"
+            autoCapitalize="none" autoCorrect={false} value={pasteLink} onChangeText={setPasteLink} />
+          <AppButton title={t('evesense.pairing.reviewLink')} disabled={!pasteLink.trim()} onPress={() => {
+            setReplaceId(pasteTarget || null);
+            pairing.open(pasteLink);
+            setPasteTarget(null);
+            setPasteLink('');
+          }} />
+        </View>
+      </AppBottomSheet>}
       <PairingSheet
         payload={pairing.payload}
         error={pairing.error}

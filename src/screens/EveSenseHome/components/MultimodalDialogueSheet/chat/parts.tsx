@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { Animated, Pressable, ScrollView, TouchableOpacity, View } from 'react-native';
+import type { StyleProp, ViewStyle } from 'react-native';
 import type { LucideIcon } from 'lucide-react-native';
 import { AlertTriangle, ArrowLeft, CalendarDays, Check, ChevronRight, Package, Receipt, Sparkles, X } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
@@ -26,7 +27,8 @@ export const IconButton: React.FC<{
   disabled?: boolean;
   tone?: 'plain' | 'soft' | 'solid' | 'danger';
   accessibilityState?: { expanded?: boolean };
-}> = ({ styles, icon: Icon, label, onPress, testID, disabled, tone = 'plain', accessibilityState }) => (
+  buttonStyle?: StyleProp<ViewStyle>;
+}> = ({ styles, icon: Icon, label, onPress, testID, disabled, tone = 'plain', accessibilityState, buttonStyle }) => (
   <TouchableOpacity
     testID={testID}
     accessibilityRole="button"
@@ -36,6 +38,7 @@ export const IconButton: React.FC<{
     onPress={onPress}
     style={[
       styles.iconButton,
+      buttonStyle,
       disabled && styles.disabled,
     ]}
   >

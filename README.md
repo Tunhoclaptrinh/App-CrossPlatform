@@ -1,5 +1,21 @@
 # EveSense — Multi-Repo Decoupled Workspace
 
+Màn chat ghi nhận dùng góc bo đồng bộ ở tiêu đề, thẻ bản nháp và ô nhập. Trường bổ sung, nơi gửi và nút Gửi có hình dáng riêng để phân biệt thao tác khi xem bản nháp.
+
+Gateway quản lý thiết bị trong workspace nằm ở [server/](server/README.md). Hướng dẫn tại đó bao gồm khởi chạy HTTPS, cấu hình đích Make, API chủ nhóm và kịch bản ghép/thu hồi hai máy.
+
+Trang quản trị web nằm ở `/dashboard` của Gateway. Có thể xem giao diện local bằng `node server/start.cjs --preview`.
+
+Lời mời sinh cả link và mã QR. Trong app, bấm **Chia sẻ lời mời** để hiện link rồi bấm **QR code** ngay trên link để mở cửa sổ mã. Máy nhận quét từ **Cài đặt → Kết nối → Quét QR**, rồi xác minh email và chờ duyệt.
+
+Luồng mời mới yêu cầu xác minh email và chủ nhóm duyệt trước khi thiết bị được gửi. Trục xuất xóa các thiết bị và yêu cầu đã xác minh bằng email đó. Chủ nhóm có thể mời lại cùng email ngay, người nhận vẫn cần xác minh và được duyệt. Quyền mở hoặc sửa Google Sheets do Google quản lý. URL webhook Make được cấu hình trên máy chủ.
+
+Khi thử bằng địa chỉ gửi mặc định của Resend, chỉ mời email đăng ký Resend. App hiển thị lỗi gửi thử riêng để phân biệt với lỗi kết nối Gateway.
+
+Màn quản lý trong app đặt ô nhập email mời có viền ngay dưới nút tải danh sách. Thẻ thiết bị có quyền gửi hiển thị loại máy, email và tên Gateway. Biểu tượng bên phải mở xác nhận thu hồi theo mã máy. Trục xuất nằm ở mục Thành viên.
+
+Trong **Cài đặt → Kết nối**, chọn **Quản lý thiết bị trên Gateway**, kiểm tra địa chỉ HTTPS và nhập khóa quản trị của Gateway. Chủ nhóm có thể xem danh sách, tạo và chia sẻ lời mời dùng một lần, rồi đối chiếu tên và toàn bộ mã thiết bị trước khi thu hồi quyền gửi. Danh sách lấy theo Gateway. Mỗi điện thoại cần ghép riêng. Đóng màn hình để kết thúc phiên quản trị. Với Gateway HTTP nội bộ, dùng trang quản trị web.
+
 ## Tiền xử lý trên máy, phản hồi, thiết bị — 22/12/2026
 
 - **Tiền xử lý trên máy:** luật chạy trước; Qwen3-0.6B (nếu đã cài) chỉ chạy khi chưa rõ loại việc hoặc thiếu số tiền, tối đa 15 giây, hủy được, mọi giá trị phải có trong chữ gốc. Ở chế độ Trên thiết bị (hoặc Hybrid chưa có kết nối) thiếu số tiền thì app hỏi lại kèm gợi ý; không bao giờ tự gửi hay tự đổi nơi gửi.
@@ -9,8 +25,12 @@
 
 ## Hoàn thiện UI & QA — 22/12/2026
 
+- Danh sách mô-đun trong Cài đặt → Nâng cao dùng icon nét trong vòng tròn nền nhạt như màn Ghi nhận. Nhãn môi trường tự tăng chiều cao và nằm dưới mô tả khi màn hẹp hoặc chữ lớn.
 - Kết nối lỗi hiện đủ lý do và cách sửa; nút Xóa tách hẳn khỏi nút Lưu; ô Header/API Key không còn bị cắt.
 - Bảo mật & dữ liệu gọn thành tóm tắt, chạm để xem đủ. Hoạt động đếm hồ sơ / mục chờ gửi đúng từng tab. Mô tả Hybrid và Cloud AI nói đúng điều app làm.
+- Mục Cách EveSense xử lý chỉ hiện mô tả của chế độ đang chọn.
+- Tab Lần gửi trong Hoạt động có thẻ linh vật phía trên thanh tab, hiển thị số lượt gửi trong 7 ngày qua.
+- Khi chưa có dữ liệu, Lần gửi hiện thỏ ôm thư, Hồ sơ hiện thỏ cầm bìa hồ sơ và Trên máy hiện thỏ cầm điện thoại. Hình và hướng dẫn nằm trực tiếp trên nền màn hình ở cả ba tab.
 - Sửa mất nội dung khi đổi mẫu, ảnh về muộn gắn nhầm nháp, rảnh tay đóng chat khi lưu lỗi, chế độ Trên thiết bị bị gửi ra webhook, AI trên máy treo khi nạp model, bảng không cuộn tới nút Lưu khi chữ lớn.
 - Báo cáo và ảnh trước/sau: `docs/eveSense/ho-so-du-an/bao-cao/ui-qa-polish-2026-12-22/`; ma trận hành vi ↔ test: `docs/eveSense/QA_BEHAVIOUR_MATRIX.md`.
 
@@ -23,6 +43,7 @@
 
 ## Giao diện mới — 28/11/2026
 
+- Chạm biểu tượng thỏ ở góc trên trái màn Ghi nhận để mở lại phần giới thiệu EveSense.
 - Bốn tab **Ghi nhận · Hoạt động · Mẫu · Cài đặt**; tab Cử chỉ chuyển vào Cài đặt.
 - Ghi nhận: thanh mẫu dạng story, thẻ chụp/ghi âm/viết, tác vụ nhanh dạng danh sách.
 - Hoạt động: lần gửi, hồ sơ và mục chờ trên máy trong một tab.

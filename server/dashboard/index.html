@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Quản lý thiết bị EveSense</title>
+    <link rel="stylesheet" href="./dashboard.css">
+    <script src="./dashboard.js" defer></script>
+  </head>
+  <body data-mode="live">
+    <main>
+      <header><p>EveSense Gateway</p><h1>Quản lý thiết bị</h1></header>
+      <p id="message" role="status"></p>
+      <form id="login" hidden>
+        <label>Khóa quản trị Gateway <input id="token" type="password" required autocomplete="off"></label>
+        <button type="submit">Xem thiết bị</button>
+      </form>
+      <div id="management" hidden>
+        <section>
+          <form id="invite">
+            <label>Email người được mời <input id="email" type="email" required maxlength="254"></label>
+            <p>Email dùng để xác minh quyền gửi qua EveSense. Quyền Google Sheets do Google quản lý.</p>
+            <button type="submit">Tạo lời mời</button>
+          </form>
+          <div id="sharing" hidden>
+            <figure id="pairing-qr" class="pairing-qr" hidden>
+              <img id="pairing-qr-image" alt="Mã QR của lời mời ghép thiết bị">
+              <figcaption>Trên máy được mời, mở EveSense → Cài đặt → Kết nối → Quét QR.</figcaption>
+            </figure>
+            <label>Link ghép nối <input id="pairing-url" readonly></label>
+            <button id="copy" type="button">Sao chép link</button>
+          </div>
+        </section>
+        <section>
+          <div class="heading"><h2>Thiết bị và yêu cầu</h2><button id="refresh" type="button">Tải lại</button></div>
+          <div id="devices"></div>
+        </section>
+      </div>
+    </main>
+    <dialog id="confirm" aria-labelledby="confirm-text">
+      <p id="confirm-text"></p>
+      <button id="cancel-action" type="button">Hủy</button>
+      <button id="confirm-action" type="button" data-danger>Xác nhận</button>
+    </dialog>
+  </body>
+</html>

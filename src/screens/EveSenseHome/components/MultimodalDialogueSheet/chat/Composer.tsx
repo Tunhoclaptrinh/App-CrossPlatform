@@ -62,6 +62,7 @@ export const Composer: React.FC<ComposerProps> = props => {
           icon={Plus}
           testID="attach-image"
           tone="soft"
+          buttonStyle={styles.composerAction}
           label={t('evesense.router.attachTitle')}
           disabled={props.toolsDisabled}
           onPress={props.onAttach}
@@ -95,7 +96,8 @@ export const Composer: React.FC<ComposerProps> = props => {
           styles={styles}
           icon={editing ? Check : ArrowUp}
           testID="chat-add-note"
-          tone="plain"
+          tone="soft"
+          buttonStyle={styles.composerAction}
           label={t(editing ? 'evesense.chatDraft.saveEdit' : 'evesense.router.addNote')}
           disabled={!props.canSend}
           onPress={props.onSend}

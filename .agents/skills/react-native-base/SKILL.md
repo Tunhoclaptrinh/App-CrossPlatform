@@ -11,17 +11,30 @@ description: Standard architectural patterns, unified state management, code con
   never auto-send or change destination, never overwrite user-edited fields.
 - Store language-neutral codes, translate at render (connection test result).
 - Keep device state (`revokedAt`, test results) out of configuration backups.
+- Scope the device list to the selected Gateway. Use HTTPS with a panel-local admin token for list, invite and revoke. Match the full ID, confirm revocation and reload from the server. Browser fallback receives only the dashboard URL.
+- The deployable Gateway in server/ maps one webhook to one device registry. Backups keep the destination and require each phone to pair independently. Accept pasted Gateway invites through the same review sheet as QR.
+- Email-bound Gateway invites require verification and owner approval before saving send credentials. Expulsion removes the devices verified with that email and the invites bound to those records. A new invite for the same email still follows verification and owner approval. Keep the upstream webhook URL and key server-side.
+- Build the dashboard link from the selected Gateway base, preserving the proxy prefix. Enter owner credentials on HTTPS only. HTTP preview must never accept credentials.
+- Gateway management keeps the outlined invitation email field near the top and shows active device cards before history. Use the reported device kind or a name-based fallback, show the Gateway name and verified email, and confirm revocation by full device ID. Expel members from the current member section and remove all their cards and requests. Drop legacy email deny entries without restoring old credentials. Explain that verified email controls Gateway access, independently of Google Sheets permissions.
+- Generate the invitation QR locally on the Gateway from the pairing URL. Reveal the invitation link on Share. Place the blue QR code action above the link and open its dedicated sheet only on tap. Route QR scans through the same verification and owner approval flow.
+- Translate allowlisted Gateway email failure codes in the pairing sheet. Provider validation messages stay server-side because they can contain email addresses.
+- Include paired Gateway device names and IDs in Settings search. Let device names wrap on cards.
 
 ### UI polish & QA round — 2026-12-22
 
-- Connection card: failed state shows the full message (max 3 lines) plus a fix hint and stacks
+- Capture chat keeps surface rounding and compose controls in local styles. Draft chip labels can wrap, and all controls retain accessible labels, stable test IDs, and their existing actions.
+- Use the existing `JadeRabbit` artwork for the Home intro button and keep its existing hit target.
+- Activity places each empty-state rabbit and its text directly on the screen surface. Keep the empty messages readable by assistive technology and use the normal messages for search misses and read errors.
+
+- Advanced Settings module rows share one card and use the same SoftIcon circles as Home. Keep text wrapping and let neutral runtime badges grow and stack below descriptions on narrow screens or with large text.
+- Connection card: failed state wraps the full message and shows a fix hint and stacks
   the status above the "Test" action; healthy state stays one line with the action beside it.
 - Destructive action next to a primary one: `variant="outline"` with `theme.errorText` border, text
   and icon (16 px, stroke 2.4). Never two solid red buttons side by side.
 - Long read-only explanations (Security sheet): one-line `summaryKey` per fact (separate Android /
   iOS keys), tap to expand. Update summary and body together.
 - Per-tab banners count what the tab lists (records / queued items); the 7-day send count is for the
-  Sent tab only. Routing mode copy must match `dispatcher.ts` (a test blocks the old Hybrid claim).
+  Sent tab only, in the same mascot banner used on the other Activity tabs. Show only the selected routing mode description, and keep its copy consistent with `dispatcher.ts`.
 - `edge_local`: a task switch must not bind that task's connection — use `destinationForPickedTask`.
   On-device model: one deadline covers load + generation.
 - Chat draft: template switch keeps content; late photo/scan results are checked against the capture

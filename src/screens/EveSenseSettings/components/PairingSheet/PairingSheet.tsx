@@ -12,6 +12,8 @@ import {
   GatewayClaimError,
 } from '@/services/evesense';
 import type { PairingPayload } from '@/services/evesense';
+import { checkApproval, sendApprovalCode, verifyApprovalCode } from '@/services/evesense/gatewayMembership';
+import type { ApprovalRequest } from '@/services/evesense/gatewayMembership';
 import { saveConnectionSecrets } from '@/services/security';
 import type { ConnectionSecrets } from '@/services/security';
 import { generateId } from '@/utils/id';
@@ -48,34 +50,64 @@ export function PairingSheet({ payload, error, replaceConnectionId, onClose }: P
   const savedId = useRef<string | undefined>(undefined);
   /** The name the Gateway admin sees for this phone; editable until the invite is claimed. */
   const [deviceName, setDeviceName] = useState('');
+  const [codeSent, setCodeSent] = useState(false);
+  const [code, setCode] = useState('');
+  const [request, setRequest] = useState<ApprovalRequest>();
+  const [approvalError, setApprovalError] = useState('');
+  const generation = useRef(0);
+  const operation = useRef(false);
+  const approval = payload?.invite?.approval === 'email';
 
   useEffect(() => {
     setBusy(false);
     setResult(null);
     savedId.current = undefined;
     setDeviceName(payload?.invite ? defaultDeviceName() : '');
+    setCodeSent(false);
+    setCode('');
+    setRequest(undefined);
+    setApprovalError('');
+    operation.current = false;
+    return () => { generation.current += 1; };
   }, [payload, error]);
 
   const visible = payload !== null || Boolean(error);
   const host = payload ? new URL(payload.webhookUrl).host : '';
 
-  const connect = async () => {
-    if (!payload) return;
+  const connect = async (sendCode = false) => {
+    if (!payload || operation.current) return;
+    const current = generation.current;
+    operation.current = true;
     setBusy(true);
+    setApprovalError('');
     try {
+      const invite = payload.invite;
+      if (sendCode && invite?.approval === 'email') {
+        await sendApprovalCode(invite);
+        if (current === generation.current) setCodeSent(true);
+        return;
+      }
       if (savedId.current) {
         // Already saved (and a Gateway invite already claimed): never save a second copy.
         const ping = await testConnection(savedId.current);
         setResult({ success: ping.success, message: ping.message });
         return;
       }
-      // Only another Gateway invite may take over the refused connection.
-      const id = (payload.invite && replaceConnectionId) || generateId('conn');
       const name = payload.invite ? cleanDeviceName(deviceName) : undefined;
       // A Gateway invite is traded first for this device's token and the Gateway keys.
-      const claim = payload.invite
-        ? await claimGatewayInvite(payload.invite, name)
-        : undefined;
+      let claim: Awaited<ReturnType<typeof claimGatewayInvite>> | undefined;
+      if (invite?.approval === 'email') {
+        const verified = request ?? await verifyApprovalCode(invite, code, name);
+        if (current !== generation.current) return;
+        setRequest(verified);
+        setCode('');
+        claim = await checkApproval(invite, verified) ?? undefined;
+        if (!claim) return;
+      } else if (invite) {
+        claim = await claimGatewayInvite(invite, name);
+      }
+      if (current !== generation.current) return;
+      const id = (payload.invite && replaceConnectionId) || generateId('conn');
       const secrets: ConnectionSecrets = claim
         ? {
             signingSecret: claim.signingSecret,
@@ -95,6 +127,7 @@ export function PairingSheet({ payload, error, replaceConnectionId, onClose }: P
           authHeaderValue: stored.authHeaderValue,
           encryptionEnabled: Boolean(claim.encryptionKey),
           encryptionKey: stored.encryptionKey,
+          ...(approval && { payloadFormat: 'json' as const }),
           deviceId: claim.deviceId,
           deviceName: name,
         }),
@@ -104,6 +137,11 @@ export function PairingSheet({ payload, error, replaceConnectionId, onClose }: P
       const ping = await testConnection(id);
       setResult({ success: ping.success, message: ping.message });
     } catch (failure) {
+      if (current !== generation.current) return;
+      if (approval && failure instanceof GatewayClaimError) {
+        setApprovalError(failure.message);
+        return;
+      }
       setResult({
         success: false,
         message:
@@ -112,7 +150,10 @@ export function PairingSheet({ payload, error, replaceConnectionId, onClose }: P
             : t('evesense.pairing.saveError'),
       });
     } finally {
-      setBusy(false);
+      if (current === generation.current) {
+        operation.current = false;
+        setBusy(false);
+      }
     }
   };
 
@@ -162,14 +203,14 @@ export function PairingSheet({ payload, error, replaceConnectionId, onClose }: P
                   value={deviceName}
                   onChangeText={setDeviceName}
                   maxLength={DEVICE_NAME_MAX}
-                  editable={!busy && !savedId.current}
+                  editable={!busy && !savedId.current && !request}
                   autoCorrect={false}
                 />
                 <AppText style={styles.label}>
                   {t('evesense.device.nameHint')}
                 </AppText>
                 <AppText style={styles.label}>
-                  {t('evesense.pairing.inviteNote')}
+                  {t(approval ? 'evesense.pairing.approvalNote' : 'evesense.pairing.inviteNote')}
                 </AppText>
               </>
             )}
@@ -194,18 +235,32 @@ export function PairingSheet({ payload, error, replaceConnectionId, onClose }: P
                   : result.message}
               </AppText>
             )}
-            {!result?.success && (
+            {approval && !savedId.current && <>
+              {!request && <AppButton testID="pairing-send-code" title={t(codeSent ? 'evesense.pairing.resendCode' : 'evesense.pairing.sendCode')}
+                variant="outline" disabled={busy} onPress={() => connect(true)} />}
+              {codeSent && !request && <AppInput testID="pairing-email-code" label={t('evesense.pairing.emailCode')} value={code}
+                onChangeText={setCode} keyboardType="number-pad" maxLength={8} editable={!busy} />}
+              {request && !approvalError && <AppText accessibilityLiveRegion="polite">
+                {t('evesense.pairing.pendingApproval')}
+              </AppText>}
+              {!!approvalError && <AppText accessibilityLiveRegion="polite" style={styles.error}>
+                {t(`evesense.pairing.membership.${approvalError}`, t('evesense.pairing.membership.network'))}
+              </AppText>}
+            </>}
+            {!result?.success && (!approval || codeSent || request || savedId.current) && (
               <AppButton
                 testID="pairing-connect"
                 title={t(
-                  payload.lanHttp
+                  approval && !savedId.current
+                    ? request ? 'evesense.pairing.checkApproval' : 'evesense.pairing.requestApproval'
+                    : payload.lanHttp
                     ? 'evesense.pairing.connectHttp'
                     : 'evesense.pairing.connect',
                 )}
                 borderRadius={BorderRadius.pill}
                 loading={busy}
-                disabled={busy}
-                onPress={connect}
+                disabled={busy || (approval && !request && !/^\d{8}$/.test(code))}
+                onPress={() => connect()}
               />
             )}
           </>

@@ -1,0 +1,270 @@
+{
+  "name": "EveSense - Sổ Thu Chi Thông Minh (Google Sheets)",
+  "flow": [
+    {
+      "id": 1,
+      "module": "gateway:CustomWebHook",
+      "version": 1,
+      "parameters": {
+        "maxResults": 1
+      },
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "1. Nhận dữ liệu từ EveSense"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "module": "builtin:BasicRouter",
+      "version": 1,
+      "mapper": null,
+      "metadata": {
+        "designer": {
+          "x": 300,
+          "y": 0,
+          "name": "2. Phân luồng Ping / Thu Chi"
+        }
+      },
+      "routes": [
+        {
+          "flow": [
+            {
+              "id": 3,
+              "module": "gateway:WebhookRespond",
+              "version": 1,
+              "parameters": {},
+              "filter": {
+                "name": "Gói Gửi thử (Ping)",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{1.event}}",
+                      "o": "text:equal",
+                      "b": "evesense.ping"
+                    }
+                  ]
+                ]
+              },
+              "mapper": {
+                "status": "200",
+                "body": "{\"status\": \"PING_OK\", \"message\": \"EveSense Sổ Thu Chi sẵn sàng nhận dữ liệu!\"}",
+                "headers": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ]
+              },
+              "metadata": {
+                "designer": {
+                  "x": 600,
+                  "y": -220,
+                  "name": "3. Phản hồi Ping (Không ghi Sheet)"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "flow": [
+            {
+              "id": 4,
+              "module": "util:SetVariables",
+              "version": 1,
+              "parameters": {},
+              "filter": {
+                "name": "Tác vụ Thu/Chi có số tiền",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{1.event}}",
+                      "o": "text:equal",
+                      "b": "evesense.task.triggered"
+                    },
+                    {
+                      "a": "{{1.data.fields.amount}}",
+                      "o": "exist"
+                    },
+                    {
+                      "a": "{{1.data.fields.amount}}",
+                      "o": "text:notequal",
+                      "b": ""
+                    }
+                  ],
+                  [
+                    {
+                      "a": "{{1.event}}",
+                      "o": "text:equal",
+                      "b": "evesense.task.triggered"
+                    },
+                    {
+                      "a": "{{1.data.extractedAmount}}",
+                      "o": "exist"
+                    },
+                    {
+                      "a": "{{1.data.extractedAmount}}",
+                      "o": "text:notequal",
+                      "b": ""
+                    }
+                  ]
+                ]
+              },
+              "mapper": {
+                "scope": "roundtrip",
+                "variables": [
+                  {
+                    "name": "loai",
+                    "value": "{{if(lower(trim(ifempty(1.data.fields.category; \"\"))) = \"thu\"; \"THU\"; if(contains(lower(ifempty(1.data.fields.category; \"\")); \"thu nhập\") = true; \"THU\"; if(contains(lower(ifempty(1.note; ifempty(1.voice.transcript; \"\"))); \"thu \") = true; \"THU\"; if(contains(lower(ifempty(1.note; ifempty(1.voice.transcript; \"\"))); \"lương\") = true; \"THU\"; if(contains(lower(ifempty(1.note; ifempty(1.voice.transcript; \"\"))); \"thưởng\") = true; \"THU\"; if(contains(lower(ifempty(1.note; ifempty(1.voice.transcript; \"\"))); \"hoàn tiền\") = true; \"THU\"; if(contains(lower(ifempty(1.note; ifempty(1.voice.transcript; \"\"))); \"nhận \") = true; \"THU\"; \"CHI\")))))))}}"
+                  },
+                  {
+                    "name": "soTienSo",
+                    "value": "{{trim(replace(replace(replace(replace(replace(lower(ifempty(1.data.fields.amount; 1.data.extractedAmount)); \".\"; \"\"); \",\"; \"\"); \"đ\"; \"\"); \"vnd\"; \"\"); \" \"; \"\"))}}"
+                  },
+                  {
+                    "name": "danhMuc",
+                    "value": "{{replace(ifempty(1.data.fields.category; \"Chưa phân loại\"); newline; \" \")}}"
+                  },
+                  {
+                    "name": "noiGiaoDich",
+                    "value": "{{replace(ifempty(1.data.fields.vendor; \"Tự ghi nhận\"); newline; \" \")}}"
+                  },
+                  {
+                    "name": "ghiChu",
+                    "value": "{{replace(ifempty(1.note; ifempty(1.voice.transcript; \"\")); newline; \" \")}}"
+                  }
+                ]
+              },
+              "metadata": {
+                "designer": {
+                  "x": 600,
+                  "y": 0,
+                  "name": "4. Chuẩn hóa Loại (THU/CHI) & Số tiền"
+                }
+              }
+            },
+            {
+              "id": 5,
+              "module": "google-sheets:addRow",
+              "version": 2,
+              "parameters": {
+                "mode": "select",
+                "hasHeaders": true
+              },
+              "mapper": {
+                "values": {
+                  "0": "{{formatDate(now; \"DD/MM/YYYY HH:mm\")}}",
+                  "1": "{{4.loai}}",
+                  "2": "{{4.soTienSo}}",
+                  "3": "{{4.danhMuc}}",
+                  "4": "{{4.noiGiaoDich}}",
+                  "5": "{{4.ghiChu}}",
+                  "6": "{{ifempty(1.data.fields.location; \"\")}}",
+                  "7": "{{1.eventId}}"
+                },
+                "valueInputOption": "USER_ENTERED",
+                "mode": "select",
+                "sheetId": "ThuChi",
+                "includesHeaders": true
+              },
+              "metadata": {
+                "designer": {
+                  "x": 900,
+                  "y": 0,
+                  "name": "5. Ghi dòng mới vào Google Sheets"
+                }
+              }
+            },
+            {
+              "id": 6,
+              "module": "gateway:WebhookRespond",
+              "version": 1,
+              "parameters": {},
+              "mapper": {
+                "status": "200",
+                "body": "{\"eventId\": \"{{1.eventId}}\", \"status\": \"SUCCESS\", \"aiReply\": \"Đã ghi sổ [{{4.loai}}] {{4.soTienSo}} đ • {{4.danhMuc}} ({{4.noiGiaoDich}}).\"}",
+                "headers": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ]
+              },
+              "metadata": {
+                "designer": {
+                  "x": 1200,
+                  "y": 0,
+                  "name": "6. Phản hồi Hoàn tất về EveSense"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "flow": [
+            {
+              "id": 7,
+              "module": "gateway:WebhookRespond",
+              "version": 1,
+              "parameters": {},
+              "filter": {
+                "name": "Thiếu số tiền",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{1.event}}",
+                      "o": "text:equal",
+                      "b": "evesense.task.triggered"
+                    },
+                    {
+                      "a": "{{ifempty(1.data.fields.amount; ifempty(1.data.extractedAmount; \"\"))}}",
+                      "o": "text:equal",
+                      "b": ""
+                    }
+                  ]
+                ]
+              },
+              "mapper": {
+                "status": "200",
+                "body": "{\"eventId\": \"{{1.eventId}}\", \"status\": \"REVIEW_REQUIRED\", \"aiReply\": \"Mình chưa thấy số tiền trong bản ghi này. Bạn chọn nhanh hoặc nhập số tiền rồi bấm Gửi lại nhé!\", \"suggestions\": [\"35.000 đ\", \"50.000 đ\", \"100.000 đ\", \"500.000 đ\"]}",
+                "headers": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ]
+              },
+              "metadata": {
+                "designer": {
+                  "x": 600,
+                  "y": 220,
+                  "name": "7. Nhắc bổ sung số tiền trên App"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "metadata": {
+    "instant": true,
+    "version": 1,
+    "scenario": {
+      "roundtrips": 1,
+      "maxErrors": 3,
+      "autoCommit": true,
+      "autoCommitTriggerLast": true,
+      "sequential": false,
+      "confidential": false,
+      "dataloss": false,
+      "dlq": false
+    },
+    "designer": {
+      "orphans": []
+    }
+  }
+}

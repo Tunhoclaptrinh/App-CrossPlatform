@@ -43,6 +43,7 @@ export function DispatchHistoryPanel({
   query: headerQuery,
   onClearQuery,
   hideHeader = false,
+  emptyIllustration,
 }: DispatchHistoryPanelProps) {
   const { t, i18n } = useTranslation();
   const { theme, isDark, fontScale } = useThemeMode();
@@ -222,9 +223,11 @@ export function DispatchHistoryPanel({
         !loading &&
         !error && (
           <View style={styles.empty}>
-            <View style={styles.emptyIcon}>
-              <History size={26} color={accentColor} />
-            </View>
+            {emptyIllustration ?? (
+              <View style={styles.emptyIcon}>
+                <History size={26} color={accentColor} />
+              </View>
+            )}
             <AppText>{t('evesense.delivery.empty')}</AppText>
             <AppText variant="caption" color={theme.textSecondary}>
               {t('evesense.delivery.emptyHint')}

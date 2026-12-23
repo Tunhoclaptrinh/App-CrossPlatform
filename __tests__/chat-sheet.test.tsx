@@ -3,6 +3,7 @@ import { Modal, StyleSheet, TextInput } from 'react-native';
 import TestRenderer, { act } from 'react-test-renderer';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import i18n from '@/i18n';
+import { BorderRadius } from '@/constants';
 import { MultimodalDialogueSheet } from '@/screens/EveSenseHome/components/MultimodalDialogueSheet';
 import type { MultimodalDialogueSheetProps } from '@/screens/EveSenseHome/components/MultimodalDialogueSheet';
 import { jpegRotation } from '@/services/evesense/media';
@@ -298,11 +299,11 @@ test('compact draft card shows type chip, filled rows only, compact add chips, d
   expect(view.root.findAll(node => typeof node.type === 'string' && node.props.testID === 'options-panel')).toHaveLength(1);
   await act(async () => view.root.findByType(Modal).props.onRequestClose());
 
-  // Action row has full-width send button (48dp) and 48dp circular menu button opening SendPanel.
+  // Send can grow with the label. The circular menu keeps its 48dp touch target.
   const sendButton = find('confirm-capture');
   const sendMenu = find('send-menu');
   expect(sendButton.props.disabled).toBe(false);
-  expect(StyleSheet.flatten(sendButton.props.style)).toMatchObject({ height: 48 });
+  expect(StyleSheet.flatten(sendButton.props.style)).toMatchObject({ height: 'auto', minHeight: 48, borderRadius: BorderRadius.pill });
   expect(StyleSheet.flatten(sendMenu.props.style)).toMatchObject({ width: 48, height: 48 });
   expect(sendMenu.props.accessibilityLabel).toBe('Cách gửi khác');
   await act(async () => sendMenu.props.onPress());

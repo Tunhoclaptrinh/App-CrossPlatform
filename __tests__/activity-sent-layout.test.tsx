@@ -48,12 +48,15 @@ afterEach(async () => {
   jest.restoreAllMocks();
 });
 
-test('sent starts at filters, with header actions, tab count and a quiet weekly footer', async () => {
-  expect(nodes('activity-banner')).toHaveLength(0);
+test('sent shows the weekly banner above the history filters and keeps the header actions and tab count', async () => {
+  expect(nodes('activity-banner').length).toBeGreaterThan(0);
+  expect(nodes('activity-empty-rabbit')).toHaveLength(0);
   expect(texts()).not.toContain(i18n.t('evesense.delivery.title'));
   expect(segments().props.options.find((option: { value: string }) => option.value === 'sent').badge).toBe(5);
-  expect(texts()).toContain('Tuần này đã gửi 4 lượt.');
+  expect(texts()).toContain(i18n.t('evesense.activity.weekTitle', { count: 4 }));
+  expect(texts()).toContain(i18n.t('evesense.activity.weekSubtitle'));
   const ordered = JSON.stringify(view.toJSON());
+  expect(ordered.indexOf('activity-banner')).toBeLessThan(ordered.indexOf('history-filter-all'));
   expect(ordered.indexOf('history-filter-all')).toBeLessThan(ordered.indexOf('history-day-'));
   expect(view.root.findAllByType(ScrollView).some(node => node.props.horizontal)).toBe(true);
   const all = nodes('history-filter-all').find(node => typeof node.props.onPress === 'function')!;
@@ -79,12 +82,15 @@ test('header refresh rereads the journal and clear retains cancel and confirm be
   await act(async () => dialog().props.onConfirm());
   expect(clear).toHaveBeenCalledTimes(1);
   expect(await dispatchHistory.read()).toEqual([]);
+  expect(nodes('activity-empty-rabbit').length).toBeGreaterThan(0);
   expect(segments().props.options.find((option: { value: string }) => option.value === 'sent').badge).toBeUndefined();
 });
 
-test.each(['archive', 'device'])('the %s tab keeps its banner and has no sent-only header actions', async value => {
+test.each(['archive', 'device'])('the %s tab shows its own empty illustration and keeps its banner', async value => {
   await act(async () => segments().props.onChange(value));
   expect(nodes('activity-banner').length).toBeGreaterThan(0);
-  expect(nodes('activity-week-summary')).toHaveLength(0);
+  expect(nodes(`activity-empty-${value}-rabbit`).length).toBeGreaterThan(0);
+  expect(nodes('activity-empty-rabbit')).toHaveLength(0);
+  expect(texts()).not.toContain(i18n.t('evesense.activity.weekSubtitle'));
   expect(header().rightActions).toBeUndefined();
 });

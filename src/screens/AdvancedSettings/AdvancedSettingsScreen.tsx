@@ -1,12 +1,14 @@
 import React, { useMemo, useState } from 'react';
-import { View } from 'react-native';
+import { View, useWindowDimensions } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import {
-  Bot,
-  Cpu,
+  Cloud,
+  Images,
+  LayoutGrid,
   Receipt,
   Server,
   ShieldCheck,
+  Smartphone,
   Sparkles,
   Workflow,
   Zap,
@@ -18,15 +20,14 @@ import {
   EmptyState,
   AppListItem,
   AppScreenLayout,
-  CupertinoIconTile,
+  AppText,
 } from '@/components';
-import { Palette } from '@/constants';
+import { BorderRadius, Spacing } from '@/constants';
 import { BUILTIN_EXTENSIONS } from '@/extensions';
 import { useAppStore, useThemeMode } from '@/hooks';
 import type { AdvancedSettingsScreenProps } from '@/navigation/types';
 import { RoutingModePicker } from '@/screens/EveSenseSettings/components/RoutingModePicker';
 import { matchesSettings } from '@/screens/EveSenseSettings/settingsSearch';
-import { BorderRadius } from '@/constants';
 import {
   matchesConnection,
   ConnectionManager,
@@ -34,7 +35,7 @@ import {
 import { OnDeviceAiPanel } from '@/screens/EveSenseSettings/components/OnDeviceAiPanel/OnDeviceAiPanel';
 import { CloudRouterPanel } from '@/screens/EveSenseSettings/components/CloudRouterPanel/CloudRouterPanel';
 import { WorkflowCatalogPanel } from '@/screens/TemplateLibrary/components/WorkflowCatalogPanel/WorkflowCatalogPanel';
-import { Disclosure, SectionLabel } from '@/screens/EveSenseShared';
+import { Disclosure, SectionLabel, SoftIcon } from '@/screens/EveSenseShared';
 import { createStyles } from './styles';
 
 const EXTENSION_ICONS: Record<string, LucideIcon> = {
@@ -43,12 +44,13 @@ const EXTENSION_ICONS: Record<string, LucideIcon> = {
   ShieldCheck,
   Server,
   Workflow,
+  Sparkles: Images,
 };
 
-const RUNTIME_COLORS = {
-  local: Palette.emerald[600],
-  hybrid: Palette.primary[600],
-  cloud: Palette.violet[600],
+const RUNTIME_LABELS = {
+  local: 'evesense.advanced.runtimeLocal',
+  hybrid: 'evesense.advanced.runtimeHybrid',
+  cloud: 'evesense.advanced.runtimeCloud',
 } as const;
 
 /** Technical controls kept out of the main Settings list. */
@@ -58,6 +60,8 @@ export const AdvancedSettingsScreen: React.FC<AdvancedSettingsScreenProps> = ({
   const { t } = useTranslation();
   const { theme } = useThemeMode();
   const styles = useMemo(() => createStyles(theme), [theme]);
+  const { width, fontScale } = useWindowDimensions();
+  const stackRuntimeBadge = width < 360 || fontScale >= 1.25;
 
   const [searching, setSearching] = useState(false);
   const [query, setQuery] = useState('');
@@ -99,42 +103,37 @@ export const AdvancedSettingsScreen: React.FC<AdvancedSettingsScreenProps> = ({
   const showTools = show.ai || show.cloudRouter || show.workflows || showExtensions;
 
   const extensionList = (
-    <AppListGroup surface="theme" style={styles.group}>
+    <AppListGroup surface="solid" borderRadius={BorderRadius.lg} style={styles.group}>
       {extensions.map((ext, index) => {
-        const runtime =
-          ext.runtime === 'local' || ext.runtime === 'hybrid'
-            ? ext.runtime
-            : 'cloud';
+        const description = extensionText(ext);
+        const badge = (
+          <AppBadge
+            label={t(RUNTIME_LABELS[ext.runtime])}
+            variant="neutral"
+            size="sm"
+            shape="pill"
+            style={styles.runtimeBadge}
+          />
+        );
         return (
           <AppListItem
             key={ext.id}
             title={extensionName(ext)}
-            subtitle={extensionText(ext)}
-            numberOfLinesSubtitle={4}
+            subtitle={stackRuntimeBadge ? (
+              <View style={styles.stackedRuntime}>
+                <AppText style={styles.extensionDescription}>{description}</AppText>
+                {badge}
+              </View>
+            ) : description}
+            style={styles.extensionRow}
+            titleStyle={styles.extensionTitle}
+            subtitleStyle={styles.extensionDescription}
+            numberOfLinesTitle={0}
+            numberOfLinesSubtitle={0}
+            dividerInset={Spacing.base}
             showDivider={index < extensions.length - 1}
-            leading={
-              <CupertinoIconTile
-                icon={EXTENSION_ICONS[ext.icon] ?? Sparkles}
-                baseColor={RUNTIME_COLORS[runtime]}
-                size="sm"
-              />
-            }
-            trailing={
-              <AppBadge
-                label={t(
-                  `evesense.advanced.runtime${
-                    runtime === 'local'
-                      ? 'Local'
-                      : runtime === 'hybrid'
-                      ? 'Hybrid'
-                      : 'Cloud'
-                  }`,
-                )}
-                variant={runtime === 'local' ? 'success' : 'neutral'}
-                size="sm"
-                shape="pill"
-              />
-            }
+            leading={<SoftIcon icon={EXTENSION_ICONS[ext.icon] ?? Sparkles} />}
+            trailing={stackRuntimeBadge ? undefined : badge}
           />
         );
       })}
@@ -179,7 +178,7 @@ export const AdvancedSettingsScreen: React.FC<AdvancedSettingsScreenProps> = ({
           {show.ai && (
             <Disclosure
               testID="toggle-on-device-ai"
-              icon={Cpu}
+              icon={Smartphone}
               title={t('evesense.advanced.aiRow')}
               subtitle={t('evesense.advanced.aiHint')}
             >
@@ -189,7 +188,7 @@ export const AdvancedSettingsScreen: React.FC<AdvancedSettingsScreenProps> = ({
           {show.cloudRouter && (
             <Disclosure
               testID="toggle-cloud-router"
-              icon={Bot}
+              icon={Cloud}
               title={t('evesense.cloudRouter.title')}
               subtitle={t('evesense.cloudRouter.hint')}
             >
@@ -213,7 +212,7 @@ export const AdvancedSettingsScreen: React.FC<AdvancedSettingsScreenProps> = ({
             ) : (
               <Disclosure
                 testID="toggle-extensions"
-                icon={Sparkles}
+                icon={LayoutGrid}
                 title={t('evesense.advanced.extensionsRow', {
                   count: BUILTIN_EXTENSIONS.length,
                 })}

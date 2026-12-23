@@ -41,6 +41,7 @@ export interface LocalQueuePanelProps {
   /** Header search text. */
   query?: string;
   onClearQuery?: () => void;
+  emptyIllustration?: React.ReactNode;
 }
 
 /**
@@ -54,6 +55,7 @@ export const LocalQueuePanel: React.FC<LocalQueuePanelProps> = ({
   onAddConnection,
   query = '',
   onClearQuery,
+  emptyIllustration,
 }) => {
   const { t, i18n } = useTranslation();
   const { theme } = useThemeMode();
@@ -204,15 +206,15 @@ export const LocalQueuePanel: React.FC<LocalQueuePanelProps> = ({
     // Empty state lives here so a "sent" message stays visible after the last item.
     return (
       <View style={styles.root}>
-        <AppCard surface="theme" shadow="none" gap="sm" testID="device-empty">
+        <View style={styles.empty} testID="device-empty">
           <EmptyState
             size="sm"
-            icon={<Smartphone size={28} color={theme.primary} />}
+            icon={emptyIllustration ?? <Smartphone size={28} color={theme.primary} />}
             title={t('evesense.activity.deviceEmptyTitle')}
             description={t('evesense.activity.deviceEmptyHint')}
           />
           {messageLine}
-        </AppCard>
+        </View>
         {upcoming}
       </View>
     );

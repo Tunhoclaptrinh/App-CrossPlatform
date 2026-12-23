@@ -1,5 +1,5 @@
 import React from 'react';
-import { Text } from 'react-native';
+import { Alert, Linking, Text } from 'react-native';
 import TestRenderer, { act } from 'react-test-renderer';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import i18n from '@/i18n';
@@ -9,6 +9,8 @@ import { PairingSheet } from '@/screens/EveSenseSettings/components/PairingSheet
 import { ConnectionOverview } from '@/screens/EveSenseSettings/components/ConnectionOverview/ConnectionOverview';
 import type { PairingPayload } from '@/services/evesense';
 import type { AutomationConnection } from '@/types/evesense';
+
+declare const btoa: (value: string) => string;
 
 const mockClaim = jest.fn();
 jest.mock('@/services/evesense', () => ({
@@ -106,12 +108,12 @@ afterAll(async () => {
 });
 
 describe('"Thiết bị này" on a Gateway card', () => {
-  it('shows the device name, short id and paired date', async () => {
+  it('shows the device name, full selectable id and paired date', async () => {
     await renderManager([gateway()]);
     expect(content()).toContain(t('evesense.device.thisDevice'));
     expect(content()).toContain('Pixel 8 · Android 16');
     const id = all(props => props.testID === 'connection-device-gw-id' && props.selectable)[0];
-    expect(id.props.children).toBe('dev_1234');
+    expect(id.props.children).toBe('dev_1234567890abcdef');
     expect(content()).toContain(t('evesense.device.pairedOn', { date: '01/12/2026' }));
   });
 
@@ -126,7 +128,115 @@ describe('"Thiết bị này" on a Gateway card', () => {
     await renderManager([gateway()]);
     await press(byId('edit-connection-gw'));
     expect(has('connection-form-device-id')).toBe(true);
-    expect(all(props => props.testID === 'connection-form-device-id')[0].props.children).toBe('dev_1234');
+    expect(all(props => props.testID === 'connection-form-device-id')[0].props.children).toBe('dev_1234567890abcdef');
+  });
+});
+
+describe('Gateway device administration', () => {
+  it('reveals the link on share and opens the QR only when the owner taps its label', async () => {
+    const qrDataUrl = 'data:image/png;base64,AA==';
+    const encoded = btoa(JSON.stringify({
+      v: 1, approval: 'email', invite_code: 'abcd', webhook_url: 'https://gw.example.com/v1/tasks/dispatch',
+      claim_url: 'https://gw.example.com/v1/pair/claim',
+    }));
+    const response = (data: object) => ({ ok: true, json: async () => data }) as Response;
+    const fetch = jest.spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(response({ devices: [] }))
+      .mockResolvedValueOnce(response({ qrDataUrl, pairingUrl: 'evesense://pair?d=' + encodeURIComponent(encoded) }));
+    const action = (label: string) => all(props => props.title === label && typeof props.onPress === 'function')[0];
+    try {
+      await renderManager([gateway()]);
+      await press(byId('gateway-admin-gw'));
+      const token = all(props => props.testID === 'gateway-admin-token' && typeof props.onChangeText === 'function')[0];
+      act(() => token.props.onChangeText('owner-token'));
+      await press(byId('gateway-admin-load'));
+      const email = all(props => props.testID === 'gateway-admin-invite-email' && typeof props.onChangeText === 'function')[0];
+      act(() => email.props.onChangeText('member@example.test'));
+      await press(action(t('evesense.device.invite')));
+      expect(has('gateway-invite-link')).toBe(false);
+      expect(has('gateway-invite-qr')).toBe(false);
+      await press(byId('gateway-show-invite'));
+      expect(has('gateway-invite-link')).toBe(true);
+      expect(has('gateway-invite-qr')).toBe(false);
+      await press(byId('gateway-show-invite-qr'));
+      expect(has('gateway-invite-qr')).toBe(true);
+      await press(action(t('evesense.device.closeInviteQr')));
+      expect(has('gateway-invite-qr')).toBe(false);
+      expect(has('gateway-invite-link')).toBe(true);
+      await press(byId('gateway-show-invite-qr'));
+      expect(has('gateway-invite-qr')).toBe(true);
+      expect(fetch).toHaveBeenCalledTimes(2);
+    } finally {
+      fetch.mockRestore();
+    }
+  });
+
+  it('shows only authorized devices as active cards and confirms a device-only revoke', async () => {
+    const fetch = jest.spyOn(globalThis, 'fetch');
+    const confirm = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
+    const desktop = { deviceId: 'computer-1', deviceName: 'Office PC', deviceKind: 'computer', email: 'owner@example.test', status: 'approved' };
+    const old = { deviceId: 'old-phone', deviceName: 'Old phone', status: 'approved', revokedAt: NOW };
+    const expelled = { deviceId: 'expelled', deviceName: 'Expelled phone', email: 'expelled@example.test', memberBlocked: true };
+    const response = (data: object) => ({ ok: true, json: async () => data }) as Response;
+    fetch.mockResolvedValueOnce(response({ devices: [desktop, old, expelled] }))
+      .mockResolvedValueOnce(response({ revoked: true }))
+      .mockResolvedValueOnce(response({ devices: [{ ...desktop, revokedAt: NOW }, old] }));
+    try {
+      await renderManager([gateway()]);
+      await press(byId('gateway-admin-gw'));
+      const input = all(props => props.testID === 'gateway-admin-token' && typeof props.onChangeText === 'function')[0];
+      act(() => input.props.onChangeText('owner-token'));
+      await press(byId('gateway-admin-load'));
+      expect(has('gateway-device-card-computer-1')).toBe(true);
+      expect(has('gateway-device-card-old-phone')).toBe(false);
+      expect(content()).not.toContain('expelled@example.test');
+      expect(content()).toContain('owner@example.test');
+      expect(content()).toContain(t('evesense.device.connectedTo', { name: 'Office Gateway' }));
+      await press(byId('gateway-revoke-computer-1'));
+      expect(fetch).toHaveBeenCalledTimes(1);
+      expect(confirm.mock.calls[0][1]).toContain('computer-1');
+      const action = confirm.mock.calls[0][2]?.find(button => button.style === 'destructive');
+      await act(async () => { await action?.onPress?.(); });
+      expect(fetch).toHaveBeenNthCalledWith(2, 'https://gw.example.com/v1/admin/devices/revoke',
+        expect.objectContaining({ body: JSON.stringify({ deviceId: 'computer-1' }) }));
+      expect(has('gateway-device-card-computer-1')).toBe(false);
+      expect(content()).toContain(t('evesense.device.deviceHistory'));
+    } finally {
+      confirm.mockRestore();
+      fetch.mockRestore();
+    }
+  });
+
+  it('opens only the selected Gateway dashboard, including before pairing', async () => {
+    const open = jest.spyOn(Linking, 'openURL').mockResolvedValueOnce(undefined);
+    try {
+      await renderManager([
+        gateway({ webhookUrl: 'https://gw.example.com:9040/private-hook?token=one', deviceId: undefined }),
+        gateway({ id: 'second', webhookUrl: 'https://second.example.com' }),
+        gateway({ id: 'make', provider: 'make' }),
+        gateway({ id: 'unsafe', webhookUrl: 'http://public.example.com' }),
+      ]);
+      expect(has('gateway-admin-make')).toBe(false);
+      expect(has('gateway-admin-unsafe')).toBe(false);
+      await press(byId('gateway-admin-gw'));
+      await press(byId('gateway-admin-portal'));
+      expect(open).toHaveBeenCalledTimes(1);
+      expect(open).toHaveBeenCalledWith('https://gw.example.com:9040/dashboard');
+    } finally {
+      open.mockRestore();
+    }
+  });
+
+  it('offers a selectable address if the browser cannot open the portal', async () => {
+    const open = jest.spyOn(Linking, 'openURL').mockRejectedValueOnce(new Error('unavailable'));
+    try {
+      await renderManager([gateway({ webhookUrl: 'http://192.168.1.20/hook' })]);
+      await press(byId('gateway-admin-gw'));
+      await press(byId('gateway-admin-portal'));
+      expect(content()).toContain(t('evesense.device.openFailed', { url: 'http://192.168.1.20/dashboard' }));
+    } finally {
+      open.mockRestore();
+    }
   });
 });
 
@@ -247,5 +357,30 @@ describe('PairingSheet device name', () => {
     await connect();
     expect(mockSave).toHaveBeenCalledWith(expect.objectContaining({ id: 'conn-1' }));
     expect(mockSave.mock.calls[0][0].deviceName).toBeUndefined();
+  });
+
+  it('saves an email invite connection only after owner approval', async () => {
+    const fetch = jest.spyOn(globalThis, 'fetch');
+    const response = (data: object) => ({ ok: true, json: async () => data }) as Response;
+    fetch.mockResolvedValueOnce(response({ status: 'codeSent' }))
+      .mockResolvedValueOnce(response({ deviceId: 'new-device', requestToken: 'proof' }))
+      .mockResolvedValueOnce(response({ status: 'pending' }))
+      .mockResolvedValueOnce(response({ status: 'approved', deviceId: 'new-device', deviceToken: 'proof' }));
+    try {
+      renderSheet({ payload: { ...INVITE, invite: { ...INVITE.invite!, approval: 'email' } } });
+      await press(byId('pairing-send-code'));
+      const field = all(props => props.testID === 'pairing-email-code' && typeof props.onChangeText === 'function')[0];
+      act(() => field.props.onChangeText('00123456'));
+      await connect();
+      expect(content()).toContain(t('evesense.pairing.pendingApproval'));
+      expect(mockSave).not.toHaveBeenCalled();
+      expect(mockTest).not.toHaveBeenCalled();
+      await connect();
+      expect(mockSave).toHaveBeenCalledWith(expect.objectContaining({ deviceId: 'new-device', payloadFormat: 'json' }));
+      expect(mockTest).toHaveBeenCalledTimes(1);
+      expect(mockClaim).not.toHaveBeenCalled();
+    } finally {
+      fetch.mockRestore();
+    }
   });
 });

@@ -9,9 +9,6 @@ import { formatDate } from '@/utils/formatters';
 import { localeTag } from '@/utils/localeTag';
 import { createDeviceInfoStyles } from './deviceInfoStyles';
 
-/** First characters of the Gateway device id: enough for an admin to find the row. */
-export const shortDeviceId = (deviceId: string) => deviceId.slice(0, 8);
-
 /**
  * "Thiết bị này" (BR-22 / FR-32 on the phone side): the name and id this phone
  * is listed under on the Gateway, so the admin can find and revoke it.
@@ -36,7 +33,7 @@ export function DeviceInfo({
         <Smartphone size={12} color={theme.textSecondary} />
         <AppText style={styles.title}>{t('evesense.device.thisDevice')}</AppText>
       </View>
-      <AppText style={styles.name} numberOfLines={1}>
+      <AppText style={styles.name}>
         {connection.deviceName || t('evesense.device.unnamed')}
       </AppText>
       <AppText style={styles.meta}>
@@ -48,7 +45,7 @@ export function DeviceInfo({
           testID={testID ? `${testID}-id` : undefined}
           accessibilityLabel={t('evesense.device.idA11y', { id: connection.deviceId })}
         >
-          {shortDeviceId(connection.deviceId)}
+          {connection.deviceId}
         </AppText>
       </AppText>
       {paired && (
