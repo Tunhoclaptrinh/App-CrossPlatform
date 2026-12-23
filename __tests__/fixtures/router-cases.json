@@ -1,8 +1,8 @@
 {
-  "promptVersion": "2026-12-23.1",
+  "promptVersion": "2026-12-23.2",
   "tasks": [
     {
-      "id": "t_exp", "name": "Chi tiêu", "kind": "expense",
+      "id": "t_exp", "name": "Chi tiêu", "kind": "expense", "description": "chi tiêu cá nhân hằng ngày: ăn uống, cà phê, xăng, mua sắm",
       "fields": [
         { "key": "total", "label": "Tổng tiền", "required": true },
         { "key": "merchant", "label": "Nơi bán", "required": false },
@@ -11,7 +11,7 @@
       ]
     },
     {
-      "id": "t_cal", "name": "Lịch hẹn", "kind": "calendar",
+      "id": "t_cal", "name": "Lịch hẹn", "kind": "calendar", "description": "cuộc hẹn, cuộc họp, việc có ngày giờ",
       "fields": [
         { "key": "title", "label": "Tiêu đề", "required": true },
         { "key": "date", "label": "Ngày", "required": true },
@@ -19,7 +19,7 @@
       ]
     },
     {
-      "id": "t_inv", "name": "Đồ đạc trong nhà", "kind": "inventory",
+      "id": "t_inv", "name": "Đồ đạc trong nhà", "kind": "inventory", "description": "đồ đạc cất ở đâu trong nhà để lần sau tìm lại",
       "fields": [
         { "key": "item", "label": "Món đồ", "required": false },
         { "key": "location", "label": "Vị trí", "required": false },
@@ -27,11 +27,19 @@
       ]
     },
     {
-      "id": "t_fix", "name": "Báo hỏng", "kind": "incident",
+      "id": "t_fix", "name": "Báo hỏng", "kind": "incident", "description": "thiết bị, đồ dùng bị hỏng cần sửa",
       "fields": [
         { "key": "asset", "label": "Thiết bị", "required": false },
         { "key": "location", "label": "Vị trí", "required": false },
         { "key": "problem", "label": "Vấn đề", "required": false }
+      ]
+    },
+    {
+      "id": "t_split", "name": "Chia tiền nhóm", "kind": "expense", "description": "đi ăn chung, chia tiền với bạn bè",
+      "fields": [
+        { "key": "total", "label": "Tổng tiền", "required": true },
+        { "key": "people", "label": "Người tham gia", "required": false },
+        { "key": "date", "label": "Ngày", "required": false }
       ]
     }
   ],
@@ -60,6 +68,9 @@
     { "id": "noise", "text": "asdfgh ...", "expect": { "action": "none", "kind": null } },
     { "id": "offtopic-code-vi", "text": "viet cho t thuat toan tim kiem nhi phan", "expect": { "action": "chat", "kind": null } },
     { "id": "offtopic-after-greeting", "text": "Alo\nViewt cho t thuat t sau nhi phan", "expect": { "action": "chat", "kind": null } },
-    { "id": "offtopic-translate-en", "text": "translate 'good morning' to japanese", "expect": { "action": "chat", "kind": null } }
+    { "id": "offtopic-translate-en", "text": "translate 'good morning' to japanese", "expect": { "action": "chat", "kind": null } },
+    { "id": "two-expense-split", "text": "lẩu 600k chia 4 với Nam, Hùng, Lan", "expect": { "action": "route", "kind": "expense", "taskId": "t_split" } },
+    { "id": "two-expense-personal", "text": "ăn trưa 25k", "expect": { "action": "route", "kind": "expense", "taskId": "t_exp" } },
+    { "id": "two-expense-unclear", "text": "ăn lẩu 600k", "expect": { "action": ["ask", "route"], "kind": null } }
   ]
 }

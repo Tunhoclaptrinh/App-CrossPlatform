@@ -1,6 +1,6 @@
 # Bộ chọn luồng AI (GPT-4o mini)
 
-Phiên bản prompt: `2026-12-23.1` (`ROUTER_PROMPT_VERSION` trong
+Phiên bản prompt: `2026-12-23.2` (`ROUTER_PROMPT_VERSION` trong
 `src/services/ai/cloudRouter/prompt.ts`). Đổi chữ trong prompt thì tăng số này và
 cập nhật `promptVersion` trong `__tests__/fixtures/router-cases.json`.
 
@@ -19,6 +19,15 @@ chuyển sang kiểu đó y như chạm chip của nó trên màn chính; kết 
 đang làm cho kiểu đó. Bạn đã tự chọn một kiểu thì kiểu đó được gửi làm tác vụ đã chọn
 và không bị thay. Vì vậy chưa cài tác vụ nào vẫn chọn được luồng và câu chào vẫn có
 chip để bắt đầu.
+
+Mỗi tác vụ có mô tả **Dùng khi nào** (ô ngay dưới tên trong màn sửa tác vụ, tối đa
+200 ký tự), ví dụ "ăn trưa, cà phê với đồng nghiệp, tôi trả" hay "đi ăn chung, chia
+tiền với bạn bè". Bộ chọn luồng so ghi chú với mô tả trước, rồi mới tới tên và loại.
+Tác vụ mới tạo từ mẫu được điền sẵn câu tóm tắt của mẫu, sửa được; tác vụ cũ chưa có
+mô tả thì app gửi câu tóm tắt của mẫu thay vào; kiểu có sẵn (`profile:…`) gửi dòng gợi
+ý của chip. Gắn nhiều Make (hoặc n8n) cùng loại, ví dụ hai tác vụ chi tiêu đi hai
+kịch bản Make khác nhau, thì đặt mô tả khác nhau cho từng tác vụ; hai mô tả đều không
+khớp rõ thì bộ chọn luồng hỏi lại thay vì đoán.
 
 Có 4 kiểu trả lời:
 
@@ -54,7 +63,8 @@ Chỉ gửi chữ, tới `https://api.openai.com/v1/chat/completions`:
 
 - chữ bạn viết và chữ đọc được từ ảnh trên máy, đã che các dãy số dài (thẻ, tài
   khoản, điện thoại) bằng `maskSensitive`;
-- tên các tác vụ, loại tác vụ, tên trường và trường nào bắt buộc;
+- tên các tác vụ, loại tác vụ, mô tả "Dùng khi nào" (tối đa 200 ký tự, che số như
+  trên), tên trường và trường nào bắt buộc;
 - có ảnh / có ghi âm hay không (chỉ là đúng/sai);
 - tối đa 6 lượt hỏi–đáp trước đó của chính ghi chú này;
 - ngày hôm nay và thứ trong tuần theo giờ máy.
@@ -144,7 +154,12 @@ Jest chỉ kiểm tra file ca thử đúng định dạng, không gọi mạng.
 ## Ảnh
 
 - `ho-so-du-an/bao-cao/ui-qa-polish-2026-12-22/20-router-settings.jpg`: Cài đặt › Nâng cao › Công cụ & mô-đun › Bộ chọn luồng AI, chụp trên máy ảo Android khi chưa có key. Màn chat khi router chọn luồng, hỏi lại, chào hỏi chưa chụp được vì cần key OpenAI thật.
-- Thử với GPT-4o mini thật trên máy ảo (23/12/2026, prompt `2026-12-23.1`, chưa có tác vụ nào, chỉ có hồ sơ có sẵn):
+- Thử với GPT-4o mini thật trên máy ảo (23/12/2026, prompt `2026-12-23.2`, chưa có tác vụ nào, chỉ có hồ sơ có sẵn):
   - `21-router-lunch.jpg`: "an trua het 25k" → tự chọn Hóa đơn / chi tiêu, điền 25.000 đ, hiện "Đã chọn: … · Đổi".
   - `22-router-greeting.jpg`: "Alo" → chào lại kèm nút Hóa đơn / chi tiêu, Thêm lịch hẹn, Ghi nhớ đồ.
   - `23-router-offtopic.jpg`: "Viewt cho t thuat t sau nhi phan" → nói rõ chỉ giúp ghi chép, không viết code, hỏi muốn ghi gì.
+- Hai tác vụ chi tiêu cùng gắn n8n, khác mô tả (prompt `2026-12-23.2`, model thật):
+  - `24-task-description-editor.jpg`: ô "Dùng khi nào" trong màn sửa tác vụ.
+  - `25-router-split.jpg`: "lau 600k chia 4 voi Nam, Hung, Lan" → Chia tien nhom, 600.000 đ.
+  - `26-router-personal.jpg`: "an trua 25k" → So chi tieu, 25.000 đ.
+  - `27-router-ambiguous.jpg`: "an lau 600k" → hỏi "ghi vào sổ chi tiêu hay chia tiền nhóm?".

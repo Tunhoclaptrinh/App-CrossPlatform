@@ -1580,6 +1580,9 @@
       "optional": "Tùy chọn"
     },
     "editor": {
+      "descriptionLabel": "Dùng khi nào",
+      "descriptionHint": "Giúp AI chọn đúng tác vụ, ví dụ: đi ăn chung, chia tiền với bạn bè",
+      "descriptionPlaceholder": "Ví dụ: ăn trưa, cà phê với đồng nghiệp, tôi trả",
       "previewEyebrow": "XEM TRƯỚC",
       "previewHint": "Nút này sẽ xuất hiện trong mục Tác vụ của tôi ở tab Ghi nhận.",
       "whenRun": "Khi chạy",

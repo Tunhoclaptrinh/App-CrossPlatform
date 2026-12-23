@@ -2,6 +2,7 @@ import type { EveSenseTemplate, EveSenseTemplateId } from '@/types/evesense';
 import { PRACTICAL_TEMPLATE_IDS, PRACTICAL_TEMPLATE_INFO } from './practicalTemplates';
 
 export const QUICK_TASK_NAME_MAX_LENGTH = 60;
+export const QUICK_TASK_DESCRIPTION_MAX_LENGTH = 200;
 
 /** AI-backed templates: nothing is pinned until the user sets one up, and every send is reviewed. */
 const PRACTICAL_TEMPLATES: EveSenseTemplate[] = PRACTICAL_TEMPLATE_IDS.map(id => ({

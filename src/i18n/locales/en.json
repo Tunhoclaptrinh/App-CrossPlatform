@@ -1587,6 +1587,9 @@
       "optional": "Optional"
     },
     "editor": {
+      "descriptionLabel": "When to use",
+      "descriptionHint": "Helps the AI pick the right task, for example: shared dinners split with friends",
+      "descriptionPlaceholder": "For example: lunch and coffee with colleagues, paid by me",
       "previewEyebrow": "PREVIEW",
       "previewHint": "This button appears under My quick tasks on the Capture tab.",
       "whenRun": "When it runs",

@@ -12,7 +12,7 @@ import {
 
 const tasks: RouterTaskSpec[] = [
   {
-    id: 't_exp', name: 'Chi tiêu', kind: 'expense',
+    id: 't_exp', name: 'Chi tiêu', kind: 'expense', description: 'chi tiêu cá nhân',
     fields: [
       { key: 'total', label: 'Tổng tiền', kind: 'number', required: true },
       { key: 'merchant', label: 'Nơi bán', kind: 'text', required: false },
@@ -20,7 +20,7 @@ const tasks: RouterTaskSpec[] = [
     ],
   },
   {
-    id: 't_cal', name: 'Lịch hẹn', kind: 'calendar',
+    id: 't_cal', name: 'Lịch hẹn', kind: 'calendar', description: '',
     fields: [
       { key: 'title', label: 'Tiêu đề', kind: 'text', required: true },
       { key: 'date', label: 'Ngày', kind: 'date', required: true },
@@ -61,12 +61,12 @@ describe('request', () => {
       today: { date: '2026-12-22', weekday: 'Tuesday' },
       app_language: 'vi',
       tasks: [
-        { id: 't_exp', name: 'Chi tiêu', kind: 'expense', fields: [
+        { id: 't_exp', name: 'Chi tiêu', kind: 'expense', description: 'chi tiêu cá nhân', fields: [
           { key: 'total', label: 'Tổng tiền', required: true },
           { key: 'merchant', label: 'Nơi bán', required: false },
           { key: 'date', label: 'Ngày', required: false },
         ] },
-        { id: 't_cal', name: 'Lịch hẹn', kind: 'calendar', fields: [
+        { id: 't_cal', name: 'Lịch hẹn', kind: 'calendar', description: '', fields: [
           { key: 'title', label: 'Tiêu đề', required: true },
           { key: 'date', label: 'Ngày', required: true },
           { key: 'time', label: 'Giờ', required: false },

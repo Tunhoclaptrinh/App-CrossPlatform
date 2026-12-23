@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import {
   getEveSenseTemplate,
+  QUICK_TASK_DESCRIPTION_MAX_LENGTH,
   QUICK_TASK_NAME_MAX_LENGTH,
 } from '@/constants/evesenseTemplates';
 import { AUTOMATION_PROVIDERS, CONNECTION_TEST_CODES, EVE_SENSE_TEMPLATE_IDS } from '@/types/evesense';
@@ -49,6 +50,7 @@ export function parseStoredEvidenceArchiveEntries(value: unknown): EvidenceArchi
 
 export const quickTaskSettingsSchema = z.object({
   name: z.string().trim().min(1).max(QUICK_TASK_NAME_MAX_LENGTH),
+  description: z.string().trim().max(QUICK_TASK_DESCRIPTION_MAX_LENGTH).optional(),
   pinned: z.boolean(),
   reviewBeforeRun: z.boolean(),
   includeNote: z.boolean(),

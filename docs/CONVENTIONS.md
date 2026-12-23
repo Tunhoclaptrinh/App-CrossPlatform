@@ -9,6 +9,9 @@
   Mọi câu trả lời qua `validate.ts`; chọn tác vụ đi qua `onPickTask` như người dùng tự
   chọn; điền trường bằng `mergeCaptureFields(..., false)`; không gọi hàm gửi.
 - Key OpenAI chỉ trong vault (`routerKey.ts`), store chỉ giữ `cloudRouterEnabled`.
+- Mỗi tác vụ có `description` ("Dùng khi nào", tối đa 200 ký tự) và router luôn nhận
+  nó: mô tả của người dùng, không có thì tóm tắt mẫu, kiểu có sẵn thì gợi ý chip
+  (`routerTaskDescription` / `profileDescription` trong `cloudRouterTasks.ts`).
 
 ## Tiền xử lý, phản hồi, thiết bị — 22/12/2026
 

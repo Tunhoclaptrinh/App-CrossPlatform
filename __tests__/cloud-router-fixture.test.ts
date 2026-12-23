@@ -6,7 +6,7 @@ type Case = {
   text: string;
   photo_text?: string;
   has_photo?: boolean;
-  expect: { action: string | string[]; kind: string | null };
+  expect: { action: string | string[]; kind: string | null; taskId?: string };
 };
 const ACTIONS = ['route', 'ask', 'chat', 'none'];
 
@@ -24,10 +24,12 @@ test('the eval cases are well-formed and cover every action', () => {
     expect(item.text.trim() || item.photo_text?.trim() || item.expect.action !== 'route').toBeTruthy();
     for (const action of [item.expect.action].flat()) expect(ACTIONS).toContain(action);
     if (item.expect.kind !== null) expect(kinds.has(item.expect.kind)).toBe(true);
+    if (item.expect.taskId) expect(fixture.tasks.find(task => task.id === item.expect.taskId)?.kind).toBe(item.expect.kind);
   }
   const covered = new Set(cases.flatMap(item => [item.expect.action].flat()));
   expect([...covered].sort()).toEqual([...ACTIONS].sort());
   for (const task of fixture.tasks) {
+    expect(typeof task.description).toBe('string');
     expect(task.fields.every(field => typeof field.key === 'string' && typeof field.label === 'string' && typeof field.required === 'boolean')).toBe(true);
   }
 });

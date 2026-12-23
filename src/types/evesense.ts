@@ -125,6 +125,8 @@ export interface EvidenceArchiveEntry {
 
 export interface QuickTaskSettings {
   name: string;
+  /** When to use this task, in the user's words. The cloud router reads it to tell similar tasks apart. */
+  description?: string;
   pinned: boolean;
   reviewBeforeRun: boolean;
   includeNote: boolean;

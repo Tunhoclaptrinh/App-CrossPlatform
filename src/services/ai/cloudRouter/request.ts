@@ -1,7 +1,8 @@
 /**
  * Builds the request the cloud intake router sends to OpenAI. Only text goes
  * out: what the user wrote, the text read from a photo on the phone (both with
- * long digit runs masked), the task names and their field names. Never the
+ * long digit runs masked), the task names, their "when to use" descriptions
+ * (masked the same way) and their field names. Never the
  * photo, the audio or any connection detail.
  */
 import { maskSensitive } from '@/services/evesense/captureText';
@@ -15,6 +16,8 @@ export const ROUTER_MAX_TURNS = 6;
 const MAX_TEXT = 2000;
 const MAX_PHOTO_TEXT = 1500;
 const MAX_TURN_TEXT = 300;
+/** Same limit as the task editor's "When to use" field. */
+export const ROUTER_MAX_DESCRIPTION = 200;
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
 /** `time` is a field the router may fill even when the form has no such kind (a calendar without a form). */
@@ -32,6 +35,8 @@ export interface RouterTaskSpec {
   name: string;
   /** A short family name (expense, calendar, inventory, incident) or the template id. */
   kind: string;
+  /** When to use this task: the user's own words, else the template summary or the profile hint. */
+  description: string;
   fields: RouterFieldSpec[];
 }
 
@@ -75,6 +80,7 @@ export function routerUserPayload(input: RouterRequestInput) {
       id: task.id,
       name: task.name,
       kind: task.kind,
+      description: clip(task.description ?? '', ROUTER_MAX_DESCRIPTION),
       fields: task.fields.map(field => ({ key: field.key, label: field.label, required: field.required })),
     })),
     selected_task_id: input.selectedTaskId && ids.has(input.selectedTaskId) ? input.selectedTaskId : null,

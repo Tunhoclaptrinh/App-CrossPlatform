@@ -40,11 +40,20 @@ function routerFields(templateId: string, language: string, t: TFunction): Route
   return fields;
 }
 
+/**
+ * What the router reads to tell tasks apart: the user's "When to use" text,
+ * else the template's short summary (tasks saved before the field existed).
+ */
+export function routerTaskDescription(task: Pick<QuickTask, 'templateId' | 'description'>, t: TFunction): string {
+  return task.description?.trim() || t(`evesense.templates.${task.templateId}.summary`, { defaultValue: '' });
+}
+
 export function routerTaskSpecs(tasks: QuickTask[], language: string, t: TFunction): RouterTaskSpec[] {
   return tasks.map(task => ({
     id: task.id,
     name: task.name,
     kind: routerTaskKind(task.templateId),
+    description: routerTaskDescription(task, t),
     fields: routerFields(task.templateId, language, t),
   }));
 }
@@ -61,6 +70,11 @@ export function profileOfTaskId(id: string | null | undefined): RouterProfile | 
   if (!id?.startsWith(PROFILE_TASK_PREFIX)) return undefined;
   const intent = id.slice(PROFILE_TASK_PREFIX.length) as RouterProfile;
   return ROUTER_PROFILES.includes(intent) ? intent : undefined;
+}
+
+/** The profile chip's hint line (the same keys useSensingProfiles uses). */
+export function profileDescription(intent: RouterProfile, t: TFunction): string {
+  return t(`evesense.router.${intent}Description`);
 }
 
 /** The profile chip label (the same keys the Home chips use). */
@@ -85,7 +99,7 @@ export function routerTaskList(
     const templateId = profileTemplateId(intent);
     const kind = routerTaskKind(templateId);
     if (covered.has(kind)) return [];
-    return [{ id: profileTaskId(intent), name: profileLabel(intent, t), kind, fields: routerFields(templateId, language, t) }];
+    return [{ id: profileTaskId(intent), name: profileLabel(intent, t), kind, description: profileDescription(intent, t), fields: routerFields(templateId, language, t) }];
   });
   return [...own, ...profiles];
 }

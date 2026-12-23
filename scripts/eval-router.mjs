@@ -43,12 +43,20 @@ const now = new Date();
 const today = { date: `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`, weekday: WEEKDAYS[now.getDay()] };
 // Same masking as maskSensitive in captureText.ts.
 const mask = text => text.replace(/(?<![\d.,])(?:\d[ -]?){8,18}\d(?![\d.,])/g, run => `••••${run.replace(/\D/g, '').slice(-3)}`);
+// Same shape as routerUserPayload: each task's "when to use" description, masked and capped at 200.
+const tasks = fixture.tasks.map(task => ({
+  id: task.id,
+  name: task.name,
+  kind: task.kind,
+  description: mask((task.description ?? '').trim()).slice(0, 200),
+  fields: task.fields.map(field => ({ key: field.key, label: field.label, required: field.required })),
+}));
 
 function body(item) {
   const user = {
     today,
     app_language: item.app_language ?? 'vi',
-    tasks: fixture.tasks,
+    tasks,
     selected_task_id: item.selected_task_id ?? null,
     capture: {
       text: mask(item.text ?? ''),
@@ -97,9 +105,13 @@ for (const item of fixture.cases) {
     input += tokens?.prompt_tokens ?? 0;
     output += tokens?.completion_tokens ?? 0;
     const kind = fixture.tasks.find(task => task.id === answer.task_id)?.kind ?? null;
-    const pass = actions.includes(answer.action) && (item.expect.kind === null || kind === item.expect.kind);
+    // A case may also name the exact task (two tasks of one kind, told apart by their descriptions).
+    const taskId = item.expect.taskId ?? item.taskId;
+    const pass = actions.includes(answer.action) &&
+      (item.expect.kind === null || kind === item.expect.kind) &&
+      (!taskId || answer.task_id === taskId);
     const said = answer.question ?? answer.reply ?? '';
-    rows.push({ id: item.id, pass, got: `${answer.action}/${kind ?? '-'} ${answer.confidence}`, said: said.slice(0, 60) });
+    rows.push({ id: item.id, pass, got: `${answer.action}/${taskId ? answer.task_id ?? '-' : kind ?? '-'} ${answer.confidence}`, said: said.slice(0, 60) });
   } catch (error) {
     rows.push({ id: item.id, pass: false, got: error.message });
   }
@@ -109,7 +121,7 @@ const width = Math.max(...rows.map(row => row.id.length));
 console.log(`Router prompt ${ROUTER_PROMPT_VERSION} · ${ROUTER_MODEL} · ${today.date}\n`);
 for (const row of rows) {
   const expected = fixture.cases.find(item => item.id === row.id).expect;
-  console.log(`${row.pass ? 'PASS' : 'FAIL'}  ${row.id.padEnd(width)}  want ${[expected.action].flat().join('|')}/${expected.kind ?? '*'}  got ${row.got}${row.said ? `  "${row.said}"` : ''}`);
+  console.log(`${row.pass ? 'PASS' : 'FAIL'}  ${row.id.padEnd(width)}  want ${[expected.action].flat().join('|')}/${expected.taskId ?? expected.kind ?? '*'}  got ${row.got}${row.said ? `  "${row.said}"` : ''}`);
 }
 const passed = rows.filter(row => row.pass).length;
 // gpt-4o-mini: about $0.15 per 1M input tokens and $0.60 per 1M output tokens.

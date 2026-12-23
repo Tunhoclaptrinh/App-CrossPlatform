@@ -247,7 +247,7 @@ test('validation accepts profile ids only when they were offered', () => {
 });
 
 test('the prompt explains profile ids and the off-topic reply, at the current version', () => {
-  expect(ROUTER_PROMPT_VERSION).toBe('2026-12-23.1');
+  expect(ROUTER_PROMPT_VERSION).toBe('2026-12-23.2');
   expect(ROUTER_SYSTEM_PROMPT).toContain('"profile:"');
   expect(ROUTER_SYSTEM_PROMPT).toContain('only help capture');
   expect(ROUTER_SYSTEM_PROMPT).toContain('cannot answer that kind of request');

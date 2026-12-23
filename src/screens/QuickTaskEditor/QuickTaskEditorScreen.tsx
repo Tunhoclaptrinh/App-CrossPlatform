@@ -3,6 +3,7 @@ import { ActivityIndicator, ScrollView, View } from 'react-native';
 import { usePreventRemove } from '@react-navigation/native';
 import type { NavigationAction } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 import {
   Eye,
   FileText,
@@ -27,6 +28,7 @@ import {
 import { BorderRadius } from '@/constants';
 import {
   getEveSenseTemplate,
+  QUICK_TASK_DESCRIPTION_MAX_LENGTH,
   QUICK_TASK_NAME_MAX_LENGTH,
 } from '@/constants/evesenseTemplates';
 import { useAppStore, useThemeMode } from '@/hooks';
@@ -56,6 +58,10 @@ import type { WebhookProvider } from './destinationByTemplate';
 import { createStyles } from './styles';
 import { ArchiveSettings } from './ArchiveSettings';
 import { SwitchRow } from './SwitchRow';
+
+/** A new task starts with the template's short summary as its "When to use"; the user can rewrite it. */
+const templateSummary = (t: TFunction, id: string) =>
+  t(`evesense.templates.${id}.summary`, { defaultValue: '' }).slice(0, QUICK_TASK_DESCRIPTION_MAX_LENGTH);
 
 export const QuickTaskEditorScreen: React.FC<QuickTaskEditorScreenProps> = ({
   navigation,
@@ -102,6 +108,7 @@ export const QuickTaskEditorScreen: React.FC<QuickTaskEditorScreenProps> = ({
     const initial: QuickTaskSettings = existing
       ? {
           name: existing.name,
+          description: existing.description,
           pinned: existing.pinned,
           reviewBeforeRun: existing.reviewBeforeRun,
           includeNote: existing.includeNote,
@@ -111,6 +118,7 @@ export const QuickTaskEditorScreen: React.FC<QuickTaskEditorScreenProps> = ({
         }
       : {
           name: t(`evesense.templates.${template.id}.title`),
+          description: templateSummary(t, template.id),
           ...template.defaults,
           connectionId: defaultAiConnection(template.id, connections),
         };
@@ -275,6 +283,23 @@ export const QuickTaskEditorScreen: React.FC<QuickTaskEditorScreenProps> = ({
               setNameError(false);
             }}
           />
+          <View style={styles.descriptionField}>
+            <AppInput
+              label={t('evesense.editor.descriptionLabel')}
+              accessibilityLabel={t('evesense.editor.descriptionLabel')}
+              accessibilityHint={t('evesense.editor.descriptionHint')}
+              testID="task-description"
+              placeholder={t('evesense.editor.descriptionPlaceholder')}
+              value={draft.description ?? ''}
+              maxLength={QUICK_TASK_DESCRIPTION_MAX_LENGTH}
+              multiline
+              disabled={saving}
+              onChangeText={description => setDraft({ ...draft, description })}
+            />
+            <AppText style={styles.descriptionHint}>
+              {t('evesense.editor.descriptionHint')}
+            </AppText>
+          </View>
           <AppSelect<string>
             label={t('evesense.connections.destination')}
             placeholder={t('evesense.connections.defaultDestination')}
@@ -463,6 +488,7 @@ export const QuickTaskEditorScreen: React.FC<QuickTaskEditorScreenProps> = ({
               onPress={() => {
                 setDraft({
                   name: t(`evesense.templates.${template.id}.title`),
+                  description: templateSummary(t, template.id),
                   ...template.defaults,
                 });
                 setNameError(false);
