@@ -29,6 +29,9 @@ export type RootStackParamList = {
   };
   LayoutLab: undefined;
   Auth: undefined;
+  GoogleAccount: undefined;
+  GatewayAuth: { base: string; fromDashboard?: boolean; workflowId?: string };
+  GatewayDeviceAdmin: { connectionId: string } | { gatewayBase: string };
   SecuritySettings: undefined;
 };
 
@@ -80,6 +83,9 @@ export type AuthScreenProps = NativeStackScreenProps<
   RootStackParamList,
   'Auth'
 >;
+export type GoogleAccountScreenProps = NativeStackScreenProps<RootStackParamList, 'GoogleAccount'>;
+export type GatewayAuthScreenProps = NativeStackScreenProps<RootStackParamList, 'GatewayAuth'>;
+export type GatewayDeviceAdminScreenProps = NativeStackScreenProps<RootStackParamList, 'GatewayDeviceAdmin'>;
 export type SecuritySettingsScreenProps = NativeStackScreenProps<
   RootStackParamList,
   'SecuritySettings'

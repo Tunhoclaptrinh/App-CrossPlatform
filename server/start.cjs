@@ -5,7 +5,6 @@ const { readFileSync, mkdirSync } = require('node:fs');
 const { resolve, join } = require('node:path');
 const { createGateway } = require('./gateway.cjs');
 const { serveDashboard } = require('./dashboard.cjs');
-const { sendResendCode } = require('./resend.cjs');
 
 const env = process.env;
 const data = resolve(env.GATEWAY_DATA_DIR || join(__dirname, 'data'));
@@ -22,19 +21,22 @@ if (process.argv.includes('--preview')) {
 
 function startGateway() {
   const directTls = Boolean(env.GATEWAY_TLS_CERT && env.GATEWAY_TLS_KEY);
-  if (!env.RESEND_API_KEY || !env.GATEWAY_EMAIL_FROM) throw new Error('Configure RESEND_API_KEY and GATEWAY_EMAIL_FROM');
+  const google = { clientId: env.GOOGLE_OAUTH_CLIENT_ID, clientSecret: env.GOOGLE_OAUTH_CLIENT_SECRET,
+    ownerEmail: env.GATEWAY_OWNER_EMAIL };
   if (!directTls && (env.GATEWAY_TLS_CERT || env.GATEWAY_TLS_KEY)) throw new Error('Set both TLS files');
   mkdirSync(data, { recursive: true, mode: 0o700 });
   const handler = createGateway({
     publicUrl: env.GATEWAY_PUBLIC_URL,
-    ownerToken: env.GATEWAY_ADMIN_TOKEN,
     webhookUrl: env.DEFAULT_FORWARD_WEBHOOK,
     webhookKey: env.MAKE_API_KEY,
     label: env.GATEWAY_NAME || 'EveSense Gateway',
     statePath: join(data, 'devices.json'),
-    sendCode: (email, code) => sendResendCode({
-      key: env.RESEND_API_KEY, from: env.GATEWAY_EMAIL_FROM, email, code,
-    }),
+    workflowsEnabled: true,
+    accountPeers: env.GATEWAY_ACCOUNT_PEERS?.split(',').map(value => value.trim()).filter(Boolean),
+    accountIssuer: env.GATEWAY_ACCOUNT_ISSUER?.trim(),
+    google,
+    dashboardAdminKey: env.GATEWAY_ADMIN_TOKEN,
+    firebase: { apiKey: env.FIREBASE_AUTH_API_KEY, projectId: env.FIREBASE_AUTH_PROJECT_ID },
   });
   const server = directTls
     ? https.createServer({ cert: readFileSync(env.GATEWAY_TLS_CERT), key: readFileSync(env.GATEWAY_TLS_KEY) }, handler)

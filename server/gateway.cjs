@@ -4,6 +4,12 @@ const { readFileSync, writeFileSync, renameSync } = require('node:fs');
 const QRCode = require('qrcode');
 const { membership } = require('./membership.cjs');
 const { serveDashboard } = require('./dashboard.cjs');
+const { createGoogleAuth } = require('./google-auth.cjs');
+const { firebaseEmailAuth } = require('./firebase-email.cjs');
+const { createWorkflowCatalog } = require('./workflows.cjs');
+const { sendWorkflowWebhook } = require('./workflow-webhook.cjs');
+const { createAccountDirectory } = require('./account-directory.cjs');
+const { createAccountConnections } = require('./account-connections.cjs');
 
 const digest = value => createHash('sha256').update(value).digest('hex');
 const MAX_BYTES = 16 * 1024 * 1024;
@@ -20,7 +26,7 @@ function send(res, status, value) {
   res.end(JSON.stringify(value));
 }
 
-async function readJson(req) {
+async function readJson(req, maxBytes = MAX_BYTES) {
   if (!/^application\/json(?:\s*;|$)/i.test(req.headers['content-type'] ?? '')) {
     throw new HttpError(415, 'Expected JSON');
   }
@@ -28,7 +34,7 @@ async function readJson(req) {
   let bytes = 0;
   for await (const chunk of req.iterator({ destroyOnReturn: false })) {
     bytes += chunk.length;
-    if (bytes > MAX_BYTES) {
+    if (bytes > maxBytes) {
       req.resume();
       throw new HttpError(413, 'Request too large');
     }
@@ -43,18 +49,22 @@ async function readJson(req) {
   }
 }
 
-function createGateway({ publicUrl, ownerToken, webhookUrl, webhookKey, label, statePath, sendCode }) {
+function createGateway({ publicUrl, webhookUrl, webhookKey, label, statePath, google,
+  firebase, dashboardAdminKey, workflowsEnabled = false, sharedAuth, workflowConfig, dashboardPath,
+  accountPeers, accountIssuer, workflowForward = sendWorkflowWebhook }) {
   const origin = new URL(publicUrl);
   const upstream = new URL(webhookUrl);
   if (origin.protocol !== 'https:' || origin.username || origin.password || origin.search || origin.hash ||
       !/^(?:\/[\w-]+)*\/?$/.test(origin.pathname) ||
-      upstream.protocol !== 'https:' || upstream.username || upstream.password || upstream.hash ||
-      typeof ownerToken !== 'string' || !/^[\x21-\x7e]{32,}$/.test(ownerToken)) {
-    throw new Error('Configure HTTPS URLs and an owner token with at least 32 printable characters');
+      upstream.protocol !== 'https:' || upstream.username || upstream.password || upstream.hash) {
+    throw new Error('Configure valid HTTPS URLs for the Gateway and webhook');
   }
   const prefix = origin.pathname.replace(/\/$/, '');
   const base = origin.origin + prefix;
-  const ownerHash = Buffer.from(digest(ownerToken), 'hex');
+  const googleAuth = sharedAuth ?? createGoogleAuth({ ...google, dashboardAdminKey, redirectUri: base + '/v1/auth/google/callback' });
+  const emailAuth = firebaseEmailAuth(firebase);
+  const accountDirectory = !workflowConfig && createAccountDirectory({ base, peers: accountPeers, issuer: accountIssuer, auth: googleAuth });
+  const accountConnections = !workflowConfig && createAccountConnections(statePath);
   let state;
   try {
     state = JSON.parse(readFileSync(statePath, 'utf8'));
@@ -82,14 +92,22 @@ function createGateway({ publicUrl, ownerToken, webhookUrl, webhookKey, label, s
     });
   }
 
-  const members = membership({ getState: () => state, save, ownerToken, sendCode,
+  const members = membership({ getState: () => state, save,
     fail: (status, message) => { throw new HttpError(status, message); } });
 
+  const bearer = req => /^Bearer (.+)$/i.exec(req.headers.authorization ?? '')?.[1];
+  const session = req => googleAuth.session(bearer(req));
+  const account = req => {
+    const user = session(req);
+    return user?.dashboardOnly ? undefined : user;
+  };
+
+  function isOwner(req) {
+    return session(req)?.owner === true;
+  }
+
   function owner(req) {
-    const bearer = /^Bearer (.+)$/i.exec(req.headers.authorization ?? '')?.[1];
-    if (!bearer || !timingSafeEqual(Buffer.from(digest(bearer), 'hex'), ownerHash)) {
-      throw new HttpError(403, 'Owner access required');
-    }
+    if (!isOwner(req)) throw new HttpError(403, 'Owner access required');
   }
 
   function device(req) {
@@ -104,27 +122,139 @@ function createGateway({ publicUrl, ownerToken, webhookUrl, webhookKey, label, s
     return record.deviceId;
   }
 
-  return async (req, res) => {
+  const catalog = workflowsEnabled && createWorkflowCatalog({ base, prefix, statePath,
+    createScoped: options => createGateway({ ...options, sharedAuth: googleAuth,
+      dashboardPath: prefix + '/dashboard?workflow=' + options.workflowConfig.id, workflowForward }) });
+
+  const handler = async (req, res) => {
     try {
+      const pathname = req.url.split('?')[0].replace(/\/$/, '');
+      const scoped = catalog && catalog.route(pathname);
+      if (scoped) return scoped(req, res);
+      if (dashboardPath && req.method === 'GET' && pathname === prefix + '/dashboard') {
+        res.writeHead(303, { Location: dashboardPath, 'Cache-Control': 'no-store' });
+        return res.end();
+      }
       if (serveDashboard(req, res, prefix)) return;
-      const route = req.method + ' ' + req.url.split('?')[0].replace(/\/$/, '');
+      const route = req.method + ' ' + pathname;
       if (route === 'GET ' + prefix + '/health') return send(res, 200, { ok: true });
+      if (accountConnections && route === 'POST ' + prefix + '/v1/auth/account/connections') {
+        const user = account(req);
+        if (!user || user.delegated) throw new HttpError(403, 'Account access required');
+        const { changes } = await readJson(req, 144 * 1024);
+        const connections = accountConnections(user.email, changes);
+        if (!connections) throw new HttpError(400, 'Invalid account connections');
+        return send(res, 200, { connections });
+      }
+      if (accountDirectory && route === 'POST ' + prefix + '/v1/auth/account/gateways') {
+        await readJson(req, 1024);
+        const result = await accountDirectory.sessions(bearer(req));
+        return send(res, result ? 200 : 403, result ?? { status: 'denied' });
+      }
+      if (accountDirectory && route === 'POST ' + prefix + '/v1/auth/account/redeem') {
+        const result = accountDirectory.redeem(await readJson(req, 1024));
+        return send(res, result ? 200 : 403, result ?? { status: 'denied' });
+      }
+      if (accountDirectory && route === 'POST ' + prefix + '/v1/auth/account/exchange') {
+        const result = await accountDirectory.exchange(await readJson(req, 1024));
+        return send(res, result ? 200 : 403, result ?? { status: 'denied' });
+      }
+      if (!workflowConfig && route === 'POST ' + prefix + '/v1/auth/dashboard/start') {
+        const result = googleAuth.startDashboardHandoff(bearer(req));
+        return send(res, result.status === 'ready' ? 201 : result.status === 'busy' ? 429 : 403, result);
+      }
+      if (!workflowConfig && route === 'POST ' + prefix + '/v1/auth/dashboard/finish') {
+        const { code } = await readJson(req, 1024);
+        return send(res, 200, googleAuth.finishDashboardHandoff(code));
+      }
+      if (!workflowConfig && route === 'POST ' + prefix + '/v1/auth/dashboard/key') {
+        if (req.headers.origin !== origin.origin) throw new HttpError(403, 'Invalid dashboard origin');
+        const { key } = await readJson(req, 1024);
+        return send(res, 200, googleAuth.dashboardKeyLogin(key));
+      }
+      if (route === 'GET ' + prefix + '/v1/auth/email/config') {
+        return send(res, 200, emailAuth?.config ?? { available: false });
+      }
+      if (route === 'POST ' + prefix + '/v1/auth/email/finish') {
+        if (!emailAuth) throw new HttpError(503, 'Email authentication unavailable');
+        const { idToken } = await readJson(req, 10 * 1024);
+        const user = await emailAuth.identify(idToken);
+        if (!user) return send(res, 200, { status: 'failed' });
+        if (user === 'verifyEmail') return send(res, 200, { status: user });
+        return send(res, 200, googleAuth.issueAccount(user));
+      }
+      if (catalog && route === 'GET ' + prefix + '/v1/workflows') {
+        const user = account(req);
+        const administrator = isOwner(req);
+        if (!user && !administrator) throw new HttpError(401, 'googleLoginRequired');
+        const access = administrator ? 'owner' : members.access(user);
+        const workflows = catalog.list(user, administrator);
+        if (access) workflows.unshift({ id: 'default', name: label, access, dispatchUrl: base + '/v1/tasks/dispatch' });
+        return send(res, 200, { workflows });
+      }
+      if (catalog && route === 'POST ' + prefix + '/v1/admin/workflows') {
+        owner(req);
+        const body = await readJson(req);
+        if (body.id !== undefined && typeof body.id !== 'string') throw new HttpError(400, 'invalidWorkflow');
+        const result = catalog.save(body.id, body);
+        if (result.error) throw new HttpError(result.status, result.error);
+        return send(res, body.id ? 200 : 201, result);
+      }
+      if (route === 'POST ' + prefix + '/v1/auth/google/start') {
+        const dashboard = new URL(req.url, origin.origin).searchParams.get('return') === 'dashboard';
+        const attempt = googleAuth.start(dashboard ? dashboardPath ?? prefix + '/dashboard' : false);
+        return attempt ? send(res, 201, attempt) : send(res, 429, { message: 'googleBusy' });
+      }
+      if (route === 'GET ' + prefix + '/v1/auth/google/callback') {
+        const query = new URL(req.url, origin.origin).searchParams;
+        const { success, dashboard } = await googleAuth.complete(query.get('state'), query.get('code'));
+        if (dashboard) {
+          res.writeHead(303, { Location: dashboard + (dashboard.includes('?') ? '&' : '?') + 'google=' + (success ? 'complete' : 'failed'),
+            'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' });
+          return res.end();
+        }
+        res.writeHead(success ? 200 : 400, { 'Content-Type': 'text/html; charset=utf-8',
+          'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer',
+          'Content-Security-Policy': "default-src 'none'; frame-ancestors 'none'; base-uri 'none'" });
+        return res.end(success
+          ? '<!doctype html><meta charset="utf-8"><title>EveSense</title><p>Đã xác thực / Verified.</p><a href="evesense://auth">Quay lại EveSense / Return to EveSense</a>'
+          : '<!doctype html><meta charset="utf-8"><title>EveSense</title><p>Không thể xác thực / Could not verify. Quay lại EveSense để thử lại / Return to EveSense to retry.</p>');
+      }
+      if (route === 'POST ' + prefix + '/v1/auth/google/finish') {
+        const { handle } = await readJson(req);
+        return send(res, 200, googleAuth.finish(handle));
+      }
+      if (route === 'POST ' + prefix + '/v1/auth/logout') {
+        googleAuth.logout(bearer(req));
+        return send(res, 200, { ok: true });
+      }
+      if (route === 'GET ' + prefix + '/v1/auth/devices') {
+        const user = account(req);
+        if (!user) throw new HttpError(401, 'googleLoginRequired');
+        return send(res, 200, { devices: [
+          ...members.deviceIds(user).map(deviceId => ({ deviceId, dispatchUrl: base + '/v1/tasks/dispatch' })),
+          ...(catalog ? catalog.devicesFor(user) : []),
+        ] });
+      }
       if (route === 'GET ' + prefix + '/v1/admin/devices') {
         owner(req);
         const devices = state.devices
-          .map(({ tokenHash: _tokenHash, proofHash: _proofHash, ...row }) => ({ ...row, status: row.status ?? 'legacy' }));
-        return send(res, 200, { devices });
+          .map(({ tokenHash: _tokenHash, proofHash: _proofHash, claimSessionHash: _claimSessionHash, accountId, ...row }) => ({
+            ...row, status: !accountId && row.status === 'pending' ? 'legacy' : row.status ?? 'legacy',
+          }));
+        return send(res, 200, { devices, accounts: members.listAccounts() });
       }
       if (route === 'POST ' + prefix + '/v1/pair/invite') {
         owner(req);
-        const { ttlSeconds = 900, email } = await readJson(req);
+        const { ttlSeconds = 900, email, preapproved = false } = await readJson(req);
         if (!Number.isInteger(ttlSeconds) || ttlSeconds < 60 || ttlSeconds > 3600) {
           throw new HttpError(400, 'Invite expiry must be between 60 and 3600 seconds');
         }
-        const { inviteCode, exp } = members.mint(email, ttlSeconds);
+        if (typeof preapproved !== 'boolean') throw new HttpError(400, 'invalidInvitation');
+        const { inviteCode, exp } = members.mint(email, ttlSeconds, preapproved);
         const payload = {
-          v: 1, provider: 'gateway', name: label, exp,
-          invite_code: inviteCode, claim_url: base + '/v1/pair/claim', approval: 'email',
+          v: 1, provider: 'gateway', name: workflowConfig?.name ?? label, exp,
+          invite_code: inviteCode, claim_url: base + '/v1/pair/claim', approval: 'google',
           webhook_url: base + '/v1/tasks/dispatch',
         };
         const pairingUrl = 'evesense://pair?d=' + Buffer.from(JSON.stringify(payload)).toString('base64url');
@@ -135,9 +265,13 @@ function createGateway({ publicUrl, ownerToken, webhookUrl, webhookKey, label, s
       }
       if (route === 'POST ' + prefix + '/v1/pair/claim') {
         const body = await readJson(req);
-        if (body.action === 'sendCode') return send(res, 200, await members.send(body));
-        if (body.action === 'verify') return send(res, 200, members.verify(body));
-        if (body.action === 'status') return send(res, 200, members.status(body));
+        if (['google', 'googleJoin', 'status'].includes(body.action)) {
+          const user = account(req);
+          if (!user) throw new HttpError(401, 'googleLoginRequired');
+          const result = body.action === 'status' ? members.status(body, user)
+            : body.action === 'googleJoin' ? members.join(body, user, bearer(req)) : members.verifyGoogle(body, user, bearer(req));
+          return send(res, 200, result);
+        }
         throw new HttpError(400, 'approvalRequired');
       }
       if (route === 'POST ' + prefix + '/v1/admin/devices/decision') {
@@ -176,12 +310,15 @@ function createGateway({ publicUrl, ownerToken, webhookUrl, webhookKey, label, s
         if (payload.protocol === 'evesense-aead-v1' || req.headers['x-evesense-encrypted']) {
           throw new HttpError(400, 'This Gateway uses HTTPS JSON pairing');
         }
+        const destination = workflowConfig ? new URL(workflowConfig.webhookUrl) : upstream;
+        const key = workflowConfig ? workflowConfig.webhookKey : webhookKey;
         const headers = { 'Content-Type': 'application/json', 'x-evesense-device-id': id };
-        if (webhookKey) headers['x-make-apikey'] = webhookKey;
+        if (key) headers['x-make-apikey'] = key;
         const eventId = req.headers['x-evesense-event-id'];
         if (typeof eventId === 'string') headers['x-evesense-event-id'] = eventId;
         try {
-          const response = await fetch(upstream, {
+          const forward = workflowConfig ? workflowForward : fetch;
+          const response = await forward(destination, {
             method: 'POST', headers, body: JSON.stringify({
               ...payload, context: { ...payload.context, deviceId: id },
             }),
@@ -192,8 +329,8 @@ function createGateway({ publicUrl, ownerToken, webhookUrl, webhookKey, label, s
             return send(res, 502, { success: false, upstreamStatus: response.status });
           }
           const text = await response.text();
-          if (text.includes(upstream.href) || text.includes(encodeURIComponent(upstream.href)) ||
-              (webhookKey && text.includes(webhookKey))) {
+          if (text.includes(destination.href) || text.includes(encodeURIComponent(destination.href)) ||
+              (key && text.includes(key))) {
             return send(res, 200, { success: true, eventId: payload.eventId });
           }
           try {
@@ -210,6 +347,9 @@ function createGateway({ publicUrl, ownerToken, webhookUrl, webhookKey, label, s
       return send(res, error.status ?? 500, { message: error.status ? error.message : 'Gateway error' });
     }
   };
+  handler.workflowAccess = members.access;
+  handler.accountDeviceIds = members.deviceIds;
+  return handler;
 }
 
 module.exports = { createGateway };

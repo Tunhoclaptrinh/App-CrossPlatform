@@ -8,13 +8,14 @@ export interface ApprovalRequest {
   requestToken: string;
 }
 
-async function post(invite: Invite, body: Record<string, unknown>) {
+async function post(invite: Invite, body: Record<string, unknown>, accountToken?: string) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 10000);
   try {
     const response = await fetch(invite.claimUrl, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', ...(accountToken && { Authorization: 'Bearer ' + accountToken }) },
+      credentials: 'omit',
       body: JSON.stringify({ inviteCode: invite.code, ...body }),
       signal: controller.signal,
     });
@@ -40,20 +41,28 @@ export async function sendApprovalCode(invite: Invite) {
   if (data?.status !== 'codeSent') throw new GatewayClaimError('network');
 }
 
-export async function verifyApprovalCode(invite: Invite, code: string, name?: string): Promise<ApprovalRequest> {
+async function requestApproval(invite: Invite, body: Record<string, unknown>, name?: string, accountToken?: string): Promise<ApprovalRequest> {
   const platform = Platform.OS as string;
   const constants = Platform.constants as { interfaceIdiom?: string } | undefined;
   const deviceKind = platform === 'ios' && constants?.interfaceIdiom === 'pad'
     ? 'tablet'
     : ['android', 'ios'].includes(platform) ? 'phone'
     : ['macos', 'windows'].includes(platform) ? 'computer' : undefined;
-  const data = await post(invite, { action: 'verify', code, deviceName: cleanDeviceName(name), deviceKind });
+  const data = await post(invite, { ...body, deviceName: cleanDeviceName(name), deviceKind }, accountToken);
   if (typeof data?.deviceId !== 'string' || typeof data?.requestToken !== 'string') throw new GatewayClaimError('network');
   return { deviceId: data.deviceId, requestToken: data.requestToken };
 }
 
-export async function checkApproval(invite: Invite, request: ApprovalRequest) {
-  const data = await post(invite, { action: 'status', ...request });
+export function verifyApprovalCode(invite: Invite, code: string, name?: string) {
+  return requestApproval(invite, { action: 'verify', code }, name);
+}
+
+export function requestGoogleApproval(invite: Invite, accountToken: string, name?: string) {
+  return requestApproval(invite, { action: invite.direct ? 'googleJoin' : 'google' }, name, accountToken);
+}
+
+export async function checkApproval(invite: Invite, request: ApprovalRequest, accountToken?: string) {
+  const data = await post(invite, { action: 'status', ...request }, accountToken);
   if (data?.status === 'pending') return null;
   if (data?.status === 'denied') throw new GatewayClaimError('membershipDenied');
   if (data?.status !== 'approved' || data.deviceId !== request.deviceId || typeof data.deviceToken !== 'string') {

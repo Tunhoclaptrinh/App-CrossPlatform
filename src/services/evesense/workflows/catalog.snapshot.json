@@ -55,8 +55,8 @@
           "en": "Import into n8n, create a Header Auth credential named x-goog-api-key and attach it to the AI node."
         },
         {
-          "vi": "Bật workflow, dán URL webhook vào kết nối trong app rồi bấm Gửi thử.",
-          "en": "Activate it, paste the webhook URL into an app connection and send a test."
+          "vi": "Bật workflow, dán URL webhook vào kết nối trong app rồi lưu kết nối.",
+          "en": "Activate it, paste the webhook URL into an app connection and save the connection."
         },
         {
           "vi": "Thêm node lưu dữ liệu (Sheets, Notion, cơ sở dữ liệu) trước khi dùng thật.",
@@ -114,8 +114,8 @@
           "en": "Import into n8n, create a Header Auth credential named x-goog-api-key and attach it to the AI node."
         },
         {
-          "vi": "Bật workflow, dán URL webhook vào kết nối trong app rồi bấm Gửi thử.",
-          "en": "Activate it, paste the webhook URL into an app connection and send a test."
+          "vi": "Bật workflow, dán URL webhook vào kết nối trong app rồi lưu kết nối.",
+          "en": "Activate it, paste the webhook URL into an app connection and save the connection."
         },
         {
           "vi": "Thêm node lưu dữ liệu (Sheets, Notion, cơ sở dữ liệu) trước khi dùng thật.",
@@ -173,8 +173,8 @@
           "en": "Import into n8n, create a Header Auth credential named x-goog-api-key and attach it to the AI node."
         },
         {
-          "vi": "Bật workflow, dán URL webhook vào kết nối trong app rồi bấm Gửi thử.",
-          "en": "Activate it, paste the webhook URL into an app connection and send a test."
+          "vi": "Bật workflow, dán URL webhook vào kết nối trong app rồi lưu kết nối.",
+          "en": "Activate it, paste the webhook URL into an app connection and save the connection."
         },
         {
           "vi": "Thêm node lưu dữ liệu (Sheets, Notion, cơ sở dữ liệu) trước khi dùng thật.",
@@ -232,8 +232,8 @@
           "en": "Import into n8n, create a Header Auth credential named x-goog-api-key and attach it to the AI node."
         },
         {
-          "vi": "Bật workflow, dán URL webhook vào kết nối trong app rồi bấm Gửi thử.",
-          "en": "Activate it, paste the webhook URL into an app connection and send a test."
+          "vi": "Bật workflow, dán URL webhook vào kết nối trong app rồi lưu kết nối.",
+          "en": "Activate it, paste the webhook URL into an app connection and save the connection."
         },
         {
           "vi": "Thêm node lưu dữ liệu (Sheets, Notion, cơ sở dữ liệu) trước khi dùng thật.",
@@ -291,8 +291,8 @@
           "en": "Import into n8n, create a Header Auth credential named x-goog-api-key and attach it to the AI node."
         },
         {
-          "vi": "Bật workflow, dán URL webhook vào kết nối trong app rồi bấm Gửi thử.",
-          "en": "Activate it, paste the webhook URL into an app connection and send a test."
+          "vi": "Bật workflow, dán URL webhook vào kết nối trong app rồi lưu kết nối.",
+          "en": "Activate it, paste the webhook URL into an app connection and save the connection."
         },
         {
           "vi": "Thêm node lưu dữ liệu (Sheets, Notion, cơ sở dữ liệu) trước khi dùng thật.",
@@ -350,8 +350,8 @@
           "en": "Import into n8n, create a Header Auth credential named x-goog-api-key and attach it to the AI node."
         },
         {
-          "vi": "Bật workflow, dán URL webhook vào kết nối trong app rồi bấm Gửi thử.",
-          "en": "Activate it, paste the webhook URL into an app connection and send a test."
+          "vi": "Bật workflow, dán URL webhook vào kết nối trong app rồi lưu kết nối.",
+          "en": "Activate it, paste the webhook URL into an app connection and save the connection."
         },
         {
           "vi": "Thêm node lưu dữ liệu (Sheets, Notion, cơ sở dữ liệu) trước khi dùng thật.",
@@ -409,8 +409,8 @@
           "en": "Import into n8n, create a Header Auth credential named x-goog-api-key and attach it to the AI node."
         },
         {
-          "vi": "Bật workflow, dán URL webhook vào kết nối trong app rồi bấm Gửi thử.",
-          "en": "Activate it, paste the webhook URL into an app connection and send a test."
+          "vi": "Bật workflow, dán URL webhook vào kết nối trong app rồi lưu kết nối.",
+          "en": "Activate it, paste the webhook URL into an app connection and save the connection."
         },
         {
           "vi": "Thêm node lưu dữ liệu (Sheets, Notion, cơ sở dữ liệu) trước khi dùng thật.",
@@ -468,8 +468,8 @@
           "en": "Import into n8n, create a Header Auth credential named x-goog-api-key and attach it to the AI node."
         },
         {
-          "vi": "Bật workflow, dán URL webhook vào kết nối trong app rồi bấm Gửi thử.",
-          "en": "Activate it, paste the webhook URL into an app connection and send a test."
+          "vi": "Bật workflow, dán URL webhook vào kết nối trong app rồi lưu kết nối.",
+          "en": "Activate it, paste the webhook URL into an app connection and save the connection."
         },
         {
           "vi": "Thêm node lưu dữ liệu (Sheets, Notion, cơ sở dữ liệu) trước khi dùng thật.",
@@ -527,8 +527,8 @@
           "en": "Import into n8n, create a Header Auth credential named x-goog-api-key and attach it to the AI node."
         },
         {
-          "vi": "Bật workflow, dán URL webhook vào kết nối trong app rồi bấm Gửi thử.",
-          "en": "Activate it, paste the webhook URL into an app connection and send a test."
+          "vi": "Bật workflow, dán URL webhook vào kết nối trong app rồi lưu kết nối.",
+          "en": "Activate it, paste the webhook URL into an app connection and save the connection."
         },
         {
           "vi": "Thêm node lưu dữ liệu (Sheets, Notion, cơ sở dữ liệu) trước khi dùng thật.",
@@ -586,8 +586,8 @@
           "en": "Import into n8n, create a Header Auth credential named x-goog-api-key and attach it to the AI node."
         },
         {
-          "vi": "Bật workflow, dán URL webhook vào kết nối trong app rồi bấm Gửi thử.",
-          "en": "Activate it, paste the webhook URL into an app connection and send a test."
+          "vi": "Bật workflow, dán URL webhook vào kết nối trong app rồi lưu kết nối.",
+          "en": "Activate it, paste the webhook URL into an app connection and save the connection."
         },
         {
           "vi": "Thêm node lưu dữ liệu (Sheets, Notion, cơ sở dữ liệu) trước khi dùng thật.",
@@ -716,8 +716,8 @@
           "en": "Import into n8n, create a Header Auth credential named x-goog-api-key and attach it to the AI node."
         },
         {
-          "vi": "Bật workflow, dán URL webhook vào kết nối trong app rồi bấm Gửi thử.",
-          "en": "Activate it, paste the webhook URL into an app connection and send a test."
+          "vi": "Bật workflow, dán URL webhook vào kết nối trong app rồi lưu kết nối.",
+          "en": "Activate it, paste the webhook URL into an app connection and save the connection."
         },
         {
           "vi": "Thêm node lưu dữ liệu (Sheets, Notion, cơ sở dữ liệu) trước khi dùng thật.",
@@ -775,8 +775,8 @@
           "en": "Import into n8n, create a Header Auth credential named x-goog-api-key and attach it to the AI node."
         },
         {
-          "vi": "Bật workflow, dán URL webhook vào kết nối trong app rồi bấm Gửi thử.",
-          "en": "Activate it, paste the webhook URL into an app connection and send a test."
+          "vi": "Bật workflow, dán URL webhook vào kết nối trong app rồi lưu kết nối.",
+          "en": "Activate it, paste the webhook URL into an app connection and save the connection."
         },
         {
           "vi": "Thêm node lưu dữ liệu (Sheets, Notion, cơ sở dữ liệu) trước khi dùng thật.",
@@ -834,8 +834,8 @@
           "en": "Import into n8n, create a Header Auth credential named x-goog-api-key and attach it to the AI node."
         },
         {
-          "vi": "Bật workflow, dán URL webhook vào kết nối trong app rồi bấm Gửi thử.",
-          "en": "Activate it, paste the webhook URL into an app connection and send a test."
+          "vi": "Bật workflow, dán URL webhook vào kết nối trong app rồi lưu kết nối.",
+          "en": "Activate it, paste the webhook URL into an app connection and save the connection."
         },
         {
           "vi": "Thêm node lưu dữ liệu (Sheets, Notion, cơ sở dữ liệu) trước khi dùng thật.",
@@ -964,8 +964,8 @@
           "en": "Import into n8n, create a Header Auth credential named x-goog-api-key and attach it to the AI node."
         },
         {
-          "vi": "Bật workflow, dán URL webhook vào kết nối trong app rồi bấm Gửi thử.",
-          "en": "Activate it, paste the webhook URL into an app connection and send a test."
+          "vi": "Bật workflow, dán URL webhook vào kết nối trong app rồi lưu kết nối.",
+          "en": "Activate it, paste the webhook URL into an app connection and save the connection."
         },
         {
           "vi": "Thêm node lưu dữ liệu (Sheets, Notion, cơ sở dữ liệu) trước khi dùng thật.",
@@ -1023,8 +1023,8 @@
           "en": "Import into n8n, create a Header Auth credential named x-goog-api-key and attach it to the AI node."
         },
         {
-          "vi": "Bật workflow, dán URL webhook vào kết nối trong app rồi bấm Gửi thử.",
-          "en": "Activate it, paste the webhook URL into an app connection and send a test."
+          "vi": "Bật workflow, dán URL webhook vào kết nối trong app rồi lưu kết nối.",
+          "en": "Activate it, paste the webhook URL into an app connection and save the connection."
         },
         {
           "vi": "Thêm node lưu dữ liệu (Sheets, Notion, cơ sở dữ liệu) trước khi dùng thật.",
@@ -1082,8 +1082,8 @@
           "en": "Import into n8n, create a Header Auth credential named x-goog-api-key and attach it to the AI node."
         },
         {
-          "vi": "Bật workflow, dán URL webhook vào kết nối trong app rồi bấm Gửi thử.",
-          "en": "Activate it, paste the webhook URL into an app connection and send a test."
+          "vi": "Bật workflow, dán URL webhook vào kết nối trong app rồi lưu kết nối.",
+          "en": "Activate it, paste the webhook URL into an app connection and save the connection."
         },
         {
           "vi": "Thêm node lưu dữ liệu (Sheets, Notion, cơ sở dữ liệu) trước khi dùng thật.",
@@ -1141,8 +1141,8 @@
           "en": "Import into n8n, create a Header Auth credential named x-goog-api-key and attach it to the AI node."
         },
         {
-          "vi": "Bật workflow, dán URL webhook vào kết nối trong app rồi bấm Gửi thử.",
-          "en": "Activate it, paste the webhook URL into an app connection and send a test."
+          "vi": "Bật workflow, dán URL webhook vào kết nối trong app rồi lưu kết nối.",
+          "en": "Activate it, paste the webhook URL into an app connection and save the connection."
         },
         {
           "vi": "Thêm node lưu dữ liệu (Sheets, Notion, cơ sở dữ liệu) trước khi dùng thật.",
@@ -1203,8 +1203,8 @@
           "en": "Import into n8n, create a Header Auth credential named x-goog-api-key and attach it to the AI node."
         },
         {
-          "vi": "Bật workflow, dán URL webhook vào kết nối trong app rồi bấm Gửi thử.",
-          "en": "Activate it, paste the webhook URL into an app connection and send a test."
+          "vi": "Bật workflow, dán URL webhook vào kết nối trong app rồi lưu kết nối.",
+          "en": "Activate it, paste the webhook URL into an app connection and save the connection."
         },
         {
           "vi": "Thêm node lưu dữ liệu (Sheets, Notion, cơ sở dữ liệu) trước khi dùng thật.",
@@ -1262,8 +1262,8 @@
           "en": "Import into n8n, create a Header Auth credential named x-goog-api-key and attach it to the AI node."
         },
         {
-          "vi": "Bật workflow, dán URL webhook vào kết nối trong app rồi bấm Gửi thử.",
-          "en": "Activate it, paste the webhook URL into an app connection and send a test."
+          "vi": "Bật workflow, dán URL webhook vào kết nối trong app rồi lưu kết nối.",
+          "en": "Activate it, paste the webhook URL into an app connection and save the connection."
         },
         {
           "vi": "Thêm node lưu dữ liệu (Sheets, Notion, cơ sở dữ liệu) trước khi dùng thật.",
@@ -1321,8 +1321,8 @@
           "en": "Import into n8n, create a Header Auth credential named x-goog-api-key and attach it to the AI node."
         },
         {
-          "vi": "Bật workflow, dán URL webhook vào kết nối trong app rồi bấm Gửi thử.",
-          "en": "Activate it, paste the webhook URL into an app connection and send a test."
+          "vi": "Bật workflow, dán URL webhook vào kết nối trong app rồi lưu kết nối.",
+          "en": "Activate it, paste the webhook URL into an app connection and save the connection."
         },
         {
           "vi": "Thêm node lưu dữ liệu (Sheets, Notion, cơ sở dữ liệu) trước khi dùng thật.",
@@ -1380,8 +1380,8 @@
           "en": "Import into n8n, create a Header Auth credential named x-goog-api-key and attach it to the AI node."
         },
         {
-          "vi": "Bật workflow, dán URL webhook vào kết nối trong app rồi bấm Gửi thử.",
-          "en": "Activate it, paste the webhook URL into an app connection and send a test."
+          "vi": "Bật workflow, dán URL webhook vào kết nối trong app rồi lưu kết nối.",
+          "en": "Activate it, paste the webhook URL into an app connection and save the connection."
         },
         {
           "vi": "Thêm node lưu dữ liệu (Sheets, Notion, cơ sở dữ liệu) trước khi dùng thật.",
@@ -1439,8 +1439,8 @@
           "en": "Import into n8n, create a Header Auth credential named x-goog-api-key and attach it to the AI node."
         },
         {
-          "vi": "Bật workflow, dán URL webhook vào kết nối trong app rồi bấm Gửi thử.",
-          "en": "Activate it, paste the webhook URL into an app connection and send a test."
+          "vi": "Bật workflow, dán URL webhook vào kết nối trong app rồi lưu kết nối.",
+          "en": "Activate it, paste the webhook URL into an app connection and save the connection."
         },
         {
           "vi": "Thêm node lưu dữ liệu (Sheets, Notion, cơ sở dữ liệu) trước khi dùng thật.",

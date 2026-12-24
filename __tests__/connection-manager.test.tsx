@@ -1,6 +1,7 @@
 import React from 'react';
 import TestRenderer, { act } from 'react-test-renderer';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { ToastProvider } from '@/components/common/AppToast';
 import i18n from '@/i18n';
 import { useAppStore } from '@/hooks/useAppStore';
 import { ConnectionManager, matchesConnection } from '@/screens/EveSenseSettings/components/ConnectionManager';
@@ -23,10 +24,8 @@ jest.mock('@/services/security', () => ({
   deleteConnectionSecrets: (id: string) => mockSecurity.deleteConnectionSecrets(id),
 }));
 
-const mockPing = jest.fn();
 jest.mock('@/services/evesense', () => ({
   ...jest.requireActual('@/services/evesense'),
-  testConnectionPing: (...args: unknown[]) => mockPing(...args),
   offlineQueue: { getQueue: jest.fn(async () => []) },
   onOutboxChanged: jest.fn(() => () => undefined),
 }));
@@ -69,7 +68,7 @@ async function render(connections: AutomationConnection[] = [], query?: string) 
   await act(async () => {
     view = TestRenderer.create(
       <SafeAreaProvider initialMetrics={metrics}>
-        <ConnectionManager query={query} />
+        <ToastProvider><ConnectionManager query={query} /></ToastProvider>
       </SafeAreaProvider>,
     );
   });
@@ -78,6 +77,7 @@ async function render(connections: AutomationConnection[] = [], query?: string) 
 afterEach(() => {
   act(() => view?.unmount());
   jest.clearAllMocks();
+  jest.restoreAllMocks();
 });
 
 const all = (predicate: (props: any) => boolean) => view.root.findAll(node => predicate(node.props));
@@ -301,40 +301,11 @@ describe('ConnectionManager', () => {
     });
   });
 
-  describe('test ping in the form', () => {
-    it('sends a signed ping with the form values', async () => {
-      mockPing.mockResolvedValue({ success: true, message: 'Reached Make' });
-      await render();
-      await press(button('Make.com'));
-      type(t('evesense.connections.authHeaderKey'), 'x-key');
-      type(t('evesense.connections.authHeaderValue'), ' v ');
-      await press(button(t('evesense.connections.testPing')));
-      expect(mockPing).toHaveBeenCalledWith({
-        provider: 'make',
-        webhookUrl: 'https://hook.eu1.make.com/',
-        authHeaderKey: 'x-key',
-        authHeaderValue: 'v',
-        signingSecret: 'fresh-secret',
-      });
-      expect(text()).toContain('Reached Make');
-    });
-
-    it('refuses to ping an invalid URL', async () => {
-      await render();
-      await press(button('Make.com'));
-      type(t('evesense.connections.webhookUrl'), 'nope');
-      await press(button(t('evesense.connections.testPing')));
-      expect(mockPing).not.toHaveBeenCalled();
-      expect(text()).toContain(t('evesense.connections.urlInvalid'));
-    });
-
-    it('shows a friendly error when the ping throws', async () => {
-      mockPing.mockRejectedValue(new Error('ECONNREFUSED'));
-      await render();
-      await press(button('Make.com'));
-      await press(button(t('evesense.connections.testPing')));
-      expect(text()).toContain(t('evesense.connections.testError'));
-    });
+  it('omits manual testing from the editor', async () => {
+    await render();
+    await press(button('Make.com'));
+    expect(text()).not.toContain(t('evesense.connections.testPing'));
+    expect(store.testConnection).not.toHaveBeenCalled();
   });
 
   describe('existing connections', () => {
@@ -362,36 +333,18 @@ describe('ConnectionManager', () => {
       expect(store.saveConnection).toHaveBeenCalledWith(expect.objectContaining({ id: 'a', name: 'Renamed' }));
     });
 
-    it('tests a card through the store', async () => {
-      await render([conn('a')]);
-      await press(byId('test-connection-a'));
-      expect(store.testConnection).toHaveBeenCalledWith('a');
-      expect(byId('test-connection-a').props.disabled).toBeFalsy();
-    });
-
-    it('shows the last test result stored on the connection', async () => {
+    it('keeps successful status visible and hides stored failures', async () => {
       await render([
         conn('a', { lastTestStatus: 'failed', lastTestedAt: NOW }),
         conn('b', { lastTestStatus: 'success', lastTestedAt: NOW }),
       ]);
-      const { Text } = require('react-native');
-      const health = (id: string) =>
-        all(props => props.testID === `connection-health-${id}`)[0]
-          .findAllByType(Text)
-          .map((node: TestRenderer.ReactTestInstance) => String(node.props.children))
-          .join(' ');
-      expect(health('a')).not.toBe(health('b'));
-    });
-
-    it('survives a test that throws', async () => {
-      store.testConnection.mockRejectedValueOnce(new Error('offline'));
-      await render([conn('a')]);
-      await press(byId('test-connection-a'));
-      expect(byId('test-connection-a')).toBeDefined();
+      expect(all(props => props.testID === 'connection-health-a')).toHaveLength(0);
+      expect(all(props => props.testID === 'connection-health-b').length).toBeGreaterThan(0);
     });
 
     it('deletes after confirming and removes the secrets', async () => {
       await render([conn('a')]);
+      expect(byId('delete-connection-a')).toBeUndefined();
       await press(byId('edit-connection-a'));
       await press(button(t('common.delete')));
       const confirm = dialog(t('evesense.connections.deleteConfirm'));
@@ -423,21 +376,15 @@ describe('ConnectionManager', () => {
     const healthTexts = (id: string) =>
       all(props => props.testID === `connection-health-${id}`)[0].findAllByType(Text);
 
-    it('a failed connection shows its whole message, a fix hint, and the test action on its own line', async () => {
+    it('a failed connection hides the persistent error and manual test', async () => {
       const message = 'Nơi nhận từ chối yêu cầu thử (mã 410). Hãy kiểm tra địa chỉ và khóa.';
       await render([conn('a', { lastTestStatus: 'failed', lastTestMessage: message, lastTestedAt: NOW })]);
-      const [status] = healthTexts('a');
-      expect(status.props.children).toBe(message);
-      expect(status.props.numberOfLines).toBe(3);
-      expect(text()).toContain(t('evesense.connections.health.errorHint'));
-      // Stacked: status above, action right-aligned below, so neither is squeezed.
-      const row = all(props => props.testID === 'connection-health-a')[0].parent!;
-      expect(flat(row).flexDirection).toBe('column');
+      expect(text()).not.toContain(message);
       const action = byId('test-connection-a');
-      expect(action).toBeDefined();
+      expect(action).toBeUndefined();
     });
 
-    it('a healthy connection keeps a single status line, no hint, action beside it', async () => {
+    it('a healthy connection keeps a single status line without a hint', async () => {
       await render([conn('b', { lastTestStatus: 'success', lastTestMessage: 'Kết nối thành công (mã 200).', lastTestedAt: NOW })]);
       const [status] = healthTexts('b');
       expect(status.props.numberOfLines).toBe(1);

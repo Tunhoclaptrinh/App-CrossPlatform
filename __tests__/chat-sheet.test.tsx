@@ -180,6 +180,28 @@ test('More retains intent chips for empty captures and draft options once conten
   expect(composer().props.value).toBe('Chia tiền bữa trưa 120000');
 });
 
+test('capture options show Gateway workflows and personal connections without the Gateway management row', async () => {
+  const root = {
+    id: 'gateway-root', name: 'Gateway EveSense', provider: 'gateway' as const,
+    webhookUrl: 'https://gw.example.com/v1/tasks/dispatch', createdAt: '', updatedAt: '',
+  };
+  const onSelectDestination = jest.fn();
+  await mount({
+    onSelectDestination,
+    connections: [
+      root,
+      { ...root, id: 'workflow', name: 'So thu chi', deviceId: 'phone' },
+      { ...root, id: 'personal', name: 'Thu chi ca nhan', provider: 'make', webhookUrl: 'https://hook.eu1.make.com/personal' },
+    ],
+  });
+  await act(async () => find('chat-routing-details').props.onPress());
+  expect(find('destination-gateway-root')).toBeUndefined();
+  expect(find('destination-personal')).toBeDefined();
+  expect(find('destination-device')).toBeDefined();
+  await act(async () => find('destination-workflow').props.onPress());
+  expect(onSelectDestination).toHaveBeenCalledWith('workflow');
+});
+
 test('opening the chat leaves the keyboard down until the field or a writing tile is used', async () => {
   await mount();
   const field = view.root.findAllByType(TextInput).find(node => node.props.testID === 'capture-note')!;

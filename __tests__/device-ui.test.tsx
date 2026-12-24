@@ -1,14 +1,17 @@
 import React from 'react';
 import { Alert, Linking, Text } from 'react-native';
 import TestRenderer, { act } from 'react-test-renderer';
+import { NavigationContext } from '@react-navigation/native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import i18n from '@/i18n';
 import { useAppStore } from '@/hooks/useAppStore';
 import { ConnectionManager } from '@/screens/EveSenseSettings/components/ConnectionManager';
+import { GatewayDeviceAdminScreen } from '@/screens/EveSenseSettings/components/ConnectionOverview/GatewayDeviceAdmin';
 import { PairingSheet } from '@/screens/EveSenseSettings/components/PairingSheet';
 import { ConnectionOverview } from '@/screens/EveSenseSettings/components/ConnectionOverview/ConnectionOverview';
 import type { PairingPayload } from '@/services/evesense';
 import type { AutomationConnection } from '@/types/evesense';
+import type { GatewayDeviceAdminScreenProps } from '@/navigation/types';
 
 declare const btoa: (value: string) => string;
 
@@ -68,12 +71,28 @@ const setStore = (connections: AutomationConnection[]) =>
     testConnection: mockTest,
     removeConnection: mockRemove,
   } as never);
-async function renderManager(connections: AutomationConnection[]) {
+async function renderManager(connections: AutomationConnection[], navigation?: React.ContextType<typeof NavigationContext>) {
   setStore(connections);
   await act(async () => {
     view = TestRenderer.create(
       <SafeAreaProvider initialMetrics={metrics}>
-        <ConnectionManager />
+        <NavigationContext.Provider value={navigation}>
+          <ConnectionManager />
+        </NavigationContext.Provider>
+      </SafeAreaProvider>,
+    );
+  });
+  await settle();
+}
+async function renderAdmin(connection = gateway(), navigate = jest.fn()) {
+  setStore([connection]);
+  const navigation = { navigate, goBack: jest.fn() } as unknown as GatewayDeviceAdminScreenProps['navigation'];
+  await act(async () => {
+    view = TestRenderer.create(
+      <SafeAreaProvider initialMetrics={metrics}>
+        <GatewayDeviceAdminScreen navigation={navigation} route={{
+          key: 'gateway-device-admin', name: 'GatewayDeviceAdmin', params: { connectionId: connection.id },
+        }} />
       </SafeAreaProvider>,
     );
   });
@@ -98,41 +117,106 @@ beforeEach(async () => {
   mockTest.mockResolvedValue({ success: true, message: 'pong' });
   mockRemove.mockResolvedValue(undefined);
 });
-afterEach(() => {
+afterEach(async () => {
   act(() => view?.unmount());
   view = undefined;
+  await act(async () => { await useAppStore.getState().setGatewayAccount(null); });
   jest.clearAllMocks();
 });
 afterAll(async () => {
   await i18n.changeLanguage('vi');
 });
 
-describe('"Thiết bị này" on a Gateway card', () => {
-  it('shows the device name, full selectable id and paired date', async () => {
+describe('Gateway workflow details', () => {
+  it('keeps the device name, selectable id and paired date in workflow details', async () => {
     await renderManager([gateway()]);
+    expect(content()).not.toContain('Pixel 8 · Android 16');
+    expect(has('test-connection-gw')).toBe(false);
+    await press(byId('details-connection-gw'));
     expect(content()).toContain(t('evesense.device.thisDevice'));
     expect(content()).toContain('Pixel 8 · Android 16');
-    const id = all(props => props.testID === 'connection-device-gw-id' && props.selectable)[0];
+    const id = all(props => props.testID === 'connection-form-device-id' && props.selectable)[0];
     expect(id.props.children).toBe('dev_1234567890abcdef');
     expect(content()).toContain(t('evesense.device.pairedOn', { date: '01/12/2026' }));
   });
 
   it('says the name is unknown for an older pairing and hides the block for other providers', async () => {
     await renderManager([gateway({ deviceName: undefined, pairedAt: undefined }), gateway({ id: 'mk', provider: 'make', deviceId: undefined })]);
+    await press(byId('details-connection-gw'));
     expect(content()).toContain(t('evesense.device.unnamed'));
     expect(has('connection-device-mk-id')).toBe(false);
     expect(texts().filter(value => value === t('evesense.device.thisDevice'))).toHaveLength(1);
   });
 
-  it('shows the same block read-only in the edit form', async () => {
-    await renderManager([gateway()]);
-    await press(byId('edit-connection-gw'));
+  it('shows only device details without editing, testing or connection status', async () => {
+    await renderManager([gateway({ lastTestStatus: 'success', lastTestHttpStatus: 200, lastTestedAt: NOW })]);
+    await press(byId('details-connection-gw'));
+    expect(has('connection-save')).toBe(false);
+    expect(has('edit-connection-gw')).toBe(false);
+    expect(has('test-connection-gw')).toBe(false);
+    expect(has('connection-status-gw')).toBe(false);
     expect(has('connection-form-device-id')).toBe(true);
     expect(all(props => props.testID === 'connection-form-device-id')[0].props.children).toBe('dev_1234567890abcdef');
+  });
+
+  it('groups local workflows by Gateway and exposes management only on their parent card', async () => {
+    const namedWorkflow = 'workflows/3acdd761-9bff-4047-bcb2-d8432fa7bb29';
+    await renderManager([
+      gateway({ id: 'root', name: 'EveSense Gateway', deviceId: undefined, pairedAt: undefined }),
+      gateway({ id: 'gw', name: 'Sổ thu chi', gatewaySignedOut: true }),
+      gateway({ id: 'named', name: 'Biên nhận', webhookUrl: 'https://gw.example.com/' + namedWorkflow + '/v1/tasks/dispatch' }),
+      gateway({ id: 'other', name: 'Việc nhà', webhookUrl: 'https://gw.example.com/proxy/v1/tasks/dispatch' }),
+    ]);
+    const defaultRow = all(props => props.testID === 'gateway-connection-workflow-gw')[0];
+    expect(defaultRow.parent?.findAllByProps({ testID: 'gateway-connection-workflow-named' }).length).toBeGreaterThan(0);
+    expect(defaultRow.parent?.findAllByProps({ testID: 'gateway-connection-workflow-other' })).toHaveLength(0);
+    expect(has('gateway-admin-root')).toBe(true);
+    expect(has('gateway-admin-gw')).toBe(false);
+    expect(has('gateway-admin-named')).toBe(false);
+    expect(has('delete-connection-gw')).toBe(true);
+    expect(has('connection-status-gw')).toBe(false);
+    await press(byId('details-connection-gw'));
+    expect(has('connection-status-gw')).toBe(false);
+    expect(has('connection-form-device-id')).toBe(true);
+    expect(has('connection-save')).toBe(false);
   });
 });
 
 describe('Gateway device administration', () => {
+  const signIn = async (owner = true) => {
+    await act(async () => {
+      await useAppStore.getState().setGatewayAccount({ base: 'https://gw.example.com', token: 'google-session',
+        expiresAt: Date.now() + 60_000, user: { owner, email: 'account@gmail.com', id: 'account-id', name: 'Account' } });
+    });
+  };
+
+  it('requires a signed-in Gateway owner and shows no admin-key input', async () => {
+    const fetch = jest.spyOn(globalThis, 'fetch');
+    try {
+      await renderAdmin();
+      expect(has('gateway-admin-sign-in')).toBe(true);
+      expect(has('gateway-admin-token')).toBe(false);
+      await signIn(false);
+      expect(content()).toContain(t('evesense.googleAccount.ownerRequired'));
+      await press(byId('gateway-admin-load'));
+      expect(fetch).not.toHaveBeenCalled();
+    } finally {
+      fetch.mockRestore();
+    }
+  });
+
+  it('opens app sign-in for the Gateway and updates the screen when the owner signs in', async () => {
+    const navigate = jest.fn();
+    await renderAdmin(gateway({
+      webhookUrl: 'https://gw.example.com/workflows/3acdd761-9bff-4047-bcb2-d8432fa7bb29/v1/tasks/dispatch',
+    }), navigate);
+    await press(byId('gateway-admin-sign-in'));
+    expect(navigate).toHaveBeenCalledWith('GatewayAuth', { base: 'https://gw.example.com' });
+    await signIn();
+    expect(has('gateway-admin-sign-in')).toBe(false);
+    expect(byId('gateway-admin-load').props.disabled).toBe(false);
+  });
+
   it('reveals the link on share and opens the QR only when the owner taps its label', async () => {
     const qrDataUrl = 'data:image/png;base64,AA==';
     const encoded = btoa(JSON.stringify({
@@ -145,10 +229,8 @@ describe('Gateway device administration', () => {
       .mockResolvedValueOnce(response({ qrDataUrl, pairingUrl: 'evesense://pair?d=' + encodeURIComponent(encoded) }));
     const action = (label: string) => all(props => props.title === label && typeof props.onPress === 'function')[0];
     try {
-      await renderManager([gateway()]);
-      await press(byId('gateway-admin-gw'));
-      const token = all(props => props.testID === 'gateway-admin-token' && typeof props.onChangeText === 'function')[0];
-      act(() => token.props.onChangeText('owner-token'));
+      await renderAdmin();
+      await signIn();
       await press(byId('gateway-admin-load'));
       const email = all(props => props.testID === 'gateway-admin-invite-email' && typeof props.onChangeText === 'function')[0];
       act(() => email.props.onChangeText('member@example.test'));
@@ -182,10 +264,8 @@ describe('Gateway device administration', () => {
       .mockResolvedValueOnce(response({ revoked: true }))
       .mockResolvedValueOnce(response({ devices: [{ ...desktop, revokedAt: NOW }, old] }));
     try {
-      await renderManager([gateway()]);
-      await press(byId('gateway-admin-gw'));
-      const input = all(props => props.testID === 'gateway-admin-token' && typeof props.onChangeText === 'function')[0];
-      act(() => input.props.onChangeText('owner-token'));
+      await renderAdmin();
+      await signIn();
       await press(byId('gateway-admin-load'));
       expect(has('gateway-device-card-computer-1')).toBe(true);
       expect(has('gateway-device-card-old-phone')).toBe(false);
@@ -207,18 +287,25 @@ describe('Gateway device administration', () => {
     }
   });
 
-  it('opens only the selected Gateway dashboard, including before pairing', async () => {
+  it('opens the device management route only for eligible Gateway connections', async () => {
+    const navigate = jest.fn();
+    const navigation = { navigate } as unknown as React.ContextType<typeof NavigationContext>;
+    await renderManager([
+      gateway({ deviceId: undefined }),
+      gateway({ id: 'make', provider: 'make' }),
+      gateway({ id: 'unsafe', webhookUrl: 'http://public.example.com' }),
+    ], navigation);
+    expect(has('gateway-admin-make')).toBe(false);
+    expect(has('gateway-admin-unsafe')).toBe(false);
+    await press(byId('gateway-admin-gw'));
+    expect(navigate).toHaveBeenCalledWith('GatewayDeviceAdmin', { connectionId: 'gw' });
+    expect(has('gateway-admin-portal')).toBe(false);
+  });
+
+  it('opens the selected Gateway dashboard, including before pairing', async () => {
     const open = jest.spyOn(Linking, 'openURL').mockResolvedValueOnce(undefined);
     try {
-      await renderManager([
-        gateway({ webhookUrl: 'https://gw.example.com:9040/private-hook?token=one', deviceId: undefined }),
-        gateway({ id: 'second', webhookUrl: 'https://second.example.com' }),
-        gateway({ id: 'make', provider: 'make' }),
-        gateway({ id: 'unsafe', webhookUrl: 'http://public.example.com' }),
-      ]);
-      expect(has('gateway-admin-make')).toBe(false);
-      expect(has('gateway-admin-unsafe')).toBe(false);
-      await press(byId('gateway-admin-gw'));
+      await renderAdmin(gateway({ webhookUrl: 'https://gw.example.com:9040/private-hook?token=one', deviceId: undefined }));
       await press(byId('gateway-admin-portal'));
       expect(open).toHaveBeenCalledTimes(1);
       expect(open).toHaveBeenCalledWith('https://gw.example.com:9040/dashboard');
@@ -227,11 +314,34 @@ describe('Gateway device administration', () => {
     }
   });
 
+  it('opens the dashboard directly for its signed-in owner and uses the browser login for members', async () => {
+    const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+    const code = 'c'.repeat(43);
+    const fetch = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce({ ok: false, status: 403 } as Response).mockResolvedValueOnce({
+      ok: true, json: async () => ({ status: 'ready', code }),
+    } as Response);
+    try {
+      await renderAdmin();
+      await signIn(false);
+      await press(byId('gateway-admin-portal'));
+      expect(open).toHaveBeenCalledWith('https://gw.example.com/dashboard');
+      expect(fetch).toHaveBeenCalledTimes(1);
+      await signIn();
+      await press(byId('gateway-admin-portal'));
+      expect(fetch).toHaveBeenCalledWith('https://gw.example.com/v1/auth/dashboard/start', expect.objectContaining({
+        method: 'POST', headers: expect.objectContaining({ Authorization: 'Bearer google-session' }),
+      }));
+      expect(open).toHaveBeenLastCalledWith(`https://gw.example.com/dashboard#handoff=${code}`);
+    } finally {
+      open.mockRestore();
+      fetch.mockRestore();
+    }
+  });
+
   it('offers a selectable address if the browser cannot open the portal', async () => {
     const open = jest.spyOn(Linking, 'openURL').mockRejectedValueOnce(new Error('unavailable'));
     try {
-      await renderManager([gateway({ webhookUrl: 'http://192.168.1.20/hook' })]);
-      await press(byId('gateway-admin-gw'));
+      await renderAdmin(gateway({ webhookUrl: 'http://192.168.1.20/hook' }));
       await press(byId('gateway-admin-portal'));
       expect(content()).toContain(t('evesense.device.openFailed', { url: 'http://192.168.1.20/dashboard' }));
     } finally {
@@ -241,12 +351,9 @@ describe('Gateway device administration', () => {
 });
 
 describe('revoked device', () => {
-  it('shows the refusal and a re-pair action that scans with this connection as the one to replace', async () => {
+  it('lets the workflow row re-pair a revoked device using the existing connection', async () => {
     mockScan.mockResolvedValue('evesense://pair?d=bad');
     await renderManager([gateway({ revokedAt: NOW, lastTestStatus: 'failed', lastTestCode: 'pingHttp', lastTestHttpStatus: 401 })]);
-    const status = all(props => props.testID === 'connection-status-gw' && typeof props.children === 'string')[0];
-    expect(status.props.children).toBe(t('evesense.device.revoked'));
-    expect(content()).toContain(t('evesense.device.revokedHint'));
     await press(byId('repair-connection-gw'));
     expect(mockScan).toHaveBeenCalledTimes(1);
     const sheet = view!.root.findAllByType(PairingSheet)[0];
@@ -271,8 +378,7 @@ describe('unpair wording', () => {
 
   it('says the Gateway still lists a paired phone', async () => {
     await renderManager([gateway()]);
-    await press(byId('edit-connection-gw'));
-    await press(byId('connection-delete'));
+    await press(byId('delete-connection-gw'));
     expect(dialogMessage()).toContain(t('evesense.device.unpairNote'));
   });
 
@@ -284,23 +390,12 @@ describe('unpair wording', () => {
   });
 });
 
-describe('test result follows the language', () => {
-  it('renders the stored code in English after switching', async () => {
-    const stored = gateway({ lastTestStatus: 'failed', lastTestCode: 'pingHttp', lastTestHttpStatus: 404, lastTestedAt: NOW });
-    await renderManager([stored]);
-    const status = () => all(props => props.testID === 'connection-status-gw' && typeof props.children === 'string')[0].props.children;
-    expect(status()).toBe(i18n.t('evesense.delivery.errors.pingHttp', { status: 404 }));
-    await act(async () => {
-      await i18n.changeLanguage('en');
-    });
-    expect(status()).toBe(i18n.t('evesense.delivery.errors.pingHttp', { status: 404 }));
-    expect(status()).toContain('404');
-  });
-
-  it('still shows an old stored sentence', async () => {
-    await renderManager([gateway({ lastTestStatus: 'failed', lastTestMessage: 'Lỗi cũ', lastTestedAt: NOW })]);
-    expect(content()).toContain('Lỗi cũ');
-  });
+it('omits a stored test failure from workflow details', async () => {
+  await renderManager([gateway({ lastTestStatus: 'failed', lastTestMessage: 'Lỗi cũ', lastTestedAt: NOW })]);
+  await press(byId('details-connection-gw'));
+  expect(content()).not.toContain('Lỗi cũ');
+  expect(has('test-connection-gw')).toBe(false);
+  expect(has('connection-status-gw')).toBe(false);
 });
 
 describe('PairingSheet device name', () => {
@@ -380,6 +475,38 @@ describe('PairingSheet device name', () => {
       expect(mockTest).toHaveBeenCalledTimes(1);
       expect(mockClaim).not.toHaveBeenCalled();
     } finally {
+      fetch.mockRestore();
+    }
+  });
+
+  it('uses the matching Gateway Google session and waits for approval without an email code', async () => {
+    const fetch = jest.spyOn(globalThis, 'fetch');
+    const response = (data: object) => ({ ok: true, json: async () => data }) as Response;
+    fetch.mockResolvedValueOnce(response({ deviceId: 'google-device', requestToken: 'proof' }))
+      .mockResolvedValueOnce(response({ status: 'pending' }))
+      .mockResolvedValueOnce(response({ status: 'approved', deviceId: 'google-device', deviceToken: 'proof' }));
+    const account = { base: 'https://other.example.com', token: 'session', expiresAt: Date.now() + 60_000,
+      user: { id: 'member-id', email: 'member@gmail.com', owner: false, name: 'Member' } };
+    try {
+      renderSheet({ payload: { ...INVITE, invite: { ...INVITE.invite!, approval: 'google' } } });
+      await act(async () => { await useAppStore.setState({ connections: [gateway({ id: 'unpaired', deviceId: undefined })] }); });
+      await act(async () => { await useAppStore.getState().setGatewayAccount(account); });
+      expect(has('pairing-google-sign-in')).toBe(true);
+      expect(has('pairing-send-code')).toBe(false);
+      expect(has('pairing-connect')).toBe(false);
+      await act(async () => {
+        await useAppStore.getState().setGatewayAccount({ ...account, base: 'https://gw.example.com' });
+      });
+      await connect();
+      expect(fetch).toHaveBeenNthCalledWith(1, INVITE.invite!.claimUrl, expect.objectContaining({
+        headers: expect.objectContaining({ Authorization: 'Bearer session' }),
+        body: expect.stringContaining('"action":"google"'),
+      }));
+      expect(mockSave).not.toHaveBeenCalled();
+      await connect();
+      expect(mockSave).toHaveBeenCalledWith(expect.objectContaining({ id: 'unpaired', deviceId: 'google-device', payloadFormat: 'json' }));
+    } finally {
+      await act(async () => { await useAppStore.getState().setGatewayAccount(null); });
       fetch.mockRestore();
     }
   });

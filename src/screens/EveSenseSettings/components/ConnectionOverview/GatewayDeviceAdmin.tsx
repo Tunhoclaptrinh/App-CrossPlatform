@@ -1,9 +1,11 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useContext, useEffect, useRef, useState } from 'react';
 import { Alert, Image, Keyboard, Linking, Pressable, Share, View } from 'react-native';
+import { NavigationContext } from '@react-navigation/native';
 import { ExternalLink, Monitor, ShieldOff, Smartphone, Tablet, Users } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
-import { AppBottomSheet, AppButton, AppInput, AppText } from '@/components';
-import { useThemeMode } from '@/hooks';
+import { AppBottomSheet, AppButton, AppInput, AppScreenLayout, AppSelect, AppText } from '@/components';
+import { useAppStore, useThemeMode } from '@/hooks';
+import { accountForGateway, gatewayAccountBase, gatewayDashboardUrl } from '@/services/evesense/gatewayAccount';
 import { AdminAccessDenied, createGatewayInvite, decideGatewayRequest, expelGatewayMember, GatewayAdminError, gatewayAdminBase, listGatewayDevices, revokeGatewayDevice } from '@/services/evesense/gatewayAdmin';
 import type { RegisteredDevice } from '@/services/evesense/gatewayAdmin';
 import { createDeviceInfoStyles } from './deviceInfoStyles';
@@ -11,10 +13,10 @@ import { TextLinkButton } from '@/screens/EveSenseShared';
 import { useSolidSheetStyle } from '@/screens/EveSenseShared/solidSheet';
 import { classifyEndpoint } from '@/services/security/endpoint';
 import type { AutomationConnection } from '@/types/evesense';
+import type { GatewayDeviceAdminScreenProps } from '@/navigation/types';
+import { connectionGatewayBase } from './gatewayConnectionGroups';
 
-/** The admin portal is a browser session on the Gateway origin.
- * Never pass a webhook path, query, device token or other app credentials.
- */
+/** The admin portal is a browser session on the Gateway origin. */
 export function gatewayDashboard(webhook: string): string | undefined {
   const base = gatewayAdminBase(webhook);
   if (base) return base + '/dashboard';
@@ -25,40 +27,99 @@ export function gatewayDashboard(webhook: string): string | undefined {
   return kind === 'https' || kind === 'lan-http' ? origin + '/dashboard' : undefined;
 }
 
-export function GatewayDeviceAdmin({ connection }: { connection: AutomationConnection }) {
+type GatewayAdminEntry = { connection: AutomationConnection } | { gatewayBase: string };
+type GatewayAdminTarget = Pick<AutomationConnection, 'id' | 'name' | 'webhookUrl' | 'deviceId'>;
+
+export function GatewayDeviceAdmin(entry: GatewayAdminEntry) {
   const { t } = useTranslation();
-  const solid = useSolidSheetStyle();
+  const navigation = useContext(NavigationContext);
+  if ('gatewayBase' in entry) {
+    return <TextLinkButton
+      title={t('evesense.device.manage')}
+      icon={Users}
+      testID={`gateway-admin-base-${entry.gatewayBase}`}
+      onPress={() => navigation?.navigate('GatewayDeviceAdmin', { gatewayBase: entry.gatewayBase })}
+    />;
+  }
+  const { connection } = entry;
+  if (connection.provider !== 'gateway' || !gatewayDashboard(connection.webhookUrl)) return null;
+  return <TextLinkButton
+    title={t('evesense.device.manage')}
+    icon={Users}
+    testID={`gateway-admin-${connection.id}`}
+    onPress={() => navigation?.navigate('GatewayDeviceAdmin', { connectionId: connection.id })}
+  />;
+}
+
+export function GatewayDeviceAdminScreen({ route, navigation }: GatewayDeviceAdminScreenProps) {
+  const { t } = useTranslation();
+  const connections = useAppStore(state => state.connections);
+  const params = route.params;
+  const catalogBase = 'gatewayBase' in params ? params.gatewayBase : undefined;
+  const catalogAccount = useAppStore(state => accountForGateway(state.gatewayAccount, catalogBase));
+  const catalogWebhook = catalogBase && catalogBase + '/v1/tasks/dispatch';
+  const catalogEntry: GatewayAdminTarget | undefined = catalogAccount && catalogWebhook &&
+    gatewayAdminBase(catalogWebhook) === catalogBase && catalogAccount.base === catalogBase
+    ? { id: catalogBase, name: new URL(catalogBase).host, webhookUrl: catalogWebhook } : undefined;
+  const localEntry = 'connectionId' in params
+    ? connections.find(item => item.id === params.connectionId && item.provider === 'gateway')
+    : undefined;
+  const entry = localEntry ?? catalogEntry;
+  const gatewayBase = localEntry ? connectionGatewayBase(localEntry) : catalogEntry?.id;
+  const scopes = new Map<string, AutomationConnection>();
+  if (gatewayBase) {
+    for (const item of connections) {
+      if (connectionGatewayBase(item) !== gatewayBase) continue;
+      const scope = gatewayAdminBase(item.webhookUrl);
+      if (!scope) continue;
+      const current = scopes.get(scope);
+      if (!current || (!current.deviceId && item.deviceId)) scopes.set(scope, item);
+    }
+  }
+  const [selectedScope, setSelectedScope] = useState<string>();
+  const defaultScope = entry && gatewayAdminBase(entry.webhookUrl);
+  const scope = selectedScope && scopes.has(selectedScope) ? selectedScope : defaultScope;
+  const connection = (scope && scopes.get(scope)) || entry;
   const [failed, setFailed] = useState(false);
-  const [visible, setVisible] = useState(false);
-  if (connection.provider !== 'gateway') return null;
-  const url = gatewayDashboard(connection.webhookUrl);
-  if (!url) return null;
+  const openingPortal = useRef(false);
+  const scopedBase = connection && gatewayAdminBase(connection.webhookUrl);
+  const url = connection && gatewayDashboard(connection.webhookUrl);
   const openPortal = async () => {
+    if (!url || openingPortal.current) return;
+    openingPortal.current = true;
     setFailed(false);
     try {
-      await Linking.openURL(url);
+      const account = accountForGateway(useAppStore.getState().gatewayAccount, scopedBase);
+      // Older Gateways can still be opened with the normal dashboard login.
+      const target = await gatewayDashboardUrl(url, account).catch(() => url);
+      await Linking.openURL(target);
     } catch {
       setFailed(true);
+    } finally {
+      openingPortal.current = false;
     }
   };
   return (
-    <View>
-      <TextLinkButton
-        title={t('evesense.device.manage')}
-        icon={Users}
-        testID={`gateway-admin-${connection.id}`}
-        onPress={() => setVisible(true)}
-      />
-      {visible && <AppBottomSheet visible style={solid} snapPoint="full" title={t('evesense.device.manage')} subtitle={connection.name}
-        onClose={() => { setVisible(false); setFailed(false); }}>
-        <AdminSession key={connection.webhookUrl} connection={connection} />
+    <AppScreenLayout header={{
+      title: t('evesense.device.manage'),
+      subtitle: entry?.name,
+      showBack: true,
+      onBack: () => navigation.goBack(),
+    }}>
+      {connection && url ? <>
+        {scopes.size > 1 && <AppSelect label={t('evesense.gatewayWorkflows.title')}
+          options={[...scopes].map(([value, item]) => ({ value, label: item.name }))}
+          value={scope} onSelect={value => { setSelectedScope(value); setFailed(false); }} />}
+        <AdminSession key={connection.id + ':' + connection.webhookUrl} connection={connection} onSignIn={base => {
+          navigation.navigate('GatewayAuth', { base: gatewayAccountBase(base) });
+        }} />
         <TextLinkButton title={t('evesense.device.portal')} trailingIcon={ExternalLink}
           testID="gateway-admin-portal" onPress={openPortal} />
         {failed && <AppText variant="caption" selectable accessibilityLiveRegion="polite">
           {t('evesense.device.openFailed', { url })}
         </AppText>}
-      </AppBottomSheet>}
-    </View>
+      </> : <AppText>{t('evesense.device.connectionUnavailable')}</AppText>}
+    </AppScreenLayout>
   );
 }
 
@@ -72,13 +133,17 @@ function deviceIcon(device: RegisteredDevice) {
   return Smartphone;
 }
 
-function AdminSession({ connection }: { connection: AutomationConnection }) {
+function AdminSession({ connection, onSignIn }: {
+  connection: GatewayAdminTarget;
+  onSignIn: (base: string) => void;
+}) {
   const { t } = useTranslation();
   const { theme, isDark } = useThemeMode();
   const solid = useSolidSheetStyle();
   const styles = createDeviceInfoStyles(theme, isDark);
   const base = gatewayAdminBase(connection.webhookUrl);
-  const [token, setToken] = useState('');
+  const account = useAppStore(state => accountForGateway(state.gatewayAccount, base));
+  const ownerSession = account?.user.owner ? account.token : undefined;
   const [rows, setRows] = useState<RegisteredDevice[]>();
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -92,10 +157,18 @@ function AdminSession({ connection }: { connection: AutomationConnection }) {
     mounted.current = true;
     return () => { mounted.current = false; active.current?.abort(); };
   }, []);
+  useEffect(() => {
+    active.current?.abort();
+    setRows(undefined);
+    setInvite(undefined);
+    setQrVisible(false);
+    setError('');
+  }, [ownerSession]);
 
   if (!base) return <AppText>{t('evesense.device.httpsRequired')}</AppText>;
   async function run(action: 'list' | 'invite' | 'revoke' | 'approve' | 'deny' | 'expel', target?: string) {
-    if (!base || !token.trim() || active.current || !mounted.current) return;
+    const credential = ownerSession;
+    if (!base || !credential || active.current || !mounted.current) return;
     const controller = new AbortController();
     active.current = controller;
     const timer = setTimeout(() => controller.abort(), 10000);
@@ -106,30 +179,30 @@ function AdminSession({ connection }: { connection: AutomationConnection }) {
     setQrVisible(false);
     try {
       if (action === 'invite') {
-        const link = await createGatewayInvite(base, token.trim(), controller.signal, email.trim());
-        if (mounted.current) {
+        const link = await createGatewayInvite(base, credential, controller.signal, email.trim());
+        if (mounted.current && !controller.signal.aborted) {
           Keyboard.dismiss();
           setInvite(link);
         }
       } else {
-        if (action === 'revoke' && target) await revokeGatewayDevice(base, token.trim(), target, controller.signal);
+        if (action === 'revoke' && target) await revokeGatewayDevice(base, credential, target, controller.signal);
         if ((action === 'approve' || action === 'deny') && target) {
-          await decideGatewayRequest(base, token.trim(), controller.signal, target, action);
+          await decideGatewayRequest(base, credential, controller.signal, target, action);
         }
         if (action === 'expel' && target) {
-          await expelGatewayMember(base, token.trim(), controller.signal, target);
+          await expelGatewayMember(base, credential, controller.signal, target);
         }
-        const devices = await listGatewayDevices(base, token.trim(), controller.signal);
-        if (mounted.current) setRows(devices);
+        const devices = await listGatewayDevices(base, credential, controller.signal);
+        if (mounted.current && !controller.signal.aborted) setRows(devices);
       }
     } catch (e) {
       if (mounted.current) {
         const denied = e instanceof AdminAccessDenied;
         if (denied || action !== 'invite') setRows(undefined);
-        if (denied) setToken('');
         const code = e instanceof GatewayAdminError ? e.message : '';
         setError(denied ? 'evesense.device.adminDenied' :
           code === 'membershipBlocked' ? 'evesense.device.blockedInvite' :
+          code === 'gmailRequired' ? 'evesense.googleAccount.gmailRequired' :
           code === 'emailRequired' ? 'evesense.device.invalidEmail' :
           code === 'emailUnavailable' ? 'evesense.pairing.membership.emailUnavailable' : 'evesense.device.adminFailed');
       }
@@ -174,13 +247,15 @@ function AdminSession({ connection }: { connection: AutomationConnection }) {
   return (
     <View style={styles.adminPanel}>
       <AppText selectable>{base}</AppText>
-      <AppText variant="caption">{t('evesense.device.adminHint')}</AppText>
-      {!rows && <AppInput label={t('evesense.device.adminToken')} isPassword autoCapitalize="none" autoCorrect={false}
-        editable={!busy} value={token} onChangeText={setToken} testID="gateway-admin-token" />}
+      {(!ownerSession || error === 'evesense.device.adminDenied') && <>
+        <AppButton title={t('evesense.gatewayLogin.signin')} variant="outline"
+          disabled={busy} testID="gateway-admin-sign-in" onPress={() => onSignIn(base)} />
+        <AppText variant="caption">{t('evesense.googleAccount.ownerRequired')}</AppText>
+      </>}
       <AppButton title={t(rows ? 'evesense.device.reload' : 'evesense.device.load')} variant="outline"
-        loading={busy} disabled={busy || !token.trim()} testID="gateway-admin-load" onPress={() => run('list')} />
+        loading={busy} disabled={busy || !ownerSession} testID="gateway-admin-load" onPress={() => run('list')} />
       {!!error && <AppText accessibilityLiveRegion="polite" color={theme.errorText}>{t(error)}</AppText>}
-      {rows && <>
+      {ownerSession && rows && <>
         <View style={styles.inviteForm}>
           <AppText variant="subtitle">{t('evesense.device.inviteSection')}</AppText>
           <AppInput
@@ -205,7 +280,7 @@ function AdminSession({ connection }: { connection: AutomationConnection }) {
             autoCorrect={false}
             editable={!busy}
           />
-          <AppText variant="caption" style={styles.meta}>{t('evesense.device.inviteePurpose')}</AppText>
+          <AppText variant="caption" style={styles.meta}>{t('evesense.googleAccount.inviteNote')}</AppText>
           <AppButton title={t('evesense.device.invite')} disabled={busy || !email.trim().includes('@')} onPress={() => run('invite')} />
           {!!invite && <AppButton title={t('evesense.device.share')} variant="outline"
             testID="gateway-show-invite" onPress={() => setShareDetailsVisible(true)} />}

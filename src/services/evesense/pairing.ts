@@ -12,7 +12,7 @@ export interface PairingPayload {
   /** Webhook signing secret; absent for a Gateway invite (the claim returns the keys). */
   secret?: string;
   /** One-time EveSense Gateway invite, traded at `claimUrl` for a device token and keys. */
-  invite?: { code: string; claimUrl: string; approval?: 'email' };
+  invite?: { code: string; claimUrl: string; approval?: 'email' | 'google'; direct?: true };
   provider: AutomationProvider;
   /** Plain HTTP on a private network: the user must confirm (FR-PRV-03). */
   lanHttp: boolean;
@@ -70,10 +70,10 @@ function parseInvite(data: Record<string, unknown>, webhookUrl: string): Pairing
     throw new PairingLinkError('invalidInvite');
   }
   if (new URL(claimUrl).host !== new URL(webhookUrl).host) throw new PairingLinkError('invalidInvite');
-  if (data.approval === 'email') {
+  if (data.approval === 'email' || data.approval === 'google') {
     const route = /^(https:\/\/(?:\[[a-f\d:.]+\]|[a-z\d._-]+)(?::\d{1,5})?(?:\/[\w-]+)*)\/v1\/tasks\/dispatch$/i.exec(webhookUrl);
     if (!route || claimUrl !== route[1] + '/v1/pair/claim' || data.secret) throw new PairingLinkError('invalidInvite');
-    return { code, claimUrl, approval: 'email' };
+    return { code, claimUrl, approval: data.approval };
   }
   return { code, claimUrl };
 }

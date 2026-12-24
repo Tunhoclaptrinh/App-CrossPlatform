@@ -57,6 +57,9 @@ export interface AutomationConnection {
   pairedAt?: string;
   /** Set when the Gateway refused this paired device (401/403); cleared by a successful test or a new pairing. */
   revokedAt?: string;
+  gatewayAccountId?: string;
+  gatewaySignedOut?: boolean;
+  accountOwner?: { issuer: string; email: string };
   createdAt: string;
   updatedAt: string;
   lastTestedAt?: string;
@@ -78,6 +81,7 @@ export const CONNECTION_TEST_CODES = [
   'invalidUrl',
   'publicHttp',
   'deviceReady',
+  'gatewaySignedOut',
 ] as const;
 export type ConnectionTestCode = (typeof CONNECTION_TEST_CODES)[number];
 
@@ -96,6 +100,7 @@ export interface SaveConnectionInput {
   deviceName?: string;
   /** Set by a fresh QR pairing; also clears a previous revocation. */
   pairedAt?: string;
+  gatewayAccountId?: string;
 }
 
 export interface EvidenceArchiveSettings {

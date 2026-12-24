@@ -26,6 +26,7 @@ import { Platform } from 'react-native';
 import i18n from '@/i18n';
 import { classifyCloudResponse } from './deliveryStatus';
 import { isGatewayRefusal, reportGatewayRevoked } from './deviceRevocation';
+import { isGatewayWorkflowSignedOut } from './gatewayWorkflowAccess';
 import type { ProcessingState } from './deliveryStatus';
 import { serializeFileAttachments, fileGeminiParts } from './fileAttachments';
 import type { AttachmentBytes } from './fileAttachments';
@@ -123,9 +124,12 @@ const errorText = (key: string, values?: Record<string, unknown>): string =>
 export async function testConnectionPing(
   input: Pick<
     AutomationConnection,
-    'provider' | 'webhookUrl' | 'authHeaderKey' | 'authHeaderValue' | 'signingSecret' | 'deviceId'
+    'provider' | 'webhookUrl' | 'authHeaderKey' | 'authHeaderValue' | 'signingSecret' | 'deviceId' | 'gatewaySignedOut'
   > & { id?: string },
 ): Promise<{ success: boolean; status?: number; message: string; code: ConnectionTestCode }> {
+  if (isGatewayWorkflowSignedOut(input)) {
+    return { success: false, code: 'gatewaySignedOut', message: errorText('gatewaySignedOut') };
+  }
   // Saved connections keep secrets in the Keystore vault; unsaved form values are used as is.
   const connection = input.id
     ? await resolveConnection({ ...input, id: input.id, name: '', createdAt: '', updatedAt: '' })
@@ -180,6 +184,11 @@ export async function testConnectionPing(
     const body = JSON.stringify(payload);
     if (connection.signingSecret) {
       Object.assign(headers, await signedHeaders(connection.signingSecret, eventId, body));
+    }
+
+    if (isGatewayWorkflowSignedOut(input)) {
+      clearTimeout(timer);
+      return { success: false, code: 'gatewaySignedOut', message: errorText('gatewaySignedOut') };
     }
 
     const response = await fetch(url, {
@@ -332,6 +341,10 @@ export async function dispatchTaskEvent(
     };
   }
 
+  if (isGatewayWorkflowSignedOut(connection)) {
+    return { success: false, message: errorText('gatewaySignedOut') };
+  }
+
   const url = connection.webhookUrl.trim();
   if (!url) {
     return {
@@ -339,6 +352,9 @@ export async function dispatchTaskEvent(
       message: errorText('missingUrl'),
     };
   }
+  const queuedPayload = connection.provider === 'gateway'
+    ? { ...routedPayload, data: { ...routedPayload.data, connectionId: connection.id } }
+    : routedPayload;
 
   if (
     connection.provider === 'gateway' &&
@@ -361,7 +377,7 @@ export async function dispatchTaskEvent(
     const queued = await offlineQueue
       .enqueue(
         task,
-        routedPayload,
+        queuedPayload,
         {
           ...(routingMode !== 'cloud_ai' && detection.intent === 'expense' ? parseReceiptText(transcript) : undefined),
           fallbackOffline: true,
@@ -534,12 +550,18 @@ export async function dispatchTaskEvent(
     // SRS FR-TXN-03: persist to the outbox before the request leaves the device.
     if (!keepQueued) {
       try {
-        await offlineQueue.enqueue(task, routedPayload, { ...outboxEntity(), fallbackOffline: true }, { status: 'syncing' });
+        await offlineQueue.enqueue(task, queuedPayload, { ...outboxEntity(), fallbackOffline: true }, { status: 'syncing' });
         outboxed = true;
       } catch {
         // Outbox full or unwritable: still send, but report honestly if this fails too.
         outboxWriteFailed = true;
       }
+    }
+    if (isGatewayWorkflowSignedOut(connection)) {
+      clearTimeout(timer);
+      removeTempMedia(tempMedia);
+      if (outboxed) await offlineQueue.update(eventId, { status: 'pending' }).catch(() => undefined);
+      return { success: false, delivery: outboxed ? 'queued' : undefined, message: errorText('gatewaySignedOut') };
     }
     remoteAttempted = true;
     const response = await fetch(url, {
@@ -670,7 +692,7 @@ export async function dispatchTaskEvent(
       try {
         await offlineQueue.enqueue(
           task,
-          routedPayload,
+          queuedPayload,
           { ...outboxEntity(), fallbackOffline: true },
           { status: 'pending', nextAttemptAt: nextAttemptAt(0) },
         );

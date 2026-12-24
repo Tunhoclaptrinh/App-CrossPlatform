@@ -58,7 +58,7 @@ export async function createGatewayInvite(base: string, token: string, signal: A
   const response = await request(base, token, '/v1/pair/invite', signal, { ttlSeconds: 900, email });
   const { pairingUrl, qrDataUrl } = await response.json();
   const payload = parsePairingLink(pairingUrl);
-  if (payload.invite?.approval !== 'email' || payload.secret || gatewayAdminBase(payload.webhookUrl) !== base ||
+  if (!payload.invite?.approval || payload.secret || gatewayAdminBase(payload.webhookUrl) !== base ||
       payload.invite.claimUrl !== base + '/v1/pair/claim') throw new Error('invalidInvite');
   return {
     pairingUrl: pairingUrl as string,

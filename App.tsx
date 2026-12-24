@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { StatusBar, LogBox } from 'react-native';
 
 LogBox.ignoreAllLogs(true);
@@ -16,11 +16,19 @@ import {
   OfflineBanner,
 } from '@/components/common';
 import { useThemeMode, useNetworkStatus } from '@/hooks';
+import { useAppStore } from '@/hooks/useAppStore';
 import '@/i18n';
 
 function AppContent(): React.JSX.Element {
   const { isDark, theme } = useThemeMode();
   const { isConnected, checkConnection } = useNetworkStatus();
+  const accountToken = useAppStore(state => state.gatewayAccount?.token);
+  const pendingAccountChanges = useAppStore(state => state.accountConnectionChanges);
+  const hydrationStatus = useAppStore(state => state.storeHydrationStatus);
+  const syncAccountConnections = useAppStore(state => state.syncAccountConnections);
+  useEffect(() => {
+    if (isConnected && accountToken && hydrationStatus === 'ready') syncAccountConnections();
+  }, [accountToken, pendingAccountChanges, hydrationStatus, isConnected, syncAccountConnections]);
   const navigationTheme = useMemo(() => {
     const baseNavigationTheme = isDark ? DarkTheme : DefaultTheme;
     return {

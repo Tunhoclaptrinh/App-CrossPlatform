@@ -6,6 +6,7 @@ import { isRetryableStatus, MAX_AUTO_ATTEMPTS, nextAttemptAt } from './dispatche
 import type { DispatchResult } from './dispatcher';
 import { offlineQueue } from './offlineQueue';
 import type { QueuedOfflineEvent } from './offlineQueue';
+import { isGatewayWorkflowSignedOut } from './gatewayWorkflowAccess';
 
 /**
  * Cloud destination for resending a capture: the task's own connection when it
@@ -18,12 +19,13 @@ export function pickResendConnection(
   const bound = task?.connectionId
     ? connections.find(item => item.id === task.connectionId)
     : undefined;
+  if (task?.connectionId && !bound) return undefined;
   if (bound && bound.provider !== 'device') {
     // A refused (revoked) device must be paired again first; never reroute its
     // capture to some other connection behind the user's back.
-    return bound.revokedAt ? undefined : bound;
+    return bound.revokedAt || isGatewayWorkflowSignedOut(bound) ? undefined : bound;
   }
-  const usable = connections.filter(item => !item.revokedAt);
+  const usable = connections.filter(item => !item.revokedAt && !isGatewayWorkflowSignedOut(item));
   return (
     usable.find(item => item.provider === 'make') ??
     usable.find(item => item.provider !== 'device')
@@ -94,13 +96,12 @@ async function sendClaimed(
 ): Promise<ResendOutcome> {
   const task = taskFor(item, tasks);
   // A capture scheduled from the chat remembers the destination picked there.
-  const chosen = connections.find(
-    entry => entry.id === item.payload.data?.connectionId && entry.provider !== 'device',
-  );
-  const connection = chosen
-    ? chosen.revokedAt
-      ? undefined
-      : chosen
+  const chosenId = item.payload.data?.connectionId;
+  const chosen = connections.find(entry => entry.id === chosenId);
+  // A removed explicit cloud destination must never fall back to a personal workflow.
+  const chosenMissing = typeof chosenId === 'string' && chosenId !== '' && chosenId !== 'device' && !chosen;
+  const connection = chosenMissing ? undefined : chosen && chosen.provider !== 'device'
+    ? chosen.revokedAt || isGatewayWorkflowSignedOut(chosen) ? undefined : chosen
     : pickResendConnection(connections, task);
   if (!connection) {
     await offlineQueue.update(item.id, { status: item.status });

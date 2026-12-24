@@ -32,6 +32,7 @@ import {
   matchesConnection,
   ConnectionManager,
 } from '@/screens/EveSenseSettings/components/ConnectionManager';
+import { useAccountGatewayWorkflows } from '@/screens/EveSenseSettings/components/ConnectionOverview/useAccountGatewayWorkflows';
 import { OnDeviceAiPanel } from '@/screens/EveSenseSettings/components/OnDeviceAiPanel/OnDeviceAiPanel';
 import { CloudRouterPanel } from '@/screens/EveSenseSettings/components/CloudRouterPanel/CloudRouterPanel';
 import { WorkflowCatalogPanel } from '@/screens/TemplateLibrary/components/WorkflowCatalogPanel/WorkflowCatalogPanel';
@@ -66,6 +67,8 @@ export const AdvancedSettingsScreen: React.FC<AdvancedSettingsScreenProps> = ({
   const [searching, setSearching] = useState(false);
   const [query, setQuery] = useState('');
   const connections = useAppStore(state => state.connections);
+  const accountProfiles = useAppStore(state => state.accountConnectionProfiles);
+  const gatewayCatalog = useAccountGatewayWorkflows();
 
   // Screen copy rather than registry text: it must match what the app really does.
   const extensionName = (ext: (typeof BUILTIN_EXTENSIONS)[number]) =>
@@ -90,7 +93,9 @@ export const AdvancedSettingsScreen: React.FC<AdvancedSettingsScreenProps> = ({
     ),
     connections:
       found('connections.title') ||
-      connections.some(conn => matchesConnection(query, conn)),
+      connections.some(conn => matchesConnection(query, conn)) ||
+      accountProfiles.some(profile => matchesSettings(query, profile.name)) ||
+      gatewayCatalog.groups.some(group => group.workflows.some(workflow => matchesSettings(query, workflow.name, group.base))),
     ai: found('localAi.title', 'advanced.aiRow', 'advanced.aiHint'),
     cloudRouter: found('cloudRouter.title', 'cloudRouter.hint', 'cloudRouter.keyLabel'),
     workflows: found(
@@ -171,7 +176,7 @@ export const AdvancedSettingsScreen: React.FC<AdvancedSettingsScreenProps> = ({
         />
       )}
       {show.routing && <RoutingModePicker />}
-      {show.connections && <ConnectionManager query={query} />}
+      {show.connections && <ConnectionManager query={query} gatewayCatalog={gatewayCatalog} />}
       {showTools && (
         <View style={styles.section}>
           <SectionLabel>{t('evesense.advanced.tools')}</SectionLabel>

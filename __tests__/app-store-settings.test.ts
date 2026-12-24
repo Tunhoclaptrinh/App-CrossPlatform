@@ -3,6 +3,14 @@ import { useAppStore, DEFAULT_SECURITY_CONFIG } from '@/hooks/useAppStore';
 import { DEFAULT_GESTURE_SETTINGS, DEFAULT_VOICE_SETTINGS, type AutomationConnection } from '@/types/evesense';
 import { DEFAULT_HOME_APPEARANCE } from '@/types/appearance';
 import { EVE_SENSE_TEMPLATES } from '@/constants/evesenseTemplates';
+import { testConnectionPing } from '@/services/evesense/dispatcher';
+import { pickResendConnection } from '@/services/evesense/queueSync';
+import { deleteConnectionSecrets } from '@/services/security/connectionSecrets';
+
+jest.mock('@/services/security/connectionSecrets', () => ({
+  ...jest.requireActual('@/services/security/connectionSecrets'),
+  deleteConnectionSecrets: jest.fn(async () => undefined),
+}));
 
 const mockPing = jest.fn();
 jest.mock('@/services/evesense', () => ({
@@ -24,7 +32,141 @@ beforeEach(async () => {
   jest.clearAllMocks();
   await AsyncStorage.clear();
   await useAppStore.persist.rehydrate();
-  await useAppStore.setState({ quickTasks: [], connections: [], storeHydrationStatus: 'ready' });
+  await useAppStore.setState({ quickTasks: [], connections: [], parkedConnections: [], accountConnectionChanges: [],
+    accountConnectionProfiles: [], gatewayAccount: null, storeHydrationStatus: 'ready' });
+});
+
+it('hides signed-out Gateway connections and restores them for the same Gmail', async () => {
+  const base = 'https://gateway.example';
+  const account = { base, token: 'session-a', expiresAt: Date.now() + 60_000,
+    user: { id: 'alice', email: 'alice@gmail.com', name: 'Alice', owner: false } };
+  const paired = (id: string, gatewayAccountId?: string, origin = base): AutomationConnection => ({
+    ...connection(id), provider: 'gateway', webhookUrl: origin + '/v1/tasks/dispatch', deviceId: id, gatewayAccountId,
+  });
+  const savedConnections = [paired('alice-known', 'alice'), paired('alice-legacy'), paired('bob-known', 'bob'),
+    paired('other-gateway', 'alice', 'https://other.example'), paired('unknown'),
+    { ...paired('independent-gateway'), deviceId: undefined }, connection('make')];
+  await useAppStore.setState({ connections: savedConnections });
+  store().setGatewayAccount(account);
+  const template = EVE_SENSE_TEMPLATES.find(item => item.id === 'expense')!;
+  await store().saveQuickTask({ templateId: 'expense', settings: { ...template.defaults, name: 'Expense', connectionId: 'alice-known' } });
+  const beforeLogout = store().quickTasks[0];
+  await store().signOutGatewayAccount(account, [{ deviceId: 'alice-legacy', dispatchUrl: base + '/v1/tasks/dispatch' }]);
+
+  expect(store().gatewayAccount).toBeNull();
+  expect(store().connections).toEqual(savedConnections.slice(4));
+  expect(deleteConnectionSecrets).not.toHaveBeenCalled();
+  expect(store().parkedConnections.map(item => item.id)).toEqual(expect.arrayContaining(['alice-known', 'alice-legacy']));
+  expect(store().quickTasks[0].connectionId).toBe('alice-known');
+  expect(pickResendConnection(savedConnections, beforeLogout)).toBeUndefined();
+  expect(pickResendConnection(store().connections, beforeLogout)).toBeUndefined();
+  expect(pickResendConnection(store().connections)?.id).toBe('make');
+  await expect(testConnectionPing(savedConnections[0])).resolves.toMatchObject({ success: false, code: 'gatewaySignedOut' });
+  await expect(store().saveConnection({ ...savedConnections[0], pairedAt: NOW })).rejects.toMatchObject({ code: 'invalidSettings' });
+  await useAppStore.persist.rehydrate();
+  expect(store().connections).toEqual(savedConnections.slice(4));
+  store().setGatewayAccount({ ...account, token: 'session-b', user: { ...account.user, id: 'another-provider-id' } });
+  expect(pickResendConnection(store().connections, beforeLogout)?.id).toBe('alice-known');
+  store().setGatewayAccount(null);
+});
+
+it('hides the unused Gateway root on sign-out while keeping independent connections', async () => {
+  const base = 'https://gateway.example/team';
+  const account = { base, token: 'session-root', expiresAt: Date.now() + 60_000,
+    user: { id: 'alice', email: 'alice@gmail.com', name: 'Alice', owner: false } };
+  const root: AutomationConnection = { ...connection('unused-root'), provider: 'gateway', webhookUrl: base, lastTestStatus: 'failed' };
+  const paired = { ...root, id: 'owned-pairing', webhookUrl: base + '/v1/tasks/dispatch', deviceId: 'phone', gatewayAccountId: 'alice' };
+  const independent = { ...root, id: 'with-credentials', authHeaderValue: '__vault__' };
+  const used = { ...root, id: 'successful', lastTestStatus: 'success' as const };
+  const other = { ...root, id: 'other-base', webhookUrl: 'https://gateway.example/other/v1/tasks/dispatch' };
+  const personal = [independent, used, other, connection('personal-make')];
+  await useAppStore.setState({ connections: [root, paired, ...personal] });
+  store().setGatewayAccount(account);
+
+  await store().signOutGatewayAccount(account, []);
+
+  expect(store().connections).toEqual(personal);
+  expect(deleteConnectionSecrets).not.toHaveBeenCalled();
+  store().setGatewayAccount(account);
+  expect(store().connections.map(item => item.id)).toEqual(expect.arrayContaining(['owned-pairing', 'unused-root']));
+  store().setGatewayAccount(null);
+});
+
+it('pairs and signs out across Gateways linked to the same account session', async () => {
+  const user = { id: 'linked-user', email: 'linked@gmail.com', name: 'Linked', owner: false };
+  const expiresAt = Date.now() + 60_000;
+  const base = 'https://primary.example';
+  const peer = 'https://linked.example/team';
+  const account = { base, token: 'root', expiresAt, user, peerAccounts: [
+    { base: peer, token: 'peer', expiresAt, user },
+  ] };
+  const personal = connection('personal-linked-test');
+  await useAppStore.setState({ connections: [personal] });
+  store().setGatewayAccount(account);
+  for (const [index, gateway] of [base, peer].entries()) {
+    await store().saveConnection({ id: 'linked-' + index, name: 'Linked', provider: 'gateway',
+      webhookUrl: gateway + '/v1/tasks/dispatch', gatewayAccountId: user.id, deviceId: 'device-' + index, pairedAt: NOW });
+  }
+  expect(store().connections).toHaveLength(3);
+  await store().signOutGatewayAccount(account, []);
+  expect(store().connections).toEqual([personal]);
+  expect(store().gatewayAccount).toBeNull();
+  store().setGatewayAccount(account);
+  expect(store().connections.map(item => item.id)).toEqual(['personal-linked-test', 'linked-0', 'linked-1']);
+  store().setGatewayAccount(null);
+});
+
+it('keeps a saved connection private to its Gmail and syncs metadata without its URL or secret', async () => {
+  const user = { id: 'alice', email: 'alice@gmail.com', name: 'Alice', owner: false };
+  const account = { base: 'https://directory.example', token: 'session', expiresAt: Date.now() + 60_000, user };
+  const fetchMock = jest.spyOn(globalThis, 'fetch').mockResolvedValue({
+    ok: true, json: async () => ({ connections: [{ id: 'account-make', name: 'Expenses', provider: 'make' }] }),
+  } as Response);
+  try {
+    store().setGatewayAccount(account);
+    await store().saveConnection({ id: 'account-make', name: 'Expenses', provider: 'make',
+      webhookUrl: 'https://hooks.example/private-path', authHeaderValue: '__vault__' });
+    await store().syncAccountConnections();
+    const [, request] = fetchMock.mock.calls[0];
+    expect(JSON.parse(String(request?.body))).toEqual({ changes: [{
+      id: 'account-make', profile: { id: 'account-make', name: 'Expenses', provider: 'make' },
+    }] });
+    expect(store().accountConnectionChanges).toHaveLength(0);
+    await store().signOutGatewayAccount(account, []);
+    expect(store().connections).toHaveLength(0);
+    store().setGatewayAccount({ ...account, token: 'other', user: { ...user, email: 'bob@gmail.com' } });
+    expect(store().connections).toHaveLength(0);
+    expect(store().accountConnectionProfiles).toHaveLength(0);
+    store().setGatewayAccount(account);
+    expect(store().connections[0]).toMatchObject({ id: 'account-make', authHeaderValue: '__vault__' });
+    await store().removeConnection('account-make');
+    expect(store().accountConnectionChanges[0]).toMatchObject({ id: 'account-make', profile: null });
+    await useAppStore.setState({ gatewayAccount: null, connections: [], parkedConnections: [], accountConnectionChanges: [] });
+    store().setGatewayAccount(account);
+    await store().syncAccountConnections();
+    expect(store().connections).toHaveLength(0);
+    expect(store().accountConnectionProfiles[0]).toMatchObject({ id: 'account-make', provider: 'make' });
+  } finally {
+    fetchMock.mockRestore();
+    store().setGatewayAccount(null);
+  }
+});
+
+it('cleans previously signed-out workflows and their unused root when loading version 2', async () => {
+  const base = 'https://gateway.example/team';
+  const root: AutomationConnection = { ...connection('old-root'), provider: 'gateway', webhookUrl: base, lastTestStatus: 'failed' };
+  const paused = { ...root, id: 'paused', deviceId: 'phone', gatewayAccountId: 'alice', gatewaySignedOut: true,
+    webhookUrl: base + '/v1/tasks/dispatch' };
+  const personal = connection('personal');
+  await AsyncStorage.setItem(KEY, JSON.stringify({ version: 2, state: { connections: [root, paused, personal] } }));
+
+  await useAppStore.persist.rehydrate();
+
+  expect(store().connections).toEqual([personal]);
+  expect(JSON.parse((await AsyncStorage.getItem(KEY))!)).toMatchObject({
+    version: 3, state: { connections: [personal] },
+  });
+  expect(jest.mocked(deleteConnectionSecrets).mock.calls).toEqual([['paused'], ['old-root']]);
 });
 
 describe('routing mode', () => {
@@ -278,7 +420,7 @@ describe('voice, gestures and assistant', () => {
 });
 
 describe('loading saved data', () => {
-  const load = async (state: unknown, version = 2) => {
+  const load = async (state: unknown, version = 3) => {
     await AsyncStorage.setItem(KEY, JSON.stringify({ version, state }));
     await useAppStore.persist.rehydrate();
   };
@@ -316,7 +458,7 @@ describe('loading saved data', () => {
   });
 
   it('flags a newer storage version as unreadable', async () => {
-    await load({}, 3);
+    await load({}, 4);
     expect(store().storeHydrationStatus).toBe('error');
   });
 

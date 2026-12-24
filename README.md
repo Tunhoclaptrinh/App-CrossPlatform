@@ -4,7 +4,17 @@ Màn chat ghi nhận dùng góc bo đồng bộ ở tiêu đề, thẻ bản nh�
 
 Gateway quản lý thiết bị trong workspace nằm ở [server/](server/README.md). Hướng dẫn tại đó bao gồm khởi chạy HTTPS, cấu hình đích Make, API chủ nhóm và kịch bản ghép/thu hồi hai máy.
 
-Trang quản trị web nằm ở `/dashboard` của Gateway. Có thể xem giao diện local bằng `node server/start.cjs --preview`.
+Trang quản trị web nằm ở `/dashboard`. Nếu Gmail đã xác minh trong app trùng `GATEWAY_OWNER_EMAIL`, người dùng có thể mở thẳng trang quản trị. Màn đăng nhập web đặt chữ **Hoặc** giữa hai nút **Đăng nhập** và **Tiếp tục với Google**. Bấm **Thử cách khác** để nhập `GATEWAY_ADMIN_TOKEN`. Có thể xem giao diện local bằng `node server/start.cjs --preview`.
+
+Trong **Cài đặt → Tài khoản Gateway**, bấm **Đăng nhập / Đăng ký** để mở form Gmail hoặc Google. App tải các workflow bạn có quyền truy cập từ Gateway đăng nhập và các Gateway đã liên kết với nó. Mỗi máy dùng nút **Kết nối máy này** để nhận quyền gửi. Xem [cách cấu hình Gateway đăng nhập](server/README.md#đăng-nhập-một-lần-cho-nhiều-gateway).
+
+Đăng ký bằng Gmail, mật khẩu và xác nhận mật khẩu, rồi mở email xác minh. Trên Android, bật **Ghi nhớ đăng nhập** để tự điền Gmail và mật khẩu của lần đăng nhập thành công gần nhất cho Gateway đó. Bỏ chọn để xóa thông tin đã lưu trên máy. App tự kiểm tra kết nối khi lưu hoặc ghép thiết bị.
+
+Màn xác thực có nền tràn viền và nút quay lại ở góc trên. Tab **Đăng ký** dùng nút **Tạo tài khoản**. Trong **Tài khoản Gateway**, link quản lý web nằm trên danh sách **Workflow** và **Tải lại** nằm bên phải tiêu đề. Mỗi dòng có biểu tượng kết nối và xóa khỏi thiết bị. Kết nối tạo trong lúc đăng nhập được lưu theo Gmail. Đăng xuất ẩn các kết nối đó. Đăng nhập lại trên cùng máy để dùng tiếp với khóa đã lưu nếu quyền còn hiệu lực. Trên máy mới, danh sách đồng bộ hiển thị trong **Kết nối đã lưu theo tài khoản**. Ghép thiết bị Gateway hoặc thiết lập thông tin gửi riêng cho máy mới.
+
+Một Gateway có thể quản lý nhiều workflow, mỗi workflow có webhook, lời mời và quyền thiết bị riêng. Chủ nhóm mời theo Gmail và chọn cấp sẵn quyền hoặc duyệt từng thiết bị. Người nhận dùng phiên Gateway đã xác minh Gmail để nhận lời mời từ QR hoặc danh sách workflow. Khi ghép thành công, app dùng lại kết nối chưa ghép nếu có đúng một thẻ cùng URL, để giữ đích của hàng đợi. Xem [cách quản lý nhiều workflow và kiểm thử](server/README.md#nhiều-workflow-trên-một-gateway).
+
+Trong **Tùy chọn → Nơi nhận**, chọn workflow Gateway, kết nối cá nhân hoặc **Chỉ lưu trên máy**. Thẻ quản lý Gateway nằm trong **Cài đặt → Kết nối**.
 
 Lời mời sinh cả link và mã QR. Trong app, bấm **Chia sẻ lời mời** để hiện link rồi bấm **QR code** ngay trên link để mở cửa sổ mã. Máy nhận quét từ **Cài đặt → Kết nối → Quét QR**, rồi xác minh email và chờ duyệt.
 
@@ -14,7 +24,7 @@ Khi thử bằng địa chỉ gửi mặc định của Resend, chỉ mời emai
 
 Màn quản lý trong app đặt ô nhập email mời có viền ngay dưới nút tải danh sách. Thẻ thiết bị có quyền gửi hiển thị loại máy, email và tên Gateway. Biểu tượng bên phải mở xác nhận thu hồi theo mã máy. Trục xuất nằm ở mục Thành viên.
 
-Trong **Cài đặt → Kết nối**, chọn **Quản lý thiết bị trên Gateway**, kiểm tra địa chỉ HTTPS và nhập khóa quản trị của Gateway. Chủ nhóm có thể xem danh sách, tạo và chia sẻ lời mời dùng một lần, rồi đối chiếu tên và toàn bộ mã thiết bị trước khi thu hồi quyền gửi. Danh sách lấy theo Gateway. Mỗi điện thoại cần ghép riêng. Đóng màn hình để kết thúc phiên quản trị. Với Gateway HTTP nội bộ, dùng trang quản trị web.
+Trong **Cài đặt → Kết nối**, nút bánh răng mở bảng **Chỉnh sửa kết nối**. Nếu chưa lưu cấu hình Gateway trên máy, bảng điền sẵn địa chỉ gửi của Gateway. Dòng **Quản lý thiết bị trên Gateway** mở màn quản trị. Workflow chưa ghép có nút **Kết nối máy này**. Dòng đã ghép có nút **Xem chi tiết** và **Xóa**. Bảng chi tiết chỉ hiện thông tin thiết bị và ngày ghép nối. **Dán link ghép nối** nằm cạnh **Thêm kết nối mới** ở cuối danh sách. Với Gmail chủ Gateway đã xác minh, có thể xem thiết bị, tạo lời mời và quản lý quyền gửi trong workflow đã chọn.
 
 ## Tiền xử lý trên máy, phản hồi, thiết bị — 22/12/2026
 

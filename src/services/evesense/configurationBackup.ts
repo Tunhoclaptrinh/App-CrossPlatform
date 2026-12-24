@@ -10,6 +10,7 @@ const radius = z.number().finite().min(0).max(9999).optional();
 const connection = automationConnectionSchema.omit({
   lastTestedAt: true, lastTestStatus: true, lastTestMessage: true,
   lastTestCode: true, lastTestHttpStatus: true, revokedAt: true,
+  gatewayAccountId: true, gatewaySignedOut: true,
 }).superRefine((value, context) => {
   if (value.provider !== 'device') {
     try {

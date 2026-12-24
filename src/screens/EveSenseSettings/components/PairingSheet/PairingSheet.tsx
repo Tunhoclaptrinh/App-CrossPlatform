@@ -12,9 +12,11 @@ import {
   GatewayClaimError,
 } from '@/services/evesense';
 import type { PairingPayload } from '@/services/evesense';
-import { checkApproval, sendApprovalCode, verifyApprovalCode } from '@/services/evesense/gatewayMembership';
+import { checkApproval, requestGoogleApproval, sendApprovalCode, verifyApprovalCode } from '@/services/evesense/gatewayMembership';
+import { accountForGateway } from '@/services/evesense/gatewayAccount';
+import { GoogleGatewaySignIn } from '@/screens/Auth/GoogleGatewaySignIn';
 import type { ApprovalRequest } from '@/services/evesense/gatewayMembership';
-import { saveConnectionSecrets } from '@/services/security';
+import { deleteConnectionSecrets, saveConnectionSecrets } from '@/services/security';
 import type { ConnectionSecrets } from '@/services/security';
 import { generateId } from '@/utils/id';
 import { createPairingStyles } from './styles';
@@ -56,7 +58,10 @@ export function PairingSheet({ payload, error, replaceConnectionId, onClose }: P
   const [approvalError, setApprovalError] = useState('');
   const generation = useRef(0);
   const operation = useRef(false);
-  const approval = payload?.invite?.approval === 'email';
+  const googleApproval = payload?.invite?.approval === 'google';
+  const approval = Boolean(payload?.invite?.approval);
+  const base = googleApproval ? payload?.invite?.claimUrl.replace(/\/v1\/pair\/claim$/, '') : undefined;
+  const account = useAppStore(state => accountForGateway(state.gatewayAccount, base));
 
   useEffect(() => {
     setBusy(false);
@@ -80,6 +85,7 @@ export function PairingSheet({ payload, error, replaceConnectionId, onClose }: P
     operation.current = true;
     setBusy(true);
     setApprovalError('');
+    let pendingConnectionId: string | undefined;
     try {
       const invite = payload.invite;
       if (sendCode && invite?.approval === 'email') {
@@ -96,18 +102,29 @@ export function PairingSheet({ payload, error, replaceConnectionId, onClose }: P
       const name = payload.invite ? cleanDeviceName(deviceName) : undefined;
       // A Gateway invite is traded first for this device's token and the Gateway keys.
       let claim: Awaited<ReturnType<typeof claimGatewayInvite>> | undefined;
-      if (invite?.approval === 'email') {
-        const verified = request ?? await verifyApprovalCode(invite, code, name);
+      if (invite?.approval) {
+        if (googleApproval && !account) throw new GatewayClaimError('googleLoginRequired');
+        const verified = request ?? (account && googleApproval
+          ? await requestGoogleApproval(invite, account.token, name)
+          : await verifyApprovalCode(invite, code, name));
         if (current !== generation.current) return;
         setRequest(verified);
         setCode('');
-        claim = await checkApproval(invite, verified) ?? undefined;
+        claim = await checkApproval(invite, verified, googleApproval ? account?.token : undefined) ?? undefined;
         if (!claim) return;
       } else if (invite) {
         claim = await claimGatewayInvite(invite, name);
       }
       if (current !== generation.current) return;
-      const id = (payload.invite && replaceConnectionId) || generateId('conn');
+      if (googleApproval && accountForGateway(useAppStore.getState().gatewayAccount, base)?.token !== account?.token) {
+        throw new GatewayClaimError('googleLoginRequired');
+      }
+      // Complete a manually added Gateway in place so queued captures keep their destination.
+      const matching = invite ? useAppStore.getState().connections.filter(connection =>
+        connection.provider === 'gateway' && connection.webhookUrl === payload.webhookUrl && !connection.deviceId,
+      ) : [];
+      const id = (invite && replaceConnectionId) || (matching.length === 1 ? matching[0].id : generateId('conn'));
+      pendingConnectionId = id;
       const secrets: ConnectionSecrets = claim
         ? {
             signingSecret: claim.signingSecret,
@@ -130,13 +147,19 @@ export function PairingSheet({ payload, error, replaceConnectionId, onClose }: P
           ...(approval && { payloadFormat: 'json' as const }),
           deviceId: claim.deviceId,
           deviceName: name,
+          gatewayAccountId: googleApproval ? account?.user.id : undefined,
         }),
         pairedAt: new Date().toISOString(),
       });
+      pendingConnectionId = undefined;
       savedId.current = id;
       const ping = await testConnection(id);
       setResult({ success: ping.success, message: ping.message });
     } catch (failure) {
+      const { connections, parkedConnections } = useAppStore.getState();
+      if (pendingConnectionId && ![...connections, ...parkedConnections].some(item => item.id === pendingConnectionId)) {
+        await deleteConnectionSecrets(pendingConnectionId).catch(() => undefined);
+      }
       if (current !== generation.current) return;
       if (approval && failure instanceof GatewayClaimError) {
         setApprovalError(failure.message);
@@ -210,7 +233,7 @@ export function PairingSheet({ payload, error, replaceConnectionId, onClose }: P
                   {t('evesense.device.nameHint')}
                 </AppText>
                 <AppText style={styles.label}>
-                  {t(approval ? 'evesense.pairing.approvalNote' : 'evesense.pairing.inviteNote')}
+                  {t(googleApproval ? 'evesense.googleAccount.inviteNote' : approval ? 'evesense.pairing.approvalNote' : 'evesense.pairing.inviteNote')}
                 </AppText>
               </>
             )}
@@ -236,9 +259,10 @@ export function PairingSheet({ payload, error, replaceConnectionId, onClose }: P
               </AppText>
             )}
             {approval && !savedId.current && <>
-              {!request && <AppButton testID="pairing-send-code" title={t(codeSent ? 'evesense.pairing.resendCode' : 'evesense.pairing.sendCode')}
+              {base && <GoogleGatewaySignIn key={base} base={base} disabled={busy} testID="pairing-google-sign-in" />}
+              {!googleApproval && !request && <AppButton testID="pairing-send-code" title={t(codeSent ? 'evesense.pairing.resendCode' : 'evesense.pairing.sendCode')}
                 variant="outline" disabled={busy} onPress={() => connect(true)} />}
-              {codeSent && !request && <AppInput testID="pairing-email-code" label={t('evesense.pairing.emailCode')} value={code}
+              {!googleApproval && codeSent && !request && <AppInput testID="pairing-email-code" label={t('evesense.pairing.emailCode')} value={code}
                 onChangeText={setCode} keyboardType="number-pad" maxLength={8} editable={!busy} />}
               {request && !approvalError && <AppText accessibilityLiveRegion="polite">
                 {t('evesense.pairing.pendingApproval')}
@@ -247,19 +271,20 @@ export function PairingSheet({ payload, error, replaceConnectionId, onClose }: P
                 {t(`evesense.pairing.membership.${approvalError}`, t('evesense.pairing.membership.network'))}
               </AppText>}
             </>}
-            {!result?.success && (!approval || codeSent || request || savedId.current) && (
+            {!result?.success && (!approval || codeSent || request || savedId.current || account) && (
               <AppButton
                 testID="pairing-connect"
                 title={t(
                   approval && !savedId.current
-                    ? request ? 'evesense.pairing.checkApproval' : 'evesense.pairing.requestApproval'
+                    ? request ? 'evesense.pairing.checkApproval' : googleApproval ? 'evesense.gatewayWorkflows.join' : 'evesense.pairing.requestApproval'
                     : payload.lanHttp
                     ? 'evesense.pairing.connectHttp'
                     : 'evesense.pairing.connect',
                 )}
                 borderRadius={BorderRadius.pill}
                 loading={busy}
-                disabled={busy || (approval && !request && !/^\d{8}$/.test(code))}
+                disabled={busy || (googleApproval && !account && !savedId.current) ||
+                  (approval && !googleApproval && !request && !/^\d{8}$/.test(code))}
                 onPress={() => connect()}
               />
             )}

@@ -70,6 +70,7 @@ import {
   captureRoutingMode,
   countUnsent,
   destinationForPickedTask,
+  isCaptureDestination,
   isExpenseTemplate,
   profileForTemplate,
   resolveCaptureConnection,
@@ -532,7 +533,7 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
       const lines: string[] = [];
       const results = [];
       for (const [index, id] of connectionIds.entries()) {
-        const connection = connections.find(item => item.id === id);
+        const connection = connections.find(item => item.id === id && isCaptureDestination(item));
         if (!connection) continue;
         const payload = buildPayload(capture, { connectionId: id, destination: connection.name });
         const result = await dispatchTrackedTask(

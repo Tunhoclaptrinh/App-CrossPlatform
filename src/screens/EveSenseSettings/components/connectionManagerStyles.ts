@@ -1,7 +1,7 @@
 import { StyleSheet } from 'react-native';
 import { Palette } from '@/constants';
 import type { ThemeColors } from '@/constants';
-import { BorderRadius, Spacing } from '@/constants/theme';
+import { BorderRadius, ControlSize, Spacing } from '@/constants/theme';
 import { withAlpha } from '@/screens/EveSenseShared/color';
 
 export const createStyles = (theme: ThemeColors) =>
@@ -63,7 +63,11 @@ export const createStyles = (theme: ThemeColors) =>
       gap: Spacing.sm,
     },
     addMoreRow: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      justifyContent: 'center',
       alignItems: 'center',
+      columnGap: Spacing.lg,
       borderRadius: BorderRadius.xl,
       borderWidth: 1,
       borderStyle: 'dashed',
@@ -118,12 +122,28 @@ export const createStyles = (theme: ThemeColors) =>
       fontWeight: '600',
       fontSize: 14,
     },
-    editBtn: {
-      width: 32,
-      height: 32,
+    connActions: {
+      flexDirection: 'row',
+      gap: Spacing.sm,
+    },
+    workflowRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: Spacing.sm,
+      borderTopWidth: StyleSheet.hairlineWidth,
+      borderTopColor: theme.border,
+      paddingTop: Spacing.xs,
+    },
+    workflowName: {
+      flex: 1,
+    },
+    connIconButton: {
+      width: ControlSize.iconBtnSm,
+      height: ControlSize.iconBtnSm,
       borderRadius: BorderRadius.circle,
       alignItems: 'center',
       justifyContent: 'center',
+      backgroundColor: withAlpha(theme.text, 0.05),
     },
     connBottomRow: {
       flexDirection: 'row',
@@ -165,19 +185,6 @@ export const createStyles = (theme: ThemeColors) =>
       gap: Spacing.xs,
       padding: Spacing.sm,
       borderRadius: BorderRadius.md,
-      backgroundColor: withAlpha(theme.error, 0.1),
-    },
-    resultBox: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: Spacing.xs,
-      padding: Spacing.sm,
-      borderRadius: BorderRadius.md,
-    },
-    resultBoxSuccess: {
-      backgroundColor: withAlpha(theme.success, 0.1),
-    },
-    resultBoxError: {
       backgroundColor: withAlpha(theme.error, 0.1),
     },
     modalActions: {
