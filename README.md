@@ -1,5 +1,16 @@
 # EveSense — Multi-Repo Decoupled Workspace
 
+## Chat với bộ chọn luồng — 24/12/2026
+
+- **Chat thuần:** khi bật bộ chọn luồng GPT-4o mini, màn nhắn là chat: không có form, AI chọn luồng, hỏi lại khi mơ hồ, rõ thì gửi sau 3 giây (có "Hoàn tác"). Màn trống có hàng "Gửi thẳng tới luồng" và tiêu đề ghi "AI chọn luồng" thay vì một nơi nhận mặc định.
+- **Sửa lượt vừa gửi:** gõ "không phải, mỗi người 20k" ngay sau khi Make đã ghi thì bộ chọn luồng nhận ra lời sửa, gửi lại đúng luồng cũ (có "Hoàn tác") kèm `data.correction` và `data.correctionOf`; blueprint Make chia tiền / việc cần làm tìm dòng theo Mã sự kiện và ghi đè. Make chia tiền cũng hỏi "tổng hay mỗi người?" khi câu không rõ.
+- **Hỏi lại nhiều lượt:** Make/n8n trả `REVIEW_REQUIRED` + `aiReply` thì app hỏi lại; câu trả lời gửi về đúng workflow; gõ chủ đề khác thì router chuyển sang luồng khác. Lời chào được giữ trên đoạn chat, tin sau là ghi chép mới.
+- **Giao diện chat gọn:** nút trả lời dạng viên, tiêu đề một dòng, thẻ kết quả chỉ còn câu trả lời của luồng.
+- **Lạc đề giữa chừng:** đang trả lời Make mà nhắn câu khác, AI đáp lại trong chat, không gửi nhầm sang Make.
+- **Gõ như chat:** Enter là gửi; gõ câu trả lời thay vì chạm nút thì câu hỏi của AI vẫn nằm đúng chỗ.
+- **An toàn:** mất mạng thì app báo và cho chọn luồng, ghi chú vào hàng đợi; gửi lại luôn đi đúng kết nối ban đầu (trước đây có thể rơi vào "Make đầu tiên").
+- **Make mẫu:** `docs/eveSense/make/chia_tien_nhom_hoi_lai.json`, `viec_can_lam_hoi_lai.json` trả lời theo ngôn ngữ của ghi chú. Hướng dẫn và ảnh demo: `docs/eveSense/ho-so-du-an/bao-cao/chat-luong-2026-12-24/README.md`.
+
 ## Tiền xử lý trên máy, phản hồi, thiết bị — 22/12/2026
 
 - **Tiền xử lý trên máy:** luật chạy trước; Qwen3-0.6B (nếu đã cài) chỉ chạy khi chưa rõ loại việc hoặc thiếu số tiền, tối đa 15 giây, hủy được, mọi giá trị phải có trong chữ gốc. Ở chế độ Trên thiết bị (hoặc Hybrid chưa có kết nối) thiếu số tiền thì app hỏi lại kèm gợi ý; không bao giờ tự gửi hay tự đổi nơi gửi.

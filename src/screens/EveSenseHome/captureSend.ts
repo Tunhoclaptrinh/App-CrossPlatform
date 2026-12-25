@@ -38,6 +38,7 @@ export function buildCapturePayload({
   triggerSource,
   hapticFeedback,
   destination,
+  correctionOf,
   extra = {},
 }: {
   capture: CaptureDraft;
@@ -47,9 +48,11 @@ export function buildCapturePayload({
   triggerSource: TriggerSource;
   hapticFeedback: boolean;
   destination: string;
+  /** Event id of the capture a correction fixes, so the workflow can update that record. */
+  correctionOf?: string;
   extra?: Record<string, unknown>;
 }): DispatchTaskPayload {
-  const { fields, ...content } = capture;
+  const { fields, correction, ...content } = capture;
   const inferred = resolveIntent(routingMode, profile, capture.note);
   return {
     ...content,
@@ -64,6 +67,7 @@ export function buildCapturePayload({
       profileId: profile,
       destination,
       ...(fields ? { fields: captureFieldValues(fields) } : null),
+      ...(correction ? { correction: true, ...(correctionOf ? { correctionOf } : null) } : null),
       ...extra,
     },
   };

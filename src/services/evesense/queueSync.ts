@@ -93,9 +93,9 @@ async function sendClaimed(
   mode: 'manual' | 'auto',
 ): Promise<ResendOutcome> {
   const task = taskFor(item, tasks);
-  // A capture scheduled from the chat remembers the destination picked there.
+  // The connection it was sent to (or picked in the chat) is kept; a resend goes there only.
   const chosen = connections.find(
-    entry => entry.id === item.payload.data?.connectionId && entry.provider !== 'device',
+    entry => entry.id === (item.connectionId ?? item.payload.data?.connectionId) && entry.provider !== 'device',
   );
   const connection = chosen
     ? chosen.revokedAt

@@ -146,3 +146,20 @@ export const createDraftCardStyles = (theme: ThemeColors, isDark: boolean) => {
     textColor: theme.text,
   };
 };
+
+/** The chat's one-line send row: where it goes, and a small Send button. */
+export const chatSendLayout = StyleSheet.create({
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.sm,
+    paddingHorizontal: Spacing.xs,
+    paddingVertical: Spacing.xs,
+  },
+  destination: {
+    flex: 1,
+  },
+  button: {
+    minWidth: Spacing.huge * 2,
+  },
+});

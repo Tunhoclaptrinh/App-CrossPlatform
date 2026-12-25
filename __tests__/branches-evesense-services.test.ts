@@ -328,6 +328,13 @@ describe('queueSync', () => {
     expect(mockQueue.release).toHaveBeenCalledWith('q1');
   });
 
+  test('an ad-hoc capture goes back to the connection it was sent to, not the first Make', async () => {
+    mockQueue.claim.mockResolvedValue(item({ connectionId: 'n8n' } as Partial<QueuedOfflineEvent>));
+    mockDispatch.mockResolvedValue({ success: true, delivery: 'remote' });
+    await resendQueuedEvent(item(), [], [make, n8n]);
+    expect(mockDispatch.mock.calls[0][0]).toBe(n8n);
+  });
+
   test('a known template id is kept for the ad-hoc task', async () => {
     mockQueue.claim.mockResolvedValue(item({ templateId: 'inventory' }));
     mockDispatch.mockResolvedValue({ success: true, delivery: 'remote' });

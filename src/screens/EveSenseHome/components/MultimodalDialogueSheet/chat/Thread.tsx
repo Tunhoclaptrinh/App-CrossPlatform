@@ -14,18 +14,16 @@ export const PastTurns: React.FC<{ styles: ChatStyles; turns: ChatTurn[] }> = ({
   <>
     {turns.map(turn => (
       <View key={turn.key} style={styles.turn} testID="past-turn">
-        <View style={styles.mine}>
-          <AppText selectable style={styles.mineText}>
-            {turn.user}
-          </AppText>
-        </View>
-        {turn.reply ? (
-          <View style={styles.reply}>
-            <AppText selectable style={styles.replyText}>
-              {turn.reply}
+        {(turn.messages?.length ? turn.messages : [
+          { role: 'user' as const, text: turn.user },
+          ...(turn.reply ? [{ role: 'assistant' as const, text: turn.reply }] : []),
+        ]).map((message, index) => (
+          <View key={index} style={message.role === 'user' ? styles.mine : styles.reply}>
+            <AppText selectable style={message.role === 'user' ? styles.mineText : styles.replyText}>
+              {message.text}
             </AppText>
           </View>
-        ) : null}
+        ))}
       </View>
     ))}
   </>

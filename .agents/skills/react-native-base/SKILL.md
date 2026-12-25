@@ -1083,6 +1083,22 @@ ui-archive-refinement-2026-11-05;31suites/324tests and workspace17 pass.
 - Dates in the chat and the queue follow the app language (`vi-VN` / `en-US`), never the device default. A send that was timed or held for Wi-Fi and not yet attempted (`plannedSend`) reads as waiting: it is not a retry and does not count as unsent.
 - Draft card extras: up to six named fields (`payload.data.fields.custom`), often-used amounts and category chips in the amount panel, and a split-reminder offer after an expense is sent. Location asks every enabled provider and says it is working while it waits.
 
+## Chat with the flow picker (2026-12-24)
+
+- With the GPT-4o mini router on (`chatOnly`), the sheet is a plain chat: no draft form, one destination line with a small Send. Empty required fields never block; the workflow asks back.
+- A sure route is sent after `autoSendDelayMs` (3 s, `0` in tests) with an Undo link (`chat-auto-send`, `chat-undo-send`).
+- A task picked by the router, or chosen from its question, holds for one capture; `startNew`/closing calls `onNewCapture(true)` so Home goes back to Auto. A task the user opened stays.
+- While a workflow is asking, a typed reply is checked by `isNewTopic`; another task's note starts a new capture instead of being sent as the answer.
+- Router failure (network, timeout, bad reply) shows a pick-the-flow question; the note is kept.
+- `QueuedOfflineEvent.connectionId` records where a capture was going; `resendQueuedEvent` uses it before any default. It is not added to `payload.data`.
+- Correcting the last send: the chat keeps `lastSent` (task, text, workflow reply) of the capture a workflow just recorded and passes it to the router as `previous`; a `correctsPrevious` decision always goes back to that task with no prefilled fields and sends `CaptureDraft.correction`. Home adds `data.correction` + `data.correctionOf` (event id of the recorded capture, kept across repeated corrections). Closing the chat clears `lastSent`.
+- User bubbles render through `bubbleText` (trailing space on Android so stacked Vietnamese marks are not cut off). Composer: Enter sends once, after the keyboard commits its word; the box stays editable while sending; it takes the focus when the chat opens and after a send.
+- Chat UI: `Chip` is an outlined pill (`chip`, `HitSlop.xs`); the "…" under a message is `IconButton compact` (`footerButton`); "Picked … Change" is one row (`pickedRow`); the header subtitle is short (still allowed 2 lines for large text) and never repeats the title; the result card drops the "(HTTP 200)" line when the destination replied (`deliverySummary`).
+- A task question is built from the real task names (`askTaskBetween`), not the model's wording.
+- While a workflow asks back, small talk or an off-topic message (router `chat`) is not sent: it shows in `asides` with the AI reply and the question stays open.
+- The composer sends on Enter (`submitBehavior="submit"`). Text typed while a router question is open answers it (`typed`); questions stay after their note (`afterNote`, `pastRouterAsks`).
+- Finished turns keep their order via `exchangeOf(notes, asks, reply, picked)`.
+
 ## Sub-screens (2026-12-10)
 
 Template details, Advanced, task editor, voice/gesture and security screens share one layout: `AppScreenLayout` with the default floating pill header, `SectionLabel` + grouped rows, primary actions in the footer dock. `EveSenseShared/Disclosure` collapses large technical blocks (on-device AI, workflow catalog, native icon notes) behind a single row; `RoutingModePicker` is a row of pill radios.

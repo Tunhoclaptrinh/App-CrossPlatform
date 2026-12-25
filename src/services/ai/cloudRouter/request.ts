@@ -45,6 +45,13 @@ export interface RouterTurn {
   text: string;
 }
 
+/** The capture sent just before: its task, what the user wrote and what the workflow answered. */
+export interface RouterPrevious {
+  taskId: string;
+  text: string;
+  result?: string;
+}
+
 export interface RouterRequestInput {
   tasks: RouterTaskSpec[];
   selectedTaskId?: string | null;
@@ -53,6 +60,8 @@ export interface RouterRequestInput {
   hasPhoto?: boolean;
   hasAudio?: boolean;
   conversation?: RouterTurn[];
+  /** What was sent just before in this chat, so a correction of it can be recognised. */
+  previous?: RouterPrevious;
   appLanguage: 'vi' | 'en';
   /** Replaceable for tests; the phone's clock and time zone are the user's. */
   now?: Date;
@@ -93,6 +102,13 @@ export function routerUserPayload(input: RouterRequestInput) {
     conversation: (input.conversation ?? [])
       .slice(-ROUTER_MAX_TURNS)
       .map(turn => ({ role: turn.role, text: clip(turn.text, MAX_TURN_TEXT) })),
+    previous_capture: input.previous && ids.has(input.previous.taskId)
+      ? {
+        task_id: input.previous.taskId,
+        text: clip(input.previous.text, MAX_TURN_TEXT),
+        result: clip(input.previous.result ?? '', MAX_TURN_TEXT),
+      }
+      : null,
   };
 }
 

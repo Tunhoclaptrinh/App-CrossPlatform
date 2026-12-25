@@ -422,6 +422,25 @@ test('a suggested answer can ask AI to fill a missing field while ordinary form 
   expect(find('confirm-capture').props.disabled).toBe(true);
 });
 
+test('a typed answer to the workflow question is sent with the arrow, like a chat', async () => {
+  const onConfirmDispatch = jest.fn(async (_draft: Parameters<MultimodalDialogueSheetProps['onConfirmDispatch']>[0]) => undefined);
+  await mount({ onConfirmDispatch });
+  await act(async () => composer().props.onChangeText('an lau 600k'));
+  await act(async () => find('chat-add-note').props.onPress());
+  await act(async () => view.update(sheet({ onConfirmDispatch, transmissionFeedback: {
+    type: 'error', message: 'Cần bổ sung', reply: 'Ai trả, chia mấy người?', processingState: 'review_required', suggestions: [],
+    fields: parseWorkflowFields({ fieldSchema: [{ key: 'payer', type: 'text', required: true }, { key: 'people_count', type: 'number', required: true }] }),
+  } })));
+  expect(find('confirm-capture').props.disabled).toBe(true);
+  await act(async () => composer().props.onChangeText('Toi tra, chia 4'));
+  await act(async () => find('chat-add-note').props.onPress());
+  expect(onConfirmDispatch).toHaveBeenCalledTimes(1);
+  const sent = onConfirmDispatch.mock.calls[0][0];
+  expect(sent.note).toBe('an lau 600k\nToi tra, chia 4');
+  expect(sent.fields?.workflow?.map(field => field.required)).toEqual([false, false]);
+  expect(composer().props.value).toBe('');
+});
+
 test('discard dialog shows centered save prompt, handles backdrop, save errors and unsavable drafts', async () => {
   const onClose = jest.fn();
   const save = jest.spyOn(captureDrafts, 'save').mockRejectedValueOnce(new Error('disk full'));

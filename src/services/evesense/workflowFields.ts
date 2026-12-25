@@ -109,6 +109,8 @@ export function captureFieldValues(fields: import('./captureDrafts').CaptureFiel
     if (!safeFieldKey(field.key)) continue;
     const standard = standardFieldKey(field.key);
     const value = standard && fields[standard] !== undefined ? { ...field, value: fields[standard]! } : field;
+    // An empty field is not an answer: sending it as "" would read as "confirmed empty".
+    if (!value.value.trim()) continue;
     if (!fieldError(value)) values[field.key] = fieldValue(value);
   }
   return values;

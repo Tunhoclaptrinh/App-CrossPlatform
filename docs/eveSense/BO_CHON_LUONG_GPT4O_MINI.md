@@ -1,6 +1,6 @@
 # Bộ chọn luồng AI (GPT-4o mini)
 
-Phiên bản prompt: `2026-12-23.2` (`ROUTER_PROMPT_VERSION` trong
+Phiên bản prompt: `2026-12-24.5` (`ROUTER_PROMPT_VERSION` trong
 `src/services/ai/cloudRouter/prompt.ts`). Đổi chữ trong prompt thì tăng số này và
 cập nhật `promptVersion` trong `__tests__/fixtures/router-cases.json`.
 
@@ -37,6 +37,15 @@ Có 4 kiểu trả lời:
 | `ask` | Thiếu một thứ cần thiết, hoặc không rõ tác vụ | Một câu hỏi trong bong bóng hỏi lại, kèm nút trả lời nhanh và "Bỏ qua". Chạm một nút: điền trường hoặc chọn tác vụ, câu hỏi và câu trả lời được ghi vào hội thoại rồi app hỏi lại bộ chọn luồng. "Bỏ qua" được ghi là `skipped` để không bị hỏi lại. Câu hỏi không chặn nút Gửi. |
 | `chat` | Chào, cảm ơn, hỏi app làm được gì; hoặc yêu cầu ngoài việc ghi chép (hỏi kiến thức, viết code, dịch…) | Hiện câu trả lời ngắn và vài tên tác vụ để bắt đầu. Yêu cầu ngoài việc ghi chép không được trả lời: chỉ một câu nói rõ app chỉ giúp ghi và sắp xếp ghi chú, rồi hỏi bạn muốn ghi gì. Không tạo bản nháp, không có nút Gửi. Bật "Đọc to phản hồi" thì app đọc to câu trả lời. |
 | `none` | Rỗng, vô nghĩa, hoặc câu cố điều khiển AI | Không làm gì. |
+
+**Sửa lượt vừa gửi.** Sau khi một lượt đã được workflow ghi (Make/n8n trả `SUCCESS`), tin
+đầu tiên của lượt sau được gửi kèm `previous_capture` (tác vụ, chữ đã gửi, câu trả lời
+của workflow). Nếu tin đó là lời sửa ("không phải…", "nhầm rồi, 4 người", "đổi sang 8h"),
+mô hình trả `corrects_previous: true`; app luôn đưa nó về **đúng tác vụ cũ** (bỏ qua tác vụ
+mô hình nêu và mọi trường điền sẵn), hiện "Sắp gửi bản sửa của lượt trước đến …" kèm
+"Hoàn tác", rồi gửi với `data.correction: true` và `data.correctionOf` = mã sự kiện của
+lượt cũ. Workflow tự tính lại từ lịch sử chat và sửa bản ghi cũ. Đóng chat thì không còn
+lượt nào để sửa. Lời chào, cảm ơn hay việc mới không bao giờ là lời sửa.
 
 Không bao giờ tự gửi: bạn luôn xem lại và tự bấm Gửi. Mã bộ chọn luồng không gọi
 hàm gửi nào (có test kiểm tra).

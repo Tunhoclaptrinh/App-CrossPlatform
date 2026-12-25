@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { TextInput, View } from 'react-native';
 import { ArrowUp, AudioLines, Camera, Check, Plus, Trash2 } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
@@ -40,11 +40,55 @@ export interface ComposerProps {
   onMicHoldCancel: () => void;
 }
 
+/** After Enter, the field takes the focus back whenever it unlocks within this time (the reply can take a while). */
+const REFOCUS_WINDOW_MS = 60000;
+
+/**
+ * Gives the box the focus again. React Native skips focus() for a field it still counts as focused,
+ * while Android has moved the keyboard focus elsewhere when the field was locked: blur first.
+ */
+const takeFocus = (input: React.ComponentRef<typeof TextInput> | null) => {
+  if (!input) return;
+  input.blur();
+  setTimeout(() => input.focus(), 30);
+};
+
 /** The input row: attach or recording wave, the note field, camera, and send or mic. */
 export const Composer: React.FC<ComposerProps> = props => {
   const { styles, recording, holding, value, editing } = props;
   const { t } = useTranslation();
   const hasText = Boolean(value.trim());
+  // Enter can arrive before the keyboard hands over the word being typed (Vietnamese, autocorrect):
+  // send on the next frame, with the props of that render.
+  const latest = useRef(props);
+  latest.current = props;
+  const queued = useRef(false);
+  // The field is locked while a message goes out, and the keyboard focus moves away; it comes back
+  // once the field opens again, so the next message is typed straight away.
+  const sentAt = useRef(0);
+  const recentlySent = () => Date.now() - sentAt.current < REFOCUS_WINDOW_MS;
+  useEffect(() => {
+    if (props.editable === false || !recentlySent()) return;
+    const timer = setTimeout(() => takeFocus(latest.current.inputRef.current), 50);
+    return () => clearTimeout(timer);
+  }, [props.editable]);
+  const sendFromKeyboard = () => {
+    // Some keyboards report Enter twice (commit, then submit): only the first one sends.
+    if (queued.current) return;
+    queued.current = true;
+    setTimeout(() => {
+      const now = latest.current;
+      if (now.value.trim() && now.canSend && !now.audioBusy) {
+        sentAt.current = Date.now();
+        now.onSend();
+      }
+      setTimeout(() => {
+        queued.current = false;
+        // Field still open (nothing went out yet): give the focus back now.
+        if (recentlySent() && latest.current.editable !== false) takeFocus(latest.current.inputRef.current);
+      }, 300);
+    }, 60);
+  };
   return (
     <View style={[styles.composer, recording && styles.recordBar]}>
       {recording ? (
@@ -79,6 +123,10 @@ export const Composer: React.FC<ComposerProps> = props => {
         editable={props.editable}
         multiline
         maxLength={4000}
+        // Enter sends, as in a chat; long notes still wrap onto more lines.
+        submitBehavior="submit"
+        returnKeyType="send"
+        onSubmitEditing={sendFromKeyboard}
       />
       {!recording && !hasText && (
         <IconButton

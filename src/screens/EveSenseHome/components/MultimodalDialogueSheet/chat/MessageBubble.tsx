@@ -3,7 +3,7 @@ import { TouchableOpacity, View } from 'react-native';
 import { Ellipsis } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components';
-import { IconButton } from './parts';
+import { IconButton, bubbleText } from './parts';
 import type { ChatStyles } from './styles';
 
 export type MessageState = 'confirmed' | 'sent' | 'unsent';
@@ -36,7 +36,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({ styles, id, text, 
         onLongPress={() => onOpenMenu(id)}
         style={[styles.mine, selected && styles.mineSelected]}
       >
-        <AppText selectable style={styles.mineText}>{text}</AppText>
+        <AppText selectable style={styles.mineText}>{bubbleText(text)}</AppText>
       </TouchableOpacity>
       <View style={styles.messageFooter}>
         {state && <AppText style={styles.muted}>{t(STATE_KEYS[state])}</AppText>}
@@ -47,6 +47,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({ styles, id, text, 
           label={t('evesense.chatDraft.messageActions', { text: text.slice(0, 80) })}
           accessibilityState={{ expanded: selected }}
           disabled={menuDisabled}
+          compact
           onPress={() => onOpenMenu(id)}
         />
       </View>

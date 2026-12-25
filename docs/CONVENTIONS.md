@@ -13,6 +13,28 @@
   nó: mô tả của người dùng, không có thì tóm tắt mẫu, kiểu có sẵn thì gợi ý chip
   (`routerTaskDescription` / `profileDescription` trong `cloudRouterTasks.ts`).
 
+## Chat với bộ chọn luồng — 24/12/2026
+
+- Khi bộ chọn luồng bật (`chatOnly`): không có form nháp, chỉ một dòng nơi nhận + nút
+  Gửi nhỏ; trường bắt buộc trống không chặn gửi (workflow tự hỏi lại).
+- Router chắc chắn (`route`, đủ tự tin) thì gửi sau `autoSendDelayMs` (mặc định 3 giây)
+  kèm "Hoàn tác"; gõ thêm, đổi tác vụ hay Hoàn tác đều dừng. Test đặt `autoSendDelayMs={0}`.
+- Lựa chọn của router, hoặc tác vụ người dùng chọn từ câu hỏi của router, chỉ áp cho
+  một ghi chép; ghi chép sau (và khi đóng chat) quay về "Tự động". Tác vụ người dùng tự mở thì giữ.
+- Workflow đang hỏi lại mà người dùng gõ chủ đề khác: `isNewTopic` hỏi router; khác
+  tác vụ thì bắt đầu ghi chép mới, không gửi nhầm làm câu trả lời.
+- Router lỗi (mất mạng, quá giờ, trả sai) thì hiện câu hỏi chọn luồng; không bao giờ mất ghi chú.
+- Mục trong hàng đợi lưu `connectionId` nơi nó được gửi tới; gửi lại chỉ đi đúng đó
+  (`queueSync`), không tự chọn "Make đầu tiên". Không chèn id này vào `payload.data`.
+- Sửa lượt vừa gửi: chat giữ `lastSent` (tác vụ, chữ, câu trả lời) của lượt workflow vừa ghi và đưa cho bộ chọn luồng (`previous`); quyết định `correctsPrevious` luôn đi về tác vụ cũ, không điền trường, gửi `CaptureDraft.correction`. Home gắn `data.correction` + `data.correctionOf` (mã sự kiện của lượt đã ghi, giữ nguyên qua các lần sửa). Đóng chat thì xoá `lastSent`.
+- Bong bóng tin của người dùng hiển thị qua `bubbleText` (thêm dấu cách cuối trên Android để chữ có dấu chồng không bị cắt). Composer: Enter gửi một lần sau khi bàn phím chốt chữ; ô nhập không khoá khi đang gửi; con trỏ vào ô khi mở chat và quay lại sau khi gửi.
+- Giao diện chat: `Chip` là viên bo tròn viền nhạt (`chip`, hitSlop `HitSlop.xs`); "…" dưới tin dùng `IconButton compact` (`footerButton`); dòng "Đã chọn … Đổi" một hàng (`pickedRow`); dòng phụ tiêu đề ngắn (vẫn cho 2 dòng khi chữ lớn), không lặp tên luồng; thẻ kết quả bỏ dòng "(HTTP 200)" khi có câu trả lời (`deliverySummary`).
+- Câu hỏi chọn luồng ghép từ tên luồng thật (`askTaskBetween`), không dùng câu của model (model hay nhắc luồng không có).
+- Khi workflow đang hỏi lại, câu chào/lạc đề (router trả `chat`) không gửi đi: hiện trong `asides`, câu hỏi vẫn mở. Câu trả lời của AI được viết từ riêng câu đó (gọi router lần hai, không kèm hội thoại).
+- Ô nhập chat: Enter là gửi (`submitBehavior="submit"`); câu gõ lúc router đang hỏi là câu trả lời (`typed`), câu hỏi giữ chỗ theo `afterNote`.
+- Lượt đã xong lưu theo đúng thứ tự (`exchangeOf`): ghi chú, câu hỏi chọn luồng và
+  lựa chọn, câu hỏi của workflow, câu trả lời, phản hồi cuối.
+
 ## Tiền xử lý, phản hồi, thiết bị — 22/12/2026
 
 - AI trên máy: luật trước, model sau; model chỉ được chọn trong tác vụ đã cài và

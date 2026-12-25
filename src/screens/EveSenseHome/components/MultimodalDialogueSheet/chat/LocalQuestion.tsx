@@ -2,7 +2,8 @@ import React from 'react';
 import { ActivityIndicator, TouchableOpacity, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components';
-import { Chip } from './parts';
+import { HitSlop } from '@/constants';
+import { Chip, bubbleText } from './parts';
 import type { ChatStyles } from './styles';
 
 /** A question asked on the phone before sending, with short answers to tap. */
@@ -23,7 +24,7 @@ export const LocalQuestion: React.FC<{
     </View>
     {answer ? (
       <View style={styles.mine} testID="local-answer">
-        <AppText selectable style={styles.mineText}>{answer}</AppText>
+        <AppText selectable style={styles.mineText}>{bubbleText(answer)}</AppText>
       </View>
     ) : options.length ? (
       <View style={styles.wrapRow}>
@@ -71,16 +72,16 @@ export const RouterPickedLine: React.FC<{ styles: ChatStyles; text: string; disa
 }) => {
   const { t } = useTranslation();
   return (
-    <View style={styles.linkRow} testID="cloud-router-picked" accessibilityLiveRegion="polite">
-      <AppText style={[styles.notice, styles.flex]}>{text}</AppText>
+    <View style={styles.pickedRow} testID="cloud-router-picked" accessibilityLiveRegion="polite">
+      <AppText style={styles.pickedText} numberOfLines={1}>{text}</AppText>
       <TouchableOpacity
         testID="cloud-router-change"
         accessibilityRole="button"
-        style={styles.textAction}
+        hitSlop={HitSlop.sm}
         disabled={disabled}
         onPress={onChange}
       >
-        <AppText style={styles.link}>{t('evesense.cloudRouter.change')}</AppText>
+        <AppText style={styles.pickedLink}>{t('evesense.cloudRouter.change')}</AppText>
       </TouchableOpacity>
     </View>
   );

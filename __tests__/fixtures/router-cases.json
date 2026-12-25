@@ -1,5 +1,5 @@
 {
-  "promptVersion": "2026-12-23.2",
+  "promptVersion": "2026-12-24.5",
   "tasks": [
     {
       "id": "t_exp", "name": "Chi tiêu", "kind": "expense", "description": "chi tiêu cá nhân hằng ngày: ăn uống, cà phê, xăng, mua sắm",

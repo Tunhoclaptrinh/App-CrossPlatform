@@ -31,7 +31,11 @@ export const EmptyState: React.FC<{
   onTile: (id: TileId) => void;
   onResume: (entry: SavedCapture) => void;
   onReuse: (text: string) => void;
-}> = ({ styles, entries, onTile, onResume, onReuse }) => {
+  /** In the chat with the flow picker: the user's tasks, so they know where notes can go. */
+  tasks?: { id: string; name: string; description?: string }[];
+  onTask?: (id: string) => void;
+  subtitle?: string;
+}> = ({ styles, entries, onTile, onResume, onReuse, tasks = [], onTask, subtitle }) => {
   const { t, i18n } = useTranslation();
   const [ideas, setIdeas] = useState(false);
   const unfinished = entries.find(entry => entry.status === 'draft');
@@ -58,7 +62,7 @@ export const EmptyState: React.FC<{
 
   return (
     <View style={styles.hero}>
-      <SceneBanner title={t('evesense.chat.emptyTitle')} subtitle={t('evesense.router.reviewDescription')} />
+      <SceneBanner title={t('evesense.chat.emptyTitle')} subtitle={subtitle ?? t('evesense.router.reviewDescription')} />
       {unfinished && (
         <TouchableOpacity testID="resume-draft" accessibilityRole="button" style={styles.resume} onPress={() => onResume(unfinished)}>
           <View style={styles.rowIcon}>
@@ -79,6 +83,16 @@ export const EmptyState: React.FC<{
           <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" style={styles.rail} contentContainerStyle={styles.railRow}>
             {recent.map(entry => (
               <Chip key={entry.id} testID={`again-${entry.id}`} styles={styles} icon={INTENT_ICONS[entry.intent] ?? History} label={again(entry)} onPress={() => repeat(entry)} />
+            ))}
+          </ScrollView>
+        </>
+      )}
+      {tasks.length > 0 && onTask && (
+        <>
+          <AppText style={styles.sectionLabel}>{t('evesense.chat.yourFlows')}</AppText>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" style={styles.rail} contentContainerStyle={styles.railRow}>
+            {tasks.map(task => (
+              <Chip key={task.id} testID={`flow-${task.id}`} styles={styles} icon={CornerDownRight} label={task.name} onPress={() => onTask(task.id)} />
             ))}
           </ScrollView>
         </>

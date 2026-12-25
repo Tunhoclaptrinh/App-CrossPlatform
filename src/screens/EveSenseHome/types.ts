@@ -20,4 +20,6 @@ export interface CaptureDraft {
   imageMimeType?: 'image/jpeg' | 'image/png';
   /** Values the user confirmed or corrected in the draft card. */
   fields?: import('@/services/evesense/captureDrafts').CaptureFields;
+  /** Fixes the capture sent just before in this chat (sent to the same task). */
+  correction?: boolean;
 }

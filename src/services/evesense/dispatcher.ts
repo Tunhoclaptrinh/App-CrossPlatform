@@ -288,6 +288,9 @@ export async function dispatchTaskEvent(
     imageMimeType: image?.mimeType,
     files,
   };
+  // The saved copy remembers where it was going, so a resend never picks another
+  // connection (a chat capture's task is built on the fly and has none of its own).
+  const sentTo = connection && connection.provider !== 'device' ? connection.id : undefined;
   // Local device handling (100% Standalone & Offline Ready)
   if (
     routingMode === 'edge_local' ||
@@ -366,7 +369,7 @@ export async function dispatchTaskEvent(
           ...(routingMode !== 'cloud_ai' && detection.intent === 'expense' ? parseReceiptText(transcript) : undefined),
           fallbackOffline: true,
         },
-        { status: 'failed' },
+        { status: 'failed', connectionId: sentTo },
       )
       .then(() => true, () => false);
     return {
@@ -534,7 +537,7 @@ export async function dispatchTaskEvent(
     // SRS FR-TXN-03: persist to the outbox before the request leaves the device.
     if (!keepQueued) {
       try {
-        await offlineQueue.enqueue(task, routedPayload, { ...outboxEntity(), fallbackOffline: true }, { status: 'syncing' });
+        await offlineQueue.enqueue(task, routedPayload, { ...outboxEntity(), fallbackOffline: true }, { status: 'syncing', connectionId: sentTo });
         outboxed = true;
       } catch {
         // Outbox full or unwritable: still send, but report honestly if this fails too.
@@ -672,7 +675,7 @@ export async function dispatchTaskEvent(
           task,
           routedPayload,
           { ...outboxEntity(), fallbackOffline: true },
-          { status: 'pending', nextAttemptAt: nextAttemptAt(0) },
+          { status: 'pending', nextAttemptAt: nextAttemptAt(0), connectionId: sentTo },
         );
         queued = true;
       } catch {

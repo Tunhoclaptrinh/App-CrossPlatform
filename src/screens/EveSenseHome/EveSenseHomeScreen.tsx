@@ -350,10 +350,13 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
     }
   }, [gestureSettings, triggerActionNode]);
 
+  /** Event id of the last capture a workflow recorded: a correction typed next refers to it. */
+  const lastRecordedEvent = useRef<string | undefined>(undefined);
   const buildPayload = useCallback(
     (capture: CaptureDraft, extra: Record<string, unknown> = {}): DispatchTaskPayload =>
       buildCapturePayload({
         capture,
+        correctionOf: capture.correction ? lastRecordedEvent.current : undefined,
         routingMode: chatMode,
         profile: activeProfile,
         eventId: captureEventId.current ?? selectedTask?.id,
@@ -434,6 +437,10 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
           ...(reply ? workflowFollowUps(result, cloudReply) : workflowFollowUps(result)),
         });
         signalOutcome(captureOutcome(result));
+        // A correction updates the record it fixes, so a second correction still points at that one.
+        if (result.success && result.delivery === 'remote' && result.processingState !== 'review_required' && !capture.correction) {
+          lastRecordedEvent.current = payload.eventId;
+        }
         if (result.success && result.delivery === 'remote' && boundConnection) {
           setJustSent({ destination: boundConnection.name, name: selectedTask.name, at: new Date() });
         }
@@ -969,10 +976,29 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
         onSchedule={handleSchedule}
         onSendMany={handleSendMany}
         onToggleArchive={toggleArchive}
-        onNewCapture={() => {
+        onNewCapture={reroute => {
           followUp.end();
-          captureEventId.current = generateId();
+          const eventId = generateId();
+          captureEventId.current = eventId;
           setTransmissionFeedback({ type: 'idle', message: '' });
+          if (!reroute) return;
+          // The router picked the last task; the next capture starts from "Auto" again.
+          const auto = profiles.find(item => item.id === 'auto') ?? profiles[0];
+          const now = new Date().toISOString();
+          setDestinationId(undefined);
+          setActiveProfile('auto');
+          setSelectedTask(current => current && {
+            id: eventId,
+            templateId: 'expense',
+            templateVersion: 1,
+            name: auto.label,
+            pinned: false,
+            reviewBeforeRun: true,
+            includeNote: true,
+            feedbackEnabled: current.feedbackEnabled,
+            createdAt: now,
+            updatedAt: now,
+          });
         }}
         onHandsFree={() => {
           if (startHandsFree()) setConfirmationVisible(false);

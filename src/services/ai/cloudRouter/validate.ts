@@ -33,6 +33,8 @@ export interface RouterDecision {
   options: RouterOption[];
   reply: string | null;
   language: 'vi' | 'en';
+  /** The message corrects the capture sent just before: it goes back to that capture's task. */
+  correctsPrevious?: boolean;
 }
 
 export interface ValidationContext {
@@ -41,6 +43,8 @@ export interface ValidationContext {
   /** What the router was allowed to read: capture text, photo text and the user's answers. */
   sources: string[];
   appLanguage: 'vi' | 'en';
+  /** The task of the capture sent just before, when the router was told about it. */
+  previousTaskId?: string | null;
 }
 
 export const MIN_ROUTE_CONFIDENCE = 0.6;
@@ -201,6 +205,15 @@ export function validateRouterResponse(raw: unknown, ctx: ValidationContext): Ro
   const rawConfidence = typeof answer.confidence === 'number' && Number.isFinite(answer.confidence) ? answer.confidence : 0;
   let confidence = selected ? 1 : Math.min(1, Math.max(0, rawConfidence));
   const language: 'vi' | 'en' = answer.language === 'vi' || answer.language === 'en' ? answer.language : ctx.appLanguage;
+  // A correction goes back where the corrected capture went, whatever task the model named.
+  // The workflow works the new values out from the chat history; the router fills nothing.
+  const previous = ctx.previousTaskId && ctx.tasks.some(entry => entry.id === ctx.previousTaskId) ? ctx.previousTaskId : null;
+  if (answer.corrects_previous === true && previous && !selected && answer.action !== 'chat' && answer.action !== 'none') {
+    return {
+      action: 'route', taskId: previous, confidence: 1, fields: [], missing: [], question: null, askField: null,
+      options: [], reply: null, language, correctsPrevious: true,
+    };
+  }
   const task = ctx.tasks.find(entry => entry.id === taskId);
   const rawOptions = Array.isArray(answer.options) ? answer.options : [];
 
@@ -240,7 +253,25 @@ export function validateRouterResponse(raw: unknown, ctx: ValidationContext): Ro
   if (action === 'ask') {
     const fieldSpec = task && typeof answer.ask_field === 'string' ? task.fields.find(field => field.key === answer.ask_field) : undefined;
     question = cleanText(answer.question, MAX_QUESTION);
-    if (fieldSpec) {
+    // A money question the note already answers with one amount is filled, not asked.
+    const amounts = fieldSpec && isMoneyField(fieldSpec) && !fields.some(field => field.key === fieldSpec.key)
+      ? [...new Set(ctx.sources.flatMap(readAmounts))]
+      : [];
+    if (fieldSpec && amounts.length === 1) {
+      const evidence = ctx.sources.find(source => readAmounts(source).includes(amounts[0])) ?? '';
+      fields.push({ key: fieldSpec.key, value: String(amounts[0]), evidence: evidence.trim().slice(0, MAX_EVIDENCE) });
+    }
+    if (fieldSpec && fields.some(field => field.key === fieldSpec.key)) {
+      // Never ask for what is already known: route to the task (or ask which task when none is sure).
+      const index = missing.indexOf(fieldSpec.key);
+      if (index >= 0) missing.splice(index, 1);
+      question = null;
+      if (taskId && (selected || confidence >= MIN_ROUTE_CONFIDENCE)) action = 'route';
+      else {
+        options = taskChoice(ctx.tasks, taskId);
+        question = null;
+      }
+    } else if (fieldSpec) {
       askField = fieldSpec.key;
       options = fieldOptions(rawOptions, fieldSpec, ctx.sources);
     } else if (selected) {

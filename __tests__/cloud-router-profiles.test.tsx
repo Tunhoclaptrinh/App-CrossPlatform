@@ -223,7 +223,8 @@ test('a question with profile options picks the profile and is recorded in the c
   );
   await mount({ mode: 'hybrid_auto' });
   await commit('mai 9h gặp anh Nam, nhớ trả 200k');
-  expect(text()).toContain('Bạn muốn lưu thành lịch hẹn hay khoản chi?');
+  // The question names the two offered flows, whatever the model wrote.
+  expect(text()).toContain('Lưu ghi chú này vào Thêm lịch hẹn hay Hóa đơn / chi tiêu?');
   expect(shows('cloud-router-option-2')).toBe(true);
   expect(shows('cloud-router-option-3')).toBe(false);
   await press('cloud-router-option-0');
@@ -247,7 +248,7 @@ test('validation accepts profile ids only when they were offered', () => {
 });
 
 test('the prompt explains profile ids and the off-topic reply, at the current version', () => {
-  expect(ROUTER_PROMPT_VERSION).toBe('2026-12-23.2');
+  expect(ROUTER_PROMPT_VERSION).toBe('2026-12-24.5');
   expect(ROUTER_SYSTEM_PROMPT).toContain('"profile:"');
   expect(ROUTER_SYSTEM_PROMPT).toContain('only help capture');
   expect(ROUTER_SYSTEM_PROMPT).toContain('cannot answer that kind of request');

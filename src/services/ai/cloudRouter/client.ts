@@ -96,6 +96,7 @@ export async function routeWithCloud(input: RouterRequestInput, options: RouterC
     selectedTaskId: input.selectedTaskId,
     sources,
     appLanguage: input.appLanguage,
+    previousTaskId: sent.previous_capture?.task_id ?? null,
   });
   return decision ? { ok: true, decision } : failure('bad_response');
 }

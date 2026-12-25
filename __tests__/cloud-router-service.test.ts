@@ -75,6 +75,7 @@ describe('request', () => {
       selected_task_id: 't_cal',
       capture: { text: 'cafe highlands 45k', photo_text: '', has_photo: false, has_audio: false },
       conversation: [{ role: 'assistant', text: 'Bao nhiêu?' }, { role: 'user', text: '45k' }],
+      previous_capture: null,
     });
   });
 
@@ -298,5 +299,25 @@ describe('client', () => {
     expect(ok).toHaveBeenCalledWith('https://api.openai.com/v1/models/gpt-4o-mini', expect.objectContaining({ method: 'GET' }));
     expect(await checkRouterKey('sk-bad', { fetchImpl: jest.fn(async () => ({ ok: false, status: 401 }) as Response) })).toBe('invalid_key');
     expect(await checkRouterKey('sk-x', { fetchImpl: jest.fn(async () => { throw new TypeError('offline'); }) })).toBe('network');
+  });
+});
+
+describe('a question the note already answers is not asked', () => {
+  test('asking the total of "an lau 500k" fills 500000 and routes instead', () => {
+    const decision = validate(answer({ action: 'ask', question: 'Tổng khoản này là bao nhiêu?', ask_field: 'total', missing: ['total'], options: ['500.000đ'] }), ['an lau 500k"']);
+    expect(decision.action).toBe('route');
+    expect(decision.question).toBeNull();
+    expect(decision.fields).toEqual([expect.objectContaining({ key: 'total', value: '500000' })]);
+    expect(decision.missing).toEqual([]);
+  });
+
+  test('a field the model already filled is not asked again', () => {
+    const decision = validate(answer({ action: 'ask', ask_field: 'total', question: 'Bao nhiêu?', fields: [{ key: 'total', value: '45000', evidence: '45k' }] }));
+    expect(decision).toMatchObject({ action: 'route', question: null, askField: null });
+  });
+
+  test('two amounts in the note: the total question stays', () => {
+    const decision = validate(answer({ action: 'ask', ask_field: 'total', question: 'Tổng là bao nhiêu?', options: ['45000', '30000'] }), ['cafe 45k, banh 30k']);
+    expect(decision).toMatchObject({ action: 'ask', askField: 'total' });
   });
 });
