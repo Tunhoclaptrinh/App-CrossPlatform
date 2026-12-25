@@ -13,12 +13,20 @@ const backup = () => createConfigurationBackup(useAppStore.getState());
 
 test('exports only configuration and excludes sessions, captured content and stale ping results', async () => {
   await useAppStore.getState().saveConnection({ id: 'private', name: 'Make', provider: 'make', webhookUrl: 'https://example.com/hook', authHeaderValue: 'private-token' });
-  await useAppStore.setState({ connections: useAppStore.getState().connections.map(c => ({ ...c, lastTestStatus: 'success', lastTestMessage: 'stale result' })) });
+  await useAppStore.setState({
+    connections: useAppStore.getState().connections.map(c => ({
+      ...c,
+      lastTestStatus: 'success',
+      lastTestMessage: 'stale result',
+      accountOwner: { issuer: 'https://gateway.example.com', email: 'owner@gmail.com' },
+    })),
+  });
   const exported = backup();
   expect(exported).toContain('private-token');
-  for (const field of ['assistantMessages', 'user', 'counter', 'securityConfig', 'lastTestStatus', 'stale result']) {
+  for (const field of ['assistantMessages', 'user', 'counter', 'securityConfig', 'lastTestStatus', 'accountOwner', 'owner@gmail.com', 'stale result']) {
     expect(exported).not.toContain(`"${field}"`);
   }
+  expect(exported).not.toContain('owner@gmail.com');
   expect(exported).not.toContain('stale result');
 });
 

@@ -13,7 +13,7 @@ import {
   saveRouterKey,
   type KeyCheck,
 } from '@/services/ai/cloudRouter';
-import { createStyles } from '../ConfigurationBackupPanel/styles';
+import { createStyles } from './styles';
 
 /**
  * The GPT-4o mini intake router: on/off, the user's own OpenAI key (kept only
@@ -136,8 +136,8 @@ export function CloudRouterPanel() {
           title={t('evesense.cloudRouter.clearKey')}
           variant="outline"
           borderRadius={BorderRadius.pill}
-          style={{ borderColor: theme.errorText }}
-          textStyle={{ color: theme.errorText }}
+          style={styles.dangerButton}
+          textStyle={styles.dangerButtonText}
           leftIcon={<Trash2 size={16} color={theme.errorText} />}
           disabled={busy}
           onPress={remove}
