@@ -25,8 +25,8 @@ const task = (changes: Partial<QuickTask> = {}): QuickTask => ({
   createdAt: '2026-12-11T00:00:00.000Z', updatedAt: '2026-12-11T00:00:00.000Z', ...changes,
 });
 const t = i18n.t.bind(i18n);
-const sentTasks = (tasks: QuickTask[], withProfiles = false) => {
-  const { body } = buildRouterRequest({ tasks: routerTaskList(tasks, 'vi', t, withProfiles), text: 'ăn trưa 25k', appLanguage: 'vi' });
+const sentTasks = (tasks: QuickTask[]) => {
+  const { body } = buildRouterRequest({ tasks: routerTaskList(tasks, 'vi', t), text: 'ăn trưa 25k', appLanguage: 'vi' });
   return readUser(body.messages[1].content).tasks as { id: string; kind: string; description: string }[];
 };
 
@@ -122,10 +122,9 @@ describe('router request', () => {
     expect(fallback.description).toBe(t('evesense.templates.calendar.summary'));
   });
 
-  test('built-in profiles carry their chip hint', () => {
-    const sent = sentTasks([], true);
-    expect(sent.find(item => item.id === 'profile:expense')?.description).toBe(t('evesense.router.expenseDescription'));
-    expect(sent.find(item => item.id === 'profile:incident')?.description).toBe(t('evesense.router.incidentDescription'));
+  test('only the user\'s own tasks are sent, never built-in profiles', () => {
+    expect(sentTasks([])).toEqual([]);
+    expect(sentTasks([task()]).map(item => item.id)).toEqual(['task-exp']);
   });
 
   test('masks long digit runs and caps at 200 characters', () => {

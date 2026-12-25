@@ -1,7 +1,3 @@
-/**
- * Worked examples, one JSON answer per capture. Keep them valid against
- * routerResponseSchema in ../schema.ts.
- */
 export const EXAMPLES = `EXAMPLES (tasks abbreviated)
 
 tasks: [{id:"t_exp", name:"Chi tiêu", kind:"expense", fields:[amount* , merchant, date]}, {id:"t_cal", name:"Lịch hẹn", kind:"calendar", fields:[title*, date*, time]}]

@@ -117,8 +117,8 @@ test('a zero amount still appears for a non-expense form', async () => {
 });
 
 test.each(['vi', 'en'] as const)('all bundled %s labels start with an uppercase letter', language => {
-  for (const fields of Object.values(definitions)) {
-    for (const field of fields) expect(field.label[language][0]).toBe(field.label[language][0].toLocaleUpperCase(language));
+  for (const template of Object.values(definitions)) {
+    for (const field of [...template.fields, ...('routerFields' in template ? template.routerFields : [])]) expect(field.label[language][0]).toBe(field.label[language][0].toLocaleUpperCase(language));
   }
   expect(templateForm('debt_note', language)[0].label).toBe(language === 'vi' ? 'Người nợ hoặc cho nợ' : 'Counterparty');
 });

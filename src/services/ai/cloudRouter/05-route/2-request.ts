@@ -1,28 +1,16 @@
-/**
- * Builds the request the cloud intake router sends to OpenAI. Only text goes
- * out: what the user wrote, the text read from a photo on the phone (both with
- * long digit runs masked), the task names, their "when to use" descriptions
- * (masked the same way) and their field names. Never the
- * photo, the audio or any connection detail.
- */
-import { maskSensitive } from '@/services/evesense/captureText';
-import { ROUTER_MODEL, ROUTER_PROMPT } from './1-prompt';
+import { ROUTER_PROMPT } from './1-prompt';
 import { routerResponseSchema } from './3-schema';
+import { ROUTER_MODEL, ROUTER_URL } from '../shared/openai';
 import { formatMessages } from '../shared/template';
+import { clip, localToday } from '../shared/text';
 
-export const ROUTER_URL = 'https://api.openai.com/v1/chat/completions';
-export const ROUTER_MODEL_URL = `https://api.openai.com/v1/models/${ROUTER_MODEL}`;
 export const ROUTER_MAX_TOKENS = 400;
-/** Earlier questions and answers kept for the next call. */
 export const ROUTER_MAX_TURNS = 6;
 const MAX_TEXT = 2000;
 const MAX_PHOTO_TEXT = 1500;
 const MAX_TURN_TEXT = 300;
-/** Same limit as the task editor's "When to use" field. */
 export const ROUTER_MAX_DESCRIPTION = 200;
-const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
-/** `time` is a field the router may fill even when the form has no such kind (a calendar without a form). */
 export type RouterFieldKind = 'text' | 'number' | 'date' | 'time';
 
 export interface RouterFieldSpec {
@@ -35,9 +23,7 @@ export interface RouterFieldSpec {
 export interface RouterTaskSpec {
   id: string;
   name: string;
-  /** A short family name (expense, calendar, inventory, incident) or the template id. */
   kind: string;
-  /** When to use this task: the user's own words, else the template summary or the profile hint. */
   description: string;
   fields: RouterFieldSpec[];
 }
@@ -47,7 +33,6 @@ export interface RouterTurn {
   text: string;
 }
 
-/** The capture sent just before: its task, what the user wrote and what the workflow answered. */
 export interface RouterPrevious {
   taskId: string;
   text: string;
@@ -62,31 +47,13 @@ export interface RouterRequestInput {
   hasPhoto?: boolean;
   hasAudio?: boolean;
   conversation?: RouterTurn[];
-  /** What was sent just before in this chat, so a correction of it can be recognised. */
   previous?: RouterPrevious;
-  /** Earlier messages of this chat (already sent to a workflow), read by the rewrite step only. */
   history?: RouterTurn[];
-  /** The rewrite step's standalone version of `text`; filled by routeWithCloud, null when there is none. */
-  rewrittenText?: string | null;
   appLanguage: 'vi' | 'en';
-  /** Replaceable for tests; the phone's clock and time zone are the user's. */
   now?: Date;
 }
 
-const pad = (value: number) => String(value).padStart(2, '0');
-
-/** The user's local date and weekday (the phone's time zone). */
-export function localToday(now: Date = new Date()) {
-  return {
-    date: `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`,
-    weekday: WEEKDAYS[now.getDay()],
-  };
-}
-
-const clip = (text: string, limit: number) => maskSensitive(text.trim()).slice(0, limit);
-
-/** The values for the router's human template ({today}, {tasks}, {capture}…). */
-export function routerUserPayload(input: RouterRequestInput) {
+export function routerUserPayload(input: RouterRequestInput, rewrittenText: string | null = null) {
   const ids = new Set(input.tasks.map(task => task.id));
   return {
     today: localToday(input.now),
@@ -104,7 +71,7 @@ export function routerUserPayload(input: RouterRequestInput) {
       photo_text: clip(input.photoText ?? '', MAX_PHOTO_TEXT),
       has_photo: Boolean(input.hasPhoto),
       has_audio: Boolean(input.hasAudio),
-      rewritten_text: input.rewrittenText ? clip(input.rewrittenText, MAX_TEXT) : null,
+      rewritten_text: rewrittenText ? clip(rewrittenText, MAX_TEXT) : null,
     },
     conversation: (input.conversation ?? [])
       .slice(-ROUTER_MAX_TURNS)
@@ -119,8 +86,13 @@ export function routerUserPayload(input: RouterRequestInput) {
   };
 }
 
-/** The chat completions body: fixed model, temperature 0, strict schema closed to the installed task ids. */
-export function buildRouterRequest(input: RouterRequestInput) {
+export type RouterUserPayload = ReturnType<typeof routerUserPayload>;
+
+export function buildRouterRequest(input: RouterRequestInput, rewrittenText: string | null = null) {
+  return routerRequestFrom(input, routerUserPayload(input, rewrittenText));
+}
+
+export function routerRequestFrom(input: Pick<RouterRequestInput, 'tasks'>, payload: RouterUserPayload) {
   return {
     url: ROUTER_URL,
     body: {
@@ -128,17 +100,14 @@ export function buildRouterRequest(input: RouterRequestInput) {
       temperature: 0,
       max_tokens: ROUTER_MAX_TOKENS,
       response_format: { type: 'json_schema' as const, json_schema: routerResponseSchema(input.tasks.map(task => task.id)) },
-      messages: formatMessages(ROUTER_PROMPT, routerUserPayload(input)),
+      messages: formatMessages(ROUTER_PROMPT, payload),
     },
   };
 }
 
-/** A short, stable hash of the request content, for the per-capture cache. */
 export function routerCacheKey(input: RouterRequestInput): string {
-  // The date is part of it: "mai" means another day tomorrow.
-  // The history is part of it too: the same words can be rewritten differently after another send.
   const history = (input.history ?? []).map(turn => [turn.role, clip(turn.text, MAX_TURN_TEXT)]);
-  const text = JSON.stringify([routerUserPayload({ ...input, rewrittenText: null }), history]);
+  const text = JSON.stringify([routerUserPayload(input), history]);
   let hash = 7;
   for (let index = 0; index < text.length; index += 1) hash = (hash * 31 + text.charCodeAt(index)) % 4294967291;
   return `${hash.toString(36)}:${text.length}`;

@@ -29,8 +29,6 @@ export interface MultimodalDialogueSheetProps {
   triggerSource?: TriggerSource;
   routingMode: RoutingMode;
   inferredIntent: InferredIntent;
-  /** The profile chip the user tapped ('auto' when none); a keyword guess is not a choice. Defaults to inferredIntent. */
-  chosenIntent?: InferredIntent;
   onDraftChange: (draft: CaptureDraft) => void;
   onConfirmDispatch: (draft: CaptureDraft) => Promise<void>;
   onSaveArchive?: (draft: CaptureDraft) => Promise<void>;

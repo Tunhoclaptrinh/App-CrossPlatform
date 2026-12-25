@@ -1,14 +1,9 @@
-/**
- * Defensive reading of the router's answer. The model is not trusted: task ids
- * must be installed, every field value must be backed by words the user wrote
- * (or the photo text, or an answer), options must be grounded, and long or
- * formatted text is trimmed. Anything that fails is dropped, not repaired.
- */
 import { findAmounts } from '@/services/ai/onDevice/extractFields';
 import { MONEY_KEYS } from '@/services/ai/onDevice/preprocess';
 import { formatVnd, maskSensitive } from '@/services/evesense/captureText';
-import type { RouterFieldSpec, RouterTaskSpec } from './2-request';
+import type { RouterFieldSpec, RouterRequestInput, RouterTaskSpec, RouterUserPayload } from './2-request';
 import { parseRouterResponse, type ROUTER_ACTIONS } from './3-schema';
+import { plainText } from '../shared/text';
 
 export type RouterAction = (typeof ROUTER_ACTIONS)[number];
 
@@ -29,25 +24,30 @@ export interface RouterDecision {
   fields: RouterFieldValue[];
   missing: string[];
   question: string | null;
-  /** The field the question is about; null when it asks which task. */
   askField: string | null;
   options: RouterOption[];
   reply: string | null;
   language: 'vi' | 'en';
-  /** The message corrects the capture sent just before: it goes back to that capture's task. */
   correctsPrevious?: boolean;
-  /** The standalone rewrite the router read next to the original, when the rewrite step changed it. */
   rewrittenText?: string;
 }
 
 export interface ValidationContext {
   tasks: RouterTaskSpec[];
   selectedTaskId?: string | null;
-  /** What the router was allowed to read: capture text, photo text and the user's answers. */
   sources: string[];
   appLanguage: 'vi' | 'en';
-  /** The task of the capture sent just before, when the router was told about it. */
   previousTaskId?: string | null;
+}
+
+export function routerContext(input: RouterRequestInput, sent: RouterUserPayload): ValidationContext {
+  return {
+    tasks: input.tasks,
+    selectedTaskId: input.selectedTaskId,
+    sources: [sent.capture.text, sent.capture.photo_text, ...sent.conversation.filter(turn => turn.role === 'user').map(turn => turn.text)],
+    appLanguage: input.appLanguage,
+    previousTaskId: sent.previous_capture?.task_id ?? null,
+  };
 }
 
 export const MIN_ROUTE_CONFIDENCE = 0.6;
@@ -57,18 +57,6 @@ export const MAX_OPTIONS = 4;
 const MAX_CHAT_OPTIONS = 3;
 const MAX_EVIDENCE = 200;
 
-/** Lowercase, accents and đ folded, whitespace collapsed. */
-export const plainText = (text: string) =>
-  text
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/đ/g, 'd')
-    .replace(/Đ/g, 'D')
-    .toLowerCase()
-    .replace(/\s+/g, ' ')
-    .trim();
-
-/** Markdown, emoji and wrapping quotes out; sensitive digit runs masked; length capped. */
 export function cleanText(text: unknown, limit: number): string | null {
   if (typeof text !== 'string') return null;
   const cleaned = maskSensitive(
@@ -87,10 +75,6 @@ export function cleanText(text: unknown, limit: number): string | null {
   return cleaned.length > limit ? `${cleaned.slice(0, limit - 1).trimEnd()}…` : cleaned;
 }
 
-/**
- * Amounts in a piece of text: the app's own reader (45k, 120.000đ, 65000 đồng)
- * plus the million forms the prompt allows ("1tr2", "1tr250", "2 triệu", "1,5tr").
- */
 export function readAmounts(text: string): number[] {
   const found = new Set(findAmounts(text));
   const flat = plainText(text);
@@ -104,7 +88,6 @@ export function readAmounts(text: string): number[] {
   return [...found];
 }
 
-/** A value meant as money: plain digits (the prompt's normal form) or anything the reader understands. */
 function amountOf(value: string): number | undefined {
   const compact = value.replace(/\s/g, '');
   if (/^\d+$/.test(compact)) return Number(compact);
@@ -130,22 +113,18 @@ function groundedIn(sources: string[], text: string): boolean {
   return Boolean(needle) && needle.length <= MAX_EVIDENCE && sources.some(source => plainText(source).includes(needle));
 }
 
-/** The value may differ from its evidence only by the normalisation the prompt allows. */
 function valueMatchesEvidence(field: RouterFieldSpec, value: string, evidence: string): boolean {
   if (field.kind === 'number') {
     const amount = amountOf(value);
     if (amount === undefined) return false;
     if (readAmounts(evidence).includes(amount)) return true;
-    // Small counts (quantity, months) must appear as written.
     return plainText(evidence).split(/[^a-z0-9]+/).includes(String(amount));
   }
   if (field.kind === 'date') return isDate(value);
   if (field.kind === 'time') return isTime(value);
-  // Text: the words themselves, or a date / time resolved from them ("mai 9h").
   return plainText(evidence).includes(plainText(value)) || isDateTime(value) || isTime(value);
 }
 
-/** Amounts the user gave, and the sums of them a "which total?" question may offer. */
 function groundedAmounts(sources: string[]): Set<number> {
   const amounts = [...new Set(sources.flatMap(readAmounts))];
   const allowed = new Set(amounts);
@@ -190,33 +169,27 @@ function fieldOptions(raw: unknown[], field: RouterFieldSpec, sources: string[])
   return picked.slice(0, MAX_OPTIONS);
 }
 
-/** Task names to choose from, the likely one first. */
 function taskChoice(tasks: RouterTaskSpec[], first: string | null): RouterOption[] {
   const ordered = first ? [...tasks.filter(task => task.id === first), ...tasks.filter(task => task.id !== first)] : tasks;
   return ordered.slice(0, MAX_OPTIONS).map(task => ({ kind: 'task' as const, taskId: task.id, label: task.name }));
 }
 
-/** Reads the model's JSON; undefined when it is not the expected shape at all. */
 export function validateRouterResponse(raw: unknown, ctx: ValidationContext): RouterDecision | undefined {
-  // Shape first (schema.ts), then meaning.
   const answer = parseRouterResponse(raw, { taskIds: ctx.tasks.map(task => task.id), appLanguage: ctx.appLanguage });
   if (!answer) return undefined;
-  const selected = ctx.selectedTaskId && ctx.tasks.some(task => task.id === ctx.selectedTaskId) ? ctx.selectedTaskId : null;
+  const installed = (id: string | null | undefined) => (id && ctx.tasks.some(task => task.id === id) ? id : null);
+  const selected = installed(ctx.selectedTaskId);
   let action: RouterAction = answer.action;
-  let taskId = selected ?? (answer.task_id && ctx.tasks.some(task => task.id === answer.task_id) ? answer.task_id : null);
+  let taskId = selected ?? installed(answer.task_id);
   let confidence = selected ? 1 : Math.min(1, Math.max(0, answer.confidence));
-  const language = answer.language;
-  // A correction goes back where the corrected capture went, whatever task the model named.
-  // The workflow works the new values out from the chat history; the router fills nothing.
-  const previous = ctx.previousTaskId && ctx.tasks.some(entry => entry.id === ctx.previousTaskId) ? ctx.previousTaskId : null;
+  const previous = installed(ctx.previousTaskId);
   if (answer.corrects_previous && previous && !selected && answer.action !== 'chat' && answer.action !== 'none') {
     return {
       action: 'route', taskId: previous, confidence: 1, fields: [], missing: [], question: null, askField: null,
-      options: [], reply: null, language, correctsPrevious: true,
+      options: [], reply: null, language: answer.language, correctsPrevious: true,
     };
   }
   const task = ctx.tasks.find(entry => entry.id === taskId);
-  const rawOptions = answer.options;
 
   const fields: RouterFieldValue[] = [];
   if (task && (action === 'route' || action === 'ask')) {
@@ -240,7 +213,6 @@ export function validateRouterResponse(raw: unknown, ctx: ValidationContext): Ro
 
   const guess = taskId;
   if (action === 'route' && (!taskId || confidence < MIN_ROUTE_CONFIDENCE)) {
-    // Not sure enough to route: ask which task instead, never guess.
     action = 'ask';
     taskId = null;
     confidence = Math.min(confidence, MIN_ROUTE_CONFIDENCE);
@@ -250,7 +222,6 @@ export function validateRouterResponse(raw: unknown, ctx: ValidationContext): Ro
   if (action === 'ask') {
     const fieldSpec = task && answer.ask_field ? task.fields.find(field => field.key === answer.ask_field) : undefined;
     question = cleanText(answer.question, MAX_QUESTION);
-    // A money question the note already answers with one amount is filled, not asked.
     const amounts = fieldSpec && isMoneyField(fieldSpec) && !fields.some(field => field.key === fieldSpec.key)
       ? [...new Set(ctx.sources.flatMap(readAmounts))]
       : [];
@@ -259,31 +230,26 @@ export function validateRouterResponse(raw: unknown, ctx: ValidationContext): Ro
       fields.push({ key: fieldSpec.key, value: String(amounts[0]), evidence: evidence.trim().slice(0, MAX_EVIDENCE) });
     }
     if (fieldSpec && fields.some(field => field.key === fieldSpec.key)) {
-      // Never ask for what is already known: route to the task (or ask which task when none is sure).
       const index = missing.indexOf(fieldSpec.key);
       if (index >= 0) missing.splice(index, 1);
       question = null;
       if (taskId && (selected || confidence >= MIN_ROUTE_CONFIDENCE)) action = 'route';
-      else {
-        options = taskChoice(ctx.tasks, taskId);
-        question = null;
-      }
+      else options = taskChoice(ctx.tasks, taskId);
     } else if (fieldSpec) {
       askField = fieldSpec.key;
-      options = fieldOptions(rawOptions, fieldSpec, ctx.sources);
+      options = fieldOptions(answer.options, fieldSpec, ctx.sources);
     } else if (selected) {
-      // The user already chose the task: no task question, keep what was found.
       action = 'route';
       question = null;
     } else {
-      const named = taskOptions(rawOptions, ctx.tasks, MAX_OPTIONS);
+      const named = taskOptions(answer.options, ctx.tasks, MAX_OPTIONS);
       options = named.length >= 2 ? named : taskChoice(ctx.tasks, guess ?? (named[0]?.kind === 'task' ? named[0].taskId : null));
       if (answer.action === 'route') question = null;
     }
   }
   if (action === 'chat') {
     reply = cleanText(answer.reply, MAX_REPLY);
-    options = taskOptions(rawOptions, ctx.tasks, MAX_CHAT_OPTIONS);
+    options = taskOptions(answer.options, ctx.tasks, MAX_CHAT_OPTIONS);
     if (!reply) action = 'none';
   }
   if (action === 'chat' || action === 'none') {
@@ -292,5 +258,5 @@ export function validateRouterResponse(raw: unknown, ctx: ValidationContext): Ro
     missing.length = 0;
     if (action === 'none') options = [];
   }
-  return { action, taskId, confidence, fields, missing, question, askField, options, reply, language };
+  return { action, taskId, confidence, fields, missing, question, askField, options, reply, language: answer.language };
 }

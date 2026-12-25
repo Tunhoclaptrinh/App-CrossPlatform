@@ -37,11 +37,15 @@ Quản lý thiết bị theo Gateway và đặc tả trong `doc_BA/07_API_Data_E
   FastAPI): từ đó sinh kiểu `RouterResponse`, JSON schema strict gửi OpenAI và bước đọc câu trả lời.
   Thêm/bớt trường chỉ sửa ở đó; luật nghĩa (bằng chứng, độ tự tin, lời sửa) vẫn ở `05-route/4-validate.ts`.
 - Mọi logic AI của bộ chọn luồng nằm trong `src/services/ai/cloudRouter/`: prompt, bước viết lại câu,
-  schema, gọi OpenAI, kiểm tra câu trả lời, key, danh sách luồng (`02-input/tasks.ts`), lịch sử chat (`02-input/history.ts`)
+  schema, gọi OpenAI, kiểm tra câu trả lời, key, danh sách luồng (`02-input/tasks.ts`), lịch sử chat (`02-input/history.ts`, dùng chung `turnMessages` / `cleanHistoryText` của `services/evesense/chatTurns.ts`)
   và hook `useCloudRouter`. Màn hình chỉ giữ giao diện (`CloudRouterPanel`, màn chat).
 - Prompt dùng template (`cloudRouter/shared/template.ts`): `system` cố định, dữ liệu mỗi lần gọi điền vào
   `{placeholder}` của tin human (dạng JSON), không bao giờ điền vào system. Luồng chạy bằng đồ thị
   `cloudRouter/03-graph/` (StateGraph tự viết, API giống LangGraph): thêm bước mới là thêm node và cạnh.
+- Chỉ graph gọi LLM: `03-graph/routerGraph.ts` có `rewriteWithCloud`, `callRouter` (cả hai gửi qua
+  `shared/http.ts` `postStructured`), node và cạnh. `04-rewrite/`, `05-route/` chỉ chuẩn bị đồ: prompt,
+  request, schema, đọc/kiểm tra câu trả lời (hàm thuần). Hằng số, `clip`, `localToday`,
+  `plainText`, `toJsonSchema` dùng chung đặt ở `shared/`, bước 4 không import gì từ bước 5 ngoài kiểu.
 - Bước viết lại câu (`cloudRouter/04-rewrite/`) chạy trước router khi đoạn chat có tin trước (tối đa 15 tin,
   lấy bằng `chatHistory`). Câu viết lại chỉ để hiểu ý, không bao giờ là bằng chứng điền trường; đổi chữ
   prompt viết lại thì tăng `REWRITE_PROMPT_VERSION` và mã băm trong `__tests__/cloud-router-rewrite.test.ts`.
@@ -49,8 +53,9 @@ Quản lý thiết bị theo Gateway và đặc tả trong `doc_BA/07_API_Data_E
   chọn; điền trường bằng `mergeCaptureFields(..., false)`; không gọi hàm gửi.
 - Key OpenAI chỉ trong vault (`routerKey.ts`), store chỉ giữ `cloudRouterEnabled`.
 - Mỗi tác vụ có `description` ("Dùng khi nào", tối đa 200 ký tự) và router luôn nhận
-  nó: mô tả của người dùng, không có thì tóm tắt mẫu, kiểu có sẵn thì gợi ý chip
-  (`routerTaskDescription` / `profileDescription` trong `cloudRouter/02-input/tasks.ts`).
+  nó: mô tả của người dùng, không có thì tóm tắt mẫu (`routerTaskDescription` trong
+  `cloudRouter/02-input/tasks.ts`). Router chỉ nhận tác vụ đã cài, không có kiểu có sẵn
+  `profile:…`; không hợp tác vụ nào thì hỏi lại hoặc trả lời như câu ngoài luồng.
 
 ## Chat với bộ chọn luồng — 24/12/2026
 
@@ -1132,6 +1137,8 @@ Task editor (11/12/2026): AI templates preselect an n8n or Gateway connection an
 
 Default destination by template (12/12/2026): a webhook pasted in the task editor becomes an n8n or Make connection by the template's `templateProviders` (one kind: that kind; both or unknown: a `make.com` host means Make, otherwise the editor asks "Make / n8n"); see `QuickTaskEditor/destinationByTemplate.ts`. On Home, a selected task with no own destination only binds to a connection of a kind its template ships for, never the first Make connection.
 
+In-use tasks and connection usage (25/12/2026): the Templates tab gets a first "Đang dùng (n)" chip in its category rail once a task is saved, and opens on it; it shows `TemplateLibrary/components/InUseTasks` (narrowed by the library search) in place of the template grid, one card per saved task built on the same surface and `TemplateThumb` as its template's tile, ending with a "Thêm từ mẫu" tile that opens All; template tiles made into tasks carry an "Đang dùng (n)" pill that opens the chip; each card shows its template (the "Dùng khi nào" text stays in the editor), the connection it sends to (provider and host only, never the webhook path) and that connection's health from `connectionHealth` as an `AppBadge` on the picture. Cards are built from base components (`AppCard` glass, `AppBadge`, `AppListItem`, `AppButton`): tapping the card edits the task, and Test sits on the destination row. `services/evesense/taskUsage.ts` (`tasksUsing`, `taskDestination`, `taskUsages`) is the shared source; Settings connection cards use it to show "Dùng cho" chips or a "Chưa dùng" pill. A capture with no picked task never falls back to a connection bound to a saved task (that connection expects the task's data), and a new AI task preselects only a Gateway, never a single-workflow n8n webhook (`aiDestination.ts`).
+
 Task editor preview (11/12/2026): a quiet card with the task button and one hint under a section heading; the destination appears only in its own field.
 
 Launcher icon (11/12/2026): the moon-rabbit mascot head on a rose gradient, as an Android adaptive icon (`drawable/ic_launcher_{foreground,background,monochrome}.xml`), WebP fallbacks for Android 7, and the iOS AppIcon set.
@@ -1204,7 +1211,7 @@ Launcher icon (11/12/2026): the moon-rabbit mascot head on a rose gradient, as a
 
 Form của EveSenseHome lấy các trường từ cấu hình mẫu hoặc phản hồi workflow (`fields`/`data`, `fieldSchema`, `missing`). Dữ liệu có kiểu được kiểm tra ở `services/evesense/workflowFields.ts`; giá trị người dùng đã sửa không bị phản hồi AI sau ghi đè. Chỉ dựng điều khiển khai báo, không thực thi mã hay suy diễn form từ `aiReply`. Giữ các điều kiện ảnh/tệp bắt buộc, xác nhận gửi và biên nhận chỉ đọc. `CaptureFields.workflow` là metadata cục bộ; payload `data.fields` chứa thêm các khóa giá trị đúng kiểu cho workflow, đồng thời giữ trường cũ/custom.
 
-Form mẫu ở `src/services/evesense/templateFields.json` (đọc qua `services/evesense/workflowForm.ts`) do `python3 -B scripts/gen_capture_fields.py` sinh từ bảng workflow; dùng `--check` để kiểm tra. Giới hạn 64 trường workflow, 64 trường riêng, 4000 ký tự/giá trị và cấu trúc sâu tối đa 5 lớp. Chi tiết: [hợp đồng và kiểm chứng](eveSense/DYNAMIC_CAPTURE_FIELDS_2026-12-11.md).
+Mẫu khai báo ở `src/services/evesense/templateFields.json` (đọc qua `services/evesense/workflowForm.ts`), mỗi mẫu là `{ family?, money?, fields, routerFields? }`: `family` là nhóm (expense, inventory, calendar, incident), `money` là key của ô tiền (ô đó bắt buộc với router, mẫu có `money` được tính là chi tiêu), `fields` là form, `routerFields` là các ô router được điền khi mẫu không có form (lịch hẹn). Router (`cloudRouter/02-input/tasks.ts`) và bộ tách trên máy (`onDevice/preprocess.ts`) chỉ đọc từ đây; thêm mẫu mới thì khai báo ở file này, không viết danh sách mẫu trong code. Giới hạn 64 trường workflow, 64 trường riêng, 4000 ký tự/giá trị và cấu trúc sâu tối đa 5 lớp. Chi tiết: [hợp đồng và kiểm chứng](eveSense/DYNAMIC_CAPTURE_FIELDS_2026-12-11.md).
 
 ## Hộp thoại đóng bản nháp trong chat — 11/12/2026
 

@@ -1,5 +1,20 @@
 {
   "evesense": {
+    "inUse": {
+      "title": "Đang dùng ({{count}})",
+      "template": "Mẫu {{name}}",
+      "sendsTo": "Gửi tới {{name}}",
+      "missing": "Chưa có webhook",
+      "missingHint": "Chưa có webhook nên chưa gửi đi được.",
+      "addWebhook": "Dán webhook",
+      "edit": "Sửa",
+      "usedBy": "Dùng cho",
+      "unused": "Chưa dùng cho tác vụ nào",
+      "noMatch": "Không có tác vụ nào khớp",
+      "noMatchHint": "Thử từ khóa khác, hoặc mở Tất cả để thêm mẫu mới.",
+      "addTitle": "Thêm từ mẫu",
+      "addHint": "Chọn một mẫu ở Tất cả, bấm Tùy chỉnh mẫu này rồi lưu."
+    },
     "cloudRouter": {
       "title": "Bộ chọn luồng AI (GPT-4o mini)",
       "hint": "Chọn tác vụ, hỏi lại khi thiếu, chào hỏi",
@@ -33,11 +48,6 @@
       "askField": "Bạn cho mình biết {{field}} nhé?",
       "confirmTask": "Lưu ghi chú này vào {{task}}?",
       "changeTask": "Chọn tác vụ cho ghi chú này",
-      "fields": {
-        "title": "Tiêu đề",
-        "date": "Ngày",
-        "time": "Giờ"
-      },
       "autoSending": "Sắp gửi đến {{destination}}…",
       "autoCorrecting": "Sắp gửi bản sửa của lượt trước đến {{destination}}…",
       "undoSend": "Hoàn tác",

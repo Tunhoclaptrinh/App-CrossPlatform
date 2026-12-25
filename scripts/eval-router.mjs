@@ -9,11 +9,11 @@
  * table. Without OPENAI_API_KEY it only says so and exits 0. Each run costs a
  * few cents at most on the user's own OpenAI account.
  *
- * The prompt comes from src/services/ai/cloudRouter/prompt/ (one file per
+ * The prompt comes from src/services/ai/cloudRouter/05-route/1-prompt/ (one file per
  * section, joined in prompt/index.ts) and the schema from schema.ts. Node
  * 22.18+ / 23.6+ reads TypeScript without a build step; a small resolve hook
  * lets it follow the app's extensionless imports. The request body
- * below mirrors buildRouterRequest in request.ts; keep the two in step.
+ * below mirrors buildRouterRequest in 05-route/2-request.ts; keep the two in step.
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { registerHooks } from 'node:module';
@@ -27,7 +27,7 @@ if (!apiKey) {
   process.exit(0);
 }
 
-// The app imports './role' and './actions'; Node needs './role.ts' and './actions/index.ts'.
+// The app imports './1-role' and './2-actions'; Node needs './1-role.ts' and './2-actions/index.ts'.
 registerHooks({
   resolve(specifier, context, nextResolve) {
     if (specifier.startsWith('.') && context.parentURL?.endsWith('.ts')) {

@@ -1,8 +1,3 @@
-/**
- * The user's OpenAI key for the intake router. It lives only in the Keystore
- * vault (encrypted storage where there is no vault), never in the app store,
- * never in a configuration backup and never in a log.
- */
 import { getNativeCrypto } from '@/services/security/nativeCrypto';
 import { secureStorage } from '@/services/storage/secureStorage';
 
@@ -33,5 +28,4 @@ export async function clearRouterKey(): Promise<void> {
   else await secureStorage.removeItem(STORAGE_KEY);
 }
 
-/** What the screen may show of a saved key: its last 4 characters. */
 export const routerKeyHint = (key: string) => `••••${key.trim().slice(-4)}`;

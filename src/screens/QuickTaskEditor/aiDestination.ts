@@ -6,16 +6,14 @@ export const isAiTemplate = (templateId: string) =>
   (PRACTICAL_TEMPLATE_IDS as readonly string[]).includes(templateId);
 
 /**
- * Destination preselected for a new AI task: only a server that can run the
- * bundled workflows. Anything else is left for the user to choose.
+ * Destination preselected for a new AI task: only a Gateway, whose one address
+ * runs every bundled workflow. An n8n webhook serves a single workflow, so it
+ * is left for the user to pick or paste.
  */
 export function defaultAiConnection(
   templateId: string,
   connections: AutomationConnection[],
 ): string | undefined {
   if (!isAiTemplate(templateId)) return undefined;
-  return (
-    connections.find(item => item.provider === 'n8n') ??
-    connections.find(item => item.provider === 'gateway')
-  )?.id;
+  return connections.find(item => item.provider === 'gateway')?.id;
 }

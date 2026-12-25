@@ -9,6 +9,7 @@ import { detectIntentCandidates, detectLocalIntent, parseReceiptText } from '@/s
 import { readPhotoText } from '@/services/evesense/captureDetection';
 import { formatVnd } from '@/services/evesense/captureText';
 import type { WorkflowField } from '@/services/evesense/workflowFields';
+import { MONEY_TEMPLATES, TEMPLATES_BY_FAMILY } from '@/services/evesense/workflowForm';
 import type { InferredIntent } from '@/types/evesense';
 import { findAmounts, findDates, isGroundedValue } from './extractFields';
 import { cleanLocalReply, completeWithLocalModel, findInstalledModel } from './localModel';
@@ -89,15 +90,6 @@ export interface PreprocessContext {
 export const MONEY_KEYS = ['total', 'amount', 'price'];
 const VENDOR_KEYS = ['merchant', 'store', 'vendor'];
 const DATE_KEYS = ['date', 'purchase_date'];
-export const MONEY_TEMPLATES = new Set([
-  'expense', 'ai_invoice', 'expense_evidence', 'split_bill', 'utility_bill', 'debt_note', 'shared_savings', 'price_check',
-]);
-export const INTENT_TEMPLATES: Record<Exclude<InferredIntent, 'auto'>, string[]> = {
-  expense: ['expense', 'ai_invoice', 'expense_evidence', 'split_bill', 'utility_bill', 'shared_savings'],
-  inventory: ['inventory', 'stock_count', 'medicine_cabinet', 'warranty_card'],
-  calendar: ['calendar', 'follow_up', 'meeting_minutes', 'todo_list'],
-  incident: ['field_report', 'maintenance_request', 'incident'],
-};
 
 const sourceOf = (input: PreprocessInput) => [input.text, input.ocrText ?? ''].filter(item => item.trim()).join('\n');
 const isEmpty = (field: WorkflowField) => !field.value.trim() && !field.edited;
@@ -122,7 +114,7 @@ function currentValue(input: PreprocessInput, key: string) {
 }
 
 function tasksFor(input: PreprocessInput, candidates: Exclude<InferredIntent, 'auto'>[]) {
-  const matching = input.tasks.filter(task => candidates.some(intent => INTENT_TEMPLATES[intent].includes(task.templateId)));
+  const matching = input.tasks.filter(task => candidates.some(intent => TEMPLATES_BY_FAMILY[intent].includes(task.templateId)));
   return (matching.length >= 2 ? matching : input.tasks).slice(0, MAX_SUGGESTIONS);
 }
 
