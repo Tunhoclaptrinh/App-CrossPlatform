@@ -278,10 +278,10 @@
       },
       "split_bill": {
         "title": "Chia tiền nhóm",
-        "summary": "Chụp hóa đơn, ghi ai cùng ăn để chia phần.",
+        "summary": "Chụp hóa đơn hoặc gõ số tiền, ghi ai cùng ăn để chia phần.",
         "output": "Dữ liệu có cấu trúc do AI trích ra: tổng tiền, nơi mua, người cùng chia, mỗi người, người trả.",
         "destination": "Webhook của bạn (Make hoặc n8n) hoặc Gateway, rồi đến nơi bạn cấu hình trong workflow.",
-        "requirements": "Cần ảnh. Cần kết nối đang hoạt động và workflow AI đã gắn khóa model.",
+        "requirements": "Cần ảnh hóa đơn hoặc lời nhắn có số tiền. Cần kết nối đang hoạt động và workflow AI đã gắn khóa model.",
         "costs": "Phí máy chủ và model AI (nếu có) là khoản riêng của bạn.",
         "fields": "tổng tiền, nơi mua, người cùng chia, mỗi người, người trả",
         "check": "tổng tiền, người cùng chia",
