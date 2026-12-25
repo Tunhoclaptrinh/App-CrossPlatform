@@ -1,0 +1,16 @@
+{
+  "name": "evesense-gateway",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "test": "node --test gateway.test.cjs"
+  },
+  "dependencies": {
+    "qrcode": "1.5.4",
+    "ReactNative": "file:.."
+  },
+  "devDependencies": {
+    "jsqr": "1.4.0",
+    "pngjs": "5.0.0"
+  }
+}

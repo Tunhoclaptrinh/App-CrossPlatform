@@ -30,7 +30,7 @@ beforeEach(async () => {
   await useAppStore.setState({ quickTasks: [], evidenceArchiveEntries: [], storeHydrationStatus: 'ready' });
 });
 
-test('version 1 migrates to 2 preserving linked tasks, connections and display settings', async () => {
+test('version 1 migrates to 3 preserving linked tasks, connections and display settings', async () => {
   const id = await useAppStore.getState().saveQuickTask(settings('Legacy task'));
   const previous = useAppStore.getState().quickTasks;
   await AsyncStorage.setItem(storageKey, JSON.stringify({ version: 1, state: {
@@ -41,7 +41,7 @@ test('version 1 migrates to 2 preserving linked tasks, connections and display s
   expect(useAppStore.getState()).toMatchObject({ themeMode: 'dark', fontScale: 'small', globalControlSize: 'sm', headerSize: 'sm', evidenceArchiveEntries: [] });
   expect(useAppStore.getState().quickTasks[0]).toMatchObject({ id, name: 'Legacy task' });
   expect(useAppStore.getState().quickTasks[0].archive).toBeUndefined();
-  expect(JSON.parse((await AsyncStorage.getItem(storageKey))!).version).toBe(2);
+  expect(JSON.parse((await AsyncStorage.getItem(storageKey))!).version).toBe(3);
 });
 
 test('installs on the old default surface move to Liquid once, later choices are kept', async () => {
@@ -90,7 +90,7 @@ test('invalid metadata paths and future store versions are rejected without data
   await expect(useAppStore.getState().replaceEvidenceArchiveEntries([{ ...archiveEntry, revisionId: '../other' }])).rejects.toThrow();
   expect(useAppStore.getState().evidenceArchiveEntries).toEqual([archiveEntry]);
   const migrate = useAppStore.persist.getOptions().migrate!;
-  await expect(Promise.resolve().then(() => migrate({}, 3))).rejects.toMatchObject({ code: 'storageUnavailable' });
+  await expect(Promise.resolve().then(() => migrate({}, 4))).rejects.toMatchObject({ code: 'storageUnavailable' });
 });
 
 test('installs the same template independently and restores edits, pins and order from storage', async () => {
@@ -135,7 +135,7 @@ test('migrates base version 0 preferences without inventing tasks or losing exis
     storeHydrationStatus: 'ready',
   });
   expect(typeof useAppStore.getState().saveQuickTask).toBe('function');
-  expect(JSON.parse((await AsyncStorage.getItem(storageKey))!).version).toBe(2);
+  expect(JSON.parse((await AsyncStorage.getItem(storageKey))!).version).toBe(3);
 });
 
 test('rejects invalid names, incompatible template settings and mismatched edits before writing', async () => {

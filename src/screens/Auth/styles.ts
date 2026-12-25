@@ -1,6 +1,43 @@
 import { StyleSheet } from 'react-native';
+import { Palette } from '@/constants/colors';
+import { BorderRadius, ControlSize, Shadows, Spacing, Typography } from '@/constants/theme';
 import type { ThemeColors } from '@/constants/colors';
 import type { RadiusPresetConfig } from '@/constants/theme';
+import { mix } from '@/screens/EveSenseShared/color';
+import { readableAccentColor } from '@/utils/colorContrast';
+
+export interface AuthSurfaceTokens {
+  cardBackground: string;
+  cardBorder: string;
+  inputBackground: string;
+  inputBorder: string;
+}
+
+export const getAuthSurfaceTokens = (
+  themeColors: ThemeColors,
+  isDark: boolean,
+): AuthSurfaceTokens => {
+  const cardBackground = isDark ? themeColors.card : Palette.white;
+  const cardBorder = mix(
+    themeColors.primary,
+    isDark ? 0.24 : 0.14,
+    isDark ? themeColors.borderStrong : themeColors.border,
+  );
+  const inputBackground = isDark
+    ? mix(themeColors.primary, 0.08, themeColors.surface)
+    : mix(themeColors.primary, 0.035, Palette.slate[50]);
+  const inputBorder = mix(
+    themeColors.primary,
+    isDark ? 0.28 : 0.18,
+    isDark ? themeColors.borderStrong : Palette.slate[300],
+  );
+  return {
+    cardBackground,
+    cardBorder,
+    inputBackground,
+    inputBorder,
+  };
+};
 
 export const createAuthStyles = (
   themeColors: ThemeColors,
@@ -8,15 +45,30 @@ export const createAuthStyles = (
   isDark: boolean,
   isGlass: boolean
 ) => {
+  const surface = getAuthSurfaceTokens(themeColors, isDark);
+  const accentText = readableAccentColor(themeColors);
+
   return StyleSheet.create({
     container: {
       flex: 1,
     },
     scrollContent: {
-      paddingHorizontal: 20,
-      paddingTop: 8,
-      paddingBottom: 40,
-      gap: 16,
+      paddingHorizontal: Spacing.lg,
+      paddingTop: Spacing.xs,
+      paddingBottom: Spacing.xxxl,
+      gap: Spacing.base,
+    },
+    gatewayBackButton: {
+      alignSelf: 'flex-start',
+      alignItems: 'center',
+      justifyContent: 'center',
+      width: ControlSize.md.height,
+      height: ControlSize.md.height,
+      borderRadius: BorderRadius.circle,
+      borderWidth: 1,
+      borderColor: surface.cardBorder,
+      backgroundColor: surface.cardBackground,
+      ...Shadows.sm,
     },
     headerRightBtn: {
       flexDirection: 'row',
@@ -36,9 +88,115 @@ export const createAuthStyles = (
     },
     heroSection: {
       alignItems: 'center',
-      paddingTop: 8,
-      paddingBottom: 4,
-      gap: 8,
+      paddingTop: Spacing.xs,
+      paddingBottom: Spacing.xxs,
+      gap: Spacing.xs,
+    },
+    authDivider: {
+      textAlign: 'center',
+      color: themeColors.textSecondary,
+      fontWeight: '600',
+      letterSpacing: 0.5,
+      marginVertical: Spacing.xxs,
+    },
+    gatewayLogoFrame: {
+      padding: Spacing.xxs,
+      borderRadius: BorderRadius.lg,
+      borderWidth: 1,
+      borderColor: surface.cardBorder,
+      backgroundColor: surface.cardBackground,
+      marginBottom: Spacing.xs,
+    },
+    gatewayAuthLogo: {
+      width: ControlSize.lg.height,
+      height: ControlSize.lg.height,
+      borderRadius: BorderRadius.md,
+    },
+    gatewayHeroSubtitle: {
+      ...Typography.body2,
+      color: themeColors.textSecondary,
+      textAlign: 'center',
+    },
+    gatewayTabTrack: {
+      flexDirection: 'row',
+      backgroundColor: isDark
+        ? mix(themeColors.primary, 0.08, themeColors.card)
+        : mix(themeColors.primary, 0.04, Palette.slate[100]),
+      borderRadius: BorderRadius.pill,
+      padding: Spacing.xs,
+      borderWidth: 1,
+      borderColor: surface.cardBorder,
+    },
+    gatewayAuthTabActive: {
+      backgroundColor: themeColors.primary,
+    },
+    gatewayAuthTabText: {
+      alignSelf: 'stretch',
+      textAlign: 'center',
+    },
+    gatewayAuthTabTextActive: {
+      color: Palette.white,
+      fontWeight: '700',
+    },
+    gatewayFormCard: {
+      padding: Spacing.lg,
+      borderRadius: BorderRadius.lg,
+      gap: Spacing.md,
+      backgroundColor: surface.cardBackground,
+      borderWidth: 1,
+      borderColor: surface.cardBorder,
+    },
+    gatewayAuthField: {
+      marginBottom: Spacing.none,
+    },
+    gatewayAuthForgot: {
+      paddingVertical: Spacing.xs,
+      paddingLeft: Spacing.sm,
+    },
+    gatewayAuthMessage: {
+      ...Typography.body2,
+      color: themeColors.textSecondary,
+      textAlign: 'center',
+    },
+    gatewayGoogleBtn: {
+      borderColor: surface.inputBorder,
+      backgroundColor: isDark ? themeColors.surface : Palette.white,
+    },
+    gatewayGoogleBtnText: {
+      color: themeColors.text,
+      fontWeight: '600',
+    },
+    workflowCard: {
+      gap: Spacing.sm,
+      backgroundColor: surface.cardBackground,
+      borderWidth: 1,
+      borderColor: surface.cardBorder,
+      borderRadius: BorderRadius.lg,
+    },
+    workflowWebLink: {
+      alignItems: 'flex-end',
+    },
+    workflowHeader: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      gap: Spacing.sm,
+    },
+    workflowRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      borderTopWidth: StyleSheet.hairlineWidth,
+      borderTopColor: themeColors.border,
+      paddingTop: Spacing.sm,
+      gap: Spacing.sm,
+    },
+    workflowDetails: {
+      flex: 1,
+      gap: Spacing.xs,
+    },
+    workflowActions: {
+      flexDirection: 'row',
+      gap: Spacing.xs,
     },
     heroBadgeBox: {
       width: 56,
@@ -161,27 +319,29 @@ export const createAuthStyles = (
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
-      paddingVertical: 2,
+      paddingVertical: Spacing.xxs,
+      gap: Spacing.sm,
     },
     rememberLeft: {
       flexDirection: 'row',
       alignItems: 'center',
-      gap: 8,
+      gap: Spacing.sm,
+      paddingVertical: Spacing.xs,
     },
     rememberText: {
-      fontSize: 12.5,
+      ...Typography.body2,
       color: themeColors.text,
       fontWeight: '500',
     },
     forgotText: {
-      fontSize: 12,
-      color: themeColors.primary,
-      fontWeight: '600',
+      ...Typography.body2,
+      color: accentText,
+      fontWeight: '700',
     },
     checkboxBase: {
       width: 18,
       height: 18,
-      borderRadius: 5,
+      borderRadius: BorderRadius.xs,
       borderWidth: 1.5,
       alignItems: 'center',
       justifyContent: 'center',
@@ -191,8 +351,8 @@ export const createAuthStyles = (
       backgroundColor: themeColors.primary,
     },
     checkboxInactive: {
-      borderColor: themeColors.textSecondary,
-      backgroundColor: 'transparent',
+      borderColor: surface.inputBorder,
+      backgroundColor: surface.inputBackground,
     },
     dividerRow: {
       flexDirection: 'row',
@@ -262,17 +422,18 @@ export const createAuthStyles = (
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'center',
-      gap: 4,
-      paddingVertical: 6,
+      flexWrap: 'wrap',
+      gap: Spacing.xs,
+      paddingVertical: Spacing.xs,
     },
     switchModePrompt: {
-      fontSize: 12.5,
+      ...Typography.body2,
       color: themeColors.textSecondary,
     },
     switchModeAction: {
-      fontSize: 12.5,
+      ...Typography.body2,
       fontWeight: '700',
-      color: themeColors.primary,
+      color: accentText,
     },
     securityTrustCard: {
       flexDirection: 'row',

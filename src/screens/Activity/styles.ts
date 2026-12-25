@@ -28,6 +28,7 @@ export const createStyles = (theme: ThemeColors, isDark = false) =>
       paddingBottom: Spacing.massive * 2 + Spacing.base,
       gap: Spacing.base,
     },
+    emptyIllustration: { width: 2 * Spacing.massive, height: 2 * Spacing.massive },
     // Same notice as the Sent tab's read error, so every tab fails the same way.
     errorNotice: {
       gap: Spacing.sm,

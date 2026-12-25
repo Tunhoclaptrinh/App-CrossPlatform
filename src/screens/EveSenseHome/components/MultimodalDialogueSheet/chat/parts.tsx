@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { Animated, Platform, Pressable, ScrollView, TouchableOpacity, View } from 'react-native';
+import type { StyleProp, ViewStyle } from 'react-native';
 import type { LucideIcon } from 'lucide-react-native';
 import { AlertTriangle, ArrowLeft, CalendarDays, Check, ChevronRight, Package, Receipt, Sparkles, X } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
@@ -36,7 +37,8 @@ export const IconButton: React.FC<{
   accessibilityState?: { expanded?: boolean };
   /** Small button with a wide touch area, for the row under a message. */
   compact?: boolean;
-}> = ({ styles, icon: Icon, label, onPress, testID, disabled, tone = 'plain', accessibilityState, compact }) => (
+  buttonStyle?: StyleProp<ViewStyle>;
+}> = ({ styles, icon: Icon, label, onPress, testID, disabled, tone = 'plain', accessibilityState, compact, buttonStyle }) => (
   <TouchableOpacity
     testID={testID}
     accessibilityRole="button"
@@ -47,6 +49,7 @@ export const IconButton: React.FC<{
     hitSlop={compact ? HitSlop.xs : undefined}
     style={[
       compact ? styles.footerButton : styles.iconButton,
+      buttonStyle,
       disabled && styles.disabled,
     ]}
   >

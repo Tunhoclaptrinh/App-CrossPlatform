@@ -3,6 +3,7 @@ import { Modal, StyleSheet, TextInput } from 'react-native';
 import TestRenderer, { act } from 'react-test-renderer';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import i18n from '@/i18n';
+import { BorderRadius } from '@/constants';
 import { MultimodalDialogueSheet } from '@/screens/EveSenseHome/components/MultimodalDialogueSheet';
 import type { MultimodalDialogueSheetProps } from '@/screens/EveSenseHome/components/MultimodalDialogueSheet';
 import { jpegRotation } from '@/services/evesense/media';
@@ -179,6 +180,28 @@ test('More retains intent chips for empty captures and draft options once conten
   expect(composer().props.value).toBe('Chia tiền bữa trưa 120000');
 });
 
+test('capture options show Gateway workflows and personal connections without the Gateway management row', async () => {
+  const root = {
+    id: 'gateway-root', name: 'Gateway EveSense', provider: 'gateway' as const,
+    webhookUrl: 'https://gw.example.com/v1/tasks/dispatch', createdAt: '', updatedAt: '',
+  };
+  const onSelectDestination = jest.fn();
+  await mount({
+    onSelectDestination,
+    connections: [
+      root,
+      { ...root, id: 'workflow', name: 'So thu chi', deviceId: 'phone' },
+      { ...root, id: 'personal', name: 'Thu chi ca nhan', provider: 'make', webhookUrl: 'https://hook.eu1.make.com/personal' },
+    ],
+  });
+  await act(async () => find('chat-routing-details').props.onPress());
+  expect(find('destination-gateway-root')).toBeUndefined();
+  expect(find('destination-personal')).toBeDefined();
+  expect(find('destination-device')).toBeDefined();
+  await act(async () => find('destination-workflow').props.onPress());
+  expect(onSelectDestination).toHaveBeenCalledWith('workflow');
+});
+
 test('opening the chat leaves the keyboard down until the field or a writing tile is used', async () => {
   await mount();
   const field = view.root.findAllByType(TextInput).find(node => node.props.testID === 'capture-note')!;
@@ -298,11 +321,11 @@ test('compact draft card shows type chip, filled rows only, compact add chips, d
   expect(view.root.findAll(node => typeof node.type === 'string' && node.props.testID === 'options-panel')).toHaveLength(1);
   await act(async () => view.root.findByType(Modal).props.onRequestClose());
 
-  // Action row has full-width send button (48dp) and 48dp circular menu button opening SendPanel.
+  // Send can grow with the label. The circular menu keeps its 48dp touch target.
   const sendButton = find('confirm-capture');
   const sendMenu = find('send-menu');
   expect(sendButton.props.disabled).toBe(false);
-  expect(StyleSheet.flatten(sendButton.props.style)).toMatchObject({ height: 48 });
+  expect(StyleSheet.flatten(sendButton.props.style)).toMatchObject({ height: 'auto', minHeight: 48, borderRadius: BorderRadius.pill });
   expect(StyleSheet.flatten(sendMenu.props.style)).toMatchObject({ width: 48, height: 48 });
   expect(sendMenu.props.accessibilityLabel).toBe('Cách gửi khác');
   await act(async () => sendMenu.props.onPress());

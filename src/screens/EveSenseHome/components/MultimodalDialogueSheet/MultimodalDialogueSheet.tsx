@@ -51,6 +51,7 @@ import { captureFieldsError, hasCaptureFieldContent, mergeCaptureFields, standar
 import { historyFor, recordTurn, type ChatTurn } from '@/services/evesense/chatTurns';
 import { formatVnd, frequentAmounts, maskSensitive, matchSlashCommands, parseAmountDigits } from '@/services/evesense/captureText';
 import { jpegRotation, parseImageDataUri } from '@/services/evesense/media';
+import { isGatewayWorkflowSignedOut } from '@/services/evesense/gatewayWorkflowAccess';
 import { readSharedFiles, type SharedFiles } from '@/services/evesense/nativeMedia';
 import type { SharedContent } from '@/services/device/shareIn';
 import type { ImageAttachment } from '@/services/evesense/media';
@@ -73,7 +74,7 @@ import {
   withAnswer,
   withoutEmptyRequired,
 } from './sendState';
-import { staysOnDevice } from '../../captureDestination';
+import { isCaptureDestination, staysOnDevice } from '../../captureDestination';
 import { useDialogueDraft } from './useDialogueDraft';
 import { CapturePhotoViewer } from '../CapturePhotoViewer';
 import { missingCaptureInput } from '../../captureRequirements';
@@ -462,7 +463,8 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
   });
   const canCommitNote = !busy && Boolean(inputQuestion.trim()) && !media.audioBusy && !media.picking;
   const recording = media.phase !== 'idle' && !media.dictating;
-  const cloudConnections = connections.filter(item => item.provider !== 'device');
+  const availableConnections = connections.filter(item => isCaptureDestination(item) && !isGatewayWorkflowSignedOut(item));
+  const cloudConnections = availableConnections.filter(item => item.provider !== 'device');
 
   // On-device pre-routing. Cloud AI keeps its rule: no local reading at all.
   const taskLocked = installed.some(task => task.name === selectedTask?.name);
@@ -1879,7 +1881,7 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
                           : 'evesense.chat.sendNow',
                       )}
                       variant="primary"
-                      borderRadius={BorderRadius.md}
+                      borderRadius={BorderRadius.pill}
                       leftIcon={completed ? <Check size={16} color={styles.onPrimary} /> : <SendHorizontal size={16} color={styles.onPrimary} />}
                       loading={isTransmitting}
                       disabled={!completed && !canSend}
@@ -2117,7 +2119,7 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
           {panel === 'options' && (
             <OptionsPanel
               styles={styles}
-              connections={connections}
+              connections={availableConnections}
               selectedConnectionId={selectedConnectionId ?? boundConnection?.id}
               local={local}
               onSelectDestination={onSelectDestination}

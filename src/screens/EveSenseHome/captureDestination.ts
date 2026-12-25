@@ -9,9 +9,22 @@ import type { QueuedOfflineEvent } from '@/services/evesense';
 import { plannedSend } from '@/services/evesense/captureText';
 import { templateProviders } from '@/screens/TemplateDetails/TemplateDetailsScreen';
 import { connectionForTemplate } from '@/screens/QuickTaskEditor/destinationByTemplate';
+import { isGatewayWorkflowSignedOut } from '@/services/evesense/gatewayWorkflowAccess';
+import { gatewayAccountBase } from '@/services/evesense/gatewayAccount';
+import { gatewayAdminBase } from '@/services/evesense/gatewayAdmin';
 
 /** The phone itself, picked as a one-off destination in the chat. */
 export const DEVICE_DESTINATION = 'device';
+
+/** An unpaired Gateway root is the management connection. The default workflow
+ * can share its dispatch URL, so identify that workflow by its pairing data. */
+export function isCaptureDestination(connection: AutomationConnection): boolean {
+  if (connection.provider !== 'gateway' || connection.deviceId || connection.pairedAt || connection.gatewayAccountId) {
+    return true;
+  }
+  const base = gatewayAdminBase(connection.webhookUrl);
+  return !base || gatewayAccountBase(base) !== base;
+}
 
 /**
  * How this capture is processed. Picking the phone keeps it on the device;
@@ -58,13 +71,14 @@ export function resolveCaptureConnection({
   connections: AutomationConnection[];
 }): AutomationConnection | undefined {
   if (mode === 'edge_local') return undefined;
-  if (destinationId) return connections.find(connection => connection.id === destinationId);
+  const destinations = connections.filter(isCaptureDestination);
+  if (destinationId) return destinations.find(connection => connection.id === destinationId);
   if (selectedTask && tasks.some(task => task.id === selectedTask.id)) {
-    return connections.find(connection => connection.id === selectedTask.connectionId);
+    return destinations.find(connection => connection.id === selectedTask.connectionId);
   }
   if (selectedTask && !selectedTask.connectionId) {
     // No own destination: only a kind the template ships for, never the first connection.
-    return connectionForTemplate(templateProviders(selectedTask.templateId), connections);
+    return connectionForTemplate(templateProviders(selectedTask.templateId), destinations);
   }
   return defaultConnection(connections);
 }
@@ -73,7 +87,7 @@ export function resolveCaptureConnection({
 export function defaultConnection(connections: AutomationConnection[]) {
   return (
     connections.find(connection => connection.provider === 'make') ??
-    connections.find(connection => connection.provider !== 'device')
+    connections.find(connection => connection.provider !== 'device' && isCaptureDestination(connection) && !isGatewayWorkflowSignedOut(connection))
   );
 }
 

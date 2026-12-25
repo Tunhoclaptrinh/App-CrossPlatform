@@ -1,5 +1,5 @@
 import React from 'react';
-import { AppState, Share } from 'react-native';
+import { AppState, Dimensions, Share } from 'react-native';
 import TestRenderer, { act } from 'react-test-renderer';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import i18n from '@/i18n';
@@ -32,13 +32,11 @@ jest.mock('@/services/security', () => ({
   deleteConnectionSecrets: (id: string) => mockSecurity.deleteConnectionSecrets(id),
   migrateConnectionSecrets: (connections: unknown[]) => mockSecurity.migrate(connections),
 }));
-const mockPing = jest.fn();
 const mockQueue = jest.fn(async (): Promise<unknown[]> => []);
 const mockRunDue = jest.fn();
 const mockOutbox: { listeners: Array<() => void> } = { listeners: [] };
 jest.mock('@/services/evesense', () => ({
   ...jest.requireActual('@/services/evesense'),
-  testConnectionPing: (...args: unknown[]) => mockPing(...args),
   runDueDeliveries: (...args: unknown[]) => mockRunDue(...args),
   offlineQueue: { getQueue: () => mockQueue() },
   onOutboxChanged: (listener: () => void) => {
@@ -224,21 +222,6 @@ describe('ConnectionManager branches', () => {
     expect(mockQueue.mock.calls.length).toBeGreaterThanOrEqual(2);
   });
 
-  test('a form ping without a signing secret sends none, and shows a testing state meanwhile', async () => {
-    mockSecurity.generateSecret.mockRejectedValue(new Error('cryptoUnavailable'));
-    const ping = defer<{ success: boolean; message: string }>();
-    mockPing.mockReturnValueOnce(ping.promise);
-    await mount();
-    await press(button('Make.com'));
-    act(() => { button(t('evesense.connections.testPing')).props.onPress(); });
-    const testing = button(t('evesense.connections.testing'));
-    expect(testing.props.disabled).toBe(true);
-    expect(mockPing).toHaveBeenCalledWith(expect.objectContaining({ signingSecret: undefined, authHeaderKey: undefined, authHeaderValue: undefined }));
-    await act(async () => { ping.resolve({ success: false, message: 'HTTP 410' }); });
-    expect(strings()).toContain('HTTP 410');
-    expect(button(t('evesense.connections.testPing'))).toBeDefined();
-  });
-
   test('confirming a delete with nothing selected does nothing', async () => {
     await mount([conn('a')]);
     const dialog = all(props => props.title === t('evesense.connections.deleteConfirm') && typeof props.onConfirm === 'function')[0];
@@ -253,20 +236,15 @@ describe('ConnectionManager branches', () => {
     expect(all(props => props.title === t('evesense.connections.deleteConfirm') && 'visible' in props)[0].props.visible).toBe(false);
   });
 
-  test('cards show the generic provider, an E2EE badge and a testing label', async () => {
-    const pending = defer<{ success: boolean; message: string }>();
-    store.testConnection.mockReturnValueOnce(pending.promise);
+  test('cards show the generic provider and an E2EE badge without manual testing', async () => {
     await mount([conn('g', { provider: 'mystery' as never, encryptionEnabled: true, webhookUrl: 'https://gw.example.org/x' })]);
     const texts = strings();
     expect(texts).toContain('E2EE');
     expect(texts.some(value => value.endsWith(' · gw.example.org'))).toBe(true);
-    act(() => { byId('test-connection-g').props.onPress(); });
-    expect(byId('test-connection-g').props.title).toBe(t('evesense.connections.testing'));
-    await act(async () => { pending.resolve({ success: true, message: 'ok' }); });
-    expect(byId('test-connection-g').props.title).toBe(t('evesense.connections.testPing'));
+    expect(all(props => props.testID === 'test-connection-g')).toHaveLength(0);
   });
 
-  test('health shows waiting items, the stored test message, or the generic state', async () => {
+  test('health shows waiting items and successes while hiding failures', async () => {
     mockQueue.mockImplementation(async () => [{ id: 'q1', taskId: 'none', status: 'pending' }, { id: 'q2', taskId: 'none', status: 'failed' }]);
     await mount([conn('a')]);
     expect(health('a')).toContain(t('evesense.connections.health.queued', { count: 2 }));
@@ -274,16 +252,20 @@ describe('ConnectionManager branches', () => {
     mockQueue.mockImplementation(async () => []);
     mockHistory.mockImplementation(async () => [
       { destination: 'Hook c', timestamp: '2026-12-13T00:00:00.000Z', processingState: 'remote_error' },
+      { destination: 'Hook d', timestamp: '2026-12-13T00:00:00.000Z', processingState: 'completed' },
     ]);
     await mount([
       conn('ok', { lastTestStatus: 'success', lastTestedAt: NOW, lastTestMessage: 'Reached Make' }),
       conn('bad', { lastTestStatus: 'failed', lastTestedAt: NOW, lastTestMessage: 'HTTP 500' }),
       conn('c', { lastTestStatus: 'success', lastTestedAt: NOW, lastTestMessage: 'Old success' }),
+      conn('d', { lastTestStatus: 'failed', lastTestedAt: NOW, lastTestMessage: 'Old failure' }),
     ]);
     expect(health('ok')).toContain('Reached Make');
-    expect(health('bad')).toContain('HTTP 500');
-    expect(health('c')).toContain(t('evesense.connections.health.error'));
-    expect(health('c')).not.toContain('Old success');
+    expect(all(props => props.testID === 'connection-health-bad')).toHaveLength(0);
+    expect(all(props => props.testID === 'connection-health-c')).toHaveLength(0);
+    expect(strings()).not.toContain('Old success');
+    expect(health('d')).toContain(t('evesense.connections.health.ok'));
+    expect(strings()).not.toContain('Old failure');
   });
 });
 
@@ -527,6 +509,25 @@ describe('AdvancedSettingsScreen branches', () => {
     expect(has('toggle-extensions')).toBe(false);
     expect(has('toggle-workflows')).toBe(false);
     expect(all(props => props.title === 'Shake for a quick action' && 'subtitle' in props)).not.toHaveLength(0);
+  });
+
+  test('large text moves a module badge under the complete description', async () => {
+    const originalDimensions = Dimensions.get.bind(Dimensions);
+    const dimensions = jest.spyOn(Dimensions, 'get').mockImplementation(key =>
+      key === 'window' ? { ...originalDimensions(key), width: 400, fontScale: 1.3 } : originalDimensions(key),
+    );
+    try {
+      await mount();
+      await search('Shake for a quick action');
+
+      const [row] = all(props => props.title === 'Shake for a quick action' && 'subtitle' in props);
+      expect(row.props.trailing).toBeUndefined();
+      expect(row.props.numberOfLinesTitle).toBe(0);
+      expect(strings()).toContain(t('evesense.advanced.module.ext-shake-sensor.description'));
+      expect(strings()).toContain(t('evesense.advanced.runtimeLocal'));
+    } finally {
+      dimensions.mockRestore();
+    }
   });
 });
 

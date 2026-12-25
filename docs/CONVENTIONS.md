@@ -1,5 +1,27 @@
 # Quy Chuẩn Lập Trình & Bảo Trì (Code Conventions & Maintenance Rules)
 
+Các góc bo và nút trong màn chat ghi nhận dùng style cục bộ. Nút trường bản nháp cho phép xuống dòng và giữ nhãn trợ năng cùng vùng chạm khi chữ lớn.
+
+Gateway trong `server/` xác thực mã và khóa thiết bị trong registry của workflow trên mỗi lần gửi. Một workflow có một webhook đích riêng. Phiên Google dùng chung trong cùng Gateway, quyền và khóa thiết bị giới hạn theo workflow. Bản sao cấu hình giữ kết nối và các tác vụ tham chiếu, bỏ thông tin xác thực ghép nối để mỗi máy được cấp mã riêng.
+
+Trang `/dashboard` giữ cùng tiền tố với API Gateway. Trang web và app dùng phiên Google của `GATEWAY_OWNER_EMAIL` để quản trị Gateway. Giữ bearer trong bộ nhớ của trang và chỉ giữ mã hoàn tất OAuth tạm thời trong `sessionStorage` khi trình duyệt chuyển trang. Bản xem trước HTTP chỉ phục vụ giao diện. Hiển thị dữ liệu thiết bị bằng nút văn bản hoặc thuộc tính văn bản của DOM.
+
+Mã QR lời mời được tạo cục bộ trong Gateway từ link ghép nối và chỉ trả cùng phản hồi quản trị. Dùng tệp PNG dạng data URL để tránh đưa link mời vào URL ảnh hoặc gửi qua dịch vụ QR bên ngoài.
+
+Trong app, nút Chia sẻ lời mời hiển thị link. Đặt dòng QR code ngay trên link, mở ảnh QR trong bảng riêng khi người dùng bấm và giữ nội dung chia sẻ khi đóng bảng.
+
+Lời mời Gateway gắn một Gmail đã xác minh với một yêu cầu thiết bị trong workflow. Chỉ lưu kết nối gửi sau khi Gateway xác nhận chủ nhóm đã cấp sẵn quyền trong lời mời hoặc đã duyệt yêu cầu. Nếu có đúng một kết nối chưa ghép với cùng địa chỉ gửi, hoàn tất ghép trên kết nối đó để giữ đích của hàng đợi và tác vụ. Thu hồi theo mã máy và xóa toàn bộ thiết bị của tài khoản là hai thao tác riêng trong cùng workflow.
+
+Trục xuất xóa bản ghi thiết bị và các lời mời đã gắn với chúng. Lời mời chưa xác minh giữ thời hạn ban đầu. Xóa dấu chặn email cũ khi nâng cấp mà không khôi phục khóa thiết bị trước đây. Email xác minh quyền gửi của EveSense, độc lập với quyền truy cập bảng tính.
+
+Gateway trả mã lỗi ngắn cho các lỗi cấu hình gửi email đã biết. App dịch mã này trong màn ghép nối. Không chuyển phản hồi thô của nhà cung cấp email vì có thể chứa địa chỉ người nhận.
+
+Thẻ Gateway dùng loại thiết bị được khai báo khi ghép nối, hoặc suy từ tên khi thiếu dữ liệu cũ. Hiện tên Gateway trong thẻ để định danh nơi gửi. Dùng toàn bộ mã máy trong hộp xác nhận thu hồi. Lịch sử và yêu cầu chờ duyệt nằm ngoài số thiết bị được cấp quyền.
+
+Ô email mời nằm gần đầu màn quản lý Gateway. Dùng viền rõ, nhãn và gợi ý định dạng email ngay trong ô để dễ tìm trên nền sáng hoặc tối.
+
+Quản lý thiết bị theo Gateway và đặc tả trong `doc_BA/07_API_Data_EveSense.md`. Phiên quản trị trong app dùng HTTPS, khóa người dùng nhập nằm trong bộ nhớ của màn hình và được xóa khi đóng. Dùng ID đầy đủ để nhận diện máy. Sau thu hồi, đọc lại danh sách từ Gateway. Chỉ chia sẻ link ghép nối do đúng Gateway trả về. Trang quản trị web mở ở `/dashboard` trên cùng máy chủ, không đính kèm khóa.
+
 ## Bộ chọn luồng GPT-4o mini — 22/12/2026
 
 - Chỉ Cloud AI và Hybrid, không bao giờ "Trên thiết bị"; chỉ đọc nội dung đã chốt
@@ -48,6 +70,9 @@
 
 ## Hoàn thiện UI & QA — 22/12/2026
 
+- Bộ chọn chế độ xử lý hiển thị mô tả theo giá trị `routingMode` đang chọn trong store.
+- Hình thỏ cho trạng thái trống của Lần gửi, Hồ sơ và Trên máy nằm trong thư mục assets của màn Hoạt động. Đặt hình và hướng dẫn trực tiếp trên nền màn hình. Màn truyền hình cho từng panel để thông báo tìm kiếm và lỗi đọc giữ cách hiển thị riêng.
+- Trong danh sách mô-đun ở Nâng cao, dùng `SoftIcon` để đồng bộ với màn Ghi nhận. Nhãn môi trường dùng màu trung tính và tăng chiều cao theo chữ. Khi màn hẹp hoặc chữ lớn, đặt nhãn dưới mô tả.
 - Thẻ kết nối lỗi: hiện đủ lỗi (tối đa 3 dòng) kèm câu hướng dẫn; trạng thái và nút
   "Gửi thử" xếp dọc khi lỗi để không bên nào bị ép.
 - Form kết nối: ô Header và API Key xếp dọc. Nút phá hủy đứng cạnh nút chính dùng
@@ -980,6 +1005,7 @@ ui-archive-refinement-2026-11-05;31suites/324tests and workspace17 pass.
 
 ## Home appearance ("Giao diện của tôi", 2026-12-10)
 
+- Nút mở lại phần giới thiệu ở góc trên trái màn Ghi nhận dùng linh vật `JadeRabbit` và giữ vùng chạm của nút trên thanh tiêu đề.
 - State: `useAppStore.homeAppearance` (`scene`, `mascot`, `showProfiles`, `showTasks`), changed with `setHomeAppearance(patch)`. Types and the storage parser live in `src/types/appearance.ts`; the store version is unchanged because missing values fall back to defaults. Reset with the theme settings and included (optional) in configuration backups.
 - UI: `src/screens/EveSenseShared/appearance/` (`AppearanceSheet`, `SceneBackdrop`, `JadeRabbit`, scene palettes with light and dark variants). Opened from the palette button on Capture and from Settings.
 - Accent, corner preset (including the pill preset), control size, surface style and light/dark reuse the existing theme settings; do not add parallel ones.
@@ -1012,7 +1038,7 @@ ui-archive-refinement-2026-11-05;31suites/324tests and workspace17 pass.
 ### Tab screens (2026-12-10)
 
 - Activity, Library and Settings headers lead with a `SoftIcon`; row and tile icons use the same single accent (no per-category rainbow on these tabs).
-- `SceneBanner` (EveSenseShared/appearance) is the shared scenery card: weekly sent count on Activity (local saves excluded), suggested template on Library. It follows the chosen scene and mascot.
+- `SceneBanner` (EveSenseShared/appearance) is the shared scenery card. Activity shows the 7-day send count in Lần gửi (local saves excluded), the record count in Hồ sơ and the queue count in Trên máy. Library shows a suggested template. Each banner follows the chosen scene and mascot.
 - Settings order: personalisation and widget, capture, connections (+ add link), display, experience, data, about.
 
 ## Capture chat (2026-12-10)
@@ -1219,3 +1245,27 @@ Dọn sót vòng 5 (mục E): chi tiết hồ sơ chỉ hiện 8 ký tự đầu
 Metadata đã xác nhận chọn tác vụ đã cài đúng mẫu, giữ nguyên đích; chưa cài thì tái dùng `selectTemplate` hiện có. Nhả mic trước khi mở màn xem lại, vẫn cần người dùng bấm gửi ở đó. Lệnh Hoạt động mở tab hiện có, mới nhất ở trên, không thêm route/lọc ngày. Không đổi điều hướng, service dispatch hoặc Core.
 
 Mặc định từ khóa tắt; cấu hình cũ giữ nguyên qua merge hiện có. Chưa kiểm nhận dạng tiếng Việt trên máy thật nên giữ nhãn chưa hỗ trợ, dùng chạm vòng tròn làm chính. Tất cả nút Dừng/Nghe tiếp/Thoát/Xem lại còn đủ; hành động phụ là liên kết, hoạt ảnh tuân Giảm chuyển động. Test mới: `smart-speaker`, `smart-speaker-sheet`, `speaker-home-integration`, `speaker-microphone-integration`; log local ở workspace `.local/smart-speaker-2026-12-12/`.
+## Google Gateway account
+
+- Keep Gateway account sessions in the unified app store without AsyncStorage persistence. Match the session to the exact Gateway HTTPS base (including the proxy prefix) before sending a bearer token.
+- The production account screen signs in with Google OAuth or Firebase email/password. Submit passwords directly to Firebase over HTTPS. Exchange the Firebase ID token for a Gateway session only after a project-scoped Firebase account lookup confirms the Gmail is verified. Prefix Firebase account identifiers to preserve existing Google and device IDs. Assign owner permissions on the Gateway when either provider verifies the configured owner Gmail. Device management opens a dedicated screen by local connection ID, reuses sign-in at the canonical Gateway base, and resumes device management on return.
+- Use a single settings action on each connection card for editing and confirmed local removal. Put the shared paste-link action beside add below the list. Notify users when a connection test fails and keep historical failures off the cards.
+- Group saved Gateway workflows by canonical Gateway base. Put one device management action on the group card and choose the device registry within the management screen. Each workflow row opens read-only device details and offers confirmed local removal. Keep re-pairing on the row for revoked devices.
+- Keep the sign-in and registration forms on the dedicated Gateway authentication route. Pass the normalized Gateway base from the Account screen, show a success toast, and return to Account to display workflows. The Google callback opens the app with a parameterless link. Keep the finish handle in memory and resume on foreground. Nested pairing and admin forms keep their existing inline sign-in context.
+- Use the existing EveSense app icon and high-contrast outlined `AppInput` fields on both authentication tabs. Scope the layout and appearance to `src/screens/Auth`.
+- The dedicated Gateway authentication screen uses a full-bleed background and a standalone, accessible back button inside the safe area.
+- Give authentication tab labels the full width of their controls and fit them on one line. The registration action uses the localized **Create account** label.
+- Place the web management link above the Account screen's Workflow card and the refresh action beside the heading. Put device actions to the right of each workflow row. Confirm local removal and reuse connection deletion and secret cleanup. Keep the Gateway workflow listed so the device can reconnect.
+- The Gateway Account screen uses the themed Settings pill header with the accessible back action to the left of the title.
+- Use the public account Gateway configured in `src/screens/Auth/accountGatewayConfig.ts` for account sign-in. The issuer exchanges short-lived, single-use grants with configured Gateway peers over HTTPS. Each peer checks its configured issuer and grants access using its own owner and workflow memberships. Keep peer sessions in memory and revoke them along with the primary session on app sign-out.
+- Assign new connections to the active verified Gmail and issuer. Move account-owned connections out of the active list during sign-out while preserving their IDs and device vault entries. Match older pairings by the account's device list and exact dispatch URL. Restore local connections on sign-in to the same account and keep a capture bound to its original destination.
+- Sync connection IDs, names, provider types and canonical paired Gateway dispatch URLs to the account Gateway. Keep webhook credentials and device tokens on the device. Synced descriptions on new devices are visible but stay outside the runnable list until the user configures or pairs them.
+- Connections also displays authorized Gateway workflows that have never been paired on this device. Group them under the Gateway with an explicit pairing action and omit duplicate synced rows.
+- The Gateway card settings icon opens the existing connection editor. For cards without saved Gateway settings, prefill the dispatch URL and create the connection only on Save. The separate device management link resolves against the matching signed-in Gateway session even when no connection has been paired.
+- Capture destination pickers and routing exclude unpaired Gateway management roots. Use pairing metadata to keep the default workflow selectable at the same dispatch URL.
+- Gateway registration uses Gmail, password and confirmation, with Firebase email verification. Remember me writes only after verified sign-in, using the Android Keystore-backed vault for the latest credentials per Gateway. Keep passwords out of the app store and configuration backups. Delete the saved entry when the option is turned off.
+- Connection cards and editors omit manual test actions. Saving and pairing still run the existing connection check.
+- Remove a saved Gateway root only when its exact Gateway base has no remaining paired or account-bound workflow and the root has no independent authentication or successful test. Version 3 of the persisted store applies this cleanup to old signed-out workflows and clears their vault secrets after persisting the migration.
+- Open the web dashboard from an app session with a one-use handoff in the URL fragment. The Gateway compares the Gmail verified by Google or Firebase on that session with `GATEWAY_OWNER_EMAIL`. Clear the fragment before exchange. Enter the optional Gateway admin key on the HTTPS dashboard and submit it in a same-origin POST. Dashboard sessions from the handoff or key are scoped to admin APIs and stay in browser memory.
+- Separate **Đăng nhập** and **Tiếp tục với Google** with a centered **Hoặc** on the signed-out dashboard. The app sign-in link accepts only a canonical HTTPS Gateway base and an optional valid workflow ID. On success the app uses the existing dashboard handoff. Open the admin-key form from **Thử cách khác** and clear the key when returning to the sign-in options.
+- Exchange the Google OAuth code and read verified Gmail from Google on the Gateway. Use the account identifier on device claims. Require owner approval before issuing credentials for each device. The deployable Gateway issues Google invitations and keeps previously issued device credentials valid. The app can still pair with older servers using their existing invitation protocol.

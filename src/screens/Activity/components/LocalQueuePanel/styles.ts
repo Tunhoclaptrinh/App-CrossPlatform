@@ -5,6 +5,7 @@ import type { ThemeColors } from '@/constants/colors';
 export const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
     root: { gap: Spacing.md },
+    empty: { gap: Spacing.sm },
     bar: {
       flexDirection: 'row',
       alignItems: 'center',

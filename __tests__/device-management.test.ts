@@ -241,4 +241,18 @@ describe('follow-ups for a refused (revoked) device', () => {
     expect(saved.lastTestHttpStatus).toBeUndefined();
     expect(saved.revokedAt).toBeUndefined();
   });
+
+  it('a backup keeps the Gateway destination but does not clone a paired identity', () => {
+    const state = {
+      ...useAppStore.getState(),
+      connections: [{ ...gw, deviceName: 'Pixel', authHeaderValue: 'device-token',
+        encryptionEnabled: true, encryptionKey: 'key', signingSecret: 'secret' }],
+      quickTasks: [],
+    };
+    const saved = parseConfigurationBackup(createConfigurationBackup(state)).configuration.connections[0];
+    expect(saved).toMatchObject({ id: 'g', webhookUrl: gw.webhookUrl, encryptionEnabled: false });
+    for (const key of ['deviceId', 'deviceName', 'authHeaderValue', 'encryptionKey', 'signingSecret']) {
+      expect(saved[key]).toBeUndefined();
+    }
+  });
 });

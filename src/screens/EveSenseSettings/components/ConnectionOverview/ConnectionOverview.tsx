@@ -6,6 +6,7 @@ import { AppText } from '@/components';
 import { useThemeMode } from '@/hooks';
 import { PressableScale } from '@/screens/EveSenseShared';
 import type { AutomationConnection } from '@/types/evesense';
+import { isGatewayWorkflowSignedOut } from '@/services/evesense/gatewayWorkflowAccess';
 import { PROVIDERS, ProviderMark, webhookHost } from './ProviderMark';
 import { createConnectionStyles } from './styles';
 
@@ -33,9 +34,10 @@ export const ConnectionOverview: React.FC<ConnectionOverviewProps> = ({
       {connections.map(connection => {
         const provider = PROVIDERS[connection.provider] ?? PROVIDERS.custom;
         const host = webhookHost(connection.webhookUrl);
-        const state = connection.revokedAt ? 'revoked' : connection.lastTestStatus ?? 'untested';
+        const signedOut = isGatewayWorkflowSignedOut(connection);
+        const state = signedOut ? 'untested' : connection.revokedAt ? 'revoked' : connection.lastTestStatus ?? 'untested';
         const detail = [provider.name, host].filter(Boolean).join(' · ');
-        const status = connection.revokedAt
+        const status = signedOut ? t('evesense.delivery.errors.gatewaySignedOut') : connection.revokedAt
           ? t('evesense.device.revokedShort')
           : t(`evesense.settings.connectionState.${state}`);
         return (

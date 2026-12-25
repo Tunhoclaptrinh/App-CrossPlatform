@@ -116,7 +116,6 @@ const choose = async (value: Segment) => {
   });
 };
 const byTestId = (id: string) => root().findAll(node => node.props.testID === id, { deep: false });
-const textOf = (id: string) => React.Children.toArray(byTestId(id)[0].props.children).join('');
 const dialog = () => root().findAll(node => node.props.confirmText === i18n.t('evesense.delivery.clearHistory') && 'visible' in node.props, { deep: false })[0];
 const history = () => root().findByType(DispatchHistoryPanel);
 const emit = async (event: string) => {
@@ -163,14 +162,15 @@ describe('counts on the segment badges', () => {
     ]);
     await render();
     expect(badge('sent')).toBe(4);
-    expect(textOf('activity-week-summary')).toBe(i18n.t('evesense.activity.weekSummary', { count: 2 }));
+    expect(byTestId('activity-banner')[0].props.title).toBe(i18n.t('evesense.activity.weekTitle', { count: 2 }));
+    expect(byTestId('activity-banner')[0].props.subtitle).toBe(i18n.t('evesense.activity.weekSubtitle'));
   });
 
   it('falls back to zero when the journal cannot be read', async () => {
     readHistory.mockRejectedValue(new Error('corrupt'));
     await render();
     expect(badge('sent')).toBeUndefined();
-    expect(textOf('activity-week-summary')).toBe(i18n.t('evesense.activity.weekSummary', { count: 0 }));
+    expect(byTestId('activity-banner')[0].props.title).toBe(i18n.t('evesense.activity.weekTitle', { count: 0 }));
     expect(actions()!.map(item => item.id)).toEqual(['history-refresh']);
     expect(action('history-refresh').disabled).toBe(false);
   });
@@ -278,7 +278,7 @@ describe('archive segment', () => {
     // The archive banner counts records, not sends (one send in history, zero records).
     expect(byTestId('activity-banner')[0].props.title).toBe(i18n.t('evesense.activity.archiveStatTitle', { count: 0 }));
     expect(byTestId('activity-banner')[0].props.subtitle).toBe(i18n.t('evesense.activity.archiveStatSubtitle'));
-    expect(byTestId('activity-week-summary')).toHaveLength(0);
+    expect(byTestId('activity-banner')[0].props.subtitle).not.toBe(i18n.t('evesense.activity.weekSubtitle'));
     expect(actions()).toBeUndefined();
   });
 

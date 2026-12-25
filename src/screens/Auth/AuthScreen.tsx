@@ -4,7 +4,6 @@ import {
   ShieldCheck,
   Lock,
   Mail,
-  User,
   Fingerprint,
   Sliders,
   Check,
@@ -48,7 +47,6 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ navigation }) => {
   } = useAppStore();
 
   const [authMode, setAuthMode] = useState<AuthMode>('signin');
-  const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -90,11 +88,6 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ navigation }) => {
     }
 
     if (authMode === 'signup') {
-      if (!fullName.trim()) {
-        haptics.warning();
-        toast.show('warning', 'Vui lòng nhập Họ và Tên của bạn!');
-        return;
-      }
       if (password !== confirmPassword) {
         haptics.error();
         toast.show('error', 'Mật khẩu xác nhận không trùng khớp!');
@@ -125,7 +118,6 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ navigation }) => {
       // 4. Assemble Raw Payload
       const rawPayload = JSON.stringify({
         email: email.trim(),
-        fullName: authMode === 'signup' ? fullName.trim() : undefined,
         passwordHash,
         action: authMode,
         timestamp: new Date().toISOString(),
@@ -175,7 +167,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ navigation }) => {
 
       setUser({
         id: packetData.tokenPayload?.sub || 'usr_demo',
-        name: authMode === 'signup' ? fullName.trim() : email.split('@')[0],
+        name: email.trim().split('@')[0],
         email: email.trim(),
       });
 
@@ -197,7 +189,6 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ navigation }) => {
     email,
     password,
     confirmPassword,
-    fullName,
     authMode,
     securityConfig,
     setLatestCryptoPacket,
@@ -309,17 +300,6 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ navigation }) => {
 
       {/* 4. Main Authentication Form */}
       <AppCard style={styles.formCard}>
-        {authMode === 'signup' && (
-          <AppInput
-            label="Họ và Tên"
-            placeholder="Nguyễn Văn A"
-            value={fullName}
-            onChangeText={setFullName}
-            leftIcon={<User size={18} color={themeColors.textSecondary} />}
-            autoCapitalize="words"
-          />
-        )}
-
         <AppInput
           label="Địa chỉ Email"
           placeholder="name@company.com"

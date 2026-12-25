@@ -32,7 +32,17 @@ import {
 } from '@/utils/evesense';
 import { testConnectionPing } from '@/services/evesense';
 import { isGatewayRefusal, onGatewayRevoked } from '@/services/evesense/deviceRevocation';
+import { includeUnusedGatewayRoots, isGatewayAccountDestination, setGatewayWorkflowAccessReader } from '@/services/evesense/gatewayWorkflowAccess';
+import { accountForGateway, gatewayAccountBase, gatewayAccountSessions } from '@/services/evesense/gatewayAccount';
+import { gatewayAdminBase } from '@/services/evesense/gatewayAdmin';
+import type { GatewayAccount, GatewayAccountDevice } from '@/services/evesense/gatewayAccount';
+import {
+  exchangeAccountConnections, ownerForAccount, parseAccountConnectionChanges, partitionAccountConnections,
+  queueAccountConnectionChange, sameConnectionOwner,
+} from '@/services/evesense/accountConnections';
+import type { AccountConnectionChange, AccountConnectionProfile } from '@/services/evesense/accountConnections';
 import { parseConfigurationBackup, pickConfiguration } from '@/services/evesense/configurationBackup';
+import { deleteConnectionSecrets } from '@/services/security/connectionSecrets';
 import type { AccentColor } from '@/constants/colors';
 import { DEFAULT_HOME_APPEARANCE, parseHomeAppearance, type HomeAppearance } from '@/types/appearance';
 import type { RadiusPreset, ControlSizeKey } from '@/constants/theme';
@@ -89,6 +99,10 @@ export interface AppStoreState {
 
   // Automation Connections (Make.com, n8n, Zapier, Custom, Device)
   connections: AutomationConnection[];
+  parkedConnections: AutomationConnection[];
+  accountConnectionChanges: AccountConnectionChange[];
+  accountConnectionProfiles: AccountConnectionProfile[];
+  syncAccountConnections: () => Promise<void>;
   saveConnection: (input: SaveConnectionInput) => Promise<string>;
   removeConnection: (id: string) => Promise<void>;
   testConnection: (id: string) => Promise<{ success: boolean; message: string }>;
@@ -174,6 +188,9 @@ export interface AppStoreState {
 
   // Authentication & User Session
   user: User | null;
+  gatewayAccount: GatewayAccount | null;
+  setGatewayAccount: (account: AppStoreState['gatewayAccount']) => void;
+  signOutGatewayAccount: (account: GatewayAccount, devices: GatewayAccountDevice[]) => Promise<void>;
   setUser: (user: User | null) => void;
   logout: () => void;
 
@@ -204,6 +221,9 @@ export interface AppStoreState {
   clearAssistantMessages: () => void;
 }
 
+// A request already holding a connection snapshot must stop after sign-out removes it.
+const removedGatewayConnections = new Set<string>();
+
 const initializeAppStore: StateCreator<
   AppStoreState,
   [],
@@ -211,6 +231,8 @@ const initializeAppStore: StateCreator<
 > = (setStore, getStore, api) => {
   // Serialize store mutations so failed writes cannot roll back a newer edit.
   let storeWrites: Promise<unknown> = Promise.resolve();
+  let migratedGatewayIds = new Set<string>();
+  const accountSyncs = new Map<string, Promise<void>>();
   const mutateStore = <T,>(
     mutation: () => { nextState: Partial<AppStoreState>; result: T; rollbackState?: Partial<AppStoreState> },
   ): Promise<T> => {
@@ -220,13 +242,22 @@ const initializeAppStore: StateCreator<
       }
       const previousTasks = getStore().quickTasks;
       const previousConnections = getStore().connections;
+      const previousParkedConnections = getStore().parkedConnections;
+      const previousAccountChanges = getStore().accountConnectionChanges;
+      const previousAccountProfiles = getStore().accountConnectionProfiles;
+      const previousAccount = getStore().gatewayAccount;
       const previousRoutingMode = getStore().routingMode;
       const { nextState, result, rollbackState } = mutation();
       try {
         await api.setState(nextState);
       } catch {
         try {
-          await api.setState({ quickTasks: previousTasks, connections: previousConnections, routingMode: previousRoutingMode, ...rollbackState });
+          const current = getStore();
+          const account = current.gatewayAccount ?? rollbackState?.gatewayAccount ?? null;
+          const restored = partitionAccountConnections([...previousConnections, ...previousParkedConnections], ownerForAccount(account));
+          await api.setState({ routingMode: previousRoutingMode, ...rollbackState, gatewayAccount: account, quickTasks: previousTasks,
+            ...restored, accountConnectionChanges: previousAccountChanges,
+            accountConnectionProfiles: previousAccount?.token === account?.token ? previousAccountProfiles : current.accountConnectionProfiles });
         } catch {
           // In-memory rollback already happened; report original write failure.
         }
@@ -252,7 +283,10 @@ const initializeAppStore: StateCreator<
       restoreConfiguration: async backup => {
         await mutateStore(() => {
           const nextState = parseConfigurationBackup(backup).configuration;
-          return { nextState, result: undefined, rollbackState: pickConfiguration(getStore()) };
+          const incomingIds = new Set(nextState.connections.map(connection => connection.id));
+          const parked = getStore().parkedConnections.filter(item => !incomingIds.has(item.id));
+          const partitioned = partitionAccountConnections([...nextState.connections, ...parked], ownerForAccount(getStore().gatewayAccount));
+          return { nextState: { ...nextState, ...partitioned }, result: undefined, rollbackState: pickConfiguration(getStore()) };
         });
         await changeLanguage(getStore().language);
       },
@@ -273,6 +307,46 @@ const initializeAppStore: StateCreator<
         result: undefined,
       })),
       connections: [],
+      parkedConnections: [],
+      accountConnectionChanges: [],
+      accountConnectionProfiles: [],
+      syncAccountConnections: () => {
+        const account = getStore().gatewayAccount;
+        const owner = ownerForAccount(account);
+        if (!account || !owner || getStore().storeHydrationStatus !== 'ready') return Promise.resolve();
+        const running = accountSyncs.get(account.token);
+        if (running) return running;
+        const sync = async () => {
+          let changes = getStore().accountConnectionChanges.filter(change => sameConnectionOwner(change.owner, owner)).slice(0, 200);
+          do {
+            let profiles: AccountConnectionProfile[];
+            try {
+              profiles = await exchangeAccountConnections(account, changes);
+            } catch {
+              return;
+            }
+            const confirmed = new Set(changes);
+            changes = await mutateStore(() => {
+              const current = getStore();
+              if (current.gatewayAccount?.token !== account.token) return { nextState: {}, result: [] };
+              const pending = confirmed.size
+                ? current.accountConnectionChanges.filter(change => !confirmed.has(change))
+                : current.accountConnectionChanges;
+              const ownPending = pending.filter(change => sameConnectionOwner(change.owner, owner));
+              const profilesById = new Map(profiles.map(profile => [profile.id, profile]));
+              for (const change of ownPending) {
+                if (change.profile) profilesById.set(change.id, change.profile);
+                else profilesById.delete(change.id);
+              }
+              return { nextState: { accountConnectionChanges: pending,
+                accountConnectionProfiles: [...profilesById.values()] }, result: ownPending.slice(0, 200) };
+            });
+          } while (changes.length && getStore().gatewayAccount?.token === account.token);
+        };
+        const operation = sync().catch(() => undefined).finally(() => { accountSyncs.delete(account.token); });
+        accountSyncs.set(account.token, operation);
+        return operation;
+      },
       saveQuickTask: input => mutateTasks(tasks => {
         const template = getEveSenseTemplate(input.templateId);
         const existing = input.taskId ? tasks.find(task => task.id === input.taskId) : undefined;
@@ -318,6 +392,17 @@ const initializeAppStore: StateCreator<
         const now = new Date().toISOString();
         const id = input.id || generateId('conn');
         const existingIndex = getStore().connections.findIndex(c => c.id === id);
+        const previous = getStore().connections[existingIndex];
+        const owner = ownerForAccount(getStore().gatewayAccount);
+        if (getStore().parkedConnections.some(item => item.id === id) ||
+          (previous?.accountOwner && !sameConnectionOwner(previous.accountOwner, owner))) {
+          throw new QuickTaskError('invalidSettings');
+        }
+        const activeAccount = input.gatewayAccountId && accountForGateway(getStore().gatewayAccount, gatewayAdminBase(input.webhookUrl));
+        if (input.pairedAt && input.gatewayAccountId && (!activeAccount || input.provider !== 'gateway' ||
+          activeAccount.user.id !== input.gatewayAccountId)) {
+          throw new QuickTaskError('invalidSettings');
+        }
         const updatedConn: AutomationConnection = {
           id,
           name: input.name.trim(),
@@ -332,6 +417,9 @@ const initializeAppStore: StateCreator<
           deviceId: input.deviceId?.trim() || (existingIndex >= 0 ? getStore().connections[existingIndex].deviceId : undefined),
           deviceName: input.deviceName?.trim() || (existingIndex >= 0 ? getStore().connections[existingIndex].deviceName : undefined),
           pairedAt: input.pairedAt || (existingIndex >= 0 ? getStore().connections[existingIndex].pairedAt : undefined),
+          gatewayAccountId: input.pairedAt ? input.gatewayAccountId : previous?.gatewayAccountId,
+          gatewaySignedOut: input.pairedAt ? undefined : previous?.gatewaySignedOut,
+          accountOwner: previous?.accountOwner ?? (!previous || input.pairedAt ? owner : undefined),
           // A fresh pairing replaces the refused device credentials.
           revokedAt: input.pairedAt || existingIndex < 0 ? undefined : getStore().connections[existingIndex].revokedAt,
           createdAt: existingIndex >= 0 ? getStore().connections[existingIndex].createdAt : now,
@@ -346,18 +434,27 @@ const initializeAppStore: StateCreator<
           ? getStore().connections.map((c, i) => (i === existingIndex ? updatedConn : c))
           : [...getStore().connections, updatedConn];
         return {
-          nextState: { connections: nextConnections },
+          nextState: { connections: nextConnections,
+            accountConnectionChanges: queueAccountConnectionChange(getStore().accountConnectionChanges, updatedConn) },
           result: id,
         };
       }),
 
       removeConnection: id => mutateStore(() => {
-        const nextConnections = getStore().connections.filter(c => c.id !== id);
-        const nextTasks = getStore().quickTasks.map(t =>
+        const state = getStore();
+        const nextConnections = state.connections.filter(c => c.id !== id);
+        const profile = state.accountConnectionProfiles.find(item => item.id === id);
+        const deleted = state.connections.find(connection => connection.id === id) ??
+          (profile && { ...profile, webhookUrl: '', accountOwner: ownerForAccount(state.gatewayAccount) });
+        const nextTasks = state.quickTasks.map(t =>
           t.connectionId === id ? { ...t, connectionId: undefined } : t,
         );
         return {
-          nextState: { connections: nextConnections, quickTasks: nextTasks },
+          nextState: { connections: nextConnections, quickTasks: nextTasks,
+            accountConnectionProfiles: state.accountConnectionProfiles.filter(item => item.id !== id),
+            accountConnectionChanges: deleted
+              ? queueAccountConnectionChange(state.accountConnectionChanges, deleted, true)
+              : state.accountConnectionChanges },
           result: undefined,
         };
       }),
@@ -516,6 +613,59 @@ const initializeAppStore: StateCreator<
       setIntroSeen: (introSeen: boolean) => set({ introSeen }),
 
       user: null,
+      gatewayAccount: null,
+      setGatewayAccount: gatewayAccount => set(state => {
+        const owner = ownerForAccount(gatewayAccount);
+        const sessions = owner && gatewayAccount ? gatewayAccountSessions(gatewayAccount) : [];
+        let changes = state.accountConnectionChanges;
+        const connections = [...state.connections, ...state.parkedConnections].map(connection => {
+          if (!owner || connection.accountOwner || !connection.gatewayAccountId || !sessions.some(session =>
+            connection.gatewayAccountId === session.user.id && isGatewayAccountDestination(connection, session.base))) {
+            return connection;
+          }
+          const adopted = { ...connection, accountOwner: owner, gatewaySignedOut: undefined };
+          changes = queueAccountConnectionChange(changes, adopted);
+          return adopted;
+        });
+        return { gatewayAccount, ...partitionAccountConnections(connections, owner), accountConnectionChanges: changes,
+          accountConnectionProfiles: sameConnectionOwner(ownerForAccount(state.gatewayAccount), owner)
+            ? state.accountConnectionProfiles : [] };
+      }),
+      signOutGatewayAccount: (account, devices) => mutateStore(() => {
+        const state = getStore();
+        const current = state.gatewayAccount;
+        if (current?.token !== account.token || current.base !== account.base) return { nextState: {}, result: undefined };
+        const owner = { issuer: current.base, email: current.user.email.toLowerCase() };
+        const sessions = gatewayAccountSessions(current);
+        const takingOffline = new Set<string>();
+        const connections = [...state.connections, ...state.parkedConnections];
+        for (const connection of connections) {
+          if (connection.accountOwner) {
+            if (sameConnectionOwner(connection.accountOwner, owner)) takingOffline.add(connection.id);
+            continue;
+          }
+          const session = sessions.find(entry => isGatewayAccountDestination(connection, entry.base));
+          if (!session) continue;
+          const owned = connection.gatewayAccountId
+            ? connection.gatewayAccountId === session.user.id
+            : devices.some(device => device.deviceId === connection.deviceId && device.dispatchUrl === connection.webhookUrl);
+          if (owned) takingOffline.add(connection.id);
+        }
+        includeUnusedGatewayRoots(connections, takingOffline, new Set(sessions.map(session => session.base)));
+        let changes = state.accountConnectionChanges;
+        const saved = connections.map(connection => {
+          if (!takingOffline.has(connection.id) || connection.accountOwner) return connection;
+          const adopted = { ...connection, accountOwner: owner, gatewaySignedOut: undefined };
+          changes = queueAccountConnectionChange(changes, adopted);
+          return adopted;
+        });
+        return {
+          nextState: { gatewayAccount: null, ...partitionAccountConnections(saved), accountConnectionProfiles: [],
+            accountConnectionChanges: changes },
+          rollbackState: { gatewayAccount: current },
+          result: undefined,
+        };
+      }),
       setUser: (user: User | null) => set({ user }),
       logout: () => set({ user: null }),
 
@@ -549,11 +699,25 @@ const initializeAppStore: StateCreator<
     }),
     {
       name: '@app/unified_store',
-      version: 2,
+      version: 3,
       storage: createJSONStorage(() => AsyncStorage),
       migrate: (persistedState, version) => {
-        if (version > 2) throw new QuickTaskError('storageUnavailable');
-        return persistedState as Partial<AppStoreState>;
+        if (version > 3) throw new QuickTaskError('storageUnavailable');
+        const state = persistedState as Partial<AppStoreState>;
+        if (!state || typeof state !== 'object' || Array.isArray(state)) return state;
+        const connections = parseStoredConnections(state.connections);
+        const removed = new Set<string>();
+        const bases = new Set<string>();
+        for (const connection of connections) {
+          if (connection.provider !== 'gateway' || !connection.gatewaySignedOut) continue;
+          removed.add(connection.id);
+          const scope = gatewayAdminBase(connection.webhookUrl);
+          if (scope) bases.add(gatewayAccountBase(scope));
+        }
+        if (!removed.size) return state;
+        includeUnusedGatewayRoots(connections, removed, bases);
+        migratedGatewayIds = removed;
+        return { ...state, connections: connections.filter(connection => !removed.has(connection.id)) };
       },
       merge: (persistedState, currentState) => {
         if (persistedState === undefined) return currentState;
@@ -567,6 +731,7 @@ const initializeAppStore: StateCreator<
         return {
           ...currentState,
           ...stored,
+          gatewayAccount: currentState.gatewayAccount,
           // Installs that only ever had the old default move to Liquid once.
           themeStyle:
             stored.surfaceRevision === undefined && stored.themeStyle === 'apple-glass'
@@ -577,7 +742,9 @@ const initializeAppStore: StateCreator<
           cloudRouterEnabled: stored.cloudRouterEnabled === true,
           quickTasks: parseStoredQuickTasks(stored.quickTasks),
           evidenceArchiveEntries: parseStoredEvidenceArchiveEntries(stored.evidenceArchiveEntries),
-          connections: parseStoredConnections(stored.connections),
+          ...partitionAccountConnections(parseStoredConnections(stored.connections), ownerForAccount(currentState.gatewayAccount)),
+          accountConnectionChanges: parseAccountConnectionChanges(stored.accountConnectionChanges),
+          accountConnectionProfiles: currentState.accountConnectionProfiles,
           voiceSettings: { ...DEFAULT_VOICE_SETTINGS, ...(stored.voiceSettings || {}) },
           gestureSettings: { ...DEFAULT_GESTURE_SETTINGS, ...(stored.gestureSettings || {}) },
           assistantMessages: stored.assistantMessages || [],
@@ -591,7 +758,8 @@ const initializeAppStore: StateCreator<
         cloudRouterEnabled: state.cloudRouterEnabled,
         quickTasks: state.quickTasks,
         evidenceArchiveEntries: state.evidenceArchiveEntries,
-        connections: state.connections,
+        connections: [...state.connections, ...state.parkedConnections],
+        accountConnectionChanges: state.accountConnectionChanges,
         voiceSettings: state.voiceSettings,
         gestureSettings: state.gestureSettings,
         assistantMessages: state.assistantMessages,
@@ -632,6 +800,13 @@ const initializeAppStore: StateCreator<
         return (state, error) => {
           // Ephemeral hydration status must not overwrite storage after a read error.
           setStore({ storeHydrationStatus: error ? 'error' : 'ready' });
+          const migrated = migratedGatewayIds;
+          migratedGatewayIds = new Set<string>();
+          if (!error && migrated.size) {
+            const removed = [...migrated].filter(id => !getStore().connections.some(connection => connection.id === id));
+            for (const id of removed) removedGatewayConnections.add(id);
+            Promise.allSettled(removed.map(id => deleteConnectionSecrets(id)));
+          }
           if (state?.language) changeLanguage(state.language);
         };
       },
@@ -640,6 +815,16 @@ const initializeAppStore: StateCreator<
 };
 
 export const useAppStore = create<AppStoreState>()(initializeAppStore);
+
+setGatewayWorkflowAccessReader(id => {
+  const { connections, parkedConnections, gatewayAccount } = useAppStore.getState();
+  const connection = connections.find(item => item.id === id);
+  if (!connection) return removedGatewayConnections.has(id) || parkedConnections.some(item => item.id === id);
+  if (!connection.accountOwner) return false;
+  if (!sameConnectionOwner(connection.accountOwner, ownerForAccount(gatewayAccount))) return true;
+  return connection.provider === 'gateway' && !!connection.gatewayAccountId &&
+    !accountForGateway(gatewayAccount, gatewayAdminBase(connection.webhookUrl));
+});
 
 // A send refused by the Gateway (401/403) flags the paired device in Settings.
 onGatewayRevoked(id => {

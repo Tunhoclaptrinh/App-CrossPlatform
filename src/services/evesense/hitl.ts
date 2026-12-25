@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { DeviceEventEmitter } from 'react-native';
 import type { AutomationConnection } from '@/types/evesense';
 import { classifyEndpoint, resolveConnection, signedHeaders } from '@/services/security';
+import { isGatewayWorkflowSignedOut } from './gatewayWorkflowAccess';
 
 /** SRS §7.4.1 response a webhook may return to ask the user to choose. */
 export interface HitlRequest {
@@ -148,6 +149,7 @@ export async function sendHitlChoice(
     if (connection?.signingSecret) {
       Object.assign(headers, await signedHeaders(connection.signingSecret, record.eventId, body));
     }
+    if (isGatewayWorkflowSignedOut(connection)) throw new Error('gatewaySignedOut');
     const response = await fetch(record.request.callbackUrl, {
       method: 'POST',
       headers,

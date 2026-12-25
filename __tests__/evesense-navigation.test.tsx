@@ -15,6 +15,7 @@ import { useAppStore } from '@/hooks/useAppStore';
 import type { RootStackParamList } from '@/navigation/types';
 import i18n from '@/i18n';
 import { decryptBackup } from '@/services/security';
+import { getNativeCrypto } from '@/services/security/nativeCrypto';
 import { offlineQueue } from '@/services/evesense';
 import { createConfigurationBackup } from '@/services/evesense/configurationBackup';
 import * as nativeMedia from '@/services/evesense/nativeMedia';
@@ -22,6 +23,7 @@ import type { RecordingPort } from '@/services/evesense/recordingSession';
 import { MultimodalDialogueSheet } from '@/screens/EveSenseHome/components/MultimodalDialogueSheet';
 import { EVE_SENSE_TEMPLATES } from '@/constants/evesenseTemplates';
 import { evidenceArchive } from '@/services/evesense/evidenceArchiveStorage';
+import { ACCOUNT_GATEWAY_URL } from '@/screens/Auth/accountGatewayConfig';
 import type { EvidenceArchiveEntry, SaveQuickTaskInput, SaveConnectionInput } from '@/types/evesense';
 
 const navigation = createNavigationContainerRef<RootStackParamList>();
@@ -101,6 +103,113 @@ beforeEach(async () => {
 afterEach(async () => {
   await act(async () => view.unmount());
   jest.restoreAllMocks();
+});
+
+test('opens account sign-in without a URL and displays workflows from its Gateways', async () => {
+  const base = ACCOUNT_GATEWAY_URL;
+  const vault = getNativeCrypto()!;
+  const vaultKey = `auth.gateway.password.${base}`;
+  await vault.vaultDelete(vaultKey);
+  const peer = 'https://peer.example';
+  const session = {
+    status: 'complete', token: 't'.repeat(43), expiresAt: Date.now() + 60_000,
+    user: { id: 'member', email: 'member@gmail.com', name: 'Member', owner: false },
+  };
+  const request = jest.spyOn(globalThis, 'fetch').mockImplementation(async input => {
+    const url = String(input);
+    const body = url === base + '/v1/auth/email/config' ? { apiKey: `AIza${'x'.repeat(35)}` }
+      : /^https:\/\/identitytoolkit\.googleapis\.com\/v1\/accounts:(signInWithPassword|signUp|sendOobCode)\?/.test(url) ? { idToken: 'firebase-id' }
+        : url === base + '/v1/auth/email/finish' ? session
+          : url === base + '/v1/auth/account/gateways' ? { sessions: [{ ...session, base: peer, token: 'p'.repeat(43) }] }
+          : url === base + '/v1/workflows' ? { workflows: [
+            { id: 'default', name: 'Sổ thu chi', access: 'active', dispatchUrl: base + '/v1/tasks/dispatch' },
+          ] }
+          : url === peer + '/v1/workflows' ? { workflows: [
+            { id: 'default', name: 'Bàn giao', access: 'invited', dispatchUrl: peer + '/v1/tasks/dispatch' },
+          ] }
+          : undefined;
+    if (!body) throw new Error(`Unexpected request: ${url}`);
+    return { ok: true, json: async () => body } as Response;
+  });
+  const emailInput = () => view.root.findAllByType(TextInput).find(input => input.props.autoComplete === 'email');
+  try {
+    await act(async () => {
+      useAppStore.getState().setGatewayAccount(null);
+      navigation.navigate('GoogleAccount');
+    });
+    expect(emailInput()).toBeUndefined();
+    const address = view.root.findAllByType(TextInput).find(input => input.props.testID === 'gateway-account-url');
+    expect(address).toBeUndefined();
+    await press('gateway-auth-open');
+    expect(navigation.getCurrentRoute()).toMatchObject({ name: 'GatewayAuth', params: { base } });
+    await press('gateway-auth-tab-signup');
+    expect(view.root.findAllByType(TextInput).map(input => input.props.autoComplete))
+      .toEqual(['email', 'new-password', 'new-password']);
+    await act(async () => {
+      emailInput()?.props.onChangeText('member@gmail.com');
+      view.root.findAllByType(TextInput).filter(input => input.props.autoComplete === 'new-password')
+        .forEach(input => input.props.onChangeText('evesense-test-password'));
+    });
+    const createAccount = view.root.findAllByProps({ title: i18n.t('evesense.gatewayLogin.createAccount') })
+      .find(node => typeof node.props.onPress === 'function');
+    await act(async () => { await createAccount?.props.onPress(); });
+    const signUpCall = request.mock.calls.find(([input]) => String(input).includes('/accounts:signUp?'));
+    expect(JSON.parse(String(signUpCall?.[1]?.body))).toEqual({
+      email: 'member@gmail.com', password: 'evesense-test-password', returnSecureToken: true,
+    });
+    expect(request.mock.calls.some(([input, init]) => String(input).includes('/accounts:sendOobCode?') &&
+      JSON.parse(String(init?.body)).requestType === 'VERIFY_EMAIL')).toBe(true);
+    expect(await vault.vaultGet(vaultKey)).toBeNull();
+    await press('gateway-auth-remember');
+    const password = view.root.findAllByType(TextInput).find(input => input.props.autoComplete === 'current-password');
+    await act(async () => {
+      emailInput()?.props.onChangeText('member@gmail.com');
+      password?.props.onChangeText('evesense-test-password');
+    });
+    const signIn = view.root.findAllByProps({ title: i18n.t('evesense.gatewayLogin.signin') })
+      .find(node => typeof node.props.onPress === 'function');
+    expect(signIn).toBeDefined();
+    await act(async () => { await signIn?.props.onPress(); });
+    expect(navigation.getCurrentRoute()?.name).toBe('GoogleAccount');
+    expect(JSON.parse((await vault.vaultGet(vaultKey)) ?? '{}')).toEqual({
+      email: 'member@gmail.com', password: 'evesense-test-password',
+    });
+    expect(useAppStore.getState().gatewayAccount).toMatchObject({ base, user: session.user, peerAccounts: [{ base: peer }] });
+    expect(JSON.stringify(view.toJSON())).toContain('Sổ thu chi');
+    expect(JSON.stringify(view.toJSON())).toContain('Bàn giao');
+    await act(async () => { navigation.navigate('AdvancedSettings'); });
+    expect(JSON.stringify(view.toJSON())).toContain('Chưa kết nối trên máy này');
+    expect(JSON.stringify(view.toJSON())).toContain('Sổ thu chi');
+    expect(JSON.stringify(view.toJSON())).toContain('Bàn giao');
+    await press(`gateway-connection-settings-${base}`);
+    expect(navigation.getCurrentRoute()?.name).toBe('AdvancedSettings');
+    expect(JSON.stringify(view.toJSON())).toContain(i18n.t('evesense.connections.editConnection'));
+    expect(view.root.findAllByType(TextInput).some(input =>
+      input.props.value === base + '/v1/tasks/dispatch')).toBe(true);
+    const cancelSettings = view.root.findAllByProps({ title: i18n.t('common.cancel') })
+      .find(node => typeof node.props.onPress === 'function');
+    expect(cancelSettings).toBeDefined();
+    await act(async () => cancelSettings?.props.onPress());
+    await press(`gateway-admin-base-${base}`);
+    expect(navigation.getCurrentRoute()).toMatchObject({ name: 'GatewayDeviceAdmin', params: { gatewayBase: base } });
+    expect(JSON.stringify(view.toJSON())).toContain(i18n.t('evesense.device.portal'));
+    await act(async () => navigation.goBack());
+    await press(`join-available-workflow-${base}/v1/tasks/dispatch`);
+    expect(JSON.stringify(view.toJSON())).toContain(i18n.t('evesense.pairing.title'));
+    expect(useAppStore.getState().connections.some(item => item.webhookUrl === base + '/v1/tasks/dispatch')).toBe(false);
+    await act(async () => {
+      await useAppStore.getState().setGatewayAccount(null);
+      navigation.navigate('GatewayAuth', { base });
+    });
+    expect(emailInput()?.props.value).toBe('member@gmail.com');
+    expect(view.root.findAllByType(TextInput).find(input => input.props.autoComplete === 'current-password')?.props)
+      .toMatchObject({ value: 'evesense-test-password', secureTextEntry: true });
+    await press('gateway-auth-remember');
+    expect(await vault.vaultGet(vaultKey)).toBeNull();
+  } finally {
+    await vault.vaultDelete(vaultKey);
+    await act(async () => useAppStore.getState().setGatewayAccount(null));
+  }
 });
 
 test('installs a template twice through navigation and edits only the selected instance', async () => {
@@ -284,6 +393,22 @@ test('deep links resolve nested tabs and keep a back route under detail/editor s
       'MainTabs',
       screen,
     ]);
+  }
+});
+
+test('dashboard opens the dedicated app login with the normalized Gateway and workflow', () => {
+  const parse = linking.getStateFromPath!;
+  const base = 'https://office.example/team';
+  const workflowId = '01234567-89ab-4def-8123-123456789abc';
+  const path = 'auth/dashboard-login?' + new URLSearchParams({ base, workflow: workflowId });
+  expect(linking.filter?.('evesense://' + path)).toBe(true);
+  expect(linking.filter?.('evesense://auth')).toBe(false);
+  expect(linking.filter?.('evesense://pair?d=example')).toBe(false);
+  expect(parse(path, linking.config)?.routes).toEqual([
+    { name: 'MainTabs' }, { name: 'GatewayAuth', params: { base, fromDashboard: true, workflowId } },
+  ]);
+  for (const badBase of ['http://office.example', 'https://user@office.example', 'https://office.example?next=bad']) {
+    expect(parse('auth/dashboard-login?' + new URLSearchParams({ base: badBase }), linking.config)).toBeUndefined();
   }
 });
 

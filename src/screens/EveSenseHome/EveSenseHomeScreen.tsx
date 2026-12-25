@@ -18,7 +18,6 @@ import {
   Camera,
   MessageSquare,
   Mic,
-  Sparkles,
 } from 'lucide-react-native';
 import {
   AppButton,
@@ -27,7 +26,7 @@ import {
   AppText,
   AppScrollView,
 } from '@/components';
-import { Spacing } from '@/constants';
+import { ControlSize, Spacing } from '@/constants';
 import { useAppStore, useThemeMode } from '@/hooks';
 import { offlineQueue, resolveIntent } from '@/services/evesense';
 import type { HitlRecord } from '@/services/evesense';
@@ -71,6 +70,7 @@ import {
   captureRoutingMode,
   countUnsent,
   destinationForPickedTask,
+  isCaptureDestination,
   isExpenseTemplate,
   profileForTemplate,
   resolveCaptureConnection,
@@ -88,6 +88,7 @@ import {
   usePairingState,
   useTabBarIndicatorInsets,
 } from '@/screens/EveSenseShared';
+import { JadeRabbit } from '@/screens/EveSenseShared/appearance';
 import { templatePresentation } from '@/screens/TemplateLibrary/presentation';
 import {
   dispatchHistory,
@@ -539,7 +540,7 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
       const lines: string[] = [];
       const results = [];
       for (const [index, id] of connectionIds.entries()) {
-        const connection = connections.find(item => item.id === id);
+        const connection = connections.find(item => item.id === id && isCaptureDestination(item));
         if (!connection) continue;
         const payload = buildPayload(capture, { connectionId: id, destination: connection.name });
         const result = await dispatchTrackedTask(
@@ -688,7 +689,7 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
             onPress={() => setIntroSeen(false)}
             style={styles.headerBrandBadge}
           >
-            <Sparkles size={18} color={accentColor} />
+            <JadeRabbit size={ControlSize.sm.height - Spacing.xxs * 2} orbColor={accentColor} />
           </PressableScale>
         ),
         rightAction: (

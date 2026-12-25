@@ -5,23 +5,57 @@ description: Standard architectural patterns, unified state management, code con
 
 # React Native Universal Base App Skill
 
+### Google Gateway accounts
+
+- Open the dedicated Gateway authentication screen from Account or device management. It offers Google OAuth and optional Firebase Gmail/password, shows a success toast and returns to the screen that opened it. Send passwords only to Firebase. The Gateway grants owner permissions when either provider verifies the configured owner Gmail. The Google browser callback offers a parameterless return link and the app completes the login on foreground. Keep the Gateway session in `useAppStore` memory only and bind it to the exact HTTPS Gateway base.
+- The deployable Gateway uses `approval: 'google'` for every new invitation. Match the verified Gmail and bind the request to the Google subject on the server before granting access. Use a distinct device credential after approval. Keep device credentials already issued by legacy deployments, and keep the app's legacy invitation support for older servers. The Gateway permits a one-use dashboard handoff from an app session whose verified Gmail matches `GATEWAY_OWNER_EMAIL`, whether authenticated with Google or Firebase email/password. The handoff grants a browser-only admin session. Other users can enter the configured admin key on the dashboard.
+- In the Account screen, place the web management link above the Workflow card and the small refresh action at the right of its heading. Show each workflow's status and right-aligned connect and remove icons. Confirm removal before deleting the matching local connection and its secrets. Keep the workflow in the Gateway list.
+- Use the Settings pill header on the Gateway Account screen with the circular back action to the left of the title.
+- Open the existing authentication form directly from Gateway Account using the configured account Gateway. Load workflow lists using the primary session and the scoped sessions returned by its account directory. List only authorized workflows. The account Gateway URL is public deployment configuration, and users enter only their login details.
+- Bind new connections to the active verified Gmail and issuer, and keep a Gateway pairing's approved device ID. Park account connections on sign-out and restore them on the same device when that Gmail signs in. Retain device vault credentials and task destination IDs. Resolve older pairings through the authenticated device list. Verify connection access just before outgoing requests.
+- Sync only connection ID, name, provider and canonical paired Gateway dispatch URL. Keep sync changes in the persisted app store. On a new device, show synced descriptions separately from runnable connections until configured or paired.
+- In Connections, load authorized workflows for each active Gateway session and group unpaired workflows under their Gateway. Show the explicit pairing action. Keep unpaired catalog rows outside the runnable connection store and deduplicate them against synced descriptions.
+- Use the Gateway card settings icon for the connection editor. Prefill the canonical dispatch URL when there is no saved Gateway connection. Use the device management text link to open the matching signed-in Gateway even when no connection has been paired.
+- In capture routing, exclude unpaired Gateway management roots from destination pickers and fallback routing. Preserve the paired default workflow even when it shares the root dispatch URL.
+- Clear previously paused Gateway rows in the version 3 store migration. Remove the unused root for that Gateway only if no paired or account-bound workflows remain and the root has neither independent credentials nor a successful test.
+- Center the existing EveSense app icon above the title in the dedicated authentication screen. Use high-contrast outlined fields across both tabs with spacing set in the Auth styles.
+- Extend the dedicated authentication background to the screen edges and place an accessible back button directly in its safe-area content.
+- Keep authentication tab labels on one line within the full tab width, including the complete localized sign-up label. Use a direct create-account button label.
+- Register with Gmail and password confirmation, then send the verification email. Remember the last successful Gmail/password only on opt-in, scoped by Gateway in the Android device vault. Load it when the form opens, keep the password masked and remove the entry when the user turns off Remember me.
+- Keep automated connection checks on save and pairing. Connection cards and editors have no manual test button.
+- On the signed-out web dashboard, show **Đăng nhập**, a centered **Hoặc**, and **Tiếp tục với Google**. Pass only the canonical HTTPS Gateway base and optional workflow ID in the app link. Put the admin-key form behind **Thử cách khác**. The back action clears the key field and returns to the two sign-in options.
+
 ### On-device preprocessing, replies, devices — 2026-12-22
 
 - On-device AI = rules first, small model as fallback, grounded output only, one deadline + cancel,
   never auto-send or change destination, never overwrite user-edited fields.
 - Store language-neutral codes, translate at render (connection test result).
 - Keep device state (`revokedAt`, test results) out of configuration backups.
+- Open Gateway device management as a screen keyed by the selected local connection ID. Scope the device list to the selected workflow and use the owner's verified HTTPS session for list, invite and revoke. Open sign-in at the Gateway base and return to the device management screen. Match the full ID, confirm revocation and reload from the server. Browser navigation may include only a short-lived, single-use handoff in the URL fragment. Clear it before exchanging it for a separate browser session.
+- Group saved workflows by canonical Gateway base, including the proxy prefix. Render device management once per Gateway card and let its screen select a saved workflow scope. Show each workflow name with details and delete actions. Limit read-only details to device information and the pairing date. Offer re-pairing from the row for revoked devices.
+- The deployable Gateway maps each workflow to its own webhook and device registry. Keep the default workflow and its existing paths. Share Google authentication across workflow paths on the same Gateway. Expose workflow dispatch URLs without upstream secrets. Use the same pairing review for QR, pasted invites, and account-based joins.
+- When pairing succeeds, complete a single unpaired connection with the same dispatch URL in place so queued captures and tasks retain their destination ID.
+- Email-bound Gateway invites require verified Google Gmail and owner authorization before saving send credentials. Authorization may be granted in the invitation or through a later device review. Expulsion revokes devices and outstanding invitations for that account within the selected workflow. Keep the upstream webhook URL and key server-side.
+- Build the dashboard link from the selected Gateway base, preserving the proxy prefix. Enter owner credentials on HTTPS only. HTTP preview must never accept credentials.
+- Gateway management keeps the outlined invitation email field near the top and shows active device cards before history. Use the reported device kind or a name-based fallback, show the Gateway name and verified email, and confirm revocation by full device ID. Expel members from the current member section and remove all their cards and requests. Drop legacy email deny entries without restoring old credentials. Explain that verified email controls Gateway access, independently of Google Sheets permissions.
+- Generate the invitation QR locally on the Gateway from the pairing URL. Reveal the invitation link on Share. Place the blue QR code action above the link and open its dedicated sheet only on tap. Route QR scans through the same verification and owner approval flow.
+- Translate allowlisted Gateway email failure codes in the pairing sheet. Provider validation messages stay server-side because they can contain email addresses.
+- Include paired Gateway device names and IDs in Settings search. Let device names wrap on cards.
 
 ### UI polish & QA round — 2026-12-22
 
-- Connection card: failed state shows the full message (max 3 lines) plus a fix hint and stacks
-  the status above the "Test" action; healthy state stays one line with the action beside it.
+- Capture chat keeps surface rounding and compose controls in local styles. Draft chip labels can wrap, and all controls retain accessible labels, stable test IDs, and their existing actions.
+- Use the existing `JadeRabbit` artwork for the Home intro button and keep its existing hit target.
+- Activity places each empty-state rabbit and its text directly on the screen surface. Keep the empty messages readable by assistive technology and use the normal messages for search misses and read errors.
+
+- Advanced Settings module rows share one card and use the same SoftIcon circles as Home. Keep text wrapping and let neutral runtime badges grow and stack below descriptions on narrow screens or with large text.
+- Connection card: use one settings action for editing and confirmed deletion. Put one paste-link action beside add below the list. Report test failures through a toast or a modal alert while keeping the test action available on the card.
 - Destructive action next to a primary one: `variant="outline"` with `theme.errorText` border, text
   and icon (16 px, stroke 2.4). Never two solid red buttons side by side.
 - Long read-only explanations (Security sheet): one-line `summaryKey` per fact (separate Android /
   iOS keys), tap to expand. Update summary and body together.
 - Per-tab banners count what the tab lists (records / queued items); the 7-day send count is for the
-  Sent tab only. Routing mode copy must match `dispatcher.ts` (a test blocks the old Hybrid claim).
+  Sent tab only, in the same mascot banner used on the other Activity tabs. Show only the selected routing mode description, and keep its copy consistent with `dispatcher.ts`.
 - `edge_local`: a task switch must not bind that task's connection — use `destinationForPickedTask`.
   On-device model: one deadline covers load + generation.
 - Chat draft: template switch keeps content; late photo/scan results are checked against the capture

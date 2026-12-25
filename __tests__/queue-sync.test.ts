@@ -66,6 +66,16 @@ test('without a cloud connection nothing is sent and the item stays', async () =
   expect(await offlineQueue.getQueue()).toHaveLength(1);
 });
 
+test('keeps a queued capture when its chosen destination was removed, even with a personal connection', async () => {
+  const fetchMock = jest.fn();
+  globalThis.fetch = fetchMock;
+  await offlineQueue.enqueue(task, { eventId: 'removed-destination', data: { connectionId: 'old-gateway' } }, { fallbackOffline: true });
+  const [item] = await offlineQueue.getQueue();
+  expect((await resendQueuedEvent(item, [task], [make])).status).toBe('noConnection');
+  expect(fetchMock).not.toHaveBeenCalled();
+  expect(await offlineQueue.getQueue()).toHaveLength(1);
+});
+
 test('an ad-hoc Home capture (task not in the list) resends with its saved name', async () => {
   const fetchMock = jest.fn().mockResolvedValue({ ok: true, status: 200, json: async () => ({ status: 'SUCCESS', eventId: 'event-1' }) });
   globalThis.fetch = fetchMock;

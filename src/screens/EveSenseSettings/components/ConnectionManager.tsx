@@ -3,14 +3,13 @@ import { View, TouchableOpacity } from 'react-native';
 import {
   Globe,
   Plus,
-  Send,
   Trash2,
-  Edit3,
-  CheckCircle2,
+  Eye,
+  Settings,
   AlertCircle,
-  ExternalLink,
   ShieldCheck,
   ScanQrCode,
+  Link2,
 } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { useThemeMode } from '@/hooks/useThemeMode';
@@ -25,6 +24,7 @@ import {
   AppSegmentedControl,
   AppSwitch,
 } from '@/components/common';
+import { useToast } from '@/components/common/AppToast';
 import { SectionLabel, TextLinkButton, usePairingState } from '@/screens/EveSenseShared';
 import { scanQrCode } from '@/services/device';
 import { PairingSheet } from './PairingSheet';
@@ -39,9 +39,13 @@ import {
   connectionTestText,
   offlineQueue,
   onOutboxChanged,
-  testConnectionPing,
 } from '@/services/evesense';
 import type { QueuedOfflineEvent } from '@/services/evesense';
+import type { PairingPayload } from '@/services/evesense/pairing';
+import type { AccountConnectionProfile } from '@/services/evesense/accountConnections';
+import { accountForGateway, gatewayWorkflowPairing } from '@/services/evesense/gatewayAccount';
+import type { GatewayWorkflow } from '@/services/evesense/gatewayAccount';
+import { gatewayAdminBase } from '@/services/evesense/gatewayAdmin';
 import { dispatchHistory } from '@/services/evesense/dispatchHistory';
 import type { DispatchHistoryEntry } from '@/services/evesense/dispatchHistory';
 import {
@@ -56,8 +60,12 @@ import { useSegmentedLook } from '@/screens/EveSenseShared/segmented';
 
 import { PROVIDERS, ProviderMark, webhookHost } from './ConnectionOverview/ProviderMark';
 import { DeviceInfo } from './ConnectionOverview/DeviceInfo';
+import { GatewayDeviceAdmin } from './ConnectionOverview/GatewayDeviceAdmin';
+import { groupGatewayConnections } from './ConnectionOverview/gatewayConnectionGroups';
+import type { useAccountGatewayWorkflows } from './ConnectionOverview/useAccountGatewayWorkflows';
 import { matchesSettings } from '../settingsSearch';
 import { createStyles, healthStyles } from './connectionManagerStyles';
+import { isGatewayWorkflowSignedOut } from '@/services/evesense/gatewayWorkflowAccess';
 import { useSolidSheetStyle } from '@/screens/EveSenseShared/solidSheet';
 
 const CONNECTION_PRESETS: Array<{ provider: AutomationProvider; title: string }> = [
@@ -70,13 +78,22 @@ const CONNECTION_PRESETS: Array<{ provider: AutomationProvider; title: string }>
 export const matchesConnection = (query: string, conn: AutomationConnection) =>
   matchesSettings(query, conn.name, PROVIDERS[conn.provider]?.name ?? '', webhookHost(conn.webhookUrl));
 
-export const ConnectionManager: React.FC<{ query?: string }> = ({ query = '' }: { query?: string }) => {
+const emptyGatewayCatalog = { groups: [], loading: false, error: false, reload: () => undefined };
+
+export const ConnectionManager: React.FC<{
+  query?: string;
+  gatewayCatalog?: ReturnType<typeof useAccountGatewayWorkflows>;
+}> = ({ query = '', gatewayCatalog = emptyGatewayCatalog }) => {
   const { t } = useTranslation();
+  const toast = useToast();
   const solid = useSolidSheetStyle();
   const segmentedLook = useSegmentedLook();
   const { theme } = useThemeMode();
   const styles = useMemo(() => createStyles(theme), [theme]);
   const connections = useAppStore(state => state.connections);
+  const account = useAppStore(state => state.gatewayAccount);
+  const parkedConnections = useAppStore(state => state.parkedConnections);
+  const profiles = useAppStore(state => state.accountConnectionProfiles);
   const saveConnection = useAppStore(state => state.saveConnection);
   const removeConnection = useAppStore(state => state.removeConnection);
   const testConnection = useAppStore(state => state.testConnection);
@@ -88,6 +105,13 @@ export const ConnectionManager: React.FC<{ query?: string }> = ({ query = '' }: 
   const [scanMessage, setScanMessage] = useState<string | null>(null);
   /** A refused Gateway connection being paired again from its card. */
   const [replaceId, setReplaceId] = useState<string | null>(null);
+  const [profilePairing, setProfilePairing] = useState<{ token: string; payload: PairingPayload }>();
+  const [pasteVisible, setPasteVisible] = useState(false);
+  const [pasteLink, setPasteLink] = useState('');
+  const openPaste = () => {
+    setPasteLink('');
+    setPasteVisible(true);
+  };
   const scanPairing = async (repairId: string | null = null) => {
     setScanMessage(null);
     setReplaceId(repairId);
@@ -110,6 +134,8 @@ export const ConnectionManager: React.FC<{ query?: string }> = ({ query = '' }: 
 
   const [modalVisible, setModalVisible] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [configuringGateway, setConfiguringGateway] = useState(false);
+  const [detailsOnly, setDetailsOnly] = useState(false);
   const [name, setName] = useState('');
   const [provider, setProvider] = useState<AutomationProvider>('make');
   const [webhookUrl, setWebhookUrl] = useState('');
@@ -120,8 +146,6 @@ export const ConnectionManager: React.FC<{ query?: string }> = ({ query = '' }: 
   const [signingSecret, setSigningSecret] = useState('');
   const [multipart, setMultipart] = useState(false);
 
-  const [isTesting, setIsTesting] = useState<string | null>(null);
-  const [testResult, setTestResult] = useState<{ id: string; success: boolean; message: string } | null>(null);
 
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -136,11 +160,14 @@ export const ConnectionManager: React.FC<{ query?: string }> = ({ query = '' }: 
     }
   };
 
-  const openAddModal = async (presetProvider?: AutomationProvider) => {
+  const openAddModal = async (presetProvider?: AutomationProvider, gatewayBase?: string) => {
     setEditingId(null);
+    setConfiguringGateway(Boolean(gatewayBase));
+    setDetailsOnly(false);
     setProvider(presetProvider || 'make');
     setName(
-      presetProvider === 'make'
+      gatewayBase ? PROVIDERS.gateway.name
+        : presetProvider === 'make'
         ? 'Make.com Webhook'
         : presetProvider === 'n8n'
         ? 'n8n Workflow'
@@ -151,7 +178,8 @@ export const ConnectionManager: React.FC<{ query?: string }> = ({ query = '' }: 
         : ''
     );
     setWebhookUrl(
-      presetProvider === 'make'
+      gatewayBase ? gatewayBase + '/v1/tasks/dispatch'
+        : presetProvider === 'make'
         ? 'https://hook.eu1.make.com/'
         : presetProvider === 'n8n'
         ? 'https://n8n.example.com/webhook/'
@@ -168,7 +196,6 @@ export const ConnectionManager: React.FC<{ query?: string }> = ({ query = '' }: 
     setSigningSecret(await freshSecret());
     setMultipart(false);
     setFormError(null);
-    setTestResult(null);
     setModalVisible(true);
   };
 
@@ -224,10 +251,23 @@ export const ConnectionManager: React.FC<{ query?: string }> = ({ query = '' }: 
     }
   };
 
+  const openDetails = (stored: AutomationConnection) => {
+    setEditingId(stored.id);
+    setDetailsOnly(true);
+    setModalVisible(true);
+  };
+
   const openEditModal = async (stored: AutomationConnection) => {
+    if (isGatewayWorkflowSignedOut(stored)) {
+      openDetails(stored);
+      return;
+    }
     // Secrets live in the Keystore vault; read them back only for the edit form.
     const conn = await resolveConnection(stored);
+    if (isGatewayWorkflowSignedOut(stored)) return;
     setEditingId(conn.id);
+    setConfiguringGateway(false);
+    setDetailsOnly(false);
     setName(conn.name);
     setProvider(conn.provider);
     setWebhookUrl(conn.webhookUrl);
@@ -238,7 +278,6 @@ export const ConnectionManager: React.FC<{ query?: string }> = ({ query = '' }: 
     setSigningSecret(conn.signingSecret || (await freshSecret()));
     setMultipart(conn.payloadFormat === 'multipart');
     setFormError(null);
-    setTestResult(null);
     setModalVisible(true);
   };
 
@@ -294,14 +333,10 @@ export const ConnectionManager: React.FC<{ query?: string }> = ({ query = '' }: 
       setModalVisible(false);
       // SRS FR-PAI-02: verify the new destination right away with a signed ping.
       if (provider !== 'device') {
-        setIsTesting(id);
         testConnection(id)
-          .then(res => setTestResult({ id, success: res.success, message: res.message }))
-          .catch(() => setTestResult({ id, success: false, message: t('evesense.connections.testError') }))
-          .finally(() => {
-            setIsTesting(null);
-            reloadSignals();
-          });
+          .then(res => { if (!res.success) toast.error(res.message); })
+          .catch(() => toast.error(t('evesense.connections.testError')))
+          .finally(reloadSignals);
       }
     } catch {
       // Store and vault errors are technical English; say what to do instead.
@@ -311,41 +346,46 @@ export const ConnectionManager: React.FC<{ query?: string }> = ({ query = '' }: 
     }
   };
 
-  const handleTestInModal = async () => {
-    if (!webhookUrl.trim() || !webhookUrl.startsWith('http')) {
-      setFormError(t('evesense.connections.urlInvalid'));
+  const editingConnection = editingId ? connections.find(c => c.id === editingId) : undefined;
+  const editingProfile = editingId ? profiles.find(profile => profile.id === editingId) : undefined;
+  const readOnlyWorkflow = editingConnection && (detailsOnly || isGatewayWorkflowSignedOut(editingConnection));
+  useEffect(() => {
+    if (editingId && !editingConnection && !editingProfile) {
+      setModalVisible(false);
+      setAuthHeaderValue('');
+      setSigningSecret('');
+      setEncryptionKey('');
+    }
+  }, [editingId, editingConnection, editingProfile]);
+  const groups = useMemo(() => groupGatewayConnections(connections, gatewayCatalog.groups), [connections, gatewayCatalog.groups]);
+  const listedWorkflows = new Set(gatewayCatalog.groups.flatMap(group => group.workflows.map(workflow => workflow.dispatchUrl)));
+  const savedProfiles = profiles.filter(profile =>
+    matchesSettings(query, profile.name, PROVIDERS[profile.provider]?.name ?? '') &&
+    !(profile.dispatchUrl && listedWorkflows.has(profile.dispatchUrl)) &&
+    !connections.some(item => item.id === profile.id || (profile.dispatchUrl && profile.dispatchUrl === item.webhookUrl)) &&
+    !parkedConnections.some(item => item.id === profile.id));
+
+  async function openSavedProfile(profile: AccountConnectionProfile) {
+    if (profile.provider === 'gateway' && profile.dispatchUrl) {
+      if (!account) return;
+      setReplaceId(profile.id);
+      setProfilePairing({ token: account.token, payload: gatewayWorkflowPairing({ name: profile.name, dispatchUrl: profile.dispatchUrl }) });
       return;
     }
-    setIsTesting('modal');
-    try {
-      const res = await testConnectionPing({
-        provider,
-        webhookUrl: webhookUrl.trim(),
-        authHeaderKey: authHeaderKey.trim() || undefined,
-        authHeaderValue: authHeaderValue.trim() || undefined,
-        signingSecret: signingSecret.trim() || undefined,
-      });
-      setTestResult({ id: 'modal', success: res.success, message: res.message });
-    } catch {
-      setTestResult({ id: 'modal', success: false, message: t('evesense.connections.testError') });
-    } finally {
-      setIsTesting(null);
-    }
-  };
+    await openAddModal(profile.provider);
+    setEditingId(profile.id);
+    setName(profile.name);
+    setWebhookUrl('');
+  }
 
-  const handleTestCard = async (conn: AutomationConnection) => {
-    setIsTesting(conn.id);
-    try {
-      const res = await testConnection(conn.id);
-      setTestResult({ id: conn.id, success: res.success, message: res.message });
-    } catch {
-      setTestResult({ id: conn.id, success: false, message: t('evesense.connections.testError') });
-    } finally {
-      setIsTesting(null);
-    }
-  };
-
-  const editingConnection = editingId ? connections.find(c => c.id === editingId) : undefined;
+  function openAvailableWorkflow(workflow: GatewayWorkflow) {
+    if (!account) return;
+    const local = connections.find(connection => connection.provider === 'gateway' && connection.webhookUrl === workflow.dispatchUrl);
+    const saved = profiles.find(profile => profile.dispatchUrl === workflow.dispatchUrl &&
+      !parkedConnections.some(connection => connection.id === profile.id));
+    setReplaceId(local?.id ?? saved?.id ?? null);
+    setProfilePairing({ token: account.token, payload: gatewayWorkflowPairing(workflow) });
+  }
   const deletingConnection = deleteConfirmId ? connections.find(c => c.id === deleteConfirmId) : undefined;
   // No device API on this side: removing here does not take the phone off the Gateway list.
   const deletingPaired = deletingConnection?.provider === 'gateway' && Boolean(deletingConnection.deviceId);
@@ -365,6 +405,85 @@ export const ConnectionManager: React.FC<{ query?: string }> = ({ query = '' }: 
       setScanMessage(t('evesense.connections.deleteError'));
     }
   };
+
+  function renderConnectionActions(conn: AutomationConnection, workflow = false) {
+    return <View style={styles.connActions}>
+      {workflow && conn.revokedAt && !isGatewayWorkflowSignedOut(conn) && <TouchableOpacity
+        testID={`repair-connection-${conn.id}`}
+        accessibilityRole="button"
+        accessibilityLabel={t('evesense.device.repair')}
+        onPress={() => scanPairing(conn.id)}
+        hitSlop={6}
+        style={styles.connIconButton}
+      >
+        <ScanQrCode size={16} color={theme.textSecondary} />
+      </TouchableOpacity>}
+      <TouchableOpacity
+        testID={`${workflow ? 'details' : 'edit'}-connection-${conn.id}`}
+        accessibilityRole="button"
+        accessibilityLabel={`${t(workflow ? 'evesense.connections.viewDetails' : 'evesense.connections.connectionSettings')} ${conn.name}`}
+        onPress={() => workflow ? openDetails(conn) : openEditModal(conn)}
+        hitSlop={6}
+        style={styles.connIconButton}
+      >
+        {workflow ? <Eye size={16} color={theme.textSecondary} /> : <Settings size={16} color={theme.textSecondary} />}
+      </TouchableOpacity>
+      {workflow && <TouchableOpacity
+        testID={`delete-connection-${conn.id}`}
+        accessibilityRole="button"
+        accessibilityLabel={`${t('evesense.connections.deleteConnection')} ${conn.name}`}
+        onPress={() => setDeleteConfirmId(conn.id)}
+        hitSlop={6}
+        style={styles.connIconButton}
+      >
+        <Trash2 size={16} color={theme.errorText} />
+      </TouchableOpacity>}
+    </View>;
+  }
+
+  function renderConnectionStatus(conn: AutomationConnection, location: 'card' | 'editor' = 'card') {
+    const health = connectionHealth(conn, { connections, tasks, queue, history });
+    const testText = conn.lastTestStatus === 'success' ? connectionTestText(conn, t) : undefined;
+    const revoked = health.health === 'revoked';
+    const signedOut = isGatewayWorkflowSignedOut(conn);
+    const hideError = health.health === 'error' && !signedOut;
+    const stacked = hideError || revoked || signedOut;
+    if (hideError) return null;
+    return <View style={[styles.connBottomRow, stacked && styles.connBottomRowStacked]}>
+      <View style={styles.statusIndicator} testID={`connection-health-${conn.id}`}>
+        <View style={[styles.healthDot, healthStyles[signedOut ? 'untested' : health.health]]} />
+        <View style={styles.healthTextGroup}>
+          <AppText variant="caption" color={theme.textSecondary} numberOfLines={stacked ? 3 : 1}
+            style={[styles.healthText, revoked && styles.revokedText]} testID={`connection-status-${conn.id}`}>
+            {signedOut ? t('evesense.delivery.errors.gatewaySignedOut') : revoked
+              ? t('evesense.device.revoked')
+              : health.health === 'queued'
+              ? t('evesense.connections.health.queued', { count: health.waiting })
+              : health.health === 'untested'
+              ? t('evesense.connections.statusUntested')
+              : testText && health.health === 'ok'
+              ? testText
+              : t(`evesense.connections.health.${health.health}`)}
+          </AppText>
+          {revoked && <AppText variant="caption" color={theme.textSecondary}
+            style={styles.healthHint} testID={`connection-hint-${conn.id}`}>
+            {t('evesense.device.revokedHint')}
+          </AppText>}
+        </View>
+      </View>
+      {revoked && !signedOut && <View style={[styles.testAction, styles.testActionStacked]}>
+        <TextLinkButton
+          testID={`repair-connection-${conn.id}`}
+          title={t('evesense.device.repair')}
+          icon={ScanQrCode}
+          onPress={() => {
+            if (location !== 'card') setModalVisible(false);
+            scanPairing(conn.id);
+          }}
+        />
+      </View>}
+    </View>;
+  }
 
   return (
     <View style={styles.container}>
@@ -386,7 +505,7 @@ export const ConnectionManager: React.FC<{ query?: string }> = ({ query = '' }: 
       )}
 
       {/* List of connections */}
-      {connections.length === 0 ? (
+      {groups.length === 0 && savedProfiles.length === 0 && !gatewayCatalog.loading ? (
         <AppCard surface="theme" variant="glass" shadow="sm" gap="md" style={styles.emptyCard}>
           <View style={styles.emptyContent}>
             <View style={[styles.emptyIconCircle, { backgroundColor: `${theme.primary}12` }]}>
@@ -416,25 +535,27 @@ export const ConnectionManager: React.FC<{ query?: string }> = ({ query = '' }: 
         </AppCard>
       ) : (
         <View style={styles.cardsList}>
-          {connections.filter(conn => matchesConnection(query, conn)).map(conn => {
-            const providerInfo = PROVIDERS[conn.provider] ?? PROVIDERS.custom;
-            const isConnTesting = isTesting === conn.id;
-            const isSuccess = conn.lastTestStatus === 'success';
-            const health = connectionHealth(conn, { connections, tasks, queue, history });
-            const testText = connectionTestText(conn, t);
-            const revoked = health.health === 'revoked';
-            const stacked = health.health === 'error' || revoked;
+          {groups.map(({ gatewayBase, parent, workflows, available = [] }) => {
+            const parentMatches = parent && matchesConnection(query, parent);
+            const visibleWorkflows = parentMatches ? workflows : workflows.filter(item => matchesConnection(query, item));
+            const availableWorkflows = parentMatches ? available : available.filter(item =>
+              matchesSettings(query, item.name, gatewayBase ?? ''));
+            if (!parentMatches && visibleWorkflows.length === 0 && availableWorkflows.length === 0) return null;
+            const representative = parent ?? workflows[0];
+            const cardProvider = representative?.provider ?? 'gateway';
+            const providerInfo = PROVIDERS[cardProvider] ?? PROVIDERS.custom;
+            const address = representative?.webhookUrl || gatewayBase;
 
             return (
-              <AppCard key={conn.id} surface="theme" variant="glass" shadow="sm" gap="sm" style={styles.connCard}>
+              <AppCard key={gatewayBase ?? representative?.id} surface="theme" variant="glass" shadow="sm" gap="sm" style={styles.connCard}>
                 <View style={styles.connTopRow}>
-                  <ProviderMark provider={conn.provider} />
+                  <ProviderMark provider={cardProvider} />
                   <View style={styles.connTitleGroup}>
                     <View style={styles.nameRow}>
                       <AppText variant="subtitle" style={styles.connName} numberOfLines={1}>
-                        {conn.name}
+                        {parent?.name ?? providerInfo.name}
                       </AppText>
-                      {conn.encryptionEnabled && (
+                      {parent?.encryptionEnabled && (
                         <View style={[styles.providerBadge, styles.e2eeBadge]}>
                           <ShieldCheck size={11} color={theme.successText} />
                           <AppText style={[styles.providerText, styles.e2eeText]}>E2EE</AppText>
@@ -442,112 +563,92 @@ export const ConnectionManager: React.FC<{ query?: string }> = ({ query = '' }: 
                       )}
                     </View>
                     <AppText variant="caption" color={theme.textSecondary} numberOfLines={1}>
-                      {conn.webhookUrl
-                        ? `${providerInfo.name} · ${webhookHost(conn.webhookUrl)}`
+                      {address
+                        ? `${providerInfo.name} · ${webhookHost(address)}`
                         : t('evesense.connections.defaultDestination')}
                     </AppText>
                   </View>
-                  <TouchableOpacity
-                    testID={`edit-connection-${conn.id}`}
-                    accessibilityLabel={`${t('evesense.connections.editConnection')} ${conn.name}`}
-                    onPress={() => openEditModal(conn)}
-                    hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                    style={[styles.editBtn, { backgroundColor: `${theme.text}0D` }]}
+                  {parent && renderConnectionActions(parent)}
+                  {!parent && gatewayBase && <TouchableOpacity
+                    testID={`gateway-connection-settings-${gatewayBase}`}
+                    accessibilityRole="button"
+                    accessibilityLabel={`${t('evesense.connections.connectionSettings')} ${providerInfo.name}`}
+                    onPress={() => openAddModal('gateway', gatewayBase)}
+                    hitSlop={6}
+                    style={styles.connIconButton}
                   >
-                    <Edit3 size={16} color={theme.textSecondary} />
-                  </TouchableOpacity>
+                    <Settings size={16} color={theme.textSecondary} />
+                  </TouchableOpacity>}
                 </View>
 
-                <DeviceInfo connection={conn} testID={`connection-device-${conn.id}`} />
-
-                {/* A failed connection stacks its message above the action so neither gets squeezed. */}
-                <View style={[styles.connBottomRow, stacked && styles.connBottomRowStacked]}>
-                  <View style={styles.statusIndicator} testID={`connection-health-${conn.id}`}>
-                    <View style={[styles.healthDot, healthStyles[health.health]]} />
-                    <View style={styles.healthTextGroup}>
-                      {/* Errors get room for the whole message: a cut-off reason is no help. */}
-                      <AppText
-                        variant="caption"
-                        color={theme.textSecondary}
-                        numberOfLines={stacked ? 3 : 1}
-                        style={[styles.healthText, revoked && styles.revokedText]}
-                        testID={`connection-status-${conn.id}`}
-                      >
-                        {revoked
-                          ? t('evesense.device.revoked')
-                          : health.health === 'queued'
-                          ? t('evesense.connections.health.queued', { count: health.waiting })
-                          : health.health === 'untested'
-                          ? t('evesense.connections.statusUntested')
-                          : testText && health.health === (isSuccess ? 'ok' : 'error')
-                          ? testText
-                          : t(`evesense.connections.health.${health.health}`)}
+                {representative ? <GatewayDeviceAdmin connection={representative} />
+                  : gatewayBase && <GatewayDeviceAdmin gatewayBase={gatewayBase} />}
+                {visibleWorkflows.map(workflow => <View key={workflow.id} style={styles.workflowRow}
+                  testID={`gateway-connection-workflow-${workflow.id}`}>
+                  <AppText variant="subtitle" style={styles.workflowName}>{workflow.name}</AppText>
+                  {renderConnectionActions(workflow, true)}
+                </View>)}
+                {availableWorkflows.map(workflow => {
+                  const local = connections.find(item => item.provider === 'gateway' &&
+                    item.webhookUrl === workflow.dispatchUrl && item.id !== parent?.id);
+                  return <View key={workflow.dispatchUrl} style={styles.workflowRow}
+                    testID={`available-gateway-workflow-${workflow.dispatchUrl}`}>
+                    <View style={styles.workflowName}>
+                      <AppText variant="subtitle">{workflow.name}</AppText>
+                      <AppText variant="caption" color={theme.textSecondary}>
+                        {t(workflow.access === 'pending' ? 'evesense.gatewayWorkflows.pending' : 'evesense.gatewayWorkflows.notConnected')}
                       </AppText>
-                      {revoked && (
-                        <AppText
-                          variant="caption"
-                          color={theme.textSecondary}
-                          style={styles.healthHint}
-                          testID={`connection-hint-${conn.id}`}
-                        >
-                          {t('evesense.device.revokedHint')}
-                        </AppText>
-                      )}
-                      {health.health === 'error' && (
-                        <AppText
-                          variant="caption"
-                          color={theme.textSecondary}
-                          style={styles.healthHint}
-                          testID={`connection-hint-${conn.id}`}
-                        >
-                          {t('evesense.connections.health.errorHint')}
-                        </AppText>
-                      )}
                     </View>
-                  </View>
-
-                  <View style={[styles.testAction, stacked && styles.testActionStacked]}>
-                    {revoked && (
-                      <TextLinkButton
-                        testID={`repair-connection-${conn.id}`}
-                        title={t('evesense.device.repair')}
-                        icon={ScanQrCode}
-                        onPress={() => scanPairing(conn.id)}
-                      />
-                    )}
-                    <TextLinkButton
-                      testID={`test-connection-${conn.id}`}
-                      title={isConnTesting ? t('evesense.connections.testing') : t('evesense.connections.testPing')}
-                      icon={Send}
-                      loading={isConnTesting}
-                      disabled={isConnTesting}
-                      onPress={() => handleTestCard(conn)}
-                    />
-                  </View>
-                </View>
+                    {local && renderConnectionActions(local, true)}
+                    <TextLinkButton icon={Link2}
+                      title={t(workflow.access === 'pending' ? 'evesense.gatewayWorkflows.resume' : 'evesense.gatewayWorkflows.join')}
+                      testID={`join-available-workflow-${workflow.dispatchUrl}`}
+                      onPress={() => openAvailableWorkflow(workflow)} />
+                  </View>;
+                })}
+                {parent && renderConnectionStatus(parent)}
               </AppCard>
             );
           })}
-          {!query && (
-            <View style={styles.addMoreRow}>
-              <TextLinkButton
-                title={t('evesense.connections.addConnection')}
-                icon={Plus}
-                onPress={() => openAddModal()}
-              />
-            </View>
-          )}
         </View>
       )}
+      {gatewayCatalog.loading && <AppText variant="caption">{t('evesense.gatewayWorkflows.loading')}</AppText>}
+      {gatewayCatalog.error && <View style={styles.addMoreRow}>
+        <AppText variant="caption" style={styles.workflowName}>{t('evesense.gatewayWorkflows.loadError')}</AppText>
+        <TextLinkButton title={t('evesense.gatewayWorkflows.refresh')} onPress={gatewayCatalog.reload} />
+      </View>}
+      {savedProfiles.length > 0 && <AppCard surface="theme" variant="glass" shadow="sm" gap="sm" style={styles.connCard}>
+        <AppText variant="subtitle">{t('evesense.connections.accountSaved')}</AppText>
+        {savedProfiles.map(profile => <View key={profile.id} style={styles.workflowRow}>
+          <AppText variant="subtitle" style={styles.workflowName}>{profile.name}</AppText>
+          <TextLinkButton
+            title={t(profile.dispatchUrl ? 'evesense.gatewayWorkflows.join' : 'evesense.connections.setupOnDevice')}
+            disabled={Boolean(profile.dispatchUrl && !accountForGateway(account, gatewayAdminBase(profile.dispatchUrl)))}
+            onPress={() => openSavedProfile(profile)}
+          />
+        </View>)}
+      </AppCard>}
+      <View style={styles.addMoreRow}>
+        <TextLinkButton testID="paste-pairing-link" title={t('evesense.pairing.pasteLink')} onPress={openPaste} />
+        {!query && <TextLinkButton
+          testID="add-connection"
+          title={t('evesense.connections.addConnection')}
+          icon={Plus}
+          onPress={() => openAddModal()}
+        />}
+      </View>
 
       {/* Add / Edit Connection Bottom Sheet */}
       <AppBottomSheet style={solid}
         visible={modalVisible}
         onClose={() => setModalVisible(false)}
-        title={editingId ? t('evesense.connections.editConnection') : t('evesense.connections.addConnection')}
-        subtitle={t('evesense.connections.subtitle')}
+        title={readOnlyWorkflow ? t('evesense.connections.viewDetails') : editingId || configuringGateway
+          ? t('evesense.connections.editConnection') : t('evesense.connections.addConnection')}
+        subtitle={readOnlyWorkflow ? editingConnection.name : t('evesense.connections.subtitle')}
       >
-        <View style={styles.modalContent}>
+        {readOnlyWorkflow ? <View style={styles.modalContent}>
+          <DeviceInfo connection={editingConnection} testID="connection-form-device" />
+        </View> : <View style={styles.modalContent}>
           <AppText variant="caption" color={theme.textSecondary}>
             {t('evesense.connections.provider')}
           </AppText>
@@ -630,7 +731,10 @@ export const ConnectionManager: React.FC<{ query?: string }> = ({ query = '' }: 
           )}
 
           {editingConnection && provider === 'gateway' && (
-            <DeviceInfo connection={editingConnection} testID="connection-form-device" />
+            <>
+              <DeviceInfo connection={editingConnection} testID="connection-form-device" />
+              {renderConnectionStatus(editingConnection, 'editor')}
+            </>
           )}
 
           {provider === 'gateway' && (
@@ -654,7 +758,7 @@ export const ConnectionManager: React.FC<{ query?: string }> = ({ query = '' }: 
             </View>
           )}
 
-          {/* Form Error or Test Result Banner */}
+          {/* Form Error */}
           {formError && (
             <View style={styles.errorBox}>
               <AlertCircle size={14} color={theme.errorText} />
@@ -664,42 +768,8 @@ export const ConnectionManager: React.FC<{ query?: string }> = ({ query = '' }: 
             </View>
           )}
 
-          {testResult && testResult.id === 'modal' && (
-            <View
-              style={[
-                styles.resultBox,
-                testResult.success
-                  ? styles.resultBoxSuccess
-                  : styles.resultBoxError,
-              ]}
-            >
-              {testResult.success ? (
-                <CheckCircle2 size={14} color={theme.successText} />
-              ) : (
-                <AlertCircle size={14} color={theme.errorText} />
-              )}
-              <AppText variant="caption" color={testResult.success ? theme.successText : theme.errorText}>
-                {testResult.message}
-              </AppText>
-            </View>
-          )}
-
           {/* Actions */}
           <View style={styles.modalActions}>
-            <AppButton
-              title={
-                isTesting === 'modal'
-                  ? t('evesense.connections.testing')
-                  : t('evesense.connections.testPing')
-              }
-              variant="tonal"
-              borderRadius={BorderRadius.pill}
-              disabled={isTesting === 'modal' || saving}
-              leftIcon={<ExternalLink size={16} color={theme.primary} strokeWidth={2.4} />}
-              onPress={handleTestInModal}
-              fullWidth
-            />
-
             <View style={styles.modalPrimaryRow}>
               {editingId ? (
                 <View style={styles.modalBtnCol}>
@@ -741,16 +811,29 @@ export const ConnectionManager: React.FC<{ query?: string }> = ({ query = '' }: 
               </View>
             </View>
           </View>
-        </View>
+        </View>}
       </AppBottomSheet>
 
-      {/* Delete Confirmation Dialog */}
+      {pasteVisible && <AppBottomSheet visible style={solid} title={t('evesense.pairing.pasteLink')}
+        onClose={() => { setPasteVisible(false); setPasteLink(''); }}>
+        <View style={styles.modalContent}>
+          <AppInput accessibilityLabel={t('evesense.pairing.pasteLink')} placeholder="evesense://pair"
+            autoCapitalize="none" autoCorrect={false} value={pasteLink} onChangeText={setPasteLink} />
+          <AppButton title={t('evesense.pairing.reviewLink')} disabled={!pasteLink.trim()} onPress={() => {
+            setReplaceId(null);
+            pairing.open(pasteLink);
+            setPasteVisible(false);
+            setPasteLink('');
+          }} />
+        </View>
+      </AppBottomSheet>}
       <PairingSheet
-        payload={pairing.payload}
+        payload={profilePairing && profilePairing.token === account?.token ? profilePairing.payload : pairing.payload}
         error={pairing.error}
         replaceConnectionId={replaceId}
         onClose={() => {
           pairing.close();
+          setProfilePairing(undefined);
           setReplaceId(null);
           reloadSignals();
         }}
