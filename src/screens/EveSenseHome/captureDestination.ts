@@ -55,7 +55,7 @@ export function destinationForPickedTask(
  * Where a capture goes, in this order: nowhere when it stays on the phone,
  * the destination picked in the chat, the saved task's connection, a
  * connection the task's template ships for, then the first Make scenario
- * or any other non-device connection.
+ * or any other non-device connection that no saved task is bound to.
  */
 export function resolveCaptureConnection({
   mode,
@@ -80,7 +80,8 @@ export function resolveCaptureConnection({
     // No own destination: only a kind the template ships for, never the first connection.
     return connectionForTemplate(templateProviders(selectedTask.templateId), destinations);
   }
-  return defaultConnection(connections);
+  // A connection bound to a saved task expects that task's data, so it is not a catch-all.
+  return defaultConnection(connections.filter(connection => !tasks.some(task => task.connectionId === connection.id)));
 }
 
 /** The connection used when nothing more specific was chosen: Make first, then any non-device one. */

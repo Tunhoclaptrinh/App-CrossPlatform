@@ -1,5 +1,20 @@
 {
   "evesense": {
+    "inUse": {
+      "title": "In use ({{count}})",
+      "template": "{{name}} template",
+      "sendsTo": "Sends to {{name}}",
+      "missing": "No webhook",
+      "missingHint": "No webhook yet, so nothing can be sent.",
+      "addWebhook": "Paste webhook",
+      "edit": "Edit",
+      "usedBy": "Used by",
+      "unused": "Not used by any task",
+      "noMatch": "No task matches",
+      "noMatchHint": "Try another word, or open All to add a new template.",
+      "addTitle": "Add from a template",
+      "addHint": "Pick a template in All, tap Customize this template, then save."
+    },
     "cloudRouter": {
       "title": "AI flow picker (GPT-4o mini)",
       "hint": "Picks the task, asks when something is missing, replies to greetings",

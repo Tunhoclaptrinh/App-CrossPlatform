@@ -47,6 +47,7 @@ import { accountForGateway, gatewayWorkflowPairing } from '@/services/evesense/g
 import type { GatewayWorkflow } from '@/services/evesense/gatewayAccount';
 import { gatewayAdminBase } from '@/services/evesense/gatewayAdmin';
 import { dispatchHistory } from '@/services/evesense/dispatchHistory';
+import { tasksUsing } from '@/services/evesense/taskUsage';
 import type { DispatchHistoryEntry } from '@/services/evesense/dispatchHistory';
 import {
   classifyEndpoint,
@@ -441,6 +442,23 @@ export const ConnectionManager: React.FC<{
     </View>;
   }
 
+  function renderConnectionUsage(conn: AutomationConnection) {
+    const users = tasksUsing(conn.id, tasks);
+    if (users.length === 0) {
+      return <View style={styles.usageRow} testID={`connection-usage-${conn.id}`}>
+        <View style={styles.unusedPill}>
+          <AppText style={styles.unusedText}>{t('evesense.inUse.unused')}</AppText>
+        </View>
+      </View>;
+    }
+    return <View style={styles.usageRow} testID={`connection-usage-${conn.id}`}>
+      <AppText style={styles.usageLabel}>{t('evesense.inUse.usedBy')}</AppText>
+      {users.map(task => <View key={task.id} style={styles.usageChip}>
+        <AppText style={styles.usageChipText} numberOfLines={1}>{task.name}</AppText>
+      </View>)}
+    </View>;
+  }
+
   function renderConnectionStatus(conn: AutomationConnection, location: 'card' | 'editor' = 'card') {
     const health = connectionHealth(conn, { connections, tasks, queue, history });
     const testText = conn.lastTestStatus === 'success' ? connectionTestText(conn, t) : undefined;
@@ -585,7 +603,10 @@ export const ConnectionManager: React.FC<{
                   : gatewayBase && <GatewayDeviceAdmin gatewayBase={gatewayBase} />}
                 {visibleWorkflows.map(workflow => <View key={workflow.id} style={styles.workflowRow}
                   testID={`gateway-connection-workflow-${workflow.id}`}>
-                  <AppText variant="subtitle" style={styles.workflowName}>{workflow.name}</AppText>
+                  <View style={styles.workflowName}>
+                    <AppText variant="subtitle">{workflow.name}</AppText>
+                    {renderConnectionUsage(workflow)}
+                  </View>
                   {renderConnectionActions(workflow, true)}
                 </View>)}
                 {availableWorkflows.map(workflow => {
@@ -606,6 +627,7 @@ export const ConnectionManager: React.FC<{
                       onPress={() => openAvailableWorkflow(workflow)} />
                   </View>;
                 })}
+                {parent && renderConnectionUsage(parent)}
                 {parent && renderConnectionStatus(parent)}
               </AppCard>
             );

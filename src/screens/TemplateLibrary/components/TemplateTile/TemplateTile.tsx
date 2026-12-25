@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { View } from 'react-native';
+import { TouchableOpacity, View } from 'react-native';
 import type { LucideIcon } from 'lucide-react-native';
 import { AppText } from '@/components';
 import { useThemeMode } from '@/hooks';
@@ -16,6 +16,9 @@ export interface TemplateTileProps {
   color: string;
   input: EveSenseInput;
   onDevice?: boolean;
+  /** "In use (n)" when the user has tasks made from this template; pressing it opens them. */
+  usage?: string;
+  onUsagePress?: () => void;
   testID?: string;
   accessibilityLabel?: string;
   onPress: () => void;
@@ -30,6 +33,8 @@ export const TemplateTile: React.FC<TemplateTileProps> = ({
   color,
   input,
   onDevice,
+  usage,
+  onUsagePress,
   testID,
   accessibilityLabel,
   onPress,
@@ -48,6 +53,18 @@ export const TemplateTile: React.FC<TemplateTileProps> = ({
       style={styles.tile}
     >
       <TemplateThumb icon={icon} color={color} input={input} onDevice={onDevice} />
+      {usage && <TouchableOpacity
+        testID={testID && `${testID}-usage`}
+        accessibilityRole="button"
+        accessibilityLabel={usage}
+        hitSlop={6}
+        disabled={!onUsagePress}
+        onPress={onUsagePress}
+        style={styles.usage}
+      >
+        <View style={styles.usageDot} />
+        <AppText style={styles.usageText} numberOfLines={1}>{usage}</AppText>
+      </TouchableOpacity>}
       {badge && <View style={styles.badge}>
         <AppText style={styles.badgeText} numberOfLines={1}>{badge}</AppText>
       </View>}
