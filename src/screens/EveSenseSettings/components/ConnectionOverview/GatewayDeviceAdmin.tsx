@@ -1,11 +1,11 @@
 import React, { useContext, useEffect, useRef, useState } from 'react';
 import { Alert, Image, Keyboard, Linking, Pressable, Share, View } from 'react-native';
 import { NavigationContext } from '@react-navigation/native';
-import { ExternalLink, Monitor, ShieldOff, Smartphone, Tablet, Users } from 'lucide-react-native';
+import { ExternalLink, Monitor, ShieldOff, Smartphone, Tablet, UserMinus, Users } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { AppBottomSheet, AppButton, AppInput, AppScreenLayout, AppSelect, AppText } from '@/components';
 import { useAppStore, useThemeMode } from '@/hooks';
-import { accountForGateway, gatewayAccountBase, gatewayDashboardUrl } from '@/services/evesense/gatewayAccount';
+import { accountForGateway, gatewayDashboardUrl } from '@/services/evesense/gatewayAccount';
 import { AdminAccessDenied, createGatewayInvite, decideGatewayRequest, expelGatewayMember, GatewayAdminError, gatewayAdminBase, listGatewayDevices, revokeGatewayDevice } from '@/services/evesense/gatewayAdmin';
 import type { RegisteredDevice } from '@/services/evesense/gatewayAdmin';
 import { createDeviceInfoStyles } from './deviceInfoStyles';
@@ -110,9 +110,7 @@ export function GatewayDeviceAdminScreen({ route, navigation }: GatewayDeviceAdm
         {scopes.size > 1 && <AppSelect label={t('evesense.gatewayWorkflows.title')}
           options={[...scopes].map(([value, item]) => ({ value, label: item.name }))}
           value={scope} onSelect={value => { setSelectedScope(value); setFailed(false); }} />}
-        <AdminSession key={connection.id + ':' + connection.webhookUrl} connection={connection} onSignIn={base => {
-          navigation.navigate('GatewayAuth', { base: gatewayAccountBase(base) });
-        }} />
+        <AdminSession key={connection.id + ':' + connection.webhookUrl} connection={connection} />
         <TextLinkButton title={t('evesense.device.portal')} trailingIcon={ExternalLink}
           testID="gateway-admin-portal" onPress={openPortal} />
         {failed && <AppText variant="caption" selectable accessibilityLiveRegion="polite">
@@ -133,9 +131,8 @@ function deviceIcon(device: RegisteredDevice) {
   return Smartphone;
 }
 
-function AdminSession({ connection, onSignIn }: {
+function AdminSession({ connection }: {
   connection: GatewayAdminTarget;
-  onSignIn: (base: string) => void;
 }) {
   const { t } = useTranslation();
   const { theme, isDark } = useThemeMode();
@@ -191,6 +188,11 @@ function AdminSession({ connection, onSignIn }: {
         }
         if (action === 'expel' && target) {
           await expelGatewayMember(base, credential, controller.signal, target);
+          const currentSession = useAppStore.getState().gatewayAccount;
+          if (currentSession && target.trim().toLowerCase() === currentSession.user.email.toLowerCase()) {
+            await useAppStore.getState().signOutGatewayAccount(currentSession, []);
+            return;
+          }
         }
         const devices = await listGatewayDevices(base, credential, controller.signal);
         if (mounted.current && !controller.signal.aborted) setRows(devices);
@@ -220,13 +222,13 @@ function AdminSession({ connection, onSignIn }: {
   }
   function confirmExpel(member: string) {
     Alert.alert(t('evesense.device.expelMember'), t('evesense.device.expelHint', { email: member }), [
-      { text: t('evesense.device.keep'), style: 'cancel' },
-      { text: t('evesense.device.expelMember'), style: 'destructive', onPress: () => run('expel', member) },
+      { text: t('evesense.device.expelCancel'), style: 'cancel' },
+      { text: t('evesense.device.expelConfirm'), style: 'destructive', onPress: () => run('expel', member) },
     ]);
   }
   const pending = rows?.filter(row => row.status === 'pending' && !row.revoked);
   const devices = rows?.filter(row => !row.revoked && (row.status === 'approved' || !row.status));
-  const history = rows?.filter(row => row.revoked || row.status === 'denied' || row.status === 'legacy');
+  const history = rows?.filter(row => !row.revoked && (row.status === 'denied' || row.status === 'legacy'));
   const members = [...new Set(rows?.map(row => row.email).filter(
     (value): value is string => Boolean(value),
   ))];
@@ -246,12 +248,9 @@ function AdminSession({ connection, onSignIn }: {
   }
   return (
     <View style={styles.adminPanel}>
-      <AppText selectable>{base}</AppText>
-      {(!ownerSession || error === 'evesense.device.adminDenied') && <>
-        <AppButton title={t('evesense.gatewayLogin.signin')} variant="outline"
-          disabled={busy} testID="gateway-admin-sign-in" onPress={() => onSignIn(base)} />
+      {(!ownerSession || error === 'evesense.device.adminDenied') && (
         <AppText variant="caption">{t('evesense.googleAccount.ownerRequired')}</AppText>
-      </>}
+      )}
       <AppButton title={t(rows ? 'evesense.device.reload' : 'evesense.device.load')} variant="outline"
         loading={busy} disabled={busy || !ownerSession} testID="gateway-admin-load" onPress={() => run('list')} />
       {!!error && <AppText accessibilityLiveRegion="polite" color={theme.errorText}>{t(error)}</AppText>}
@@ -332,10 +331,19 @@ function AdminSession({ connection, onSignIn }: {
         ))}
         {!!members.length && <AppText variant="subtitle">{t('evesense.device.members')}</AppText>}
         {members.map(member => (
-          <View key={member} style={styles.box}>
-            <AppText selectable>{member}</AppText>
-            <AppButton variant="outline" title={t('evesense.device.expelMember')}
-              textStyle={styles.destructiveText} disabled={busy} onPress={() => confirmExpel(member)} />
+          <View key={member} style={styles.memberRow}>
+            <AppText selectable style={styles.memberEmail}>{member}</AppText>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t('evesense.device.expelMemberA11y', { email: member })}
+              accessibilityState={{ disabled: busy }}
+              disabled={busy}
+              testID={`gateway-expel-${member}`}
+              style={({ pressed }) => [styles.revokeIcon, (pressed || busy) && styles.faded]}
+              onPress={() => confirmExpel(member)}
+            >
+              <UserMinus size={20} color={theme.errorText} />
+            </Pressable>
           </View>
         ))}
         {!!history?.length && <AppText variant="subtitle">{t('evesense.device.deviceHistory')}</AppText>}

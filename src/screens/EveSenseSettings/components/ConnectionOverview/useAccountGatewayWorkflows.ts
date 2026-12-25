@@ -1,4 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
+import { AppState } from 'react-native';
+import { NavigationContext } from '@react-navigation/native';
 import { useAppStore } from '@/hooks/useAppStore';
 import { accountForGateway, gatewayAccountSessions, listGatewayWorkflows } from '@/services/evesense/gatewayAccount';
 import type { GatewayAccount, GatewayWorkflow } from '@/services/evesense/gatewayAccount';
@@ -12,8 +14,28 @@ const emptyGroups: AccountGatewayWorkflows[] = [];
 
 export function useAccountGatewayWorkflows() {
   const account = useAppStore(state => state.gatewayAccount);
+  const navigation = useContext(NavigationContext);
   const [result, setResult] = useState<{ account: GatewayAccount; groups: AccountGatewayWorkflows[]; failed: boolean }>();
   const [refresh, setRefresh] = useState(0);
+  const skippedInitialFocus = useRef(false);
+
+  useEffect(() => {
+    const bump = () => setRefresh(value => value + 1);
+    const subscription = AppState.addEventListener('change', state => {
+      if (state === 'active') bump();
+    });
+    const unsubscribeFocus = navigation?.addListener?.('focus', () => {
+      if (!skippedInitialFocus.current) {
+        skippedInitialFocus.current = true;
+        return;
+      }
+      bump();
+    });
+    return () => {
+      subscription.remove();
+      unsubscribeFocus?.();
+    };
+  }, [navigation]);
 
   useEffect(() => {
     if (!account || !accountForGateway(account, account.base)) return;

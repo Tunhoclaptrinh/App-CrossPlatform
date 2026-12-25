@@ -216,6 +216,7 @@ export const createChatStyles = (
 
       // Docks
       dock: { paddingBottom: Math.max(insets.bottom, Spacing.sm), gap: Spacing.xs },
+      dockKeyboardOpen: { paddingBottom: Spacing.sm },
       sendBar: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, paddingHorizontal: Spacing.md },
       destination: {
         flexDirection: 'row',

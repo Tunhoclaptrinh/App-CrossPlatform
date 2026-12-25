@@ -213,6 +213,24 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
   } = dialogue;
   const [messageMenu, setMessageMenu] = useState<string | null>(null);
   const [deleteMessageId, setDeleteMessageId] = useState<string | null>(null);
+  const [androidKeyboardHeight, setAndroidKeyboardHeight] = useState(0);
+  useEffect(() => {
+    if (Platform.OS !== 'android' || !visible) {
+      setAndroidKeyboardHeight(0);
+      return;
+    }
+    const showSub = Keyboard.addListener('keyboardDidShow', event => {
+      const next = Math.max(0, Math.round(event.endCoordinates.height));
+      setAndroidKeyboardHeight(current => (current === next ? current : next));
+    });
+    const hideSub = Keyboard.addListener('keyboardDidHide', () => {
+      setAndroidKeyboardHeight(0);
+    });
+    return () => {
+      showSub.remove();
+      hideSub.remove();
+    };
+  }, [visible]);
   const [photoVisible, setPhotoVisible] = useState(false);
   const [closeConfirmation, setCloseConfirmation] = useState(false);
   const [attachment, setAttachment] = useState<ImageAttachment>();
@@ -1600,7 +1618,13 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
         else if (triggerSource === 'manual_fab') media.select('camera');
       }}
     >
-      <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+      <KeyboardAvoidingView
+        style={Platform.OS === 'android'
+          ? [styles.flex, androidKeyboardHeight > 0 && { paddingBottom: androidKeyboardHeight }]
+          : styles.flex}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        enabled={Platform.OS === 'ios'}
+      >
         <View
           style={[styles.screen, photoVisible && styles.hidden]}
           collapsable={false}
@@ -1951,7 +1975,7 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
             )}
           </ScrollView>
 
-          <View style={styles.dock}>
+          <View style={[styles.dock, androidKeyboardHeight > 0 && styles.dockKeyboardOpen]}>
             {analyzing && !busy && <AnalyzingStatus styles={styles} onCancel={cancelPreprocess} />}
             {router.running && !busy && (
               <AnalyzingStatus
