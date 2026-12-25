@@ -358,11 +358,14 @@ test('when the workflow asks back, the typed answer goes to it: the router stays
     fields: parseWorkflowFields({ fieldSchema: [{ key: 'payer', label: 'Người trả', type: 'text', required: true }] }),
   };
   await act(async () => { view.update(<Harness mode="cloud_ai" transmissionFeedback={asked} />); });
-  // The reply is checked once (with the question as context); it fits the same task, so it is the answer.
-  respond({ action: 'route', task_id: 'task-exp', confidence: 0.9 });
+  // The reply is checked twice at once (with the question as context, and alone); it fits the same task, so it is the answer.
+  respond({ action: 'route', task_id: 'task-exp', confidence: 0.9 }, { action: 'route', task_id: 'task-exp', confidence: 0.9 });
   await commit('toi tra, chia 4');
-  expect(fetchMock).toHaveBeenCalledTimes(2);
-  expect(sentBody(1).conversation).toEqual([{ role: 'user', text: 'an lau 200k chia tien nhom' }, { role: 'assistant', text: 'Ai trả và chia mấy người?' }]);
+  expect(fetchMock).toHaveBeenCalledTimes(3);
+  const checks = [sentBody(1), sentBody(2)];
+  expect(checks.map(body => body.selected_task_id)).toEqual(['task-exp', 'task-exp']);
+  expect(checks.find(body => body.conversation.length)?.conversation).toEqual([{ role: 'user', text: 'an lau 200k chia tien nhom' }, { role: 'assistant', text: 'Ai trả và chia mấy người?' }]);
+  expect(checks.some(body => !body.conversation.length)).toBe(true);
   expect(dispatch).toHaveBeenCalledTimes(2);
   expect(dispatch.mock.calls[1][0].note).toBe('an lau 200k chia tien nhom\ntoi tra, chia 4');
 });
@@ -410,6 +413,25 @@ test('a reply that clearly belongs to another task is checked against the curren
   expect(sentBody(1).selected_task_id).toBe('task-exp');
   expect(onNewCapture).toHaveBeenCalledWith(true);
   expect(dispatch).toHaveBeenCalledTimes(1);
+});
+
+test('a reply read amid the conversation as the old task still starts a new note when, read alone, it is another task', async () => {
+  const onNewCapture = jest.fn();
+  respond({ action: 'route', task_id: 'task-exp', confidence: 0.95 });
+  await mount('cloud_ai', { onNewCapture });
+  await commit('Nay toi an lau 600k');
+  const asked = { type: 'error' as const, message: 'Cần bổ sung', reply: 'Ai đã trả 600.000đ và chia mấy người?', processingState: 'review_required' as const, suggestions: [] };
+  await act(async () => { view.update(<Harness mode="cloud_ai" onNewCapture={onNewCapture} transmissionFeedback={asked} />); });
+  fetchMock.mockImplementation(async (_url: string, init: { body: string }) => {
+    const sent = readUser(JSON.parse(init.body).messages[1].content);
+    // Amid the conversation the model keeps the expense; the reply alone is a calendar item.
+    const item = sent.conversation.length ? { action: 'route', task_id: 'task-exp', confidence: 0.9 } : { action: 'route', task_id: 'task-cal', confidence: 0.95 };
+    return { ok: true, status: 200, json: async () => ({ choices: [{ finish_reason: 'stop', message: { content: JSON.stringify(answer(item)) } }] }) };
+  });
+  await commit('A ti toi phai di mua 10 qua trung');
+  expect(onNewCapture).toHaveBeenCalledWith(true);
+  expect(dispatch).toHaveBeenCalledTimes(1);
+  fetchMock.mockReset();
 });
 
 test('an off-topic message while the workflow asks back is not sent as the answer; the AI replies instead', async () => {
