@@ -234,3 +234,5 @@ Lỗi (mất mạng, hết giờ, trả lời hỏng): màn chat hỏi người 
 - Thêm bước vào luồng: thêm thư mục đồ chuẩn bị (prompt, request, schema), rồi thêm hàm gọi LLM, node và
   cạnh trong `03-graph/routerGraph.ts`.
 - Test: `npx jest __tests__/cloud-router` (không gọi mạng).
+
+**Replies while the workflow asks back (26/12/2026).** While the workflow asks back, a typed reply is checked by the router with the current task as `selectedTaskId` and `offerSwitch: true`: content that clearly belongs to another task comes back as an offer to switch (the validator keeps it instead of forcing the selected task), so the reply starts a new capture there instead of being sent as the answer. Without `offerSwitch` a selected task is still always kept.

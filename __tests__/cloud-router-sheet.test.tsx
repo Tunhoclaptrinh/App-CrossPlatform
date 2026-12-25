@@ -397,6 +397,21 @@ test('a reply that belongs to another task starts a new note there instead of an
   expect(dispatch).toHaveBeenCalledTimes(1);
 });
 
+test('a reply that clearly belongs to another task is checked against the current one and starts a new note', async () => {
+  const onNewCapture = jest.fn();
+  respond({ action: 'route', task_id: 'task-exp', confidence: 0.95 });
+  await mount('cloud_ai', { onNewCapture });
+  await commit('Nay toi di an het 200k');
+  const asked = { type: 'error' as const, message: 'Cần bổ sung', reply: 'Ai đã trả và chia mấy người?', processingState: 'review_required' as const, suggestions: [] };
+  await act(async () => { view.update(<Harness mode="cloud_ai" onNewCapture={onNewCapture} transmissionFeedback={asked} />); });
+  // The model keeps the current task as task_id but offers the other task first, as the prompt asks.
+  respond({ action: 'ask', task_id: 'task-exp', confidence: 0.6, question: 'Ghi vào lịch hẹn?', options: ['Lịch hẹn', 'Chi tiêu nhà'] });
+  await commit('A mai toi phai di mua choi cho me');
+  expect(sentBody(1).selected_task_id).toBe('task-exp');
+  expect(onNewCapture).toHaveBeenCalledWith(true);
+  expect(dispatch).toHaveBeenCalledTimes(1);
+});
+
 test('an off-topic message while the workflow asks back is not sent as the answer; the AI replies instead', async () => {
   const onNewCapture = jest.fn();
   respond({ action: 'route', task_id: 'task-exp', confidence: 0.95 });

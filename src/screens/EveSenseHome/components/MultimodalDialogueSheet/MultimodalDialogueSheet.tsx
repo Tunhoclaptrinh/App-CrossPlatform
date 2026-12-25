@@ -1060,7 +1060,9 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
     const appLanguage = i18n.language.startsWith('en') ? 'en' : 'vi';
     const outcome = await routeWithCloud({
       tasks: routerTasks,
-      selectedTaskId: null,
+      // With the current task named, the prompt's rule applies: content that clearly belongs to another task is asked about.
+      selectedTaskId: current ?? null,
+      offerSwitch: true,
       text: reply,
       // What was sent and what the workflow asked, so a short answer reads as an answer.
       conversation: [...(committedText.trim() ? [{ role: 'user' as const, text: committedText.trim() }] : []), { role: 'assistant', text: asked }],
@@ -1076,10 +1078,10 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
       return own || decision.reply || false;
     }
     if (decision.action !== 'route' && decision.action !== 'ask') return false;
-    if (decision.taskId) return decision.taskId !== current && decision.confidence >= 0.6;
-    // The router hesitates between tasks: an answer would have kept the current one first.
+    // The router offers tasks with another one first: an answer would have kept the current one first.
     const offered = decision.options.flatMap(option => (option.kind === 'task' ? [option.taskId] : []));
-    return decision.action === 'ask' && Boolean(current) && offered.length > 0 && offered[0] !== current;
+    if (decision.action === 'ask' && Boolean(current) && offered.length > 0 && offered[0] !== current) return true;
+    return Boolean(decision.taskId) && decision.taskId !== current && decision.confidence >= 0.6;
   };
   useEffect(() => {
     if (!submitAfterReset || inputQuestion !== submitAfterReset || question || completed) return;
