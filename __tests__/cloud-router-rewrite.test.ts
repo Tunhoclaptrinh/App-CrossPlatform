@@ -1,6 +1,6 @@
 import {
-  buildRewriteRequest,
   chatHistory,
+  buildRewriteRequest,
   needsRewrite,
   REWRITE_MAX_HISTORY,
   REWRITE_PROMPT_VERSION,

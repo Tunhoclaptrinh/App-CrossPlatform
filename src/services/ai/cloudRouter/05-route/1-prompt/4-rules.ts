@@ -1,6 +1,3 @@
-/**
- * Rules that hold for every action: task ids, confidence, language, plain text.
- */
 export const RULES = `RULES
 - task_id must be one of the given task ids, or null. If selected_task_id is set, keep it as task_id and only fill fields or ask for missing required fields. If the content clearly belongs to another given task instead, use "ask" with that task's name first in options; never answer it as case b.
 - confidence (0 to 1): your certainty about task_id. Use 0.9 or more only when the content clearly matches a single task. Below 0.6, the action must be "ask" (or "chat" / "none").

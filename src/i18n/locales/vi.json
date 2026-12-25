@@ -33,11 +33,6 @@
       "askField": "Bạn cho mình biết {{field}} nhé?",
       "confirmTask": "Lưu ghi chú này vào {{task}}?",
       "changeTask": "Chọn tác vụ cho ghi chú này",
-      "fields": {
-        "title": "Tiêu đề",
-        "date": "Ngày",
-        "time": "Giờ"
-      },
       "autoSending": "Sắp gửi đến {{destination}}…",
       "autoCorrecting": "Sắp gửi bản sửa của lượt trước đến {{destination}}…",
       "undoSend": "Hoàn tác",

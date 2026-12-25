@@ -34,6 +34,18 @@ export function recordTurn(turns: ChatTurn[], turn: ChatTurn): ChatTurn[] {
   return next.slice(-KEPT_TURNS);
 }
 
+/** Masked and capped: how any chat text is sent as context. */
+export const cleanHistoryText = (text: string) => maskSensitive(text).slice(0, TEXT_LIMIT);
+
+/** A turn as messages in the order they happened: the whole exchange when kept, else the note and the reply. */
+export const turnMessages = (turn: ChatTurn): HistoryMessage[] =>
+  turn.messages?.length
+    ? turn.messages
+    : [
+        { role: 'user', text: turn.user },
+        ...(turn.reply ? [{ role: 'assistant' as const, text: turn.reply }] : []),
+      ];
+
 /**
  * Earlier turns the AI may be reminded of: only those the same destination has
  * already received, always masked, newest few.
@@ -43,14 +55,13 @@ export function historyFor(
   destination: string | undefined,
 ): HistoryMessage[] {
   if (!destination) return [];
-  const clean = (text: string) => maskSensitive(text).slice(0, TEXT_LIMIT);
   return turns
     .filter(turn => turn.remote && turn.destination === destination)
     .slice(-SENT_TURNS)
     .flatMap(turn => [
-      { role: 'user' as const, text: clean(turn.user) },
+      { role: 'user' as const, text: cleanHistoryText(turn.user) },
       ...(turn.reply
-        ? [{ role: 'assistant' as const, text: clean(turn.reply) }]
+        ? [{ role: 'assistant' as const, text: cleanHistoryText(turn.reply) }]
         : []),
     ]);
 }

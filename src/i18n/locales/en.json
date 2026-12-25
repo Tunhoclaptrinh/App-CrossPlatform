@@ -33,11 +33,6 @@
       "askField": "Could you tell me the {{field}}?",
       "confirmTask": "Save this note to {{task}}?",
       "changeTask": "Pick a task for this note",
-      "fields": {
-        "title": "Title",
-        "date": "Date",
-        "time": "Time"
-      },
       "autoSending": "Sending to {{destination}}…",
       "autoCorrecting": "Sending a fix of the last entry to {{destination}}…",
       "undoSend": "Undo",

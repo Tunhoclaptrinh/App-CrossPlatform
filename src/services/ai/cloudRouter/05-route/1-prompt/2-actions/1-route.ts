@@ -1,7 +1,3 @@
-/**
- * Action "route": the capture clearly belongs to one task. How to pick the task
- * and fill fields only from words the user wrote.
- */
 export const ROUTE = `1. "route": the capture clearly belongs to one task.
    - Choose by meaning: compare the capture with each task's description first, then its name, then its kind. When two tasks share a kind (for example two expense tasks going to different automations), the description decides; if neither description clearly fits, use "ask". A task about sharing or splitting needs a sign of other people (names, "chia", "cả nhóm", "mời", a head count) or a dish usually shared (lẩu, nướng, buffet, karaoke); an everyday personal spend with no such sign ("ăn trưa 35k", "cà phê 29k", "đổ xăng 80k") goes to the personal task without asking.
    - Set task_id to that task's id.

@@ -1,7 +1,3 @@
-/**
- * The one HTTP path to OpenAI shared by the router and the rewrite step: a
- * single deadline per call, the caller's abort signal, and typed failures.
- */
 export const ROUTER_TIMEOUT_MS = 8000;
 
 export type RouterFailureReason =
@@ -26,7 +22,6 @@ export function statusReason(status: number): RouterFailureReason {
   return status >= 500 ? 'network' : 'bad_response';
 }
 
-/** One deadline for the whole call, also stopped by the caller's signal. */
 export async function timedFetch(
   url: string,
   init: RequestInit,
@@ -51,11 +46,6 @@ export async function timedFetch(
   }
 }
 
-
-/**
- * The parsed JSON of a structured-output reply, or why there is none: a cut-off
- * or refused answer and unparsable text are a bad response.
- */
 export async function readStructuredContent(
   response: Response,
   signal?: AbortSignal,
@@ -69,4 +59,28 @@ export async function readStructuredContent(
   } catch {
     return { reason: signal?.aborted ? 'cancelled' : 'bad_response' };
   }
+}
+
+export type CallFailure = { ok: false; reason: RouterFailureReason };
+export const failure = (reason: RouterFailureReason): CallFailure => ({ ok: false, reason });
+
+export const bearer = (apiKey: string) => ({ Authorization: `Bearer ${apiKey}` });
+
+export async function postStructured(
+  url: string,
+  body: unknown,
+  options: RouterCallOptions,
+): Promise<{ ok: true; content: unknown } | CallFailure> {
+  const apiKey = options.apiKey?.trim();
+  if (!apiKey) return failure('no_key');
+  const { response, reason } = await timedFetch(
+    url,
+    { method: 'POST', headers: { 'Content-Type': 'application/json', ...bearer(apiKey) }, body: JSON.stringify(body) },
+    options,
+  );
+  if (!response) return failure(reason ?? 'network');
+  if (options.signal?.aborted) return failure('cancelled');
+  if (!response.ok) return failure(statusReason(response.status));
+  const read = await readStructuredContent(response, options.signal);
+  return read.reason ? failure(read.reason) : { ok: true, content: read.content };
 }

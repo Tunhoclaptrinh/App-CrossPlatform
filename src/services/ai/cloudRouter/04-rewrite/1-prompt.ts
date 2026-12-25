@@ -1,16 +1,3 @@
-/**
- * Prompt for the rewrite step that runs before the router (GPT-4o mini).
- *
- * It turns the user's latest message into one standalone note, using the
- * recent chat to resolve references ("the same as yesterday", "5 people, not
- * 4", "that one"). The router then reads both the original and the rewrite.
- * The rewrite is only for understanding: field values are still taken from the
- * user's own words.
- *
- * The per-call data goes into REWRITE_HUMAN ({history}, {message}…), never
- * into the system text. Changing either means bumping REWRITE_PROMPT_VERSION (a test pins a hash
- * of the text to the version).
- */
 import { chatPromptTemplate } from '../shared/template';
 
 export const REWRITE_PROMPT_VERSION = '2026-12-25.2';
@@ -58,7 +45,6 @@ history: [{role:"user", text:"ăn trưa 35k"}]
 message: "chào em"
 -> {"standalone_text":"chào em","changed":false}`;
 
-/** The human message: one labelled section per input, values written as JSON. */
 export const REWRITE_HUMAN = `today: {today}
 app_language: {app_language}
 
@@ -73,7 +59,6 @@ message:
 
 export const REWRITE_VARIABLES = ['today', 'app_language', 'history', 'conversation', 'message'] as const;
 
-/** System rules plus the human template with {history}, {message}… filled per call. */
 export const REWRITE_PROMPT = chatPromptTemplate({
   system: REWRITE_SYSTEM_PROMPT,
   human: REWRITE_HUMAN,

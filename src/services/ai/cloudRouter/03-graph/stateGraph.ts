@@ -1,14 +1,6 @@
-/**
- * A small state graph in the style of LangGraph: nodes read the state and
- * return the keys they change, edges (fixed or conditional) pick the next
- * node, and the run ends at END. Kept in-house because LangGraph JS pulls in
- * Node-only packages that do not build for React Native; the API mirrors it,
- * so nodes can move to LangGraph unchanged if that ever becomes possible.
- */
 export const START = '__start__';
 export const END = '__end__';
 
-/** What every node and condition receives besides the state: stop signal and call options. */
 export interface GraphConfig {
   signal?: AbortSignal;
 }
@@ -16,7 +8,6 @@ export interface GraphConfig {
 export type GraphNode<S, C extends GraphConfig> = (state: S, config: C) => Partial<S> | Promise<Partial<S>>;
 export type GraphCondition<S> = (state: S) => string;
 
-/** Each step's name and the keys its node changed, for tests and debugging. */
 export interface GraphStep<S> {
   node: string;
   update: Partial<S>;
@@ -24,11 +15,9 @@ export interface GraphStep<S> {
 
 export interface CompiledGraph<S, C extends GraphConfig> {
   invoke(state: S, config: C): Promise<S>;
-  /** Same as invoke, plus the path the run took. */
   run(state: S, config: C): Promise<{ state: S; steps: GraphStep<S>[] }>;
 }
 
-/** Guards against a cycle that never reaches END (LangGraph's recursion limit). */
 export const GRAPH_STEP_LIMIT = 25;
 
 type Edge<S> = { to: string } | { condition: GraphCondition<S>; targets?: Record<string, string> };
@@ -47,7 +36,6 @@ export class StateGraph<S extends object, C extends GraphConfig = GraphConfig> {
     return this.setEdge(from, { to });
   }
 
-  /** `condition` returns a node name, or a key of `targets` mapped to one. */
   addConditionalEdges(from: string, condition: GraphCondition<S>, targets?: Record<string, string>): this {
     return this.setEdge(from, { condition, targets });
   }
@@ -74,7 +62,6 @@ export class StateGraph<S extends object, C extends GraphConfig = GraphConfig> {
       while (current !== END) {
         if (steps.length >= GRAPH_STEP_LIMIT) throw new Error(`StateGraph: more than ${GRAPH_STEP_LIMIT} steps`);
         const update = await nodes.get(current)!(state, config);
-        // Like LangGraph's default reducer: each returned key replaces the old value.
         state = { ...state, ...update };
         steps.push({ node: current, update });
         current = next(current, state);

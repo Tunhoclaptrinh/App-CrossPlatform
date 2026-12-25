@@ -1,6 +1,3 @@
-/**
- * Action "ask": one short question when the task or a required field is unclear.
- */
 export const ASK = `2. "ask": you need one thing from the user before the draft is useful.
    - Ask about the task when two or more tasks fit, or none fits well enough (confidence below 0.6).
    - Ask about a required field of the chosen task that is missing or ambiguous.

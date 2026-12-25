@@ -39,7 +39,7 @@ const sample = (field: WorkflowField): string =>
 const formValues = (templateId: string) =>
   Object.fromEntries(templateForm(templateId, 'en').map(field => [field.key, sample(field)]));
 const schemaKeys = (templateId: string) =>
-  ((definitions as Record<string, { key: string }[]>)[templateId] ?? []).map(field => field.key);
+  ((definitions as Record<string, { fields: { key: string }[] }>)[templateId]?.fields ?? []).map(field => field.key);
 
 type Sent = { url: string; body: Record<string, unknown>; headers: Record<string, string> };
 let sent: Sent[];
@@ -48,7 +48,7 @@ let workflowStatus: number;
 /** Stand-in workflow: returns typed fields and the schema it filled them from. */
 function fakeWorkflow(body: Record<string, unknown>) {
   const templateId = String(body.templateId);
-  const entries = (definitions as Record<string, { key: string; label: { en: string }; type: string }[]>)[templateId] ?? [];
+  const entries = (definitions as Record<string, { fields: { key: string; label: { en: string }; type: string }[] }>)[templateId]?.fields ?? [];
   const fields = Object.fromEntries(entries.map(entry => [entry.key,
     entry.type === 'number' ? 99000 : entry.type === 'date' ? '2026-12-01' : entry.type === 'json' ? ['x'] : `wf-${entry.key}`]));
   return {

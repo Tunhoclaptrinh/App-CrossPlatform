@@ -39,21 +39,17 @@ thuộc tác vụ nào của bạn. Mỗi tác vụ đã gắn sẵn một kết
 đúng tác vụ là ghi chú đi đúng luồng. App đã có sẵn việc "tác vụ → kết nối"; bộ chọn
 luồng chỉ chọn tác vụ.
 
-Ngoài tác vụ bạn đã cài, bộ chọn luồng còn được đưa 4 kiểu có sẵn của app (Hóa đơn /
-chi tiêu, Ghi nhớ đồ, Thêm lịch hẹn, Sự cố) với mã `profile:expense`,
-`profile:inventory`, `profile:calendar`, `profile:incident`. Kiểu nào đã có tác vụ của
-bạn cùng loại thì không đưa (tác vụ của bạn được ưu tiên). Chọn một kiểu có sẵn là
-chuyển sang kiểu đó y như chạm chip của nó trên màn chính; kết nối vẫn theo cách app
-đang làm cho kiểu đó. Bạn đã tự chọn một kiểu thì kiểu đó được gửi làm tác vụ đã chọn
-và không bị thay. Vì vậy chưa cài tác vụ nào vẫn chọn được luồng và câu chào vẫn có
-chip để bắt đầu.
+Bộ chọn luồng chỉ được đưa các tác vụ bạn đã cài. Các kiểu có sẵn trên màn chính (Hóa
+đơn / chi tiêu, Ghi nhớ đồ, Thêm lịch hẹn, Sự cố) không có trong danh sách: ghi chú không
+hợp tác vụ nào thì bộ chọn luồng hỏi lại, hoặc trả lời như câu ngoài luồng, chứ không tự
+chuyển sang kiểu có sẵn. Chạm chip kiểu trên màn chính cũng không ràng buộc bộ chọn luồng.
+Chưa cài tác vụ nào thì danh sách rỗng và câu chào không có chip tác vụ.
 
 Mỗi tác vụ có mô tả **Dùng khi nào** (ô ngay dưới tên trong màn sửa tác vụ, tối đa
 200 ký tự), ví dụ "ăn trưa, cà phê với đồng nghiệp, tôi trả" hay "đi ăn chung, chia
 tiền với bạn bè". Bộ chọn luồng so ghi chú với mô tả trước, rồi mới tới tên và loại.
 Tác vụ mới tạo từ mẫu được điền sẵn câu tóm tắt của mẫu, sửa được; tác vụ cũ chưa có
-mô tả thì app gửi câu tóm tắt của mẫu thay vào; kiểu có sẵn (`profile:…`) gửi dòng gợi
-ý của chip. Gắn nhiều Make (hoặc n8n) cùng loại, ví dụ hai tác vụ chi tiêu đi hai
+mô tả thì app gửi câu tóm tắt của mẫu thay vào. Gắn nhiều Make (hoặc n8n) cùng loại, ví dụ hai tác vụ chi tiêu đi hai
 kịch bản Make khác nhau, thì đặt mô tả khác nhau cho từng tác vụ; hai mô tả đều không
 khớp rõ thì bộ chọn luồng hỏi lại thay vì đoán.
 
@@ -116,8 +112,7 @@ không có biểu mẫu) dùng `title*`, `date*`, `time`. Trường JSON và có
 
 `05-route/4-validate.ts` kiểm lại mọi câu trả lời:
 
-- `task_id` phải là một tác vụ có trong danh sách đã gửi (tác vụ đã cài hoặc kiểu
-  `profile:` được đưa), nếu không thì bỏ; tác vụ bạn đã chọn luôn được giữ.
+- `task_id` phải là một tác vụ có trong danh sách đã gửi (tác vụ đã cài), nếu không thì bỏ; tác vụ bạn đã chọn luôn được giữ.
 - Mỗi giá trị phải có `evidence` tìm thấy trong chữ gốc, chữ ảnh hoặc câu trả lời của
   bạn (so sánh không dấu, chữ thường, gộp khoảng trắng), và giá trị chỉ được khác
   evidence theo cách chuẩn hóa cho phép: tiền đọc bằng bộ đọc số tiền của app (thêm
@@ -182,16 +177,17 @@ Bản đồ chi tiết từng file: `src/services/ai/cloudRouter/README.md`.
 
 - `01-app/` — `useCloudRouter.ts` (hẹn giờ, bộ nhớ đệm, hủy), `routerKey.ts` (lưu / đọc / xóa key),
   `keyCheck.ts` (nút "Kiểm tra key").
-- `02-input/` — `tasks.ts` (danh sách tác vụ, mô tả "Dùng khi nào", trường), `history.ts` (15 tin gần nhất).
-- `03-graph/` — `stateGraph.ts` (StateGraph) và `routerGraph.ts`: hai lần gọi GPT-4o mini
-  (`rewriteWithCloud` hạn 5 giây, `callRouter` hạn 8 giây), hai node, các cạnh nối, `routeWithCloud`.
+- `02-input/` — `tasks.ts` (danh sách tác vụ, mô tả "Dùng khi nào", trường), `history.ts` (15 tin gần nhất của đoạn chat).
+- `03-graph/` — `stateGraph.ts` (StateGraph) và `routerGraph.ts`: hai lần gọi GPT-4o mini (`rewriteWithCloud`
+  hạn 5 giây, `callRouter` hạn 8 giây), hai node, các cạnh nối, `routeWithCloud`. Chỉ graph gọi LLM.
 - `04-rewrite/` — `1-prompt.ts` (system + human + phiên bản), `2-request.ts` (15 tin, che số),
-  `3-schema.ts` (zod: `standalone_text`, `changed`).
+  `3-schema.ts` (zod: `standalone_text`, `changed`), `4-read.ts` (`readRewrite`: đọc câu trả lời).
 - `05-route/` — `1-prompt/` (`1-role`, `2-actions/1-route|2-ask|3-chat|4-none`, `3-corrections`, `4-rules`,
   `5-examples`, `6-human`, `index.ts` ghép + model + phiên bản), `2-request.ts` (che số, 6 lượt gần nhất),
   `3-schema.ts` (zod: kiểu `RouterResponse`, JSON schema strict, `parseRouterResponse`), `4-validate.ts`
   (bằng chứng, độ tự tin, lời sửa).
-- `shared/` — `http.ts` (gọi OpenAI: hạn giờ, hủy, lỗi có kiểu, đọc JSON), `template.ts` (điền và đọc ngược template).
+- `shared/` — `openai.ts` (model, địa chỉ), `http.ts` (`postStructured`: hạn giờ, hủy, lỗi có kiểu, đọc JSON),
+  `template.ts` (điền và đọc ngược template), `jsonSchema.ts` (zod → JSON schema), `text.ts` (`clip`, `localToday`, `plainText`).
 - Giao diện: `src/screens/EveSenseSettings/components/CloudRouterPanel/CloudRouterPanel.tsx` (Cài đặt) và
   màn chat `MultimodalDialogueSheet`.
 
