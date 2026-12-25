@@ -1,3 +1,4 @@
+import { classifyEndpoint } from '@/services/security/endpoint';
 import type { PairingPayload } from './pairing';
 
 export interface GatewayAccount {
@@ -24,7 +25,12 @@ export interface GatewayWorkflow {
   id: string;
   name: string;
   dispatchUrl: string;
+  alternateDispatchUrls?: string[];
   access: 'owner' | 'active' | 'invited' | 'pending';
+}
+
+export function matchesGatewayWorkflow(workflow: GatewayWorkflow, dispatchUrl: string) {
+  return workflow.dispatchUrl === dispatchUrl || workflow.alternateDispatchUrls?.includes(dispatchUrl) === true;
 }
 
 export function gatewayWorkflowPairing(workflow: Pick<GatewayWorkflow, 'name' | 'dispatchUrl'>): PairingPayload {
@@ -48,8 +54,19 @@ export async function listGatewayWorkflows(account: GatewayAccount, signal: Abor
     const prefix = row?.id === 'default' ? '' : `/workflows/${row?.id}`;
     if ((!workflowSuffix.test(prefix) && prefix !== '') || row?.dispatchUrl !== account.base + prefix + '/v1/tasks/dispatch' ||
         typeof row.name !== 'string' || !['owner', 'active', 'invited', 'pending'].includes(row.access)) throw new Error('gatewayWorkflows');
+    if (row.alternateDispatchUrls !== undefined && (!Array.isArray(row.alternateDispatchUrls) ||
+      row.alternateDispatchUrls.some(alternate => typeof alternate !== 'string' || !alternate.startsWith(account.base + '/') ||
+        !alternate.endsWith('/v1/tasks/dispatch') || (alternate !== account.base + '/v1/tasks/dispatch' &&
+          !workflowSuffix.test(alternate.slice(account.base.length, -'/v1/tasks/dispatch'.length)))))) throw new Error('gatewayWorkflows');
     return row;
   });
+}
+
+export class GatewayAuthError extends Error {
+  constructor(public readonly detail: string) {
+    super('gatewayAuth');
+    this.name = 'GatewayAuthError';
+  }
 }
 
 async function request(base: string, path: string, body?: object, token?: string) {
@@ -62,8 +79,13 @@ async function request(base: string, path: string, body?: object, token?: string
       headers: { 'Content-Type': 'application/json', ...(token && { Authorization: 'Bearer ' + token }) },
       body: body && JSON.stringify(body),
     });
-    if (!response.ok || (response.url && response.url !== url)) throw new Error('gatewayAuth');
+    if (!response.ok) throw new GatewayAuthError(`HTTP ${response.status}`);
+    if (response.url && response.url !== url) throw new GatewayAuthError('redirected');
     return await response.json();
+  } catch (error) {
+    if (error instanceof GatewayAuthError) throw error;
+    if (error instanceof Error && error.name === 'AbortError') throw new GatewayAuthError('timeout');
+    throw new GatewayAuthError(error instanceof SyntaxError ? 'invalid_json' : 'network');
   } finally {
     clearTimeout(timer);
   }
@@ -75,14 +97,15 @@ export async function startGatewayGoogleLogin(base: string) {
   if (typeof data?.handle !== 'string' || !/^[\w-]{43}$/.test(data.handle) ||
       typeof data.authorizationUrl !== 'string' ||
       !data.authorizationUrl.startsWith(googleEndpoint)) {
-    throw new Error('gatewayAuth');
+    throw new GatewayAuthError('invalid_response');
   }
   const query = new URLSearchParams(data.authorizationUrl.slice(googleEndpoint.length));
   const clientId = query.get('client_id');
   const state = query.get('state');
   const challenge = query.get('code_challenge');
   const callback = base + '/v1/auth/google/callback';
-  if (!clientId || !state || !challenge || query.get('redirect_uri') !== callback) throw new Error('gatewayAuth');
+  if (!clientId || !state || !challenge) throw new GatewayAuthError('invalid_oauth_params');
+  if (query.get('redirect_uri') !== callback) throw new GatewayAuthError('redirect_uri_mismatch');
   const authorization = new URLSearchParams({ client_id: clientId, redirect_uri: callback,
     response_type: 'code', scope: 'openid email profile', state, code_challenge: challenge,
     code_challenge_method: 'S256', prompt: 'select_account' });
@@ -106,6 +129,43 @@ function completedGatewayAccount(base: string, data: { status?: string; token?: 
     user: { id: user.id, email: user.email, name: user.name, owner: user.owner } };
 }
 
+async function postAuthCredentials(base: string, action: 'register' | 'login', body: object): Promise<GatewayAccount | string> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 10000);
+  try {
+    const url = base + '/v1/auth/' + action;
+    const response = await fetch(url, {
+      method: 'POST', signal: controller.signal, credentials: 'omit',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+    if (response.url && response.url !== url) throw new GatewayAuthError('redirected');
+    const data = await response.json().catch(() => null);
+    if (!response.ok) {
+      const code = typeof data?.message === 'string' ? data.message : '';
+      if (['gmailRequired', 'passwordRequired', 'weakPassword', 'emailExists', 'invalidCredentials', 'rateLimited'].includes(code)) {
+        return code;
+      }
+      throw new GatewayAuthError(`HTTP ${response.status}`);
+    }
+    return completedGatewayAccount(base, data);
+  } catch (error) {
+    if (error instanceof GatewayAuthError) throw error;
+    if (error instanceof Error && error.name === 'AbortError') throw new GatewayAuthError('timeout');
+    throw new GatewayAuthError(error instanceof SyntaxError ? 'invalid_json' : 'network');
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+export function registerGatewayAccount(base: string, email: string, password: string, name?: string) {
+  return postAuthCredentials(base, 'register', { email, password, ...(name && { name }) });
+}
+
+export function loginGatewayAccount(base: string, email: string, password: string) {
+  return postAuthCredentials(base, 'login', { email, password });
+}
+
 export async function loadAccountGateways(account: GatewayAccount): Promise<GatewayAccount> {
   try {
     const data = await request(account.base, 'account/gateways', {}, account.token);
@@ -115,7 +175,8 @@ export async function loadAccountGateways(account: GatewayAccount): Promise<Gate
     for (const entry of data.sessions) {
       if (typeof entry?.base !== 'string') throw new Error('gatewayAuth');
       const url = new URL(entry.base);
-      if (url.protocol !== 'https:' || url.username || url.password || url.search || url.hash ||
+      const kind = classifyEndpoint(entry.base);
+      if ((kind !== 'https' && kind !== 'lan-http') || url.username || url.password || url.search || url.hash ||
           !/^(?:\/[\w-]+)*\/?$/.test(url.pathname) ||
           url.origin + url.pathname.replace(/\/$/, '') !== entry.base || seen.has(entry.base)) throw new Error('gatewayAuth');
       const session = completedGatewayAccount(entry.base, entry);
@@ -149,7 +210,8 @@ export async function gatewayDashboardUrl(url: string, account?: GatewayAccount 
   if (!account || !url.endsWith('/dashboard')) return url;
   const scopedBase = url.slice(0, -'/dashboard'.length);
   const base = gatewayAccountBase(scopedBase);
-  if (!base.startsWith('https://') || !accountForGateway(account, base)) return url;
+  const kind = classifyEndpoint(base);
+  if ((kind !== 'https' && kind !== 'lan-http') || !accountForGateway(account, base)) return url;
   const data = await request(base, 'dashboard/start', {}, account.token);
   if (data?.status !== 'ready' || typeof data.code !== 'string' || !/^[\w-]{43}$/.test(data.code)) {
     throw new Error('gatewayAuth');

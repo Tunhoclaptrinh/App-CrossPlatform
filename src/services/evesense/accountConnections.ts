@@ -2,7 +2,9 @@ import { z } from 'zod';
 import { AUTOMATION_PROVIDERS } from '@/types/evesense';
 import type { AutomationConnection } from '@/types/evesense';
 import type { GatewayAccount } from './gatewayAccount';
+import { gatewayAccountBase } from './gatewayAccount';
 import { gatewayAdminBase } from './gatewayAdmin';
+import { ACCOUNT_GATEWAY_URL } from '@/screens/Auth/accountGatewayConfig';
 
 const canonicalDispatch = (url: string) => {
   const base = gatewayAdminBase(url);
@@ -38,12 +40,21 @@ export function ownerForAccount(account: GatewayAccount | null): ConnectionOwner
 export const sameConnectionOwner = (a?: ConnectionOwner, b?: ConnectionOwner) =>
   Boolean(a && b && a.issuer === b.issuer && a.email === b.email);
 
+export function needsGatewayAccount(connection: Pick<AutomationConnection, 'provider' | 'webhookUrl'>) {
+  if (connection.provider !== 'gateway') return false;
+  if (connection.webhookUrl.replace(/\/$/, '') === ACCOUNT_GATEWAY_URL) return true;
+  const scope = gatewayAdminBase(connection.webhookUrl);
+  return Boolean(scope && (scope === ACCOUNT_GATEWAY_URL || gatewayAccountBase(scope) !== scope));
+}
+
 export function partitionAccountConnections(connections: AutomationConnection[], owner?: ConnectionOwner) {
   const visible: AutomationConnection[] = [];
   const parked: AutomationConnection[] = [];
   for (const item of connections) {
-    const personal = !item.accountOwner && !item.gatewayAccountId;
-    (personal || sameConnectionOwner(item.accountOwner, owner) ? visible : parked).push(item);
+    const unowned = !item.accountOwner && !item.gatewayAccountId;
+    const visibleLegacy = unowned && (!needsGatewayAccount(item) ||
+      (!item.deviceId && gatewayAdminBase(item.webhookUrl) === owner?.issuer));
+    (visibleLegacy || sameConnectionOwner(item.accountOwner, owner) ? visible : parked).push(item);
   }
   return { connections: visible, parkedConnections: parked };
 }

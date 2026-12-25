@@ -1,3 +1,4 @@
+import { classifyEndpoint } from '@/services/security/endpoint';
 import { parsePairingLink } from './pairing';
 
 export interface RegisteredDevice {
@@ -10,10 +11,15 @@ export interface RegisteredDevice {
 }
 
 /** Only the documented dispatch route (optionally mounted below a proxy prefix)
- * or a bare origin can establish the administrative API base. */
+ * or a bare origin on HTTPS or a private LAN HTTP host can establish the base. */
 export function gatewayAdminBase(webhook: string): string | undefined {
-  const match = /^(https:\/\/(?:\[[a-f\d:.]+\]|[a-z\d._-]+)(?::\d{1,5})?)(?:((?:\/[\w-]+)*)\/v1\/tasks\/dispatch\/?|\/?)(?:[?#].*)?$/i.exec(webhook.trim());
-  return match ? match[1].toLowerCase().replace(/:443$/, '') + (match[2] ?? '') : undefined;
+  const match = /^(https?:\/\/(?:\[[a-f\d:.]+\]|[a-z\d._-]+)(?::\d{1,5})?)(?:((?:\/[\w-]+)*)\/v1\/tasks\/dispatch\/?|\/?)(?:[?#].*)?$/i.exec(webhook.trim());
+  if (!match) return undefined;
+  const origin = match[1].toLowerCase();
+  const kind = classifyEndpoint(origin);
+  if (kind !== 'https' && kind !== 'lan-http') return undefined;
+  const normalized = kind === 'https' ? origin.replace(/:443$/, '') : origin.replace(/:80$/, '');
+  return normalized + (match[2] ?? '');
 }
 
 export class AdminAccessDenied extends Error {}

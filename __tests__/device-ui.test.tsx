@@ -183,10 +183,10 @@ describe('Gateway workflow details', () => {
 });
 
 describe('Gateway device administration', () => {
-  const signIn = async (owner = true) => {
+  const signIn = async (owner = true, devices: { deviceId: string; dispatchUrl: string }[] = []) => {
     await act(async () => {
       await useAppStore.getState().setGatewayAccount({ base: 'https://gw.example.com', token: 'google-session',
-        expiresAt: Date.now() + 60_000, user: { owner, email: 'account@gmail.com', id: 'account-id', name: 'Account' } });
+        expiresAt: Date.now() + 60_000, user: { owner, email: 'account@gmail.com', id: 'account-id', name: 'Account' } }, devices);
     });
   };
 
@@ -207,12 +207,13 @@ describe('Gateway device administration', () => {
 
   it('opens app sign-in for the Gateway and updates the screen when the owner signs in', async () => {
     const navigate = jest.fn();
-    await renderAdmin(gateway({
+    const scoped = gateway({
       webhookUrl: 'https://gw.example.com/workflows/3acdd761-9bff-4047-bcb2-d8432fa7bb29/v1/tasks/dispatch',
-    }), navigate);
+    });
+    await renderAdmin(scoped, navigate);
     await press(byId('gateway-admin-sign-in'));
     expect(navigate).toHaveBeenCalledWith('GatewayAuth', { base: 'https://gw.example.com' });
-    await signIn();
+    await signIn(true, [{ deviceId: scoped.deviceId!, dispatchUrl: scoped.webhookUrl }]);
     expect(has('gateway-admin-sign-in')).toBe(false);
     expect(byId('gateway-admin-load').props.disabled).toBe(false);
   });

@@ -1,12 +1,22 @@
 import type { AutomationConnection } from '@/types/evesense';
 import { gatewayAdminBase } from './gatewayAdmin';
-import { gatewayAccountBase } from './gatewayAccount';
+import { gatewayAccountBase, gatewayAccountSessions, listGatewayAccountDevices } from './gatewayAccount';
+import type { GatewayAccount } from './gatewayAccount';
 
 type GatewayDestination = Pick<AutomationConnection, 'provider' | 'webhookUrl'>;
 
 export function isGatewayAccountDestination(connection: GatewayDestination, base: string) {
   const scoped = connection.provider === 'gateway' && gatewayAdminBase(connection.webhookUrl);
   return Boolean(scoped && gatewayAccountBase(scoped) === base);
+}
+
+export async function findLegacyGatewayDevices(account: GatewayAccount, connections: AutomationConnection[]) {
+  const results = await Promise.all(gatewayAccountSessions(account).map(session =>
+    connections.some(connection => connection.deviceId && !connection.gatewayAccountId && !connection.accountOwner &&
+      isGatewayAccountDestination(connection, session.base))
+      ? listGatewayAccountDevices(session).catch(() => [])
+      : []));
+  return results.flat();
 }
 
 /** Remove an unused Gateway root together with its last account workflow. */

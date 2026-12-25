@@ -1210,6 +1210,8 @@ Launcher icon (11/12/2026): the moon-rabbit mascot head on a rose gradient, as a
 - Bottom sheets in app screens use `useSolidSheetStyle()` because the glass theme makes cards translucent.
 - `AppBottomSheet` (core, approved change): its scroll view uses `keyboardShouldPersistTaps="handled"`, so a button in a sheet fires on the first tap while the keyboard is open.
 - LAN Gateway (approved): `network_security_config.xml` permits cleartext app-wide (it cannot name IP ranges); public HTTP is refused by `classifyEndpoint` (`services/security/endpoint.ts`) on save, pairing, HITL, test, send and the Gateway workflow catalog (GET without credentials). It parses the address itself because React Native's `URL` misreads hosts. New calls to user-supplied addresses must use it.
+- Account Gateway workflows require a current Gateway session. Use the authenticated device list to recover older connections for the owning Gmail and park those connections on sign-out. The editor for a saved connection offers **Delete** and **Save**.
+- Use one workflow row for equivalent dispatch URLs returned by the Gateway. Match existing device pairings against all authorized URLs in that row.
 
 ### Layout tidy-up (11/12/2026)
 - Settings: backup/restore opens from a row in "Dữ liệu" (`ConfigurationBackupPanel` takes `visible`/`onClose`); connections are one grouped card.

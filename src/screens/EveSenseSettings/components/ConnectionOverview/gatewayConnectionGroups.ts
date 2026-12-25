@@ -1,5 +1,6 @@
-import { gatewayAccountBase } from '@/services/evesense/gatewayAccount';
+import { gatewayAccountBase, matchesGatewayWorkflow } from '@/services/evesense/gatewayAccount';
 import { gatewayAdminBase } from '@/services/evesense/gatewayAdmin';
+import { isGatewayWorkflowSignedOut } from '@/services/evesense/gatewayWorkflowAccess';
 import type { AutomationConnection } from '@/types/evesense';
 import type { GatewayWorkflow } from '@/services/evesense/gatewayAccount';
 import type { AccountGatewayWorkflows } from './useAccountGatewayWorkflows';
@@ -16,7 +17,14 @@ interface ConnectionGroup {
   available?: GatewayWorkflow[];
 }
 
-export function groupGatewayConnections(connections: AutomationConnection[], catalog: AccountGatewayWorkflows[]): ConnectionGroup[] {
+export function groupGatewayConnections(
+  connections: AutomationConnection[],
+  catalog: AccountGatewayWorkflows[],
+  hiddenUrls: string[] = [],
+): ConnectionGroup[] {
+  const hidden = new Set(hiddenUrls);
+  const isHidden = (workflow: GatewayWorkflow) =>
+    hidden.has(workflow.dispatchUrl) || workflow.alternateDispatchUrls?.some(url => hidden.has(url)) === true;
   const groups: ConnectionGroup[] = [];
   const byGateway = new Map<string, ConnectionGroup>();
   for (const connection of connections) {
@@ -37,18 +45,30 @@ export function groupGatewayConnections(connections: AutomationConnection[], cat
       group.workflows.push(connection);
     }
   }
-  const paired = new Set(connections.filter(item => item.provider === 'gateway' && item.deviceId).map(item => item.webhookUrl));
+  const paired = (item: AutomationConnection) => Boolean(item.deviceId && !item.revokedAt && !isGatewayWorkflowSignedOut(item));
   for (const entry of catalog) {
-    const available = entry.workflows.filter(workflow => !paired.has(workflow.dispatchUrl));
-    if (!available.length) continue;
     const local = byGateway.get(entry.base);
-    if (local) {
-      local.available = available;
-      const dispatchUrls = new Set(available.map(workflow => workflow.dispatchUrl));
-      local.workflows = local.workflows.filter(connection => !dispatchUrls.has(connection.webhookUrl));
-    } else {
-      groups.push({ gatewayBase: entry.base, workflows: [], available });
+    if (!local) {
+      const visible = entry.workflows.filter(workflow => !isHidden(workflow));
+      if (visible.length) groups.push({ gatewayBase: entry.base, workflows: [], available: visible });
+      continue;
     }
+    const candidates = local.workflows;
+    local.available = [];
+    local.workflows = [];
+    for (const workflow of entry.workflows) {
+      const connected = candidates.find(item => paired(item) && matchesGatewayWorkflow(workflow, item.webhookUrl));
+      if (connected) local.workflows.push(connected);
+      else if (!isHidden(workflow)) local.available.push(workflow);
+    }
+  }
+  for (const group of byGateway.values()) {
+    const distinct = new Map<string, AutomationConnection>();
+    for (const item of group.workflows) {
+      const existing = distinct.get(item.webhookUrl);
+      if (!existing || (!paired(existing) && paired(item))) distinct.set(item.webhookUrl, item);
+    }
+    group.workflows = [...distinct.values()];
   }
   return groups;
 }

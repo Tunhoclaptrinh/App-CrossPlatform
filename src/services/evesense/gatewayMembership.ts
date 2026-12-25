@@ -68,5 +68,10 @@ export async function checkApproval(invite: Invite, request: ApprovalRequest, ac
   if (data?.status !== 'approved' || data.deviceId !== request.deviceId || typeof data.deviceToken !== 'string') {
     throw new GatewayClaimError('network');
   }
-  return { deviceId: request.deviceId, deviceToken: data.deviceToken };
+  return {
+    deviceId: request.deviceId,
+    deviceToken: data.deviceToken,
+    ...(typeof data.encryptionKey === 'string' && { encryptionKey: data.encryptionKey }),
+    ...(typeof data.signingSecret === 'string' && { signingSecret: data.signingSecret }),
+  };
 }

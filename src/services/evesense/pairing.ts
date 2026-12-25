@@ -71,8 +71,11 @@ function parseInvite(data: Record<string, unknown>, webhookUrl: string): Pairing
   }
   if (new URL(claimUrl).host !== new URL(webhookUrl).host) throw new PairingLinkError('invalidInvite');
   if (data.approval === 'email' || data.approval === 'google') {
-    const route = /^(https:\/\/(?:\[[a-f\d:.]+\]|[a-z\d._-]+)(?::\d{1,5})?(?:\/[\w-]+)*)\/v1\/tasks\/dispatch$/i.exec(webhookUrl);
-    if (!route || claimUrl !== route[1] + '/v1/pair/claim' || data.secret) throw new PairingLinkError('invalidInvite');
+    const route = /^(https?:\/\/(?:\[[a-f\d:.]+\]|[a-z\d._-]+)(?::\d{1,5})?(?:\/[\w-]+)*)\/v1\/tasks\/dispatch$/i.exec(webhookUrl);
+    const webhookKind = classifyEndpoint(webhookUrl);
+    if (!route || (webhookKind !== 'https' && webhookKind !== 'lan-http') || claimUrl !== route[1] + '/v1/pair/claim' || data.secret) {
+      throw new PairingLinkError('invalidInvite');
+    }
     return { code, claimUrl, approval: data.approval };
   }
   return { code, claimUrl };

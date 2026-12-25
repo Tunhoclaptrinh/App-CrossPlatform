@@ -18,4 +18,20 @@ buildscript {
     }
 }
 
+if (providers.systemProperty("os.name").get().startsWith("Windows")) {
+    // Short staging paths leave room for Prefab and React Native codegen filenames.
+    def checkoutId = UUID.nameUUIDFromBytes(rootProject.projectDir.canonicalPath.getBytes("UTF-8"))
+        .toString().replace("-", "").substring(0, 16)
+    def stagingRoot = new File(gradle.gradleUserHomeDir, "evesense-cxx/${checkoutId}")
+
+    allprojects { target ->
+        ["com.android.application", "com.android.library"].each { pluginId ->
+            target.pluginManager.withPlugin(pluginId) {
+                target.android.externalNativeBuild.cmake.buildStagingDirectory =
+                    new File(stagingRoot, target.path.substring(1).replace(":", "_"))
+            }
+        }
+    }
+}
+
 apply plugin: "com.facebook.react.rootproject"
