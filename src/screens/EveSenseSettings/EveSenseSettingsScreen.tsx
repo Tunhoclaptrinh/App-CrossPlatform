@@ -61,6 +61,7 @@ export const EveSenseSettingsScreen: React.FC<EveSenseSettingsScreenProps> = ({
   const language = useAppStore(state => state.language);
   const routingMode = useAppStore(state => state.routingMode);
   const connections = useAppStore(state => state.connections);
+  const accountEmail = useAppStore(state => state.gatewayAccount?.user.email);
   const hydration = useAppStore(state => state.storeHydrationStatus);
   const disabled = hydration !== 'ready';
   const styles = useMemo(() => createStyles(theme), [theme]);
@@ -78,6 +79,7 @@ export const EveSenseSettingsScreen: React.FC<EveSenseSettingsScreenProps> = ({
       ...keys.map(key => t(`evesense.${key}`)),
     );
   const show = {
+    account: matchesSettings(query, t('evesense.googleAccount.title'), 'Google', 'Gmail', accountEmail ?? ''),
     appearance: found(
       '',
       'appearance.title',
@@ -148,7 +150,7 @@ export const EveSenseSettingsScreen: React.FC<EveSenseSettingsScreenProps> = ({
     ),
   );
   const needCheck = shownConnections.filter(
-    connection => connection.lastTestStatus === 'failed',
+    connection => connection.lastTestStatus === 'failed' || !!connection.revokedAt,
   ).length;
   const showConnections = shownConnections.length > 0 || show.addConnection;
   const nothingFound = !showConnections && !Object.values(show).some(Boolean);
@@ -195,6 +197,11 @@ export const EveSenseSettingsScreen: React.FC<EveSenseSettingsScreenProps> = ({
           onActionPress={() => setQuery('')}
         />
       )}
+
+      {show.account && <AppListGroup style={styles.group} surface="theme">
+        <AppListItem title={t('evesense.googleAccount.title')} subtitle={accountEmail ?? t('evesense.googleAccount.continue')}
+          leading={<SoftIcon icon={Globe} />} onPress={() => navigation.navigate('GoogleAccount')} />
+      </AppListGroup>}
 
       {(show.appearance || show.widget) && (
         <AppListGroup style={styles.group} surface="theme">

@@ -1,5 +1,6 @@
 import type {
   AutomationConnection,
+  ConnectionTestCode,
   QuickTask,
   TriggerSource,
   RoutingMode,
@@ -24,6 +25,8 @@ import type { ImageMimeType } from './media';
 import { Platform } from 'react-native';
 import i18n from '@/i18n';
 import { classifyCloudResponse } from './deliveryStatus';
+import { isGatewayRefusal, reportGatewayRevoked } from './deviceRevocation';
+import { isGatewayWorkflowSignedOut } from './gatewayWorkflowAccess';
 import type { ProcessingState } from './deliveryStatus';
 import { serializeFileAttachments, fileGeminiParts } from './fileAttachments';
 import type { AttachmentBytes } from './fileAttachments';
@@ -121,31 +124,33 @@ const errorText = (key: string, values?: Record<string, unknown>): string =>
 export async function testConnectionPing(
   input: Pick<
     AutomationConnection,
-    'provider' | 'webhookUrl' | 'authHeaderKey' | 'authHeaderValue' | 'signingSecret' | 'deviceId'
+    'provider' | 'webhookUrl' | 'authHeaderKey' | 'authHeaderValue' | 'signingSecret' | 'deviceId' | 'gatewaySignedOut'
   > & { id?: string },
-): Promise<{ success: boolean; status?: number; message: string }> {
+): Promise<{ success: boolean; status?: number; message: string; code: ConnectionTestCode }> {
+  if (isGatewayWorkflowSignedOut(input)) {
+    return { success: false, code: 'gatewaySignedOut', message: errorText('gatewaySignedOut') };
+  }
   // Saved connections keep secrets in the Keystore vault; unsaved form values are used as is.
   const connection = input.id
     ? await resolveConnection({ ...input, id: input.id, name: '', createdAt: '', updatedAt: '' })
     : input;
   if (connection.provider === 'device') {
-    return { success: true, message: errorText('deviceReady') };
+    return { success: true, code: 'deviceReady', message: errorText('deviceReady') };
   }
 
   const url = connection.webhookUrl.trim();
   if (!url || (!url.startsWith('http://') && !url.startsWith('https://'))) {
     return {
       success: false,
+      code: 'invalidUrl',
       message: errorText('invalidUrl'),
     };
   }
   // SRS FR-PRV-03: the OS lets cleartext through for LAN gateways; public HTTP stops here.
   const kind = classifyEndpoint(url);
   if (kind === 'invalid' || kind === 'public-http') {
-    return {
-      success: false,
-      message: errorText(kind === 'invalid' ? 'invalidUrl' : 'publicHttp'),
-    };
+    const code = kind === 'invalid' ? 'invalidUrl' : 'publicHttp';
+    return { success: false, code, message: errorText(code) };
   }
 
   const controller = new AbortController();
@@ -181,6 +186,11 @@ export async function testConnectionPing(
       Object.assign(headers, await signedHeaders(connection.signingSecret, eventId, body));
     }
 
+    if (isGatewayWorkflowSignedOut(input)) {
+      clearTimeout(timer);
+      return { success: false, code: 'gatewaySignedOut', message: errorText('gatewaySignedOut') };
+    }
+
     const response = await fetch(url, {
       method: 'POST',
       headers,
@@ -194,6 +204,7 @@ export async function testConnectionPing(
       return {
         success: true,
         status: response.status,
+        code: 'pingOk',
         message: errorText('pingOk', { status: response.status }),
       };
     }
@@ -201,6 +212,7 @@ export async function testConnectionPing(
     return {
       success: false,
       status: response.status,
+      code: 'pingHttp',
       message: errorText('pingHttp', { status: response.status }),
     };
   } catch (err: unknown) {
@@ -208,14 +220,15 @@ export async function testConnectionPing(
     if (err instanceof Error && err.name === 'AbortError') {
       return {
         success: false,
+        code: 'timeout',
         message: errorText('timeout', { seconds: REQUEST_TIMEOUT_MS / 1000 }),
       };
     }
     if (err instanceof CryptoUnavailableError) {
-      return { success: false, message: errorText('cryptoUnavailable') };
+      return { success: false, code: 'cryptoUnavailable', message: errorText('cryptoUnavailable') };
     }
     // The raw platform text ("Network request failed") means nothing to people.
-    return { success: false, message: errorText('network') };
+    return { success: false, code: 'network', message: errorText('network') };
   }
 }
 
@@ -284,6 +297,9 @@ export async function dispatchTaskEvent(
     imageMimeType: image?.mimeType,
     files,
   };
+  // The saved copy remembers where it was going, so a resend never picks another
+  // connection (a chat capture's task is built on the fly and has none of its own).
+  const sentTo = connection && connection.provider !== 'device' ? connection.id : undefined;
   // Local device handling (100% Standalone & Offline Ready)
   if (
     routingMode === 'edge_local' ||
@@ -328,6 +344,10 @@ export async function dispatchTaskEvent(
     };
   }
 
+  if (isGatewayWorkflowSignedOut(connection)) {
+    return { success: false, message: errorText('gatewaySignedOut') };
+  }
+
   const url = connection.webhookUrl.trim();
   if (!url) {
     return {
@@ -335,6 +355,9 @@ export async function dispatchTaskEvent(
       message: errorText('missingUrl'),
     };
   }
+  const queuedPayload = connection.provider === 'gateway'
+    ? { ...routedPayload, data: { ...routedPayload.data, connectionId: connection.id } }
+    : routedPayload;
 
   if (
     connection.provider === 'gateway' &&
@@ -357,12 +380,12 @@ export async function dispatchTaskEvent(
     const queued = await offlineQueue
       .enqueue(
         task,
-        routedPayload,
+        queuedPayload,
         {
           ...(routingMode !== 'cloud_ai' && detection.intent === 'expense' ? parseReceiptText(transcript) : undefined),
           fallbackOffline: true,
         },
-        { status: 'failed' },
+        { status: 'failed', connectionId: sentTo },
       )
       .then(() => true, () => false);
     return {
@@ -530,12 +553,18 @@ export async function dispatchTaskEvent(
     // SRS FR-TXN-03: persist to the outbox before the request leaves the device.
     if (!keepQueued) {
       try {
-        await offlineQueue.enqueue(task, routedPayload, { ...outboxEntity(), fallbackOffline: true }, { status: 'syncing' });
+        await offlineQueue.enqueue(task, queuedPayload, { ...outboxEntity(), fallbackOffline: true }, { status: 'syncing', connectionId: sentTo });
         outboxed = true;
       } catch {
         // Outbox full or unwritable: still send, but report honestly if this fails too.
         outboxWriteFailed = true;
       }
+    }
+    if (isGatewayWorkflowSignedOut(connection)) {
+      clearTimeout(timer);
+      removeTempMedia(tempMedia);
+      if (outboxed) await offlineQueue.update(eventId, { status: 'pending' }).catch(() => undefined);
+      return { success: false, delivery: outboxed ? 'queued' : undefined, message: errorText('gatewaySignedOut') };
     }
     remoteAttempted = true;
     const response = await fetch(url, {
@@ -626,6 +655,8 @@ export async function dispatchTaskEvent(
     const retryAfter = Number(response.headers?.get?.('Retry-After'));
     const retryAfterSeconds = Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter : undefined;
     const retryable = isRetryableStatus(response.status);
+    // 401/403 is never retried (not retryable); flag the paired device as refused.
+    if (connection.id && isGatewayRefusal(connection, response.status)) reportGatewayRevoked(connection.id);
     if (outboxed) {
       await offlineQueue
         .update(eventId, retryable
@@ -664,9 +695,9 @@ export async function dispatchTaskEvent(
       try {
         await offlineQueue.enqueue(
           task,
-          routedPayload,
+          queuedPayload,
           { ...outboxEntity(), fallbackOffline: true },
-          { status: 'pending', nextAttemptAt: nextAttemptAt(0) },
+          { status: 'pending', nextAttemptAt: nextAttemptAt(0), connectionId: sentTo },
         );
         queued = true;
       } catch {

@@ -11,6 +11,8 @@ import { TextLinkButton } from '@/screens/EveSenseShared/TextLinkButton';
 export interface DiscardDialogProps {
   recording: boolean;
   canSave: boolean;
+  /** Files or recordings are attached; a saved draft keeps only text, fields and the photo. */
+  filesNotKept?: boolean;
   disabled: boolean;
   error?: string;
   onKeep: () => void;
@@ -22,6 +24,7 @@ export interface DiscardDialogProps {
 export const DiscardDialog: React.FC<DiscardDialogProps> = ({
   recording,
   canSave,
+  filesNotKept = false,
   disabled,
   error,
   onKeep,
@@ -67,6 +70,11 @@ export const DiscardDialog: React.FC<DiscardDialogProps> = ({
           {title}
         </AppText>
         <AppText style={dialogStyles.description}>{description}</AppText>
+        {!recording && canSave && filesNotKept ? (
+          <AppText testID="draft-files-not-kept" style={dialogStyles.description}>
+            {t('evesense.chatDraft.filesNotSaved')}
+          </AppText>
+        ) : null}
         {error ? (
           <AppText accessibilityRole="alert" accessibilityLiveRegion="polite" style={dialogStyles.error}>
             {error}

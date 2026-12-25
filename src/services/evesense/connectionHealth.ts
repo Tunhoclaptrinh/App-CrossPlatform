@@ -1,10 +1,11 @@
 import type { AutomationConnection, QuickTask } from '@/types/evesense';
+import { REQUEST_TIMEOUT_MS } from './dispatcher';
 import type { DispatchHistoryEntry } from './dispatchHistory';
 import type { QueuedOfflineEvent } from './offlineQueue';
 import { pickResendConnection } from './queueSync';
 
-/** SRS FR-PAI-03 light: green ok, yellow items waiting, red last error, grey untested. */
-export type ConnectionHealth = 'ok' | 'queued' | 'error' | 'untested';
+/** SRS FR-PAI-03 light: green ok, yellow items waiting, red last error, grey untested; revoked = Gateway refused this device. */
+export type ConnectionHealth = 'ok' | 'queued' | 'error' | 'untested' | 'revoked';
 
 export interface ConnectionHealthInfo {
   health: ConnectionHealth;
@@ -28,6 +29,8 @@ export function connectionHealth(
     const task = context.tasks.find(entry => entry.id === item.taskId);
     return pickResendConnection(context.connections, task)?.id === connection.id;
   }).length;
+  // Nothing gets through until the phone is paired again, so this outranks the queue.
+  if (connection.revokedAt) return { health: 'revoked', waiting };
   if (waiting > 0) return { health: 'queued', waiting };
 
   // Most recent signal wins: last delivery to this destination or last test ping.
@@ -46,4 +49,23 @@ export function connectionHealth(
         : connection.lastTestStatus === 'success'
       : connection.lastTestStatus === 'success';
   return { health: ok ? 'ok' : 'error', waiting };
+}
+
+type Translate = (key: string, options?: Record<string, unknown>) => string;
+
+/**
+ * Text for the last "Gửi thử", in the current language: rendered from the
+ * stored code; an older stored sentence is shown as is.
+ */
+export function connectionTestText(
+  connection: Pick<AutomationConnection, 'lastTestCode' | 'lastTestHttpStatus' | 'lastTestMessage'>,
+  t: Translate,
+): string | undefined {
+  if (connection.lastTestCode) {
+    return t(`evesense.delivery.errors.${connection.lastTestCode}`, {
+      status: connection.lastTestHttpStatus ?? '?',
+      seconds: REQUEST_TIMEOUT_MS / 1000,
+    });
+  }
+  return connection.lastTestMessage || undefined;
 }

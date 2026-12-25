@@ -55,8 +55,13 @@ export function deliverySummary({
     boundConnection ?? connections.find(item => item.id === selectedTask?.connectionId);
   const savedWithoutDestination =
     savedOnDevice && needsAiDestination(selectedTask?.templateId) && unusableDestination(configured);
+  const lines = feedback.message.split('\n');
+  // "Sent to X (HTTP 200)" repeats the status line above the card; the destination's own reply is what matters.
+  const technical = completed && !savedOnDevice && lines.length > 1 && /\(HTTP \d{3}\)\s*$/.test(lines[0]);
   const message = savedWithoutDestination
-    ? [savedWithoutDestinationText, ...feedback.message.split('\n').slice(1)].join('\n')
+    ? [savedWithoutDestinationText, ...lines.slice(1)].join('\n')
+    : technical
+    ? lines.slice(1).join('\n')
     : feedback.message;
   const status = savedOnDevice ? 'local' : feedback.processingState ?? 'done';
   return { completed, savedOnDevice, savedWithoutDestination, message, status };
@@ -184,17 +189,21 @@ export function withAnswer(
   message: Omit<ArchiveMessage, 'role'>,
 ): CaptureDraft {
   return {
-    ...draft,
-    fields: draft.fields
-      ? {
-          ...draft.fields,
-          workflow: draft.fields.workflow?.map(field =>
-            field.value.trim() ? field : { ...field, required: false },
-          ),
-        }
-      : undefined,
+    ...withoutEmptyRequired(draft),
     note: [note, text].filter(Boolean).join('\n'),
     conversation: [...(draft.conversation ?? []), { ...message, role: 'user' }],
+  };
+}
+
+/** A written answer to the workflow's question may fill the empty required fields itself; the workflow checks again. */
+export function withoutEmptyRequired(draft: CaptureDraft): CaptureDraft {
+  if (!draft.fields?.workflow) return draft;
+  return {
+    ...draft,
+    fields: {
+      ...draft.fields,
+      workflow: draft.fields.workflow.map(field => (field.value.trim() ? field : { ...field, required: false })),
+    },
   };
 }
 
@@ -228,3 +237,30 @@ export const TILE_TEMPLATES = {
   schedule: 'calendar',
   report: 'field_report',
 } as const satisfies Record<string, EveSenseTemplateId>;
+
+/** A capture's exchange in the order it happened: each note, the questions asked after it, then the last reply. */
+export function exchangeOf(
+  notes: string[],
+  asks: { after: number; text: string }[],
+  reply?: string,
+  /**
+   * The flow picker's questions, each after the note it was asked about (the first when
+   * unknown). A tapped choice is shown as the user's reply; a typed one is the next note already.
+   */
+  picked?: { question: string; answer?: string; after?: number; typed?: boolean }[],
+): { role: 'user' | 'assistant'; text: string }[] {
+  const messages: { role: 'user' | 'assistant'; text: string }[] = [];
+  notes.forEach((text, index) => {
+    if (text.trim()) messages.push({ role: 'user', text });
+    (picked ?? [])
+      .filter(item => Math.min(Math.max(item.after ?? 0, 0), notes.length - 1) === index)
+      .forEach(item => {
+        messages.push({ role: 'assistant', text: item.question });
+        if (item.answer && !item.typed) messages.push({ role: 'user', text: item.answer });
+      });
+    asks.filter(ask => ask.after === index).forEach(ask => messages.push({ role: 'assistant', text: ask.text }));
+  });
+  const last = messages[messages.length - 1];
+  if (reply && !(last?.role === 'assistant' && last.text === reply)) messages.push({ role: 'assistant', text: reply });
+  return messages;
+}

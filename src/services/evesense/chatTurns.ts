@@ -10,6 +10,8 @@ export interface ChatTurn {
   destination?: string;
   /** False when it stayed on the phone, so it is never sent as context. */
   remote: boolean;
+  /** The exchange in the order it happened (notes, the workflow's questions, answers), for display. */
+  messages?: HistoryMessage[];
 }
 
 export interface HistoryMessage {

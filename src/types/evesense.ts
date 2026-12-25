@@ -51,12 +51,39 @@ export interface AutomationConnection {
   /** Request body: JSON (default, matches the bundled workflows) or multipart (SRS §7.1). */
   payloadFormat?: 'json' | 'multipart';
   deviceId?: string;
+  /** Name this phone registered under when it claimed a Gateway invite. */
+  deviceName?: string;
+  /** When the connection was paired from a QR / link (ISO time). */
+  pairedAt?: string;
+  /** Set when the Gateway refused this paired device (401/403); cleared by a successful test or a new pairing. */
+  revokedAt?: string;
+  gatewayAccountId?: string;
+  gatewaySignedOut?: boolean;
+  accountOwner?: { issuer: string; email: string };
   createdAt: string;
   updatedAt: string;
   lastTestedAt?: string;
   lastTestStatus?: 'success' | 'failed';
+  /** Language-neutral result of the last "Gửi thử"; translated when shown. */
+  lastTestCode?: ConnectionTestCode;
+  lastTestHttpStatus?: number;
+  /** Legacy: an already-translated sentence kept from older versions. */
   lastTestMessage?: string;
 }
+
+/** Outcome of a test ping, rendered with `evesense.delivery.errors.<code>`. */
+export const CONNECTION_TEST_CODES = [
+  'pingOk',
+  'pingHttp',
+  'timeout',
+  'network',
+  'cryptoUnavailable',
+  'invalidUrl',
+  'publicHttp',
+  'deviceReady',
+  'gatewaySignedOut',
+] as const;
+export type ConnectionTestCode = (typeof CONNECTION_TEST_CODES)[number];
 
 export interface SaveConnectionInput {
   id?: string;
@@ -70,6 +97,10 @@ export interface SaveConnectionInput {
   signingSecret?: string;
   payloadFormat?: 'json' | 'multipart';
   deviceId?: string;
+  deviceName?: string;
+  /** Set by a fresh QR pairing; also clears a previous revocation. */
+  pairedAt?: string;
+  gatewayAccountId?: string;
 }
 
 export interface EvidenceArchiveSettings {
@@ -99,6 +130,8 @@ export interface EvidenceArchiveEntry {
 
 export interface QuickTaskSettings {
   name: string;
+  /** When to use this task, in the user's words. The cloud router reads it to tell similar tasks apart. */
+  description?: string;
   pinned: boolean;
   reviewBeforeRun: boolean;
   includeNote: boolean;

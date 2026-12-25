@@ -42,12 +42,14 @@ export function EvidenceArchivePanel({
   onRevealSearch,
   query: headerQuery,
   onClearQuery,
+  emptyIllustration,
 }: {
   onOpenTemplates?: () => void;
   onRevealSearch?: (target: React.ComponentRef<typeof View>) => void;
   /** Set when the screen header owns the search box; the card then hides its own. */
   query?: string;
   onClearQuery?: () => void;
+  emptyIllustration?: React.ReactNode;
 }) {
   const { t, i18n } = useTranslation();
   const { theme } = useThemeMode();
@@ -264,9 +266,11 @@ export function EvidenceArchivePanel({
       )}
       {!entries.length && (
         <View style={styles.empty}>
-          <View style={styles.emptyIcon}>
-            <FolderArchive color={accent} size={28} />
-          </View>
+          {emptyIllustration ?? (
+            <View style={styles.emptyIcon}>
+              <FolderArchive color={accent} size={28} />
+            </View>
+          )}
           <AppText variant="subtitle">
             {t('evesense.archive.emptyTitle')}
           </AppText>

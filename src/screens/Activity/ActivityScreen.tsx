@@ -1,8 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { Image, ScrollView, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
-import { CloudUpload, FolderOpen, MessageCircleQuestion, MessagesSquare, RefreshCw, Smartphone, Trash2 } from 'lucide-react-native';
+import { CloudUpload, FolderOpen, MessageCircleQuestion, MessagesSquare, RefreshCw, Smartphone, Trash2, TriangleAlert } from 'lucide-react-native';
 import {
   AppListGroup,
   AppListItem,
@@ -13,7 +13,7 @@ import {
 } from '@/components';
 import { Spacing } from '@/constants';
 import { useAppStore, useThemeMode } from '@/hooks';
-import { SoftIcon, useTabBarIndicatorInsets, useSegmentedLook } from '@/screens/EveSenseShared';
+import { SoftIcon, TextLinkButton, useTabBarIndicatorInsets, useSegmentedLook } from '@/screens/EveSenseShared';
 import { SceneBanner } from '@/screens/EveSenseShared/appearance';
 import { hitlStore, offlineQueue, onHitlChanged, onOutboxChanged } from '@/services/evesense';
 import type { HitlRecord } from '@/services/evesense';
@@ -28,12 +28,18 @@ import { createStyles } from './styles';
 
 type ActivitySegment = 'sent' | 'archive' | 'device';
 
+const EMPTY_ILLUSTRATIONS = {
+  sent: { source: require('./assets/rabbit-waiting-to-send.png'), testID: 'activity-empty-rabbit' },
+  archive: { source: require('./assets/rabbit-holding-folder.png'), testID: 'activity-empty-archive-rabbit' },
+  device: { source: require('./assets/rabbit-holding-phone.png'), testID: 'activity-empty-device-rabbit' },
+} as const;
+
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 
 /**
  * One home for everything the user has captured: delivery history,
- * saved evidence records and captures still on this device. Counts live on the
- * segment badges (no separate stats card), Instagram-style.
+ * saved evidence records and captures still on this device. The banner
+ * summarizes the active tab, and the segment badges show the list totals.
  */
 export const ActivityScreen: React.FC<ActivityScreenProps> = ({
   navigation,
@@ -44,6 +50,16 @@ export const ActivityScreen: React.FC<ActivityScreenProps> = ({
   const segmentedLook = useSegmentedLook();
   const styles = useMemo(() => createStyles(theme, isDark), [theme, isDark]);
   const [segment, setSegment] = useState<ActivitySegment>('sent');
+  const illustration = EMPTY_ILLUSTRATIONS[segment];
+  const emptyIllustration = (
+    <Image
+      testID={illustration.testID}
+      accessible={false}
+      source={illustration.source}
+      resizeMode="contain"
+      style={styles.emptyIllustration}
+    />
+  );
   const [searching, setSearching] = useState(false);
   const [query, setQuery] = useState('');
   const [localEvents, setLocalEvents] = useState<QueuedOfflineEvent[]>([]);
@@ -169,10 +185,25 @@ export const ActivityScreen: React.FC<ActivityScreenProps> = ({
         ),
       }}
     >
-      {segment !== 'sent' && <SceneBanner
+      {/* Each tab counts what it lists; "sent in 7 days" belongs to the Sent tab only. */}
+      {segment === 'sent' && <SceneBanner
         testID="activity-banner"
         title={t('evesense.activity.weekTitle', { count: weekCount })}
         subtitle={t('evesense.activity.weekSubtitle')}
+      />}
+      {segment === 'archive' && <SceneBanner
+        testID="activity-banner"
+        title={t('evesense.activity.archiveStatTitle', { count: archiveCount })}
+        subtitle={t('evesense.activity.archiveStatSubtitle')}
+      />}
+      {segment === 'device' && <SceneBanner
+        testID="activity-banner"
+        title={t('evesense.activity.deviceStatTitle', { count: localEvents.length })}
+        subtitle={t(
+          localEvents.length
+            ? 'evesense.activity.deviceStatSubtitle'
+            : 'evesense.activity.deviceStatSubtitleEmpty',
+        )}
       />}
       <AppSegmentedControl<ActivitySegment>
         value={segment}
@@ -238,12 +269,8 @@ export const ActivityScreen: React.FC<ActivityScreenProps> = ({
           refreshKey={refreshKey}
           query={query}
           onClearQuery={() => setQuery('')}
+          emptyIllustration={emptyIllustration}
         />}
-      {segment === 'sent' && (
-        <AppText testID="activity-week-summary" variant="caption" color={theme.textSecondary}>
-          {t('evesense.activity.weekSummary', { count: weekCount })}
-        </AppText>
-      )}
 
       {segment === 'archive' && (
         <EvidenceArchivePanel
@@ -251,14 +278,30 @@ export const ActivityScreen: React.FC<ActivityScreenProps> = ({
           onClearQuery={() => setQuery('')}
           onOpenTemplates={() => navigation.navigate('TemplateLibrary')}
           onRevealSearch={revealArchiveSearch}
+          emptyIllustration={emptyIllustration}
         />
       )}
 
       {segment === 'device' &&
         (localError ? (
-          <AppText accessibilityRole="alert" style={styles.error}>
-            {t('evesense.storageError')}
-          </AppText>
+          <View testID="device-read-error" style={styles.errorNotice}>
+            <View style={styles.errorHeading}>
+              <TriangleAlert size={18} color={theme.errorText} />
+              <AppText accessibilityRole="alert" style={styles.error}>
+                {t('evesense.storageError')}
+              </AppText>
+            </View>
+            <TextLinkButton
+              testID="device-read-retry"
+              title={t('common.retry')}
+              icon={RefreshCw}
+              disabled={historyLoading}
+              onPress={() => {
+                refreshLocal();
+                setRefreshKey(value => value + 1);
+              }}
+            />
+          </View>
         ) : (
           <LocalQueuePanel
             events={localEvents}
@@ -269,6 +312,7 @@ export const ActivityScreen: React.FC<ActivityScreenProps> = ({
               setRefreshKey(value => value + 1);
             }}
             onAddConnection={() => navigation.navigate('AdvancedSettings')}
+            emptyIllustration={emptyIllustration}
           />
         ))}
       <HitlSheet record={openHitl} onClose={() => setOpenHitl(null)} />

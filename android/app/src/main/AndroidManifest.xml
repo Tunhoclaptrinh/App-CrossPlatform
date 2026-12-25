@@ -50,6 +50,12 @@
             <category android:name="android.intent.category.BROWSABLE" />
             <data android:scheme="evesense" android:host="pair" />
         </intent-filter>
+        <intent-filter>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.DEFAULT" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data android:scheme="evesense" android:host="auth" />
+        </intent-filter>
       </activity>
       <!-- Home screen widget. The tap receiver stays private to this app. -->
       <activity

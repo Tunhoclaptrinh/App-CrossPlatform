@@ -5,6 +5,9 @@ import { HomeScreen } from '@/screens/Home';
 import { DetailsScreen } from '@/screens/Details';
 import { LayoutLabScreen } from '@/screens/LayoutLab';
 import { AuthScreen } from '@/screens/Auth';
+import { GoogleAccountScreen } from '@/screens/Auth/GoogleAccountScreen';
+import { GatewayAuthScreen } from '@/screens/Auth/GatewayAuthScreen';
+import { GatewayDeviceAdminScreen } from '@/screens/EveSenseSettings/components/ConnectionOverview/GatewayDeviceAdmin';
 import { SecuritySettingsScreen } from '@/screens/SecuritySettings';
 import { TemplateDetailsScreen } from '@/screens/TemplateDetails';
 import { QuickTaskEditorScreen } from '@/screens/QuickTaskEditor';
@@ -28,6 +31,9 @@ export const AppNavigator: React.FC = () => {
       }}
     >
       <Stack.Screen name="MainTabs" component={MainTabs} />
+      <Stack.Screen name="GoogleAccount" component={GoogleAccountScreen} />
+      <Stack.Screen name="GatewayAuth" component={GatewayAuthScreen} />
+      <Stack.Screen name="GatewayDeviceAdmin" component={GatewayDeviceAdminScreen} />
       <Stack.Screen name="TemplateDetails" component={TemplateDetailsScreen} />
       <Stack.Screen name="QuickTaskEditor" component={QuickTaskEditorScreen} />
       <Stack.Screen

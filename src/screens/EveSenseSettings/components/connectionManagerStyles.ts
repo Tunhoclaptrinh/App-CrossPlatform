@@ -1,7 +1,7 @@
 import { StyleSheet } from 'react-native';
 import { Palette } from '@/constants';
 import type { ThemeColors } from '@/constants';
-import { BorderRadius, Spacing } from '@/constants/theme';
+import { BorderRadius, ControlSize, Spacing } from '@/constants/theme';
 import { withAlpha } from '@/screens/EveSenseShared/color';
 
 export const createStyles = (theme: ThemeColors) =>
@@ -63,7 +63,11 @@ export const createStyles = (theme: ThemeColors) =>
       gap: Spacing.sm,
     },
     addMoreRow: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      justifyContent: 'center',
       alignItems: 'center',
+      columnGap: Spacing.lg,
       borderRadius: BorderRadius.xl,
       borderWidth: 1,
       borderStyle: 'dashed',
@@ -118,36 +122,62 @@ export const createStyles = (theme: ThemeColors) =>
       fontWeight: '600',
       fontSize: 14,
     },
-    editBtn: {
-      width: 32,
-      height: 32,
+    connActions: {
+      flexDirection: 'row',
+      gap: Spacing.sm,
+    },
+    workflowRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: Spacing.sm,
+      borderTopWidth: StyleSheet.hairlineWidth,
+      borderTopColor: theme.border,
+      paddingTop: Spacing.xs,
+    },
+    workflowName: {
+      flex: 1,
+    },
+    connIconButton: {
+      width: ControlSize.iconBtnSm,
+      height: ControlSize.iconBtnSm,
       borderRadius: BorderRadius.circle,
       alignItems: 'center',
       justifyContent: 'center',
+      backgroundColor: withAlpha(theme.text, 0.05),
     },
     connBottomRow: {
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
+      gap: Spacing.sm,
     },
     statusIndicator: {
       flexDirection: 'row',
-      alignItems: 'center',
+      alignItems: 'flex-start',
       gap: Spacing.xs,
       flex: 1,
+      minWidth: 0,
     },
-    healthDot: { width: 8, height: 8, borderRadius: BorderRadius.circle },
+    // Lines the dot up with the first line of text, which may now wrap.
+    healthDot: { width: 8, height: 8, borderRadius: BorderRadius.circle, marginTop: 6 },
+    healthTextGroup: { flex: 1, minWidth: 0, gap: 2 },
     healthText: { flexShrink: 1 },
+    healthHint: { flexShrink: 1, opacity: 0.85 },
+    // The test action keeps its full label; the status text wraps instead.
+    testAction: { flexShrink: 0, flexDirection: 'row', alignItems: 'center', gap: Spacing.md },
+    revokedText: { color: theme.errorText, fontWeight: '600' },
+    connBottomRowStacked: { flexDirection: 'column', alignItems: 'stretch', gap: Spacing.xs },
+    testActionStacked: { alignSelf: 'flex-end' },
     modalContent: {
       gap: Spacing.sm,
       paddingBottom: Spacing.xxl,
     },
+    // Stacked: side by side, both placeholders were cut off on phone widths.
     authRow: {
-      flexDirection: 'row',
       gap: Spacing.sm,
     },
     authInputCol: {
-      flex: 1,
+      width: '100%',
     },
     errorBox: {
       flexDirection: 'row',
@@ -155,19 +185,6 @@ export const createStyles = (theme: ThemeColors) =>
       gap: Spacing.xs,
       padding: Spacing.sm,
       borderRadius: BorderRadius.md,
-      backgroundColor: withAlpha(theme.error, 0.1),
-    },
-    resultBox: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: Spacing.xs,
-      padding: Spacing.sm,
-      borderRadius: BorderRadius.md,
-    },
-    resultBoxSuccess: {
-      backgroundColor: withAlpha(theme.success, 0.1),
-    },
-    resultBoxError: {
       backgroundColor: withAlpha(theme.error, 0.1),
     },
     modalActions: {
@@ -184,6 +201,15 @@ export const createStyles = (theme: ThemeColors) =>
     saveBtn: {
       flex: 1,
     },
+    // Delete is outlined in the error colour so it never looks like the filled Save next to it.
+    deleteBtn: {
+      backgroundColor: 'transparent',
+      borderColor: theme.errorText,
+      borderWidth: 1.5,
+    },
+    deleteBtnText: {
+      color: theme.errorText,
+    },
   });
 
 /** FR-PAI-03 colours: green ok, amber waiting, red error, grey untested. */
@@ -192,4 +218,5 @@ export const healthStyles = StyleSheet.create({
   queued: { backgroundColor: Palette.amber[500] },
   error: { backgroundColor: Palette.rose[500] },
   untested: { backgroundColor: Palette.slate[400] },
+  revoked: { backgroundColor: Palette.rose[700] },
 });

@@ -127,6 +127,21 @@ export function DispatchHistoryRow({
               }),
             })}
           </AppText>
+          {entry.reply ? (
+            <View style={styles.replyBox} testID={`history-reply-${entry.eventId}`}>
+              <AppText style={styles.detailTitle}>
+                {t('evesense.feedback.replyTitle')}
+              </AppText>
+              <AppText selectable>{entry.reply}</AppText>
+              {entry.followUps?.length ? (
+                <View style={styles.followUps}>
+                  {entry.followUps.map(item => (
+                    <AppBadge key={item} label={item} variant="neutral" size="sm" />
+                  ))}
+                </View>
+              ) : null}
+            </View>
+          ) : null}
           {entry.httpStatus !== undefined && (
             <AppText variant="caption" color={theme.textSecondary}>
               HTTP {entry.httpStatus}

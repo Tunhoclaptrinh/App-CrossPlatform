@@ -190,7 +190,7 @@ const AppBottomNavComponent: React.FC<AppBottomNavProps> = React.memo(({
     if (isMenuMode) {
       return items.slice(0, effectiveMaxItems);
     }
-    return maxItems !== undefined ? items.slice(0, maxItems) : items;
+    return maxItems != null ? items.slice(0, maxItems) : items;
   }, [items, isMenuMode, effectiveMaxItems, maxItems]);
 
   // Split items around centerFab if provided and not in pure menu mode

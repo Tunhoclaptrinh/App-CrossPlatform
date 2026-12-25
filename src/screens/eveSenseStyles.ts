@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { BorderRadius, Spacing } from '@/constants';
+import { BorderRadius, Palette, Spacing } from '@/constants';
 import type { ThemeColors } from '@/constants';
 
 /** Only product content arrangement; shared chrome and surfaces belong to the base. */
@@ -72,31 +72,11 @@ export const createEveSenseStyles = (theme: ThemeColors) =>
       alignItems: 'center',
       justifyContent: 'center',
     },
-    flatIconBadgeExpense: {
-      backgroundColor: 'rgba(37, 99, 235, 0.10)',
-      borderColor: 'rgba(37, 99, 235, 0.22)',
-    },
-    flatIconBadgeInventory: {
-      backgroundColor: 'rgba(5, 150, 105, 0.10)',
-      borderColor: 'rgba(5, 150, 105, 0.22)',
-    },
-    flatIconBadgeCalendar: {
-      backgroundColor: 'rgba(124, 58, 237, 0.10)',
-      borderColor: 'rgba(124, 58, 237, 0.22)',
-    },
     gestureRow: {
       flexDirection: 'row',
       alignItems: 'center',
       gap: Spacing.md,
       paddingVertical: Spacing.xs,
-    },
-    gestureIconWrap: {
-      width: 44,
-      height: 44,
-      borderRadius: BorderRadius.full,
-      alignItems: 'center',
-      justifyContent: 'center',
-      backgroundColor: 'rgba(99, 102, 241, 0.12)',
     },
     gestureTextWrap: {
       flex: 1,
@@ -147,14 +127,6 @@ export const createEveSenseStyles = (theme: ThemeColors) =>
       alignItems: 'center',
       gap: Spacing.md,
       flex: 1,
-    },
-    studioIconWrap: {
-      width: 44,
-      height: 44,
-      borderRadius: BorderRadius.md,
-      alignItems: 'center',
-      justifyContent: 'center',
-      backgroundColor: 'rgba(99, 102, 241, 0.12)',
     },
     studioTextWrap: {
       flex: 1,
@@ -218,20 +190,12 @@ export const createEveSenseStyles = (theme: ThemeColors) =>
       gap: Spacing.sm,
       paddingVertical: 4,
     },
-    inputItemIconWrap: {
-      width: 28,
-      height: 28,
-      borderRadius: BorderRadius.sm,
-      alignItems: 'center',
-      justifyContent: 'center',
-      backgroundColor: 'rgba(99, 102, 241, 0.08)',
-    },
     inputItemText: {
       flex: 1,
       fontSize: 14,
     },
     installTemplateBtnText: {
-      color: '#FFFFFF',
+      color: Palette.white,
       fontWeight: '700',
     },
     categoryChipsScroll: {

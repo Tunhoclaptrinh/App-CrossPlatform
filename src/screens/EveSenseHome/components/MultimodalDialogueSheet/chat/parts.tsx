@@ -1,9 +1,11 @@
 import React, { useEffect, useRef } from 'react';
-import { Animated, Pressable, ScrollView, TouchableOpacity, View } from 'react-native';
+import { Animated, Platform, Pressable, ScrollView, TouchableOpacity, View } from 'react-native';
+import type { StyleProp, ViewStyle } from 'react-native';
 import type { LucideIcon } from 'lucide-react-native';
 import { AlertTriangle, ArrowLeft, CalendarDays, Check, ChevronRight, Package, Receipt, Sparkles, X } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { AppSwitch, AppText } from '@/components';
+import { HitSlop } from '@/constants';
 import { useAppStore, useThemeMode } from '@/hooks';
 import { haptics } from '@/utils/haptics';
 import type { InferredIntent } from '@/types/evesense';
@@ -17,6 +19,13 @@ export const INTENT_ICONS: Record<InferredIntent, LucideIcon> = {
   incident: AlertTriangle,
 };
 
+/**
+ * Text for a bubble sized to its content. Android measures some Vietnamese words (stacked marks such as "ẩ")
+ * a little narrower than it draws them, so the last word wraps into a line the bubble has no room for.
+ * A trailing space is free to overflow the line, which gives that word the room it needs.
+ */
+export const bubbleText = (text: string) => (Platform.OS === 'android' ? `${text} ` : text);
+
 export const IconButton: React.FC<{
   styles: ChatStyles;
   icon: LucideIcon;
@@ -26,7 +35,10 @@ export const IconButton: React.FC<{
   disabled?: boolean;
   tone?: 'plain' | 'soft' | 'solid' | 'danger';
   accessibilityState?: { expanded?: boolean };
-}> = ({ styles, icon: Icon, label, onPress, testID, disabled, tone = 'plain', accessibilityState }) => (
+  /** Small button with a wide touch area, for the row under a message. */
+  compact?: boolean;
+  buttonStyle?: StyleProp<ViewStyle>;
+}> = ({ styles, icon: Icon, label, onPress, testID, disabled, tone = 'plain', accessibilityState, compact, buttonStyle }) => (
   <TouchableOpacity
     testID={testID}
     accessibilityRole="button"
@@ -34,13 +46,15 @@ export const IconButton: React.FC<{
     accessibilityState={{ ...accessibilityState, disabled: Boolean(disabled) }}
     disabled={disabled}
     onPress={onPress}
+    hitSlop={compact ? HitSlop.xs : undefined}
     style={[
-      styles.iconButton,
+      compact ? styles.footerButton : styles.iconButton,
+      buttonStyle,
       disabled && styles.disabled,
     ]}
   >
     <Icon
-      size={20}
+      size={compact ? 18 : 20}
       color={tone === 'solid' || tone === 'soft' ? styles.accent : tone === 'danger' ? styles.danger : styles.icon}
     />
   </TouchableOpacity>
@@ -63,6 +77,7 @@ export const Chip: React.FC<{
     accessibilityState={{ selected: Boolean(selected), disabled: Boolean(disabled) }}
     disabled={disabled}
     onPress={onPress}
+    hitSlop={HitSlop.xs}
     style={[styles.chip, selected && styles.chipOn, disabled && styles.disabled]}
   >
     {Icon ? <Icon size={14} color={styles.accent} /> : null}

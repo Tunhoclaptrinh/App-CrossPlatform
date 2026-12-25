@@ -29,6 +29,8 @@ export interface MultimodalDialogueSheetProps {
   triggerSource?: TriggerSource;
   routingMode: RoutingMode;
   inferredIntent: InferredIntent;
+  /** The profile chip the user tapped ('auto' when none); a keyword guess is not a choice. Defaults to inferredIntent. */
+  chosenIntent?: InferredIntent;
   onDraftChange: (draft: CaptureDraft) => void;
   onConfirmDispatch: (draft: CaptureDraft) => Promise<void>;
   onSaveArchive?: (draft: CaptureDraft) => Promise<void>;
@@ -42,7 +44,10 @@ export interface MultimodalDialogueSheetProps {
   onSchedule?: (draft: CaptureDraft, choice: { at?: string; wifiOnly?: boolean }) => Promise<void>;
   onSendMany?: (draft: CaptureDraft, connectionIds: string[]) => Promise<void>;
   onToggleArchive?: (enabled: boolean) => void;
-  onNewCapture?: () => void;
+  /** A new capture starts; `reroute` when the router had picked the last one's task, so the next is routed afresh. */
+  onNewCapture?: (reroute?: boolean) => void;
+  /** In the chat, how long a clear route waits before it is sent, so it can be undone. */
+  autoSendDelayMs?: number;
   onHandsFree?: () => void;
   onOpenActivity?: () => void;
   /** Text and files sent from another app; added to the draft, never sent by itself. */

@@ -1,12 +1,12 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CalendarDays, Package, Receipt, Sparkles, Zap } from 'lucide-react-native';
+import { profileTemplateId } from '@/services/ai/cloudRouter/02-input/tasks';
 import type { QuickTask } from '@/types/evesense';
 import type { SensingProfile } from './types';
 
 /** Template a profile chip stands for; the incident chip files field reports. */
-export const profileTemplateId = (profileId: SensingProfile['id']) =>
-  profileId === 'incident' ? 'field_report' : profileId;
+export { profileTemplateId };
 
 /** The capture modes shown as chips above the composer, auto first. */
 export function useSensingProfiles(color: string): SensingProfile[] {

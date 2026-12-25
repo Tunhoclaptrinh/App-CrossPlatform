@@ -15,7 +15,9 @@ export const createChatStyles = (
 ) => {
   const surface = isDark ? Colors.dark : Colors.light;
   const solid = isDark ? Palette.slate[900] : Palette.white;
-  const page = isDark ? '#0B1018' : '#F8F6F8';
+  const page = surface.background;
+  // Dimmed backdrop behind panels and dialogs (slate ink, not pure black).
+  const veil = withAlpha(Palette.slate[900], 0.45);
   const accent = readableHue(theme.primary, solid);
   const onPrimary = readableOnColor(theme.primary);
   const soft = withAlpha(theme.primary, isDark ? 0.24 : 0.12);
@@ -42,10 +44,13 @@ export const createChatStyles = (
         margin: Spacing.md,
         marginBottom: Spacing.xs,
         padding: Spacing.xs,
-        borderRadius: card,
+        borderRadius: Spacing.xl,
         backgroundColor: solid,
-        ...shadow,
+        borderWidth: StyleSheet.hairlineWidth,
+        borderColor: surface.border,
+        ...Shadows.sm,
       },
+      headerTaskIcon: { backgroundColor: soft, borderRadius: BorderRadius.circle },
       headerTitle: { flex: 1, minWidth: 0 },
       titleRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xxs },
       title: { ...Typography.body, fontWeight: '800', color: theme.text, flexShrink: 1 },
@@ -99,15 +104,20 @@ export const createChatStyles = (
       chipRail: { flexGrow: 0, flexShrink: 0 },
       chipRow: { flexDirection: 'row', gap: Spacing.xs, paddingHorizontal: Spacing.md, paddingVertical: Spacing.xxs },
       wrapRow: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.xs },
+      // Answers to tap: a light outlined pill, so they read as buttons and not as plain text.
       chip: {
         maxWidth: '100%',
         flexDirection: 'row',
         alignItems: 'center',
         gap: Spacing.xs,
-        minHeight: ControlSize.md.height,
-        paddingHorizontal: Spacing.xs,
+        minHeight: ControlSize.sm.height,
+        paddingHorizontal: Spacing.md,
+        borderRadius: BorderRadius.pill,
+        borderWidth: StyleSheet.hairlineWidth,
+        borderColor: withAlpha(theme.primary, 0.35),
+        backgroundColor: solid,
       },
-      chipOn: { opacity: 1 },
+      chipOn: { borderColor: accent, backgroundColor: soft },
       chipText: { ...Typography.body2, fontWeight: '400', color: theme.text, flexShrink: 1 },
       chipTextOn: { color: accent, fontWeight: '700' },
       choiceTabs: { flexDirection: 'row', flexWrap: 'wrap', columnGap: Spacing.md },
@@ -144,7 +154,12 @@ export const createChatStyles = (
       linkRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', columnGap: Spacing.lg, paddingHorizontal: Spacing.md },
       textAction: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xxs, minHeight: ControlSize.md.height, paddingHorizontal: Spacing.xxs },
       messageRow: { gap: Spacing.xxs },
-      messageFooter: { flexDirection: 'row', alignSelf: 'flex-end', alignItems: 'center', gap: Spacing.xs },
+      messageFooter: { flexDirection: 'row', alignSelf: 'flex-end', alignItems: 'center', gap: Spacing.xs, marginTop: -Spacing.xxs },
+      /** The "…" under a message: small, with a wide touch area, so each message takes less height. */
+      footerButton: { width: ControlSize.sm.height, height: Spacing.xl, alignItems: 'center', justifyContent: 'center' },
+      pickedRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Spacing.xs, paddingHorizontal: Spacing.md },
+      pickedText: { ...Typography.caption, color: theme.textSecondary, flexShrink: 1 },
+      pickedLink: { ...Typography.caption, fontWeight: '700', color: accent },
       menuOverlay: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, justifyContent: 'center', padding: Spacing.md },
       menuStack: { maxHeight: '100%', alignItems: 'flex-end', gap: Spacing.sm },
       menu: { flexShrink: 1, width: 270, borderRadius: card, backgroundColor: solid, paddingVertical: Spacing.xs, ...shadow },
@@ -218,15 +233,16 @@ export const createChatStyles = (
       composer: {
         flexDirection: 'row',
         alignItems: 'flex-end',
-        gap: Spacing.xxs,
+        gap: Spacing.xs,
         marginHorizontal: Spacing.md,
         padding: Spacing.xs,
-        borderRadius: card,
+        borderRadius: Spacing.xl,
         backgroundColor: solid,
         borderWidth: StyleSheet.hairlineWidth,
-        borderColor: line,
-        ...shadow,
+        borderColor: surface.border,
+        ...Shadows.sm,
       },
+      composerAction: { borderRadius: BorderRadius.circle, backgroundColor: soft },
       input: { flex: 1, maxHeight: 110, minHeight: ROUND, paddingHorizontal: Spacing.xs, ...Typography.body2, color: theme.text },
       recordBar: { backgroundColor: soft, borderColor: theme.primary, borderWidth: 1.5, alignItems: 'center' },
       recordDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: theme.errorText, marginLeft: Spacing.sm },
@@ -247,14 +263,14 @@ export const createChatStyles = (
       // Panels
       overlay: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, justifyContent: 'flex-end' },
       modalOverlay: { justifyContent: 'center', paddingHorizontal: Spacing.lg },
-      modalVeil: { backgroundColor: 'rgba(43,27,42,0.4)' },
+      modalVeil: { backgroundColor: withAlpha(Palette.slate[900], 0.4) },
       panelModal: { maxHeight: '85%', borderRadius: card, backgroundColor: solid, overflow: 'hidden', ...Shadows.xl },
       modalScroll: { flexShrink: 1 },
       panelHeaderButton: { minWidth: ControlSize.md.height, minHeight: ControlSize.md.height, alignItems: 'center', justifyContent: 'center' },
       attachTiles: { flexDirection: 'row', gap: Spacing.sm },
       attachTile: { flex: 1, minHeight: Spacing.huge + Spacing.xl, alignItems: 'center', justifyContent: 'center', gap: Spacing.sm, padding: Spacing.xs },
       attachTileText: { ...Typography.body2, fontWeight: '700', color: theme.text, textAlign: 'center' },
-      veil: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: 'rgba(15, 23, 42, 0.45)' },
+      veil: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: veil },
       panel: { maxHeight: '86%', borderTopLeftRadius: card, borderTopRightRadius: card, backgroundColor: page, paddingBottom: Math.max(insets.bottom, Spacing.md) },
       panelFull: { flex: 1, backgroundColor: page, paddingTop: insets.top, paddingBottom: Math.max(insets.bottom, Spacing.md) },
       handle: { alignSelf: 'center', width: 40, height: 5, borderRadius: 3, marginTop: Spacing.sm, backgroundColor: line },
@@ -309,7 +325,7 @@ export const createChatStyles = (
     icon: theme.textSecondary,
     danger: theme.errorText,
     placeholder: surface === Colors.dark ? Palette.slate[400] : Palette.slate[500],
-    penColor: '#D92D4B',
+    penColor: Palette.rose[600],
   };
 };
 

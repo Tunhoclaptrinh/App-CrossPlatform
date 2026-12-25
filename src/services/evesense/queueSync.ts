@@ -6,6 +6,7 @@ import { isRetryableStatus, MAX_AUTO_ATTEMPTS, nextAttemptAt } from './dispatche
 import type { DispatchResult } from './dispatcher';
 import { offlineQueue } from './offlineQueue';
 import type { QueuedOfflineEvent } from './offlineQueue';
+import { isGatewayWorkflowSignedOut } from './gatewayWorkflowAccess';
 
 /**
  * Cloud destination for resending a capture: the task's own connection when it
@@ -18,10 +19,16 @@ export function pickResendConnection(
   const bound = task?.connectionId
     ? connections.find(item => item.id === task.connectionId)
     : undefined;
-  if (bound && bound.provider !== 'device') return bound;
+  if (task?.connectionId && !bound) return undefined;
+  if (bound && bound.provider !== 'device') {
+    // A refused (revoked) device must be paired again first; never reroute its
+    // capture to some other connection behind the user's back.
+    return bound.revokedAt || isGatewayWorkflowSignedOut(bound) ? undefined : bound;
+  }
+  const usable = connections.filter(item => !item.revokedAt && !isGatewayWorkflowSignedOut(item));
   return (
-    connections.find(item => item.provider === 'make') ??
-    connections.find(item => item.provider !== 'device')
+    usable.find(item => item.provider === 'make') ??
+    usable.find(item => item.provider !== 'device')
   );
 }
 
@@ -43,6 +50,7 @@ function taskFor(item: QueuedOfflineEvent, tasks: QuickTask[]): QuickTask {
     pinned: false,
     reviewBeforeRun: true,
     includeNote: true,
+    // Same default as a new task; a resend never reads anything aloud.
     feedbackEnabled: true,
     createdAt: item.queuedAt,
     updatedAt: item.queuedAt,
@@ -87,11 +95,14 @@ async function sendClaimed(
   mode: 'manual' | 'auto',
 ): Promise<ResendOutcome> {
   const task = taskFor(item, tasks);
-  // A capture scheduled from the chat remembers the destination picked there.
-  const chosen = connections.find(
-    entry => entry.id === item.payload.data?.connectionId && entry.provider !== 'device',
-  );
-  const connection = chosen ?? pickResendConnection(connections, task);
+  // The connection it was sent to (or picked in the chat) is kept; a resend goes there only.
+  const chosenId = item.connectionId ?? item.payload.data?.connectionId;
+  const chosen = connections.find(entry => entry.id === chosenId);
+  // A removed explicit cloud destination must never fall back to a personal workflow.
+  const chosenMissing = typeof chosenId === 'string' && chosenId !== '' && chosenId !== 'device' && !chosen;
+  const connection = chosenMissing ? undefined : chosen && chosen.provider !== 'device'
+    ? chosen.revokedAt || isGatewayWorkflowSignedOut(chosen) ? undefined : chosen
+    : pickResendConnection(connections, task);
   if (!connection) {
     await offlineQueue.update(item.id, { status: item.status });
     return { status: 'noConnection' };
@@ -104,7 +115,12 @@ async function sendClaimed(
     { ...item.payload, eventId: item.payload.eventId ?? item.id, routingMode },
     { queueOnFailure: false },
   );
-  if (result.success && result.delivery !== 'local' && result.delivery !== 'queued') {
+  // Delivered: a workflow that asks for a review already has the capture, so
+  // sending it again would only duplicate it (the journal keeps its state and reply).
+  const delivered =
+    (result.success && result.delivery !== 'local' && result.delivery !== 'queued') ||
+    (result.delivery === 'remote' && result.processingState === 'review_required');
+  if (delivered) {
     await offlineQueue.markSynced(item.id);
     await offlineQueue.clearSynced();
     return { status: 'sent', result };

@@ -41,7 +41,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
   return (
     <View style={styles.header}>
       <IconButton styles={styles} icon={X} testID="cancel-capture" label={t('evesense.router.close')} disabled={closeDisabled} onPress={onClose} />
-      <View style={[styles.iconButton, styles.iconSoft]}>
+      <View style={[styles.iconButton, styles.headerTaskIcon]}>
         <TitleIcon size={18} color={styles.accent} />
       </View>
       <TouchableOpacity
@@ -52,12 +52,12 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
         onPress={onTitlePress}
       >
         <View style={styles.titleRow}>
-          <AppText testID="detected-intent" accessibilityLiveRegion="polite" style={styles.title} numberOfLines={1}>
+          <AppText testID="detected-intent" accessibilityLiveRegion="polite" style={styles.title} numberOfLines={2}>
             {title}
           </AppText>
           <ChevronDown size={14} color={styles.icon} />
         </View>
-        <AppText style={styles.subtitle} numberOfLines={1}>{subtitle}</AppText>
+        <AppText style={styles.subtitle} numberOfLines={2}>{subtitle}</AppText>
       </TouchableOpacity>
       <IconButton styles={styles} icon={History} testID="chat-history" label={t('evesense.chat.history.title')} onPress={onHistory} />
       <IconButton

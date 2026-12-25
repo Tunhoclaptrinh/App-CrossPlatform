@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { BorderRadius, Palette, Spacing, Typography } from '@/constants';
+import { BorderRadius, Colors, Palette, Spacing, Typography } from '@/constants';
 import type { ThemeColors } from '@/constants/colors';
 import type { RadiusPresetConfig } from '@/constants/theme';
 import { mix, readableHue, vividBase, withAlpha } from '@/screens/EveSenseShared';
@@ -16,12 +16,13 @@ export const createHeroStyles = (
   radius: RadiusPresetConfig,
   size: keyof typeof SHUTTER_BY_SIZE,
 ) => {
-  const solidCard = isDark ? '#181B26' : Palette.white;
+  // Opaque card colour: the glass theme makes `theme.card` translucent.
+  const solidCard = isDark ? Colors.dark.card : Palette.white;
   const stageBg = mix(color, isDark ? 0.14 : 0.08, solidCard);
   const accentText = readableHue(color, stageBg);
   const shutterFill = vividBase(color);
-  const quietFill = isDark ? 'rgba(255, 255, 255, 0.08)' : withAlpha(Palette.white, 0.85);
-  const quietBorder = isDark ? 'rgba(255, 255, 255, 0.14)' : withAlpha(Palette.slate[900], 0.08);
+  const quietFill = isDark ? withAlpha(Palette.white, 0.08) : withAlpha(Palette.white, 0.85);
+  const quietBorder = isDark ? withAlpha(Palette.white, 0.14) : withAlpha(Palette.slate[900], 0.08);
 
   const SHUTTER = SHUTTER_BY_SIZE[size];
   const SHUTTER_CORE = SHUTTER - 12;

@@ -73,3 +73,18 @@ test('history can be cleared completely (FR-PRV-04)', async () => {
   await dispatchHistory.clear();
   expect(await dispatchHistory.read()).toEqual([]);
 });
+
+test('a capture saved after a failed send remembers its connection, so a resend never goes elsewhere', async () => {
+  await AsyncStorage.clear();
+  const n8n: AutomationConnection = { ...make, id: 'n8n', name: 'Mac n8n', provider: 'n8n', webhookUrl: 'https://n8n.example.com/hook' };
+  const request = jest.spyOn(globalThis, 'fetch').mockRejectedValue(new TypeError('Network request failed'));
+  const adHoc = { ...task, id: 'chat-capture-1', templateId: 'expense' as const };
+  const result = await dispatchTaskEvent(n8n, adHoc, { transcript: 'cafe 29k', routingMode: 'cloud_ai' });
+  expect(result).toMatchObject({ success: false, delivery: 'queued' });
+  const [item] = await offlineQueue.getQueue();
+  expect(item.connectionId).toBe('n8n');
+  expect((item.payload.data as { connectionId?: string } | undefined)?.connectionId).toBeUndefined();
+  const body = JSON.parse(String(request.mock.calls[0][1]?.body));
+  expect(body.data?.connectionId).toBeUndefined();
+  request.mockRestore();
+});

@@ -1,5 +1,64 @@
 # EveSense — Multi-Repo Decoupled Workspace
 
+Màn chat ghi nhận dùng góc bo đồng bộ ở tiêu đề, thẻ bản nháp và ô nhập. Trường bổ sung, nơi gửi và nút Gửi có hình dáng riêng để phân biệt thao tác khi xem bản nháp.
+
+Gateway quản lý thiết bị (Node/CJS nhẹ, đã tách khỏi repo mobile) nằm ở `server/auth-gateway/README.md` trong repo `EveSense-Gateway` (workspace submodule `server/`). Cấu hình một chỗ bằng `server/auth-gateway/.env` (copy từ `.env.example`), sau đó chạy `pnpm run auth-gateway:sync-url` từ gốc workspace để đồng bộ `ACCOUNT_GATEWAY_URL` vào `src/screens/Auth/accountGatewayConfig.ts`.
+
+Trang quản trị web nằm ở `/dashboard`. Nếu Gmail đã xác minh trong app trùng `GATEWAY_OWNER_EMAIL`, người dùng có thể mở thẳng trang quản trị. Màn đăng nhập web đặt chữ **Hoặc** giữa hai nút **Đăng nhập** và **Tiếp tục với Google**. Bấm **Thử cách khác** để nhập `GATEWAY_ADMIN_TOKEN`. Có thể xem giao diện local bằng `pnpm run auth-gateway:preview` (từ gốc workspace) hoặc `npm run preview` trong `server/auth-gateway/`.
+
+Trong **Cài đặt → Tài khoản Gateway**, bấm **Đăng nhập / Đăng ký** để mở form Gmail hoặc Google. App tải các workflow bạn có quyền truy cập từ Gateway đăng nhập và các Gateway đã liên kết với nó. Mỗi máy dùng nút **Kết nối máy này** để nhận quyền gửi. Xem hướng dẫn cấu hình tại `server/auth-gateway/README.md` (mục Đăng nhập một lần cho nhiều Gateway).
+
+Đăng ký bằng Gmail, mật khẩu và xác nhận mật khẩu, rồi mở email xác minh. Trên Android, bật **Ghi nhớ đăng nhập** để tự điền Gmail và mật khẩu của lần đăng nhập thành công gần nhất cho Gateway đó. Bỏ chọn để xóa thông tin đã lưu trên máy. App tự kiểm tra kết nối khi lưu hoặc ghép thiết bị.
+
+Màn xác thực có nền tràn viền và nút quay lại ở góc trên. Tab **Đăng ký** dùng nút **Tạo tài khoản**. Trong **Tài khoản Gateway**, link quản lý web nằm trên danh sách **Workflow** và **Tải lại** nằm bên phải tiêu đề. Mỗi dòng có biểu tượng kết nối và xóa khỏi thiết bị. Kết nối tạo trong lúc đăng nhập được lưu theo Gmail. Đăng xuất ẩn các kết nối đó. Đăng nhập lại trên cùng máy để dùng tiếp với khóa đã lưu nếu quyền còn hiệu lực. Trên máy mới, danh sách đồng bộ hiển thị trong **Kết nối đã lưu theo tài khoản**. Ghép thiết bị Gateway hoặc thiết lập thông tin gửi riêng cho máy mới.
+
+Một Gateway có thể quản lý nhiều workflow, mỗi workflow có webhook, lời mời và quyền thiết bị riêng. Chủ nhóm mời theo Gmail và chọn cấp sẵn quyền hoặc duyệt từng thiết bị. Người nhận dùng phiên Gateway đã xác minh Gmail để nhận lời mời từ QR hoặc danh sách workflow. Khi ghép thành công, app dùng lại kết nối chưa ghép nếu có đúng một thẻ cùng URL, để giữ đích của hàng đợi. Xem hướng dẫn tại `server/auth-gateway/README.md` (mục Nhiều workflow trên một Gateway).
+
+Trong **Tùy chọn → Nơi nhận**, chọn workflow Gateway, kết nối cá nhân hoặc **Chỉ lưu trên máy**. Thẻ quản lý Gateway nằm trong **Cài đặt → Kết nối**.
+
+Lời mời sinh cả link và mã QR. Trong app, bấm **Chia sẻ lời mời** để hiện link rồi bấm **QR code** ngay trên link để mở cửa sổ mã. Máy nhận quét từ **Cài đặt → Kết nối → Quét QR**, rồi xác minh email và chờ duyệt.
+
+Luồng mời mới yêu cầu xác minh email và chủ nhóm duyệt trước khi thiết bị được gửi. Trục xuất xóa các thiết bị và yêu cầu đã xác minh bằng email đó. Chủ nhóm có thể mời lại cùng email ngay, người nhận vẫn cần xác minh và được duyệt. Quyền mở hoặc sửa Google Sheets do Google quản lý. URL webhook Make được cấu hình trên máy chủ.
+
+Khi thử bằng địa chỉ gửi mặc định của Resend, chỉ mời email đăng ký Resend. App hiển thị lỗi gửi thử riêng để phân biệt với lỗi kết nối Gateway.
+
+Màn quản lý trong app đặt ô nhập email mời có viền ngay dưới nút tải danh sách. Thẻ thiết bị có quyền gửi hiển thị loại máy, email và tên Gateway. Biểu tượng bên phải mở xác nhận thu hồi theo mã máy. Trục xuất nằm ở mục Thành viên.
+
+Trong **Cài đặt → Kết nối**, nút bánh răng mở bảng **Chỉnh sửa kết nối**. Nếu chưa lưu cấu hình Gateway trên máy, bảng điền sẵn địa chỉ gửi của Gateway. Dòng **Quản lý thiết bị trên Gateway** mở màn quản trị. Workflow chưa ghép có nút **Kết nối máy này**. Dòng đã ghép có nút **Xem chi tiết** và **Xóa**. Bảng chi tiết chỉ hiện thông tin thiết bị và ngày ghép nối. **Dán link ghép nối** nằm cạnh **Thêm kết nối mới** ở cuối danh sách. Với Gmail chủ Gateway đã xác minh, có thể xem thiết bị, tạo lời mời và quản lý quyền gửi trong workflow đã chọn.
+
+## Chat với bộ chọn luồng — 24/12/2026
+
+- **Chat thuần:** khi bật bộ chọn luồng GPT-4o mini, màn nhắn là chat: không có form, AI chọn luồng, hỏi lại khi mơ hồ, rõ thì gửi sau 3 giây (có "Hoàn tác"). Màn trống có hàng "Gửi thẳng tới luồng" và tiêu đề ghi "AI chọn luồng" thay vì một nơi nhận mặc định.
+- **Sửa lượt vừa gửi:** gõ "không phải, mỗi người 20k" ngay sau khi Make đã ghi thì bộ chọn luồng nhận ra lời sửa, gửi lại đúng luồng cũ (có "Hoàn tác") kèm `data.correction` và `data.correctionOf`; blueprint Make chia tiền / việc cần làm tìm dòng theo Mã sự kiện và ghi đè. Make chia tiền cũng hỏi "tổng hay mỗi người?" khi câu không rõ.
+- **Prompt tách file, output khai báo bằng zod (25/12/2026):** prompt bộ chọn luồng chia mỗi mục một file trong `src/services/ai/cloudRouter/05-route/1-prompt/` (hỏi lại `ask`, chào hỏi và câu ngoài luồng `chat`…), ghép lại ở `05-route/1-prompt/index.ts`, chữ giữ nguyên nên phiên bản vẫn `2026-12-24.5`. Câu trả lời khai báo một lần ở `05-route/3-schema.ts` (giống response model FastAPI), sinh ra kiểu TypeScript và JSON schema gửi OpenAI.
+- **Template + đồ thị kiểu LangGraph (25/12/2026):** prompt router và bước viết lại câu dùng template `system` cố định + `human` có `{history}`, `{message}`, `{tasks}`…; luồng chạy bằng `StateGraph` tự viết trong `cloudRouter/03-graph/` (`START → rewrite → route → END`, state truyền qua từng node). Prompt `2026-12-25.2`.
+- **Gom logic AI về một chỗ (25/12/2026):** toàn bộ logic AI của bộ chọn luồng (prompt, viết lại câu, schema, gọi OpenAI, kiểm tra, key, danh sách luồng, lịch sử chat, hook `useCloudRouter`) nằm trong `src/services/ai/cloudRouter/`. Form mẫu `workflowForm.ts` và `templateFields.json` chuyển sang `src/services/evesense/`.
+- **Viết lại câu trước khi chọn luồng (25/12/2026):** khi đoạn chat đã có tin trước, một bước GPT-4o mini đọc 15 tin gần nhất và viết lại câu mới thành câu tự hiểu được; router nhận cả câu gốc lẫn câu viết lại (prompt `2026-12-25.1`). Giá trị điền trường vẫn chỉ lấy từ câu gốc. Không có tin trước thì chỉ gọi router như cũ.
+- **Hỏi lại nhiều lượt:** Make/n8n trả `REVIEW_REQUIRED` + `aiReply` thì app hỏi lại; câu trả lời gửi về đúng workflow; gõ chủ đề khác thì router chuyển sang luồng khác. Lời chào được giữ trên đoạn chat, tin sau là ghi chép mới.
+- **Giao diện chat gọn:** nút trả lời dạng viên, tiêu đề một dòng, thẻ kết quả chỉ còn câu trả lời của luồng.
+- **Lạc đề giữa chừng:** đang trả lời Make mà nhắn câu khác, AI đáp lại trong chat, không gửi nhầm sang Make.
+- **Gõ như chat:** Enter là gửi; gõ câu trả lời thay vì chạm nút thì câu hỏi của AI vẫn nằm đúng chỗ.
+- **An toàn:** mất mạng thì app báo và cho chọn luồng, ghi chú vào hàng đợi; gửi lại luôn đi đúng kết nối ban đầu (trước đây có thể rơi vào "Make đầu tiên").
+- **Make mẫu:** `docs/eveSense/make/chia_tien_nhom_hoi_lai.json`, `viec_can_lam_hoi_lai.json` trả lời theo ngôn ngữ của ghi chú. Hướng dẫn và ảnh demo: `docs/eveSense/ho-so-du-an/bao-cao/chat-luong-2026-12-24/README.md`.
+
+## Tiền xử lý trên máy, phản hồi, thiết bị — 22/12/2026
+
+- **Tiền xử lý trên máy:** luật chạy trước; Qwen3-0.6B (nếu đã cài) chỉ chạy khi chưa rõ loại việc hoặc thiếu số tiền, tối đa 15 giây, hủy được, mọi giá trị phải có trong chữ gốc. Ở chế độ Trên thiết bị (hoặc Hybrid chưa có kết nối) thiếu số tiền thì app hỏi lại kèm gợi ý; không bao giờ tự gửi hay tự đổi nơi gửi.
+- **Phản hồi:** câu trả lời của workflow được lưu vào lịch sử (kể cả lần gửi lại tự động) và hiện ở chi tiết Hoạt động; công tắc "nhận phản hồi" của tác vụ có tác dụng thật; đọc to đúng ngôn ngữ; nút Gửi không chờ model viết câu xác nhận.
+- **Thiết bị:** đặt tên máy khi ghép Gateway, thẻ kết nối hiện tên/mã/ngày ghép; Gateway trả 401/403 thì báo bị thu hồi và mời quét QR ghép lại (gửi lại không còn đi vào kết nối đó). Danh sách/thu hồi thiết bị khác nằm ở server Gateway.
+- **Giao diện:** bỏ cắt chữ ở thẻ nháp, tiêu đề chat, lỗi gửi gần đây; tab Trên máy có nút thử lại; màu cứng đổi sang token; kết quả "Gửi thử" theo ngôn ngữ app.
+
+## Hoàn thiện UI & QA — 22/12/2026
+
+- Danh sách mô-đun trong Cài đặt → Nâng cao dùng icon nét trong vòng tròn nền nhạt như màn Ghi nhận. Nhãn môi trường tự tăng chiều cao và nằm dưới mô tả khi màn hẹp hoặc chữ lớn.
+- Kết nối lỗi hiện đủ lý do và cách sửa; nút Xóa tách hẳn khỏi nút Lưu; ô Header/API Key không còn bị cắt.
+- Bảo mật & dữ liệu gọn thành tóm tắt, chạm để xem đủ. Hoạt động đếm hồ sơ / mục chờ gửi đúng từng tab. Mô tả Hybrid và Cloud AI nói đúng điều app làm.
+- Mục Cách EveSense xử lý chỉ hiện mô tả của chế độ đang chọn.
+- Tab Lần gửi trong Hoạt động có thẻ linh vật phía trên thanh tab, hiển thị số lượt gửi trong 7 ngày qua.
+- Khi chưa có dữ liệu, Lần gửi hiện thỏ ôm thư, Hồ sơ hiện thỏ cầm bìa hồ sơ và Trên máy hiện thỏ cầm điện thoại. Hình và hướng dẫn nằm trực tiếp trên nền màn hình ở cả ba tab.
+- Sửa mất nội dung khi đổi mẫu, ảnh về muộn gắn nhầm nháp, rảnh tay đóng chat khi lưu lỗi, chế độ Trên thiết bị bị gửi ra webhook, AI trên máy treo khi nạp model, bảng không cuộn tới nút Lưu khi chữ lớn.
+- Báo cáo và ảnh trước/sau: `docs/eveSense/ho-so-du-an/bao-cao/ui-qa-polish-2026-12-22/`; ma trận hành vi ↔ test: `docs/eveSense/QA_BEHAVIOUR_MATRIX.md`.
+
 ## Màn chat đa năng — 10/12/2026
 
 - Một luồng duy nhất: ảnh, ghi âm, lời nhắn và thẻ **bản nháp** (loại, số tiền, nơi bán, danh mục, vị trí); chỉ gửi khi bạn xác nhận.
@@ -9,6 +68,7 @@
 
 ## Giao diện mới — 28/11/2026
 
+- Chạm biểu tượng thỏ ở góc trên trái màn Ghi nhận để mở lại phần giới thiệu EveSense.
 - Bốn tab **Ghi nhận · Hoạt động · Mẫu · Cài đặt**; tab Cử chỉ chuyển vào Cài đặt.
 - Ghi nhận: thanh mẫu dạng story, thẻ chụp/ghi âm/viết, tác vụ nhanh dạng danh sách.
 - Hoạt động: lần gửi, hồ sơ và mục chờ trên máy trong một tab.

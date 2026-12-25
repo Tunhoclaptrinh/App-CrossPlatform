@@ -28,6 +28,8 @@ export const createStyles = (theme: ThemeColors) => ({
       paddingVertical: Spacing.sm,
     },
     configName: { flexShrink: 1 },
+    descriptionField: { gap: Spacing.xs },
+    descriptionHint: { ...Typography.caption, color: theme.textSecondary },
     // Mirrors the Home dock: the real task pill, then where it will appear.
     previewRow: {
       flexDirection: 'row',

@@ -16,7 +16,9 @@ const render = (props: LoadingOverlayProps = {}) => {
   return tree;
 };
 afterEach(() => {
-  act(() => mounted.splice(0).forEach(tree => tree.unmount()));
+  act(() => {
+    mounted.splice(0).forEach(tree => tree.unmount());
+  });
   useAppStore.setState({ reduceMotion: false, themeMode: 'dark' });
   jest.restoreAllMocks();
 });
@@ -92,7 +94,9 @@ describe('LoadingOverlay', () => {
       render({ animationType: 'spinner' });
       expect(loop).toHaveBeenCalledTimes(1);
       loop.mockClear();
-      useAppStore.setState({ reduceMotion: true });
+      act(() => {
+        useAppStore.setState({ reduceMotion: true });
+      });
       render({ animationType: 'spinner' });
       expect(loop).not.toHaveBeenCalled();
     });
@@ -101,7 +105,9 @@ describe('LoadingOverlay', () => {
       const stop = jest.fn();
       jest.spyOn(Animated, 'loop').mockReturnValue({ start: jest.fn(), stop, reset: jest.fn() } as any);
       const tree = render({ animationType: 'pulse' });
-      act(() => tree.unmount());
+      act(() => {
+        tree.unmount();
+      });
       mounted.splice(mounted.indexOf(tree), 1);
       expect(stop).toHaveBeenCalled();
     });
@@ -139,7 +145,9 @@ describe('LoadingOverlay', () => {
     it('calls onDismiss when the backdrop is tapped', () => {
       const onDismiss = jest.fn();
       const tree = render({ fullscreen: true, onDismiss });
-      act(() => tree.root.findByType(TouchableWithoutFeedback).props.onPress());
+      act(() => {
+        tree.root.findByType(TouchableWithoutFeedback).props.onPress();
+      });
       expect(onDismiss).toHaveBeenCalled();
     });
   });

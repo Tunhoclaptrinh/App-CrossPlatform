@@ -83,20 +83,25 @@ test('settings invites adding a connection when there is none', async () => {
   expect(navigate).toHaveBeenCalledWith('AdvancedSettings');
 });
 
-test('routing picker describes all three modes in plain words, in both languages', async () => {
+// Hybrid sends the whole capture when a connection exists (no "hard cases only" split),
+// and Cloud AI sends nothing without one: the text must say what the dispatcher does.
+test('routing picker shows only the selected mode description in both languages', async () => {
+  const modes = ['hybrid_auto', 'cloud_ai', 'edge_local'] as const;
   for (const [lang, hybrid, cloud, device] of [
-    ['vi', 'Đọc chữ ghi chú ngay trên máy', 'Gửi mọi thứ lên đám mây', 'Mọi thứ ở lại trên máy bạn'],
-    ['en', 'Reads note text on your phone', 'Sends everything to the cloud', 'Everything stays on your phone'],
+    ['vi', 'gửi cả ghi chú lẫn ảnh tới kết nối', 'Bắt buộc có kết nối', 'Mọi thứ ở lại trên máy bạn'],
+    ['en', 'sends the note and photo to your connection', 'A connection is required', 'Everything stays on your phone'],
   ]) {
     await i18n.changeLanguage(lang);
+    useAppStore.setState({ routingMode: 'hybrid_auto', storeHydrationStatus: 'ready' });
     await render(<RoutingModePicker />);
-    for (const id of ['hybrid_auto', 'cloud_ai', 'edge_local']) {
-      expect(find(`routing-mode-description-${id}`).length).toBeGreaterThan(0);
+    for (const [mode, description] of [[modes[0], hybrid], [modes[1], cloud], [modes[2], device]] as const) {
+      await act(async () => find(`routing-mode-${mode}`)[0].props.onPress());
+      expect(find(`routing-mode-description-${mode}`).length).toBeGreaterThan(0);
+      expect(text()).toContain(description);
+      for (const other of modes.filter(id => id !== mode)) {
+        expect(find(`routing-mode-description-${other}`)).toHaveLength(0);
+      }
     }
-    const out = text();
-    expect(out).toContain(hybrid);
-    expect(out).toContain(cloud);
-    expect(out).toContain(device);
     await act(async () => view.unmount());
   }
 });
@@ -111,4 +116,11 @@ test('changing the routing mode still saves it', async () => {
   await render(<RoutingModePicker />);
   await act(async () => find('routing-mode-edge_local')[0].props.onPress());
   expect(setRoutingMode).toHaveBeenCalledWith('edge_local');
+});
+
+test('the Hybrid description no longer claims only photos or hard cases leave the phone', () => {
+  const vi = require('@/i18n/locales/vi.json');
+  const en = require('@/i18n/locales/en.json');
+  expect(JSON.stringify(vi)).not.toMatch(/ảnh và nội dung khó mới gửi/);
+  expect(JSON.stringify(en)).not.toMatch(/hard cases go to the cloud/);
 });

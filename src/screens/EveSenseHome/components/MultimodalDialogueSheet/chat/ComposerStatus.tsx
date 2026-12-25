@@ -1,8 +1,9 @@
 import React from 'react';
-import { TouchableOpacity, View } from 'react-native';
+import { View } from 'react-native';
 import { ChevronUp, History, LockKeyhole, Pencil, Plus, X } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components';
+import { TextLinkButton } from '@/screens/EveSenseShared/TextLinkButton';
 import { IconButton } from './parts';
 import type { ChatStyles } from './styles';
 
@@ -83,16 +84,10 @@ export const ComposerStatus: React.FC<ComposerStatusProps> = ({
       {completed && (
         <View style={styles.linkRow}>
           {onOpenActivity && (
-            <TouchableOpacity testID="reply-activity" accessibilityRole="button" style={styles.textAction} onPress={onOpenActivity}>
-              <History size={15} color={styles.accent} />
-              <AppText style={styles.link}>{t('evesense.chat.openActivity')}</AppText>
-            </TouchableOpacity>
+            <TextLinkButton testID="reply-activity" icon={History} title={t('evesense.chat.openActivity')} onPress={onOpenActivity} />
           )}
           {onNewCapture && (
-            <TouchableOpacity testID="new-capture" accessibilityRole="button" style={styles.textAction} onPress={onNewCapture}>
-              <Plus size={15} color={styles.accent} />
-              <AppText style={styles.link}>{t('evesense.chat.newCapture')}</AppText>
-            </TouchableOpacity>
+            <TextLinkButton testID="new-capture" icon={Plus} title={t('evesense.chat.newCapture')} onPress={onNewCapture} />
           )}
         </View>
       )}

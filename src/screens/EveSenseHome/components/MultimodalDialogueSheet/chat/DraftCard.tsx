@@ -6,7 +6,6 @@ import { AppText } from '@/components';
 import { useThemeMode } from '@/hooks';
 import type { ChatStyles } from './styles';
 import { createDraftCardStyles } from './draftCardStyles';
-import { TextLinkButton } from '@/screens/EveSenseShared/TextLinkButton';
 
 export interface DraftRow {
   id: string;
@@ -36,16 +35,18 @@ export const DraftCard: React.FC<{
       <View style={cardStyles.header}>
         <AppText style={cardStyles.title}>{title}</AppText>
         {typeRow ? (
-          <View style={cardStyles.typeChip}>
-            <TextLinkButton
-              testID="draft-field-type"
-              title={typeRow.value}
-              accessibilityLabel={`${typeRow.label}: ${typeRow.value}`}
-              disabled={!typeRow.onPress}
-              onPress={() => typeRow.onPress?.()}
-              trailingIcon={typeRow.onPress ? ChevronDown : undefined}
-            />
-          </View>
+          <TouchableOpacity
+            testID="draft-field-type"
+            accessibilityRole="button"
+            accessibilityLabel={`${typeRow.label}: ${typeRow.value}`}
+            accessibilityState={{ disabled: !typeRow.onPress }}
+            disabled={!typeRow.onPress}
+            onPress={typeRow.onPress}
+            style={cardStyles.typeChip}
+          >
+            <AppText style={cardStyles.typeChipText}>{typeRow.value}</AppText>
+            {typeRow.onPress ? <ChevronDown size={14} color={cardStyles.accentColor} /> : null}
+          </TouchableOpacity>
         ) : null}
       </View>
 
@@ -63,7 +64,7 @@ export const DraftCard: React.FC<{
             >
               <AppText style={cardStyles.fieldLabel}>{row.label}</AppText>
               <View style={cardStyles.fieldValue}>
-                <AppText style={cardStyles.fieldValueText} numberOfLines={2}>
+                <AppText style={cardStyles.fieldValueText}>
                   {row.value}
                 </AppText>
                 {row.onPress ? <ChevronRight size={15} color={cardStyles.iconColor} /> : null}
@@ -76,15 +77,19 @@ export const DraftCard: React.FC<{
       {emptyRows.length > 0 ? (
         <View style={cardStyles.addChipsRow}>
           {emptyRows.map(row => (
-            <TextLinkButton
+            <TouchableOpacity
               key={row.id}
               testID={`draft-field-${row.id}`}
-              title={row.label}
-              icon={Plus}
+              accessibilityRole="button"
               accessibilityLabel={`${addLabel}: ${row.label}`}
+              accessibilityState={{ disabled: !row.onPress }}
               disabled={!row.onPress}
-              onPress={() => row.onPress?.()}
-            />
+              onPress={row.onPress}
+              style={[cardStyles.addChip, !row.onPress && cardStyles.disabled]}
+            >
+              <Plus size={14} color={cardStyles.accentColor} />
+              <AppText style={cardStyles.addChipText}>{row.label}</AppText>
+            </TouchableOpacity>
           ))}
         </View>
       ) : null}
@@ -140,7 +145,7 @@ export const DestinationPill: React.FC<{
       style={cardStyles.destinationLine}
     >
       <LockKeyhole size={13} color={cardStyles.iconColor} />
-      <AppText style={cardStyles.destinationText} numberOfLines={2}>
+      <AppText style={cardStyles.destinationText}>
         {label}
       </AppText>
       <ChevronDown size={13} color={cardStyles.iconColor} />

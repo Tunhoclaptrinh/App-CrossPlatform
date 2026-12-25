@@ -113,6 +113,16 @@ describe('resolveCaptureConnection', () => {
     expect(resolveCaptureConnection({ ...base, connections: [] })).toBeUndefined();
   });
 
+  it('can send to the paired default workflow but never the Gateway management connection at the same URL', () => {
+    const gateway = { ...connection('gateway-root', 'gateway'), webhookUrl: 'https://gw.example.com/proxy/v1/tasks/dispatch' };
+    const workflow = { ...gateway, id: 'workflow', deviceId: 'phone' };
+    const options = { ...base, connections: [gateway, workflow] };
+    expect(resolveCaptureConnection(options)).toBe(workflow);
+    expect(resolveCaptureConnection({ ...options, destinationId: gateway.id })).toBeUndefined();
+    const saved = task('bound-to-root', { connectionId: gateway.id });
+    expect(resolveCaptureConnection({ ...options, selectedTask: saved, tasks: [saved] })).toBeUndefined();
+  });
+
   it('treats a task that is no longer saved with its own connection as a draft', () => {
     const removed = task('old', { connectionId: 'n1' });
     expect(resolveCaptureConnection({ ...base, selectedTask: removed, tasks: [] })).toBe(make);

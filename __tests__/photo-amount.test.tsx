@@ -1,5 +1,5 @@
 import React from 'react';
-import { Image } from 'react-native';
+import { Image, Text } from 'react-native';
 import TestRenderer, { act } from 'react-test-renderer';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import i18n from '@/i18n';
@@ -90,7 +90,7 @@ describe('installed task titles', () => {
     expect(title()).toBe(name);
     const composer = view.root.findAll(node => node.props.testID === 'capture-note' && typeof node.props.onChangeText === 'function')[0];
     await act(async () => composer.props.onChangeText('QA ghi nợ'));
-    expect(button('draft-field-type').props.title).toBe(name);
+    expect(button('draft-field-type').findByType(Text).props.children).toBe(name);
     expect(dispatch).not.toHaveBeenCalled();
   });
 
@@ -108,7 +108,7 @@ describe('installed task titles', () => {
     expect(latest().imageBase64).toBe('photo-a');
     expect(latest().fields?.amount).toBe('45000');
     await press('confirm-details');
-    expect(button('draft-field-type').props.title).toBe(debt.name);
+    expect(button('draft-field-type').findByType(Text).props.children).toBe(debt.name);
     expect(button('draft-field-amount').props.accessibilityLabel).toContain('45.000 đ');
     expect(onSelectIntent).not.toHaveBeenCalled();
     expect(dispatch).not.toHaveBeenCalled();

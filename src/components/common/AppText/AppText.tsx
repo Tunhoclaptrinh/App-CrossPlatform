@@ -12,26 +12,10 @@ const AppTextComponent: React.FC<AppTextProps> = ({
   children,
   ...props
 }) => {
-  const { theme: themeColors, fontScale = 'normal' } = useThemeMode();
+  const { theme: themeColors, fontScale = 'standard' } = useThemeMode();
   const defaultColor = themeColors.text;
 
-  // Ultra-fast path for standard scale and un-overridden text
-  if (fontScale === 'normal') {
-    return (
-      <Text
-        style={[
-          styles[variant],
-          { color: color || defaultColor },
-          style,
-        ]}
-        {...props}
-      >
-        {children}
-      </Text>
-    );
-  }
-
-  // Flatten incoming style only when dynamic font scaling is active
+  // Every scale (standard included) settles the line height, so text never clips.
   const flattenedStyle = style ? (StyleSheet.flatten(style) as TextStyle | undefined) : undefined;
   const baseVariant = Typography[variant] || Typography.body;
   const baseFontSize = flattenedStyle?.fontSize ?? baseVariant.fontSize ?? 14;

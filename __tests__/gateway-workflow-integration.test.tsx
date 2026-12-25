@@ -14,9 +14,9 @@ import { captureDrafts } from '@/services/evesense/captureDrafts';
 import * as captureTools from '@/services/device/captureTools';
 import { templateProviders } from '@/screens/TemplateDetails/TemplateDetailsScreen';
 import { connectionForTemplate } from '@/screens/QuickTaskEditor/destinationByTemplate';
-import { templateForm } from '@/screens/EveSenseHome/components/MultimodalDialogueSheet/chat/workflowForm';
+import { templateForm } from '@/services/evesense/workflowForm';
 import { MultimodalDialogueSheet, type MultimodalDialogueSheetProps } from '@/screens/EveSenseHome/components/MultimodalDialogueSheet';
-import definitions from '@/screens/EveSenseHome/components/MultimodalDialogueSheet/chat/templateFields.json';
+import definitions from '@/services/evesense/templateFields.json';
 import type { AutomationConnection, EveSenseTemplateId, QuickTask } from '@/types/evesense';
 
 const GATEWAY_URL = 'https://gateway.evesense.test/webhook/evesense-task';

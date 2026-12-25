@@ -1,8 +1,9 @@
 import React from 'react';
-import { TouchableOpacity, View } from 'react-native';
+import { View } from 'react-native';
 import { CircleCheck, Clock, Copy, Volume2 } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components';
+import { TextLinkButton } from '@/screens/EveSenseShared/TextLinkButton';
 import type { ChatStyles } from './styles';
 
 export interface DeliveryStatusProps {
@@ -42,14 +43,8 @@ export const ReplyBubble: React.FC<ReplyBubbleProps> = ({ styles, message, error
       <AppText selectable style={styles.replyText}>{message}</AppText>
       {actions && (
         <View style={styles.replyLinks}>
-          <TouchableOpacity testID="reply-speak" accessibilityRole="button" style={styles.textAction} onPress={onSpeak}>
-            <Volume2 size={15} color={styles.accent} />
-            <AppText style={styles.link}>{t('evesense.chat.listen')}</AppText>
-          </TouchableOpacity>
-          <TouchableOpacity testID="reply-copy" accessibilityRole="button" style={styles.textAction} onPress={onCopy}>
-            <Copy size={15} color={styles.accent} />
-            <AppText style={styles.link}>{t('evesense.chat.copy')}</AppText>
-          </TouchableOpacity>
+          <TextLinkButton testID="reply-speak" icon={Volume2} title={t('evesense.chat.listen')} onPress={onSpeak} />
+          <TextLinkButton testID="reply-copy" icon={Copy} title={t('evesense.chat.copy')} onPress={onCopy} />
         </View>
       )}
     </View>

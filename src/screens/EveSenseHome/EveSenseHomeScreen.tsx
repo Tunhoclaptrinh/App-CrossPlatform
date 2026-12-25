@@ -18,7 +18,6 @@ import {
   Camera,
   MessageSquare,
   Mic,
-  Sparkles,
 } from 'lucide-react-native';
 import {
   AppButton,
@@ -27,7 +26,7 @@ import {
   AppText,
   AppScrollView,
 } from '@/components';
-import { Spacing } from '@/constants';
+import { ControlSize, Spacing } from '@/constants';
 import { useAppStore, useThemeMode } from '@/hooks';
 import { offlineQueue, resolveIntent } from '@/services/evesense';
 import type { HitlRecord } from '@/services/evesense';
@@ -54,11 +53,24 @@ import { enqueueShare } from './shareQueue';
 import { EdgeTray } from './components/EdgeTray';
 import { useWidgetActions } from './useWidgetActions';
 import { useCaptureHistory } from './useCaptureHistory';
+import {
+  buildCapturePayload,
+  captureProblem,
+  clockLabel,
+  cloudReplyOf,
+  deliveryMessage,
+  fanOutOutcome,
+  fanOutPayload,
+  savesOnDevice,
+  workflowFollowUps,
+} from './captureSend';
 import { useHomeBanner } from './useHomeBanner';
 import { pinnedTasksOutsideProfiles, tasksBehindProfiles, useSensingProfiles } from './useSensingProfiles';
 import {
   captureRoutingMode,
   countUnsent,
+  destinationForPickedTask,
+  isCaptureDestination,
   isExpenseTemplate,
   profileForTemplate,
   resolveCaptureConnection,
@@ -76,6 +88,7 @@ import {
   usePairingState,
   useTabBarIndicatorInsets,
 } from '@/screens/EveSenseShared';
+import { JadeRabbit } from '@/screens/EveSenseShared/appearance';
 import { templatePresentation } from '@/screens/TemplateLibrary/presentation';
 import {
   dispatchHistory,
@@ -87,14 +100,12 @@ import { speak, stopSpeaking, subscribeShake, VOICE_TUNING } from '@/services/de
 import { useSharedContent, type SharedContent } from '@/services/device/shareIn';
 import { generateLocalReply } from '@/services/ai/onDevice/localModel';
 import { dispatchWithArchive } from '@/services/evesense/archiveDispatch';
-import type { DispatchTaskPayload } from '@/services/evesense/dispatcher';
-import { parseSuggestions } from '@/services/evesense/chatTurns';
-import { captureFieldsError, captureFieldValues, hasCaptureFieldContent, parseWorkflowFields } from '@/services/evesense/workflowFields';
+import type { DispatchResult, DispatchTaskPayload } from '@/services/evesense/dispatcher';
 import type { ProcessingState } from '@/services/evesense/deliveryStatus';
-import { missingCaptureInput } from './captureRequirements';
 import { EVE_SENSE_TEMPLATES } from '@/constants/evesenseTemplates';
 import type { CaptureDraft } from './types';
 import { localeTag } from '@/utils/localeTag';
+import { repliesEnabled, speechLanguageOf } from './replyFeedback';
 
 
 export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
@@ -158,6 +169,8 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
   );
   const profileViewportWidth = useRef(0);
   const sendingRef = useRef(false);
+  /** Bumped by every send, so a late on-device reply never lands on a newer one. */
+  const sendSeq = useRef(0);
   /** Content the user already chose to send again despite the duplicate warning. */
   const duplicateAck = useRef<string | undefined>(undefined);
   const profiles = useSensingProfiles(theme.primary);
@@ -279,6 +292,7 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
           : action;
       const profile =
         profiles.find(item => item.id === matchedMode) ?? profiles[0];
+      const savedTask = profileTasks.get(profile.id);
       setDestinationId(undefined);
       setActiveProfile(matchedMode);
       setDraft({ note: '' });
@@ -298,14 +312,15 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
         pinned: false,
         reviewBeforeRun: true,
         includeNote: true,
-        feedbackEnabled: true,
+        // The profile's own task decides about replies; a new capture defaults to on.
+        feedbackEnabled: repliesEnabled(savedTask),
         createdAt: now,
         updatedAt: now,
       });
       setTransmissionFeedback({ type: 'idle', message: '' });
       setConfirmationVisible(true);
     },
-    [disabled, activeProfile, profiles, followUp],
+    [disabled, activeProfile, profiles, profileTasks, followUp],
   );
 
   const openSavedTask = (task: QuickTask) => {
@@ -336,74 +351,72 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
     }
   }, [gestureSettings, triggerActionNode]);
 
+  /** Event id of the last capture a workflow recorded: a correction typed next refers to it. */
+  const lastRecordedEvent = useRef<string | undefined>(undefined);
   const buildPayload = useCallback(
-    (capture: CaptureDraft, extra: Record<string, unknown> = {}): DispatchTaskPayload => {
-      const { fields, ...content } = capture;
-      const inferred = resolveIntent(chatMode, activeProfile, capture.note);
-      return {
-        ...content,
-        eventId: captureEventId.current ?? selectedTask?.id,
+    (capture: CaptureDraft, extra: Record<string, unknown> = {}): DispatchTaskPayload =>
+      buildCapturePayload({
+        capture,
+        correctionOf: capture.correction ? lastRecordedEvent.current : undefined,
         routingMode: chatMode,
-        inferredIntent: inferred.intent,
-        confidenceScore: inferred.confidence,
-        transcript: capture.note,
+        profile: activeProfile,
+        eventId: captureEventId.current ?? selectedTask?.id,
         triggerSource: currentTriggerSource,
-        sensorContext: {
-          motion:
-            currentTriggerSource === 'shake_gesture'
-              ? 'shake_detected'
-              : currentTriggerSource === 'double_tap'
-              ? 'double_tap'
-              : 'stationary',
-          hapticFeedback: hapticsEnabled,
-        },
-        data: { profileId: activeProfile, destination: destinationLabel, ...(fields ? { fields: captureFieldValues(fields) } : null), ...extra },
-      };
-    },
+        hapticFeedback: hapticsEnabled,
+        destination: destinationLabel,
+        extra,
+      }),
     [chatMode, activeProfile, selectedTask, currentTriggerSource, hapticsEnabled, destinationLabel],
+  );
+
+  /** Reads the result aloud and keeps a voice conversation going, as the task allows. */
+  const announceOutcome = useCallback(
+    (result: DispatchResult, reply: string | undefined, feedbackOn: boolean, language?: string) => {
+      const spoken = (feedbackOn ? reply : undefined) ?? result.message;
+      if (voiceSettings.autoReadResponses) {
+        speak(
+          spoken,
+          voiceSettings.aiVoice,
+          voiceSettings.speechRate,
+          language ?? speechLanguageOf(spoken, i18n.language),
+        );
+      }
+      if (feedbackOn && result.success && !result.hitl) continueTalking(spoken);
+    },
+    [voiceSettings, i18n.language, continueTalking],
   );
 
   const handleConfirmTransmission = useCallback(
     async (capture: CaptureDraft, archiveOnly = false, keepOnDevice = false) => {
       if (!selectedTask || sendingRef.current || hydration !== 'ready') return;
-      const invalid = capture.fields && captureFieldsError(capture.fields);
-      if (invalid) {
-        setTransmissionFeedback({ type: 'error', message: t('evesense.chat.workflow.fixField', { field: invalid }) });
-        return;
-      }
-      const missing = missingCaptureInput(selectedTask.templateId, capture);
-      if (missing) {
-        setTransmissionFeedback({ type: 'error', message: t(`evesense.archive.required.${missing}`) });
-        return;
-      }
-      if (
-        !capture.note.trim() &&
-        !capture.imageBase64 &&
-        !capture.files?.length &&
-        !hasCaptureFieldContent(capture.fields)
-      ) {
-        setTransmissionFeedback({
-          type: 'error',
-          message: t('evesense.router.emptyInput'),
-        });
+      const problem = captureProblem(selectedTask.templateId, capture);
+      if (problem) {
+        setTransmissionFeedback({ type: 'error', message: t(problem.key, problem.options) });
         return;
       }
       sendingRef.current = true;
       setIsTransmitting(true);
       setTransmissionFeedback({ type: 'idle', message: '' });
+      const seq = ++sendSeq.current;
+      // Off: only the delivery status is shown and read; the reply stays in Activity.
+      const feedbackOn = repliesEnabled(selectedTask);
+      let localTurn: { note: string; result: DispatchResult } | undefined;
       try {
         const payload = buildPayload(capture);
         if (keepOnDevice) payload.routingMode = 'edge_local';
-        const saveLocally = archiveOnly || (selectedTask.archive?.enabled &&
-          (payload.routingMode === 'edge_local' || !boundConnection || boundConnection.provider === 'device'));
+        const saveLocally = savesOnDevice({
+          archiveOnly,
+          task: selectedTask,
+          routingMode: payload.routingMode,
+          connection: boundConnection,
+        });
         if (!saveLocally) {
           // Same content sent moments ago as another capture: ask once, a second tap sends.
           const fingerprint = contentFingerprint(selectedTask.id, payload);
           const earlier = findRecentDuplicate(await dispatchHistory.read().catch(() => []), fingerprint, payload.eventId);
           if (earlier && duplicateAck.current !== fingerprint) {
             duplicateAck.current = fingerprint;
-            const at = new Date(earlier.timestamp);
-            const time = `${String(at.getHours()).padStart(2, '0')}:${String(at.getMinutes()).padStart(2, '0')}`;
+            const time = clockLabel(new Date(earlier.timestamp));
             setTransmissionFeedback({ type: 'error', message: t('evesense.router.duplicateWarning', { time }) });
             return;
           }
@@ -413,39 +426,22 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
           ? await dispatchWithArchive(undefined, selectedTask, { ...payload, routingMode: 'edge_local' },
               async () => ({ success: true, delivery: 'local', processingState: 'local', message: t('evesense.archive.localSaved') }))
           : await dispatchTrackedTask(keepOnDevice ? undefined : boundConnection, selectedTask, payload);
-        const cloudReply =
-          (result.processingState === 'accepted' ||
-            result.processingState === 'completed' ||
-            result.processingState === 'review_required') &&
-          result.data &&
-          typeof result.data === 'object' &&
-          'aiReply' in result.data &&
-          typeof result.data.aiReply === 'string'
-            ? result.data.aiReply
-            : undefined;
-        // Saved on the device: let an installed on-device model reply (nothing leaves the phone).
-        const localReply =
-          !cloudReply && result.success && result.delivery === 'local'
-            ? await generateLocalReply(capture.note ?? '')
-            : undefined;
-        const reply = cloudReply ?? localReply?.text;
+        const cloudReply = cloudReplyOf(result);
+        // A question the workflow asks back is needed to finish the capture, so it always shows.
+        const reply = feedbackOn || result.processingState === 'review_required' ? cloudReply : undefined;
         setTransmissionFeedback({
           type: result.success ? 'success' : 'error',
-          message: `${
-            reply ? `${result.message}\n${reply}` : result.message
-          }${
-            result.historySaved === false
-              ? `\n${t('evesense.delivery.notRecorded')}`
-              : ''
-          }`,
+          message: deliveryMessage(result, reply, t('evesense.delivery.notRecorded')),
           processingState: result.processingState,
           delivery: result.delivery,
           reply,
-          suggestions: cloudReply ? parseSuggestions(result.data) : [],
-          fields: ['accepted', 'completed', 'review_required'].includes(result.processingState ?? '') && result.delivery === 'remote'
-            ? parseWorkflowFields(result.data) : [],
+          ...(reply ? workflowFollowUps(result, cloudReply) : workflowFollowUps(result)),
         });
         signalOutcome(captureOutcome(result));
+        // A correction updates the record it fixes, so a second correction still points at that one.
+        if (result.success && result.delivery === 'remote' && result.processingState !== 'review_required' && !capture.correction) {
+          lastRecordedEvent.current = payload.eventId;
+        }
         if (result.success && result.delivery === 'remote' && boundConnection) {
           setJustSent({ destination: boundConnection.name, name: selectedTask.name, at: new Date() });
         }
@@ -456,16 +452,13 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
           // The user has to choose on screen first.
           followUp.end();
         }
-        if (voiceSettings.autoReadResponses) {
-          // Read the AI reply when there is one, otherwise the save/send result.
-          speak(
-            reply ?? result.message,
-            voiceSettings.aiVoice,
-            voiceSettings.speechRate,
-            cloudReply ? 'vi-VN' : localReply?.language ?? 'vi-VN',
-          );
+        // Saved on the device: an installed on-device model may add a one-line
+        // reply (nothing leaves the phone). Send is free again while it writes.
+        if (feedbackOn && !cloudReply && result.success && result.delivery === 'local' && capture.note?.trim()) {
+          localTurn = { note: capture.note, result };
+        } else {
+          announceOutcome(result, reply, feedbackOn);
         }
-        if (result.success && !result.hitl) continueTalking(reply ?? result.message);
         await refreshHistory();
       } catch {
         signalOutcome('error');
@@ -477,6 +470,22 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
         sendingRef.current = false;
         setIsTransmitting(false);
       }
+      if (!localTurn) return;
+      const { note, result } = localTurn;
+      // Dropped when the chat closed, another send started or a new capture began.
+      const eventAtSend = captureEventId.current;
+      const stillCurrent = () =>
+        sendSeq.current === seq && sheetOpenRef.current && captureEventId.current === eventAtSend;
+      const local = await generateLocalReply(note).catch(() => undefined);
+      if (!stillCurrent()) return;
+      if (local?.text) {
+        setTransmissionFeedback(current => ({
+          ...current,
+          reply: local.text,
+          message: deliveryMessage(result, local.text, t('evesense.delivery.notRecorded')),
+        }));
+      }
+      announceOutcome(result, local?.text, true, local?.language);
     },
     [
       selectedTask,
@@ -485,9 +494,8 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
       boundConnection,
       t,
       refreshHistory,
-      voiceSettings,
       signalOutcome,
-      continueTalking,
+      announceOutcome,
       followUp,
     ],
   );
@@ -512,7 +520,7 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
         : t('evesense.chat.send.waitingWifi');
       setTransmissionFeedback({ type: 'success', processingState: 'queued', message });
       signalOutcome('queued');
-      continueTalking(message);
+      if (repliesEnabled(selectedTask)) continueTalking(message);
       await refreshHistory();
     } catch {
       signalOutcome('error');
@@ -530,27 +538,23 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
     setIsTransmitting(true);
     try {
       const lines: string[] = [];
-      let failed = 0;
-      let queued = 0;
+      const results = [];
       for (const [index, id] of connectionIds.entries()) {
-        const connection = connections.find(item => item.id === id);
+        const connection = connections.find(item => item.id === id && isCaptureDestination(item));
         if (!connection) continue;
         const payload = buildPayload(capture, { connectionId: id, destination: connection.name });
-        const result = await dispatchTrackedTask(connection, selectedTask, {
-          ...payload,
-          eventId: index === 0 ? payload.eventId : generateId(),
-          // Earlier turns belong to the chosen destination only.
-          history: id === boundConnection?.id ? payload.history : undefined,
-          routingMode: payload.routingMode === 'edge_local' ? 'hybrid_auto' : payload.routingMode,
-        });
-        const outcome = captureOutcome(result);
-        if (outcome === 'error') failed += 1;
-        if (outcome === 'queued') queued += 1;
+        const result = await dispatchTrackedTask(
+          connection,
+          selectedTask,
+          fanOutPayload(payload, { index, connectionId: id, boundConnectionId: boundConnection?.id, newId: generateId }),
+        );
+        results.push(result);
         lines.push(`${connection.name}: ${result.message}`);
       }
-      setTransmissionFeedback({ type: failed || queued ? 'error' : 'success', message: lines.join('\n') });
-      signalOutcome(failed ? 'error' : queued ? 'queued' : 'success');
-      if (!failed && !queued) continueTalking(lines.join('\n'));
+      const outcome = fanOutOutcome(results);
+      setTransmissionFeedback({ type: outcome === 'success' ? 'success' : 'error', message: lines.join('\n') });
+      signalOutcome(outcome);
+      if (outcome === 'success' && repliesEnabled(selectedTask)) continueTalking(lines.join('\n'));
       await refreshHistory();
     } catch {
       signalOutcome('error');
@@ -578,7 +582,9 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
   /** Confirmation picked another task: same capture (same id), that task's workflow and destination. */
   const pickTask = (task: QuickTask) => {
     setSelectedTask(current => current && { ...task, id: current.id });
-    setDestinationId(task.connectionId);
+    // In "On device" mode a task switch (also the automatic one after a receipt scan)
+    // must not pull the capture out to that task's webhook.
+    setDestinationId(destinationForPickedTask(routingMode, task));
     setActiveProfile(isExpenseTemplate(task.templateId) ? 'expense' : 'auto');
   };
 
@@ -683,7 +689,7 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
             onPress={() => setIntroSeen(false)}
             style={styles.headerBrandBadge}
           >
-            <Sparkles size={18} color={accentColor} />
+            <JadeRabbit size={ControlSize.sm.height - Spacing.xxs * 2} orbColor={accentColor} />
           </PressableScale>
         ),
         rightAction: (
@@ -961,6 +967,7 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
         triggerSource={currentTriggerSource}
         routingMode={chatMode}
         inferredIntent={detection.intent}
+        chosenIntent={activeProfile}
         connections={connections}
         selectedConnectionId={destinationId}
         onSelectDestination={setDestinationId}
@@ -970,10 +977,29 @@ export const EveSenseHomeScreen: React.FC<EveSenseHomeScreenProps> = ({
         onSchedule={handleSchedule}
         onSendMany={handleSendMany}
         onToggleArchive={toggleArchive}
-        onNewCapture={() => {
+        onNewCapture={reroute => {
           followUp.end();
-          captureEventId.current = generateId();
+          const eventId = generateId();
+          captureEventId.current = eventId;
           setTransmissionFeedback({ type: 'idle', message: '' });
+          if (!reroute) return;
+          // The router picked the last task; the next capture starts from "Auto" again.
+          const auto = profiles.find(item => item.id === 'auto') ?? profiles[0];
+          const now = new Date().toISOString();
+          setDestinationId(undefined);
+          setActiveProfile('auto');
+          setSelectedTask(current => current && {
+            id: eventId,
+            templateId: 'expense',
+            templateVersion: 1,
+            name: auto.label,
+            pinned: false,
+            reviewBeforeRun: true,
+            includeNote: true,
+            feedbackEnabled: current.feedbackEnabled,
+            createdAt: now,
+            updatedAt: now,
+          });
         }}
         onHandsFree={() => {
           if (startHandsFree()) setConfirmationVisible(false);

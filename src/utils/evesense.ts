@@ -1,9 +1,10 @@
 import { z } from 'zod';
 import {
   getEveSenseTemplate,
+  QUICK_TASK_DESCRIPTION_MAX_LENGTH,
   QUICK_TASK_NAME_MAX_LENGTH,
 } from '@/constants/evesenseTemplates';
-import { AUTOMATION_PROVIDERS, EVE_SENSE_TEMPLATE_IDS } from '@/types/evesense';
+import { AUTOMATION_PROVIDERS, CONNECTION_TEST_CODES, EVE_SENSE_TEMPLATE_IDS } from '@/types/evesense';
 import type { AutomationConnection, EvidenceArchiveEntry, QuickTask, QuickTaskErrorCode } from '@/types/evesense';
 
 export class QuickTaskError extends Error {
@@ -49,6 +50,7 @@ export function parseStoredEvidenceArchiveEntries(value: unknown): EvidenceArchi
 
 export const quickTaskSettingsSchema = z.object({
   name: z.string().trim().min(1).max(QUICK_TASK_NAME_MAX_LENGTH),
+  description: z.string().trim().max(QUICK_TASK_DESCRIPTION_MAX_LENGTH).optional(),
   pinned: z.boolean(),
   reviewBeforeRun: z.boolean(),
   includeNote: z.boolean(),
@@ -69,10 +71,19 @@ export const automationConnectionSchema = z.object({
   signingSecret: z.string().optional(),
   payloadFormat: z.enum(['json', 'multipart']).optional(),
   deviceId: z.string().optional(),
+  deviceName: z.string().max(100).optional(),
+  pairedAt: z.string().optional(),
+  revokedAt: z.string().optional(),
+  gatewayAccountId: z.string().min(1).optional().catch(undefined),
+  gatewaySignedOut: z.boolean().optional().catch(undefined),
+  accountOwner: z.object({ issuer: z.string().max(300), email: z.string().email().max(254) }).optional().catch(undefined),
   createdAt: z.string(),
   updatedAt: z.string(),
   lastTestedAt: z.string().optional(),
   lastTestStatus: z.enum(['success', 'failed']).optional(),
+  // An unknown code from a newer version is dropped, never the whole connection.
+  lastTestCode: z.enum(CONNECTION_TEST_CODES).optional().catch(undefined),
+  lastTestHttpStatus: z.number().int().optional().catch(undefined),
   lastTestMessage: z.string().optional(),
 });
 

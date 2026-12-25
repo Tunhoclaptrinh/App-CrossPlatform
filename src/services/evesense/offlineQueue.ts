@@ -27,6 +27,8 @@ export interface QueuedOfflineEvent {
   autoAttempts?: number;
   lastHttpStatus?: number;
   lastError?: string;
+  /** The connection it was being sent to; a resend goes there and nowhere else. */
+  connectionId?: string;
 }
 
 /** Fired whenever the outbox changes so open screens can re-read it. */
@@ -212,7 +214,7 @@ export const offlineQueue = {
     task: QuickTask,
     payload: DispatchTaskPayload,
     localResult?: Record<string, unknown>,
-    initial: Partial<Pick<QueuedOfflineEvent, 'status' | 'nextAttemptAt'>> = {},
+    initial: Partial<Pick<QueuedOfflineEvent, 'status' | 'nextAttemptAt' | 'connectionId'>> = {},
   ): Promise<QueuedOfflineEvent> {
     return serializeQueueWrite(async () => {
       const all = await readIndex();
@@ -234,6 +236,7 @@ export const offlineQueue = {
         status: initial.status ?? 'pending',
         localResult,
         nextAttemptAt: initial.nextAttemptAt,
+        ...(initial.connectionId ? { connectionId: initial.connectionId } : {}),
       };
 
       const large =
