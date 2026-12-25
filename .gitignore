@@ -66,6 +66,10 @@ yarn-error.log
 # testing
 /coverage
 
+# Decoupled companion backend & deployment assets (managed in EveSense-Gateway / workspace)
+/server/
+/deploy/
+
 # Yarn
 .yarn/*
 
