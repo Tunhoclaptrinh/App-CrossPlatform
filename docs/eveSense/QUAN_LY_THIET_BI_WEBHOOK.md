@@ -1,6 +1,6 @@
 # Quản lý người và thiết bị dùng chung webhook
 
-So sánh luồng cũ với luồng quản lý theo email. Xem [hướng dẫn triển khai](../../server/README.md) để cấu hình HTTPS, Resend và webhook đích.
+So sánh luồng cũ với luồng quản lý theo email. Xem [hướng dẫn triển khai](https://github.com/Tunhoclaptrinh/EveSense-Workspace/blob/feat/separate-node-gateway/gateway-node/README.md) để cấu hình HTTPS, Resend và webhook đích.
 
 ## 1. Luồng cũ
 

@@ -2,17 +2,17 @@
 
 Màn chat ghi nhận dùng góc bo đồng bộ ở tiêu đề, thẻ bản nháp và ô nhập. Trường bổ sung, nơi gửi và nút Gửi có hình dáng riêng để phân biệt thao tác khi xem bản nháp.
 
-Gateway quản lý thiết bị trong workspace nằm ở [server/](server/README.md). Hướng dẫn tại đó bao gồm khởi chạy HTTPS, cấu hình đích Make, API chủ nhóm và kịch bản ghép/thu hồi hai máy.
+Gateway quản lý thiết bị trong workspace nằm ở [EveSense-Workspace/gateway-node/](https://github.com/Tunhoclaptrinh/EveSense-Workspace/tree/feat/separate-node-gateway/gateway-node). Hướng dẫn tại đó bao gồm khởi chạy HTTPS, cấu hình đích Make, API chủ nhóm và kịch bản ghép/thu hồi hai máy.
 
-Trang quản trị web nằm ở `/dashboard`. Nếu Gmail đã xác minh trong app trùng `GATEWAY_OWNER_EMAIL`, người dùng có thể mở thẳng trang quản trị. Màn đăng nhập web đặt chữ **Hoặc** giữa hai nút **Đăng nhập** và **Tiếp tục với Google**. Bấm **Thử cách khác** để nhập `GATEWAY_ADMIN_TOKEN`. Có thể xem giao diện local bằng `node server/start.cjs --preview`.
+Trang quản trị web nằm ở `/dashboard`. Nếu Gmail đã xác minh trong app trùng `GATEWAY_OWNER_EMAIL`, người dùng có thể mở thẳng trang quản trị. Màn đăng nhập web đặt chữ **Hoặc** giữa hai nút **Đăng nhập** và **Tiếp tục với Google**. Bấm **Thử cách khác** để nhập `GATEWAY_ADMIN_TOKEN`. Có thể xem giao diện local bằng `node gateway-node/start.cjs --preview`.
 
-Trong **Cài đặt → Tài khoản Gateway**, bấm **Đăng nhập / Đăng ký** để mở form Gmail hoặc Google. App tải các workflow bạn có quyền truy cập từ Gateway đăng nhập và các Gateway đã liên kết với nó. Mỗi máy dùng nút **Kết nối máy này** để nhận quyền gửi. Xem [cách cấu hình Gateway đăng nhập](server/README.md#đăng-nhập-một-lần-cho-nhiều-gateway).
+Trong **Cài đặt → Tài khoản Gateway**, bấm **Đăng nhập / Đăng ký** để mở form Gmail hoặc Google. App tải các workflow bạn có quyền truy cập từ Gateway đăng nhập và các Gateway đã liên kết với nó. Mỗi máy dùng nút **Kết nối máy này** để nhận quyền gửi. Xem [cách cấu hình Gateway đăng nhập](https://github.com/Tunhoclaptrinh/EveSense-Workspace/blob/feat/separate-node-gateway/gateway-node/README.md#đăng-nhập-một-lần-cho-nhiều-gateway).
 
 Đăng ký bằng Gmail, mật khẩu và xác nhận mật khẩu, rồi mở email xác minh. Trên Android, bật **Ghi nhớ đăng nhập** để tự điền Gmail và mật khẩu của lần đăng nhập thành công gần nhất cho Gateway đó. Bỏ chọn để xóa thông tin đã lưu trên máy. App tự kiểm tra kết nối khi lưu hoặc ghép thiết bị.
 
 Màn xác thực có nền tràn viền và nút quay lại ở góc trên. Tab **Đăng ký** dùng nút **Tạo tài khoản**. Trong **Tài khoản Gateway**, link quản lý web nằm trên danh sách **Workflow** và **Tải lại** nằm bên phải tiêu đề. Mỗi dòng có biểu tượng kết nối và xóa khỏi thiết bị. Kết nối tạo trong lúc đăng nhập được lưu theo Gmail. Đăng xuất ẩn các kết nối đó. Đăng nhập lại trên cùng máy để dùng tiếp với khóa đã lưu nếu quyền còn hiệu lực. Trên máy mới, danh sách đồng bộ hiển thị trong **Kết nối đã lưu theo tài khoản**. Ghép thiết bị Gateway hoặc thiết lập thông tin gửi riêng cho máy mới.
 
-Một Gateway có thể quản lý nhiều workflow, mỗi workflow có webhook, lời mời và quyền thiết bị riêng. Chủ nhóm mời theo Gmail và chọn cấp sẵn quyền hoặc duyệt từng thiết bị. Người nhận dùng phiên Gateway đã xác minh Gmail để nhận lời mời từ QR hoặc danh sách workflow. Khi ghép thành công, app dùng lại kết nối chưa ghép nếu có đúng một thẻ cùng URL, để giữ đích của hàng đợi. Xem [cách quản lý nhiều workflow và kiểm thử](server/README.md#nhiều-workflow-trên-một-gateway).
+Một Gateway có thể quản lý nhiều workflow, mỗi workflow có webhook, lời mời và quyền thiết bị riêng. Chủ nhóm mời theo Gmail và chọn cấp sẵn quyền hoặc duyệt từng thiết bị. Người nhận dùng phiên Gateway đã xác minh Gmail để nhận lời mời từ QR hoặc danh sách workflow. Khi ghép thành công, app dùng lại kết nối chưa ghép nếu có đúng một thẻ cùng URL, để giữ đích của hàng đợi. Xem [cách quản lý nhiều workflow và kiểm thử](https://github.com/Tunhoclaptrinh/EveSense-Workspace/blob/feat/separate-node-gateway/gateway-node/README.md#nhiều-workflow-trên-một-gateway).
 
 Trong **Tùy chọn → Nơi nhận**, chọn workflow Gateway, kết nối cá nhân hoặc **Chỉ lưu trên máy**. Thẻ quản lý Gateway nằm trong **Cài đặt → Kết nối**.
 

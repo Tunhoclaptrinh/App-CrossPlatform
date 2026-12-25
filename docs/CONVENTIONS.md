@@ -1269,3 +1269,8 @@ Mặc định từ khóa tắt; cấu hình cũ giữ nguyên qua merge hiện c
 - Open the web dashboard from an app session with a one-use handoff in the URL fragment. The Gateway compares the Gmail verified by Google or Firebase on that session with `GATEWAY_OWNER_EMAIL`. Clear the fragment before exchange. Enter the optional Gateway admin key on the HTTPS dashboard and submit it in a same-origin POST. Dashboard sessions from the handoff or key are scoped to admin APIs and stay in browser memory.
 - Separate **Đăng nhập** and **Tiếp tục với Google** with a centered **Hoặc** on the signed-out dashboard. The app sign-in link accepts only a canonical HTTPS Gateway base and an optional valid workflow ID. On success the app uses the existing dashboard handoff. Open the admin-key form from **Thử cách khác** and clear the key when returning to the sign-in options.
 - Exchange the Google OAuth code and read verified Gmail from Google on the Gateway. Use the account identifier on device claims. Require owner approval before issuing credentials for each device. The deployable Gateway issues Google invitations and keeps previously issued device credentials valid. The app can still pair with older servers using their existing invitation protocol.
+
+
+## Gateway Node deployment
+
+The Gateway server and dashboard live in [EveSense-Workspace/gateway-node](https://github.com/Tunhoclaptrinh/EveSense-Workspace/tree/feat/separate-node-gateway/gateway-node). This repository keeps the mobile clients for authentication, pairing and workflow dispatch. Keep local Gateway settings and data out of Git.
