@@ -363,7 +363,9 @@ test('when the workflow asks back, the typed answer goes to it: the router stays
   await commit('toi tra, chia 4');
   expect(fetchMock).toHaveBeenCalledTimes(3);
   const checks = [sentBody(1), sentBody(2)];
-  expect(checks.map(body => body.selected_task_id)).toEqual(['task-exp', 'task-exp']);
+  // With the question as context the current task is named; alone, no task is named so the pick is unbiased.
+  expect(checks.find(body => body.conversation.length)?.selected_task_id).toBe('task-exp');
+  expect(checks.find(body => !body.conversation.length)?.selected_task_id).toBeNull();
   expect(checks.find(body => body.conversation.length)?.conversation).toEqual([{ role: 'user', text: 'an lau 200k chia tien nhom' }, { role: 'assistant', text: 'Ai trả và chia mấy người?' }]);
   expect(checks.some(body => !body.conversation.length)).toBe(true);
   expect(dispatch).toHaveBeenCalledTimes(2);
@@ -410,7 +412,7 @@ test('a reply that clearly belongs to another task is checked against the curren
   // The model keeps the current task as task_id but offers the other task first, as the prompt asks.
   respond({ action: 'ask', task_id: 'task-exp', confidence: 0.6, question: 'Ghi vào lịch hẹn?', options: ['Lịch hẹn', 'Chi tiêu nhà'] });
   await commit('A mai toi phai di mua choi cho me');
-  expect(sentBody(1).selected_task_id).toBe('task-exp');
+  expect([sentBody(1), sentBody(2)].some(body => body.selected_task_id === 'task-exp')).toBe(true);
   expect(onNewCapture).toHaveBeenCalledWith(true);
   expect(dispatch).toHaveBeenCalledTimes(1);
 });
