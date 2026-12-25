@@ -217,6 +217,17 @@ describe('validation', () => {
     expect(asked).toMatchObject({ action: 'route', taskId: 't_exp' });
   });
 
+  test('with offerSwitch, content for another task becomes an offer to switch', () => {
+    const ctx = (selected: string) => ({ tasks, sources: ['mai di mua choi cho me'], selectedTaskId: selected, appLanguage: 'vi' as const, offerSwitch: true });
+    const routed = validateRouterResponse(answer({ task_id: 't_cal', confidence: 0.9 }), ctx('t_exp'));
+    expect(routed).toMatchObject({ action: 'ask', taskId: 't_exp' });
+    expect(routed!.options[0]).toMatchObject({ kind: 'task', taskId: 't_cal' });
+    const asked = validateRouterResponse(answer({ action: 'ask', task_id: 't_exp', options: ['Lịch hẹn', 'Chi tiêu'] }), ctx('t_exp'));
+    expect(asked!.options[0]).toMatchObject({ kind: 'task', taskId: 't_cal' });
+    // An answer that fits the selected task still stays there.
+    expect(validateRouterResponse(answer({ task_id: 't_exp', confidence: 0.9 }), ctx('t_exp'))).toMatchObject({ action: 'route', taskId: 't_exp' });
+  });
+
   test('text is capped, markdown and emoji removed, sensitive numbers masked', () => {
     const decision = validate(answer({
       action: 'chat', task_id: null, confidence: 0,
