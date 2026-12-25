@@ -2,12 +2,13 @@ import React, { useCallback, useEffect, useMemo, useRef } from 'react';
 import { Linking, Pressable } from 'react-native';
 import { ChevronLeft } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
-import { AppText, ScreenWrapper } from '@/components';
+import { ScreenWrapper } from '@/components';
 import { ControlSize } from '@/constants/theme';
 import { useAppStore, useThemeMode, useToast } from '@/hooks';
 import type { GatewayAuthScreenProps } from '@/navigation/types';
 import { gatewayAccountSessions, gatewayDashboardUrl, loadAccountGateways, logoutGatewayAccount } from '@/services/evesense/gatewayAccount';
 import type { GatewayAccount } from '@/services/evesense/gatewayAccount';
+import { findLegacyGatewayDevices } from '@/services/evesense/gatewayWorkflowAccess';
 import { GatewayEmailForm } from './GatewayEmailForm';
 import { ACCOUNT_GATEWAY_URL } from './accountGatewayConfig';
 import { createAuthStyles, getAuthSurfaceTokens } from './styles';
@@ -28,11 +29,18 @@ export function GatewayAuthScreen({ navigation, route }: GatewayAuthScreenProps)
   }, []);
   const onSuccess = useCallback(async (account: GatewayAccount) => {
     const session = base === ACCOUNT_GATEWAY_URL ? await loadAccountGateways(account) : account;
+    const { connections, parkedConnections } = useAppStore.getState();
+    const devices = await findLegacyGatewayDevices(session, [...connections, ...parkedConnections]);
     if (!mounted.current) {
       await Promise.allSettled(gatewayAccountSessions(session).map(logoutGatewayAccount));
       return;
     }
-    setAccount(session);
+    setAccount(session, devices);
+    if (fromDashboard && !account.user.owner) {
+      show('error', t('evesense.googleAccount.ownerRequired'));
+      if (navigation.canGoBack()) navigation.goBack();
+      return;
+    }
     show('success', t('evesense.gatewayLogin.success'));
     if (navigation.canGoBack()) navigation.goBack();
     if (fromDashboard) {
@@ -57,7 +65,6 @@ export function GatewayAuthScreen({ navigation, route }: GatewayAuthScreenProps)
       >
         <ChevronLeft size={ControlSize.lg.iconSize} color={theme.text} />
       </Pressable>
-      {fromDashboard && <AppText variant="caption" style={styles.gatewayHeroSubtitle} selectable>{base}</AppText>}
       <GatewayEmailForm key={base} base={base} styles={styles} surface={surface} onSuccess={onSuccess} />
     </ScreenWrapper>
   );

@@ -1,13 +1,13 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { AppState, Linking } from 'react-native';
+import React, { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import type { StyleProp, TextStyle, ViewStyle } from 'react-native';
+import { NavigationContext } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
 import { AppButton, AppText } from '@/components';
 import { BorderRadius } from '@/constants/theme';
 import { useAppStore } from '@/hooks/useAppStore';
-import { accountForGateway, finishGatewayGoogleLogin, gatewayAccountBase, gatewayAccountSessions, listGatewayAccountDevices, logoutGatewayAccount, startGatewayGoogleLogin } from '@/services/evesense/gatewayAccount';
+import { accountForGateway, gatewayAccountBase, gatewayAccountSessions, logoutGatewayAccount } from '@/services/evesense/gatewayAccount';
 import type { GatewayAccount } from '@/services/evesense/gatewayAccount';
-import { isGatewayAccountDestination } from '@/services/evesense/gatewayWorkflowAccess';
+import { findLegacyGatewayDevices } from '@/services/evesense/gatewayWorkflowAccess';
 
 export function GoogleGatewaySignIn({
   base: destination,
@@ -15,7 +15,6 @@ export function GoogleGatewaySignIn({
   testID,
   buttonStyle,
   buttonTextStyle,
-  onSuccess,
 }: {
   base: string;
   disabled?: boolean;
@@ -25,13 +24,12 @@ export function GoogleGatewaySignIn({
   onSuccess?: (account: GatewayAccount) => void | Promise<void>;
 }) {
   const { t } = useTranslation();
+  const navigation = useContext(NavigationContext);
   const base = gatewayAccountBase(destination);
   const session = useAppStore(state => state.gatewayAccount);
   const account = accountForGateway(session, base);
-  const setAccount = useAppStore(state => state.setGatewayAccount);
   const signOutAccount = useAppStore(state => state.signOutGatewayAccount);
   const syncConnections = useAppStore(state => state.syncAccountConnections);
-  const [handle, setHandle] = useState('');
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const active = useRef(false);
@@ -41,86 +39,41 @@ export function GoogleGatewaySignIn({
     return () => { mounted.current = false; };
   }, []);
 
-  const run = useCallback(async (action: 'start' | 'finish' | 'logout') => {
-    if (active.current || disabled) return;
+  const logout = useCallback(async () => {
+    if (active.current || disabled || !account || !session) return;
     active.current = true;
     setBusy(true);
     setMessage('');
     let locallySignedOut = false;
     try {
-      if (action === 'logout' && account && session) {
-        if (useAppStore.getState().accountConnectionChanges.length) await syncConnections();
-        const accounts = gatewayAccountSessions(session);
-        const connections = useAppStore.getState().connections;
-        const devices = await Promise.all(accounts.map(entry => connections.some(connection =>
-          connection.deviceId && !connection.gatewayAccountId && isGatewayAccountDestination(connection, entry.base))
-          ? listGatewayAccountDevices(entry).catch(() => null) : []));
-        if (devices.some(result => result === null)) {
-          if (mounted.current) setMessage('logoutNeedsGateway');
-          return;
-        }
-        await signOutAccount(session, devices.flatMap(result => result ?? []));
-        locallySignedOut = true;
-        setHandle('');
-        const results = await Promise.allSettled(accounts.map(entry => logoutGatewayAccount(entry)));
-        if (results.some(result => result.status === 'rejected') && mounted.current) setMessage('logoutFailed');
-      } else if (action === 'start') {
-        const attempt = await startGatewayGoogleLogin(base);
-        if (!mounted.current) return;
-        await Linking.openURL(attempt.authorizationUrl);
-        if (mounted.current) setHandle(attempt.handle);
-      } else if (action === 'finish') {
-        const result = await finishGatewayGoogleLogin(base, handle);
-        if (!mounted.current) {
-          if (typeof result !== 'string') await logoutGatewayAccount(result).catch(() => undefined);
-          return;
-        }
-        if (typeof result === 'string') {
-          setMessage(result);
-          if (result !== 'pending') setHandle('');
-        } else {
-          setHandle('');
-          if (onSuccess) await onSuccess(result);
-          else setAccount(result);
-        }
-      }
+      if (useAppStore.getState().accountConnectionChanges.length) await syncConnections();
+      const accounts = gatewayAccountSessions(session);
+      const { connections, parkedConnections } = useAppStore.getState();
+      const devices = await findLegacyGatewayDevices(session, [...connections, ...parkedConnections]);
+      await signOutAccount(session, devices);
+      locallySignedOut = true;
+      const results = await Promise.allSettled(accounts.map(entry => logoutGatewayAccount(entry)));
+      if (results.some(result => result.status === 'rejected') && mounted.current) setMessage('logoutFailed');
     } catch {
-      if (mounted.current) setMessage(action === 'logout'
-        ? locallySignedOut ? 'logoutFailed' : 'logoutLocalFailed'
-        : 'unavailable');
+      if (mounted.current) setMessage(locallySignedOut ? 'logoutFailed' : 'logoutLocalFailed');
     } finally {
       active.current = false;
       if (mounted.current) setBusy(false);
     }
-  }, [account, base, disabled, handle, onSuccess, session, setAccount, signOutAccount, syncConnections]);
-
-  useEffect(() => {
-    if (!onSuccess || !handle || disabled) return;
-    const foreground = AppState.addEventListener('change', state => {
-      if (state === 'active') run('finish');
-    });
-    const link = Linking.addEventListener('url', ({ url }) => {
-      if (url === 'evesense://auth' || url === 'evesense://auth/') run('finish');
-    });
-    return () => { foreground.remove(); link.remove(); };
-  }, [disabled, handle, onSuccess, run]);
+  }, [account, disabled, session, signOutAccount, syncConnections]);
 
   return <>
     {account ? <>
       <AppText selectable>{account.user.email}</AppText>
       <AppButton title={t('evesense.googleAccount.logout')} variant="outline" borderRadius={BorderRadius.pill}
         borderWidth={1} style={buttonStyle} textStyle={buttonTextStyle} disabled={disabled || busy}
-        onPress={() => run('logout')} />
-    </> : <>
-      <AppButton title={t(`evesense.googleAccount.${handle ? 'restart' : 'continue'}`)} variant="outline"
+        onPress={logout} />
+    </> : (
+      <AppButton title={t('evesense.gatewayLogin.title')} variant="outline"
         borderRadius={BorderRadius.pill} borderWidth={1} style={buttonStyle} textStyle={buttonTextStyle}
-        disabled={disabled || busy} loading={busy} testID={testID} onPress={() => run('start')} />
-      {!!handle && <>
-        <AppText variant="caption">{t('evesense.googleAccount.returnHint')}</AppText>
-        <AppButton title={t('evesense.googleAccount.finish')} borderRadius={BorderRadius.pill}
-          disabled={disabled || busy} onPress={() => run('finish')} />
-      </>}
-    </>}
+        disabled={disabled || busy} testID={testID}
+        onPress={() => navigation?.navigate('GatewayAuth', { base })} />
+    )}
     {!!message && <AppText accessibilityLiveRegion="polite">{t(`evesense.googleAccount.${message}`)}</AppText>}
   </>;
 }

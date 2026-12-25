@@ -31,18 +31,9 @@ describe('Android command with an existing Metro', () => {
       spawn: jest.fn(() => child),
       execFileSync: jest.fn(),
     }));
-    jest.doMock('node:http', () => ({
-      get: jest.fn((url, callback) => {
-        const response = new EventEmitter();
-        response.headers = { 'x-react-native-project-root': serverRoot };
-        response.setEncoding = jest.fn();
-        callback(response);
-        response.emit('data', 'packager-status:running');
-        response.emit('end');
-        const request = new EventEmitter();
-        request.setTimeout = jest.fn();
-        return request;
-      }),
+    jest.doMock('../scripts/metro-port.cjs', () => ({
+      selectMetroPort: jest.fn(async preferred => ({ port: preferred, running: true })),
+      metroStatus: jest.fn(async (_port, projectRoot) => serverRoot === projectRoot ? 'ready' : 'occupied'),
     }));
   });
 
@@ -81,7 +72,7 @@ describe('Android command with an existing Metro', () => {
     serverRoot = '/another-project';
     await jest.advanceTimersByTimeAsync(2000);
 
-    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('another server/project'));
+    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('Existing Metro stopped'));
     expect(jest.getTimerCount()).toBe(0);
     expect(process.exitCode).toBe(1);
     expect(kill).not.toHaveBeenCalled();

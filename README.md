@@ -8,6 +8,8 @@ Trang quản trị web nằm ở `/dashboard`. Nếu Gmail đã xác minh trong 
 
 Trong **Cài đặt → Tài khoản Gateway**, bấm **Đăng nhập / Đăng ký** để mở form Gmail hoặc Google. App tải các workflow bạn có quyền truy cập từ Gateway đăng nhập và các Gateway đã liên kết với nó. Mỗi máy dùng nút **Kết nối máy này** để nhận quyền gửi. Xem hướng dẫn cấu hình tại `server/auth-gateway/README.md` (mục Đăng nhập một lần cho nhiều Gateway).
 
+Khi chỉnh sửa một kết nối đã lưu, dùng **Xóa** hoặc **Lưu**. Danh sách workflow của Gateway đi theo phiên tài khoản. Các địa chỉ gửi tương đương do Gateway xác nhận dùng chung một dòng, với biểu tượng kết nối cạnh biểu tượng xóa. Khi đăng xuất, app ẩn các kết nối thuộc tài khoản và giữ lại khóa trên thiết bị để dùng sau khi đăng nhập đúng Gmail.
+
 Đăng ký bằng Gmail, mật khẩu và xác nhận mật khẩu, rồi mở email xác minh. Trên Android, bật **Ghi nhớ đăng nhập** để tự điền Gmail và mật khẩu của lần đăng nhập thành công gần nhất cho Gateway đó. Bỏ chọn để xóa thông tin đã lưu trên máy. App tự kiểm tra kết nối khi lưu hoặc ghép thiết bị.
 
 Màn xác thực có nền tràn viền và nút quay lại ở góc trên. Tab **Đăng ký** dùng nút **Tạo tài khoản**. Trong **Tài khoản Gateway**, link quản lý web nằm trên danh sách **Workflow** và **Tải lại** nằm bên phải tiêu đề. Mỗi dòng có biểu tượng kết nối và xóa khỏi thiết bị. Kết nối tạo trong lúc đăng nhập được lưu theo Gmail. Đăng xuất ẩn các kết nối đó. Đăng nhập lại trên cùng máy để dùng tiếp với khóa đã lưu nếu quyền còn hiệu lực. Trên máy mới, danh sách đồng bộ hiển thị trong **Kết nối đã lưu theo tài khoản**. Ghép thiết bị Gateway hoặc thiết lập thông tin gửi riêng cho máy mới.
@@ -382,7 +384,9 @@ pnpm android
 
 Lệnh tự bật Metro trong cùng terminal, chờ server sẵn sàng rồi build/cài/mở app. Giữ terminal này mở khi dùng bản debug; nhấn `Ctrl+C` để dừng. `android:fast` (x86_64) và `android:device` (arm64-v8a) cũng dùng luồng này. Metro đang chạy cho đúng dự án sẽ được dùng lại và tiếp tục do terminal ban đầu quản lý; log Metro vẫn ở terminal đó.
 
-Truyền tùy chọn CLI như `npm run android -- --port 8082` để đổi cổng, hoặc `npm run android -- --no-packager` để tự quản lý Metro riêng (`pnpm start`).
+Truyền `npm run android -- --port 8082` để chọn cổng ưu tiên. Nếu cổng đang bận, launcher dò 20 cổng tiếp theo rồi để hệ điều hành chọn cổng trống nếu cần. Android dùng cùng cổng đã chọn. Với APK có sẵn (`--binary-path`), hãy chỉ định cổng đã dùng khi build APK. Dùng `npm run android -- --no-packager` khi bạn tự quản lý Metro.
+
+Trên Windows, Gradle đặt tệp trung gian CMake trong `evesense-cxx` ở thư mục cache người dùng của Gradle. Mỗi checkout có thư mục riêng với đường dẫn ngắn cho các tệp Prefab và React Native codegen.
 
 Nếu app debug mở ra trắng và log báo `Cannot connect to Metro`, chạy lại `npm run android` hoặc tự bật `npm start`, kết nối lại cổng và mở lại app:
 

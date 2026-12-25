@@ -6,6 +6,7 @@ import { EVE_SENSE_TEMPLATES } from '@/constants/evesenseTemplates';
 import { testConnectionPing } from '@/services/evesense/dispatcher';
 import { pickResendConnection } from '@/services/evesense/queueSync';
 import { deleteConnectionSecrets } from '@/services/security/connectionSecrets';
+import { ACCOUNT_GATEWAY_URL } from '@/screens/Auth/accountGatewayConfig';
 
 jest.mock('@/services/security/connectionSecrets', () => ({
   ...jest.requireActual('@/services/security/connectionSecrets'),
@@ -90,6 +91,26 @@ it('hides the unused Gateway root on sign-out while keeping independent connecti
   store().setGatewayAccount(account);
   expect(store().connections.map(item => item.id)).toEqual(expect.arrayContaining(['owned-pairing', 'unused-root']));
   store().setGatewayAccount(null);
+});
+
+it('keeps old account Gateway credentials parked until the signed-in account proves ownership', async () => {
+  const dispatchUrl = ACCOUNT_GATEWAY_URL + '/v1/tasks/dispatch';
+  const legacy = { ...connection('legacy'), provider: 'gateway' as const, webhookUrl: dispatchUrl, deviceId: 'phone' };
+  const account = {
+    base: ACCOUNT_GATEWAY_URL, token: 'session', expiresAt: Date.now() + 60_000,
+    user: { id: 'alice', email: 'alice@gmail.com', name: 'Alice', owner: false },
+  };
+  await useAppStore.setState({ connections: [legacy] });
+  store().setGatewayAccount(account);
+  expect(store().connections).toEqual([]);
+  store().setGatewayAccount(account, [{ deviceId: 'phone', dispatchUrl }]);
+  expect(store().connections.map(item => item.id)).toEqual(['legacy']);
+  await store().signOutGatewayAccount(account, []);
+  expect(store().gatewayAccount).toBeNull();
+  expect(store().connections).toEqual([]);
+  expect(store().parkedConnections.map(item => item.id)).toEqual(['legacy']);
+  store().setGatewayAccount({ ...account, token: 'other', user: { ...account.user, email: 'bob@gmail.com', id: 'bob' } });
+  expect(store().connections).toEqual([]);
 });
 
 it('pairs and signs out across Gateways linked to the same account session', async () => {

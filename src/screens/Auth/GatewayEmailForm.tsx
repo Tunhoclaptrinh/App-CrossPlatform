@@ -5,12 +5,16 @@ import { useTranslation } from 'react-i18next';
 import { AppButton, AppCard, AppInput, AppText } from '@/components';
 import { Palette } from '@/constants/colors';
 import { BorderRadius, HitSlop } from '@/constants/theme';
-import { finishGatewayEmailLogin, gatewayAccountBase, gatewayEmailKey, logoutGatewayAccount } from '@/services/evesense/gatewayAccount';
+import {
+  GatewayAuthError,
+  gatewayAccountBase,
+  loginGatewayAccount,
+  logoutGatewayAccount,
+  registerGatewayAccount,
+} from '@/services/evesense/gatewayAccount';
 import type { GatewayAccount } from '@/services/evesense/gatewayAccount';
 import { getNativeCrypto } from '@/services/security/nativeCrypto';
 import { useToast } from '@/components/common/AppToast';
-import { EmailAuthError, passwordAccount, sendPasswordReset, sendVerification } from './firebaseEmail';
-import { GoogleGatewaySignIn } from './GoogleGatewaySignIn';
 import type { AuthSurfaceTokens, createAuthStyles } from './styles';
 
 const eveSenseLogo = require('../../../ios/ReactNative/Images.xcassets/AppIcon.appiconset/icon-180.png');
@@ -34,7 +38,8 @@ export function GatewayEmailForm({ base, styles, surface, onSuccess }: Props) {
   const [loadingRemembered, setLoadingRemembered] = useState(true);
   const [forgetting, setForgetting] = useState(false);
   const [message, setMessage] = useState('');
-  const [action, setAction] = useState<'submit' | 'resend' | 'reset' | null>(null);
+  const [detail, setDetail] = useState('');
+  const [action, setAction] = useState<'submit' | null>(null);
   const inFlight = useRef(false);
   const mounted = useRef(true);
   const autofilledEmail = useRef<string | null>(null);
@@ -110,63 +115,54 @@ export function GatewayEmailForm({ base, styles, surface, onSuccess }: Props) {
     if (mode === next || busy || inFlight.current) return;
     setMode(next);
     setMessage('');
+    setDetail('');
     autofilledEmail.current = null;
     setPassword('');
     setConfirmation('');
     if (!rememberMe) setEmail('');
   }
 
-  async function run(intent: NonNullable<typeof action>) {
+  async function submit() {
     if (busy || inFlight.current) return;
     const gmail = email.trim().toLowerCase();
-    if (!/^[^\s@]+@gmail\.com$/.test(gmail)) { setMessage('gmailRequired'); return; }
-    if (intent !== 'reset' && !password) { setMessage('passwordRequired'); return; }
-    const registering = signup && intent === 'submit';
-    if (registering && password.length < 8) { setMessage('weakPassword'); return; }
-    if (registering && password !== confirmation) { setMessage('passwordMismatch'); return; }
+    if (!/^[^\s@]+@gmail\.com$/.test(gmail)) { setMessage('gmailRequired'); setDetail(''); return; }
+    if (!password) { setMessage('passwordRequired'); setDetail(''); return; }
+    if (signup && password.length < 8) { setMessage('weakPassword'); setDetail(''); return; }
+    if (signup && password !== confirmation) { setMessage('passwordMismatch'); setDetail(''); return; }
 
     inFlight.current = true;
-    setAction(intent);
+    setAction('submit');
     setMessage('');
-    const show = (status: string) => { if (mounted.current) setMessage(status); };
+    setDetail('');
+    const show = (status: string, info = '') => {
+      if (mounted.current) {
+        setMessage(status);
+        setDetail(info);
+      }
+    };
     try {
-      const apiKey = await gatewayEmailKey(base);
-      if (!apiKey) { show('emailNotConfigured'); return; }
-      if (intent === 'reset') {
-        await sendPasswordReset(apiKey, gmail);
-        show('resetSent');
+      const result = signup
+        ? await registerGatewayAccount(base, gmail, password)
+        : await loginGatewayAccount(base, gmail, password);
+      if (typeof result === 'string') {
+        show(result);
         return;
       }
-      const idToken = await passwordAccount(apiKey, gmail, password, registering);
-      if (registering || intent === 'resend') {
-        if (registering && mounted.current) {
-          setMode('signin');
-          setPassword('');
-          setConfirmation('');
-        }
+      if (mounted.current && rememberMe && vault) {
         try {
-          await sendVerification(apiKey, idToken);
-          show('verificationSent');
+          if (!await vault.vaultSet(vaultKey, JSON.stringify({ email: gmail, password }))) throw new Error();
         } catch {
-          show('verificationSendFailed');
+          if (mounted.current) toast.error(label('rememberUnavailable'));
         }
-        return;
       }
-      const result = await finishGatewayEmailLogin(base, idToken);
-      if (typeof result === 'string') show(result === 'verifyEmail' ? result : 'emailUnavailable');
-      else {
-        if (mounted.current && rememberMe && vault) {
-          try {
-            if (!await vault.vaultSet(vaultKey, JSON.stringify({ email: gmail, password }))) throw new Error();
-          } catch {
-            if (mounted.current) toast.error(label('rememberUnavailable'));
-          }
-        }
-        if (mounted.current) await onSuccess(result);
-        else await logoutGatewayAccount(result).catch(() => undefined);
-      }
+      if (mounted.current) await onSuccess(result);
+      else await logoutGatewayAccount(result).catch(() => undefined);
     } catch (error) {
-      show(error instanceof EmailAuthError ? error.message : 'emailUnavailable');
+      if (error instanceof GatewayAuthError) {
+        show('emailUnavailable', `${base} · ${error.detail}`);
+      } else {
+        show('emailUnavailable');
+      }
     } finally {
       inFlight.current = false;
       if (mounted.current) setAction(null);
@@ -242,28 +238,18 @@ export function GatewayEmailForm({ base, styles, surface, onSuccess }: Props) {
             hitSlop={HitSlop.xs}
             testID="gateway-auth-forgot"
             style={styles.gatewayAuthForgot}
-            onPress={() => run('reset')}
+            onPress={() => {
+              setMessage('resetLocalHint');
+              setDetail('');
+            }}
           >
             <AppText style={styles.forgotText}>{label('forgotPassword')}</AppText>
           </Pressable>
         </View>}
       <AppButton title={label(signup ? 'createAccount' : 'signin')} size="lg" borderRadius={BorderRadius.pill}
-        disabled={busy} loading={action === 'submit'} onPress={() => run('submit')} />
+        disabled={busy} loading={action === 'submit'} onPress={submit} />
       {!!message && <AppText style={styles.gatewayAuthMessage} accessibilityLiveRegion="polite">{label(message)}</AppText>}
-      {!signup && ['verifyEmail', 'verificationSendFailed', 'verificationSent'].includes(message) &&
-        <AppButton title={label('resendVerification')} variant="outline" borderRadius={BorderRadius.pill}
-          borderWidth={1} borderColor={surface.inputBorder} disabled={busy} onPress={() => run('resend')} />}
-      {!signup && <>
-        <AppText style={styles.authDivider} variant="caption">{label('or')}</AppText>
-        <GoogleGatewaySignIn
-          base={base}
-          disabled={busy}
-          testID="google-account-sign-in"
-          buttonStyle={styles.gatewayGoogleBtn}
-          buttonTextStyle={styles.gatewayGoogleBtnText}
-          onSuccess={onSuccess}
-        />
-      </>}
+      {!!detail && <AppText style={styles.gatewayAuthMessage} variant="caption" selectable>{detail}</AppText>}
     </AppCard>
     <View style={styles.switchModeRow}>
       <AppText style={styles.switchModePrompt}>{label(signup ? 'hasAccount' : 'noAccount')}</AppText>

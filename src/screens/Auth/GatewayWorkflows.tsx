@@ -8,7 +8,7 @@ import { useAppStore } from '@/hooks/useAppStore';
 import { useThemeMode } from '@/hooks/useThemeMode';
 import { PairingSheet } from '@/screens/EveSenseSettings/components/PairingSheet';
 import { TextLinkButton } from '@/screens/EveSenseShared';
-import { gatewayDashboardUrl, gatewayWorkflowPairing, listGatewayWorkflows } from '@/services/evesense/gatewayAccount';
+import { gatewayDashboardUrl, gatewayWorkflowPairing, listGatewayWorkflows, matchesGatewayWorkflow } from '@/services/evesense/gatewayAccount';
 import type { GatewayAccount, GatewayWorkflow } from '@/services/evesense/gatewayAccount';
 import { isGatewayWorkflowSignedOut } from '@/services/evesense/gatewayWorkflowAccess';
 import type { PairingPayload } from '@/services/evesense/pairing';
@@ -103,26 +103,27 @@ export function GatewayWorkflows({ account, styles, showGateway, hideEmpty }: {
       {workflows?.length === 0 && <AppText>{t('evesense.gatewayWorkflows.empty')}</AppText>}
       {!workflows && !error && <AppText>{t('evesense.gatewayWorkflows.loading')}</AppText>}
       {workflows?.map(workflow => {
-        const matching = connections.filter(item => item.provider === 'gateway' && item.webhookUrl === workflow.dispatchUrl &&
-          (item.accountOwner ? item.accountOwner.email === account.user.email :
+        const matching = connections.filter(item => item.provider === 'gateway' && matchesGatewayWorkflow(workflow, item.webhookUrl) &&
+          (item.accountOwner ? item.accountOwner.email === account.user.email.toLowerCase() :
             !item.gatewayAccountId || item.gatewayAccountId === account.user.id));
         const active = matching.find(item => item.deviceId && !item.revokedAt && !isGatewayWorkflowSignedOut(item));
         const existing = active ?? matching.find(item => item.deviceId);
         const removable = existing ?? matching[0];
-        const savedProfile = savedProfiles.find(profile => profile.dispatchUrl === workflow.dispatchUrl);
+        const savedProfile = savedProfiles.find(profile => profile.dispatchUrl && matchesGatewayWorkflow(workflow, profile.dispatchUrl));
+        const status = active ? 'connected' : workflow.access === 'owner' ? undefined : workflow.access;
         const action = active ? 'connected' : workflow.access === 'pending' ? 'resume' : 'join';
         const removing = removingWorkflow === workflow.id;
         return <View key={workflow.id} style={styles.workflowRow} testID={`gateway-workflow-row-${workflow.id}`}>
           <View style={styles.workflowDetails}>
             <AppText variant="subtitle">{workflow.name}</AppText>
-            <AppText variant="caption">{t(`evesense.gatewayWorkflows.${active ? 'connected' : workflow.access}`)}</AppText>
+            {status && <AppText variant="caption">{t(`evesense.gatewayWorkflows.${status}`)}</AppText>}
           </View>
           <View style={styles.workflowActions}>
             <AppButton variant="ghost" size="md" testID={`gateway-workflow-connect-${workflow.id}`}
               accessibilityLabel={workflow.name + ' · ' + t(`evesense.gatewayWorkflows.${action}`)}
               disabled={Boolean(active) || removing}
               leftIcon={<Link2 size={ControlSize.md.iconSize} color={theme.primary} />}
-              onPress={() => setSelected({ replacementId: existing?.id ?? savedProfile?.id,
+              onPress={() => setSelected({ replacementId: removable?.id ?? savedProfile?.id,
                 payload: gatewayWorkflowPairing(workflow) })} />
             <AppButton variant="ghost" size="md" testID={`gateway-workflow-remove-${workflow.id}`}
               accessibilityLabel={workflow.name + ' · ' + t('evesense.connections.deleteConnection')}

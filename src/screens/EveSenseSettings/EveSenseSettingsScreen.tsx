@@ -199,7 +199,7 @@ export const EveSenseSettingsScreen: React.FC<EveSenseSettingsScreenProps> = ({
       )}
 
       {show.account && <AppListGroup style={styles.group} surface="theme">
-        <AppListItem title={t('evesense.googleAccount.title')} subtitle={accountEmail ?? t('evesense.googleAccount.continue')}
+        <AppListItem title={t('evesense.googleAccount.title')} subtitle={accountEmail ?? t('evesense.gatewayLogin.title')}
           leading={<SoftIcon icon={Globe} />} onPress={() => navigation.navigate('GoogleAccount')} />
       </AppListGroup>}
 

@@ -43,7 +43,7 @@ import {
 import type { QueuedOfflineEvent } from '@/services/evesense';
 import type { PairingPayload } from '@/services/evesense/pairing';
 import type { AccountConnectionProfile } from '@/services/evesense/accountConnections';
-import { accountForGateway, gatewayWorkflowPairing } from '@/services/evesense/gatewayAccount';
+import { accountForGateway, gatewayWorkflowPairing, matchesGatewayWorkflow } from '@/services/evesense/gatewayAccount';
 import type { GatewayWorkflow } from '@/services/evesense/gatewayAccount';
 import { gatewayAdminBase } from '@/services/evesense/gatewayAdmin';
 import { dispatchHistory } from '@/services/evesense/dispatchHistory';
@@ -92,6 +92,8 @@ export const ConnectionManager: React.FC<{
   const { theme } = useThemeMode();
   const styles = useMemo(() => createStyles(theme), [theme]);
   const connections = useAppStore(state => state.connections);
+  const hiddenGatewayWorkflows = useAppStore(state => state.hiddenGatewayWorkflows);
+  const hideGatewayWorkflow = useAppStore(state => state.hideGatewayWorkflow);
   const account = useAppStore(state => state.gatewayAccount);
   const parkedConnections = useAppStore(state => state.parkedConnections);
   const profiles = useAppStore(state => state.accountConnectionProfiles);
@@ -135,7 +137,6 @@ export const ConnectionManager: React.FC<{
 
   const [modalVisible, setModalVisible] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [configuringGateway, setConfiguringGateway] = useState(false);
   const [detailsOnly, setDetailsOnly] = useState(false);
   const [name, setName] = useState('');
   const [provider, setProvider] = useState<AutomationProvider>('make');
@@ -163,7 +164,6 @@ export const ConnectionManager: React.FC<{
 
   const openAddModal = async (presetProvider?: AutomationProvider, gatewayBase?: string) => {
     setEditingId(null);
-    setConfiguringGateway(Boolean(gatewayBase));
     setDetailsOnly(false);
     setProvider(presetProvider || 'make');
     setName(
@@ -267,7 +267,6 @@ export const ConnectionManager: React.FC<{
     const conn = await resolveConnection(stored);
     if (isGatewayWorkflowSignedOut(stored)) return;
     setEditingId(conn.id);
-    setConfiguringGateway(false);
     setDetailsOnly(false);
     setName(conn.name);
     setProvider(conn.provider);
@@ -358,7 +357,10 @@ export const ConnectionManager: React.FC<{
       setEncryptionKey('');
     }
   }, [editingId, editingConnection, editingProfile]);
-  const groups = useMemo(() => groupGatewayConnections(connections, gatewayCatalog.groups), [connections, gatewayCatalog.groups]);
+  const groups = useMemo(
+    () => groupGatewayConnections(connections, gatewayCatalog.groups, hiddenGatewayWorkflows),
+    [connections, gatewayCatalog.groups, hiddenGatewayWorkflows],
+  );
   const listedWorkflows = new Set(gatewayCatalog.groups.flatMap(group => group.workflows.map(workflow => workflow.dispatchUrl)));
   const savedProfiles = profiles.filter(profile =>
     matchesSettings(query, profile.name, PROVIDERS[profile.provider]?.name ?? '') &&
@@ -381,8 +383,8 @@ export const ConnectionManager: React.FC<{
 
   function openAvailableWorkflow(workflow: GatewayWorkflow) {
     if (!account) return;
-    const local = connections.find(connection => connection.provider === 'gateway' && connection.webhookUrl === workflow.dispatchUrl);
-    const saved = profiles.find(profile => profile.dispatchUrl === workflow.dispatchUrl &&
+    const local = connections.find(connection => connection.provider === 'gateway' && matchesGatewayWorkflow(workflow, connection.webhookUrl));
+    const saved = profiles.find(profile => profile.dispatchUrl && matchesGatewayWorkflow(workflow, profile.dispatchUrl) &&
       !parkedConnections.some(connection => connection.id === profile.id));
     setReplaceId(local?.id ?? saved?.id ?? null);
     setProfilePairing({ token: account.token, payload: gatewayWorkflowPairing(workflow) });
@@ -393,8 +395,19 @@ export const ConnectionManager: React.FC<{
 
   const handleDeleteConfirmed = async () => {
     if (!deleteConfirmId) return;
+    const target = connections.find(c => c.id === deleteConfirmId);
+    const urlsToHide = target?.provider === 'gateway'
+      ? [
+          target.webhookUrl,
+          ...gatewayCatalog.groups.flatMap(group =>
+            group.workflows
+              .filter(workflow => matchesGatewayWorkflow(workflow, target.webhookUrl))
+              .flatMap(workflow => [workflow.dispatchUrl, ...(workflow.alternateDispatchUrls ?? [])])),
+        ]
+      : [];
     try {
       await removeConnection(deleteConfirmId);
+      if (urlsToHide.length) await hideGatewayWorkflow(urlsToHide);
       await deleteConnectionSecrets(deleteConfirmId).catch(() => undefined);
       setDeleteConfirmId(null);
       if (modalVisible && editingId === deleteConfirmId) {
@@ -403,9 +416,23 @@ export const ConnectionManager: React.FC<{
     } catch {
       // The store already rolled back; tell the user nothing was removed.
       setDeleteConfirmId(null);
-      setScanMessage(t('evesense.connections.deleteError'));
+      if (modalVisible) setFormError(t('evesense.connections.deleteError'));
+      else setScanMessage(t('evesense.connections.deleteError'));
     }
   };
+
+  function renderDeleteConnection(conn: AutomationConnection) {
+    return <TouchableOpacity
+      testID={`delete-connection-${conn.id}`}
+      accessibilityRole="button"
+      accessibilityLabel={`${t('evesense.connections.deleteConnection')} ${conn.name}`}
+      onPress={() => setDeleteConfirmId(conn.id)}
+      hitSlop={6}
+      style={styles.connIconButton}
+    >
+      <Trash2 size={16} color={theme.errorText} />
+    </TouchableOpacity>;
+  }
 
   function renderConnectionActions(conn: AutomationConnection, workflow = false) {
     return <View style={styles.connActions}>
@@ -429,16 +456,7 @@ export const ConnectionManager: React.FC<{
       >
         {workflow ? <Eye size={16} color={theme.textSecondary} /> : <Settings size={16} color={theme.textSecondary} />}
       </TouchableOpacity>
-      {workflow && <TouchableOpacity
-        testID={`delete-connection-${conn.id}`}
-        accessibilityRole="button"
-        accessibilityLabel={`${t('evesense.connections.deleteConnection')} ${conn.name}`}
-        onPress={() => setDeleteConfirmId(conn.id)}
-        hitSlop={6}
-        style={styles.connIconButton}
-      >
-        <Trash2 size={16} color={theme.errorText} />
-      </TouchableOpacity>}
+      {workflow && renderDeleteConnection(conn)}
     </View>;
   }
 
@@ -563,6 +581,7 @@ export const ConnectionManager: React.FC<{
             const cardProvider = representative?.provider ?? 'gateway';
             const providerInfo = PROVIDERS[cardProvider] ?? PROVIDERS.custom;
             const address = representative?.webhookUrl || gatewayBase;
+            const savedGateway = workflows.find(workflow => workflow.webhookUrl === gatewayBase + '/v1/tasks/dispatch');
 
             return (
               <AppCard key={gatewayBase ?? representative?.id} surface="theme" variant="glass" shadow="sm" gap="sm" style={styles.connCard}>
@@ -591,7 +610,7 @@ export const ConnectionManager: React.FC<{
                     testID={`gateway-connection-settings-${gatewayBase}`}
                     accessibilityRole="button"
                     accessibilityLabel={`${t('evesense.connections.connectionSettings')} ${providerInfo.name}`}
-                    onPress={() => openAddModal('gateway', gatewayBase)}
+                    onPress={() => savedGateway ? openEditModal(savedGateway) : openAddModal('gateway', gatewayBase)}
                     hitSlop={6}
                     style={styles.connIconButton}
                   >
@@ -611,20 +630,30 @@ export const ConnectionManager: React.FC<{
                 </View>)}
                 {availableWorkflows.map(workflow => {
                   const local = connections.find(item => item.provider === 'gateway' &&
-                    item.webhookUrl === workflow.dispatchUrl && item.id !== parent?.id);
+                    matchesGatewayWorkflow(workflow, item.webhookUrl) && item.id !== parent?.id);
                   return <View key={workflow.dispatchUrl} style={styles.workflowRow}
                     testID={`available-gateway-workflow-${workflow.dispatchUrl}`}>
-                    <View style={styles.workflowName}>
+                    <TouchableOpacity style={styles.workflowName} disabled={!local} accessibilityRole={local ? 'button' : undefined}
+                      onPress={() => { if (local) openDetails(local); }}>
                       <AppText variant="subtitle">{workflow.name}</AppText>
                       <AppText variant="caption" color={theme.textSecondary}>
                         {t(workflow.access === 'pending' ? 'evesense.gatewayWorkflows.pending' : 'evesense.gatewayWorkflows.notConnected')}
                       </AppText>
+                    </TouchableOpacity>
+                    <View style={styles.connActions}>
+                      <TouchableOpacity
+                        accessibilityRole="button"
+                        accessibilityLabel={workflow.name + ' · ' + t(workflow.access === 'pending'
+                          ? 'evesense.gatewayWorkflows.resume' : 'evesense.gatewayWorkflows.join')}
+                        testID={`join-available-workflow-${workflow.dispatchUrl}`}
+                        hitSlop={6}
+                        style={styles.connIconButton}
+                        onPress={() => openAvailableWorkflow(workflow)}
+                      >
+                        <Link2 size={16} color={theme.primary} />
+                      </TouchableOpacity>
+                      {local && renderDeleteConnection(local)}
                     </View>
-                    {local && renderConnectionActions(local, true)}
-                    <TextLinkButton icon={Link2}
-                      title={t(workflow.access === 'pending' ? 'evesense.gatewayWorkflows.resume' : 'evesense.gatewayWorkflows.join')}
-                      testID={`join-available-workflow-${workflow.dispatchUrl}`}
-                      onPress={() => openAvailableWorkflow(workflow)} />
                   </View>;
                 })}
                 {parent && renderConnectionUsage(parent)}
@@ -664,7 +693,7 @@ export const ConnectionManager: React.FC<{
       <AppBottomSheet style={solid}
         visible={modalVisible}
         onClose={() => setModalVisible(false)}
-        title={readOnlyWorkflow ? t('evesense.connections.viewDetails') : editingId || configuringGateway
+        title={readOnlyWorkflow ? t('evesense.connections.viewDetails') : editingId
           ? t('evesense.connections.editConnection') : t('evesense.connections.addConnection')}
         subtitle={readOnlyWorkflow ? editingConnection.name : t('evesense.connections.subtitle')}
       >

@@ -1,15 +1,15 @@
 const { spawn, execFileSync } = require('node:child_process');
-const http = require('node:http');
 const path = require('node:path');
 const { setTimeout: delay } = require('node:timers/promises');
 const { bin: cli } = require('@react-native-community/cli');
+const { metroStatus, selectMetroPort } = require('./metro-port.cjs');
 
 const projectRoot = path.resolve(__dirname, '..');
 const args = process.argv.slice(2);
 const portOption = args.findIndex(arg => arg === '--port' || arg.startsWith('--port='));
-const port = portOption < 0
+const preferredPort = Number(portOption < 0
   ? process.env.RCT_METRO_PORT || '8081'
-  : args[portOption].split('=')[1] || args[portOption + 1];
+  : args[portOption].split('=')[1] || args[portOption + 1]);
 const children = new Set();
 let stopping = false;
 let metroMonitor;
@@ -49,37 +49,8 @@ function run(commandArgs) {
   return child;
 }
 
-function metroStatus(waitingForStartup = false) {
-  return new Promise((resolve, reject) => {
-    const request = http.get(`http://127.0.0.1:${port}/status`, response => {
-      let body = '';
-      response.setEncoding('utf8');
-      response.on('data', chunk => { body += chunk; });
-      response.on('error', reject);
-      response.on('end', () => {
-        const root = response.headers['x-react-native-project-root'];
-        if (body !== 'packager-status:running' || !root || path.resolve(root) !== projectRoot) {
-          reject(new Error(`Port ${port} is used by another server/project. Pass --port <number>.`));
-        } else {
-          resolve(true);
-        }
-      });
-    });
-    request.setTimeout(1000, () => {
-      const error = new Error('Metro status timed out.');
-      error.code = 'ETIMEDOUT';
-      request.destroy(error);
-    });
-    request.on('error', error => {
-      if (error.code === 'ECONNREFUSED' ||
-          (waitingForStartup && ['ETIMEDOUT', 'ECONNRESET'].includes(error.code))) resolve(false);
-      else reject(error);
-    });
-  });
-}
-
 async function main() {
-  if (!Number.isInteger(Number(port)) || Number(port) < 1 || Number(port) > 65535) {
+  if (!Number.isInteger(preferredPort) || preferredPort < 1 || preferredPort > 65535) {
     throw new Error('Metro port must be an integer between 1 and 65535.');
   }
 
@@ -89,8 +60,13 @@ async function main() {
     return;
   }
 
-  const running = await metroStatus();
+  const { port, running } = await selectMetroPort(preferredPort, projectRoot, {
+    reserved: [process.env.GATEWAY_PORT, process.env.N8N_PORT].map(Number),
+    allowFallback: !args.some(arg => arg === '--binary-path' || arg.startsWith('--binary-path=')),
+  });
   if (stopping) return;
+  if (port !== preferredPort) console.log(`[android] Metro port ${preferredPort} is unavailable. Using ${port}.`);
+  const status = () => metroStatus(port, projectRoot);
   if (!running) {
     console.log(`[android] Starting Metro on port ${port} in this terminal...`);
     run(['start', '--host', '127.0.0.1', '--port', String(port), '--no-interactive'])
@@ -101,7 +77,7 @@ async function main() {
         }
       });
     const deadline = Date.now() + 120000;
-    while (!stopping && !(await metroStatus(true))) {
+    while (!stopping && await status() !== 'ready') {
       if (Date.now() > deadline) throw new Error('Metro did not become ready within 120 seconds.');
       await delay(250);
     }
@@ -112,8 +88,8 @@ async function main() {
     // The build CLI exits after installation. Keep this session alive while an
     // external Metro serves the app, and report if that server becomes unavailable.
     metroMonitor = setInterval(() => {
-      metroStatus().then(isRunning => {
-        if (!stopping && !isRunning) {
+      status().then(state => {
+        if (!stopping && state !== 'ready') {
           console.error('[android] Existing Metro stopped. Run npm run android again.');
           stop(1);
         }
@@ -126,7 +102,9 @@ async function main() {
     }, 2000);
   }
 
-  run(['run-android', ...args, '--no-packager', '--port', String(port)])
+  const buildArgs = [...args];
+  if (portOption >= 0) buildArgs.splice(portOption, args[portOption] === '--port' ? 2 : 1);
+  run(['run-android', ...buildArgs, '--no-packager', '--port', String(port)])
     .on('exit', code => {
       if (stopping) return;
       if (code !== 0) stop(code ?? 1);

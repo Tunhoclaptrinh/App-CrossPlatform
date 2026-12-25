@@ -32,6 +32,17 @@ export const createDeviceInfoStyles = (theme: ThemeColors, isDark = false) =>
       textDecorationLine: 'underline',
     },
     destructiveText: { color: theme.errorText },
+    memberRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: Spacing.sm,
+      paddingVertical: Spacing.xs,
+      paddingLeft: Spacing.md,
+      paddingRight: Spacing.xs,
+      borderRadius: BorderRadius.md,
+      backgroundColor: theme.surfaceSubtle,
+    },
+    memberEmail: { flex: 1, minWidth: 0, color: theme.text },
     deviceCard: {
       flexDirection: 'row',
       alignItems: 'flex-start',

@@ -183,13 +183,24 @@ test('opens account sign-in without a URL and displays workflows from its Gatewa
     expect(JSON.stringify(view.toJSON())).toContain('Bàn giao');
     await press(`gateway-connection-settings-${base}`);
     expect(navigation.getCurrentRoute()?.name).toBe('AdvancedSettings');
-    expect(JSON.stringify(view.toJSON())).toContain(i18n.t('evesense.connections.editConnection'));
+    expect(JSON.stringify(view.toJSON())).toContain(i18n.t('evesense.connections.addConnection'));
+    expect(view.root.findAllByProps({ testID: 'connection-delete' })).toHaveLength(0);
     expect(view.root.findAllByType(TextInput).some(input =>
       input.props.value === base + '/v1/tasks/dispatch')).toBe(true);
     const cancelSettings = view.root.findAllByProps({ title: i18n.t('common.cancel') })
       .find(node => typeof node.props.onPress === 'function');
     expect(cancelSettings).toBeDefined();
     await act(async () => cancelSettings?.props.onPress());
+    await act(async () => {
+      await useAppStore.getState().saveConnection({
+        id: 'gateway-editor-check', provider: 'gateway', name: 'Gateway',
+        webhookUrl: base + '/v1/tasks/dispatch',
+      });
+    });
+    await press('edit-connection-gateway-editor-check');
+    expect(view.root.findAllByProps({ testID: 'connection-delete' }).length).toBeGreaterThan(0);
+    expect(view.root.findAllByProps({ testID: 'connection-save' }).length).toBeGreaterThan(0);
+    await act(async () => { await useAppStore.getState().removeConnection('gateway-editor-check'); });
     await press(`gateway-admin-base-${base}`);
     expect(navigation.getCurrentRoute()).toMatchObject({ name: 'GatewayDeviceAdmin', params: { gatewayBase: base } });
     expect(JSON.stringify(view.toJSON())).toContain(i18n.t('evesense.device.portal'));

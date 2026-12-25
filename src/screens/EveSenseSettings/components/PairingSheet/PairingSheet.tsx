@@ -1,5 +1,6 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { View } from 'react-native';
+import { NavigationContext } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
 import { AppBottomSheet, AppButton, AppInput, AppText } from '@/components';
 import { BorderRadius } from '@/constants';
@@ -76,7 +77,19 @@ export function PairingSheet({ payload, error, replaceConnectionId, onClose }: P
     return () => { generation.current += 1; };
   }, [payload, error]);
 
-  const visible = payload !== null || Boolean(error);
+  const navigation = useContext(NavigationContext);
+  const [focused, setFocused] = useState(() => navigation?.isFocused?.() ?? true);
+  useEffect(() => {
+    if (!navigation?.addListener) return;
+    setFocused(navigation.isFocused?.() ?? true);
+    const unsubFocus = navigation.addListener('focus', () => setFocused(true));
+    const unsubBlur = navigation.addListener('blur', () => setFocused(false));
+    return () => {
+      unsubFocus();
+      unsubBlur();
+    };
+  }, [navigation]);
+  const visible = (payload !== null || Boolean(error)) && focused;
   const host = payload ? new URL(payload.webhookUrl).host : '';
 
   const connect = async (sendCode = false) => {
