@@ -31,9 +31,14 @@ export type PracticalCategory = 'expense' | 'inventory' | 'work' | 'field' | 'do
 
 export const PRACTICAL_TEMPLATE_INFO: Record<
   PracticalTemplateId,
-  { category: PracticalCategory; inputs: readonly EveSenseInput[] }
+  {
+    category: PracticalCategory;
+    inputs: readonly EveSenseInput[];
+    /** A typed note (or filled fields) can stand in for the photo. */
+    textInstead?: true;
+  }
 > = {
-  split_bill: { category: 'expense', inputs: ['photo'] },
+  split_bill: { category: 'expense', inputs: ['photo'], textInstead: true },
   debt_note: { category: 'expense', inputs: ['conversation'] },
   utility_bill: { category: 'expense', inputs: ['photo'] },
   warranty_card: { category: 'expense', inputs: ['photo'] },

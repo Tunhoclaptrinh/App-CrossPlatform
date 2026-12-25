@@ -10,5 +10,11 @@ test('every practical template asks for its own inputs and accepts a complete ca
   }
   expect(PRACTICAL_TEMPLATE_INFO.stock_count.inputs).toHaveLength(2);
   expect(missingCaptureInput('stock_count', { note: 'x' })).toBe('field');
-  expect(missingCaptureInput('split_bill', { note: 'x' })).toBe('photo');
+  expect(missingCaptureInput('utility_bill', { note: 'x' })).toBe('photo');
+});
+
+test('split bill accepts a typed note or a receipt photo, but not nothing', () => {
+  expect(missingCaptureInput('split_bill', { note: 'Lẩu 600k chia 3, tôi trả' })).toBeUndefined();
+  expect(missingCaptureInput('split_bill', { note: '', imageBase64: 'aW1n' })).toBeUndefined();
+  expect(missingCaptureInput('split_bill', { note: '  ' })).toBe('photo');
 });
