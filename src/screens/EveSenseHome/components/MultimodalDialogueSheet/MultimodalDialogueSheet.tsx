@@ -1060,12 +1060,12 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
     const appLanguage = i18n.language.startsWith('en') ? 'en' : 'vi';
     // With the current task named, the prompt's rule applies: content that clearly belongs to another task is offered a switch.
     const base = { tasks: routerTasks, selectedTaskId: current ?? null, offerSwitch: true, text: reply, appLanguage } as const;
-    const movesAway = (decision: RouterDecision) => {
+    const movesAway = (decision: RouterDecision, minConfidence: number) => {
       if (decision.action !== 'route' && decision.action !== 'ask') return false;
       // The router offers tasks with another one first: an answer would have kept the current one first.
       const offered = decision.options.flatMap(option => (option.kind === 'task' ? [option.taskId] : []));
       if (decision.action === 'ask' && Boolean(current) && offered.length > 0 && offered[0] !== current) return true;
-      return Boolean(decision.taskId) && decision.taskId !== current && decision.confidence >= 0.6;
+      return Boolean(decision.taskId) && decision.taskId !== current && decision.confidence >= minConfidence;
     };
     const [outcome, alone] = await Promise.all([
       // What was sent and what the workflow asked, so a short answer reads as an answer.
@@ -1073,10 +1073,11 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
         ...base,
         conversation: [...(committedText.trim() ? [{ role: 'user' as const, text: committedText.trim() }] : []), { role: 'assistant', text: asked }],
       }, { apiKey }),
-      // The reply on its own: amid the conversation the earlier note is folded into it, and a new task reads as the old one.
-      routeWithCloud({ ...base, conversation: [] }, { apiKey }),
+      // The reply on its own, with no task named: amid the conversation the earlier note is folded into it, and with
+      // the current task named the model keeps it. A confident pick of another task means the reply is something new.
+      routeWithCloud({ tasks: routerTasks, selectedTaskId: null, text: reply, conversation: [], appLanguage }, { apiKey }),
     ]);
-    if (current && alone.ok && movesAway(alone.decision)) return true;
+    if (current && alone.ok && movesAway(alone.decision, 0.8)) return true;
     if (!outcome.ok) return false;
     const decision = outcome.decision;
     // A greeting or an off-topic request is not an answer: the AI replies and the question stays open.
@@ -1085,7 +1086,7 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
       const own = alone.ok && alone.decision.action === 'chat' ? alone.decision.reply : null;
       return own || decision.reply || false;
     }
-    return movesAway(decision);
+    return movesAway(decision, 0.6);
   };
   useEffect(() => {
     if (!submitAfterReset || inputQuestion !== submitAfterReset || question || completed) return;
