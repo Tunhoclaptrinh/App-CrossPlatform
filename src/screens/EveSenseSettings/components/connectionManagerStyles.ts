@@ -1,7 +1,7 @@
 import { StyleSheet } from 'react-native';
 import { Palette } from '@/constants';
 import type { ThemeColors } from '@/constants';
-import { BorderRadius, ControlSize, Spacing } from '@/constants/theme';
+import { BorderRadius, ControlSize, Spacing, Typography } from '@/constants/theme';
 import { withAlpha } from '@/screens/EveSenseShared/color';
 
 export const createStyles = (theme: ThemeColors) =>
@@ -9,6 +9,23 @@ export const createStyles = (theme: ThemeColors) =>
     container: {
       gap: Spacing.sm,
     },
+    usageRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: Spacing.xs },
+    usageLabel: { ...Typography.caption, color: theme.textSecondary },
+    usageChip: {
+      paddingHorizontal: Spacing.sm,
+      paddingVertical: Spacing.xxs,
+      borderRadius: BorderRadius.pill,
+      backgroundColor: withAlpha(theme.primary, 0.1),
+      maxWidth: '70%',
+    },
+    usageChipText: { ...Typography.caption, fontWeight: '600', color: theme.primary },
+    unusedPill: {
+      paddingHorizontal: Spacing.sm,
+      paddingVertical: Spacing.xxs,
+      borderRadius: BorderRadius.pill,
+      backgroundColor: theme.warningLight,
+    },
+    unusedText: { ...Typography.caption, fontWeight: '600', color: theme.warningText },
     headerRow: {
       flexDirection: 'row',
       alignItems: 'center',

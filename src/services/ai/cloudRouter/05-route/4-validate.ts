@@ -35,6 +35,7 @@ export interface RouterDecision {
 export interface ValidationContext {
   tasks: RouterTaskSpec[];
   selectedTaskId?: string | null;
+  offerSwitch?: boolean;
   sources: string[];
   appLanguage: 'vi' | 'en';
   previousTaskId?: string | null;
@@ -44,6 +45,7 @@ export function routerContext(input: RouterRequestInput, sent: RouterUserPayload
   return {
     tasks: input.tasks,
     selectedTaskId: input.selectedTaskId,
+    offerSwitch: input.offerSwitch,
     sources: [sent.capture.text, sent.capture.photo_text, ...sent.conversation.filter(turn => turn.role === 'user').map(turn => turn.text)],
     appLanguage: input.appLanguage,
     previousTaskId: sent.previous_capture?.task_id ?? null,
@@ -189,6 +191,14 @@ export function validateRouterResponse(raw: unknown, ctx: ValidationContext): Ro
       options: [], reply: null, language: answer.language, correctsPrevious: true,
     };
   }
+  // With offerSwitch, a clear route to another task while one is selected becomes an offer to switch, as the prompt asks.
+  const elsewhere = installed(answer.task_id);
+  if (selected && ctx.offerSwitch && answer.action === 'route' && elsewhere && elsewhere !== selected && answer.confidence >= MIN_ROUTE_CONFIDENCE) {
+    return {
+      action: 'ask', taskId: selected, confidence: 1, fields: [], missing: [], question: null, askField: null,
+      options: taskChoice(ctx.tasks, elsewhere), reply: null, language: answer.language,
+    };
+  }
   const task = ctx.tasks.find(entry => entry.id === taskId);
 
   const fields: RouterFieldValue[] = [];
@@ -239,8 +249,13 @@ export function validateRouterResponse(raw: unknown, ctx: ValidationContext): Ro
       askField = fieldSpec.key;
       options = fieldOptions(answer.options, fieldSpec, ctx.sources);
     } else if (selected) {
-      action = 'route';
-      question = null;
+      // The prompt asks this way when the content clearly belongs to another task: keep that offer.
+      const named = taskOptions(answer.options, ctx.tasks, MAX_OPTIONS);
+      if (ctx.offerSwitch && named[0]?.kind === 'task' && named[0].taskId !== selected) options = named;
+      else {
+        action = 'route';
+        question = null;
+      }
     } else {
       const named = taskOptions(answer.options, ctx.tasks, MAX_OPTIONS);
       options = named.length >= 2 ? named : taskChoice(ctx.tasks, guess ?? (named[0]?.kind === 'task' ? named[0].taskId : null));

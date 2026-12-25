@@ -84,12 +84,19 @@ test('Add a destination keeps the draft and allows selecting a connection before
   expect(useAppStore.getState().quickTasks[0]).toMatchObject({ name: 'Tác vụ AI chưa cấu hình', connectionId: connection.id });
 });
 
-test('a preselected configured AI destination saves directly', async () => {
-  useAppStore.setState({ connections: [connection] });
+test('a preselected Gateway destination saves directly', async () => {
+  const gateway = { ...connection, id: 'ai-gateway', provider: 'gateway' as const, deviceId: 'phone' };
+  useAppStore.setState({ connections: [connection, gateway] });
   await mount();
   await press('save-quick-task');
   expect(dialog()).toBeUndefined();
-  expect(useAppStore.getState().quickTasks[0].connectionId).toBe(connection.id);
+  expect(useAppStore.getState().quickTasks[0].connectionId).toBe(gateway.id);
+});
+
+test('an n8n webhook is not preselected: it serves one workflow, so the paste field shows', async () => {
+  useAppStore.setState({ connections: [connection] });
+  await mount();
+  expect(nodes('quick-task-webhook').length).toBeGreaterThan(0);
 });
 
 test.each(['blank', 'device', 'removed'])('a %s destination still requires consent', async kind => {

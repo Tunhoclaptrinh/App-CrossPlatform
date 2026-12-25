@@ -42,6 +42,8 @@ export interface RouterPrevious {
 export interface RouterRequestInput {
   tasks: RouterTaskSpec[];
   selectedTaskId?: string | null;
+  /** Content that clearly belongs to another task becomes an offer to switch instead of staying on the selected one. */
+  offerSwitch?: boolean;
   text: string;
   photoText?: string;
   hasPhoto?: boolean;

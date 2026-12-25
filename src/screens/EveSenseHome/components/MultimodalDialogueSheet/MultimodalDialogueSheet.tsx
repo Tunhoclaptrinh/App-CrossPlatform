@@ -1033,35 +1033,42 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
     if (entry.intent !== 'auto') onSelectIntent?.(entry.intent);
   };
 
-  /** Asks the router, with the workflow's question as context, whether a typed reply belongs to another task. */
+  /** Asks the router whether a typed reply belongs to another task, with the workflow's question as context. */
   /** True when the reply starts something new, a string when it is small talk (the AI's reply), false when it answers. */
   const isNewTopic = async (reply: string, asked: string): Promise<boolean | string> => {
     const apiKey = await readRouterKey();
     if (!apiKey) return false;
     const current = lockedTask?.id ?? selectedRouterTask;
     const appLanguage = i18n.language.startsWith('en') ? 'en' : 'vi';
-    const outcome = await routeWithCloud({
-      tasks: routerTasks,
-      selectedTaskId: null,
-      text: reply,
+    // With the current task named, the prompt's rule applies: content that clearly belongs to another task is offered a switch.
+    const base = { tasks: routerTasks, selectedTaskId: current ?? null, offerSwitch: true, text: reply, appLanguage } as const;
+    const movesAway = (decision: RouterDecision, minConfidence: number) => {
+      if (decision.action !== 'route' && decision.action !== 'ask') return false;
+      // The router offers tasks with another one first: an answer would have kept the current one first.
+      const offered = decision.options.flatMap(option => (option.kind === 'task' ? [option.taskId] : []));
+      if (decision.action === 'ask' && Boolean(current) && offered.length > 0 && offered[0] !== current) return true;
+      return Boolean(decision.taskId) && decision.taskId !== current && decision.confidence >= minConfidence;
+    };
+    const [outcome, alone] = await Promise.all([
       // What was sent and what the workflow asked, so a short answer reads as an answer.
-      conversation: [...(committedText.trim() ? [{ role: 'user' as const, text: committedText.trim() }] : []), { role: 'assistant', text: asked }],
-      appLanguage,
-    }, { apiKey });
+      routeWithCloud({
+        ...base,
+        conversation: [...(committedText.trim() ? [{ role: 'user' as const, text: committedText.trim() }] : []), { role: 'assistant', text: asked }],
+      }, { apiKey }),
+      // The reply on its own, with no task named: amid the conversation the earlier note is folded into it, and with
+      // the current task named the model keeps it. A confident pick of another task means the reply is something new.
+      routeWithCloud({ tasks: routerTasks, selectedTaskId: null, text: reply, conversation: [], appLanguage }, { apiKey }),
+    ]);
+    if (current && alone.ok && movesAway(alone.decision, 0.8)) return true;
     if (!outcome.ok) return false;
     const decision = outcome.decision;
     // A greeting or an off-topic request is not an answer: the AI replies and the question stays open.
     // The reply is written from the message alone; amid the conversation the model tends to answer with a greeting.
     if (decision.action === 'chat') {
-      const alone = await routeWithCloud({ tasks: routerTasks, selectedTaskId: null, text: reply, conversation: [], appLanguage }, { apiKey });
       const own = alone.ok && alone.decision.action === 'chat' ? alone.decision.reply : null;
       return own || decision.reply || false;
     }
-    if (decision.action !== 'route' && decision.action !== 'ask') return false;
-    if (decision.taskId) return decision.taskId !== current && decision.confidence >= 0.6;
-    // The router hesitates between tasks: an answer would have kept the current one first.
-    const offered = decision.options.flatMap(option => (option.kind === 'task' ? [option.taskId] : []));
-    return decision.action === 'ask' && Boolean(current) && offered.length > 0 && offered[0] !== current;
+    return movesAway(decision, 0.6);
   };
   useEffect(() => {
     if (!submitAfterReset || inputQuestion !== submitAfterReset || question || completed) return;

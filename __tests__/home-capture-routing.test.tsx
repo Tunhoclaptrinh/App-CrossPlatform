@@ -123,6 +123,13 @@ describe('resolveCaptureConnection', () => {
     expect(resolveCaptureConnection({ ...options, selectedTask: saved, tasks: [saved] })).toBeUndefined();
   });
 
+  it("never sends an unpicked capture to a connection bound to a saved task", () => {
+    const bound = task('t1', { connectionId: 'm1' });
+    expect(resolveCaptureConnection({ ...base, tasks: [bound] })).toBe(n8n);
+    const both = [bound, task('t2', { connectionId: 'n1' })];
+    expect(resolveCaptureConnection({ ...base, tasks: both })).toBeUndefined();
+  });
+
   it('treats a task that is no longer saved with its own connection as a draft', () => {
     const removed = task('old', { connectionId: 'n1' });
     expect(resolveCaptureConnection({ ...base, selectedTask: removed, tasks: [] })).toBe(make);

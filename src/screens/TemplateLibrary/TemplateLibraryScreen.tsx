@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { TouchableOpacity, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { LayoutGrid } from 'lucide-react-native';
@@ -13,6 +13,7 @@ import { EVE_SENSE_TEMPLATES } from '@/constants/evesenseTemplates';
 import { CATEGORY_COLORS, templatePresentation } from './presentation';
 import { TemplateTile } from './components/TemplateTile';
 import { WorkflowTemplates } from './components/WorkflowTemplates';
+import { InUseTasks } from './components/InUseTasks';
 import { useAppStore, useThemeMode } from '@/hooks';
 import { haptics } from '@/utils/haptics';
 import {
@@ -25,6 +26,9 @@ import type { TemplateLibraryScreenProps } from '@/navigation/types';
 import { createStyles } from './styles';
 
 
+/** Chip id of the user's own tasks, shown first in the category rail. */
+const MINE = 'mine';
+
 export const TemplateLibraryScreen: React.FC<TemplateLibraryScreenProps> = ({
   navigation,
 }) => {
@@ -34,8 +38,21 @@ export const TemplateLibraryScreen: React.FC<TemplateLibraryScreenProps> = ({
   const styles = createStyles(theme);
   const [searchQuery, setSearchQuery] = useState('');
   const [isSearching, setIsSearching] = useState(false);
-  const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const quickTasks = useAppStore(state => state.quickTasks);
+  // The tab opens on the user's own tasks once there are any; the library is one chip away.
+  const [selectedCategory, setSelectedCategory] = useState<string>(() =>
+    useAppStore.getState().quickTasks.length > 0 ? MINE : 'all',
+  );
+  const hasTasks = quickTasks.length > 0;
+  useEffect(() => {
+    if (!hasTasks && selectedCategory === MINE) setSelectedCategory('all');
+  }, [hasTasks, selectedCategory]);
+  const showMine = selectedCategory === MINE;
+  const usageByTemplate = useMemo(() => {
+    const counts = new Map<string, number>();
+    quickTasks.forEach(task => counts.set(task.templateId, (counts.get(task.templateId) ?? 0) + 1));
+    return counts;
+  }, [quickTasks]);
   // "Suggested for you" = the first template the user has not set up yet,
   // so the card adds something instead of repeating the first grid tile.
   const featured = useMemo(() => {
@@ -48,6 +65,7 @@ export const TemplateLibraryScreen: React.FC<TemplateLibraryScreenProps> = ({
 
   const CATEGORY_CHIPS = useMemo(
     () => [
+      ...(hasTasks ? [{ id: MINE, label: t('evesense.inUse.title', { count: quickTasks.length }) }] : []),
       { id: 'all', label: t('evesense.categories.all') },
       { id: 'expense', label: t('evesense.categories.expense') },
       { id: 'inventory', label: t('evesense.categories.inventory') },
@@ -57,7 +75,7 @@ export const TemplateLibraryScreen: React.FC<TemplateLibraryScreenProps> = ({
       { id: 'docs', label: t('evesense.categories.docs') },
       { id: 'archive', label: t('evesense.archive.category') },
     ],
-    [t],
+    [t, hasTasks, quickTasks.length],
   );
 
   const filteredTemplates = useMemo(() => {
@@ -129,6 +147,16 @@ export const TemplateLibraryScreen: React.FC<TemplateLibraryScreenProps> = ({
         ))}
       </AppScrollView>
 
+      {showMine && (
+        <InUseTasks
+          query={searchQuery}
+          onEdit={task =>
+            navigation.navigate('QuickTaskEditor', { templateId: task.templateId, taskId: task.id })
+          }
+          onClear={() => setSearchQuery('')}
+          onAdd={() => setSelectedCategory('all')}
+        />
+      )}
       {selectedCategory === 'all' && !searchQuery.trim() && <WorkflowTemplates />}
       {selectedCategory === 'all' && !searchQuery.trim() && (
         <SceneBanner
@@ -140,7 +168,7 @@ export const TemplateLibraryScreen: React.FC<TemplateLibraryScreenProps> = ({
           onPress={() => navigation.navigate('TemplateDetails', { templateId: featured })}
         />
       )}
-      {displayedTemplates.length === 0 ? (
+      {showMine ? null : displayedTemplates.length === 0 ? (
         <EmptyState
           size="sm"
           title={t('evesense.noTemplatesFound')}
@@ -156,6 +184,7 @@ export const TemplateLibraryScreen: React.FC<TemplateLibraryScreenProps> = ({
         <View style={styles.templateGrid}>
         {displayedTemplates.map(template => {
           const { Icon, category } = templatePresentation(template.id);
+          const used = usageByTemplate.get(template.id) ?? 0;
           return (
             <TemplateTile
               key={template.id}
@@ -170,6 +199,8 @@ export const TemplateLibraryScreen: React.FC<TemplateLibraryScreenProps> = ({
               color={CATEGORY_COLORS[category]}
               input={template.requiredInputs[0]}
               onDevice={template.handler !== 'gateway'}
+              usage={used ? t('evesense.inUse.title', { count: used }) : undefined}
+              onUsagePress={() => setSelectedCategory(MINE)}
               onPress={() =>
                 navigation.navigate('TemplateDetails', {
                   templateId: template.id,

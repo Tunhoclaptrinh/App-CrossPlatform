@@ -19,6 +19,7 @@ export function missingCaptureInput(
   )
     return 'field';
   const practical = PRACTICAL_TEMPLATE_INFO[templateId as PracticalTemplateId];
+  if (practical?.textInstead && hasText) return undefined;
   return practical?.inputs.find(input => !provided(input, capture)) && missingCode(practical.inputs, capture);
 }
 
