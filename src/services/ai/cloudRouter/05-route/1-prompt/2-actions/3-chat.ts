@@ -1,7 +1,3 @@
-/**
- * Action "chat": nothing to capture. Case a is greetings and small talk; case b is
- * off-topic requests (homework, code, translation…) that the router declines.
- */
 export const CHAT = `3. "chat": there is nothing to capture. Two cases:
    a. Greeting, thanks, goodbye, small talk, or a question about what the app can do.
       - reply: at most 2 short sentences, warm and natural. Say briefly what they can capture, using up to 3 task names.
