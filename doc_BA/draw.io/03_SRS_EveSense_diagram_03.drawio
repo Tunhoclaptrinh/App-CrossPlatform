@@ -1,0 +1,150 @@
+<mxGraphModel dx="1447" dy="728" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1680" pageHeight="640" math="0" shadow="0">
+  <root>
+    <mxCell id="0" />
+    <mxCell id="1" parent="0" />
+    <mxCell id="title" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=16;fontStyle=1;fontFamily=Arial;fontColor=#0F172A;" value="SƠ ĐỒ KIẾN TRÚC BỐI CẢNH HỆ THỐNG EVESENSE (MÔ HÌNH 3 PHẦN: ĐIỆN THOẠI - MÁY CHỦ - ĐÍCH LƯU TRỮ)" vertex="1">
+      <mxGeometry height="24" width="1400" x="140" y="10" as="geometry" />
+    </mxCell>
+    <mxCell id="tier1" parent="1" style="swimlane;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#CBD5E1;strokeWidth=1.5;startSize=36;fontStyle=1;fontSize=12;fontColor=#0F172A;fontFamily=Arial;rounded=1;arcSize=3;" value="PHẦN 1: ỨNG DỤNG DI ĐỘNG EVESENSE (IPHONE / ANDROID)" vertex="1">
+      <mxGeometry height="570" width="370" x="60" y="90" as="geometry" />
+    </mxCell>
+    <mxCell id="c1" parent="tier1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#334155;strokeWidth=1.5;fontSize=11;fontFamily=Arial;fontColor=#0F172A;" value="Khung ngắm chụp ảnh tự nắn viền &amp;amp; OCR bóc tách" vertex="1">
+      <mxGeometry height="48" width="330" x="20" y="48" as="geometry" />
+    </mxCell>
+    <mxCell id="c2" parent="tier1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#334155;strokeWidth=1.5;fontSize=11;fontFamily=Arial;fontColor=#0F172A;" value="Nút bấm thu âm giọng nói chuyển văn bản tức thì" vertex="1">
+      <mxGeometry height="48" width="330" x="20" y="112" as="geometry" />
+    </mxCell>
+    <mxCell id="c3" parent="tier1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#334155;strokeWidth=1.5;fontSize=11;fontFamily=Arial;fontColor=#0F172A;" value="Cảm biến lắc máy phát lệnh thông tin khẩn cấp" vertex="1">
+      <mxGeometry height="48" width="330" x="20" y="176" as="geometry" />
+    </mxCell>
+    <mxCell id="c4" parent="tier1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#334155;strokeWidth=1.5;fontStyle=1;fontSize=11;fontFamily=Arial;fontColor=#0F172A;" value="Bộ tự động chọn xử lý nhanh tại chỗ hoặc gọi AI" vertex="1">
+      <mxGeometry height="48" width="330" x="20" y="240" as="geometry" />
+    </mxCell>
+    <mxCell id="c5" parent="tier1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#334155;strokeWidth=1.5;fontStyle=1;fontSize=11;fontFamily=Arial;fontColor=#0F172A;" value="Mã hóa đầu cuối AES-256 &amp;amp; Ký số toàn vẹn HMAC" vertex="1">
+      <mxGeometry height="48" width="330" x="20" y="304" as="geometry" />
+    </mxCell>
+    <mxCell id="c8" parent="tier1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#334155;strokeWidth=1.5;fontSize=11;fontFamily=Arial;fontColor=#0F172A;" value="Màn hình xem lại 2 giây trước khi lưu / gửi" vertex="1">
+      <mxGeometry height="48" width="330" x="20" y="368" as="geometry" />
+    </mxCell>
+    <mxCell id="c7" parent="tier1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#334155;strokeWidth=1.5;fontSize=11;fontFamily=Arial;fontColor=#0F172A;" value="Hàng đợi tự lưu tạm &amp;amp; gửi bù khi mất sóng (Offline)" vertex="1">
+      <mxGeometry height="48" width="330" x="20" y="432" as="geometry" />
+    </mxCell>
+    <mxCell id="c6" parent="tier1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#334155;strokeWidth=1.5;fontSize=11;fontFamily=Arial;fontColor=#0F172A;" value="Cài đặt thiết bị &amp;amp; Kho bảo mật an toàn (Local Vault)" vertex="1">
+      <mxGeometry height="48" width="330" x="20" y="496" as="geometry" />
+    </mxCell>
+    <mxCell id="tier2" parent="1" style="swimlane;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#CBD5E1;strokeWidth=1.5;startSize=36;fontStyle=1;fontSize=12;fontColor=#0F172A;fontFamily=Arial;rounded=1;arcSize=3;" value="PHẦN 2: MÁY CHỦ TIẾP NHẬN TẠI VĂN PHÒNG (GATEWAY &amp;amp; QUẢN TRỊ)" vertex="1">
+      <mxGeometry height="570" width="370" x="580" y="90" as="geometry" />
+    </mxCell>
+    <mxCell id="g1" parent="tier2" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#334155;strokeWidth=1.5;fontStyle=1;fontSize=11;fontFamily=Arial;fontColor=#0F172A;" value="Cổng tiếp nhận gói tin an toàn 24/7 (HTTPS Gateway)" vertex="1">
+      <mxGeometry height="52" width="330" x="20" y="48" as="geometry" />
+    </mxCell>
+    <mxCell id="g2" parent="tier2" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#334155;strokeWidth=1.5;fontSize=11;fontFamily=Arial;fontColor=#0F172A;" value="Kiểm tra độ trễ gói tin (Timestamp &amp;lt; 5 phút)" vertex="1">
+      <mxGeometry height="52" width="330" x="20" y="118" as="geometry" />
+    </mxCell>
+    <mxCell id="g3" parent="tier2" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#334155;strokeWidth=1.5;fontSize=11;fontFamily=Arial;fontColor=#0F172A;" value="Bộ đệm Nonce 5 phút chống gửi lặp dữ liệu" vertex="1">
+      <mxGeometry height="52" width="330" x="20" y="188" as="geometry" />
+    </mxCell>
+    <mxCell id="g4" parent="tier2" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#334155;strokeWidth=1.5;fontStyle=1;fontSize=11;fontFamily=Arial;fontColor=#0F172A;" value="Động cơ giải mã an toàn AES-256 &amp;amp; Kiểm tra HMAC" vertex="1">
+      <mxGeometry height="52" width="330" x="20" y="258" as="geometry" />
+    </mxCell>
+    <mxCell id="g5" parent="tier2" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#334155;strokeWidth=1.5;fontStyle=1;fontSize=11;fontFamily=Arial;fontColor=#0F172A;" value="Bộ phân luồng dữ liệu tự động (Forwarder Engine)" vertex="1">
+      <mxGeometry height="52" width="330" x="20" y="328" as="geometry" />
+    </mxCell>
+    <mxCell id="g6" parent="tier2" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#334155;strokeWidth=1.5;fontSize=11;fontFamily=Arial;fontColor=#0F172A;" value="Quản lý mã mời ghép nối thiết bị (INV-XXXX)" vertex="1">
+      <mxGeometry height="52" width="330" x="20" y="398" as="geometry" />
+    </mxCell>
+    <mxCell id="g7" parent="tier2" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#334155;strokeWidth=1.5;fontSize=11;fontFamily=Arial;fontColor=#0F172A;" value="Trang web quản trị thiết bị &amp;amp; Khóa máy từ xa" vertex="1">
+      <mxGeometry height="52" width="330" x="20" y="468" as="geometry" />
+    </mxCell>
+    <mxCell id="flow_g1_g2" edge="1" parent="tier2" source="g1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#64748B;strokeWidth=1.2;endArrow=blockThin;endFill=1;endSize=5;" target="g2">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="flow_g2_g3" edge="1" parent="tier2" source="g2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#64748B;strokeWidth=1.2;endArrow=blockThin;endFill=1;endSize=5;" target="g3">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="flow_g3_g4" edge="1" parent="tier2" source="g3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#64748B;strokeWidth=1.2;endArrow=blockThin;endFill=1;endSize=5;" target="g4">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="flow_g4_g5" edge="1" parent="tier2" source="g4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#64748B;strokeWidth=1.2;endArrow=blockThin;endFill=1;endSize=5;" target="g5">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="flow_g7_g6" edge="1" parent="tier2" source="g7" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#64748B;strokeWidth=1.2;endArrow=blockThin;endFill=1;endSize=5;" target="g6">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="tier3" parent="1" style="swimlane;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#CBD5E1;strokeWidth=1.5;startSize=36;fontStyle=1;fontSize=12;fontColor=#0F172A;fontFamily=Arial;rounded=1;arcSize=3;" value="PHẦN 3: HỆ THỐNG ĐÍCH &amp;amp; ĐỒNG BỘ DỮ LIỆU (DESTINATIONS &amp;amp; CLOUD)" vertex="1">
+      <mxGeometry height="570" width="370" x="1100" y="90" as="geometry" />
+    </mxCell>
+    <mxCell id="d_personal" parent="tier3" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#334155;strokeWidth=1.5;fontStyle=1;fontSize=11;fontFamily=Arial;fontColor=#0F172A;" value="Kho dữ liệu cá nhân" vertex="1">
+      <mxGeometry height="56" width="330" x="20" y="48" as="geometry" />
+    </mxCell>
+    <mxCell id="d_subscription" parent="tier3" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#334155;strokeWidth=1.5;fontSize=11;fontFamily=Arial;fontColor=#0F172A;" value="Quản lý hạn dùng thuê bao &amp;amp; Bản quyền Pro" vertex="1">
+      <mxGeometry height="56" width="330" x="20" y="128" as="geometry" />
+    </mxCell>
+    <mxCell id="d_n8n" parent="tier3" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#334155;strokeWidth=1.5;fontSize=11;fontFamily=Arial;fontColor=#0F172A;" value="Quy trình tự động hóa nghiệp vụ nội bộ (n8n)" vertex="1">
+      <mxGeometry height="56" width="330" x="20" y="208" as="geometry" />
+    </mxCell>
+    <mxCell id="d_ai_ocr" parent="tier3" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#334155;strokeWidth=1.5;fontStyle=1;fontSize=11;fontFamily=Arial;fontColor=#0F172A;" value="Dịch vụ AI Multimodal &amp;amp; Bóc tách OCR nâng cao" vertex="1">
+      <mxGeometry height="56" width="330" x="20" y="288" as="geometry" />
+    </mxCell>
+    <mxCell id="d_enterprise" parent="tier3" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#334155;strokeWidth=1.5;fontStyle=1;fontSize=11;fontFamily=Arial;fontColor=#0F172A;" value="Kho dữ liệu chung doanh nghiệp" vertex="1">
+      <mxGeometry height="56" width="330" x="20" y="368" as="geometry" />
+    </mxCell>
+    <mxCell id="d_audit_log" parent="tier3" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#334155;strokeWidth=1.5;fontSize=11;fontFamily=Arial;fontColor=#0F172A;" value="Nhật ký giám sát an ninh &amp;amp; Cảnh báo xâm nhập" vertex="1">
+      <mxGeometry height="56" width="330" x="20" y="448" as="geometry" />
+    </mxCell>
+    <mxCell id="conn_personal" edge="1" parent="1" source="tier1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=1.5;fontColor=#0F172A;fontSize=10;fontFamily=Arial;fontStyle=0;labelBackgroundColor=#FFFFFF;labelBorderColor=none;endArrow=blockThin;endFill=1;endSize=6;" target="tier3" value="">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint y="-13" as="offset" />
+        <Array as="points">
+          <mxPoint x="245" y="68" />
+          <mxPoint x="1285" y="68" />
+        </Array>
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="conn_e2ee" edge="1" parent="1" source="c5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=1.5;fontColor=#0F172A;fontSize=10;fontFamily=Arial;fontStyle=0;labelBackgroundColor=#FFFFFF;labelBorderColor=none;endArrow=blockThin;endFill=1;endSize=6;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="g1" value="Gói tin mã hóa AES-256 &amp;amp; Ký số HMAC">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint y="-13" as="offset" />
+        <Array as="points">
+          <mxPoint x="505" y="418" />
+          <mxPoint x="505" y="164" />
+        </Array>
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="conn_ai_ocr" edge="1" parent="1" source="g4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=1.5;fontColor=#0F172A;fontSize=10;fontFamily=Arial;fontStyle=0;labelBackgroundColor=#FFFFFF;labelBorderColor=none;endArrow=blockThin;endFill=1;endSize=6;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="d_ai_ocr" value="Bóc tách AI Multimodal / OCR">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint y="-13" as="offset" />
+        <Array as="points">
+          <mxPoint x="990" y="374" />
+          <mxPoint x="990" y="406" />
+        </Array>
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="conn_forward_erp" edge="1" parent="1" source="g5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=1.5;fontColor=#0F172A;fontSize=10;fontFamily=Arial;fontStyle=0;labelBackgroundColor=#FFFFFF;labelBorderColor=none;endArrow=blockThin;endFill=1;endSize=6;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="d_enterprise" value="Tự động điền dòng vào kho dữ liệu công ty">
+      <mxGeometry relative="1" x="-0.1121" as="geometry">
+        <mxPoint as="offset" />
+        <Array as="points">
+          <mxPoint x="1025" y="444" />
+          <mxPoint x="1025" y="486" />
+        </Array>
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="conn_forward_n8n" edge="1" parent="1" source="g5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=1.5;fontColor=#0F172A;fontSize=10;fontFamily=Arial;fontStyle=0;labelBackgroundColor=#FFFFFF;labelBorderColor=none;endArrow=blockThin;endFill=1;endSize=6;exitX=1;exitY=0.25;entryX=0;entryY=0.5;" target="d_n8n" value="Phân luồng Webhook n8n">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint y="-13" as="offset" />
+        <Array as="points">
+          <mxPoint x="1065" y="431" />
+          <mxPoint x="1065" y="326" />
+        </Array>
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="conn_admin_loop" edge="1" parent="1" source="g7" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=1.5;dashed=1;dashPattern=4 4;fontColor=#0F172A;fontSize=10;fontFamily=Arial;fontStyle=0;labelBackgroundColor=#FFFFFF;labelBorderColor=none;endArrow=blockThin;endFill=1;endSize=6;exitX=0.5;exitY=1;entryX=0.5;entryY=1;" target="c6" value="Cấp mã mời INV-XXXX &amp;amp; Lệnh khóa máy từ xa">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint y="-13" as="offset" />
+        <Array as="points">
+          <mxPoint x="765" y="680" />
+          <mxPoint x="245" y="680" />
+        </Array>
+      </mxGeometry>
+    </mxCell>
+  </root>
+</mxGraphModel>
