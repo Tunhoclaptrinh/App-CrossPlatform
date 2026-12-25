@@ -1,9 +1,12 @@
 import type { TFunction } from 'i18next';
 import { INTENT_TEMPLATES, MONEY_KEYS, MONEY_TEMPLATES } from '@/services/ai/onDevice/preprocess';
-import type { RouterFieldSpec, RouterTaskSpec } from '@/services/ai/cloudRouter';
+import { templateForm } from '@/services/evesense/workflowForm';
 import type { InferredIntent, QuickTask } from '@/types/evesense';
-import { profileTemplateId } from '../../useSensingProfiles';
-import { templateForm } from './chat/workflowForm';
+import type { RouterFieldSpec, RouterTaskSpec } from '../05-route/2-request';
+
+/** The template behind a capture profile (the incident profile files a field report). */
+export const profileTemplateId = (profileId: InferredIntent) =>
+  profileId === 'incident' ? 'field_report' : profileId;
 
 /** The family a template belongs to, as the router sees it; otherwise the template id itself. */
 export function routerTaskKind(templateId: string): string {

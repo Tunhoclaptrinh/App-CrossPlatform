@@ -14,7 +14,7 @@ import * as captureTools from '@/services/device/captureTools';
 import * as nativeMedia from '@/services/evesense/nativeMedia';
 import { captureDrafts } from '@/services/evesense/captureDrafts';
 import type { QuickTask } from '@/types/evesense';
-import { templateForm } from '@/screens/EveSenseHome/components/MultimodalDialogueSheet/chat/workflowForm';
+import { templateForm } from '@/services/evesense/workflowForm';
 import { switchTemplateForm } from '@/screens/EveSenseHome/components/MultimodalDialogueSheet/chat/photoFields';
 
 const PHOTO = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/fFoAAAAASUVORK5CYII=';

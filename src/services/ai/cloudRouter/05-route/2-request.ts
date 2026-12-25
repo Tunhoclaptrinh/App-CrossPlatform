@@ -6,7 +6,9 @@
  * photo, the audio or any connection detail.
  */
 import { maskSensitive } from '@/services/evesense/captureText';
-import { ROUTER_MODEL, ROUTER_SYSTEM_PROMPT, routerResponseSchema } from './prompt';
+import { ROUTER_MODEL, ROUTER_PROMPT } from './1-prompt';
+import { routerResponseSchema } from './3-schema';
+import { formatMessages } from '../shared/template';
 
 export const ROUTER_URL = 'https://api.openai.com/v1/chat/completions';
 export const ROUTER_MODEL_URL = `https://api.openai.com/v1/models/${ROUTER_MODEL}`;
@@ -62,6 +64,10 @@ export interface RouterRequestInput {
   conversation?: RouterTurn[];
   /** What was sent just before in this chat, so a correction of it can be recognised. */
   previous?: RouterPrevious;
+  /** Earlier messages of this chat (already sent to a workflow), read by the rewrite step only. */
+  history?: RouterTurn[];
+  /** The rewrite step's standalone version of `text`; filled by routeWithCloud, null when there is none. */
+  rewrittenText?: string | null;
   appLanguage: 'vi' | 'en';
   /** Replaceable for tests; the phone's clock and time zone are the user's. */
   now?: Date;
@@ -79,7 +85,7 @@ export function localToday(now: Date = new Date()) {
 
 const clip = (text: string, limit: number) => maskSensitive(text.trim()).slice(0, limit);
 
-/** The JSON object described in the prompt's INPUT section. */
+/** The values for the router's human template ({today}, {tasks}, {capture}…). */
 export function routerUserPayload(input: RouterRequestInput) {
   const ids = new Set(input.tasks.map(task => task.id));
   return {
@@ -98,6 +104,7 @@ export function routerUserPayload(input: RouterRequestInput) {
       photo_text: clip(input.photoText ?? '', MAX_PHOTO_TEXT),
       has_photo: Boolean(input.hasPhoto),
       has_audio: Boolean(input.hasAudio),
+      rewritten_text: input.rewrittenText ? clip(input.rewrittenText, MAX_TEXT) : null,
     },
     conversation: (input.conversation ?? [])
       .slice(-ROUTER_MAX_TURNS)
@@ -121,10 +128,7 @@ export function buildRouterRequest(input: RouterRequestInput) {
       temperature: 0,
       max_tokens: ROUTER_MAX_TOKENS,
       response_format: { type: 'json_schema' as const, json_schema: routerResponseSchema(input.tasks.map(task => task.id)) },
-      messages: [
-        { role: 'system' as const, content: ROUTER_SYSTEM_PROMPT },
-        { role: 'user' as const, content: JSON.stringify(routerUserPayload(input)) },
-      ],
+      messages: formatMessages(ROUTER_PROMPT, routerUserPayload(input)),
     },
   };
 }
@@ -132,7 +136,9 @@ export function buildRouterRequest(input: RouterRequestInput) {
 /** A short, stable hash of the request content, for the per-capture cache. */
 export function routerCacheKey(input: RouterRequestInput): string {
   // The date is part of it: "mai" means another day tomorrow.
-  const text = JSON.stringify(routerUserPayload(input));
+  // The history is part of it too: the same words can be rewritten differently after another send.
+  const history = (input.history ?? []).map(turn => [turn.role, clip(turn.text, MAX_TURN_TEXT)]);
+  const text = JSON.stringify([routerUserPayload({ ...input, rewrittenText: null }), history]);
   let hash = 7;
   for (let index = 0; index < text.length; index += 1) hash = (hash * 31 + text.charCodeAt(index)) % 4294967291;
   return `${hash.toString(36)}:${text.length}`;

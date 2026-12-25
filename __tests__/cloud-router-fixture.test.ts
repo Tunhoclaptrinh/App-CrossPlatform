@@ -1,5 +1,9 @@
 import fixture from './fixtures/router-cases.json';
 import { buildRouterRequest, ROUTER_PROMPT_VERSION, type RouterTaskSpec } from '@/services/ai/cloudRouter';
+import { parseHuman, REWRITE_PROMPT, ROUTER_PROMPT } from '@/services/ai/cloudRouter';
+/** The filled human message back to its values (router or rewrite template). */
+const readUser = (content: string): any => parseHuman(ROUTER_PROMPT, content) ?? parseHuman(REWRITE_PROMPT, content);
+
 
 type Case = {
   id: string;
@@ -41,6 +45,6 @@ test('every case builds a valid request with the app builder', () => {
   }));
   for (const item of fixture.cases as Case[]) {
     const { body } = buildRouterRequest({ tasks, text: item.text, photoText: item.photo_text, hasPhoto: item.has_photo, appLanguage: 'vi' });
-    expect(JSON.parse(body.messages[1].content).capture.text).toBeDefined();
+    expect(readUser(body.messages[1].content).capture.text).toBeDefined();
   }
 });

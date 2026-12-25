@@ -2,7 +2,7 @@ import {
   captureFieldsError, captureFieldValues, fieldError, hasCaptureFieldContent,
   MAX_CAPTURE_FIELDS, maskWorkflowField, mergeCaptureFields, parseWorkflowFields,
 } from '@/services/evesense/workflowFields';
-import { templateForm } from '@/screens/EveSenseHome/components/MultimodalDialogueSheet/chat/workflowForm';
+import { templateForm } from '@/services/evesense/workflowForm';
 import { missingCaptureInput } from '@/screens/EveSenseHome/captureRequirements';
 
 it('reads typed values, missing fields and choices without inferring form fields from prose', () => {

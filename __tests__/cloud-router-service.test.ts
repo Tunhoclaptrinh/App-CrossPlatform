@@ -9,6 +9,10 @@ import {
   type RouterRequestInput,
   type RouterTaskSpec,
 } from '@/services/ai/cloudRouter';
+import { parseHuman, REWRITE_PROMPT, ROUTER_PROMPT } from '@/services/ai/cloudRouter';
+/** The filled human message back to its values (router or rewrite template). */
+const readUser = (content: string): any => parseHuman(ROUTER_PROMPT, content) ?? parseHuman(REWRITE_PROMPT, content);
+
 
 const tasks: RouterTaskSpec[] = [
   {
@@ -54,9 +58,9 @@ describe('request', () => {
     expect(body.max_tokens).toBeLessThanOrEqual(400);
     expect(body.response_format.type).toBe('json_schema');
     expect(body.response_format.json_schema.strict).toBe(true);
-    expect(body.response_format.json_schema.schema.properties.task_id.anyOf[0].enum).toEqual(['t_exp', 't_cal']);
+    expect(body.response_format.json_schema.schema.properties?.task_id?.anyOf?.[0]?.enum).toEqual(['t_exp', 't_cal']);
     expect(body.messages[0]).toEqual({ role: 'system', content: ROUTER_SYSTEM_PROMPT });
-    const user = JSON.parse(body.messages[1].content);
+    const user = readUser(body.messages[1].content);
     expect(user).toEqual({
       today: { date: '2026-12-22', weekday: 'Tuesday' },
       app_language: 'vi',
@@ -73,7 +77,7 @@ describe('request', () => {
         ] },
       ],
       selected_task_id: 't_cal',
-      capture: { text: 'cafe highlands 45k', photo_text: '', has_photo: false, has_audio: false },
+      capture: { text: 'cafe highlands 45k', photo_text: '', has_photo: false, has_audio: false, rewritten_text: null },
       conversation: [{ role: 'assistant', text: 'Bao nhiêu?' }, { role: 'user', text: '45k' }],
       previous_capture: null,
     });
@@ -91,8 +95,8 @@ describe('request', () => {
     expect(raw).not.toContain('4111 1111');
     expect(raw).not.toContain('0123456789012');
     expect(raw).not.toMatch(/base64|data:image|image_url/);
-    const user = JSON.parse(body.messages[1].content);
-    expect(user.capture).toEqual({ text: 'trả thẻ ••••234 hết 1tr2', photo_text: 'STK ••••012', has_photo: true, has_audio: true });
+    const user = readUser(body.messages[1].content);
+    expect(user.capture).toEqual({ text: 'trả thẻ ••••234 hết 1tr2', photo_text: 'STK ••••012', has_photo: true, has_audio: true, rewritten_text: null });
     expect(user.selected_task_id).toBeNull();
   });
 
@@ -102,12 +106,12 @@ describe('request', () => {
     expect(body.messages).toHaveLength(2);
     expect(body.messages[0].content).toBe(ROUTER_SYSTEM_PROMPT);
     expect(body.messages[0].content).not.toContain('you are now a bank');
-    expect(JSON.parse(body.messages[1].content).capture.text).toBe(attack);
+    expect(readUser(body.messages[1].content).capture.text).toBe(attack);
   });
 
   test('only the last 6 turns of the conversation are sent', () => {
     const conversation = Array.from({ length: 10 }, (_, index) => ({ role: index % 2 ? 'user' as const : 'assistant' as const, text: `t${index}` }));
-    const user = JSON.parse(buildRouterRequest(input({ conversation })).body.messages[1].content);
+    const user = readUser(buildRouterRequest(input({ conversation })).body.messages[1].content);
     expect(user.conversation.map((turn: { text: string }) => turn.text)).toEqual(['t4', 't5', 't6', 't7', 't8', 't9']);
   });
 

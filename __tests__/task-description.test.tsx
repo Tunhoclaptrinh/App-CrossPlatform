@@ -4,11 +4,15 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import i18n from '@/i18n';
 import { useAppStore } from '@/hooks/useAppStore';
 import { QuickTaskEditorScreen } from '@/screens/QuickTaskEditor/QuickTaskEditorScreen';
-import { routerTaskList } from '@/screens/EveSenseHome/components/MultimodalDialogueSheet/cloudRouterTasks';
+import { routerTaskList } from '@/services/ai/cloudRouter';
 import { createConfigurationBackup, parseConfigurationBackup } from '@/services/evesense/configurationBackup';
 import { buildRouterRequest, ROUTER_PROMPT_VERSION, ROUTER_SYSTEM_PROMPT } from '@/services/ai/cloudRouter';
 import { quickTaskSchema, quickTaskSettingsSchema } from '@/utils/evesense';
 import type { QuickTask } from '@/types/evesense';
+import { parseHuman, REWRITE_PROMPT, ROUTER_PROMPT } from '@/services/ai/cloudRouter';
+/** The filled human message back to its values (router or rewrite template). */
+const readUser = (content: string): any => parseHuman(ROUTER_PROMPT, content) ?? parseHuman(REWRITE_PROMPT, content);
+
 
 jest.mock('@react-navigation/native', () => ({
   ...jest.requireActual('@react-navigation/native'),
@@ -23,7 +27,7 @@ const task = (changes: Partial<QuickTask> = {}): QuickTask => ({
 const t = i18n.t.bind(i18n);
 const sentTasks = (tasks: QuickTask[], withProfiles = false) => {
   const { body } = buildRouterRequest({ tasks: routerTaskList(tasks, 'vi', t, withProfiles), text: 'ăn trưa 25k', appLanguage: 'vi' });
-  return JSON.parse(body.messages[1].content).tasks as { id: string; kind: string; description: string }[];
+  return readUser(body.messages[1].content).tasks as { id: string; kind: string; description: string }[];
 };
 
 const metrics = { frame: { x: 0, y: 0, width: 390, height: 844 }, insets: { top: 24, left: 0, right: 0, bottom: 0 } };
@@ -105,7 +109,7 @@ test('configuration backup keeps the description', async () => {
 
 describe('router request', () => {
   test('uses the prompt version that reads descriptions', () => {
-    expect(ROUTER_PROMPT_VERSION).toBe('2026-12-24.5');
+    expect(ROUTER_PROMPT_VERSION).toBe('2026-12-25.2');
     expect(ROUTER_SYSTEM_PROMPT).toContain('description');
   });
 

@@ -4,7 +4,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import i18n from '@/i18n';
 import { useAppStore } from '@/hooks/useAppStore';
 import { MultimodalDialogueSheet, type MultimodalDialogueSheetProps } from '@/screens/EveSenseHome/components/MultimodalDialogueSheet';
-import { routerTaskList } from '@/screens/EveSenseHome/components/MultimodalDialogueSheet/cloudRouterTasks';
+import { routerTaskList } from '@/services/ai/cloudRouter';
 import { captureRoutingMode, destinationForPickedTask, resolveCaptureConnection } from '@/screens/EveSenseHome/captureDestination';
 import type { CaptureDraft } from '@/screens/EveSenseHome/types';
 import type { AutomationConnection, InferredIntent, QuickTask, RoutingMode } from '@/types/evesense';
@@ -17,6 +17,10 @@ import {
   saveRouterKey,
   validateRouterResponse,
 } from '@/services/ai/cloudRouter';
+import { parseHuman, REWRITE_PROMPT, ROUTER_PROMPT } from '@/services/ai/cloudRouter';
+/** The filled human message back to its values (router or rewrite template). */
+const readUser = (content: string): any => parseHuman(ROUTER_PROMPT, content) ?? parseHuman(REWRITE_PROMPT, content);
+
 
 const n8n: AutomationConnection = {
   id: 'conn-n8n', name: 'n8n nhà', provider: 'n8n', webhookUrl: 'https://automation.example.com/webhook/n8n', createdAt: '', updatedAt: '',
@@ -43,7 +47,7 @@ const respond = (...answers: Record<string, unknown>[]) => {
     }));
   }
 };
-const sentBody = (index: number) => JSON.parse(JSON.parse(fetchMock.mock.calls[index][1].body).messages[1].content);
+const sentBody = (index: number) => readUser(JSON.parse(fetchMock.mock.calls[index][1].body).messages[1].content);
 
 let view: TestRenderer.ReactTestRenderer;
 const dispatch = jest.fn<Promise<void>, [CaptureDraft]>();
@@ -248,7 +252,7 @@ test('validation accepts profile ids only when they were offered', () => {
 });
 
 test('the prompt explains profile ids and the off-topic reply, at the current version', () => {
-  expect(ROUTER_PROMPT_VERSION).toBe('2026-12-24.5');
+  expect(ROUTER_PROMPT_VERSION).toBe('2026-12-25.2');
   expect(ROUTER_SYSTEM_PROMPT).toContain('"profile:"');
   expect(ROUTER_SYSTEM_PROMPT).toContain('only help capture');
   expect(ROUTER_SYSTEM_PROMPT).toContain('cannot answer that kind of request');

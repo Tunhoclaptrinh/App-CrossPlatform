@@ -40,7 +40,20 @@ import {
 } from '@/services/ai/onDevice/preprocess';
 import { speak } from '@/services/device';
 import type { RouterDecision, RouterFailureReason, RouterOption, RouterPrevious } from '@/services/ai/cloudRouter';
-import { readRouterKey, routeWithCloud } from '@/services/ai/cloudRouter';
+import {
+  chatHistory,
+  profileLabel,
+  profileOfTaskId,
+  profileTaskId,
+  profileTemplateId,
+  readRouterKey,
+  REWRITE_MAX_HISTORY,
+  routeWithCloud,
+  routerTaskList,
+  SKIPPED_ANSWER,
+  useCloudRouter,
+  type RouterProfile,
+} from '@/services/ai/cloudRouter';
 import {
   editImage,
   hasCaptureTools,
@@ -101,7 +114,7 @@ import { DiscardDialog } from './chat/DiscardDialog';
 import { EmptyState, type TileId } from './chat/EmptyState';
 import { FieldPanel, MAX_CUSTOM_FIELDS, type EditableField } from './chat/FieldPanel';
 import { WorkflowFieldPanel } from './chat/WorkflowFieldPanel';
-import { templateForm } from './chat/workflowForm';
+import { templateForm } from '@/services/evesense/workflowForm';
 import { changePhotoForm, clearPhotoAmount, switchTemplateForm } from './chat/photoFields';
 import { AttachPanel, type AttachAction, type AttachView } from './chat/AttachPanel';
 import { SendPanel } from './chat/SendPanel';
@@ -110,9 +123,6 @@ import { HistoryPanel, useSavedCaptures } from './chat/HistoryPanel';
 import { PhotoEditor } from './chat/PhotoEditor';
 import { PastTurns, Suggestions, TypingBubble } from './chat/Thread';
 import { AnalyzingStatus, LocalQuestion, RouterPickedLine } from './chat/LocalQuestion';
-import { profileLabel, profileOfTaskId, profileTaskId, routerTaskList, type RouterProfile } from './cloudRouterTasks';
-import { profileTemplateId } from '../../useSensingProfiles';
-import { SKIPPED_ANSWER, useCloudRouter } from './useCloudRouter';
 import { localeTag } from '@/utils/localeTag';
 
 type PanelState = 'attach' | 'send' | 'options' | 'history' | 'editor' | { field: EditableField; index?: number } | { workflowKey: string } | null;
@@ -511,6 +521,8 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
   // While the workflow waits for an answer, the reply belongs to it: the router does not read again.
   // Once a capture has gone out, the router's part is over: it reads a new capture only.
   const workflowAsking = (Boolean(question) && !completed) || asks.length > 0 || isTransmitting;
+  // The rewrite step reads the last messages of this chat that already went to a workflow.
+  const routerHistory = useMemo(() => chatHistory(turns, REWRITE_MAX_HISTORY), [turns]);
   const routerInput = useMemo(
     () => (!busy && !workflowAsking && (committedText || ocrText.trim())
       ? {
@@ -521,10 +533,11 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
         hasPhoto: Boolean(attachment),
         hasAudio,
         previous: lastSent,
+        history: routerHistory,
         appLanguage: i18n.language.startsWith('en') ? 'en' as const : 'vi' as const,
       }
       : undefined),
-    [busy, workflowAsking, committedText, ocrText, routerTasks, selectedRouterTask, attachment, hasAudio, lastSent, i18n.language],
+    [busy, workflowAsking, committedText, ocrText, routerTasks, selectedRouterTask, attachment, hasAudio, lastSent, routerHistory, i18n.language],
   );
   const routerFieldLabel = (taskId: string | null, key: string) =>
     routerTasks.find(task => task.id === taskId)?.fields.find(field => field.key === key)?.label ?? key;

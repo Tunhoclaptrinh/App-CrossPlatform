@@ -27,13 +27,30 @@ Quản lý thiết bị theo Gateway và đặc tả trong `doc_BA/07_API_Data_E
 - Chỉ Cloud AI và Hybrid, không bao giờ "Trên thiết bị"; chỉ đọc nội dung đã chốt
   (dòng đã thêm, chữ ảnh, câu trả lời), không đọc chữ đang gõ. Chi tiết:
   `docs/eveSense/BO_CHON_LUONG_GPT4O_MINI.md`.
-- Prompt chỉ sửa ở `cloudRouter/prompt.ts`, đổi chữ thì tăng `ROUTER_PROMPT_VERSION`.
-  Mọi câu trả lời qua `validate.ts`; chọn tác vụ đi qua `onPickTask` như người dùng tự
+- `src/services/ai/cloudRouter/` chia thư mục đánh số theo thứ tự tin nhắn đi qua: `01-app`, `02-input`,
+  `03-graph`, `04-rewrite`, `05-route`, `shared` (bản đồ ở `cloudRouter/README.md`). File mới đặt đúng bước
+  và giữ số thứ tự.
+- Prompt nằm ở `cloudRouter/05-route/1-prompt/`, mỗi mục một file đánh số (`1-role`, `2-actions/1-route|2-ask|3-chat|4-none`,
+  `3-corrections`, `4-rules`, `5-examples`, `6-human`), `index.ts` ghép theo thứ tự số. Đổi chữ thì tăng
+  `ROUTER_PROMPT_VERSION` và mã băm trong `__tests__/cloud-router-schema.test.ts`.
+- Câu trả lời của router khai báo một lần bằng zod ở `cloudRouter/05-route/3-schema.ts` (như response model của
+  FastAPI): từ đó sinh kiểu `RouterResponse`, JSON schema strict gửi OpenAI và bước đọc câu trả lời.
+  Thêm/bớt trường chỉ sửa ở đó; luật nghĩa (bằng chứng, độ tự tin, lời sửa) vẫn ở `05-route/4-validate.ts`.
+- Mọi logic AI của bộ chọn luồng nằm trong `src/services/ai/cloudRouter/`: prompt, bước viết lại câu,
+  schema, gọi OpenAI, kiểm tra câu trả lời, key, danh sách luồng (`02-input/tasks.ts`), lịch sử chat (`02-input/history.ts`)
+  và hook `useCloudRouter`. Màn hình chỉ giữ giao diện (`CloudRouterPanel`, màn chat).
+- Prompt dùng template (`cloudRouter/shared/template.ts`): `system` cố định, dữ liệu mỗi lần gọi điền vào
+  `{placeholder}` của tin human (dạng JSON), không bao giờ điền vào system. Luồng chạy bằng đồ thị
+  `cloudRouter/03-graph/` (StateGraph tự viết, API giống LangGraph): thêm bước mới là thêm node và cạnh.
+- Bước viết lại câu (`cloudRouter/04-rewrite/`) chạy trước router khi đoạn chat có tin trước (tối đa 15 tin,
+  lấy bằng `chatHistory`). Câu viết lại chỉ để hiểu ý, không bao giờ là bằng chứng điền trường; đổi chữ
+  prompt viết lại thì tăng `REWRITE_PROMPT_VERSION` và mã băm trong `__tests__/cloud-router-rewrite.test.ts`.
+  Mọi câu trả lời qua `05-route/4-validate.ts`; chọn tác vụ đi qua `onPickTask` như người dùng tự
   chọn; điền trường bằng `mergeCaptureFields(..., false)`; không gọi hàm gửi.
 - Key OpenAI chỉ trong vault (`routerKey.ts`), store chỉ giữ `cloudRouterEnabled`.
 - Mỗi tác vụ có `description` ("Dùng khi nào", tối đa 200 ký tự) và router luôn nhận
   nó: mô tả của người dùng, không có thì tóm tắt mẫu, kiểu có sẵn thì gợi ý chip
-  (`routerTaskDescription` / `profileDescription` trong `cloudRouterTasks.ts`).
+  (`routerTaskDescription` / `profileDescription` trong `cloudRouter/02-input/tasks.ts`).
 
 ## Chat với bộ chọn luồng — 24/12/2026
 
@@ -1187,7 +1204,7 @@ Launcher icon (11/12/2026): the moon-rabbit mascot head on a rose gradient, as a
 
 Form của EveSenseHome lấy các trường từ cấu hình mẫu hoặc phản hồi workflow (`fields`/`data`, `fieldSchema`, `missing`). Dữ liệu có kiểu được kiểm tra ở `services/evesense/workflowFields.ts`; giá trị người dùng đã sửa không bị phản hồi AI sau ghi đè. Chỉ dựng điều khiển khai báo, không thực thi mã hay suy diễn form từ `aiReply`. Giữ các điều kiện ảnh/tệp bắt buộc, xác nhận gửi và biên nhận chỉ đọc. `CaptureFields.workflow` là metadata cục bộ; payload `data.fields` chứa thêm các khóa giá trị đúng kiểu cho workflow, đồng thời giữ trường cũ/custom.
 
-Form mẫu ở `chat/templateFields.json` do `python3 -B scripts/gen_capture_fields.py` sinh từ bảng workflow; dùng `--check` để kiểm tra. Giới hạn 64 trường workflow, 64 trường riêng, 4000 ký tự/giá trị và cấu trúc sâu tối đa 5 lớp. Chi tiết: [hợp đồng và kiểm chứng](eveSense/DYNAMIC_CAPTURE_FIELDS_2026-12-11.md).
+Form mẫu ở `src/services/evesense/templateFields.json` (đọc qua `services/evesense/workflowForm.ts`) do `python3 -B scripts/gen_capture_fields.py` sinh từ bảng workflow; dùng `--check` để kiểm tra. Giới hạn 64 trường workflow, 64 trường riêng, 4000 ký tự/giá trị và cấu trúc sâu tối đa 5 lớp. Chi tiết: [hợp đồng và kiểm chứng](eveSense/DYNAMIC_CAPTURE_FIELDS_2026-12-11.md).
 
 ## Hộp thoại đóng bản nháp trong chat — 11/12/2026
 

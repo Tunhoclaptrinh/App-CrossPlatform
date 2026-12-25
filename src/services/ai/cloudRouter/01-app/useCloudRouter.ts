@@ -1,14 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import {
-  readRouterKey,
-  routeWithCloud,
-  routerCacheKey,
-  ROUTER_MAX_TURNS,
-  type RouterDecision,
-  type RouterFailureReason,
-  type RouterRequestInput,
-  type RouterTurn,
-} from '@/services/ai/cloudRouter';
+import type { RouterFailureReason } from './keyCheck';
+import { routeWithCloud } from '../03-graph';
+import { routerCacheKey, ROUTER_MAX_TURNS, type RouterRequestInput, type RouterTurn } from '../05-route/2-request';
+import { readRouterKey } from './routerKey';
+import type { RouterDecision } from '../05-route/4-validate';
 
 /** Committed content settles for this long before the router is asked. */
 export const CLOUD_ROUTER_DELAY_MS = 600;

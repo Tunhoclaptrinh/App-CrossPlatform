@@ -8,7 +8,7 @@ import { clearRouterKey, readRouterKey, routerKeyHint, saveRouterKey } from '@/s
 import { getNativeCrypto } from '@/services/security/nativeCrypto';
 import { CloudRouterPanel } from '@/screens/EveSenseSettings/components/CloudRouterPanel/CloudRouterPanel';
 
-const fs: { readdirSync(dir: string): string[]; readFileSync(file: string, encoding: 'utf8'): string } = require('fs');
+const fs: { readdirSync(dir: string, options?: { recursive: boolean }): string[]; readFileSync(file: string, encoding: 'utf8'): string } = require('fs');
 const path: { join(...parts: string[]): string } = require('path');
 const SECRET = 'sk-proj-secret-value-9876';
 let view: TestRenderer.ReactTestRenderer;
@@ -85,9 +85,9 @@ test('settings: save shows only the last 4 characters, check reports ok / invali
 test('router code never dispatches a capture', () => {
   const root = path.join((globalThis as unknown as { process: { cwd(): string } }).process.cwd(), 'src');
   const files = [
-    ...fs.readdirSync(path.join(root, 'services/ai/cloudRouter')).map(name => path.join(root, 'services/ai/cloudRouter', name)),
-    path.join(root, 'screens/EveSenseHome/components/MultimodalDialogueSheet/useCloudRouter.ts'),
-    path.join(root, 'screens/EveSenseHome/components/MultimodalDialogueSheet/cloudRouterTasks.ts'),
+    ...fs.readdirSync(path.join(root, 'services/ai/cloudRouter'), { recursive: true })
+      .filter(name => name.endsWith('.ts'))
+      .map(name => path.join(root, 'services/ai/cloudRouter', name)),
   ];
   for (const file of files) expect(fs.readFileSync(file, 'utf8')).not.toMatch(/dispatch|onConfirmDispatch|sendCapture/i);
 });

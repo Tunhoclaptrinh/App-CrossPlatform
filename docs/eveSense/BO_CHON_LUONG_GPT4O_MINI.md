@@ -1,8 +1,36 @@
 # Bộ chọn luồng AI (GPT-4o mini)
 
-Phiên bản prompt: `2026-12-24.5` (`ROUTER_PROMPT_VERSION` trong
-`src/services/ai/cloudRouter/prompt.ts`). Đổi chữ trong prompt thì tăng số này và
-cập nhật `promptVersion` trong `__tests__/fixtures/router-cases.json`.
+Phiên bản prompt: `2026-12-25.2` (bộ chọn luồng) và `2026-12-25.2` (bước viết lại câu, `REWRITE_PROMPT_VERSION`) (`ROUTER_PROMPT_VERSION` trong
+`src/services/ai/cloudRouter/05-route/1-prompt/index.ts`). Đổi chữ trong prompt thì tăng số này, cập nhật
+`promptVersion` trong `__tests__/fixtures/router-cases.json` và mã băm trong
+`__tests__/cloud-router-schema.test.ts`.
+
+## Template và đồ thị (25/12/2026)
+
+- **Template kiểu ChatPromptTemplate** (`shared/template.ts`): mỗi prompt gồm `system` cố định (luật) và `human`
+  có chỗ điền `{today}`, `{tasks}`, `{capture}`… (router, `05-route/1-prompt/6-human.ts`) hoặc `{history}`,
+  `{message}`… (viết lại câu, `04-rewrite/1-prompt.ts`). Chỉ tin human được điền; mỗi giá trị ghi dạng JSON nên
+  chữ người dùng không giả được mục khác. `parseHuman` đọc ngược lại (test, log, script).
+- **Đồ thị kiểu LangGraph** (`03-graph/`): `StateGraph` tự viết (`addNode`, `addEdge`,
+  `addConditionalEdges`, `compile().invoke/run`), vì LangGraph JS cần gói chỉ chạy trên Node. Đồ thị
+  router: `START → (có lịch sử?) → rewrite → (dừng?) → route → END`. State `{ request, rewrittenText,
+  outcome }` đi qua từng node; `runRouterGraph` trả thêm các bước đã chạy.
+
+## Viết lại câu trước khi chọn luồng (25/12/2026)
+
+Khi đoạn chat đã có tin nhắn trước (đã gửi tới workflow), app gọi GPT-4o mini hai lần:
+
+1. **Viết lại câu** (`04-rewrite/`): đọc tối đa 15 tin gần nhất của đoạn chat, các câu hỏi đáp của tin
+   đang gõ và tin mới nhất, viết lại thành một câu tự hiểu được ("mỗi người 20k" → "Sửa khoản đi chơi
+   nhóm 5 người: mỗi người 20k"). Giữ nguyên số tiền, ngày giờ, tên như người dùng viết; không bịa thêm.
+2. **Chọn luồng**: router nhận cả `capture.text` (câu gốc) và `capture.rewritten_text` (câu viết lại,
+   hoặc null). Câu viết lại chỉ để hiểu ý; bằng chứng điền trường vẫn chỉ lấy từ câu gốc, chữ ảnh và
+   câu trả lời của người dùng, nên giá trị chỉ có trong câu viết lại bị bỏ.
+
+Không có tin trước thì không gọi bước viết lại (chỉ 1 lần gọi như cũ). Bước viết lại lỗi mạng, hết giờ
+hay trả sai thì router vẫn chạy với câu gốc; key bị từ chối hoặc người dùng hủy thì dừng luôn. Tin chỉ
+lưu trên máy (`remote: false`) không bao giờ nằm trong lịch sử gửi đi. Mỗi tin có lịch sử tốn thêm một
+lần gọi (khoảng 1 giây và chừng nửa chi phí của lần chọn luồng).
 
 ## Nó làm gì
 
@@ -86,7 +114,7 @@ không có biểu mẫu) dùng `title*`, `date*`, `time`. Trường JSON và có
 
 ## Không tin mô hình
 
-`validate.ts` kiểm lại mọi câu trả lời:
+`05-route/4-validate.ts` kiểm lại mọi câu trả lời:
 
 - `task_id` phải là một tác vụ có trong danh sách đã gửi (tác vụ đã cài hoặc kiểu
   `profile:` được đưa), nếu không thì bỏ; tác vụ bạn đã chọn luôn được giữ.
@@ -142,23 +170,30 @@ Bộ ca thử: `__tests__/fixtures/router-cases.json` (chi tiêu "45k", "1tr2", 
 OPENAI_API_KEY=sk-... node scripts/eval-router.mjs
 ```
 
-Cần Node 22.18+ hoặc 23.6+ (đọc thẳng `prompt.ts`). Script gửi từng ca với đúng
+Cần Node 22.18+ hoặc 23.6+ (đọc thẳng các file `.ts` của prompt và schema). Script gửi từng ca với đúng
 prompt, model và schema của app, in bảng PASS/FAIL, số token và chi phí ước tính,
 thoát mã 1 nếu có ca sai. Không có `OPENAI_API_KEY` thì script không gửi gì và thoát 0.
 Jest chỉ kiểm tra file ca thử đúng định dạng, không gọi mạng.
 
 ## Mã nguồn
 
-- `src/services/ai/cloudRouter/prompt.ts` — prompt, model, phiên bản, schema.
-- `src/services/ai/cloudRouter/request.ts` — dựng request (che số, 6 lượt gần nhất).
-- `src/services/ai/cloudRouter/validate.ts` — kiểm lại câu trả lời.
-- `src/services/ai/cloudRouter/client.ts` — gọi OpenAI, hạn giờ, lỗi có kiểu; kiểm tra key.
-- `src/services/ai/cloudRouter/routerKey.ts` — lưu / đọc / xóa key.
-- `src/screens/EveSenseHome/components/MultimodalDialogueSheet/useCloudRouter.ts` —
-  hẹn giờ, bộ nhớ đệm, hủy.
-- `.../MultimodalDialogueSheet/cloudRouterTasks.ts` — danh sách tác vụ và trường gửi đi.
-- `src/screens/EveSenseSettings/components/CloudRouterPanel/CloudRouterPanel.tsx` — Cài đặt.
-- Test: `__tests__/cloud-router-*.test.ts(x)`.
+Tất cả nằm trong `src/services/ai/cloudRouter/`, thư mục và file đánh số theo thứ tự tin nhắn đi qua.
+Bản đồ chi tiết từng file: `src/services/ai/cloudRouter/README.md`.
+
+- `01-app/` — `useCloudRouter.ts` (hẹn giờ, bộ nhớ đệm, hủy), `routerKey.ts` (lưu / đọc / xóa key),
+  `keyCheck.ts` (nút "Kiểm tra key").
+- `02-input/` — `tasks.ts` (danh sách tác vụ, mô tả "Dùng khi nào", trường), `history.ts` (15 tin gần nhất).
+- `03-graph/` — `stateGraph.ts` (StateGraph) và `routerGraph.ts`: hai lần gọi GPT-4o mini
+  (`rewriteWithCloud` hạn 5 giây, `callRouter` hạn 8 giây), hai node, các cạnh nối, `routeWithCloud`.
+- `04-rewrite/` — `1-prompt.ts` (system + human + phiên bản), `2-request.ts` (15 tin, che số),
+  `3-schema.ts` (zod: `standalone_text`, `changed`).
+- `05-route/` — `1-prompt/` (`1-role`, `2-actions/1-route|2-ask|3-chat|4-none`, `3-corrections`, `4-rules`,
+  `5-examples`, `6-human`, `index.ts` ghép + model + phiên bản), `2-request.ts` (che số, 6 lượt gần nhất),
+  `3-schema.ts` (zod: kiểu `RouterResponse`, JSON schema strict, `parseRouterResponse`), `4-validate.ts`
+  (bằng chứng, độ tự tin, lời sửa).
+- `shared/` — `http.ts` (gọi OpenAI: hạn giờ, hủy, lỗi có kiểu, đọc JSON), `template.ts` (điền và đọc ngược template).
+- Giao diện: `src/screens/EveSenseSettings/components/CloudRouterPanel/CloudRouterPanel.tsx` (Cài đặt) và
+  màn chat `MultimodalDialogueSheet`.
 
 ## Ảnh
 

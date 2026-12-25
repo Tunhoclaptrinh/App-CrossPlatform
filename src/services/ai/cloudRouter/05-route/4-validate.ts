@@ -7,9 +7,10 @@
 import { findAmounts } from '@/services/ai/onDevice/extractFields';
 import { MONEY_KEYS } from '@/services/ai/onDevice/preprocess';
 import { formatVnd, maskSensitive } from '@/services/evesense/captureText';
-import type { RouterFieldSpec, RouterTaskSpec } from './request';
+import type { RouterFieldSpec, RouterTaskSpec } from './2-request';
+import { parseRouterResponse, type ROUTER_ACTIONS } from './3-schema';
 
-export type RouterAction = 'route' | 'ask' | 'chat' | 'none';
+export type RouterAction = (typeof ROUTER_ACTIONS)[number];
 
 export interface RouterFieldValue {
   key: string;
@@ -35,6 +36,8 @@ export interface RouterDecision {
   language: 'vi' | 'en';
   /** The message corrects the capture sent just before: it goes back to that capture's task. */
   correctsPrevious?: boolean;
+  /** The standalone rewrite the router read next to the original, when the rewrite step changed it. */
+  rewrittenText?: string;
 }
 
 export interface ValidationContext {
@@ -53,7 +56,6 @@ export const MAX_REPLY = 240;
 export const MAX_OPTIONS = 4;
 const MAX_CHAT_OPTIONS = 3;
 const MAX_EVIDENCE = 200;
-const ACTIONS: RouterAction[] = ['route', 'ask', 'chat', 'none'];
 
 /** Lowercase, accents and đ folded, whitespace collapsed. */
 export const plainText = (text: string) =>
@@ -196,33 +198,29 @@ function taskChoice(tasks: RouterTaskSpec[], first: string | null): RouterOption
 
 /** Reads the model's JSON; undefined when it is not the expected shape at all. */
 export function validateRouterResponse(raw: unknown, ctx: ValidationContext): RouterDecision | undefined {
-  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return undefined;
-  const answer = raw as Record<string, unknown>;
-  if (!ACTIONS.includes(answer.action as RouterAction)) return undefined;
+  // Shape first (schema.ts), then meaning.
+  const answer = parseRouterResponse(raw, { taskIds: ctx.tasks.map(task => task.id), appLanguage: ctx.appLanguage });
+  if (!answer) return undefined;
   const selected = ctx.selectedTaskId && ctx.tasks.some(task => task.id === ctx.selectedTaskId) ? ctx.selectedTaskId : null;
-  let action = answer.action as RouterAction;
-  let taskId = selected ?? (typeof answer.task_id === 'string' && ctx.tasks.some(task => task.id === answer.task_id) ? answer.task_id : null);
-  const rawConfidence = typeof answer.confidence === 'number' && Number.isFinite(answer.confidence) ? answer.confidence : 0;
-  let confidence = selected ? 1 : Math.min(1, Math.max(0, rawConfidence));
-  const language: 'vi' | 'en' = answer.language === 'vi' || answer.language === 'en' ? answer.language : ctx.appLanguage;
+  let action: RouterAction = answer.action;
+  let taskId = selected ?? (answer.task_id && ctx.tasks.some(task => task.id === answer.task_id) ? answer.task_id : null);
+  let confidence = selected ? 1 : Math.min(1, Math.max(0, answer.confidence));
+  const language = answer.language;
   // A correction goes back where the corrected capture went, whatever task the model named.
   // The workflow works the new values out from the chat history; the router fills nothing.
   const previous = ctx.previousTaskId && ctx.tasks.some(entry => entry.id === ctx.previousTaskId) ? ctx.previousTaskId : null;
-  if (answer.corrects_previous === true && previous && !selected && answer.action !== 'chat' && answer.action !== 'none') {
+  if (answer.corrects_previous && previous && !selected && answer.action !== 'chat' && answer.action !== 'none') {
     return {
       action: 'route', taskId: previous, confidence: 1, fields: [], missing: [], question: null, askField: null,
       options: [], reply: null, language, correctsPrevious: true,
     };
   }
   const task = ctx.tasks.find(entry => entry.id === taskId);
-  const rawOptions = Array.isArray(answer.options) ? answer.options : [];
+  const rawOptions = answer.options;
 
   const fields: RouterFieldValue[] = [];
-  if (task && (action === 'route' || action === 'ask') && Array.isArray(answer.fields)) {
-    for (const item of answer.fields) {
-      if (!item || typeof item !== 'object') continue;
-      const { key, value, evidence } = item as Record<string, unknown>;
-      if (typeof key !== 'string' || typeof value !== 'string' || typeof evidence !== 'string') continue;
+  if (task && (action === 'route' || action === 'ask')) {
+    for (const { key, value, evidence } of answer.fields) {
       const spec = task.fields.find(field => field.key === key);
       const text = value.trim();
       if (!spec || !text || fields.some(field => field.key === key)) continue;
@@ -231,9 +229,8 @@ export function validateRouterResponse(raw: unknown, ctx: ValidationContext): Ro
       fields.push({ key, value: normalized, evidence: evidence.trim() });
     }
   }
-  const missing = task && Array.isArray(answer.missing)
-    ? [...new Set(answer.missing.filter((key): key is string =>
-      typeof key === 'string' && task.fields.some(field => field.key === key) && !fields.some(field => field.key === key)))]
+  const missing = task
+    ? [...new Set(answer.missing.filter(key => task.fields.some(field => field.key === key) && !fields.some(field => field.key === key)))]
     : [];
 
   let question: string | null = null;
@@ -251,7 +248,7 @@ export function validateRouterResponse(raw: unknown, ctx: ValidationContext): Ro
     missing.length = 0;
   }
   if (action === 'ask') {
-    const fieldSpec = task && typeof answer.ask_field === 'string' ? task.fields.find(field => field.key === answer.ask_field) : undefined;
+    const fieldSpec = task && answer.ask_field ? task.fields.find(field => field.key === answer.ask_field) : undefined;
     question = cleanText(answer.question, MAX_QUESTION);
     // A money question the note already answers with one amount is filled, not asked.
     const amounts = fieldSpec && isMoneyField(fieldSpec) && !fields.some(field => field.key === fieldSpec.key)

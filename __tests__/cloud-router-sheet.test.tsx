@@ -8,8 +8,12 @@ import { captureRoutingMode, destinationForPickedTask, resolveCaptureConnection 
 import type { CaptureDraft } from '@/screens/EveSenseHome/types';
 import type { AutomationConnection, QuickTask, RoutingMode } from '@/types/evesense';
 import { captureDrafts } from '@/services/evesense/captureDrafts';
-import { clearRouterKey, saveRouterKey } from '@/services/ai/cloudRouter';
+import { clearRouterKey, REWRITE_SYSTEM_PROMPT, saveRouterKey } from '@/services/ai/cloudRouter';
 import { parseWorkflowFields } from '@/services/evesense/workflowFields';
+import { parseHuman, REWRITE_PROMPT, ROUTER_PROMPT } from '@/services/ai/cloudRouter';
+/** The filled human message back to its values (router or rewrite template). */
+const readUser = (content: string): any => parseHuman(ROUTER_PROMPT, content) ?? parseHuman(REWRITE_PROMPT, content);
+
 
 const mockSpeak = jest.fn();
 jest.mock('@/services/device', () => ({ ...jest.requireActual('@/services/device'), speak: (...args: unknown[]) => mockSpeak(...args) }));
@@ -42,7 +46,20 @@ const respond = (...answers: Record<string, unknown>[]) => {
     }));
   }
 };
-const sentBody = (index: number) => JSON.parse(JSON.parse(fetchMock.mock.calls[index][1].body).messages[1].content);
+const sentBody = (index: number) => readUser(JSON.parse(fetchMock.mock.calls[index][1].body).messages[1].content);
+/** Rewrite calls (they run once the chat has earlier messages): answered with the message as it was. */
+const rewriteMock = jest.fn();
+const rewriteBody = (index: number) => readUser(JSON.parse(rewriteMock.mock.calls[index][1].body).messages[1].content);
+const openAi = async (url: string, init: { body: string }) => {
+  const body = JSON.parse(init.body);
+  if (body.messages[0].content !== REWRITE_SYSTEM_PROMPT) return fetchMock(url, init);
+  rewriteMock(url, init);
+  const message = readUser(body.messages[1].content).message;
+  return {
+    ok: true, status: 200,
+    json: async () => ({ choices: [{ finish_reason: 'stop', message: { content: JSON.stringify({ standalone_text: message, changed: false }) } }] }),
+  };
+};
 
 let view: TestRenderer.ReactTestRenderer;
 const dispatch = jest.fn<Promise<void>, [CaptureDraft]>();
@@ -108,7 +125,8 @@ beforeEach(async () => {
   useAppStore.setState({ quickTasks: [expense, calendar], cloudRouterEnabled: true, routingMode: 'cloud_ai' });
   await saveRouterKey('sk-test-key-abcd');
   fetchMock.mockReset();
-  jest.spyOn(globalThis, 'fetch').mockImplementation(fetchMock);
+  rewriteMock.mockReset();
+  jest.spyOn(globalThis, 'fetch').mockImplementation(openAi as unknown as typeof fetch);
   dispatch.mockReset().mockResolvedValue(undefined);
   draftChange.mockClear();
   pick.mockClear();
@@ -573,6 +591,13 @@ describe('a message right after a send may correct it', () => {
     respond({ action: 'route', task_id: 'task-cal', confidence: 0.9, corrects_previous: true });
     await commit('khong phai, moi nguoi 20k');
     expect(sentBody(1).previous_capture).toEqual({ task_id: 'task-exp', text: 'di choi het 20k nhom 5 nguoi', result: sent.reply });
+    // The chat now has earlier messages: the rewrite step read them before the router.
+    expect(rewriteMock).toHaveBeenCalledTimes(1);
+    expect(rewriteBody(0)).toMatchObject({
+      message: 'khong phai, moi nguoi 20k',
+      history: [{ role: 'user', text: 'di choi het 20k nhom 5 nguoi' }, { role: 'assistant', text: sent.reply }],
+    });
+    expect(sentBody(1).capture.rewritten_text).toBeNull();
     expect(pick).toHaveBeenLastCalledWith(expense);
     expect(dispatch).toHaveBeenCalledTimes(2);
     expect(dispatch.mock.calls[1][0]).toMatchObject({ note: 'khong phai, moi nguoi 20k', correction: true });
