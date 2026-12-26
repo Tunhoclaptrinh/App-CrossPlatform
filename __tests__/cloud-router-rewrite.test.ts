@@ -7,8 +7,9 @@ import {
   REWRITE_SYSTEM_PROMPT,
   rewriteResponseSchema,
   rewriteUserPayload,
+  INTENT_SYSTEM_PROMPT,
   rewriteWithCloud,
-  routeWithCloud,
+  routeWithCloud as routeAll,
   ROUTER_SYSTEM_PROMPT,
   type RouterRequestInput,
   type RouterTaskSpec,
@@ -61,6 +62,14 @@ const calls = (...answers: Response[]) => {
 const bodyOf = (fetchImpl: ReturnType<typeof calls>, index: number) =>
   JSON.parse(String(fetchImpl.mock.calls[index][1]?.body)) as { max_tokens: number; messages: { content: string }[] };
 const userOf = (fetchImpl: ReturnType<typeof calls>, index: number) => readUser(bodyOf(fetchImpl, index).messages[1].content);
+
+/** The intent step runs first and reads every message here as a new capture; these tests are about what follows. */
+const newCapture = response({ intent: 'action', action: 'new_capture', language: 'vi' });
+const routeWithCloud: typeof routeAll = (request, options) => routeAll(request, {
+  ...options,
+  fetchImpl: (async (url: RequestInfo, init?: RequestInit) =>
+    (JSON.parse(String(init?.body)).messages[0].content === INTENT_SYSTEM_PROMPT ? newCapture : options.fetchImpl!(url, init))) as typeof fetch,
+});
 
 describe('rewrite request', () => {
   test('reads the message, the questions about it and the last 15 chat messages, masked', () => {

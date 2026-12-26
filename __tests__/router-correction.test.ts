@@ -1,33 +1,31 @@
-import { routerUserPayload, validateRouterResponse, type RouterTaskSpec } from '@/services/ai/cloudRouter';
+import { intentDecision, intentUserPayload, readIntent, type RouterTaskSpec } from '@/services/ai/cloudRouter';
 import { buildCapturePayload } from '@/screens/EveSenseHome/captureSend';
 
 const tasks: RouterTaskSpec[] = [
   { id: 'split', name: 'Chia tiền nhóm', kind: 'expense', description: '', fields: [{ key: 'amount', label: 'Số tiền', required: true, kind: 'number' }] },
   { id: 'todo', name: 'Việc cần làm', kind: 'todo', description: '', fields: [] },
 ];
-const raw = (changes: Record<string, unknown>) => ({
-  action: 'route', task_id: 'todo', confidence: 0.9, fields: [{ key: 'amount', value: '20000', evidence: '20k' }], missing: [],
-  question: null, ask_field: null, options: [], reply: null, language: 'vi', ...changes,
-});
-const ctx = { tasks, sources: ['khong phai, moi nguoi 20k'], appLanguage: 'vi' as const };
+const base = { tasks, text: 'khong phai, moi nguoi 20k', appLanguage: 'vi' as const };
+const previous = { taskId: 'split', text: 'het 20k nhom 5 nguoi', result: 'Đã ghi' };
+const correctionAnswer = { intent: 'action', action: 'correction', language: 'vi' };
 
-test('the previous capture is sent only for a task that exists', () => {
-  const base = { tasks, text: 'khong phai', appLanguage: 'vi' as const };
-  expect(routerUserPayload({ ...base, previous: { taskId: 'split', text: 'het 20k nhom 5 nguoi', result: 'Đã ghi' } }).previous_capture)
-    .toEqual({ task_id: 'split', text: 'het 20k nhom 5 nguoi', result: 'Đã ghi' });
-  expect(routerUserPayload({ ...base, previous: { taskId: 'gone', text: 'x' } }).previous_capture).toBeNull();
-  expect(routerUserPayload(base).previous_capture).toBeNull();
+test('the intent step sees the previous capture by task name, only for a task that exists', () => {
+  expect(intentUserPayload({ ...base, previous }).previous_capture).toEqual({ task_name: 'Chia tiền nhóm', text: 'het 20k nhom 5 nguoi', result: 'Đã ghi' });
+  expect(intentUserPayload({ ...base, previous: { taskId: 'gone', text: 'x' } }).previous_capture).toBeNull();
+  expect(intentUserPayload(base).previous_capture).toBeNull();
 });
 
-test('a correction goes to the previous task with no fields; without a previous capture the flag is ignored', () => {
-  expect(validateRouterResponse(raw({ corrects_previous: true }), { ...ctx, previousTaskId: 'split' })).toMatchObject({
-    action: 'route', taskId: 'split', confidence: 1, fields: [], correctsPrevious: true,
+test('a correction goes to the previous task with no fields; without a previous capture it is a new note', () => {
+  const input = { ...base, previous, selectedTaskId: 'todo' };
+  expect(intentDecision(readIntent(correctionAnswer, input)!, input)).toMatchObject({
+    action: 'route', taskId: 'split', confidence: 1, fields: [], correctsPrevious: true, intent: 'action', actionType: 'correction',
   });
-  const plain = validateRouterResponse(raw({ corrects_previous: true }), ctx);
-  expect(plain?.correctsPrevious).toBeUndefined();
-  expect(plain?.taskId).toBe('todo');
-  // A greeting is never a correction.
-  expect(validateRouterResponse(raw({ action: 'chat', reply: 'Chào bạn', corrects_previous: true }), { ...ctx, previousTaskId: 'split' })?.action).toBe('chat');
+  const plain = readIntent(correctionAnswer, base)!;
+  expect(plain.action).toBe('new_capture');
+  // A new capture is left to the route step.
+  expect(intentDecision(plain, base)).toBeUndefined();
+  // While the workflow waits for an answer, nothing is a correction.
+  expect(readIntent(correctionAnswer, { ...base, previous, pending: { question: 'Ai trả?', note: 'lau 600k' } })?.action).toBe('new_capture');
 });
 
 test('the payload marks a correction and names the event it fixes', () => {

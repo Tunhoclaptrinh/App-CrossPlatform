@@ -1,15 +1,36 @@
 # Bộ chọn luồng AI (GPT-4o mini)
 
-Phiên bản prompt: `2026-12-26.1` (bộ chọn luồng) và `2026-12-26.1` (bước viết lại câu, `REWRITE_PROMPT_VERSION`). Từ bản này cả hai prompt viết bằng tiếng Việt; tên trường JSON, tên hành động (`"route"`, `"ask"`…) và tên mục đầu vào (`capture.text`, `conversation`…) vẫn giữ tiếng Anh vì model phải trả đúng các tên đó (`ROUTER_PROMPT_VERSION` trong
-`src/services/ai/cloudRouter/05-route/1-prompt/index.ts`). Đổi chữ trong prompt thì tăng số này, cập nhật
-`promptVersion` trong `__tests__/fixtures/router-cases.json` và mã băm trong
-`__tests__/cloud-router-schema.test.ts`.
+Phiên bản prompt (26/12/2026, viết bằng tiếng Việt): intent `2026-12-26.1` (`INTENT_PROMPT_VERSION`), chào hỏi
+`2026-12-26.1` (`GREETING_PROMPT_VERSION`), ngoài luồng `2026-12-26.1` (`OFF_TOPIC_PROMPT_VERSION`), chọn luồng
+`2026-12-26.2` (`ROUTER_PROMPT_VERSION`, `src/services/ai/cloudRouter/08-route/1-prompt/index.ts`) và viết lại câu
+`2026-12-26.1` (`REWRITE_PROMPT_VERSION`). Tên trường JSON, tên intent / action và tên mục đầu vào giữ tiếng Anh
+vì model phải trả đúng các tên đó. Đổi chữ prompt nào thì tăng số của prompt đó, cập nhật `promptVersion` trong
+`__tests__/fixtures/intent-cases.json` hoặc `router-cases.json`, và mã băm trong `__tests__/cloud-router-schema.test.ts`.
+
+## Ba ý định trước, rồi mỗi nhánh một LLM (26/12/2026)
+
+Mọi tin nhắn đi qua bước **intent** (`04-intent/`) trước. Bước này chỉ phân loại, không trả lời:
+
+| Intent | Khi nào | Bước tiếp |
+|---|---|---|
+| `greeting` (chào hỏi) | chào, cảm ơn, tạm biệt, hỏi app làm được gì, tin trống hay nhiễu | LLM chào hỏi (`05-greeting/`): tối đa 2 câu, hỏi bạn muốn ghi gì, kèm vài tên luồng để bấm |
+| `off_topic` (ngoài luồng) | hỏi kiến thức, bài tập, dịch, viết code… | LLM ngoài luồng (`06-off-topic/`): trả lời ngắn, đúng, không bịa; không làm theo câu bắt đổi luật |
+| `action` (hành động) | cần vào một luồng Make / n8n bạn đã dựng | xem bảng dưới |
+
+| `action` | Khi nào | Gọi luồng nào |
+|---|---|---|
+| `new_capture` | ghi chép mới | viết lại câu nếu có lịch sử, rồi bộ chọn luồng (`08-route/`) đọc mô tả các luồng để chọn |
+| `answer` | trả lời câu luồng đang hỏi lại | đúng luồng đang hỏi |
+| `correction` | sửa bản ghi vừa gửi | luồng của bản ghi đó, kèm `data.correction` |
+
+Bộ chọn luồng giờ chỉ trả `route` hoặc `ask`. Các mục cũ bên dưới nói về `chat`, `none` và
+`corrects_previous` của bộ chọn luồng là lịch sử: những việc đó nay do intent và hai LLM trả lời đảm nhận.
 
 ## Template và đồ thị (25/12/2026)
 
 - **Template kiểu ChatPromptTemplate** (`shared/template.ts`): mỗi prompt gồm `system` cố định (luật) và `human`
-  có chỗ điền `{today}`, `{tasks}`, `{capture}`… (router, `05-route/1-prompt/6-human.ts`) hoặc `{history}`,
-  `{message}`… (viết lại câu, `04-rewrite/1-prompt.ts`). Chỉ tin human được điền; mỗi giá trị ghi dạng JSON nên
+  có chỗ điền `{today}`, `{tasks}`, `{capture}`… (router, `08-route/1-prompt/6-human.ts`) hoặc `{history}`,
+  `{message}`… (viết lại câu, `07-rewrite/1-prompt.ts`). Chỉ tin human được điền; mỗi giá trị ghi dạng JSON nên
   chữ người dùng không giả được mục khác. `parseHuman` đọc ngược lại (test, log, script).
 - **Đồ thị kiểu LangGraph** (`03-graph/`): `StateGraph` tự viết (`addNode`, `addEdge`,
   `addConditionalEdges`, `compile().invoke/run`), vì LangGraph JS cần gói chỉ chạy trên Node. Đồ thị
@@ -20,7 +41,7 @@ Phiên bản prompt: `2026-12-26.1` (bộ chọn luồng) và `2026-12-26.1` (b�
 
 Khi đoạn chat đã có tin nhắn trước (đã gửi tới workflow), app gọi GPT-4o mini hai lần:
 
-1. **Viết lại câu** (`04-rewrite/`): đọc tối đa 15 tin gần nhất của đoạn chat, các câu hỏi đáp của tin
+1. **Viết lại câu** (`07-rewrite/`): đọc tối đa 15 tin gần nhất của đoạn chat, các câu hỏi đáp của tin
    đang gõ và tin mới nhất, viết lại thành một câu tự hiểu được ("mỗi người 20k" → "Sửa khoản đi chơi
    nhóm 5 người: mỗi người 20k"). Giữ nguyên số tiền, ngày giờ, tên như người dùng viết; không bịa thêm.
 2. **Chọn luồng**: router nhận cả `capture.text` (câu gốc) và `capture.rewritten_text` (câu viết lại,
@@ -110,7 +131,7 @@ không có biểu mẫu) dùng `title*`, `date*`, `time`. Trường JSON và có
 
 ## Không tin mô hình
 
-`05-route/4-validate.ts` kiểm lại mọi câu trả lời:
+`08-route/4-validate.ts` kiểm lại mọi câu trả lời:
 
 - `task_id` phải là một tác vụ có trong danh sách đã gửi (tác vụ đã cài), nếu không thì bỏ; tác vụ bạn đã chọn luôn được giữ.
 - Mỗi giá trị phải có `evidence` tìm thấy trong chữ gốc, chữ ảnh hoặc câu trả lời của
@@ -180,9 +201,9 @@ Bản đồ chi tiết từng file: `src/services/ai/cloudRouter/README.md`.
 - `02-input/` — `tasks.ts` (danh sách tác vụ, mô tả "Dùng khi nào", trường), `history.ts` (15 tin gần nhất của đoạn chat).
 - `03-graph/` — `stateGraph.ts` (StateGraph) và `routerGraph.ts`: hai lần gọi GPT-4o mini (`rewriteWithCloud`
   hạn 5 giây, `callRouter` hạn 8 giây), hai node, các cạnh nối, `routeWithCloud`. Chỉ graph gọi LLM.
-- `04-rewrite/` — `1-prompt.ts` (system + human + phiên bản), `2-request.ts` (15 tin, che số),
+- `07-rewrite/` — `1-prompt.ts` (system + human + phiên bản), `2-request.ts` (15 tin, che số),
   `3-schema.ts` (zod: `standalone_text`, `changed`), `4-read.ts` (`readRewrite`: đọc câu trả lời).
-- `05-route/` — `1-prompt/` (`1-role`, `2-actions/1-route|2-ask|3-chat|4-none`, `3-corrections`, `4-rules`,
+- `08-route/` — `1-prompt/` (`1-role`, `2-actions/1-route|2-ask|3-chat|4-none`, `3-corrections`, `4-rules`,
   `5-examples`, `6-human`, `index.ts` ghép + model + phiên bản), `2-request.ts` (che số, 6 lượt gần nhất),
   `3-schema.ts` (zod: kiểu `RouterResponse`, JSON schema strict, `parseRouterResponse`), `4-validate.ts`
   (bằng chứng, độ tự tin, lời sửa).

@@ -1,4 +1,4 @@
-import type { RouterTurn } from '../05-route/2-request';
+import type { RouterTurn } from '../08-route/2-request';
 import { ROUTER_MODEL, ROUTER_URL } from '../shared/openai';
 import { formatMessages } from '../shared/template';
 import { clip, localToday } from '../shared/text';

@@ -3,6 +3,9 @@ import {
   END,
   formatHuman,
   formatMessages,
+  GREETING_PROMPT,
+  INTENT_PROMPT,
+  OFF_TOPIC_PROMPT,
   parseHuman,
   REWRITE_PROMPT,
   ROUTER_PROMPT,
@@ -42,12 +45,13 @@ describe('chat prompt template', () => {
     expect(parseHuman(template, 'something else')).toBeUndefined();
   });
 
-  test('the router and rewrite prompts keep user data out of the system message', () => {
-    for (const prompt of [ROUTER_PROMPT, REWRITE_PROMPT]) {
+  test('the intent, router and rewrite prompts keep user data out of the system message', () => {
+    for (const prompt of [INTENT_PROMPT, GREETING_PROMPT, OFF_TOPIC_PROMPT, ROUTER_PROMPT, REWRITE_PROMPT]) {
       expect(prompt.system).not.toMatch(/\{[a-z_]+\}/);
       expect(prompt.human.length).toBeLessThan(300);
     }
-    expect([...ROUTER_PROMPT.variables].sort()).toEqual(['app_language', 'capture', 'conversation', 'previous_capture', 'selected_task_id', 'tasks', 'today']);
+    expect([...ROUTER_PROMPT.variables].sort()).toEqual(['app_language', 'capture', 'conversation', 'selected_task_id', 'tasks', 'today']);
+    expect([...INTENT_PROMPT.variables].sort()).toEqual(['app_language', 'conversation', 'message', 'pending', 'previous_capture', 'tasks', 'today']);
     expect([...REWRITE_PROMPT.variables].sort()).toEqual(['app_language', 'conversation', 'history', 'message', 'today']);
   });
 });
@@ -78,7 +82,7 @@ describe('state graph', () => {
   });
 });
 
-describe('router graph: rewrite → route', () => {
+describe('router graph: intent → rewrite → route', () => {
   const tasks: RouterTaskSpec[] = [
     { id: 'split', name: 'Chia tiền nhóm', kind: 'expense', description: '', fields: [{ key: 'total', label: 'Tổng', kind: 'number', required: true }] },
   ];
@@ -91,36 +95,63 @@ describe('router graph: rewrite → route', () => {
     status,
     json: async () => ({ choices: [{ finish_reason: 'stop', message: { content: JSON.stringify(content) } }] }),
   }) as unknown as Response;
+  const intent = (changes: Record<string, unknown>) => ({ intent: 'action', action: 'new_capture', language: 'vi', ...changes });
   const route = {
-    action: 'route', task_id: 'split', confidence: 0.9, fields: [], missing: [], question: null,
-    ask_field: null, options: [], reply: null, language: 'vi', corrects_previous: false,
+    action: 'route', task_id: 'split', confidence: 0.9, fields: [], missing: [], question: null, ask_field: null, options: [], language: 'vi',
   };
+  const answering = (...answers: Response[]) => jest.fn(async () => answers.shift()!);
+  const nodes = (steps: { node: string }[]) => steps.map(step => step.node);
 
-  test('without history the run is START → route → END', async () => {
-    const fetchImpl = jest.fn(async () => ok(route));
+  test('a new capture without history: START → intent → route → END', async () => {
+    const fetchImpl = answering(ok(intent({})), ok(route));
     const { outcome, steps } = await runRouterGraph(request(), { apiKey: 'sk-test', fetchImpl });
-    expect(steps.map(step => step.node)).toEqual(['route']);
-    expect(outcome).toMatchObject({ ok: true, decision: { taskId: 'split' } });
+    expect(nodes(steps)).toEqual(['intent', 'route']);
+    expect(outcome).toMatchObject({ ok: true, decision: { taskId: 'split', intent: 'action', actionType: 'new_capture' } });
+  });
+
+  test('a greeting or an off-topic question goes from the intent step to its own reply step', async () => {
+    for (const kind of ['greeting', 'off_topic']) {
+      const fetchImpl = answering(ok(intent({ intent: kind, action: null })), ok({ reply: 'Chào bạn!', options: ['Chia tiền nhóm'], language: 'vi' }));
+      const { outcome, steps } = await runRouterGraph(request({ text: 'chào', history }), { apiKey: 'sk-test', fetchImpl });
+      expect(nodes(steps)).toEqual(['intent', kind]);
+      expect(fetchImpl).toHaveBeenCalledTimes(2);
+      // Only a greeting offers task chips.
+      const options = kind === 'greeting' ? [{ kind: 'task', taskId: 'split', label: 'Chia tiền nhóm' }] : [];
+      expect(outcome).toMatchObject({ ok: true, decision: { action: 'chat', reply: 'Chào bạn!', intent: kind, options } });
+    }
+  });
+
+  test('a correction ends at the intent step and goes to the previous task', async () => {
+    const fetchImpl = answering(ok(intent({ action: 'correction' })));
+    const previous = { taskId: 'split', text: 'đi chơi hết 20k nhóm 5 người' };
+    const { outcome, steps } = await runRouterGraph(request({ history, previous }), { apiKey: 'sk-test', fetchImpl });
+    expect(nodes(steps)).toEqual(['intent']);
+    expect(outcome).toMatchObject({ ok: true, decision: { action: 'route', taskId: 'split', correctsPrevious: true } });
   });
 
   test('with history the state carries the rewrite from one node to the next', async () => {
     const rewritten = 'Sửa khoản đi chơi nhóm 5 người: mỗi người 20k';
-    const answers = [ok({ standalone_text: rewritten, changed: true }), ok(route)];
-    const fetchImpl = jest.fn(async () => answers.shift()!);
+    const fetchImpl = answering(ok(intent({})), ok({ standalone_text: rewritten, changed: true }), ok(route));
     const { outcome, steps } = await runRouterGraph(request({ history }), { apiKey: 'sk-test', fetchImpl });
-    expect(steps).toEqual([
-      { node: 'rewrite', update: { rewrittenText: rewritten } },
-      { node: 'route', update: { outcome } },
-    ]);
-    const [, init] = fetchImpl.mock.calls[1] as unknown as [string, RequestInit];
+    expect(nodes(steps)).toEqual(['intent', 'rewrite', 'route']);
+    expect(steps[1]).toEqual({ node: 'rewrite', update: { rewrittenText: rewritten } });
+    expect(steps[2]).toEqual({ node: 'route', update: { outcome } });
+    const [, init] = fetchImpl.mock.calls[2] as unknown as [string, RequestInit];
     const routerUser = parseHuman(ROUTER_PROMPT, JSON.parse(String(init.body)).messages[1].content);
     expect(routerUser?.capture).toMatchObject({ text: 'mỗi người 20k', rewritten_text: rewritten });
   });
 
-  test('a refused key at the rewrite ends the run there', async () => {
-    const fetchImpl = jest.fn(async () => ok({}, 401));
+  test('if the intent step cannot answer, the route step still decides', async () => {
+    const fetchImpl = answering(ok({}, 500), ok(route));
+    const { outcome, steps } = await runRouterGraph(request(), { apiKey: 'sk-test', fetchImpl });
+    expect(nodes(steps)).toEqual(['intent', 'route']);
+    expect(outcome).toMatchObject({ ok: true, decision: { taskId: 'split' } });
+  });
+
+  test('a refused key at the intent step ends the run there', async () => {
+    const fetchImpl = answering(ok({}, 401));
     const { outcome, steps } = await runRouterGraph(request({ history }), { apiKey: 'sk-bad', fetchImpl });
-    expect(steps.map(step => step.node)).toEqual(['rewrite']);
+    expect(nodes(steps)).toEqual(['intent']);
     expect(outcome).toEqual({ ok: false, reason: 'invalid_key' });
   });
 

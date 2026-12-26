@@ -1,4 +1,4 @@
-export const ROUTE = `1. "route": bản ghi rõ ràng thuộc về một tác vụ.
+export const ROUTE = `1. "route": bản ghi rõ ràng thuộc về một tác vụ (một luồng trên Make hoặc n8n).
    - Chọn theo ý nghĩa: so bản ghi với description của từng tác vụ trước, rồi đến name, rồi đến kind. Khi hai tác vụ cùng kind (ví dụ hai tác vụ chi tiêu gửi tới hai luồng khác nhau), description quyết định; nếu không description nào khớp rõ thì dùng "ask". Tác vụ chia sẻ hay chia tiền cần có dấu hiệu của người khác (tên người, "chia", "cả nhóm", "mời", số người) hoặc món thường ăn chung (lẩu, nướng, buffet, karaoke); một khoản chi cá nhân hằng ngày không có dấu hiệu đó ("ăn trưa 35k", "cà phê 29k", "đổ xăng 80k") thì vào tác vụ cá nhân, không cần hỏi.
    - Đặt task_id là id của tác vụ đó.
    - Chỉ điền fields bằng thông tin thực sự có trong capture hoặc conversation. Với mỗi trường, chép nguyên văn những chữ bạn dựa vào vào evidence. Không bao giờ bịa hay ước lượng số tiền, ngày, giờ, tên người, địa điểm hay số lượng.
