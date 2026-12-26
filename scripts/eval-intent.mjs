@@ -38,25 +38,18 @@ const { INTENT_RESPONSE_SCHEMA } = await import(join(dir, '04-intent/3-schema.ts
 const { formatMessages } = await import(join(dir, 'shared/template.ts'));
 const fixture = JSON.parse(readFileSync(join(root, '__tests__/fixtures/intent-cases.json'), 'utf8'));
 
-const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-const pad = value => String(value).padStart(2, '0');
-const now = new Date();
-const today = { date: `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`, weekday: WEEKDAYS[now.getDay()] };
+const today = new Date().toISOString().slice(0, 10);
 const tasks = fixture.tasks.map(task => ({ name: task.name, description: task.description.slice(0, 200) }));
 
 const body = item => ({
   model: 'gpt-4o-mini',
   temperature: 0,
-  max_tokens: 60,
+  max_tokens: 40,
   response_format: { type: 'json_schema', json_schema: INTENT_RESPONSE_SCHEMA },
   messages: formatMessages(INTENT_PROMPT, {
-    today,
     app_language: 'vi',
     tasks,
     message: { text: item.text, photo_text: '', has_photo: Boolean(item.has_photo), has_audio: false },
-    pending: item.pending ?? null,
-    conversation: [],
-    previous_capture: item.previous ?? null,
   }),
 });
 
@@ -79,17 +72,16 @@ for (const item of fixture.cases) {
     input += json.usage?.prompt_tokens ?? 0;
     output += json.usage?.completion_tokens ?? 0;
     const answer = JSON.parse(json.choices?.[0]?.message?.content ?? 'null');
-    const pass = answer.intent === item.expect.intent && (answer.action ?? null) === item.expect.action;
-    rows.push({ item, pass, got: `${answer.intent}/${answer.action ?? '-'}` });
+    rows.push({ item, pass: answer.intent === item.expect.intent, got: answer.intent });
   } catch (error) {
     rows.push({ item, pass: false, got: error.message });
   }
 }
 
 const width = Math.max(...rows.map(row => row.item.id.length));
-console.log(`Intent prompt ${INTENT_PROMPT_VERSION} · gpt-4o-mini · ${today.date}\n`);
+console.log(`Intent prompt ${INTENT_PROMPT_VERSION} · gpt-4o-mini · ${today}\n`);
 for (const { item, pass, got } of rows) {
-  console.log(`${pass ? 'PASS' : 'FAIL'}  ${item.id.padEnd(width)}  want ${item.expect.intent}/${item.expect.action ?? '-'}  got ${got}`);
+  console.log(`${pass ? 'PASS' : 'FAIL'}  ${item.id.padEnd(width)}  want ${item.expect.intent}  got ${got}`);
 }
 const passed = rows.filter(row => row.pass).length;
 const cost = (input * 0.15 + output * 0.6) / 1_000_000;

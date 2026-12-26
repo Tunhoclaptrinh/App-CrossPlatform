@@ -33,6 +33,7 @@ export function routerResponseModel({ taskIds, appLanguage = 'vi' }: ModelOption
     ask_field: z.string().nullable().catch(null),
     options: listOf(z.string()),
     language: z.enum(ROUTER_LANGUAGES).catch(appLanguage),
+    corrects_previous: z.boolean().catch(false),
   });
 }
 
