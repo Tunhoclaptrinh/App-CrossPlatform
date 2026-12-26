@@ -1338,3 +1338,12 @@ Hành động phụ là chữ liên kết, không có nút đặc. Hồ sơ: ch�
 - Regressions: `smart-speaker.test.tsx`, `smart-speaker-sheet.test.tsx`, `speaker-home-integration.test.tsx`, `speaker-microphone-integration.test.tsx`, plus existing hands-free/settings/native-capture tests. Real microphone/TTS/wake-word behavior has not been checked. Private logs: workspace `.local/smart-speaker-2026-12-12/`.
 
 Intent step (26/12/2026): when the chat has earlier messages `04-rewrite` runs first; then every message goes through `cloudRouter/05-intent`, a classifier with exactly three intents and no sub-kinds: `greeting` (the `06-greeting` LLM replies and asks what to note, with task chips), `off_topic` (the `07-off-topic` LLM answers the question, no chips) and `action` (`08-route` loads the task descriptions and picks the workflow). The route step still reads `previous_capture` and returns `corrects_previous` for a correction, which always goes to the previous capture's workflow. The route prompt answers only `route` or `ask`; there is no `chat` or `none` there any more. Each prompt is in Vietnamese and pinned by its version and hash in `__tests__/cloud-router-schema.test.ts`. Cases: `__tests__/fixtures/intent-cases.json`, live check `node scripts/eval-intent.mjs` (OpenAI only, never Make).
+
+
+## Chốt học phần và nhánh base — 26/12/2026
+
+Chủ dự án chọn giữ bản EveSense đầy đủ trên main và thêm nhánh base của App-CrossPlatform để tái sử dụng. Base lấy component hiện tại, tách domain sản phẩm khỏi shell/store/navigation và chia theme thành core dùng chung cùng hai preset: default (light/Apple Glass/Aurora theo tag archive/base/pre-evesense) và evesense (dark/Liquid/minimal). Hai preset dùng một store và cùng component, không sao chép UI theo theme. Xem hướng dẫn ở nhánh base; sửa shared code thành commit có phạm vi riêng trước khi đưa sang sản phẩm.
+
+Bản chốt đồng bộ 36 workflow, gồm ba interaction workflow setup_required. Nguồn generator form được cập nhật để giữ metadata family/money/routerFields đã có ở app; 30 form nghiệp vụ và hai định nghĩa chỉ phục vụ router. Fixture setup giữ rõ ngoại lệ .env.local.example để không phụ thuộc ignore toàn cục của từng máy. Kiểm thử app bổ sung xác nhận ba workflow mới và vẫn giữ readiness chưa nghiệm thu.
+
+Tài liệu cá nhân, cấu hình, bản sao và xưởng BA local được bảo toàn riêng; không đưa vào commit/push. Dọn local chỉ thực hiện sau khi kiểm tra bản GitHub và bộ khôi phục.

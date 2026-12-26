@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "revision": "61c1535d2b2b86d1d5608ced6525c510ab02dcd7d3ca4d9510d974be12d08fc0",
+  "revision": "67875ef425c5a42ba9620224f7882b8921d06d103f813748e51fbab740c9bd01",
   "workflows": [
     {
       "schemaVersion": 1,
@@ -1821,6 +1821,66 @@
     },
     {
       "schemaVersion": 1,
+      "id": "shake-memory",
+      "version": "1.0.0",
+      "provider": "make",
+      "readiness": "setup_required",
+      "templateId": "inventory",
+      "name": {
+        "vi": "Lắc máy — Ghi nhớ đồ",
+        "en": "Shake — remember belongings"
+      },
+      "summary": {
+        "vi": "Lắc mở Ghi nhớ đồ, nhập tên đồ và nơi cất; hỗ trợ hỏi thiếu thông tin, tìm lại và chống ghi trùng.",
+        "en": "Shake to open inventory capture, record an item and its location, or find a previously stored item."
+      },
+      "category": "inventory",
+      "inputs": [
+        "text"
+      ],
+      "requiredInputs": [
+        "text"
+      ],
+      "inputPolicy": "all_required",
+      "outputs": [
+        "sheets_row",
+        "ai_reply"
+      ],
+      "requirements": [
+        "apps_script",
+        "google_sheets"
+      ],
+      "reviewRequired": true,
+      "offlineSupported": false,
+      "model": {
+        "execution": "external_workflow",
+        "capabilities": [
+          "text"
+        ],
+        "configurable": false
+      },
+      "artifact": {
+        "path": "deploy/make/workflows/11_shake_inventory.json",
+        "sha256": "8b4f8795bd2df0a89a7010eecb38708c77bc05f64fcbcd23e2d09d269caa129f"
+      },
+      "guidePath": "deploy/make/interactions/README.md",
+      "setup": [
+        {
+          "vi": "Cài Code.gs một lần, chạy setupInteractions rồi triển khai Web App; giữ secret trong Script properties.",
+          "en": "Install Code.gs, run setupInteractions, and deploy a Web App; keep the secret in Script properties."
+        },
+        {
+          "vi": "Import blueprint vào scenario mới, tạo webhook, điền URL Web App và secret vào module Xử lý.",
+          "en": "Import into a new scenario, create its webhook, and set the Web App URL and secret in the processing module."
+        },
+        {
+          "vi": "Đọc hướng dẫn gắn tác vụ/cử chỉ, bật scenario và kiểm tra ping cùng một bản ghi thử.",
+          "en": "Follow the task/gesture mapping guide, activate the scenario, and verify ping and one test capture."
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
       "id": "shared-savings",
       "version": "1.0.0",
       "provider": "make",
@@ -1884,6 +1944,66 @@
         {
           "vi": "Bật scenario rồi gửi một ảnh chuyển khoản.",
           "en": "Switch the scenario on and send a transfer screenshot."
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "speaker-expense",
+      "version": "1.0.0",
+      "provider": "make",
+      "readiness": "setup_required",
+      "templateId": "expense",
+      "name": {
+        "vi": "Loa thông minh — Ghi chi tiêu",
+        "en": "Smart speaker — expense book"
+      },
+      "summary": {
+        "vi": "Nói khoản chi, nghe đọc lại và xác nhận trong app; ghi Sheets một lần, thiếu tổng tiền thì hỏi lại.",
+        "en": "Speak an expense, review it in the app, and save it once; ask back when total or purpose is missing."
+      },
+      "category": "expense",
+      "inputs": [
+        "text"
+      ],
+      "requiredInputs": [
+        "text"
+      ],
+      "inputPolicy": "all_required",
+      "outputs": [
+        "sheets_row",
+        "ai_reply"
+      ],
+      "requirements": [
+        "apps_script",
+        "google_sheets"
+      ],
+      "reviewRequired": true,
+      "offlineSupported": false,
+      "model": {
+        "execution": "external_workflow",
+        "capabilities": [
+          "text"
+        ],
+        "configurable": false
+      },
+      "artifact": {
+        "path": "deploy/make/workflows/13_smart_speaker_expense.json",
+        "sha256": "6f6649747b04922ae4c605906602507fe8793f33cb4f4c6cecac27ddf8fb8706"
+      },
+      "guidePath": "deploy/make/interactions/README.md",
+      "setup": [
+        {
+          "vi": "Cài Code.gs một lần, chạy setupInteractions rồi triển khai Web App; giữ secret trong Script properties.",
+          "en": "Install Code.gs, run setupInteractions, and deploy a Web App; keep the secret in Script properties."
+        },
+        {
+          "vi": "Import blueprint vào scenario mới, tạo webhook, điền URL Web App và secret vào module Xử lý.",
+          "en": "Import into a new scenario, create its webhook, and set the Web App URL and secret in the processing module."
+        },
+        {
+          "vi": "Đọc hướng dẫn gắn tác vụ/cử chỉ, bật scenario và kiểm tra ping cùng một bản ghi thử.",
+          "en": "Follow the task/gesture mapping guide, activate the scenario, and verify ping and one test capture."
         }
       ]
     },
@@ -2011,6 +2131,65 @@
         {
           "vi": "Kiểm tra dữ liệu mẫu, chống trùng và receipt trước khi dùng dữ liệu thật.",
           "en": "Verify fixtures, duplicate handling and receipts before using real data."
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "voice-conversation",
+      "version": "1.0.0",
+      "provider": "make",
+      "readiness": "setup_required",
+      "templateId": "conversation_journal",
+      "name": {
+        "vi": "Đàm thoại — Trợ lý hỏi đáp",
+        "en": "Conversation — question and answer"
+      },
+      "summary": {
+        "vi": "Hỏi đáp tiếng Việt với Gemini từ chữ hoặc lời nói đã nhận dạng; dùng tối đa sáu lượt ngữ cảnh.",
+        "en": "Ask Gemini using text or an on-device transcript, with up to six prior context messages."
+      },
+      "category": "assistant",
+      "inputs": [
+        "text"
+      ],
+      "requiredInputs": [
+        "text"
+      ],
+      "inputPolicy": "all_required",
+      "outputs": [
+        "ai_reply"
+      ],
+      "requirements": [
+        "apps_script",
+        "gemini"
+      ],
+      "reviewRequired": true,
+      "offlineSupported": false,
+      "model": {
+        "execution": "external_workflow",
+        "capabilities": [
+          "text"
+        ],
+        "configurable": true
+      },
+      "artifact": {
+        "path": "deploy/make/workflows/12_voice_conversation.json",
+        "sha256": "1d331c8299b06b8ae0886a3e24aeb9a2ced46ef94bc8b6faabe2954bf51c70dd"
+      },
+      "guidePath": "deploy/make/interactions/README.md",
+      "setup": [
+        {
+          "vi": "Cài Code.gs một lần, chạy setupInteractions rồi triển khai Web App; giữ secret trong Script properties.",
+          "en": "Install Code.gs, run setupInteractions, and deploy a Web App; keep the secret in Script properties."
+        },
+        {
+          "vi": "Import blueprint vào scenario mới, tạo webhook, điền URL Web App và secret vào module Xử lý.",
+          "en": "Import into a new scenario, create its webhook, and set the Web App URL and secret in the processing module."
+        },
+        {
+          "vi": "Đọc hướng dẫn gắn tác vụ/cử chỉ, bật scenario và kiểm tra ping cùng một bản ghi thử.",
+          "en": "Follow the task/gesture mapping guide, activate the scenario, and verify ping and one test capture."
         }
       ]
     }
