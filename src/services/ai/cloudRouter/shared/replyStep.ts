@@ -5,7 +5,7 @@ import { formatMessages, type ChatPromptTemplate } from './template';
 import { cleanText, taskOptions, type RouterOption } from './reply';
 
 /**
- * What the greeting (05) and off-topic (06) steps answer: the text the app shows, and for a greeting
+ * What the greeting (06) and off-topic (07) steps answer: the text the app shows, and for a greeting
  * the tasks the user may want to start. Both steps share this shape and differ only in their prompt.
  */
 export const replyResponseModel = z.object({

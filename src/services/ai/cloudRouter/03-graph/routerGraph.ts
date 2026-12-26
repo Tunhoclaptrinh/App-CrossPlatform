@@ -1,9 +1,9 @@
 import { failure, postStructured, type RouterCallOptions, type RouterFailureReason } from '../shared/http';
-import { buildIntentRequest, INTENT_TIMEOUT_MS, readIntent, type IntentInput, type IntentResult } from '../04-intent';
-import { buildGreetingRequest, readGreeting, type GreetingInput } from '../05-greeting';
-import { buildOffTopicRequest, readOffTopic, type OffTopicInput } from '../06-off-topic';
+import { buildIntentRequest, INTENT_TIMEOUT_MS, readIntent, type IntentInput, type IntentResult } from '../05-intent';
+import { buildGreetingRequest, readGreeting, type GreetingInput } from '../06-greeting';
+import { buildOffTopicRequest, readOffTopic, type OffTopicInput } from '../07-off-topic';
 import type { ReplyResult } from '../shared/replyStep';
-import { buildRewriteRequest, needsRewrite, readRewrite, type RewriteInput } from '../07-rewrite';
+import { buildRewriteRequest, needsRewrite, readRewrite, type RewriteInput } from '../04-rewrite';
 import { routerRequestFrom, routerUserPayload, type RouterRequestInput } from '../08-route/2-request';
 import { routerContext, validateRouterResponse, type RouterDecision } from '../08-route/4-validate';
 import { END, START, StateGraph, type GraphStep } from './stateGraph';
@@ -26,7 +26,7 @@ export type ReplyOutcome =
 
 export const REWRITE_TIMEOUT_MS = 5000;
 
-/** Step 04: greeting, off-topic or action. */
+/** Step 05: greeting, off-topic or action. */
 export async function intentWithCloud(input: IntentInput, options: RouterCallOptions): Promise<IntentOutcome> {
   const { url, body } = buildIntentRequest(input);
   const reply = await postStructured(url, body, { ...options, timeoutMs: options.timeoutMs ?? INTENT_TIMEOUT_MS });
@@ -35,7 +35,7 @@ export async function intentWithCloud(input: IntentInput, options: RouterCallOpt
   return result ? { ok: true, result } : failure('bad_response');
 }
 
-/** Step 05: the greeting step answers a greeting and asks what the user wants to note. */
+/** Step 06: the greeting step answers a greeting and asks what the user wants to note. */
 export async function greetWithCloud(input: GreetingInput, options: RouterCallOptions): Promise<ReplyOutcome> {
   const { url, body } = buildGreetingRequest(input);
   const reply = await postStructured(url, body, options);
@@ -44,7 +44,7 @@ export async function greetWithCloud(input: GreetingInput, options: RouterCallOp
   return result ? { ok: true, result } : failure('bad_response');
 }
 
-/** Step 06: the off-topic step answers a question that is not a note. */
+/** Step 07: the off-topic step answers a question that is not a note. */
 export async function answerOffTopicWithCloud(input: OffTopicInput, options: RouterCallOptions): Promise<ReplyOutcome> {
   const { url, body } = buildOffTopicRequest(input);
   const reply = await postStructured(url, body, options);
@@ -89,8 +89,11 @@ const fatal = (reason: RouterFailureReason) => reason === 'cancelled' || reason 
 const rewriteInputOf = ({ text, history, conversation, appLanguage, now }: RouterRequestInput): RewriteInput =>
   ({ text, history: history ?? [], conversation, appLanguage, now });
 
+/** The message as the steps after the rewrite read it: the standalone version when there is one. */
+const readText = (state: RouterGraphState) => state.rewrittenText ?? state.request.text;
+
 async function intentNode(state: RouterGraphState, config: RouterCallOptions): Promise<Partial<RouterGraphState>> {
-  const read = await intentWithCloud(state.request, config);
+  const read = await intentWithCloud({ ...state.request, text: readText(state) }, config);
   if (!read.ok) return fatal(read.reason) ? { outcome: read } : {};
   return { intent: read.result };
 }
@@ -98,7 +101,7 @@ async function intentNode(state: RouterGraphState, config: RouterCallOptions): P
 /** A reply step's answer as the decision the app shows: a chat bubble, with task chips for a greeting. */
 function replyNode(intent: 'greeting' | 'off_topic') {
   return async (state: RouterGraphState, config: RouterCallOptions): Promise<Partial<RouterGraphState>> => {
-    const reply = await replyWithCloud(intent, state.request, config);
+    const reply = await replyWithCloud(intent, { ...state.request, text: readText(state) }, config);
     if (!reply.ok) return { outcome: reply };
     const selected = state.request.selectedTaskId && state.request.tasks.some(task => task.id === state.request.selectedTaskId) ? state.request.selectedTaskId : null;
     const { reply: text, options, language } = reply.result;
@@ -124,14 +127,14 @@ async function routeNode(state: RouterGraphState, config: RouterCallOptions): Pr
   return { outcome: await callRouter(state.request, config, state.rewrittenText ?? null) };
 }
 
-const rewriteOrRoute = (state: RouterGraphState) => (needsRewrite(rewriteInputOf(state.request)) ? 'rewrite' : 'route');
 
 /**
- * START -> intent (04) -> greeting  -> greeting step (05) -> END
- *                      -> off_topic -> off-topic step (06) -> END
- *                      -> action    -> (rewrite 07 if there is chat history) -> route 08 -> END
- * The route step loads the user's workflows and picks one (or the previous capture's, for a correction).
- * If the intent step cannot answer, the route step decides alone.
+ * START -> (rewrite 04 if there is chat history) -> intent (05) -> greeting  -> greeting step (06) -> END
+ *                                                             -> off_topic -> off-topic step (07) -> END
+ *                                                             -> action    -> route (08) -> END
+ * Intent and the reply steps read the rewritten message; the route step reads both and takes evidence only
+ * from the user's own words. It loads the user's workflows and picks one (or the previous capture's, for a
+ * correction). If the intent step cannot answer, the route step decides alone.
  */
 export const routerGraph = new StateGraph<RouterGraphState, RouterCallOptions>()
   .addNode('intent', intentNode)
@@ -139,15 +142,15 @@ export const routerGraph = new StateGraph<RouterGraphState, RouterCallOptions>()
   .addNode('off_topic', replyNode('off_topic'))
   .addNode('rewrite', rewriteNode)
   .addNode('route', routeNode)
-  .addEdge(START, 'intent')
+  .addConditionalEdges(START, state => (needsRewrite(rewriteInputOf(state.request)) ? 'rewrite' : 'intent'))
+  .addConditionalEdges('rewrite', state => (state.outcome ? END : 'intent'))
   .addConditionalEdges('intent', state => {
     if (state.outcome) return END;
     const intent = state.intent?.intent;
-    return intent === 'greeting' || intent === 'off_topic' ? intent : rewriteOrRoute(state);
+    return intent === 'greeting' || intent === 'off_topic' ? intent : 'route';
   })
   .addEdge('greeting', END)
   .addEdge('off_topic', END)
-  .addConditionalEdges('rewrite', state => (state.outcome ? END : 'route'))
   .addEdge('route', END)
   .compile();
 

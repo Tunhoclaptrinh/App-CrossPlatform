@@ -82,7 +82,7 @@ describe('state graph', () => {
   });
 });
 
-describe('router graph: intent → rewrite → route', () => {
+describe('router graph: rewrite → intent → route', () => {
   const tasks: RouterTaskSpec[] = [
     { id: 'split', name: 'Chia tiền nhóm', kind: 'expense', description: '', fields: [{ key: 'total', label: 'Tổng', kind: 'number', required: true }] },
   ];
@@ -113,7 +113,7 @@ describe('router graph: intent → rewrite → route', () => {
   test('a greeting or an off-topic question goes from the intent step to its own reply step', async () => {
     for (const kind of ['greeting', 'off_topic']) {
       const fetchImpl = answering(ok(intent({ intent: kind })), ok({ reply: 'Chào bạn!', options: ['Chia tiền nhóm'], language: 'vi' }));
-      const { outcome, steps } = await runRouterGraph(request({ text: 'chào', history }), { apiKey: 'sk-test', fetchImpl });
+      const { outcome, steps } = await runRouterGraph(request({ text: 'chào' }), { apiKey: 'sk-test', fetchImpl });
       expect(nodes(steps)).toEqual(['intent', kind]);
       expect(fetchImpl).toHaveBeenCalledTimes(2);
       // Only a greeting offers task chips.
@@ -130,16 +130,26 @@ describe('router graph: intent → rewrite → route', () => {
     expect(outcome).toMatchObject({ ok: true, decision: { action: 'route', taskId: 'split', correctsPrevious: true } });
   });
 
-  test('with history the state carries the rewrite from one node to the next', async () => {
+  test('with history the rewrite goes first: intent reads the rewritten message, the route step reads both', async () => {
     const rewritten = 'Sửa khoản đi chơi nhóm 5 người: mỗi người 20k';
-    const fetchImpl = answering(ok(intent({})), ok({ standalone_text: rewritten, changed: true }), ok(route));
+    const fetchImpl = answering(ok({ standalone_text: rewritten, changed: true }), ok(intent({})), ok(route));
     const { outcome, steps } = await runRouterGraph(request({ history }), { apiKey: 'sk-test', fetchImpl });
-    expect(nodes(steps)).toEqual(['intent', 'rewrite', 'route']);
-    expect(steps[1]).toEqual({ node: 'rewrite', update: { rewrittenText: rewritten } });
+    expect(nodes(steps)).toEqual(['rewrite', 'intent', 'route']);
+    expect(steps[0]).toEqual({ node: 'rewrite', update: { rewrittenText: rewritten } });
     expect(steps[2]).toEqual({ node: 'route', update: { outcome } });
-    const [, init] = fetchImpl.mock.calls[2] as unknown as [string, RequestInit];
-    const routerUser = parseHuman(ROUTER_PROMPT, JSON.parse(String(init.body)).messages[1].content);
+    const body = (index: number) => JSON.parse(String((fetchImpl.mock.calls[index] as unknown as [string, RequestInit])[1].body));
+    expect(parseHuman(INTENT_PROMPT, body(1).messages[1].content)?.message).toMatchObject({ text: rewritten });
+    const routerUser = parseHuman(ROUTER_PROMPT, body(2).messages[1].content);
     expect(routerUser?.capture).toMatchObject({ text: 'mỗi người 20k', rewritten_text: rewritten });
+  });
+
+  test('a follow-up question is rewritten before the off-topic step answers it', async () => {
+    const rewritten = 'Thuật toán tìm kiếm nhị phân viết bằng Python thế nào?';
+    const fetchImpl = answering(ok({ standalone_text: rewritten, changed: true }), ok(intent({ intent: 'off_topic' })), ok({ reply: 'Dùng hai biến trái, phải…', options: [], language: 'vi' }));
+    const { steps } = await runRouterGraph(request({ text: 'còn python thì sao', history }), { apiKey: 'sk-test', fetchImpl });
+    expect(nodes(steps)).toEqual(['rewrite', 'intent', 'off_topic']);
+    const sent = JSON.parse(String((fetchImpl.mock.calls[2] as unknown as [string, RequestInit])[1].body));
+    expect(sent.messages[1].content).toContain(rewritten);
   });
 
   test('if the intent step cannot answer, the route step still decides', async () => {
@@ -149,10 +159,13 @@ describe('router graph: intent → rewrite → route', () => {
     expect(outcome).toMatchObject({ ok: true, decision: { taskId: 'split' } });
   });
 
-  test('a refused key at the intent step ends the run there', async () => {
+  test('a refused key at the first step ends the run there', async () => {
     const fetchImpl = answering(ok({}, 401));
-    const { outcome, steps } = await runRouterGraph(request({ history }), { apiKey: 'sk-bad', fetchImpl });
+    const { outcome, steps } = await runRouterGraph(request(), { apiKey: 'sk-bad', fetchImpl });
     expect(nodes(steps)).toEqual(['intent']);
+    expect(outcome).toEqual({ ok: false, reason: 'invalid_key' });
+    const withHistory = await runRouterGraph(request({ history }), { apiKey: 'sk-bad', fetchImpl: answering(ok({}, 401)) });
+    expect(nodes(withHistory.steps)).toEqual(['rewrite']);
     expect(outcome).toEqual({ ok: false, reason: 'invalid_key' });
   });
 
