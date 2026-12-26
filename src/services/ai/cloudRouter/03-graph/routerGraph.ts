@@ -53,10 +53,11 @@ export async function answerOffTopicWithCloud(input: OffTopicInput, options: Rou
   return result ? { ok: true, result } : failure('bad_response');
 }
 
-/** Steps 05 and 06 by intent: what the app says back to a greeting or an off-topic question. */
+/** Steps 06 and 07 by intent: what the app says back to a greeting or an off-topic question. */
 export const replyWithCloud = (intent: 'greeting' | 'off_topic', input: GreetingInput & OffTopicInput, options: RouterCallOptions) =>
   (intent === 'greeting' ? greetWithCloud(input, options) : answerOffTopicWithCloud(input, options));
 
+/** Step 04: the message rewritten as a standalone note from the chat history. */
 export async function rewriteWithCloud(input: RewriteInput, options: RouterCallOptions): Promise<RewriteOutcome> {
   const { url, body } = buildRewriteRequest(input);
   const reply = await postStructured(url, body, { ...options, timeoutMs: options.timeoutMs ?? REWRITE_TIMEOUT_MS });
@@ -65,6 +66,7 @@ export async function rewriteWithCloud(input: RewriteInput, options: RouterCallO
   return rewrite ? { ok: true, ...rewrite } : failure('bad_response');
 }
 
+/** Step 08: picks one of the user's workflows (or the previous capture's, for a correction) and fills fields. */
 export async function callRouter(input: RouterRequestInput, options: RouterCallOptions, rewrittenText: string | null = null): Promise<RouterOutcome> {
   const sent = routerUserPayload(input, rewrittenText);
   const { url, body } = routerRequestFrom(input, sent);
@@ -127,7 +129,6 @@ async function routeNode(state: RouterGraphState, config: RouterCallOptions): Pr
   return { outcome: await callRouter(state.request, config, state.rewrittenText ?? null) };
 }
 
-
 /**
  * START -> (rewrite 04 if there is chat history) -> intent (05) -> greeting  -> greeting step (06) -> END
  *                                                             -> off_topic -> off-topic step (07) -> END
@@ -137,10 +138,10 @@ async function routeNode(state: RouterGraphState, config: RouterCallOptions): Pr
  * correction). If the intent step cannot answer, the route step decides alone.
  */
 export const routerGraph = new StateGraph<RouterGraphState, RouterCallOptions>()
+  .addNode('rewrite', rewriteNode)
   .addNode('intent', intentNode)
   .addNode('greeting', replyNode('greeting'))
   .addNode('off_topic', replyNode('off_topic'))
-  .addNode('rewrite', rewriteNode)
   .addNode('route', routeNode)
   .addConditionalEdges(START, state => (needsRewrite(rewriteInputOf(state.request)) ? 'rewrite' : 'intent'))
   .addConditionalEdges('rewrite', state => (state.outcome ? END : 'intent'))
