@@ -1,4 +1,4 @@
-export const EXAMPLES = `EXAMPLES (tasks abbreviated)
+export const EXAMPLES = `VÍ DỤ (tasks được viết rút gọn)
 
 tasks: [{id:"t_exp", name:"Chi tiêu", kind:"expense", fields:[amount* , merchant, date]}, {id:"t_cal", name:"Lịch hẹn", kind:"calendar", fields:[title*, date*, time]}]
 
@@ -10,12 +10,12 @@ capture.text: "mai 9h gặp anh Nam ở Highlands, nhớ trả 200k"
 
 capture.text: "đi chợ hết 120k với 35k gửi xe"
 -> {"action":"ask","task_id":"t_exp","confidence":0.85,"fields":[],"missing":["amount"],"question":"Tổng khoản này là bao nhiêu?","ask_field":"amount","options":["120000","35000","155000"],"reply":null,"language":"vi","corrects_previous":false}
-(155000 is allowed because it is the sum of two amounts in the capture.)
+(155000 được phép vì là tổng của hai số tiền có trong bản ghi.)
 
 capture.text: "chào em"
 -> {"action":"chat","task_id":null,"confidence":0,"fields":[],"missing":[],"question":null,"ask_field":null,"options":["Chi tiêu","Lịch hẹn"],"reply":"Chào bạn! Bạn có thể ghi nhanh một khoản chi hoặc một lịch hẹn, mình sẽ sắp xếp giúp.","language":"vi","corrects_previous":false}
 
-tasks (two expense tasks): [{id:"t_book", name:"Sổ chi tiêu", kind:"expense", description:"chi tiêu cá nhân hằng ngày"}, {id:"t_split", name:"Chia tiền nhóm", kind:"expense", description:"đi ăn chung, chia tiền với bạn bè"}]
+tasks (hai tác vụ chi tiêu): [{id:"t_book", name:"Sổ chi tiêu", kind:"expense", description:"chi tiêu cá nhân hằng ngày"}, {id:"t_split", name:"Chia tiền nhóm", kind:"expense", description:"đi ăn chung, chia tiền với bạn bè"}]
 
 capture.text: "lẩu 600k chia 4 với Nam, Hùng, Lan"
 -> {"action":"route","task_id":"t_split","confidence":0.92,"fields":[{"key":"amount","value":"600000","evidence":"600k"}],"missing":[],"question":null,"ask_field":null,"options":[],"reply":null,"language":"vi","corrects_previous":false}

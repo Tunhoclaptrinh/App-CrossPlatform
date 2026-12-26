@@ -109,7 +109,7 @@ test('configuration backup keeps the description', async () => {
 
 describe('router request', () => {
   test('uses the prompt version that reads descriptions', () => {
-    expect(ROUTER_PROMPT_VERSION).toBe('2026-12-25.2');
+    expect(ROUTER_PROMPT_VERSION).toBe('2026-12-26.1');
     expect(ROUTER_SYSTEM_PROMPT).toContain('description');
   });
 

@@ -7,7 +7,7 @@ import { RULES } from './4-rules';
 import { chatPromptTemplate } from '../../shared/template';
 
 export { ROUTER_MODEL } from '../../shared/openai';
-export const ROUTER_PROMPT_VERSION = '2026-12-25.2';
+export const ROUTER_PROMPT_VERSION = '2026-12-26.1';
 
 export const ROUTER_SYSTEM_PROMPT = [ROLE, ACTIONS, CORRECTIONS, RULES, EXAMPLES].join('\n\n');
 
