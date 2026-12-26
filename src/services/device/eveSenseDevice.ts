@@ -1,5 +1,5 @@
 import { NativeEventEmitter, NativeModules, Platform } from 'react-native';
-import type { AiVoicePersona, GestureSensitivity } from '@/types/evesense';
+import type { AiVoicePersona, GestureSensitivity } from './types';
 
 /**
  * JS side of the in-app Android module `EveSenseDevice` (android/.../evesense):

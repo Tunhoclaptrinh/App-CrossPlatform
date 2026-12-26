@@ -1,9 +1,0 @@
-﻿id,kind,statement,sources
-C-01,observed,Manual intent khóa lựa chọn; Cloud-only không chạy bộ phân loại local.,S-01
-C-02,observed,"Hybrid/Edge dùng từ khóa transcript; phủ định, mơ hồ hoặc không có từ khóa trả auto; 0.94 là heuristic.",S-02
-C-03,observed,Edge không gửi mạng; Cloud-only yêu cầu kết nối remote; Hybrid có thể lưu local.,S-03; S-09
-C-04,observed,2xx thường là accepted. completed cần status SUCCESS/COMPLETED và eventId khớp; review/error/mismatch không là hoàn tất.,S-04
-C-05,observed,Ngoại lệ mạng có thể vào queue; write fail báo chưa lưu. Queue không có worker tự gửi lại.,S-03; S-06; S-08
-C-06,observed,"Giới hạn 3file, 2MiB/file, serialized webhook 5MiB.",S-07; S-10
-C-07,observed,"Báo cáo Android ghi file/picker thật; chưa xác nhận spoken STT vi-VN, iOS và đích Make production.",S-08
-C-08,unknown,"Owner, giá trị mong muốn, retention, xác nhận trước side effect và baseline chưa được phỏng vấn. ",

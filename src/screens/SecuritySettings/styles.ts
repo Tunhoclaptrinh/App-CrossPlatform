@@ -1,7 +1,7 @@
 import { Platform, StyleSheet } from 'react-native';
 import { BorderRadius, ControlSize, Spacing, Typography } from '@/constants';
 import type { ThemeColors } from '@/constants/colors';
-import { screenRhythm } from '@/screens/EveSenseShared/screenRhythm';
+import { screenRhythm } from '@/screens/Shared/screenRhythm';
 
 const MONO = Platform.OS === 'ios' ? 'Menlo' : 'monospace';
 

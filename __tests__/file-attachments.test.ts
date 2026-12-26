@@ -4,8 +4,8 @@ import {
   MAX_FILE_BYTES,
   serializeFileAttachments,
   validateCapturedFile,
-} from '@/services/evesense/fileAttachments';
-import type { CapturedFile } from '@/services/evesense/fileAttachments';
+} from '@/services/device/media/fileAttachments';
+import type { CapturedFile } from '@/services/device/media/fileAttachments';
 
 const pdf: CapturedFile = {
   id: 'file-test',

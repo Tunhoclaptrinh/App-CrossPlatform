@@ -1,9 +1,0 @@
-﻿id,kind,statement,basis,priority,owner,status
-FR-01,FR,Giữ lựa chọn intent thủ công; Cloud-only bỏ local classifier.,C-01,undecided,chưa gán,proposed
-FR-02,FR,"Với Auto, dùng heuristic local trong Hybrid/Edge; giữ auto khi không đủ căn cứ.",C-02,undecided,chưa gán,proposed
-FR-03,FR,Edge xử lý local; Cloud thiếu kết nối báo cần cấu hình.,C-03,undecided,chưa gán,proposed
-FR-04,FR,"Phân biệt accepted, completed, review/error/mismatch và chưa gửi.",C-04; C-05,undecided,chưa gán,proposed
-FR-05,FR,Báo trung thực khi enqueue hoặc ghi archive thất bại; không tự gửi lại.,C-05,undecided,chưa gán,proposed
-NFR-01,NFR,Áp giới hạn file và payload trước gửi; mục tiêu nghiệp vụ của giới hạn còn cần owner duyệt.,C-06,undecided,chưa gán,proposed
-BR-01,BR,Không cam kết spoken STT/iOS/đích Make hoàn tất trước khi có UAT phù hợp.,C-07,undecided,chưa gán,proposed
-BR-02,BR,"Chốt owner, quyền dữ liệu và confirmation policy trước baseline nghiệp vụ.",C-08,undecided,chưa gán,proposed

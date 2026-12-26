@@ -7,7 +7,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleDisplayName</key>
-	<string>EveSense</string>
+	<string>React Native Base</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -44,15 +44,15 @@
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>NSCameraUsageDescription</key>
-	<string>EveSense sử dụng máy ảnh để quét văn bản, nhận diện tài liệu và chụp ảnh đa phương thức phục vụ tự động hóa.</string>
+	<string>React Native Base sử dụng máy ảnh để quét văn bản, nhận diện tài liệu và chụp ảnh đa phương thức phục vụ tự động hóa.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>EveSense cho phép bạn chọn ảnh để đính kèm tác vụ khi bạn yêu cầu.</string>
+	<string>React Native Base cho phép bạn chọn ảnh để đính kèm tác vụ khi bạn yêu cầu.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
-	<string>EveSense chuyển giọng nói thành văn bản khi bạn bật nhập bằng giọng nói.</string>
+	<string>React Native Base chuyển giọng nói thành văn bản khi bạn bật nhập bằng giọng nói.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>EveSense sử dụng micro để thu âm giọng nói ghi chú nhanh cho các tác vụ.</string>
+	<string>React Native Base sử dụng micro để thu âm giọng nói ghi chú nhanh cho các tác vụ.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>EveSense sử dụng vị trí để gắn thẻ địa lý cho tác vụ ghi nhận sự cố hoặc địa điểm thông minh.</string>
+	<string>React Native Base sử dụng vị trí để gắn thẻ địa lý cho tác vụ ghi nhận sự cố hoặc địa điểm thông minh.</string>
 	<key>UILaunchStoryboardName</key>
 	<string>LaunchScreen</string>
 	<key>UIRequiredDeviceCapabilities</key>

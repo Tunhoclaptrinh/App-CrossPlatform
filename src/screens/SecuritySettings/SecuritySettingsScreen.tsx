@@ -28,7 +28,7 @@ import {
   AppListItem,
 } from '@/components';
 import { BorderRadius, Palette } from '@/constants';
-import { Disclosure, SectionLabel, SoftIcon } from '@/screens/EveSenseShared';
+import { Disclosure, SectionLabel, SoftIcon } from '@/screens/Shared';
 import { useThemeMode } from '@/hooks/useThemeMode';
 import { useAppStore } from '@/hooks/useAppStore';
 import { useToast } from '@/hooks';

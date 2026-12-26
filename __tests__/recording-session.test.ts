@@ -1,8 +1,8 @@
-import { createRecordingSession } from '@/services/evesense/recordingSession';
+import { createRecordingSession } from '@/services/device/media/recordingSession';
 import type {
   RecordingPort,
   RecordingProgress,
-} from '@/services/evesense/recordingSession';
+} from '@/services/device/media/recordingSession';
 
 function setup() {
   let progress: (value: RecordingProgress) => void = () => undefined;

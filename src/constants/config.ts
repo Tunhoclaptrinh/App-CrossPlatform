@@ -13,7 +13,7 @@ export const Env = {
 
 export const AppConfig = {
   APP_NAME: 'UniversalBaseApp',
-  APP_DISPLAY_NAME: 'EveSense',
+  APP_DISPLAY_NAME: 'React Native Base',
   VERSION: '1.0.0',
   BUILD_NUMBER: 1,
 

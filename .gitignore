@@ -78,3 +78,11 @@ yarn-error.log
 !.yarn/releases
 !.yarn/sdks
 !.yarn/versions
+
+# Worktree verification may link installed dependencies.
+/node_modules
+
+# Local runtime configuration stays out of the reusable template.
+.env
+.env.*
+!.env.example

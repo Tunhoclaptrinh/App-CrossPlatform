@@ -35,6 +35,7 @@ import { removeVietnameseTones, haptics } from '@/utils';
 import type { ThemeColors } from '@/constants/colors';
 import type { HomeScreenProps } from '@/navigation/types';
 import { createHomeStyles } from './styles';
+import { ThemePresetPicker } from './components/ThemePresetPicker';
 import { useTranslation } from 'react-i18next';
 
 type CategoryFilter = 'all' | 'ui' | 'realtime' | 'security' | 'storage';
@@ -498,6 +499,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
       </View>
 
       {/* 3. Search Bar */}
+      <ThemePresetPicker />
+
       <View style={styles.searchContainer}>
         <AppSearchBar
           value={searchQuery}

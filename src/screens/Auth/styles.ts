@@ -3,7 +3,7 @@ import { Palette } from '@/constants/colors';
 import { BorderRadius, ControlSize, Shadows, Spacing, Typography } from '@/constants/theme';
 import type { ThemeColors } from '@/constants/colors';
 import type { RadiusPresetConfig } from '@/constants/theme';
-import { mix } from '@/screens/EveSenseShared/color';
+import { mix } from '@/screens/Shared/color';
 import { readableAccentColor } from '@/utils/colorContrast';
 
 export interface AuthSurfaceTokens {

@@ -1,5 +1,0 @@
-﻿id,description,mitigation,owner
-R-01,Hiểu nhầm HTTP ack là nghiệp vụ hoàn tất.,Phân biệt trạng thái; UAT đích riêng.,chưa gán
-R-02,ERD bị hiểu thành FK/schema vật lý.,"Ghi rõ snapshot và khái niệm, review cardinality.",chưa gán
-R-03,Thiết kế cũ bị coi là hiện trạng đo được.,"Ưu tiên code/evidence có hash, ghi chronology/conflict.",chưa gán
-R-04,Dữ liệu nhạy cảm lọt vào artifact hoặc package.,Chỉ input allowlist; không values credentials; package chỉ synthetic.,chưa gán

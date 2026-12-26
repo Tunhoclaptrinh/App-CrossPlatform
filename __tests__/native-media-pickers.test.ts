@@ -6,7 +6,7 @@ import {
   pickNativeImage,
   readSharedFiles,
   requestCapturePermission,
-} from '@/services/evesense/nativeMedia';
+} from '@/services/device/media/nativeMedia';
 
 const ID = '11111111-1111-4111-8111-111111111111';
 jest.mock('@/utils/id', () => ({ generateId: () => '11111111-1111-4111-8111-111111111111' }));

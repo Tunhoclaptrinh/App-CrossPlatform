@@ -46,6 +46,7 @@ beforeAll(async () => {
   await i18n.changeLanguage('en');
 });
 beforeEach(() => {
+  useAppStore.getState().applyThemePreset('default');
   (['light', 'success', 'warning'] as const).forEach(name => jest.spyOn(haptics, name).mockImplementation(() => undefined));
   useAppStore.setState(BASE as never);
 });
@@ -139,7 +140,20 @@ describe('ThemeStudioModal — shell', () => {
     mount();
     press(button(i18n.t('themeStudio.defaultBtn')));
     expect(haptics.warning).toHaveBeenCalled();
-    expect(state()).toMatchObject({ accentColor: 'blue', radiusPreset: 'smooth', fontScale: 'standard', hapticsEnabled: true, themeMode: 'dark' });
+    expect(state()).toMatchObject({ accentColor: 'blue', radiusPreset: 'standard', fontScale: 'standard', hapticsEnabled: true, themeMode: 'light', themeStyle: 'apple-glass' });
+  });
+});
+
+describe('ThemeStudioModal — selected preset reset', () => {
+  it('restores the EveSense preset through the same shared reset button', () => {
+    useAppStore.getState().applyThemePreset('evesense');
+    useAppStore.setState({ accentColor: 'rose', themeMode: 'light' });
+    mount();
+    press(button(i18n.t('themeStudio.defaultBtn')));
+    expect(state()).toMatchObject({
+      themePreset: 'evesense', accentColor: 'blue', radiusPreset: 'smooth',
+      themeMode: 'dark', themeStyle: 'liquid', meshVariant: 'minimal',
+    });
   });
 });
 
