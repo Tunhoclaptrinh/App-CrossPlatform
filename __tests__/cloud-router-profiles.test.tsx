@@ -170,9 +170,9 @@ test('validation drops profile ids, which are never offered', () => {
 });
 
 test('the prompt keeps the off-topic reply, at the current version', () => {
-  expect(ROUTER_PROMPT_VERSION).toBe('2026-12-25.2');
-  expect(ROUTER_SYSTEM_PROMPT).toContain('only help capture');
-  expect(ROUTER_SYSTEM_PROMPT).toContain('cannot answer that kind of request');
+  expect(ROUTER_PROMPT_VERSION).toBe('2026-12-26.1');
+  expect(ROUTER_SYSTEM_PROMPT).toContain('chỉ giúp ghi lại và sắp xếp ghi chú');
+  expect(ROUTER_SYSTEM_PROMPT).toContain('không trả lời được loại yêu cầu đó');
   const { body } = buildRouterRequest({ tasks: routerTaskList([], 'vi', i18n.t), text: 'x', appLanguage: 'vi' });
   expect(body.messages[0].content).toBe(ROUTER_SYSTEM_PROMPT);
 });

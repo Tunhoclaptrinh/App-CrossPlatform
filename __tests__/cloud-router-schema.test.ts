@@ -54,14 +54,14 @@ describe('router prompt sections', () => {
     const order = [ROLE, ROUTE, ASK, CHAT, NONE, CORRECTIONS, RULES, EXAMPLES].map(part => ROUTER_SYSTEM_PROMPT.indexOf(part));
     expect(order.every(index => index >= 0)).toBe(true);
     expect([...order].sort((a, b) => a - b)).toEqual(order);
-    expect(ROUTER_SYSTEM_PROMPT).toContain('\n\nCHOOSE EXACTLY ONE ACTION\n\n1. "route"');
+    expect(ROUTER_SYSTEM_PROMPT).toContain('\n\nCHỌN ĐÚNG MỘT HÀNH ĐỘNG\n\n1. "route"');
   });
 
   test('the prompt text is pinned to its version: edit the text, bump ROUTER_PROMPT_VERSION and this hash', () => {
     const hash = createHash('sha256').update(ROUTER_SYSTEM_PROMPT).digest('hex');
     expect({ version: ROUTER_PROMPT_VERSION, hash }).toEqual({
-      version: '2026-12-25.2',
-      hash: 'ee53a754d083d2c7dbf514f5427d535196f0314746c1c070e9d0d1f8d91f3300',
+      version: '2026-12-26.1',
+      hash: '36dd785ee74e5bc8cde9b478bdd6ca8ad0f0ea2b9bde3a8b4078ec45197f9cf3',
     });
   });
 });

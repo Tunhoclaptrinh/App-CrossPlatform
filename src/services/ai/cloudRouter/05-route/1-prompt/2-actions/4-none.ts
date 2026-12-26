@@ -1,1 +1,1 @@
-export const NONE = `4. "none": the input is empty, unreadable, or only noise.`;
+export const NONE = `4. "none": đầu vào trống, không đọc được, hoặc chỉ là ký tự nhiễu.`;

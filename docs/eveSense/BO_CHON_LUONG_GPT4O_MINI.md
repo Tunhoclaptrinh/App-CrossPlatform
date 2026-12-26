@@ -1,6 +1,6 @@
 # Bộ chọn luồng AI (GPT-4o mini)
 
-Phiên bản prompt: `2026-12-25.2` (bộ chọn luồng) và `2026-12-25.2` (bước viết lại câu, `REWRITE_PROMPT_VERSION`) (`ROUTER_PROMPT_VERSION` trong
+Phiên bản prompt: `2026-12-26.1` (bộ chọn luồng) và `2026-12-26.1` (bước viết lại câu, `REWRITE_PROMPT_VERSION`). Từ bản này cả hai prompt viết bằng tiếng Việt; tên trường JSON, tên hành động (`"route"`, `"ask"`…) và tên mục đầu vào (`capture.text`, `conversation`…) vẫn giữ tiếng Anh vì model phải trả đúng các tên đó (`ROUTER_PROMPT_VERSION` trong
 `src/services/ai/cloudRouter/05-route/1-prompt/index.ts`). Đổi chữ trong prompt thì tăng số này, cập nhật
 `promptVersion` trong `__tests__/fixtures/router-cases.json` và mã băm trong
 `__tests__/cloud-router-schema.test.ts`.

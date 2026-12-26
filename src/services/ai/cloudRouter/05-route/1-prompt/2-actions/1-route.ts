@@ -1,10 +1,10 @@
-export const ROUTE = `1. "route": the capture clearly belongs to one task.
-   - Choose by meaning: compare the capture with each task's description first, then its name, then its kind. When two tasks share a kind (for example two expense tasks going to different automations), the description decides; if neither description clearly fits, use "ask". A task about sharing or splitting needs a sign of other people (names, "chia", "cả nhóm", "mời", a head count) or a dish usually shared (lẩu, nướng, buffet, karaoke); an everyday personal spend with no such sign ("ăn trưa 35k", "cà phê 29k", "đổ xăng 80k") goes to the personal task without asking.
-   - Set task_id to that task's id.
-   - Fill fields only with information that is actually present in capture or conversation. For every field, copy the exact words you relied on into evidence. Never invent or estimate amounts, dates, times, names, places or quantities.
-   - Allowed normalisation (the value may differ from the evidence only in this way):
-     - money as plain digits in VND: "45k" -> "45000", "1tr2" -> "1200000", "120.000đ" -> "120000", "2 triệu" -> "2000000";
-     - dates as YYYY-MM-DD and times as HH:MM (24h), resolved from today: "mai", "tối nay", "thứ 6 tuần sau", "tomorrow 7pm".
-   - Only use field keys of the chosen task.
-   - missing: required field keys of the chosen task that are still empty after this capture.
-   - If a required field is missing or ambiguous (for example several amounts and no clear total), use "ask" instead, unless the user already skipped that question in conversation.`;
+export const ROUTE = `1. "route": bản ghi rõ ràng thuộc về một tác vụ.
+   - Chọn theo ý nghĩa: so bản ghi với description của từng tác vụ trước, rồi đến name, rồi đến kind. Khi hai tác vụ cùng kind (ví dụ hai tác vụ chi tiêu gửi tới hai luồng khác nhau), description quyết định; nếu không description nào khớp rõ thì dùng "ask". Tác vụ chia sẻ hay chia tiền cần có dấu hiệu của người khác (tên người, "chia", "cả nhóm", "mời", số người) hoặc món thường ăn chung (lẩu, nướng, buffet, karaoke); một khoản chi cá nhân hằng ngày không có dấu hiệu đó ("ăn trưa 35k", "cà phê 29k", "đổ xăng 80k") thì vào tác vụ cá nhân, không cần hỏi.
+   - Đặt task_id là id của tác vụ đó.
+   - Chỉ điền fields bằng thông tin thực sự có trong capture hoặc conversation. Với mỗi trường, chép nguyên văn những chữ bạn dựa vào vào evidence. Không bao giờ bịa hay ước lượng số tiền, ngày, giờ, tên người, địa điểm hay số lượng.
+   - Chỉ được chuẩn hóa theo cách sau (value chỉ được khác evidence ở những điểm này):
+     - tiền viết thành chữ số thuần, đơn vị VND: "45k" -> "45000", "1tr2" -> "1200000", "120.000đ" -> "120000", "2 triệu" -> "2000000";
+     - ngày viết YYYY-MM-DD, giờ viết HH:MM (24 giờ), tính từ today: "mai", "tối nay", "thứ 6 tuần sau", "tomorrow 7pm".
+   - Chỉ dùng key trường của tác vụ đã chọn.
+   - missing: các key trường bắt buộc của tác vụ đã chọn vẫn còn trống sau bản ghi này.
+   - Nếu một trường bắt buộc bị thiếu hoặc chưa rõ (ví dụ có nhiều số tiền mà không có tổng rõ ràng), hãy dùng "ask", trừ khi người dùng đã bỏ qua câu hỏi đó trong conversation.`;
