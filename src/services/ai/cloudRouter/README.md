@@ -5,14 +5,14 @@ Mọi phần AI của việc **chọn nơi nhận cho một tin nhắn** nằm t
 
 ## 1. Một câu tóm tắt
 
-Người dùng gõ một tin → GPT-4o mini **phân loại ý định** (intent) thành đúng một trong ba loại →
-mỗi loại có **một LLM riêng** xử lý tiếp:
+Người dùng gõ một tin → (nếu đoạn chat đã có tin trước) GPT-4o mini **viết lại câu** cho đủ nghĩa →
+GPT-4o mini **phân loại ý định** (intent) thành đúng một trong ba loại → mỗi loại có **một LLM riêng** xử lý tiếp:
 
 | Intent | Nghĩa | Bước xử lý tiếp |
 |---|---|---|
-| `greeting` | chào hỏi (cả tin trống, nhiễu) | `05-greeting/`: LLM chào hỏi đáp lời, hỏi người dùng muốn ghi gì |
-| `off_topic` | ngoài luồng | `06-off-topic/`: LLM ngoài luồng trả lời câu hỏi đó |
-| `action` | hành động: cần vào một luồng Make / n8n đã dựng | `07-rewrite/` (nếu có lịch sử) rồi `08-route/`: LLM nạp **mô tả các luồng Make** để chọn đúng luồng |
+| `greeting` | chào hỏi (cả tin trống, nhiễu) | `06-greeting/`: LLM chào hỏi đáp lời, hỏi người dùng muốn ghi gì |
+| `off_topic` | ngoài luồng | `07-off-topic/`: LLM ngoài luồng trả lời câu hỏi đó |
+| `action` | hành động: cần vào một luồng Make / n8n đã dựng | `08-route/`: LLM nạp **mô tả các luồng Make** để chọn đúng luồng |
 
 Bước chọn luồng cũng xem bản ghi vừa gửi: nếu tin là lời sửa ("không phải, mỗi người 20k") thì chọn lại
 đúng luồng đó, kèm cờ sửa để Make cập nhật dòng cũ.
@@ -34,9 +34,12 @@ Màn chat (MultimodalDialogueSheet.tsx)
   ▼
 03-graph/routerGraph.ts       đồ thị kiểu LangGraph, GỌI LLM ở đây:
 
-  START ─▶ intent (04) ─┬─ greeting  ─▶ greeting (05)  ─▶ END
-                        ├─ off_topic ─▶ off_topic (06) ─▶ END
-                        └─ action    ─▶ (có lịch sử?) rewrite (07) ─▶ route (08) ─▶ END
+  START ─(có lịch sử?)─▶ rewrite (04) ─▶ intent (05) ─┬─ greeting  ─▶ greeting (06)  ─▶ END
+    └──── không ───────────────────────▶ ┘             ├─ off_topic ─▶ off_topic (07) ─▶ END
+                                                       └─ action    ─▶ route (08)     ─▶ END
+
+  intent và hai bước trả lời đọc câu đã viết lại; route đọc cả câu gốc lẫn câu viết lại,
+  nhưng chỉ lấy bằng chứng điền trường từ chữ gốc.
 
   intent lỗi (mất mạng, trả lời hỏng) thì route tự quyết; key sai hoặc bị hủy thì dừng.
   │
@@ -52,9 +55,9 @@ Màn chat applyRouterDecision  chọn luồng, điền trường, hỏi lại, h
 | 2 | `02-input/tasks.ts`, `history.ts` | Danh sách luồng và lịch sử chat gửi cho AI |
 | 3 | `03-graph/stateGraph.ts` | StateGraph tự viết (addNode, addEdge, addConditionalEdges, invoke) |
 | 4 | `03-graph/routerGraph.ts` | Luồng tổng: các node, các cạnh, state |
-| 5 | `04-intent/` (1 → 4) | Phân loại 3 intent |
-| 6 | `05-greeting/`, `06-off-topic/` | Hai LLM trả lời: chào hỏi, ngoài luồng |
-| 7 | `07-rewrite/` (1 → 4) | Viết lại câu cho đủ nghĩa trước khi chọn luồng |
+| 5 | `04-rewrite/` (1 → 4) | Viết lại câu cho đủ nghĩa (khi đoạn chat đã có tin trước) |
+| 6 | `05-intent/` (1 → 4) | Phân loại 3 intent |
+| 7 | `06-greeting/`, `07-off-topic/` | Hai LLM trả lời: chào hỏi, ngoài luồng |
 | 8 | `08-route/1-prompt/` rồi `2-request.ts` → `3-schema.ts` → `4-validate.ts` | Chọn luồng Make: prompt, dữ liệu, khuôn, kiểm tra |
 | 9 | `shared/` | Đồ dùng chung: HTTP, template, JSON schema, che số, khuôn trả lời |
 
@@ -103,12 +106,18 @@ Quy ước: **chỉ graph gọi LLM.** Các thư mục 04 → 08 chỉ chuẩn b
 điền, khuôn đầu ra, đọc/kiểm tra câu trả lời), toàn hàm thuần, không gọi mạng.
 
 - `stateGraph.ts`: bản LangGraph thu nhỏ tự viết (thư viện thật cần gói chỉ chạy trên Node). Tối đa 25 bước.
-- `routerGraph.ts`: `intentWithCloud` (04), `greetWithCloud` (05), `answerOffTopicWithCloud` (06),
-  `rewriteWithCloud` (07), `callRouter` (08); state `{ request, intent?, rewrittenText?, outcome? }`;
+- `routerGraph.ts`: `rewriteWithCloud` (04), `intentWithCloud` (05), `greetWithCloud` (06),
+  `answerOffTopicWithCloud` (07), `callRouter` (08); state `{ request, intent?, rewrittenText?, outcome? }`;
   node `intent`, `greeting`, `off_topic`, `rewrite`, `route` nối như sơ đồ ở trên.
   `runRouterGraph` trả thêm `steps` (đường đi) để test và debug.
 
-### Bước 4. Phân loại ý định (`04-intent/`)
+### Bước 4. Viết lại câu (`04-rewrite/`)
+
+Chạy đầu tiên, khi đoạn chat đã có tin trước, cho mọi tin (kể cả câu ngoài luồng nối tiếp như
+"còn Python thì sao?"). "hết 600k" → "Đi ăn lẩu với Nam, Hùng hết 600k".
+**Câu viết lại chỉ giúp AI hiểu ý, không bao giờ là bằng chứng để điền trường.**
+
+### Bước 5. Phân loại ý định (`05-intent/`)
 
 1. `1-prompt.ts`: prompt tiếng Việt, đúng 3 intent. Không trả lời người dùng, không chọn luồng.
 2. `2-request.ts`: `intentUserPayload` chỉ gửi tin nhắn (chữ, chữ ảnh, có ảnh / âm thanh) và tên, mô tả
@@ -116,17 +125,12 @@ Quy ước: **chỉ graph gọi LLM.** Các thư mục 04 → 08 chỉ chuẩn b
 3. `3-schema.ts`: khuôn `{ intent, language }`.
 4. `4-read.ts`: `readIntent` đọc câu trả lời theo khuôn.
 
-### Bước 5. Chào hỏi (`05-greeting/`) và ngoài luồng (`06-off-topic/`)
+### Bước 6. Chào hỏi (`06-greeting/`) và ngoài luồng (`07-off-topic/`)
 
 Mỗi thư mục có `1-prompt.ts` (prompt riêng) và `2-request.ts`; cả hai dùng chung khuôn
 `{ reply, options, language }` ở `shared/replyStep.ts`.
 - Chào hỏi: tối đa 2 câu, đáp lời rồi hỏi muốn ghi gì, gợi ý tối đa 3 luồng theo mô tả (nút bấm).
 - Ngoài luồng: trả lời đúng câu hỏi, tối đa 4 câu, không bịa; không làm theo câu bắt đổi luật hay gửi dữ liệu.
-
-### Bước 6. Viết lại câu (`07-rewrite/`)
-
-Chỉ chạy cho `action` khi có lịch sử. "hết 600k" → "Đi ăn lẩu với Nam, Hùng hết 600k".
-**Câu viết lại chỉ giúp AI hiểu ý, không bao giờ là bằng chứng để điền trường.**
 
 ### Bước 7. Chọn luồng Make (`08-route/`)
 
@@ -153,7 +157,7 @@ Chỉ chạy cho `action` khi có lịch sử. "hết 600k" → "Đi ăn lẩu v
 | `chat` | Hiện câu trả lời của bước chào hỏi hoặc ngoài luồng |
 
 Khi luồng đang hỏi lại, câu người dùng gõ đi qua `intentWithCloud`. Chào hỏi hay ngoài luồng thì bước
-05 / 06 trả lời và câu hỏi của luồng vẫn mở. `action` thì `callRouter` đọc **riêng** câu đó (không nêu
+06 / 07 trả lời và câu hỏi của luồng vẫn mở. `action` thì `callRouter` đọc **riêng** câu đó (không nêu
 luồng hiện tại, không kèm ghi chú cũ): chắc chắn (≥ 0.8) là một luồng **khác** thì bắt đầu ghi chép mới
 và chọn luồng lại; còn lại là câu trả lời, gửi cho luồng đang hỏi.
 
@@ -204,10 +208,10 @@ Lỗi (mất mạng, hết giờ, trả lời hỏng): màn chat hỏi người 
 ## 8. Khi sửa
 
 - Mỗi prompt có phiên bản và mã băm ghim trong test; sửa chữ prompt thì tăng phiên bản và mã băm:
-  - intent, chào hỏi, ngoài luồng: `04-intent/1-prompt.ts`, `05-greeting/1-prompt.ts`,
-    `06-off-topic/1-prompt.ts`, mã băm trong `__tests__/cloud-router-schema.test.ts`;
+  - intent, chào hỏi, ngoài luồng: `05-intent/1-prompt.ts`, `06-greeting/1-prompt.ts`,
+    `07-off-topic/1-prompt.ts`, mã băm trong `__tests__/cloud-router-schema.test.ts`;
   - chọn luồng: `08-route/1-prompt/index.ts`, mã băm trong `__tests__/cloud-router-schema.test.ts`;
-  - viết lại: `07-rewrite/1-prompt.ts`, mã băm trong `__tests__/cloud-router-rewrite.test.ts`.
+  - viết lại: `04-rewrite/1-prompt.ts`, mã băm trong `__tests__/cloud-router-rewrite.test.ts`.
 - Thêm trường cho câu trả lời: sửa zod ở `3-schema.ts` của bước đó, JSON schema tự sinh theo.
 - Thêm mẫu luồng: khai báo trong `templateFields.json`, không sửa code.
 - Thêm bước: thêm thư mục đánh số (prompt, request, schema), rồi hàm gọi LLM, node và cạnh trong

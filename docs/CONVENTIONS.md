@@ -28,11 +28,10 @@ Quản lý thiết bị theo Gateway và đặc tả trong `doc_BA/07_API_Data_E
   (dòng đã thêm, chữ ảnh, câu trả lời), không đọc chữ đang gõ. Chi tiết:
   `docs/eveSense/BO_CHON_LUONG_GPT4O_MINI.md`.
 - `src/services/ai/cloudRouter/` chia thư mục đánh số theo thứ tự tin nhắn đi qua: `01-app`, `02-input`,
-  `03-graph`, `04-intent`, `05-greeting`, `06-off-topic`, `07-rewrite`, `08-route`, `shared` (bản đồ ở `cloudRouter/README.md`). File mới đặt đúng bước
+  `03-graph`, `04-rewrite`, `05-intent`, `06-greeting`, `07-off-topic`, `08-route`, `shared` (bản đồ ở `cloudRouter/README.md`). File mới đặt đúng bước
   và giữ số thứ tự.
-- Ý định (26/12/2026): mọi tin đi qua `04-intent` trước, đúng 3 intent, không có loại con: `greeting`
-  (chào hỏi, `05-greeting` trả lời), `off_topic` (ngoài luồng, `06-off-topic` trả lời), `action` (viết lại
-  nếu có lịch sử, rồi `08-route` nạp mô tả các luồng Make / n8n và chọn; lời sửa bản ghi trước cũng do
+- Ý định (26/12/2026): có lịch sử chat thì `04-rewrite` viết lại câu trước, rồi mọi tin đi qua `05-intent`, đúng 3 intent, không có loại con: `greeting`
+  (chào hỏi, `06-greeting` trả lời), `off_topic` (ngoài luồng, `07-off-topic` trả lời), `action` (`08-route` nạp mô tả các luồng Make / n8n và chọn; lời sửa bản ghi trước cũng do
   `08-route` nhận ra qua `previous_capture`). Mỗi bước một prompt riêng, có phiên bản và mã băm ghim
   trong `__tests__/cloud-router-schema.test.ts`; không thêm lại `chat` hay `none` vào prompt chọn luồng.
 - Prompt chọn luồng nằm ở `cloudRouter/08-route/1-prompt/`, mỗi mục một file đánh số (`1-role`, `2-actions/1-route|2-ask`,
@@ -51,7 +50,7 @@ Quản lý thiết bị theo Gateway và đặc tả trong `doc_BA/07_API_Data_E
   `rewriteWithCloud`, `callRouter` (đều gửi qua `shared/http.ts` `postStructured`), node và cạnh. Thư mục 04 → 08 chỉ chuẩn bị đồ: prompt,
   request, schema, đọc/kiểm tra câu trả lời (hàm thuần). Hằng số, `clip`, `localToday`,
   `plainText`, `toJsonSchema` dùng chung đặt ở `shared/`, bước 4 không import gì từ bước 5 ngoài kiểu.
-- Bước viết lại câu (`cloudRouter/07-rewrite/`) chỉ chạy cho `action`, trước bước chọn luồng, khi đoạn chat có tin trước (tối đa 15 tin,
+- Bước viết lại câu (`cloudRouter/04-rewrite/`) chạy đầu tiên, trước intent, khi đoạn chat có tin trước (tối đa 15 tin,
   lấy bằng `chatHistory`). Câu viết lại chỉ để hiểu ý, không bao giờ là bằng chứng điền trường; đổi chữ
   prompt viết lại thì tăng `REWRITE_PROMPT_VERSION` và mã băm trong `__tests__/cloud-router-rewrite.test.ts`.
   Mọi câu trả lời qua `08-route/4-validate.ts`; chọn tác vụ đi qua `onPickTask` như người dùng tự
@@ -1300,4 +1299,4 @@ Mặc định từ khóa tắt; cấu hình cũ giữ nguyên qua merge hiện c
 - Separate **Đăng nhập** and **Tiếp tục với Google** with a centered **Hoặc** on the signed-out dashboard. The app sign-in link accepts only a canonical HTTPS Gateway base and an optional valid workflow ID. On success the app uses the existing dashboard handoff. Open the admin-key form from **Thử cách khác** and clear the key when returning to the sign-in options.
 - Exchange the Google OAuth code and read verified Gmail from Google on the Gateway. Use the account identifier on device claims. Require owner approval before issuing credentials for each device. The deployable Gateway issues Google invitations and keeps previously issued device credentials valid. The app can still pair with older servers using their existing invitation protocol.
 
-Intent step (26/12/2026): the cloud router now classifies every message first (`cloudRouter/04-intent`) into exactly three intents: greeting (`05-greeting` replies and asks what to note), off-topic (`06-off-topic` answers the question) and action (rewritten if needed, then `08-route` loads the task descriptions and picks one of the user's Make / n8n workflows; a correction of the last send goes back to that workflow). The route prompt only answers `route` or `ask`. All prompts are in Vietnamese with pinned versions and hashes; intent cases are in `__tests__/fixtures/intent-cases.json` and `node scripts/eval-intent.mjs` checks them against OpenAI without calling Make.
+Intent step (26/12/2026): the cloud router rewrites the message when the chat has history, then classifies it (`cloudRouter/05-intent`) into exactly three intents: greeting (`06-greeting` replies and asks what to note), off-topic (`07-off-topic` answers the question) and action (`08-route` loads the task descriptions and picks one of the user's Make / n8n workflows; a correction of the last send goes back to that workflow). The route prompt only answers `route` or `ask`. All prompts are in Vietnamese with pinned versions and hashes; intent cases are in `__tests__/fixtures/intent-cases.json` and `node scripts/eval-intent.mjs` checks them against OpenAI without calling Make.

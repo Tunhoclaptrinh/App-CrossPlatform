@@ -3,7 +3,7 @@ import { MONEY_KEYS } from '@/services/ai/onDevice/preprocess';
 import { formatVnd } from '@/services/evesense/captureText';
 import type { RouterFieldSpec, RouterRequestInput, RouterTaskSpec, RouterUserPayload } from './2-request';
 import { parseRouterResponse } from './3-schema';
-import type { RouterIntent } from '../04-intent/3-schema';
+import type { RouterIntent } from '../05-intent/3-schema';
 import { plainText } from '../shared/text';
 import { cleanText, taskOptions, type RouterOption } from '../shared/reply';
 

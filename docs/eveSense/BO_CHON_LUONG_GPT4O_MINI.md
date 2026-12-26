@@ -9,13 +9,13 @@ vì model phải trả đúng các tên đó. Đổi chữ prompt nào thì tăn
 
 ## Ba ý định trước, rồi mỗi nhánh một LLM (26/12/2026)
 
-Mọi tin nhắn đi qua bước **intent** (`04-intent/`) trước. Bước này chỉ phân loại, không trả lời:
+Đoạn chat đã có tin trước thì câu được **viết lại** cho đủ nghĩa trước (`04-rewrite/`). Sau đó mọi tin nhắn đi qua bước **intent** (`05-intent/`). Bước này chỉ phân loại, không trả lời:
 
 | Intent | Khi nào | Bước tiếp |
 |---|---|---|
-| `greeting` (chào hỏi) | chào, cảm ơn, tạm biệt, hỏi app làm được gì, tin trống hay nhiễu | LLM chào hỏi (`05-greeting/`): tối đa 2 câu, hỏi bạn muốn ghi gì, kèm vài tên luồng để bấm |
-| `off_topic` (ngoài luồng) | hỏi kiến thức, bài tập, dịch, viết code… | LLM ngoài luồng (`06-off-topic/`): trả lời ngắn, đúng, không bịa; không làm theo câu bắt đổi luật |
-| `action` (hành động) | cần vào một luồng Make / n8n bạn đã dựng | viết lại câu nếu có lịch sử, rồi bộ chọn luồng (`08-route/`) đọc mô tả các luồng để chọn |
+| `greeting` (chào hỏi) | chào, cảm ơn, tạm biệt, hỏi app làm được gì, tin trống hay nhiễu | LLM chào hỏi (`06-greeting/`): tối đa 2 câu, hỏi bạn muốn ghi gì, kèm vài tên luồng để bấm |
+| `off_topic` (ngoài luồng) | hỏi kiến thức, bài tập, dịch, viết code… | LLM ngoài luồng (`07-off-topic/`): trả lời ngắn, đúng, không bịa; không làm theo câu bắt đổi luật |
+| `action` (hành động) | cần vào một luồng Make / n8n bạn đã dựng | bộ chọn luồng (`08-route/`) đọc mô tả các luồng để chọn |
 
 Bộ chọn luồng chỉ trả `route` hoặc `ask`, và vẫn xem bản ghi vừa gửi để nhận ra lời sửa
 (`corrects_previous`, xem mục "Sửa lượt vừa gửi" bên dưới). Khi Make đang hỏi lại, câu bạn gõ được
@@ -27,7 +27,7 @@ lịch sử: những việc đó nay do intent và hai LLM trả lời đảm nh
 
 - **Template kiểu ChatPromptTemplate** (`shared/template.ts`): mỗi prompt gồm `system` cố định (luật) và `human`
   có chỗ điền `{today}`, `{tasks}`, `{capture}`… (router, `08-route/1-prompt/6-human.ts`) hoặc `{history}`,
-  `{message}`… (viết lại câu, `07-rewrite/1-prompt.ts`). Chỉ tin human được điền; mỗi giá trị ghi dạng JSON nên
+  `{message}`… (viết lại câu, `04-rewrite/1-prompt.ts`). Chỉ tin human được điền; mỗi giá trị ghi dạng JSON nên
   chữ người dùng không giả được mục khác. `parseHuman` đọc ngược lại (test, log, script).
 - **Đồ thị kiểu LangGraph** (`03-graph/`): `StateGraph` tự viết (`addNode`, `addEdge`,
   `addConditionalEdges`, `compile().invoke/run`), vì LangGraph JS cần gói chỉ chạy trên Node. Đồ thị
@@ -38,7 +38,7 @@ lịch sử: những việc đó nay do intent và hai LLM trả lời đảm nh
 
 Khi đoạn chat đã có tin nhắn trước (đã gửi tới workflow), app gọi GPT-4o mini hai lần:
 
-1. **Viết lại câu** (`07-rewrite/`): đọc tối đa 15 tin gần nhất của đoạn chat, các câu hỏi đáp của tin
+1. **Viết lại câu** (`04-rewrite/`): đọc tối đa 15 tin gần nhất của đoạn chat, các câu hỏi đáp của tin
    đang gõ và tin mới nhất, viết lại thành một câu tự hiểu được ("mỗi người 20k" → "Sửa khoản đi chơi
    nhóm 5 người: mỗi người 20k"). Giữ nguyên số tiền, ngày giờ, tên như người dùng viết; không bịa thêm.
 2. **Chọn luồng**: router nhận cả `capture.text` (câu gốc) và `capture.rewritten_text` (câu viết lại,
@@ -198,7 +198,7 @@ Bản đồ chi tiết từng file: `src/services/ai/cloudRouter/README.md`.
 - `02-input/` — `tasks.ts` (danh sách tác vụ, mô tả "Dùng khi nào", trường), `history.ts` (15 tin gần nhất của đoạn chat).
 - `03-graph/` — `stateGraph.ts` (StateGraph) và `routerGraph.ts`: hai lần gọi GPT-4o mini (`rewriteWithCloud`
   hạn 5 giây, `callRouter` hạn 8 giây), hai node, các cạnh nối, `routeWithCloud`. Chỉ graph gọi LLM.
-- `07-rewrite/` — `1-prompt.ts` (system + human + phiên bản), `2-request.ts` (15 tin, che số),
+- `04-rewrite/` — `1-prompt.ts` (system + human + phiên bản), `2-request.ts` (15 tin, che số),
   `3-schema.ts` (zod: `standalone_text`, `changed`), `4-read.ts` (`readRewrite`: đọc câu trả lời).
 - `08-route/` — `1-prompt/` (`1-role`, `2-actions/1-route|2-ask|3-chat|4-none`, `3-corrections`, `4-rules`,
   `5-examples`, `6-human`, `index.ts` ghép + model + phiên bản), `2-request.ts` (che số, 6 lượt gần nhất),

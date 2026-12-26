@@ -7,7 +7,7 @@
  * Sends every case in __tests__/fixtures/intent-cases.json with the app's intent prompt,
  * model and strict schema, then prints a pass/fail table. It only calls OpenAI: no Make or
  * n8n workflow is called. Without OPENAI_API_KEY it says so and exits 0.
- * The request mirrors buildIntentRequest in 04-intent/2-request.ts; keep the two in step.
+ * The request mirrors buildIntentRequest in 05-intent/2-request.ts; keep the two in step.
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { registerHooks } from 'node:module';
@@ -33,8 +33,8 @@ registerHooks({
 });
 
 const dir = join(root, 'src/services/ai/cloudRouter');
-const { INTENT_PROMPT, INTENT_PROMPT_VERSION } = await import(join(dir, '04-intent/1-prompt.ts'));
-const { INTENT_RESPONSE_SCHEMA } = await import(join(dir, '04-intent/3-schema.ts'));
+const { INTENT_PROMPT, INTENT_PROMPT_VERSION } = await import(join(dir, '05-intent/1-prompt.ts'));
+const { INTENT_RESPONSE_SCHEMA } = await import(join(dir, '05-intent/3-schema.ts'));
 const { formatMessages } = await import(join(dir, 'shared/template.ts'));
 const fixture = JSON.parse(readFileSync(join(root, '__tests__/fixtures/intent-cases.json'), 'utf8'));
 

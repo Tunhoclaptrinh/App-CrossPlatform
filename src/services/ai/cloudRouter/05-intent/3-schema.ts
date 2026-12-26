@@ -3,8 +3,8 @@ import { toJsonSchema } from '../shared/jsonSchema';
 
 /**
  * Ba ý định của một tin nhắn, mỗi ý định đi tiếp sang một bước riêng:
- * - greeting  (chào hỏi):    bước 05 đáp lời và hỏi người dùng muốn ghi gì
- * - off_topic (ngoài luồng): bước 06 trả lời câu hỏi ngoài luồng đó
+ * - greeting  (chào hỏi):    bước 06 đáp lời và hỏi người dùng muốn ghi gì
+ * - off_topic (ngoài luồng): bước 07 trả lời câu hỏi ngoài luồng đó
  * - action    (hành động):   bước 08 nạp mô tả các luồng Make / n8n và chọn luồng phù hợp
  */
 export const ROUTER_INTENTS = ['greeting', 'off_topic', 'action'] as const;
