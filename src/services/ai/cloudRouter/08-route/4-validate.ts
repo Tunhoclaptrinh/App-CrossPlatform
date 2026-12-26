@@ -1,21 +1,22 @@
 import { findAmounts } from '@/services/ai/onDevice/extractFields';
 import { MONEY_KEYS } from '@/services/ai/onDevice/preprocess';
-import { formatVnd, maskSensitive } from '@/services/evesense/captureText';
+import { formatVnd } from '@/services/evesense/captureText';
 import type { RouterFieldSpec, RouterRequestInput, RouterTaskSpec, RouterUserPayload } from './2-request';
-import { parseRouterResponse, type ROUTER_ACTIONS } from './3-schema';
+import { parseRouterResponse } from './3-schema';
+import type { RouterIntent } from '../05-intent/3-schema';
 import { plainText } from '../shared/text';
+import { cleanText, taskOptions, type RouterOption } from '../shared/reply';
 
-export type RouterAction = (typeof ROUTER_ACTIONS)[number];
+export { cleanText, type RouterOption };
+
+/** "route" and "ask" come from the route step (action), "chat" from the greeting and off-topic steps. */
+export type RouterAction = 'route' | 'ask' | 'chat';
 
 export interface RouterFieldValue {
   key: string;
   value: string;
   evidence: string;
 }
-
-export type RouterOption =
-  | { kind: 'task'; taskId: string; label: string }
-  | { kind: 'field'; key: string; value: string; label: string };
 
 export interface RouterDecision {
   action: RouterAction;
@@ -30,12 +31,13 @@ export interface RouterDecision {
   language: 'vi' | 'en';
   correctsPrevious?: boolean;
   rewrittenText?: string;
+  /** What the intent step read the message as (greeting, off_topic or action). */
+  intent?: RouterIntent;
 }
 
 export interface ValidationContext {
   tasks: RouterTaskSpec[];
   selectedTaskId?: string | null;
-  offerSwitch?: boolean;
   sources: string[];
   appLanguage: 'vi' | 'en';
   previousTaskId?: string | null;
@@ -45,7 +47,6 @@ export function routerContext(input: RouterRequestInput, sent: RouterUserPayload
   return {
     tasks: input.tasks,
     selectedTaskId: input.selectedTaskId,
-    offerSwitch: input.offerSwitch,
     sources: [sent.capture.text, sent.capture.photo_text, ...sent.conversation.filter(turn => turn.role === 'user').map(turn => turn.text)],
     appLanguage: input.appLanguage,
     previousTaskId: sent.previous_capture?.task_id ?? null,
@@ -54,28 +55,9 @@ export function routerContext(input: RouterRequestInput, sent: RouterUserPayload
 
 export const MIN_ROUTE_CONFIDENCE = 0.6;
 export const MAX_QUESTION = 120;
-export const MAX_REPLY = 240;
 export const MAX_OPTIONS = 4;
-const MAX_CHAT_OPTIONS = 3;
 const MAX_EVIDENCE = 200;
 
-export function cleanText(text: unknown, limit: number): string | null {
-  if (typeof text !== 'string') return null;
-  const cleaned = maskSensitive(
-    text
-      .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
-      .replace(/```[\s\S]*?```/g, ' ')
-      .replace(/[*_`~#>|]/g, '')
-      .replace(/^\s*[-•]\s+/gm, '')
-      .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, '')
-      .replace(/\s+/g, ' ')
-      .trim()
-      .replace(/^["“'](.*)["”']$/, '$1')
-      .trim(),
-  );
-  if (!cleaned) return null;
-  return cleaned.length > limit ? `${cleaned.slice(0, limit - 1).trimEnd()}…` : cleaned;
-}
 
 export function readAmounts(text: string): number[] {
   const found = new Set(findAmounts(text));
@@ -137,18 +119,6 @@ function groundedAmounts(sources: string[]): Set<number> {
   return allowed;
 }
 
-function taskOptions(raw: unknown[], tasks: RouterTaskSpec[], limit: number): RouterOption[] {
-  const picked: RouterOption[] = [];
-  for (const item of raw) {
-    if (typeof item !== 'string') continue;
-    const name = plainText(item);
-    const task = tasks.find(entry => plainText(entry.name) === name || entry.id === item);
-    if (task && !picked.some(option => option.kind === 'task' && option.taskId === task.id)) {
-      picked.push({ kind: 'task', taskId: task.id, label: task.name });
-    }
-  }
-  return picked.slice(0, limit);
-}
 
 function fieldOptions(raw: unknown[], field: RouterFieldSpec, sources: string[]): RouterOption[] {
   const picked: RouterOption[] = [];
@@ -184,19 +154,12 @@ export function validateRouterResponse(raw: unknown, ctx: ValidationContext): Ro
   let action: RouterAction = answer.action;
   let taskId = selected ?? installed(answer.task_id);
   let confidence = selected ? 1 : Math.min(1, Math.max(0, answer.confidence));
+  // A correction always goes to the workflow of the capture it corrects; that workflow works out the new values.
   const previous = installed(ctx.previousTaskId);
-  if (answer.corrects_previous && previous && !selected && answer.action !== 'chat' && answer.action !== 'none') {
+  if (answer.corrects_previous && previous && !selected) {
     return {
       action: 'route', taskId: previous, confidence: 1, fields: [], missing: [], question: null, askField: null,
-      options: [], reply: null, language: answer.language, correctsPrevious: true,
-    };
-  }
-  // With offerSwitch, a clear route to another task while one is selected becomes an offer to switch, as the prompt asks.
-  const elsewhere = installed(answer.task_id);
-  if (selected && ctx.offerSwitch && answer.action === 'route' && elsewhere && elsewhere !== selected && answer.confidence >= MIN_ROUTE_CONFIDENCE) {
-    return {
-      action: 'ask', taskId: selected, confidence: 1, fields: [], missing: [], question: null, askField: null,
-      options: taskChoice(ctx.tasks, elsewhere), reply: null, language: answer.language,
+      options: [], reply: null, language: answer.language, correctsPrevious: true, intent: 'action',
     };
   }
   const task = ctx.tasks.find(entry => entry.id === taskId);
@@ -219,7 +182,6 @@ export function validateRouterResponse(raw: unknown, ctx: ValidationContext): Ro
   let question: string | null = null;
   let askField: string | null = null;
   let options: RouterOption[] = [];
-  let reply: string | null = null;
 
   const guess = taskId;
   if (action === 'route' && (!taskId || confidence < MIN_ROUTE_CONFIDENCE)) {
@@ -249,29 +211,14 @@ export function validateRouterResponse(raw: unknown, ctx: ValidationContext): Ro
       askField = fieldSpec.key;
       options = fieldOptions(answer.options, fieldSpec, ctx.sources);
     } else if (selected) {
-      // The prompt asks this way when the content clearly belongs to another task: keep that offer.
-      const named = taskOptions(answer.options, ctx.tasks, MAX_OPTIONS);
-      if (ctx.offerSwitch && named[0]?.kind === 'task' && named[0].taskId !== selected) options = named;
-      else {
-        action = 'route';
-        question = null;
-      }
+      // The user already chose the task: there is nothing to ask about it.
+      action = 'route';
+      question = null;
     } else {
       const named = taskOptions(answer.options, ctx.tasks, MAX_OPTIONS);
       options = named.length >= 2 ? named : taskChoice(ctx.tasks, guess ?? (named[0]?.kind === 'task' ? named[0].taskId : null));
       if (answer.action === 'route') question = null;
     }
   }
-  if (action === 'chat') {
-    reply = cleanText(answer.reply, MAX_REPLY);
-    options = taskOptions(answer.options, ctx.tasks, MAX_CHAT_OPTIONS);
-    if (!reply) action = 'none';
-  }
-  if (action === 'chat' || action === 'none') {
-    taskId = selected;
-    fields.length = 0;
-    missing.length = 0;
-    if (action === 'none') options = [];
-  }
-  return { action, taskId, confidence, fields, missing, question, askField, options, reply, language: answer.language };
+  return { action, taskId, confidence, fields, missing, question, askField, options, reply: null, language: answer.language, intent: 'action' };
 }

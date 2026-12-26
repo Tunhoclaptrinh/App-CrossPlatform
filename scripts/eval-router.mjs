@@ -9,11 +9,11 @@
  * table. Without OPENAI_API_KEY it only says so and exits 0. Each run costs a
  * few cents at most on the user's own OpenAI account.
  *
- * The prompt comes from src/services/ai/cloudRouter/05-route/1-prompt/ (one file per
+ * The prompt comes from src/services/ai/cloudRouter/08-route/1-prompt/ (one file per
  * section, joined in prompt/index.ts) and the schema from schema.ts. Node
  * 22.18+ / 23.6+ reads TypeScript without a build step; a small resolve hook
  * lets it follow the app's extensionless imports. The request body
- * below mirrors buildRouterRequest in 05-route/2-request.ts; keep the two in step.
+ * below mirrors buildRouterRequest in 08-route/2-request.ts; keep the two in step.
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { registerHooks } from 'node:module';
@@ -41,9 +41,9 @@ registerHooks({
 
 let ROUTER_MODEL, ROUTER_PROMPT_VERSION, ROUTER_PROMPT, routerResponseSchema, formatMessages;
 try {
-  ({ ROUTER_MODEL, ROUTER_PROMPT_VERSION, ROUTER_PROMPT } = await import(join(root, 'src/services/ai/cloudRouter/05-route/1-prompt/index.ts')));
+  ({ ROUTER_MODEL, ROUTER_PROMPT_VERSION, ROUTER_PROMPT } = await import(join(root, 'src/services/ai/cloudRouter/08-route/1-prompt/index.ts')));
   ({ formatMessages } = await import(join(root, 'src/services/ai/cloudRouter/shared/template.ts')));
-  ({ routerResponseSchema } = await import(join(root, 'src/services/ai/cloudRouter/05-route/3-schema.ts')));
+  ({ routerResponseSchema } = await import(join(root, 'src/services/ai/cloudRouter/08-route/3-schema.ts')));
 } catch (error) {
   console.error('Could not load the router prompt. Use Node 22.18+ or 23.6+ (TypeScript type stripping).', error.message);
   process.exit(1);
@@ -82,7 +82,6 @@ function body(item) {
       rewritten_text: item.rewritten_text ?? null,
     },
     conversation: item.conversation ?? [],
-    previous_capture: item.previous_capture ?? null,
   };
   return {
     model: ROUTER_MODEL,
@@ -126,7 +125,7 @@ for (const item of fixture.cases) {
     const pass = actions.includes(answer.action) &&
       (item.expect.kind === null || kind === item.expect.kind) &&
       (!taskId || answer.task_id === taskId);
-    const said = answer.question ?? answer.reply ?? '';
+    const said = answer.question ?? '';
     rows.push({ id: item.id, pass, got: `${answer.action}/${taskId ? answer.task_id ?? '-' : kind ?? '-'} ${answer.confidence}`, said: said.slice(0, 60) });
   } catch (error) {
     rows.push({ id: item.id, pass: false, got: error.message });

@@ -10,7 +10,7 @@ import type { AutomationConnection, QuickTask, RoutingMode } from '@/types/evese
 import { captureDrafts } from '@/services/evesense/captureDrafts';
 import { clearRouterKey, REWRITE_SYSTEM_PROMPT, saveRouterKey } from '@/services/ai/cloudRouter';
 import { parseWorkflowFields } from '@/services/evesense/workflowFields';
-import { parseHuman, REWRITE_PROMPT, ROUTER_PROMPT } from '@/services/ai/cloudRouter';
+import { GREETING_SYSTEM_PROMPT, INTENT_PROMPT, INTENT_SYSTEM_PROMPT, OFF_TOPIC_SYSTEM_PROMPT, parseHuman, REWRITE_PROMPT, ROUTER_PROMPT } from '@/services/ai/cloudRouter';
 /** The filled human message back to its values (router or rewrite template). */
 const readUser = (content: string): any => parseHuman(ROUTER_PROMPT, content) ?? parseHuman(REWRITE_PROMPT, content);
 
@@ -34,7 +34,7 @@ const calendar: QuickTask = { ...expense, id: 'task-cal', templateId: 'calendar'
 const blank: QuickTask = { ...expense, id: 'capture-1', name: 'Tự động', connectionId: undefined };
 
 const answer = (changes: Record<string, unknown>) => ({
-  action: 'none', task_id: null, confidence: 0, fields: [], missing: [], question: null,
+  action: 'ask', task_id: null, confidence: 0, fields: [], missing: [], question: null,
   ask_field: null, options: [], reply: null, language: 'vi', ...changes,
 });
 const fetchMock = jest.fn();
@@ -50,8 +50,31 @@ const sentBody = (index: number) => readUser(JSON.parse(fetchMock.mock.calls[ind
 /** Rewrite calls (they run once the chat has earlier messages): answered with the message as it was. */
 const rewriteMock = jest.fn();
 const rewriteBody = (index: number) => readUser(JSON.parse(rewriteMock.mock.calls[index][1].body).messages[1].content);
+/**
+ * Intent calls (step 04, before every route): an action unless a test queues something else.
+ * A queued greeting or off_topic item also carries the reply its own step (05 / 06) then gives.
+ */
+const intentMock = jest.fn();
+const intentQueue: Record<string, unknown>[] = [];
+const intentSays = (...items: Record<string, unknown>[]) => { intentQueue.push(...items); };
+const intentBody = (index: number): any => parseHuman(INTENT_PROMPT, JSON.parse(intentMock.mock.calls[index][1].body).messages[1].content);
+const reply = (content: unknown) => ({
+  ok: true, status: 200, json: async () => ({ choices: [{ finish_reason: 'stop', message: { content: JSON.stringify(content) } }] }),
+});
+let lastIntent: Record<string, unknown> = {};
+const replyMock = jest.fn();
 const openAi = async (url: string, init: { body: string }) => {
   const body = JSON.parse(init.body);
+  const system = body.messages[0].content;
+  if (system === INTENT_SYSTEM_PROMPT) {
+    intentMock(url, init);
+    lastIntent = intentQueue.shift() ?? { intent: 'action' };
+    return reply({ intent: lastIntent.intent, language: 'vi' });
+  }
+  if (system === GREETING_SYSTEM_PROMPT || system === OFF_TOPIC_SYSTEM_PROMPT) {
+    replyMock(system === GREETING_SYSTEM_PROMPT ? 'greeting' : 'off_topic');
+    return reply({ reply: lastIntent.reply ?? null, options: lastIntent.options ?? [], language: 'vi' });
+  }
   if (body.messages[0].content !== REWRITE_SYSTEM_PROMPT) return fetchMock(url, init);
   rewriteMock(url, init);
   const message = readUser(body.messages[1].content).message;
@@ -126,6 +149,9 @@ beforeEach(async () => {
   await saveRouterKey('sk-test-key-abcd');
   fetchMock.mockReset();
   rewriteMock.mockReset();
+  intentMock.mockReset();
+  replyMock.mockReset();
+  intentQueue.length = 0;
   jest.spyOn(globalThis, 'fetch').mockImplementation(openAi as unknown as typeof fetch);
   dispatch.mockReset().mockResolvedValue(undefined);
   draftChange.mockClear();
@@ -143,12 +169,15 @@ afterEach(async () => {
 test('a greeting gets a reply bubble with task chips; no draft and no Send', async () => {
   mockSpeak.mockReset().mockResolvedValue('unavailable');
   useAppStore.setState({ voiceSettings: { ...useAppStore.getState().voiceSettings, autoReadResponses: true } });
-  respond({ action: 'chat', reply: 'Chào bạn! Bạn có thể ghi một khoản chi hoặc một lịch hẹn.', options: ['Chi tiêu nhà', 'Lịch hẹn'] });
+  intentSays({ intent: 'greeting', reply: 'Chào bạn! Bạn có thể ghi một khoản chi hoặc một lịch hẹn.', options: ['Chi tiêu nhà', 'Lịch hẹn'] });
   await mount();
   await commit('chào em');
-  expect(fetchMock).toHaveBeenCalledTimes(1);
-  expect(fetchMock.mock.calls[0][0]).toBe('https://api.openai.com/v1/chat/completions');
-  expect(sentBody(0).capture.text).toBe('chào em');
+  // The intent step reads a greeting, the greeting step writes the reply; the route step is not asked.
+  expect(intentMock).toHaveBeenCalledTimes(1);
+  expect(replyMock).toHaveBeenCalledWith('greeting');
+  expect(intentMock.mock.calls[0][0]).toBe('https://api.openai.com/v1/chat/completions');
+  expect(intentBody(0).message.text).toBe('chào em');
+  expect(fetchMock).not.toHaveBeenCalled();
   expect(shows('cloud-router-reply')).toBe(true);
   expect(text()).toContain('Chào bạn! Bạn có thể ghi một khoản chi hoặc một lịch hẹn.');
   expect(shows('cloud-router-start-0')).toBe(true);
@@ -312,7 +341,7 @@ test('switched off or without a key, nothing is fetched', async () => {
 });
 
 test('typing alone never calls it; a committed note does', async () => {
-  respond({ action: 'none' });
+  respond({ action: 'ask' });
   await mount();
   const input = view.root.findAll(node => node.props.testID === 'capture-note' && typeof node.props.onChangeText === 'function')[0];
   await act(async () => { input.props.onChangeText('đang gõ dở'); });
@@ -358,21 +387,21 @@ test('when the workflow asks back, the typed answer goes to it: the router stays
     fields: parseWorkflowFields({ fieldSchema: [{ key: 'payer', label: 'Người trả', type: 'text', required: true }] }),
   };
   await act(async () => { view.update(<Harness mode="cloud_ai" transmissionFeedback={asked} />); });
-  // The reply is checked twice at once (with the question as context, and alone); it fits the same task, so it is the answer.
-  respond({ action: 'route', task_id: 'task-exp', confidence: 0.9 }, { action: 'route', task_id: 'task-exp', confidence: 0.9 });
+  // The intent step calls the reply an action; the route step reads it alone and picks the same task, so it is the answer.
+  respond({ action: 'route', task_id: 'task-exp', confidence: 0.9 });
   await commit('toi tra, chia 4');
-  expect(fetchMock).toHaveBeenCalledTimes(3);
-  const checks = [sentBody(1), sentBody(2)];
-  // With the question as context the current task is named; alone, no task is named so the pick is unbiased.
-  expect(checks.find(body => body.conversation.length)?.selected_task_id).toBe('task-exp');
-  expect(checks.find(body => !body.conversation.length)?.selected_task_id).toBeNull();
-  expect(checks.find(body => body.conversation.length)?.conversation).toEqual([{ role: 'user', text: 'an lau 200k chia tien nhom' }, { role: 'assistant', text: 'Ai trả và chia mấy người?' }]);
-  expect(checks.some(body => !body.conversation.length)).toBe(true);
+  expect(intentMock).toHaveBeenCalledTimes(2);
+  expect(intentBody(1).message.text).toBe('toi tra, chia 4');
+  expect(fetchMock).toHaveBeenCalledTimes(2);
+  // Alone: no task named and no earlier note, so neither pulls the pick.
+  expect(sentBody(1).selected_task_id).toBeNull();
+  expect(sentBody(1).conversation).toEqual([]);
+  expect(sentBody(1).capture.text).toBe('toi tra, chia 4');
   expect(dispatch).toHaveBeenCalledTimes(2);
   expect(dispatch.mock.calls[1][0].note).toBe('an lau 200k chia tien nhom\ntoi tra, chia 4');
 });
 
-test('a reply the router cannot place, with another task offered first, is a new note too', async () => {
+test('a reply the router cannot place surely in another task is still the answer', async () => {
   const onNewCapture = jest.fn();
   respond({ action: 'route', task_id: 'task-exp', confidence: 0.95 });
   await mount('cloud_ai', { onNewCapture });
@@ -382,9 +411,10 @@ test('a reply the router cannot place, with another task offered first, is a new
   // The router read the capture once; the workflow's question does not make it read again.
   expect(fetchMock).toHaveBeenCalledTimes(1);
   respond({ action: 'ask', task_id: null, confidence: 0.5, question: 'Lịch hẹn hay chi tiêu?', options: ['Lịch hẹn', 'Chi tiêu nhà'] });
-  await commit('mai di cho');
-  expect(onNewCapture).toHaveBeenCalledWith(true);
-  expect(dispatch).toHaveBeenCalledTimes(1);
+  await commit('Nam tra');
+  await wait(50);
+  expect(onNewCapture).not.toHaveBeenCalled();
+  expect(dispatch).toHaveBeenCalledTimes(2);
 });
 
 test('a reply that belongs to another task starts a new note there instead of answering', async () => {
@@ -395,45 +425,12 @@ test('a reply that belongs to another task starts a new note there instead of an
   expect(dispatch).toHaveBeenCalledTimes(1);
   const asked = { type: 'error' as const, message: 'Cần bổ sung', reply: 'Ai trả?', processingState: 'review_required' as const, suggestions: [] };
   await act(async () => { view.update(<Harness mode="cloud_ai" onNewCapture={onNewCapture} transmissionFeedback={asked} />); });
-  respond({ action: 'route', task_id: 'task-cal', confidence: 0.95 });
+  // Read alone, the reply surely belongs to the calendar task, not the expense one that asked.
+  respond({ action: 'route', task_id: 'task-cal', confidence: 0.95 }, { action: 'route', task_id: 'task-cal', confidence: 0.95 });
   await commit('mai 9h hop voi sep');
   // Not sent as the answer; a new capture is started and routed again.
   expect(onNewCapture).toHaveBeenCalledWith(true);
   expect(dispatch).toHaveBeenCalledTimes(1);
-});
-
-test('a reply that clearly belongs to another task is checked against the current one and starts a new note', async () => {
-  const onNewCapture = jest.fn();
-  respond({ action: 'route', task_id: 'task-exp', confidence: 0.95 });
-  await mount('cloud_ai', { onNewCapture });
-  await commit('Nay toi di an het 200k');
-  const asked = { type: 'error' as const, message: 'Cần bổ sung', reply: 'Ai đã trả và chia mấy người?', processingState: 'review_required' as const, suggestions: [] };
-  await act(async () => { view.update(<Harness mode="cloud_ai" onNewCapture={onNewCapture} transmissionFeedback={asked} />); });
-  // The model keeps the current task as task_id but offers the other task first, as the prompt asks.
-  respond({ action: 'ask', task_id: 'task-exp', confidence: 0.6, question: 'Ghi vào lịch hẹn?', options: ['Lịch hẹn', 'Chi tiêu nhà'] });
-  await commit('A mai toi phai di mua choi cho me');
-  expect([sentBody(1), sentBody(2)].some(body => body.selected_task_id === 'task-exp')).toBe(true);
-  expect(onNewCapture).toHaveBeenCalledWith(true);
-  expect(dispatch).toHaveBeenCalledTimes(1);
-});
-
-test('a reply read amid the conversation as the old task still starts a new note when, read alone, it is another task', async () => {
-  const onNewCapture = jest.fn();
-  respond({ action: 'route', task_id: 'task-exp', confidence: 0.95 });
-  await mount('cloud_ai', { onNewCapture });
-  await commit('Nay toi an lau 600k');
-  const asked = { type: 'error' as const, message: 'Cần bổ sung', reply: 'Ai đã trả 600.000đ và chia mấy người?', processingState: 'review_required' as const, suggestions: [] };
-  await act(async () => { view.update(<Harness mode="cloud_ai" onNewCapture={onNewCapture} transmissionFeedback={asked} />); });
-  fetchMock.mockImplementation(async (_url: string, init: { body: string }) => {
-    const sent = readUser(JSON.parse(init.body).messages[1].content);
-    // Amid the conversation the model keeps the expense; the reply alone is a calendar item.
-    const item = sent.conversation.length ? { action: 'route', task_id: 'task-exp', confidence: 0.9 } : { action: 'route', task_id: 'task-cal', confidence: 0.95 };
-    return { ok: true, status: 200, json: async () => ({ choices: [{ finish_reason: 'stop', message: { content: JSON.stringify(answer(item)) } }] }) };
-  });
-  await commit('A ti toi phai di mua 10 qua trung');
-  expect(onNewCapture).toHaveBeenCalledWith(true);
-  expect(dispatch).toHaveBeenCalledTimes(1);
-  fetchMock.mockReset();
 });
 
 test('an off-topic message while the workflow asks back is not sent as the answer; the AI replies instead', async () => {
@@ -444,13 +441,14 @@ test('an off-topic message while the workflow asks back is not sent as the answe
   expect(dispatch).toHaveBeenCalledTimes(1);
   const asked = { type: 'error' as const, message: 'Cần bổ sung', reply: 'Ai trả và chia mấy người?', processingState: 'review_required' as const, suggestions: [] };
   await act(async () => { view.update(<Harness mode="cloud_ai" onNewCapture={onNewCapture} transmissionFeedback={asked} />); });
-  respond({ action: 'chat', options: [], reply: 'Mình chỉ giúp ghi chép, không viết code được. Bạn muốn ghi gì?' });
+  intentSays({ intent: 'off_topic', reply: 'Tìm kiếm nhị phân chia đôi mảng đã sắp xếp mỗi bước, độ phức tạp O(log n).' });
   await commit('Viết cho t thuật toán xâu nhị phân');
-  // Make never receives it as an answer, the AI replies, and Make's question stays open.
+  // Make never receives it as an answer, the off-topic step answers the question, and Make's question stays open.
+  expect(replyMock).toHaveBeenCalledWith('off_topic');
   expect(dispatch).toHaveBeenCalledTimes(1);
   expect(onNewCapture).not.toHaveBeenCalled();
   const all = text();
-  expect(all).toContain('không viết code được');
+  expect(all).toContain('độ phức tạp O(log n)');
   expect(all.indexOf('Ai trả và chia mấy người?')).toBeLessThan(all.indexOf('Viết cho t thuật toán xâu nhị phân'));
   // The next real answer still goes to Make, with the first note.
   respond({ action: 'route', task_id: 'task-exp', confidence: 0.95 });
@@ -508,14 +506,14 @@ test('closing the chat after the router picked a task sends Home back to "Auto"'
 });
 
 test('after a greeting, the next message is a capture of its own and the greeting stays above it', async () => {
-  respond({ action: 'chat', reply: 'Chào bạn! Bạn muốn ghi gì?', options: ['Chi tiêu nhà'] });
+  intentSays({ intent: 'greeting', reply: 'Chào bạn! Bạn muốn ghi gì?', options: ['Chi tiêu nhà'] });
   await mount();
   await commit('alo');
   expect(text()).toContain('Chào bạn! Bạn muốn ghi gì?');
   respond({ action: 'route', task_id: 'task-exp', confidence: 0.95 });
   await commit('an trua 35k');
   await wait(100);
-  expect(sentBody(1).capture.text).toBe('an trua 35k');
+  expect(sentBody(0).capture.text).toBe('an trua 35k');
   expect(text()).toContain('Chào bạn! Bạn muốn ghi gì?');
   expect(dispatch).toHaveBeenCalledTimes(1);
   expect(dispatch.mock.calls[0][0].note).toBe('an trua 35k');
@@ -636,7 +634,6 @@ describe('a message right after a send may correct it', () => {
       message: 'khong phai, moi nguoi 20k',
       history: [{ role: 'user', text: 'di choi het 20k nhom 5 nguoi' }, { role: 'assistant', text: sent.reply }],
     });
-    expect(sentBody(1).capture.rewritten_text).toBeNull();
     expect(pick).toHaveBeenLastCalledWith(expense);
     expect(dispatch).toHaveBeenCalledTimes(2);
     expect(dispatch.mock.calls[1][0]).toMatchObject({ note: 'khong phai, moi nguoi 20k', correction: true });
@@ -646,6 +643,7 @@ describe('a message right after a send may correct it', () => {
     await sendFirst();
     respond({ action: 'route', task_id: 'task-cal', confidence: 0.95, corrects_previous: false });
     await commit('mai 9h hop');
+    expect(sentBody(1).capture.rewritten_text).toBeNull();
     expect(pick).toHaveBeenLastCalledWith(calendar);
     expect(dispatch).toHaveBeenCalledTimes(2);
     expect(dispatch.mock.calls[1][0].correction).toBeUndefined();

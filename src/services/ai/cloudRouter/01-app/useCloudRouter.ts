@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { RouterFailureReason } from '../shared/http';
 import { routeWithCloud } from '../03-graph';
-import { routerCacheKey, ROUTER_MAX_TURNS, type RouterRequestInput, type RouterTurn } from '../05-route/2-request';
+import { routerCacheKey, ROUTER_MAX_TURNS, type RouterRequestInput, type RouterTurn } from '../08-route/2-request';
 import { readRouterKey } from './routerKey';
-import type { RouterDecision } from '../05-route/4-validate';
+import type { RouterDecision } from '../08-route/4-validate';
 
 export const CLOUD_ROUTER_DELAY_MS = 600;
 export const SKIPPED_ANSWER = 'skipped';

@@ -44,7 +44,9 @@ import {
   chatHistory,
   readRouterKey,
   REWRITE_MAX_HISTORY,
-  routeWithCloud,
+  callRouter,
+  intentWithCloud,
+  replyWithCloud,
   routerTaskList,
   SKIPPED_ANSWER,
   useCloudRouter,
@@ -128,6 +130,8 @@ const PREPROCESS_DELAY_MS = 700;
 
 /** The cloud router picks a task by itself only when at least this sure. */
 const ROUTER_AUTO_PICK = 0.8;
+/** While a workflow asks back, a reply starts a new note only when the router is this sure it belongs to another task. */
+const NEW_TOPIC_CONFIDENCE = 0.8;
 
 /** A question from the cloud router ('change' is the task list behind "Change"). */
 interface RouterAsk {
@@ -536,10 +540,6 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
     const keepAnswered = (ask: RouterAsk | undefined) => (ask?.answer ? ask : undefined);
     setCorrecting(Boolean(decision.correctsPrevious));
     if (decision.action !== 'chat') setRouterChat(undefined);
-    if (decision.action === 'none') {
-      setRouterAsk(keepAnswered);
-      return;
-    }
     if (decision.action === 'chat') {
       setRouterAsk(keepAnswered);
       const reply = decision.reply ?? '';
@@ -1033,42 +1033,30 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
     if (entry.intent !== 'auto') onSelectIntent?.(entry.intent);
   };
 
-  /** Asks the router whether a typed reply belongs to another task, with the workflow's question as context. */
-  /** True when the reply starts something new, a string when it is small talk (the AI's reply), false when it answers. */
-  const isNewTopic = async (reply: string, asked: string): Promise<boolean | string> => {
+  /**
+   * Reads a typed reply while the workflow waits for an answer. The intent step classifies it; for an action the
+   * route step picks a workflow from the reply alone, and only a sure pick of another workflow starts a new note.
+   * True when the reply starts something new, a string when it is small talk (the AI's reply), false when it answers.
+   */
+  const isNewTopic = async (reply: string): Promise<boolean | string> => {
     const apiKey = await readRouterKey();
     if (!apiKey) return false;
-    const current = lockedTask?.id ?? selectedRouterTask;
     const appLanguage = i18n.language.startsWith('en') ? 'en' : 'vi';
-    // With the current task named, the prompt's rule applies: content that clearly belongs to another task is offered a switch.
-    const base = { tasks: routerTasks, selectedTaskId: current ?? null, offerSwitch: true, text: reply, appLanguage } as const;
-    const movesAway = (decision: RouterDecision, minConfidence: number) => {
-      if (decision.action !== 'route' && decision.action !== 'ask') return false;
-      // The router offers tasks with another one first: an answer would have kept the current one first.
-      const offered = decision.options.flatMap(option => (option.kind === 'task' ? [option.taskId] : []));
-      if (decision.action === 'ask' && Boolean(current) && offered.length > 0 && offered[0] !== current) return true;
-      return Boolean(decision.taskId) && decision.taskId !== current && decision.confidence >= minConfidence;
-    };
-    const [outcome, alone] = await Promise.all([
-      // What was sent and what the workflow asked, so a short answer reads as an answer.
-      routeWithCloud({
-        ...base,
-        conversation: [...(committedText.trim() ? [{ role: 'user' as const, text: committedText.trim() }] : []), { role: 'assistant', text: asked }],
-      }, { apiKey }),
-      // The reply on its own, with no task named: amid the conversation the earlier note is folded into it, and with
-      // the current task named the model keeps it. A confident pick of another task means the reply is something new.
-      routeWithCloud({ tasks: routerTasks, selectedTaskId: null, text: reply, conversation: [], appLanguage }, { apiKey }),
-    ]);
-    if (current && alone.ok && movesAway(alone.decision, 0.8)) return true;
-    if (!outcome.ok) return false;
-    const decision = outcome.decision;
-    // A greeting or an off-topic request is not an answer: the AI replies and the question stays open.
-    // The reply is written from the message alone; amid the conversation the model tends to answer with a greeting.
-    if (decision.action === 'chat') {
-      const own = alone.ok && alone.decision.action === 'chat' ? alone.decision.reply : null;
-      return own || decision.reply || false;
+    const read = await intentWithCloud({ tasks: routerTasks, text: reply, appLanguage }, { apiKey });
+    // If the intent step cannot be reached, the reply goes to the workflow as before.
+    if (!read.ok) return false;
+    const { intent } = read.result;
+    // A greeting or an off-topic question gets its own step's reply; the workflow's question stays open.
+    if (intent === 'greeting' || intent === 'off_topic') {
+      const said = await replyWithCloud(intent, { tasks: routerTasks, text: reply, appLanguage }, { apiKey });
+      return said.ok ? said.result.reply : false;
     }
-    return movesAway(decision, 0.6);
+    const current = lockedTask?.id ?? selectedRouterTask;
+    if (!current) return false;
+    // Read alone, with no task named, so the earlier note and the current task do not pull the pick.
+    const picked = await callRouter({ tasks: routerTasks, selectedTaskId: null, text: reply, conversation: [], appLanguage }, { apiKey });
+    return picked.ok && picked.decision.action === 'route' && Boolean(picked.decision.taskId) &&
+      picked.decision.taskId !== current && picked.decision.confidence >= NEW_TOPIC_CONFIDENCE;
   };
   useEffect(() => {
     if (!submitAfterReset || inputQuestion !== submitAfterReset || question || completed) return;
@@ -1100,7 +1088,6 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
     if (question && asks.length && !completed && editingId === null && !typingCommand && canAnswer) {
       setInputQuestion('');
       const before = committedText;
-      const asked = question;
       // The draft's note still holds the typed text; the answer is added once, after what was committed.
       const send = () => answer(reply, before).catch(() => undefined);
       if (!routerAllowed) {
@@ -1108,7 +1095,7 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
         return;
       }
       setCheckingReply(true);
-      isNewTopic(reply, asked)
+      isNewTopic(reply)
         .then(newTopic => {
           if (!newTopic) {
             send();

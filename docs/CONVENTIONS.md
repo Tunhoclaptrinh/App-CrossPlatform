@@ -28,34 +28,38 @@ Quản lý thiết bị theo Gateway và đặc tả trong `doc_BA/07_API_Data_E
   (dòng đã thêm, chữ ảnh, câu trả lời), không đọc chữ đang gõ. Chi tiết:
   `docs/eveSense/BO_CHON_LUONG_GPT4O_MINI.md`.
 - `src/services/ai/cloudRouter/` chia thư mục đánh số theo thứ tự tin nhắn đi qua: `01-app`, `02-input`,
-  `03-graph`, `04-rewrite`, `05-route`, `shared` (bản đồ ở `cloudRouter/README.md`). File mới đặt đúng bước
+  `03-graph`, `04-rewrite`, `05-intent`, `06-greeting`, `07-off-topic`, `08-route`, `shared` (bản đồ ở `cloudRouter/README.md`). File mới đặt đúng bước
   và giữ số thứ tự.
-- Prompt nằm ở `cloudRouter/05-route/1-prompt/`, mỗi mục một file đánh số (`1-role`, `2-actions/1-route|2-ask|3-chat|4-none`,
-  `3-corrections`, `4-rules`, `5-examples`, `6-human`), `index.ts` ghép theo thứ tự số. Đổi chữ thì tăng
+- Ý định (26/12/2026): có lịch sử chat thì `04-rewrite` viết lại câu trước, rồi mọi tin đi qua `05-intent`, đúng 3 intent, không có loại con: `greeting`
+  (chào hỏi, `06-greeting` trả lời), `off_topic` (ngoài luồng, `07-off-topic` trả lời), `action` (`08-route` nạp mô tả các luồng Make / n8n và chọn; lời sửa bản ghi trước cũng do
+  `08-route` nhận ra qua `previous_capture`). Mỗi bước một prompt riêng, có phiên bản và mã băm ghim
+  trong `__tests__/cloud-router-schema.test.ts`; không thêm lại `chat` hay `none` vào prompt chọn luồng.
+- Prompt chọn luồng nằm ở `cloudRouter/08-route/1-prompt/`, mỗi mục một file đánh số (`1-role`, `2-actions/1-route|2-ask`,
+  `3-corrections`, `4-rules`, `5-examples`, `6-human`), `index.ts` ghép theo thứ tự số; chỉ có `route` và `ask`. Đổi chữ thì tăng
   `ROUTER_PROMPT_VERSION` và mã băm trong `__tests__/cloud-router-schema.test.ts`.
-- Câu trả lời của router khai báo một lần bằng zod ở `cloudRouter/05-route/3-schema.ts` (như response model của
+- Câu trả lời của router khai báo một lần bằng zod ở `cloudRouter/08-route/3-schema.ts` (như response model của
   FastAPI): từ đó sinh kiểu `RouterResponse`, JSON schema strict gửi OpenAI và bước đọc câu trả lời.
-  Thêm/bớt trường chỉ sửa ở đó; luật nghĩa (bằng chứng, độ tự tin, lời sửa) vẫn ở `05-route/4-validate.ts`.
+  Thêm/bớt trường chỉ sửa ở đó; luật nghĩa (bằng chứng, độ tự tin, lời sửa) vẫn ở `08-route/4-validate.ts`.
 - Mọi logic AI của bộ chọn luồng nằm trong `src/services/ai/cloudRouter/`: prompt, bước viết lại câu,
   schema, gọi OpenAI, kiểm tra câu trả lời, key, danh sách luồng (`02-input/tasks.ts`), lịch sử chat (`02-input/history.ts`, dùng chung `turnMessages` / `cleanHistoryText` của `services/evesense/chatTurns.ts`)
   và hook `useCloudRouter`. Màn hình chỉ giữ giao diện (`CloudRouterPanel`, màn chat).
 - Prompt dùng template (`cloudRouter/shared/template.ts`): `system` cố định, dữ liệu mỗi lần gọi điền vào
   `{placeholder}` của tin human (dạng JSON), không bao giờ điền vào system. Luồng chạy bằng đồ thị
   `cloudRouter/03-graph/` (StateGraph tự viết, API giống LangGraph): thêm bước mới là thêm node và cạnh.
-- Chỉ graph gọi LLM: `03-graph/routerGraph.ts` có `rewriteWithCloud`, `callRouter` (cả hai gửi qua
-  `shared/http.ts` `postStructured`), node và cạnh. `04-rewrite/`, `05-route/` chỉ chuẩn bị đồ: prompt,
+- Chỉ graph gọi LLM: `03-graph/routerGraph.ts` có `intentWithCloud`, `greetWithCloud`, `answerOffTopicWithCloud`,
+  `rewriteWithCloud`, `callRouter` (đều gửi qua `shared/http.ts` `postStructured`), node và cạnh. Thư mục 04 → 08 chỉ chuẩn bị đồ: prompt,
   request, schema, đọc/kiểm tra câu trả lời (hàm thuần). Hằng số, `clip`, `localToday`,
   `plainText`, `toJsonSchema` dùng chung đặt ở `shared/`, bước 4 không import gì từ bước 5 ngoài kiểu.
-- Bước viết lại câu (`cloudRouter/04-rewrite/`) chạy trước router khi đoạn chat có tin trước (tối đa 15 tin,
+- Bước viết lại câu (`cloudRouter/04-rewrite/`) chạy đầu tiên, trước intent, khi đoạn chat có tin trước (tối đa 15 tin,
   lấy bằng `chatHistory`). Câu viết lại chỉ để hiểu ý, không bao giờ là bằng chứng điền trường; đổi chữ
   prompt viết lại thì tăng `REWRITE_PROMPT_VERSION` và mã băm trong `__tests__/cloud-router-rewrite.test.ts`.
-  Mọi câu trả lời qua `05-route/4-validate.ts`; chọn tác vụ đi qua `onPickTask` như người dùng tự
+  Mọi câu trả lời qua `08-route/4-validate.ts`; chọn tác vụ đi qua `onPickTask` như người dùng tự
   chọn; điền trường bằng `mergeCaptureFields(..., false)`; không gọi hàm gửi.
 - Key OpenAI chỉ trong vault (`routerKey.ts`), store chỉ giữ `cloudRouterEnabled`.
 - Mỗi tác vụ có `description` ("Dùng khi nào", tối đa 200 ký tự) và router luôn nhận
   nó: mô tả của người dùng, không có thì tóm tắt mẫu (`routerTaskDescription` trong
   `cloudRouter/02-input/tasks.ts`). Router chỉ nhận tác vụ đã cài, không có kiểu có sẵn
-  `profile:…`; không hợp tác vụ nào thì hỏi lại hoặc trả lời như câu ngoài luồng.
+  `profile:…`; không hợp tác vụ nào thì hỏi lại.
 
 ## Chat với bộ chọn luồng — 24/12/2026
 
@@ -65,12 +69,13 @@ Quản lý thiết bị theo Gateway và đặc tả trong `doc_BA/07_API_Data_E
   kèm "Hoàn tác"; gõ thêm, đổi tác vụ hay Hoàn tác đều dừng. Test đặt `autoSendDelayMs={0}`.
 - Lựa chọn của router, hoặc tác vụ người dùng chọn từ câu hỏi của router, chỉ áp cho
   một ghi chép; ghi chép sau (và khi đóng chat) quay về "Tự động". Tác vụ người dùng tự mở thì giữ.
-- Workflow đang hỏi lại mà người dùng gõ chủ đề khác: `isNewTopic` hỏi router; khác
-  tác vụ thì bắt đầu ghi chép mới, không gửi nhầm làm câu trả lời.
+- Workflow đang hỏi lại: `isNewTopic` gọi `intentWithCloud`. Chào hỏi / ngoài luồng thì `replyWithCloud`
+  trả lời và câu hỏi của luồng vẫn mở. `action` thì `callRouter` đọc riêng câu đó (không nêu luồng hiện
+  tại); chắc chắn ≥ 0.8 là luồng khác thì bắt đầu ghi chép mới, còn lại gửi làm câu trả lời.
 - Router lỗi (mất mạng, quá giờ, trả sai) thì hiện câu hỏi chọn luồng; không bao giờ mất ghi chú.
 - Mục trong hàng đợi lưu `connectionId` nơi nó được gửi tới; gửi lại chỉ đi đúng đó
   (`queueSync`), không tự chọn "Make đầu tiên". Không chèn id này vào `payload.data`.
-- Sửa lượt vừa gửi: chat giữ `lastSent` (tác vụ, chữ, câu trả lời) của lượt workflow vừa ghi và đưa cho bộ chọn luồng (`previous`); quyết định `correctsPrevious` luôn đi về tác vụ cũ, không điền trường, gửi `CaptureDraft.correction`. Home gắn `data.correction` + `data.correctionOf` (mã sự kiện của lượt đã ghi, giữ nguyên qua các lần sửa). Đóng chat thì xoá `lastSent`.
+- Sửa lượt vừa gửi: chat giữ `lastSent` (tác vụ, chữ, câu trả lời) của lượt workflow vừa ghi và đưa cho bộ chọn luồng (`previous`); bước chọn luồng trả `corrects_previous` thì quyết định `correctsPrevious` luôn đi về tác vụ cũ, không điền trường, gửi `CaptureDraft.correction`. Home gắn `data.correction` + `data.correctionOf` (mã sự kiện của lượt đã ghi, giữ nguyên qua các lần sửa). Đóng chat thì xoá `lastSent`.
 - Bong bóng tin của người dùng hiển thị qua `bubbleText` (thêm dấu cách cuối trên Android để chữ có dấu chồng không bị cắt). Composer: Enter gửi một lần sau khi bàn phím chốt chữ; ô nhập không khoá khi đang gửi; con trỏ vào ô khi mở chat và quay lại sau khi gửi.
 - Giao diện chat: `Chip` là viên bo tròn viền nhạt (`chip`, hitSlop `HitSlop.xs`); "…" dưới tin dùng `IconButton compact` (`footerButton`); dòng "Đã chọn … Đổi" một hàng (`pickedRow`); dòng phụ tiêu đề ngắn (vẫn cho 2 dòng khi chữ lớn), không lặp tên luồng; thẻ kết quả bỏ dòng "(HTTP 200)" khi có câu trả lời (`deliverySummary`).
 - Câu hỏi chọn luồng ghép từ tên luồng thật (`askTaskBetween`), không dùng câu của model (model hay nhắc luồng không có).
@@ -1137,7 +1142,7 @@ Task editor (11/12/2026): AI templates preselect an n8n or Gateway connection an
 
 Default destination by template (12/12/2026): a webhook pasted in the task editor becomes an n8n or Make connection by the template's `templateProviders` (one kind: that kind; both or unknown: a `make.com` host means Make, otherwise the editor asks "Make / n8n"); see `QuickTaskEditor/destinationByTemplate.ts`. On Home, a selected task with no own destination only binds to a connection of a kind its template ships for, never the first Make connection.
 
-In-use tasks and connection usage (25/12/2026): the Templates tab gets a first "Đang dùng (n)" chip in its category rail once a task is saved, and opens on it; it shows `TemplateLibrary/components/InUseTasks` (narrowed by the library search) in place of the template grid, one card per saved task built on the same surface and `TemplateThumb` as its template's tile, ending with a "Thêm từ mẫu" tile that opens All; template tiles made into tasks carry an "Đang dùng (n)" pill that opens the chip; each card shows its template (the "Dùng khi nào" text stays in the editor), the connection it sends to (provider and host only, never the webhook path) and that connection's health from `connectionHealth` as an `AppBadge` on the picture. Cards are built from base components (`AppCard` glass, `AppBadge`, `AppListItem`, `AppButton`): tapping the card edits the task, and Test sits on the destination row. `services/evesense/taskUsage.ts` (`tasksUsing`, `taskDestination`, `taskUsages`) is the shared source; Settings connection cards use it to show "Dùng cho" chips or a "Chưa dùng" pill. A capture with no picked task never falls back to a connection bound to a saved task (that connection expects the task's data), and a new AI task preselects only a Gateway, never a single-workflow n8n webhook (`aiDestination.ts`). Photo templates block Send until a photo is attached, unless their `PRACTICAL_TEMPLATE_INFO` entry sets `textInstead: true` (currently only `split_bill`): then a typed note or filled fields count too, because the Make split-bill scenario reads only `note`. While the workflow asks back, a typed reply is checked by the router twice in parallel: with the question as context and the current task as `selectedTaskId` plus `offerSwitch: true`, and on its own with no task named (amid the conversation the rewrite folds the earlier note into it, and with a task named the model keeps it), where a pick of another task at confidence 0.8 or more also counts: content that clearly belongs to another task comes back as an offer to switch (the validator keeps it instead of forcing the selected task), so the reply starts a new capture there instead of being sent as the answer. Without `offerSwitch` a selected task is still always kept.
+In-use tasks and connection usage (25/12/2026): the Templates tab gets a first "Đang dùng (n)" chip in its category rail once a task is saved, and opens on it; it shows `TemplateLibrary/components/InUseTasks` (narrowed by the library search) in place of the template grid, one card per saved task built on the same surface and `TemplateThumb` as its template's tile, ending with a "Thêm từ mẫu" tile that opens All; template tiles made into tasks carry an "Đang dùng (n)" pill that opens the chip; each card shows its template (the "Dùng khi nào" text stays in the editor), the connection it sends to (provider and host only, never the webhook path) and that connection's health from `connectionHealth` as an `AppBadge` on the picture. Cards are built from base components (`AppCard` glass, `AppBadge`, `AppListItem`, `AppButton`): tapping the card edits the task, and Test sits on the destination row. `services/evesense/taskUsage.ts` (`tasksUsing`, `taskDestination`, `taskUsages`) is the shared source; Settings connection cards use it to show "Dùng cho" chips or a "Chưa dùng" pill. A capture with no picked task never falls back to a connection bound to a saved task (that connection expects the task's data), and a new AI task preselects only a Gateway, never a single-workflow n8n webhook (`aiDestination.ts`). Photo templates block Send until a photo is attached, unless their `PRACTICAL_TEMPLATE_INFO` entry sets `textInstead: true` (currently only `split_bill`): then a typed note or filled fields count too, because the Make split-bill scenario reads only `note`. While the workflow asks back, a typed reply is checked by the router twice in parallel: with the question as context and the current task as `selectedTaskId` plus `offerSwitch: true`, and on its own with no task named (amid the conversation the rewrite folds the earlier note into it, and with a task named the model keeps it), where a pick of another task at confidence 0.8 or more also counts: content that clearly belongs to another task comes back as an offer to switch (the validator keeps it instead of forcing the selected task), so the reply starts a new capture there instead of being sent as the answer. Without `offerSwitch` a selected task is still always kept. Prompts in Vietnamese (26/12/2026): the router prompt (`ROUTER_PROMPT_VERSION` 2026-12-26.1) and the rewrite prompt (`REWRITE_PROMPT_VERSION` 2026-12-26.1) are written in Vietnamese, and so is the on-device router prompt in `src/services/ai/onDevice/preprocess.ts`; JSON keys, action names ("route", "ask", "chat", "none") and input labels (`capture.text`, `conversation`…) stay in English because the model must return or read them exactly. Editing either prompt still means bumping its version and its pinned hash.
 
 Task editor preview (11/12/2026): a quiet card with the task button and one hint under a section heading; the destination appears only in its own field.
 
@@ -1293,3 +1298,5 @@ Mặc định từ khóa tắt; cấu hình cũ giữ nguyên qua merge hiện c
 - Open the web dashboard from an app session with a one-use handoff in the URL fragment. The Gateway compares the Gmail verified by Google or Firebase on that session with `GATEWAY_OWNER_EMAIL`. Clear the fragment before exchange. Enter the optional Gateway admin key on the HTTPS dashboard and submit it in a same-origin POST. Dashboard sessions from the handoff or key are scoped to admin APIs and stay in browser memory.
 - Separate **Đăng nhập** and **Tiếp tục với Google** with a centered **Hoặc** on the signed-out dashboard. The app sign-in link accepts only a canonical HTTPS Gateway base and an optional valid workflow ID. On success the app uses the existing dashboard handoff. Open the admin-key form from **Thử cách khác** and clear the key when returning to the sign-in options.
 - Exchange the Google OAuth code and read verified Gmail from Google on the Gateway. Use the account identifier on device claims. Require owner approval before issuing credentials for each device. The deployable Gateway issues Google invitations and keeps previously issued device credentials valid. The app can still pair with older servers using their existing invitation protocol.
+
+Intent step (26/12/2026): the cloud router rewrites the message when the chat has history, then classifies it (`cloudRouter/05-intent`) into exactly three intents: greeting (`06-greeting` replies and asks what to note), off-topic (`07-off-topic` answers the question) and action (`08-route` loads the task descriptions and picks one of the user's Make / n8n workflows; a correction of the last send goes back to that workflow). The route prompt only answers `route` or `ask`. All prompts are in Vietnamese with pinned versions and hashes; intent cases are in `__tests__/fixtures/intent-cases.json` and `node scripts/eval-intent.mjs` checks them against OpenAI without calling Make.

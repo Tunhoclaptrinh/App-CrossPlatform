@@ -7,7 +7,7 @@ const tasks: RouterTaskSpec[] = [
 ];
 const raw = (changes: Record<string, unknown>) => ({
   action: 'route', task_id: 'todo', confidence: 0.9, fields: [{ key: 'amount', value: '20000', evidence: '20k' }], missing: [],
-  question: null, ask_field: null, options: [], reply: null, language: 'vi', ...changes,
+  question: null, ask_field: null, options: [], language: 'vi', ...changes,
 });
 const ctx = { tasks, sources: ['khong phai, moi nguoi 20k'], appLanguage: 'vi' as const };
 
@@ -26,8 +26,8 @@ test('a correction goes to the previous task with no fields; without a previous 
   const plain = validateRouterResponse(raw({ corrects_previous: true }), ctx);
   expect(plain?.correctsPrevious).toBeUndefined();
   expect(plain?.taskId).toBe('todo');
-  // A greeting is never a correction.
-  expect(validateRouterResponse(raw({ action: 'chat', reply: 'Chào bạn', corrects_previous: true }), { ...ctx, previousTaskId: 'split' })?.action).toBe('chat');
+  // A task the user opened is kept.
+  expect(validateRouterResponse(raw({ corrects_previous: true }), { ...ctx, previousTaskId: 'split', selectedTaskId: 'todo' })?.correctsPrevious).toBeUndefined();
 });
 
 test('the payload marks a correction and names the event it fixes', () => {
