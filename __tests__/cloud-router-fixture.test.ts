@@ -1,6 +1,6 @@
 import fixture from './fixtures/router-cases.json';
 import intentFixture from './fixtures/intent-cases.json';
-import { buildIntentRequest, buildRouterRequest, INTENT_PROMPT, INTENT_PROMPT_VERSION, ROUTER_INTENTS, ROUTER_ACTION_TYPES, ROUTER_PROMPT_VERSION, type RouterTaskSpec } from '@/services/ai/cloudRouter';
+import { buildIntentRequest, buildRouterRequest, INTENT_PROMPT, INTENT_PROMPT_VERSION, ROUTER_INTENTS, ROUTER_PROMPT_VERSION, type RouterTaskSpec } from '@/services/ai/cloudRouter';
 import { parseHuman, REWRITE_PROMPT, ROUTER_PROMPT } from '@/services/ai/cloudRouter';
 /** The filled human message back to its values (router or rewrite template). */
 const readUser = (content: string): any => parseHuman(ROUTER_PROMPT, content) ?? parseHuman(REWRITE_PROMPT, content);
@@ -51,40 +51,21 @@ test('every case builds a valid request with the app builder', () => {
   }
 });
 
-type IntentCase = {
-  id: string;
-  text: string;
-  has_photo?: boolean;
-  pending?: { question: string; note: string };
-  previous?: { task_name: string; text: string; result: string };
-  expect: { intent: string; action: string | null };
-};
+type IntentCase = { id: string; text: string; has_photo?: boolean; expect: { intent: string } };
 
-test('the intent cases are well-formed and cover all three intents and every kind of action', () => {
+test('the intent cases are well-formed and cover all three intents', () => {
   expect(intentFixture.promptVersion).toBe(INTENT_PROMPT_VERSION);
   const cases = intentFixture.cases as IntentCase[];
-  const ids = new Set(cases.map(item => item.id));
-  expect(ids.size).toBe(cases.length);
-  for (const item of cases) {
-    expect(ROUTER_INTENTS).toContain(item.expect.intent);
-    if (item.expect.intent === 'action') expect(ROUTER_ACTION_TYPES).toContain(item.expect.action);
-    else expect(item.expect.action).toBeNull();
-    if (item.expect.action === 'answer') expect(item.pending).toBeDefined();
-    if (item.expect.action === 'correction') expect(item.previous && !item.pending).toBeTruthy();
-    if (item.previous) expect(intentFixture.tasks.some(task => task.name === item.previous!.task_name)).toBe(true);
-  }
+  expect(new Set(cases.map(item => item.id)).size).toBe(cases.length);
+  for (const item of cases) expect(ROUTER_INTENTS).toContain(item.expect.intent);
   expect([...new Set(cases.map(item => item.expect.intent))].sort()).toEqual([...ROUTER_INTENTS].sort());
-  expect([...new Set(cases.flatMap(item => (item.expect.action ? [item.expect.action] : [])))].sort()).toEqual([...ROUTER_ACTION_TYPES].sort());
 });
 
 test('every intent case builds a valid request with the app builder', () => {
   const tasks: RouterTaskSpec[] = intentFixture.tasks.map(task => ({ ...task, kind: 'note', fields: [] }));
   for (const item of intentFixture.cases as IntentCase[]) {
-    const previous = item.previous && { taskId: tasks.find(task => task.name === item.previous!.task_name)!.id, text: item.previous.text, result: item.previous.result };
-    const { body } = buildIntentRequest({ tasks, text: item.text, hasPhoto: item.has_photo, pending: item.pending, previous, appLanguage: 'vi' });
+    const { body } = buildIntentRequest({ tasks, text: item.text, hasPhoto: item.has_photo, appLanguage: 'vi' });
     const sent: any = parseHuman(INTENT_PROMPT, body.messages[1].content);
     expect(sent.message.text).toBe(item.text);
-    expect(sent.pending).toEqual(item.pending ?? null);
-    expect(sent.previous_capture).toEqual(item.previous ?? null);
   }
 });

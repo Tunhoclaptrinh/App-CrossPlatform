@@ -51,7 +51,7 @@ const sentBody = (index: number) => readUser(JSON.parse(fetchMock.mock.calls[ind
 const rewriteMock = jest.fn();
 const rewriteBody = (index: number) => readUser(JSON.parse(rewriteMock.mock.calls[index][1].body).messages[1].content);
 /**
- * Intent calls (step 04, before every route): an action by default, an answer while the workflow waits for one.
+ * Intent calls (step 04, before every route): an action unless a test queues something else.
  * A queued greeting or off_topic item also carries the reply its own step (05 / 06) then gives.
  */
 const intentMock = jest.fn();
@@ -68,9 +68,8 @@ const openAi = async (url: string, init: { body: string }) => {
   const system = body.messages[0].content;
   if (system === INTENT_SYSTEM_PROMPT) {
     intentMock(url, init);
-    const sent = parseHuman(INTENT_PROMPT, body.messages[1].content) as any;
-    lastIntent = intentQueue.shift() ?? { intent: 'action', action: sent.pending ? 'answer' : 'new_capture' };
-    return reply({ intent: lastIntent.intent, action: lastIntent.action ?? null, language: 'vi' });
+    lastIntent = intentQueue.shift() ?? { intent: 'action' };
+    return reply({ intent: lastIntent.intent, language: 'vi' });
   }
   if (system === GREETING_SYSTEM_PROMPT || system === OFF_TOPIC_SYSTEM_PROMPT) {
     replyMock(system === GREETING_SYSTEM_PROMPT ? 'greeting' : 'off_topic');
@@ -388,18 +387,21 @@ test('when the workflow asks back, the typed answer goes to it: the router stays
     fields: parseWorkflowFields({ fieldSchema: [{ key: 'payer', label: 'Người trả', type: 'text', required: true }] }),
   };
   await act(async () => { view.update(<Harness mode="cloud_ai" transmissionFeedback={asked} />); });
-  // The intent step reads the reply with the waiting question and the note it is about, and calls it an answer.
+  // The intent step calls the reply an action; the route step reads it alone and picks the same task, so it is the answer.
+  respond({ action: 'route', task_id: 'task-exp', confidence: 0.9 });
   await commit('toi tra, chia 4');
   expect(intentMock).toHaveBeenCalledTimes(2);
   expect(intentBody(1).message.text).toBe('toi tra, chia 4');
-  expect(intentBody(1).pending).toEqual({ question: 'Ai trả và chia mấy người?', note: 'an lau 200k chia tien nhom' });
-  // The route step is not asked again.
-  expect(fetchMock).toHaveBeenCalledTimes(1);
+  expect(fetchMock).toHaveBeenCalledTimes(2);
+  // Alone: no task named and no earlier note, so neither pulls the pick.
+  expect(sentBody(1).selected_task_id).toBeNull();
+  expect(sentBody(1).conversation).toEqual([]);
+  expect(sentBody(1).capture.text).toBe('toi tra, chia 4');
   expect(dispatch).toHaveBeenCalledTimes(2);
   expect(dispatch.mock.calls[1][0].note).toBe('an lau 200k chia tien nhom\ntoi tra, chia 4');
 });
 
-test('a reply the intent step reads as a new capture is a new note too', async () => {
+test('a reply the router cannot place surely in another task is still the answer', async () => {
   const onNewCapture = jest.fn();
   respond({ action: 'route', task_id: 'task-exp', confidence: 0.95 });
   await mount('cloud_ai', { onNewCapture });
@@ -408,11 +410,11 @@ test('a reply the intent step reads as a new capture is a new note too', async (
   await act(async () => { view.update(<Harness mode="cloud_ai" onNewCapture={onNewCapture} transmissionFeedback={asked} />); });
   // The router read the capture once; the workflow's question does not make it read again.
   expect(fetchMock).toHaveBeenCalledTimes(1);
-  intentSays({ intent: 'action', action: 'new_capture' });
   respond({ action: 'ask', task_id: null, confidence: 0.5, question: 'Lịch hẹn hay chi tiêu?', options: ['Lịch hẹn', 'Chi tiêu nhà'] });
-  await commit('mai di cho');
-  expect(onNewCapture).toHaveBeenCalledWith(true);
-  expect(dispatch).toHaveBeenCalledTimes(1);
+  await commit('Nam tra');
+  await wait(50);
+  expect(onNewCapture).not.toHaveBeenCalled();
+  expect(dispatch).toHaveBeenCalledTimes(2);
 });
 
 test('a reply that belongs to another task starts a new note there instead of answering', async () => {
@@ -423,8 +425,8 @@ test('a reply that belongs to another task starts a new note there instead of an
   expect(dispatch).toHaveBeenCalledTimes(1);
   const asked = { type: 'error' as const, message: 'Cần bổ sung', reply: 'Ai trả?', processingState: 'review_required' as const, suggestions: [] };
   await act(async () => { view.update(<Harness mode="cloud_ai" onNewCapture={onNewCapture} transmissionFeedback={asked} />); });
-  intentSays({ intent: 'action', action: 'new_capture' });
-  respond({ action: 'route', task_id: 'task-cal', confidence: 0.95 });
+  // Read alone, the reply surely belongs to the calendar task, not the expense one that asked.
+  respond({ action: 'route', task_id: 'task-cal', confidence: 0.95 }, { action: 'route', task_id: 'task-cal', confidence: 0.95 });
   await commit('mai 9h hop voi sep');
   // Not sent as the answer; a new capture is started and routed again.
   expect(onNewCapture).toHaveBeenCalledWith(true);
@@ -622,12 +624,16 @@ describe('a message right after a send may correct it', () => {
 
   test('the router is told what was sent; a correction goes back to that task, marked as one', async () => {
     await sendFirst();
-    // The intent step reads it as a correction; it goes where the corrected capture went, with no rewrite or route step.
-    intentSays({ intent: 'action', action: 'correction' });
+    // The model names another task, but a correction always goes where the corrected capture went.
+    respond({ action: 'route', task_id: 'task-cal', confidence: 0.9, corrects_previous: true });
     await commit('khong phai, moi nguoi 20k');
-    expect(intentBody(1).previous_capture).toEqual({ task_name: 'Chi tiêu nhà', text: 'di choi het 20k nhom 5 nguoi', result: sent.reply });
-    expect(rewriteMock).not.toHaveBeenCalled();
-    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(sentBody(1).previous_capture).toEqual({ task_id: 'task-exp', text: 'di choi het 20k nhom 5 nguoi', result: sent.reply });
+    // The chat now has earlier messages: the rewrite step read them before the router.
+    expect(rewriteMock).toHaveBeenCalledTimes(1);
+    expect(rewriteBody(0)).toMatchObject({
+      message: 'khong phai, moi nguoi 20k',
+      history: [{ role: 'user', text: 'di choi het 20k nhom 5 nguoi' }, { role: 'assistant', text: sent.reply }],
+    });
     expect(pick).toHaveBeenLastCalledWith(expense);
     expect(dispatch).toHaveBeenCalledTimes(2);
     expect(dispatch.mock.calls[1][0]).toMatchObject({ note: 'khong phai, moi nguoi 20k', correction: true });
@@ -635,14 +641,8 @@ describe('a message right after a send may correct it', () => {
 
   test('something new after a send is a capture of its own, not a correction', async () => {
     await sendFirst();
-    respond({ action: 'route', task_id: 'task-cal', confidence: 0.95 });
+    respond({ action: 'route', task_id: 'task-cal', confidence: 0.95, corrects_previous: false });
     await commit('mai 9h hop');
-    // A new capture after a send: the rewrite step reads the earlier messages before the route step.
-    expect(rewriteMock).toHaveBeenCalledTimes(1);
-    expect(rewriteBody(0)).toMatchObject({
-      message: 'mai 9h hop',
-      history: [{ role: 'user', text: 'di choi het 20k nhom 5 nguoi' }, { role: 'assistant', text: sent.reply }],
-    });
     expect(sentBody(1).capture.rewritten_text).toBeNull();
     expect(pick).toHaveBeenLastCalledWith(calendar);
     expect(dispatch).toHaveBeenCalledTimes(2);
@@ -651,7 +651,7 @@ describe('a message right after a send may correct it', () => {
 
   test('the correction is announced before it goes out, with Undo', async () => {
     await sendFirst();
-    intentSays({ intent: 'action', action: 'correction' });
+    respond({ action: 'route', task_id: 'task-exp', confidence: 1, corrects_previous: true });
     await act(async () => view.update(<Harness mode="cloud_ai" homeResets transmissionFeedback={sent} autoSendDelayMs={60000} />));
     await commit('nham roi, 4 nguoi');
     expect(text()).toContain('Sắp gửi bản sửa của lượt trước đến');
@@ -665,6 +665,6 @@ describe('a message right after a send may correct it', () => {
     await press('cancel-capture');
     respond({ action: 'route', task_id: 'task-exp', confidence: 0.95 });
     await commit('cafe 30k');
-    expect(intentBody(1).previous_capture).toBeNull();
+    expect(sentBody(1).previous_capture).toBeNull();
   });
 });

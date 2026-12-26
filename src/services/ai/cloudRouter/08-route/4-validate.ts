@@ -3,7 +3,7 @@ import { MONEY_KEYS } from '@/services/ai/onDevice/preprocess';
 import { formatVnd } from '@/services/evesense/captureText';
 import type { RouterFieldSpec, RouterRequestInput, RouterTaskSpec, RouterUserPayload } from './2-request';
 import { parseRouterResponse } from './3-schema';
-import type { RouterActionType, RouterIntent } from '../04-intent/3-schema';
+import type { RouterIntent } from '../04-intent/3-schema';
 import { plainText } from '../shared/text';
 import { cleanText, taskOptions, type RouterOption } from '../shared/reply';
 
@@ -33,8 +33,6 @@ export interface RouterDecision {
   rewrittenText?: string;
   /** What the intent step read the message as (greeting, off_topic or action). */
   intent?: RouterIntent;
-  /** For intent "action": new_capture (the route step decided), answer or correction. */
-  actionType?: RouterActionType | null;
 }
 
 export interface ValidationContext {
@@ -42,6 +40,7 @@ export interface ValidationContext {
   selectedTaskId?: string | null;
   sources: string[];
   appLanguage: 'vi' | 'en';
+  previousTaskId?: string | null;
 }
 
 export function routerContext(input: RouterRequestInput, sent: RouterUserPayload): ValidationContext {
@@ -50,6 +49,7 @@ export function routerContext(input: RouterRequestInput, sent: RouterUserPayload
     selectedTaskId: input.selectedTaskId,
     sources: [sent.capture.text, sent.capture.photo_text, ...sent.conversation.filter(turn => turn.role === 'user').map(turn => turn.text)],
     appLanguage: input.appLanguage,
+    previousTaskId: sent.previous_capture?.task_id ?? null,
   };
 }
 
@@ -154,6 +154,14 @@ export function validateRouterResponse(raw: unknown, ctx: ValidationContext): Ro
   let action: RouterAction = answer.action;
   let taskId = selected ?? installed(answer.task_id);
   let confidence = selected ? 1 : Math.min(1, Math.max(0, answer.confidence));
+  // A correction always goes to the workflow of the capture it corrects; that workflow works out the new values.
+  const previous = installed(ctx.previousTaskId);
+  if (answer.corrects_previous && previous && !selected) {
+    return {
+      action: 'route', taskId: previous, confidence: 1, fields: [], missing: [], question: null, askField: null,
+      options: [], reply: null, language: answer.language, correctsPrevious: true, intent: 'action',
+    };
+  }
   const task = ctx.tasks.find(entry => entry.id === taskId);
 
   const fields: RouterFieldValue[] = [];
@@ -212,5 +220,5 @@ export function validateRouterResponse(raw: unknown, ctx: ValidationContext): Ro
       if (answer.action === 'route') question = null;
     }
   }
-  return { action, taskId, confidence, fields, missing, question, askField, options, reply: null, language: answer.language, intent: 'action', actionType: 'new_capture' };
+  return { action, taskId, confidence, fields, missing, question, askField, options, reply: null, language: answer.language, intent: 'action' };
 }

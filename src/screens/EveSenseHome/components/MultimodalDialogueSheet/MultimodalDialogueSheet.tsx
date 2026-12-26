@@ -44,6 +44,7 @@ import {
   chatHistory,
   readRouterKey,
   REWRITE_MAX_HISTORY,
+  callRouter,
   intentWithCloud,
   replyWithCloud,
   routerTaskList,
@@ -129,6 +130,8 @@ const PREPROCESS_DELAY_MS = 700;
 
 /** The cloud router picks a task by itself only when at least this sure. */
 const ROUTER_AUTO_PICK = 0.8;
+/** While a workflow asks back, a reply starts a new note only when the router is this sure it belongs to another task. */
+const NEW_TOPIC_CONFIDENCE = 0.8;
 
 /** A question from the cloud router ('change' is the task list behind "Change"). */
 interface RouterAsk {
@@ -1049,23 +1052,29 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
   };
 
   /**
-   * Reads a typed reply while the workflow waits for an answer: the intent step gets the question and the note it is about.
+   * Reads a typed reply while the workflow waits for an answer. The intent step classifies it; for an action the
+   * route step picks a workflow from the reply alone, and only a sure pick of another workflow starts a new note.
    * True when the reply starts something new, a string when it is small talk (the AI's reply), false when it answers.
    */
-  const isNewTopic = async (reply: string, asked: string): Promise<boolean | string> => {
+  const isNewTopic = async (reply: string): Promise<boolean | string> => {
     const apiKey = await readRouterKey();
     if (!apiKey) return false;
     const appLanguage = i18n.language.startsWith('en') ? 'en' : 'vi';
-    const read = await intentWithCloud({ tasks: routerTasks, text: reply, pending: { question: asked, note: committedText.trim() }, appLanguage }, { apiKey });
+    const read = await intentWithCloud({ tasks: routerTasks, text: reply, appLanguage }, { apiKey });
     // If the intent step cannot be reached, the reply goes to the workflow as before.
     if (!read.ok) return false;
-    const { intent, action } = read.result;
+    const { intent } = read.result;
     // A greeting or an off-topic question gets its own step's reply; the workflow's question stays open.
     if (intent === 'greeting' || intent === 'off_topic') {
       const said = await replyWithCloud(intent, { tasks: routerTasks, text: reply, appLanguage }, { apiKey });
       return said.ok ? said.result.reply : false;
     }
-    return action === 'new_capture';
+    const current = lockedTask?.id ?? selectedRouterTask;
+    if (!current) return false;
+    // Read alone, with no task named, so the earlier note and the current task do not pull the pick.
+    const picked = await callRouter({ tasks: routerTasks, selectedTaskId: null, text: reply, conversation: [], appLanguage }, { apiKey });
+    return picked.ok && picked.decision.action === 'route' && Boolean(picked.decision.taskId) &&
+      picked.decision.taskId !== current && picked.decision.confidence >= NEW_TOPIC_CONFIDENCE;
   };
   useEffect(() => {
     if (!submitAfterReset || inputQuestion !== submitAfterReset || question || completed) return;
@@ -1097,7 +1106,6 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
     if (question && asks.length && !completed && editingId === null && !typingCommand && canAnswer) {
       setInputQuestion('');
       const before = committedText;
-      const asked = question;
       // The draft's note still holds the typed text; the answer is added once, after what was committed.
       const send = () => answer(reply, before).catch(() => undefined);
       if (!routerAllowed) {
@@ -1105,7 +1113,7 @@ export const MultimodalDialogueSheet: React.FC<MultimodalDialogueSheetProps> = (
         return;
       }
       setCheckingReply(true);
-      isNewTopic(reply, asked)
+      isNewTopic(reply)
         .then(newTopic => {
           if (!newTopic) {
             send();

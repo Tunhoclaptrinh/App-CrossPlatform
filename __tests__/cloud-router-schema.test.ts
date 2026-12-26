@@ -16,8 +16,9 @@ import {
 import { ROLE } from '@/services/ai/cloudRouter/08-route/1-prompt/1-role';
 import { ROUTE } from '@/services/ai/cloudRouter/08-route/1-prompt/2-actions/1-route';
 import { ASK } from '@/services/ai/cloudRouter/08-route/1-prompt/2-actions/2-ask';
-import { RULES } from '@/services/ai/cloudRouter/08-route/1-prompt/3-rules';
-import { EXAMPLES } from '@/services/ai/cloudRouter/08-route/1-prompt/4-examples';
+import { CORRECTIONS } from '@/services/ai/cloudRouter/08-route/1-prompt/3-corrections';
+import { RULES } from '@/services/ai/cloudRouter/08-route/1-prompt/4-rules';
+import { EXAMPLES } from '@/services/ai/cloudRouter/08-route/1-prompt/5-examples';
 
 const { createHash }: {
   createHash(algorithm: 'sha256'): { update(text: string): { digest(encoding: 'hex'): string } };
@@ -30,7 +31,7 @@ const HAND_WRITTEN_SCHEMA = {
   schema: {
     type: 'object',
     additionalProperties: false,
-    required: ['action', 'task_id', 'confidence', 'fields', 'missing', 'question', 'ask_field', 'options', 'language'],
+    required: ['action', 'task_id', 'confidence', 'fields', 'missing', 'question', 'ask_field', 'options', 'language', 'corrects_previous'],
     properties: {
       action: { type: 'string', enum: ['route', 'ask'] },
       task_id: { anyOf: [{ type: 'string', enum: ['t_exp', 't_cal'] }, { type: 'null' }] },
@@ -49,13 +50,14 @@ const HAND_WRITTEN_SCHEMA = {
       ask_field: { type: ['string', 'null'] },
       options: { type: 'array', items: { type: 'string' } },
       language: { type: 'string', enum: ['vi', 'en'] },
+      corrects_previous: { type: 'boolean' },
     },
   },
 };
 
 describe('router prompt sections', () => {
   test('the sections join into the prompt, in order', () => {
-    const order = [ROLE, ROUTE, ASK, RULES, EXAMPLES].map(part => ROUTER_SYSTEM_PROMPT.indexOf(part));
+    const order = [ROLE, ROUTE, ASK, CORRECTIONS, RULES, EXAMPLES].map(part => ROUTER_SYSTEM_PROMPT.indexOf(part));
     expect(order.every(index => index >= 0)).toBe(true);
     expect([...order].sort((a, b) => a - b)).toEqual(order);
     expect(ROUTER_SYSTEM_PROMPT).toContain('\n\nCHỌN ĐÚNG MỘT TRONG HAI HÀNH ĐỘNG\n\n1. "route"');
@@ -64,8 +66,8 @@ describe('router prompt sections', () => {
   test('the prompt text is pinned to its version: edit the text, bump ROUTER_PROMPT_VERSION and this hash', () => {
     const hash = createHash('sha256').update(ROUTER_SYSTEM_PROMPT).digest('hex');
     expect({ version: ROUTER_PROMPT_VERSION, hash }).toEqual({
-      version: '2026-12-26.2',
-      hash: '923173ebcfe95dd30bc9258885897511e7c8a9c503cab7202c8449420b8a311b',
+      version: '2026-12-26.3',
+      hash: '97032bd16201d79d2c87d6a35dcc3349479dbc6a3b34da21464788ea07e24816',
     });
   });
 });
@@ -75,33 +77,32 @@ describe('intent, greeting and off-topic prompts', () => {
 
   test('each prompt text is pinned to its version: edit the text, bump the version and this hash', () => {
     expect({ version: INTENT_PROMPT_VERSION, hash: hash(INTENT_SYSTEM_PROMPT) })
-      .toEqual({ version: '2026-12-26.1', hash: '45aa328e9354b0cab12ed6a67af0078830c2e3f6f7d7ea253a1c8a2c9c2d1a2d' });
+      .toEqual({ version: '2026-12-26.2', hash: 'e9e834db3845675e9fcd81e2ce5ddaf77cb574282d0b3d04cfd17e5383a58675' });
     expect({ version: GREETING_PROMPT_VERSION, hash: hash(GREETING_SYSTEM_PROMPT) })
       .toEqual({ version: '2026-12-26.1', hash: 'b9c4bcbcfa81364db0fc009b4555887d71dcd03bc20d548c0d5d546eea52d37e' });
     expect({ version: OFF_TOPIC_PROMPT_VERSION, hash: hash(OFF_TOPIC_SYSTEM_PROMPT) })
       .toEqual({ version: '2026-12-26.1', hash: '93726a54f48bad72d9fcd5332f82d9a3efdd63d97fc3d674a63b984008be444c' });
   });
 
-  test('the intent prompt names exactly three intents and the three kinds of action', () => {
+  test('the intent prompt names exactly three intents and nothing else', () => {
     expect(INTENT_SYSTEM_PROMPT).toContain('CHỌN ĐÚNG MỘT TRONG BA Ý ĐỊNH');
-    for (const part of ['1. "greeting" (chào hỏi)', '2. "off_topic" (ngoài luồng)', '3. "action" (hành động)', '"new_capture"', '"answer"', '"correction"']) {
+    for (const part of ['1. "greeting" (chào hỏi)', '2. "off_topic" (ngoài luồng)', '3. "action" (hành động)']) {
       expect(INTENT_SYSTEM_PROMPT).toContain(part);
     }
-    expect(INTENT_SYSTEM_PROMPT).not.toContain('"none"');
+    for (const gone of ['"none"', '"new_capture"', '"answer"', '"correction"']) expect(INTENT_SYSTEM_PROMPT).not.toContain(gone);
   });
 
-  test('the intent schema has only intent, action and language; the reply schema is shared by greeting and off-topic', () => {
+  test('the intent schema has only intent and language; the reply schema is shared by greeting and off-topic', () => {
     expect(INTENT_RESPONSE_SCHEMA.schema).toEqual({
-      type: 'object', additionalProperties: false, required: ['intent', 'action', 'language'],
+      type: 'object', additionalProperties: false, required: ['intent', 'language'],
       properties: {
         intent: { type: 'string', enum: ['greeting', 'off_topic', 'action'] },
-        action: { anyOf: [{ type: 'string', enum: ['new_capture', 'answer', 'correction'] }, { type: 'null' }] },
         language: { type: 'string', enum: ['vi', 'en'] },
       },
     });
     expect(REPLY_RESPONSE_SCHEMA.schema.required).toEqual(['reply', 'options', 'language']);
     expect(parseIntentResponse({ intent: 'none' })).toBeUndefined();
-    expect(parseIntentResponse({ intent: 'action', action: 'send', language: 'fr' })).toEqual({ intent: 'action', action: null, language: 'vi' });
+    expect(parseIntentResponse({ intent: 'action', language: 'fr' })).toEqual({ intent: 'action', language: 'vi' });
   });
 });
 
@@ -131,6 +132,7 @@ describe('router response model', () => {
       question: 7,
       options: 'Chi tiêu',
       language: 'fr',
+      corrects_previous: 'yes',
     }, { taskIds: ['t_exp'], appLanguage: 'en' });
     expect(answer).toEqual({
       action: 'route',
@@ -142,6 +144,7 @@ describe('router response model', () => {
       ask_field: null,
       options: [],
       language: 'en',
+      corrects_previous: false,
     });
   });
 });

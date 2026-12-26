@@ -47,10 +47,8 @@ export interface RouterRequestInput {
   hasPhoto?: boolean;
   hasAudio?: boolean;
   conversation?: RouterTurn[];
-  /** The capture sent just before, read by the intent step to spot a correction. */
+  /** The capture sent just before: the route step may read the message as a correction of it. */
   previous?: RouterPrevious;
-  /** The workflow's question waiting for an answer, and the note it is about, read by the intent step. */
-  pending?: { question: string; note: string };
   history?: RouterTurn[];
   appLanguage: 'vi' | 'en';
   now?: Date;
@@ -79,6 +77,13 @@ export function routerUserPayload(input: RouterRequestInput, rewrittenText: stri
     conversation: (input.conversation ?? [])
       .slice(-ROUTER_MAX_TURNS)
       .map(turn => ({ role: turn.role, text: clip(turn.text, MAX_TURN_TEXT) })),
+    previous_capture: input.previous && ids.has(input.previous.taskId)
+      ? {
+        task_id: input.previous.taskId,
+        text: clip(input.previous.text, MAX_TURN_TEXT),
+        result: clip(input.previous.result ?? '', MAX_TURN_TEXT),
+      }
+      : null,
   };
 }
 
@@ -103,8 +108,7 @@ export function routerRequestFrom(input: Pick<RouterRequestInput, 'tasks'>, payl
 
 export function routerCacheKey(input: RouterRequestInput): string {
   const history = (input.history ?? []).map(turn => [turn.role, clip(turn.text, MAX_TURN_TEXT)]);
-  // The intent step also reads the previous capture and the waiting question, so they are part of the key.
-  const text = JSON.stringify([routerUserPayload(input), history, input.previous ?? null, input.pending ?? null]);
+  const text = JSON.stringify([routerUserPayload(input), history]);
   let hash = 7;
   for (let index = 0; index < text.length; index += 1) hash = (hash * 31 + text.charCodeAt(index)) % 4294967291;
   return `${hash.toString(36)}:${text.length}`;

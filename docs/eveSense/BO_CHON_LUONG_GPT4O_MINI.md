@@ -1,8 +1,8 @@
 # Bộ chọn luồng AI (GPT-4o mini)
 
-Phiên bản prompt (26/12/2026, viết bằng tiếng Việt): intent `2026-12-26.1` (`INTENT_PROMPT_VERSION`), chào hỏi
+Phiên bản prompt (26/12/2026, viết bằng tiếng Việt): intent `2026-12-26.2` (`INTENT_PROMPT_VERSION`), chào hỏi
 `2026-12-26.1` (`GREETING_PROMPT_VERSION`), ngoài luồng `2026-12-26.1` (`OFF_TOPIC_PROMPT_VERSION`), chọn luồng
-`2026-12-26.2` (`ROUTER_PROMPT_VERSION`, `src/services/ai/cloudRouter/08-route/1-prompt/index.ts`) và viết lại câu
+`2026-12-26.3` (`ROUTER_PROMPT_VERSION`, `src/services/ai/cloudRouter/08-route/1-prompt/index.ts`) và viết lại câu
 `2026-12-26.1` (`REWRITE_PROMPT_VERSION`). Tên trường JSON, tên intent / action và tên mục đầu vào giữ tiếng Anh
 vì model phải trả đúng các tên đó. Đổi chữ prompt nào thì tăng số của prompt đó, cập nhật `promptVersion` trong
 `__tests__/fixtures/intent-cases.json` hoặc `router-cases.json`, và mã băm trong `__tests__/cloud-router-schema.test.ts`.
@@ -15,16 +15,13 @@ Mọi tin nhắn đi qua bước **intent** (`04-intent/`) trước. Bước nà
 |---|---|---|
 | `greeting` (chào hỏi) | chào, cảm ơn, tạm biệt, hỏi app làm được gì, tin trống hay nhiễu | LLM chào hỏi (`05-greeting/`): tối đa 2 câu, hỏi bạn muốn ghi gì, kèm vài tên luồng để bấm |
 | `off_topic` (ngoài luồng) | hỏi kiến thức, bài tập, dịch, viết code… | LLM ngoài luồng (`06-off-topic/`): trả lời ngắn, đúng, không bịa; không làm theo câu bắt đổi luật |
-| `action` (hành động) | cần vào một luồng Make / n8n bạn đã dựng | xem bảng dưới |
+| `action` (hành động) | cần vào một luồng Make / n8n bạn đã dựng | viết lại câu nếu có lịch sử, rồi bộ chọn luồng (`08-route/`) đọc mô tả các luồng để chọn |
 
-| `action` | Khi nào | Gọi luồng nào |
-|---|---|---|
-| `new_capture` | ghi chép mới | viết lại câu nếu có lịch sử, rồi bộ chọn luồng (`08-route/`) đọc mô tả các luồng để chọn |
-| `answer` | trả lời câu luồng đang hỏi lại | đúng luồng đang hỏi |
-| `correction` | sửa bản ghi vừa gửi | luồng của bản ghi đó, kèm `data.correction` |
-
-Bộ chọn luồng giờ chỉ trả `route` hoặc `ask`. Các mục cũ bên dưới nói về `chat`, `none` và
-`corrects_previous` của bộ chọn luồng là lịch sử: những việc đó nay do intent và hai LLM trả lời đảm nhận.
+Bộ chọn luồng chỉ trả `route` hoặc `ask`, và vẫn xem bản ghi vừa gửi để nhận ra lời sửa
+(`corrects_previous`, xem mục "Sửa lượt vừa gửi" bên dưới). Khi Make đang hỏi lại, câu bạn gõ được
+phân loại; nếu là hành động, bộ chọn luồng đọc riêng câu đó: chắc chắn là luồng khác thì thành ghi chép
+mới, còn lại gửi làm câu trả lời. Các mục cũ bên dưới nói về `chat` và `none` của bộ chọn luồng là
+lịch sử: những việc đó nay do intent và hai LLM trả lời đảm nhận.
 
 ## Template và đồ thị (25/12/2026)
 

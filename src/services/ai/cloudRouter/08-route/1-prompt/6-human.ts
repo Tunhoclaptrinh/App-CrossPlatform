@@ -9,7 +9,10 @@ capture:
 {capture}
 
 conversation:
-{conversation}`;
+{conversation}
+
+previous_capture:
+{previous_capture}`;
 
 export const ROUTER_VARIABLES = [
   'today',
@@ -18,4 +21,5 @@ export const ROUTER_VARIABLES = [
   'tasks',
   'capture',
   'conversation',
+  'previous_capture',
 ] as const;

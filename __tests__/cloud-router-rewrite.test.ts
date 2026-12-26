@@ -63,8 +63,8 @@ const bodyOf = (fetchImpl: ReturnType<typeof calls>, index: number) =>
   JSON.parse(String(fetchImpl.mock.calls[index][1]?.body)) as { max_tokens: number; messages: { content: string }[] };
 const userOf = (fetchImpl: ReturnType<typeof calls>, index: number) => readUser(bodyOf(fetchImpl, index).messages[1].content);
 
-/** The intent step runs first and reads every message here as a new capture; these tests are about what follows. */
-const newCapture = response({ intent: 'action', action: 'new_capture', language: 'vi' });
+/** The intent step runs first and reads every message here as an action; these tests are about what follows. */
+const newCapture = response({ intent: 'action', language: 'vi' });
 const routeWithCloud: typeof routeAll = (request, options) => routeAll(request, {
   ...options,
   fetchImpl: (async (url: RequestInfo, init?: RequestInit) =>

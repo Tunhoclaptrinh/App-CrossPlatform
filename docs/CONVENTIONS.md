@@ -30,13 +30,13 @@ Quản lý thiết bị theo Gateway và đặc tả trong `doc_BA/07_API_Data_E
 - `src/services/ai/cloudRouter/` chia thư mục đánh số theo thứ tự tin nhắn đi qua: `01-app`, `02-input`,
   `03-graph`, `04-intent`, `05-greeting`, `06-off-topic`, `07-rewrite`, `08-route`, `shared` (bản đồ ở `cloudRouter/README.md`). File mới đặt đúng bước
   và giữ số thứ tự.
-- Ý định (26/12/2026): mọi tin đi qua `04-intent` trước, đúng 3 intent: `greeting` (chào hỏi, `05-greeting`
-  trả lời), `off_topic` (ngoài luồng, `06-off-topic` trả lời), `action` (vào luồng Make / n8n). `action` chia
-  `new_capture` (viết lại rồi `08-route` chọn luồng theo mô tả), `answer` (gửi cho luồng đang hỏi lại),
-  `correction` (gửi lại luồng của bản ghi trước). Mỗi bước một prompt riêng, có phiên bản và mã băm ghim
-  trong `__tests__/cloud-router-schema.test.ts`; không thêm lại `chat`, `none` hay lời sửa vào prompt chọn luồng.
+- Ý định (26/12/2026): mọi tin đi qua `04-intent` trước, đúng 3 intent, không có loại con: `greeting`
+  (chào hỏi, `05-greeting` trả lời), `off_topic` (ngoài luồng, `06-off-topic` trả lời), `action` (viết lại
+  nếu có lịch sử, rồi `08-route` nạp mô tả các luồng Make / n8n và chọn; lời sửa bản ghi trước cũng do
+  `08-route` nhận ra qua `previous_capture`). Mỗi bước một prompt riêng, có phiên bản và mã băm ghim
+  trong `__tests__/cloud-router-schema.test.ts`; không thêm lại `chat` hay `none` vào prompt chọn luồng.
 - Prompt chọn luồng nằm ở `cloudRouter/08-route/1-prompt/`, mỗi mục một file đánh số (`1-role`, `2-actions/1-route|2-ask`,
-  `3-rules`, `4-examples`, `5-human`), `index.ts` ghép theo thứ tự số; chỉ còn `route` và `ask`. Đổi chữ thì tăng
+  `3-corrections`, `4-rules`, `5-examples`, `6-human`), `index.ts` ghép theo thứ tự số; chỉ có `route` và `ask`. Đổi chữ thì tăng
   `ROUTER_PROMPT_VERSION` và mã băm trong `__tests__/cloud-router-schema.test.ts`.
 - Câu trả lời của router khai báo một lần bằng zod ở `cloudRouter/08-route/3-schema.ts` (như response model của
   FastAPI): từ đó sinh kiểu `RouterResponse`, JSON schema strict gửi OpenAI và bước đọc câu trả lời.
@@ -51,7 +51,7 @@ Quản lý thiết bị theo Gateway và đặc tả trong `doc_BA/07_API_Data_E
   `rewriteWithCloud`, `callRouter` (đều gửi qua `shared/http.ts` `postStructured`), node và cạnh. Thư mục 04 → 08 chỉ chuẩn bị đồ: prompt,
   request, schema, đọc/kiểm tra câu trả lời (hàm thuần). Hằng số, `clip`, `localToday`,
   `plainText`, `toJsonSchema` dùng chung đặt ở `shared/`, bước 4 không import gì từ bước 5 ngoài kiểu.
-- Bước viết lại câu (`cloudRouter/07-rewrite/`) chỉ chạy cho `action` / `new_capture`, trước bước chọn luồng, khi đoạn chat có tin trước (tối đa 15 tin,
+- Bước viết lại câu (`cloudRouter/07-rewrite/`) chỉ chạy cho `action`, trước bước chọn luồng, khi đoạn chat có tin trước (tối đa 15 tin,
   lấy bằng `chatHistory`). Câu viết lại chỉ để hiểu ý, không bao giờ là bằng chứng điền trường; đổi chữ
   prompt viết lại thì tăng `REWRITE_PROMPT_VERSION` và mã băm trong `__tests__/cloud-router-rewrite.test.ts`.
   Mọi câu trả lời qua `08-route/4-validate.ts`; chọn tác vụ đi qua `onPickTask` như người dùng tự
@@ -70,13 +70,13 @@ Quản lý thiết bị theo Gateway và đặc tả trong `doc_BA/07_API_Data_E
   kèm "Hoàn tác"; gõ thêm, đổi tác vụ hay Hoàn tác đều dừng. Test đặt `autoSendDelayMs={0}`.
 - Lựa chọn của router, hoặc tác vụ người dùng chọn từ câu hỏi của router, chỉ áp cho
   một ghi chép; ghi chép sau (và khi đóng chat) quay về "Tự động". Tác vụ người dùng tự mở thì giữ.
-- Workflow đang hỏi lại: `isNewTopic` gọi `intentWithCloud` kèm `pending` (câu đang hỏi + ghi chú).
-  `answer` thì gửi cho luồng; `new_capture` thì bắt đầu ghi chép mới; chào hỏi / ngoài luồng thì
-  `replyWithCloud` trả lời và câu hỏi của luồng vẫn mở.
+- Workflow đang hỏi lại: `isNewTopic` gọi `intentWithCloud`. Chào hỏi / ngoài luồng thì `replyWithCloud`
+  trả lời và câu hỏi của luồng vẫn mở. `action` thì `callRouter` đọc riêng câu đó (không nêu luồng hiện
+  tại); chắc chắn ≥ 0.8 là luồng khác thì bắt đầu ghi chép mới, còn lại gửi làm câu trả lời.
 - Router lỗi (mất mạng, quá giờ, trả sai) thì hiện câu hỏi chọn luồng; không bao giờ mất ghi chú.
 - Mục trong hàng đợi lưu `connectionId` nơi nó được gửi tới; gửi lại chỉ đi đúng đó
   (`queueSync`), không tự chọn "Make đầu tiên". Không chèn id này vào `payload.data`.
-- Sửa lượt vừa gửi: chat giữ `lastSent` (tác vụ, chữ, câu trả lời) của lượt workflow vừa ghi và đưa cho bộ chọn luồng (`previous`); bước intent trả `action: correction` thì quyết định `correctsPrevious` luôn đi về tác vụ cũ, không điền trường, gửi `CaptureDraft.correction`. Home gắn `data.correction` + `data.correctionOf` (mã sự kiện của lượt đã ghi, giữ nguyên qua các lần sửa). Đóng chat thì xoá `lastSent`.
+- Sửa lượt vừa gửi: chat giữ `lastSent` (tác vụ, chữ, câu trả lời) của lượt workflow vừa ghi và đưa cho bộ chọn luồng (`previous`); bước chọn luồng trả `corrects_previous` thì quyết định `correctsPrevious` luôn đi về tác vụ cũ, không điền trường, gửi `CaptureDraft.correction`. Home gắn `data.correction` + `data.correctionOf` (mã sự kiện của lượt đã ghi, giữ nguyên qua các lần sửa). Đóng chat thì xoá `lastSent`.
 - Bong bóng tin của người dùng hiển thị qua `bubbleText` (thêm dấu cách cuối trên Android để chữ có dấu chồng không bị cắt). Composer: Enter gửi một lần sau khi bàn phím chốt chữ; ô nhập không khoá khi đang gửi; con trỏ vào ô khi mở chat và quay lại sau khi gửi.
 - Giao diện chat: `Chip` là viên bo tròn viền nhạt (`chip`, hitSlop `HitSlop.xs`); "…" dưới tin dùng `IconButton compact` (`footerButton`); dòng "Đã chọn … Đổi" một hàng (`pickedRow`); dòng phụ tiêu đề ngắn (vẫn cho 2 dòng khi chữ lớn), không lặp tên luồng; thẻ kết quả bỏ dòng "(HTTP 200)" khi có câu trả lời (`deliverySummary`).
 - Câu hỏi chọn luồng ghép từ tên luồng thật (`askTaskBetween`), không dùng câu của model (model hay nhắc luồng không có).
@@ -1302,4 +1302,4 @@ Mặc định từ khóa tắt; cấu hình cũ giữ nguyên qua merge hiện c
 - Separate **Đăng nhập** and **Tiếp tục với Google** with a centered **Hoặc** on the signed-out dashboard. The app sign-in link accepts only a canonical HTTPS Gateway base and an optional valid workflow ID. On success the app uses the existing dashboard handoff. Open the admin-key form from **Thử cách khác** and clear the key when returning to the sign-in options.
 - Exchange the Google OAuth code and read verified Gmail from Google on the Gateway. Use the account identifier on device claims. Require owner approval before issuing credentials for each device. The deployable Gateway issues Google invitations and keeps previously issued device credentials valid. The app can still pair with older servers using their existing invitation protocol.
 
-Intent step (26/12/2026): the cloud router now classifies every message first (`cloudRouter/04-intent`) into exactly three intents: greeting (`05-greeting` replies and asks what to note), off-topic (`06-off-topic` answers the question) and action (go into one of the user's Make / n8n workflows: a new capture is rewritten if needed and routed by `08-route` from the task descriptions, an answer goes to the workflow that asked back, a correction goes to the previous capture's workflow). The route prompt only answers `route` or `ask`. All prompts are in Vietnamese with pinned versions and hashes; intent cases are in `__tests__/fixtures/intent-cases.json` and `node scripts/eval-intent.mjs` checks them against OpenAI without calling Make.
+Intent step (26/12/2026): the cloud router now classifies every message first (`cloudRouter/04-intent`) into exactly three intents: greeting (`05-greeting` replies and asks what to note), off-topic (`06-off-topic` answers the question) and action (rewritten if needed, then `08-route` loads the task descriptions and picks one of the user's Make / n8n workflows; a correction of the last send goes back to that workflow). The route prompt only answers `route` or `ask`. All prompts are in Vietnamese with pinned versions and hashes; intent cases are in `__tests__/fixtures/intent-cases.json` and `node scripts/eval-intent.mjs` checks them against OpenAI without calling Make.

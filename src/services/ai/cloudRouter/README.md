@@ -12,15 +12,10 @@ mỗi loại có **một LLM riêng** xử lý tiếp:
 |---|---|---|
 | `greeting` | chào hỏi (cả tin trống, nhiễu) | `05-greeting/`: LLM chào hỏi đáp lời, hỏi người dùng muốn ghi gì |
 | `off_topic` | ngoài luồng | `06-off-topic/`: LLM ngoài luồng trả lời câu hỏi đó |
-| `action` | hành động: vào luồng Make / n8n đã dựng | chia tiếp theo `action` bên dưới |
+| `action` | hành động: cần vào một luồng Make / n8n đã dựng | `07-rewrite/` (nếu có lịch sử) rồi `08-route/`: LLM nạp **mô tả các luồng Make** để chọn đúng luồng |
 
-Trong `action`:
-
-| `action` | Nghĩa | Gọi luồng nào |
-|---|---|---|
-| `new_capture` | ghi chép mới | `07-rewrite/` (nếu có lịch sử) rồi `08-route/`: LLM nạp **mô tả các luồng Make** để chọn đúng luồng |
-| `answer` | trả lời câu luồng đang hỏi lại | luồng đang hỏi, không cần LLM chọn luồng |
-| `correction` | sửa bản ghi vừa gửi | luồng của bản ghi đó, kèm cờ sửa |
+Bước chọn luồng cũng xem bản ghi vừa gửi: nếu tin là lời sửa ("không phải, mỗi người 20k") thì chọn lại
+đúng luồng đó, kèm cờ sửa để Make cập nhật dòng cũ.
 
 Model không bao giờ tự gửi gì cả. App quyết định, và chỉ tự gửi khi chắc chắn (độ tự tin ≥ 0.8), sau
 3 giây, có nút Hoàn tác.
@@ -41,8 +36,7 @@ Màn chat (MultimodalDialogueSheet.tsx)
 
   START ─▶ intent (04) ─┬─ greeting  ─▶ greeting (05)  ─▶ END
                         ├─ off_topic ─▶ off_topic (06) ─▶ END
-                        ├─ action: answer / correction ─▶ END   (đã biết luồng nào)
-                        └─ action: new_capture ─▶ (có lịch sử?) rewrite (07) ─▶ route (08) ─▶ END
+                        └─ action    ─▶ (có lịch sử?) rewrite (07) ─▶ route (08) ─▶ END
 
   intent lỗi (mất mạng, trả lời hỏng) thì route tự quyết; key sai hoặc bị hủy thì dừng.
   │
@@ -58,7 +52,7 @@ Màn chat applyRouterDecision  chọn luồng, điền trường, hỏi lại, h
 | 2 | `02-input/tasks.ts`, `history.ts` | Danh sách luồng và lịch sử chat gửi cho AI |
 | 3 | `03-graph/stateGraph.ts` | StateGraph tự viết (addNode, addEdge, addConditionalEdges, invoke) |
 | 4 | `03-graph/routerGraph.ts` | Luồng tổng: các node, các cạnh, state |
-| 5 | `04-intent/` (1 → 4) | Phân loại 3 intent và loại action |
+| 5 | `04-intent/` (1 → 4) | Phân loại 3 intent |
 | 6 | `05-greeting/`, `06-off-topic/` | Hai LLM trả lời: chào hỏi, ngoài luồng |
 | 7 | `07-rewrite/` (1 → 4) | Viết lại câu cho đủ nghĩa trước khi chọn luồng |
 | 8 | `08-route/1-prompt/` rồi `2-request.ts` → `3-schema.ts` → `4-validate.ts` | Chọn luồng Make: prompt, dữ liệu, khuôn, kiểm tra |
@@ -116,17 +110,11 @@ Quy ước: **chỉ graph gọi LLM.** Các thư mục 04 → 08 chỉ chuẩn b
 
 ### Bước 4. Phân loại ý định (`04-intent/`)
 
-1. `1-prompt.ts`: prompt tiếng Việt, đúng 3 intent, `action` chia 3 loại. Không trả lời người dùng.
-2. `2-request.ts`: `intentUserPayload` gửi `message`, `pending` (câu luồng đang hỏi và ghi chú nó nói
-   tới), `conversation`, `previous_capture` (tên luồng, chữ, kết quả của bản ghi vừa gửi), `tasks` (tên,
-   mô tả). Temperature 0, 60 token, hạn 5 giây.
-3. `3-schema.ts`: khuôn `{ intent, action, language }`.
-4. `4-read.ts`: `readIntent` giữ cho hợp lý: `answer` mà không có câu đang hỏi, hay `correction` mà
-   không có bản ghi trước, thì thành `new_capture`. `nextAfterIntent` cho biết đi tiếp đâu;
-   `intentDecision` tạo quyết định cho `answer` / `correction`.
-
-Ví dụ: luồng hỏi "Ai trả 600.000đ?", người dùng gõ "À tí tôi phải đi mua trứng cho mẹ" →
-`{ "intent": "action", "action": "new_capture" }`: là ghi chép mới, không phải câu trả lời.
+1. `1-prompt.ts`: prompt tiếng Việt, đúng 3 intent. Không trả lời người dùng, không chọn luồng.
+2. `2-request.ts`: `intentUserPayload` chỉ gửi tin nhắn (chữ, chữ ảnh, có ảnh / âm thanh) và tên, mô tả
+   các luồng. Temperature 0, 40 token, hạn 5 giây.
+3. `3-schema.ts`: khuôn `{ intent, language }`.
+4. `4-read.ts`: `readIntent` đọc câu trả lời theo khuôn.
 
 ### Bước 5. Chào hỏi (`05-greeting/`) và ngoài luồng (`06-off-topic/`)
 
@@ -137,17 +125,18 @@ Mỗi thư mục có `1-prompt.ts` (prompt riêng) và `2-request.ts`; cả hai 
 
 ### Bước 6. Viết lại câu (`07-rewrite/`)
 
-Chỉ chạy cho `new_capture` khi có lịch sử. "hết 600k" → "Đi ăn lẩu với Nam, Hùng hết 600k".
+Chỉ chạy cho `action` khi có lịch sử. "hết 600k" → "Đi ăn lẩu với Nam, Hùng hết 600k".
 **Câu viết lại chỉ giúp AI hiểu ý, không bao giờ là bằng chứng để điền trường.**
 
 ### Bước 7. Chọn luồng Make (`08-route/`)
 
 1. `1-prompt/`: `1-role.ts` (vai trò, đầu vào), `2-actions/` (`1-route`: gửi vào một luồng, so **mô tả**
-   trước rồi tên rồi `kind`; `2-ask`: hỏi lại 1 câu), `3-rules.ts`, `4-examples.ts`, `5-human.ts`,
-   `index.ts` (`ROUTER_PROMPT_VERSION`). Chỉ còn 2 hành động: `route` và `ask`.
+   trước rồi tên rồi `kind`; `2-ask`: hỏi lại 1 câu), `3-corrections.ts` (tin sửa bản ghi vừa gửi thì
+   chọn lại luồng đó, `corrects_previous`), `4-rules.ts`, `5-examples.ts`, `6-human.ts`, `index.ts`
+   (`ROUTER_PROMPT_VERSION`). Chỉ có 2 hành động: `route` và `ask`.
 2. `2-request.ts`: `routerUserPayload` che số, cắt độ dài (chữ 2000, ảnh 1500, mô tả 200, 6 lượt hỏi đáp).
 3. `3-schema.ts`: khuôn `action`, `task_id`, `confidence`, `fields` kèm `evidence`, `missing`,
-   `ask_field`, `question`, `options`, `language`.
+   `ask_field`, `question`, `options`, `language`, `corrects_previous`.
 4. `4-validate.ts`: id có thật; luồng người dùng đã chọn không bị thay; mỗi giá trị phải có bằng chứng
    trong chữ gốc; `route` dưới 0.6 thành `ask`; hỏi số tiền mà chữ chỉ có một số tiền thì tự điền.
 
@@ -163,9 +152,10 @@ Chỉ chạy cho `new_capture` khi có lịch sử. "hết 600k" → "Đi ăn l�
 | `ask` | Hiện câu hỏi và các nút; người dùng bấm thì router đọc lại |
 | `chat` | Hiện câu trả lời của bước chào hỏi hoặc ngoài luồng |
 
-Khi luồng đang hỏi lại, câu người dùng gõ đi qua `intentWithCloud` kèm `pending`: `answer` thì gửi
-cho luồng đang hỏi; `new_capture` thì bắt đầu ghi chép mới và chọn luồng lại; chào hỏi hay ngoài luồng
-thì bước 05 / 06 trả lời và câu hỏi của luồng vẫn mở.
+Khi luồng đang hỏi lại, câu người dùng gõ đi qua `intentWithCloud`. Chào hỏi hay ngoài luồng thì bước
+05 / 06 trả lời và câu hỏi của luồng vẫn mở. `action` thì `callRouter` đọc **riêng** câu đó (không nêu
+luồng hiện tại, không kèm ghi chú cũ): chắc chắn (≥ 0.8) là một luồng **khác** thì bắt đầu ghi chép mới
+và chọn luồng lại; còn lại là câu trả lời, gửi cho luồng đang hỏi.
 
 Lỗi (mất mạng, hết giờ, trả lời hỏng): màn chat hỏi người dùng tự chọn luồng, không mất gì.
 
@@ -197,8 +187,10 @@ Lỗi (mất mạng, hết giờ, trả lời hỏng): màn chat hỏi người 
 
 - **Sao tách intent riêng?** Mỗi việc một prompt ngắn, dễ đúng hơn một prompt ôm hết. Bước chọn luồng
   chỉ còn chọn luồng Make; chào hỏi và ngoài luồng có LLM riêng.
-- **Một tin gọi mấy lần LLM?** Chào hỏi / ngoài luồng: 2 (intent + trả lời). Ghi chép mới: 2, hoặc 3
-  nếu có lịch sử (intent + viết lại + chọn luồng). Trả lời câu đang hỏi / sửa bản ghi: 1.
+- **Một tin gọi mấy lần LLM?** Chào hỏi / ngoài luồng: 2 (intent + trả lời). Hành động: 2, hoặc 3
+  nếu có lịch sử (intent + viết lại + chọn luồng).
+- **Sửa lượt vừa gửi?** Bước chọn luồng xem `previous_capture`; `corrects_previous: true` thì gửi vào
+  đúng luồng của lượt trước, kèm `data.correction`. Make tự tính lại giá trị.
 - **Có tốn lượt chạy Make không?** Các bước AI chỉ gọi OpenAI. Make chỉ nhận khi app gửi bản ghi.
   Test (`npx jest`) và `scripts/eval-*.mjs` không gọi Make.
 - **AI có tự gửi không?** Không. App tự gửi khi độ tự tin ≥ 0.8 và luồng có kết nối, sau 3 giây, có Hoàn tác.

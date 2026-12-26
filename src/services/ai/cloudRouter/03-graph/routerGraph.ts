@@ -1,5 +1,5 @@
 import { failure, postStructured, type RouterCallOptions, type RouterFailureReason } from '../shared/http';
-import { buildIntentRequest, intentDecision, INTENT_TIMEOUT_MS, nextAfterIntent, readIntent, type IntentInput, type IntentResult } from '../04-intent';
+import { buildIntentRequest, INTENT_TIMEOUT_MS, readIntent, type IntentInput, type IntentResult } from '../04-intent';
 import { buildGreetingRequest, readGreeting, type GreetingInput } from '../05-greeting';
 import { buildOffTopicRequest, readOffTopic, type OffTopicInput } from '../06-off-topic';
 import type { ReplyResult } from '../shared/replyStep';
@@ -26,12 +26,12 @@ export type ReplyOutcome =
 
 export const REWRITE_TIMEOUT_MS = 5000;
 
-/** Step 04: greeting, off-topic, an action (new capture, answer, correction) or nothing. */
+/** Step 04: greeting, off-topic or action. */
 export async function intentWithCloud(input: IntentInput, options: RouterCallOptions): Promise<IntentOutcome> {
   const { url, body } = buildIntentRequest(input);
   const reply = await postStructured(url, body, { ...options, timeoutMs: options.timeoutMs ?? INTENT_TIMEOUT_MS });
   if (!reply.ok) return reply;
-  const result = readIntent(reply.content, input);
+  const result = readIntent(reply.content);
   return result ? { ok: true, result } : failure('bad_response');
 }
 
@@ -92,8 +92,7 @@ const rewriteInputOf = ({ text, history, conversation, appLanguage, now }: Route
 async function intentNode(state: RouterGraphState, config: RouterCallOptions): Promise<Partial<RouterGraphState>> {
   const read = await intentWithCloud(state.request, config);
   if (!read.ok) return fatal(read.reason) ? { outcome: read } : {};
-  const decision = intentDecision(read.result, state.request);
-  return decision ? { intent: read.result, outcome: { ok: true, decision } } : { intent: read.result };
+  return { intent: read.result };
 }
 
 /** A reply step's answer as the decision the app shows: a chat bubble, with task chips for a greeting. */
@@ -108,7 +107,7 @@ function replyNode(intent: 'greeting' | 'off_topic') {
         ok: true,
         decision: {
           action: 'chat', taskId: selected, confidence: 0, fields: [], missing: [], question: null, askField: null,
-          options, reply: text, language, intent, actionType: null,
+          options, reply: text, language, intent,
         },
       },
     };
@@ -128,10 +127,10 @@ async function routeNode(state: RouterGraphState, config: RouterCallOptions): Pr
 const rewriteOrRoute = (state: RouterGraphState) => (needsRewrite(rewriteInputOf(state.request)) ? 'rewrite' : 'route');
 
 /**
- * START -> intent -> greeting  -> greeting step (05) -> END
- *                 -> off_topic -> off-topic step (06) -> END
- *                 -> action: answer / correction -> END (the intent step already knows the workflow)
- *                 -> action: new_capture -> (rewrite 07 if there is chat history) -> route 08 -> END
+ * START -> intent (04) -> greeting  -> greeting step (05) -> END
+ *                      -> off_topic -> off-topic step (06) -> END
+ *                      -> action    -> (rewrite 07 if there is chat history) -> route 08 -> END
+ * The route step loads the user's workflows and picks one (or the previous capture's, for a correction).
  * If the intent step cannot answer, the route step decides alone.
  */
 export const routerGraph = new StateGraph<RouterGraphState, RouterCallOptions>()
@@ -143,8 +142,8 @@ export const routerGraph = new StateGraph<RouterGraphState, RouterCallOptions>()
   .addEdge(START, 'intent')
   .addConditionalEdges('intent', state => {
     if (state.outcome) return END;
-    const next = state.intent ? nextAfterIntent(state.intent) : 'route';
-    return next === 'greeting' || next === 'off_topic' ? next : rewriteOrRoute(state);
+    const intent = state.intent?.intent;
+    return intent === 'greeting' || intent === 'off_topic' ? intent : rewriteOrRoute(state);
   })
   .addEdge('greeting', END)
   .addEdge('off_topic', END)
