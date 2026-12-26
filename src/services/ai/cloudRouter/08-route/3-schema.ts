@@ -1,7 +1,8 @@
 import { z } from 'zod';
 import { toJsonSchema } from '../shared/jsonSchema';
 
-export const ROUTER_ACTIONS = ['route', 'ask', 'chat', 'none'] as const;
+/** What the route step can answer; greetings, off-topic requests and corrections are the intent step's. */
+export const ROUTER_ACTIONS = ['route', 'ask'] as const;
 export const ROUTER_LANGUAGES = ['vi', 'en'] as const;
 
 const fieldValue = z.object({
@@ -31,9 +32,7 @@ export function routerResponseModel({ taskIds, appLanguage = 'vi' }: ModelOption
     question: z.string().nullable().catch(null),
     ask_field: z.string().nullable().catch(null),
     options: listOf(z.string()),
-    reply: z.string().nullable().catch(null),
     language: z.enum(ROUTER_LANGUAGES).catch(appLanguage),
-    corrects_previous: z.boolean().catch(false),
   });
 }
 

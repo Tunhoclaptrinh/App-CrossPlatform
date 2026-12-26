@@ -1,7 +1,7 @@
 import type { TFunction } from 'i18next';
 import { fieldLabel, templateDefinition } from '@/services/evesense/workflowForm';
 import type { QuickTask } from '@/types/evesense';
-import type { RouterFieldKind, RouterFieldSpec, RouterTaskSpec } from '../05-route/2-request';
+import type { RouterFieldKind, RouterFieldSpec, RouterTaskSpec } from '../08-route/2-request';
 
 const FILLABLE: string[] = ['text', 'number', 'date', 'time'];
 
