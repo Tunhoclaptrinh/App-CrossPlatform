@@ -190,18 +190,18 @@ export function parseModelJson(text: string | undefined): Record<string, unknown
 }
 
 function modelMessages(input: PreprocessInput, keys: WorkflowField[], tasks: PreprocessTask[]): LocalCompletionMessage[] {
-  const fieldList = keys.map(field => `${field.key} (${field.kind})`).join(', ') || 'none';
-  const taskList = tasks.map(task => `${task.id} = ${task.name}`).join('; ') || 'none';
+  const fieldList = keys.map(field => `${field.key} (${field.kind})`).join(', ') || 'không có';
+  const taskList = tasks.map(task => `${task.id} = ${task.name}`).join('; ') || 'không có';
   return [
     {
       role: 'system',
       content:
-        'Read a short note and reply with JSON only: {"task": task id or null, "fields": {key: value}}. ' +
-        'Copy values exactly as written in the note. Use null when the note does not say it. Never guess.',
+        'Đọc một ghi chú ngắn và chỉ trả về JSON: {"task": id tác vụ hoặc null, "fields": {key: giá trị}}. ' +
+        'Chép giá trị đúng như ghi chú viết. Ghi chú không nói tới thì dùng null. Không bao giờ đoán.',
     },
-    { role: 'user', content: 'Tasks: t1 = Chi tiêu; t2 = Đồ vật\nFields: total (number), merchant (text)\nNote: Ăn phở 45000 ở quán Bà Lan' },
+    { role: 'user', content: 'Tác vụ: t1 = Chi tiêu; t2 = Đồ vật\nTrường: total (number), merchant (text)\nGhi chú: Ăn phở 45000 ở quán Bà Lan' },
     { role: 'assistant', content: '{"task":"t1","fields":{"total":45000,"merchant":"quán Bà Lan"}}' },
-    { role: 'user', content: `Tasks: ${taskList}\nFields: ${fieldList}\nNote: ${sourceOf(input)}` },
+    { role: 'user', content: `Tác vụ: ${taskList}\nTrường: ${fieldList}\nGhi chú: ${sourceOf(input)}` },
   ];
 }
 
